@@ -203,3 +203,48 @@ jobs:
           path: upstream/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Cache verified runtime downloads
+        uses: actions/cache@v4
+        with:
+          path: upstream/runtime/.cache
+          key: dsh-runtime-v1-${{ hashFiles('upstream/runtime/build-runtime.sh', 'upstream/runtime/locks/**') }}
+          restore-keys: dsh-runtime-v1-
+
+      - name: Build arm64 Android runtime
+        working-directory: upstream
+        run: runtime/build-runtime.sh arm64-v8a
+        timeout-minutes: 60
+
+      - name: Install pinned Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("upstream/runtime/tawcroot/source.json"))["ndkVersion"])')
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$version"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
+
+      - name: Build release arm64 APK
+        working-directory: upstream
+        run: tooling/build-apk.sh --no-companion
+        timeout-minutes: 60
+
+      - name: Verify APK and calculate SHA-256
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/app/outputs/flutter-apk/app-arm64-release.apk"
+          test -s "$apk"
+          sha256sum "$apk" | tee app/build/app/outputs/flutter-apk/SHA256SUMS
+          ls -lh "$apk"
+
+      - name: Upload Russian DSH Go APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-go-1.4.1-russian-arm64-apk
+          path: |
+            upstream/app/build/app/outputs/flutter-apk/app-arm64-release.apk
+            upstream/app/build/app/outputs/flutter-apk/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
