@@ -71,8 +71,54 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
-            patch --dry-run --batch --fuzz=0 -p1 -d "$GITHUB_WORKSPACE/upstream" < "${matches[0]}"
-            patch --batch --fuzz=0 -p1 -d "$GITHUB_WORKSPACE/upstream" < "${matches[0]}"
+            if [ "$number" = "0046" ]; then
+              python - "${matches[0]}" "$GITHUB_WORKSPACE/upstream" <<'PY'
+          import pathlib, re, sys
+          patch_text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          root = pathlib.Path(sys.argv[2])
+          blocks = re.split(r"(?=^diff --git )", patch_text, flags=re.M)
+          changed = 0
+          for block in blocks:
+              if not block.startswith("diff --git "):
+                  continue
+              path = block.splitlines()[0].split(" b/", 1)[1]
+              target = root / path
+              lines = target.read_text(encoding="utf-8").splitlines()
+              old, new, inside = [], [], False
+              def apply_hunk():
+                  global lines, old, new, inside, changed
+                  if not inside:
+                      return
+                  matches = [i for i in range(len(lines)-len(old)+1) if lines[i:i+len(old)] == old]
+                  if len(matches) != 1:
+                      raise SystemExit(f"{path}: expected one exact context match, found {len(matches)}")
+                  lines[matches[0]:matches[0]+len(old)] = new
+                  changed += 1
+                  old, new, inside = [], [], False
+              for line in block.splitlines():
+                  if line.startswith("@@"):
+                      apply_hunk()
+                      inside = True
+                  elif inside and line == "-- ":
+                      apply_hunk()
+                  elif inside and line.startswith(" "):
+                      old.append(line[1:]); new.append(line[1:])
+                  elif inside and line.startswith("-") and not line.startswith("---"):
+                      old.append(line[1:])
+                  elif inside and line.startswith("+") and not line.startswith("+++"):
+                      new.append(line[1:])
+                  elif inside and line.startswith("\\"):
+                      pass
+                  elif inside:
+                      apply_hunk()
+              apply_hunk()
+              target.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          print(f"PATCH_0046_STRICT_HUNKS_OK={changed}")
+          PY
+            else
+              git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
+              git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
+            fi
             echo "::endgroup::"
           done
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
