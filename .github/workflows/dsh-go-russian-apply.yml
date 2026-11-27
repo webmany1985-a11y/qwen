@@ -71,7 +71,7 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
-            if [ "$number" = "0046" ]; then
+            if [ "$number" = "0046" ] || [ "$number" = "0047" ]; then
               python - "${matches[0]}" "$GITHUB_WORKSPACE/upstream" <<'PY'
           import pathlib, re, sys
           patch_text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -84,20 +84,25 @@ jobs:
               path = block.splitlines()[0].split(" b/", 1)[1]
               target = root / path
               lines = target.read_text(encoding="utf-8").splitlines()
-              old, new, inside = [], [], False
+              old, new, inside, old_start = [], [], False, 0
               def apply_hunk():
-                  global lines, old, new, inside, changed
+                  global lines, old, new, inside, old_start, changed
                   if not inside:
                       return
-                  matches = [i for i in range(len(lines)-len(old)+1) if lines[i:i+len(old)] == old]
-                  if len(matches) != 1:
-                      raise SystemExit(f"{path}: expected one exact context match, found {len(matches)}")
-                  lines[matches[0]:matches[0]+len(old)] = new
+                  if old:
+                      matches = [i for i in range(len(lines)-len(old)+1) if lines[i:i+len(old)] == old]
+                      if len(matches) != 1:
+                          raise SystemExit(f"{path}: expected one exact context match, found {len(matches)}")
+                      pos = matches[0]
+                  else:
+                      pos = max(0, old_start - 1)
+                  lines[pos:pos+len(old)] = new
                   changed += 1
                   old, new, inside = [], [], False
               for line in block.splitlines():
                   if line.startswith("@@"):
                       apply_hunk()
+                      old_start = int(re.match(r"^@@ -(\\d+)", line).group(1))
                       inside = True
                   elif inside and line == "-- ":
                       apply_hunk()
