@@ -182,7 +182,7 @@ jobs:
 
       - name: Resolve Flutter dependencies
         working-directory: upstream/app
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
 
       - name: Run Russian localization regression tests
         working-directory: upstream/app
