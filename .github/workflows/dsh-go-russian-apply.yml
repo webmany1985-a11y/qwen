@@ -84,6 +84,8 @@ jobs:
               path = block.splitlines()[0].split(" b/", 1)[1]
               target = root / path
               lines = target.read_text(encoding="utf-8").splitlines()
+              if path.endswith("theme_studio_controller.dart"):
+                  print("CURRENT_IMPORT_CALLS", [repr(x) for x in lines if "themeImportProblemText(e" in x], flush=True)
               old, new, inside, old_start, delta = [], [], False, 0, 0
               def apply_hunk():
                   global lines, old, new, inside, old_start, delta, changed
