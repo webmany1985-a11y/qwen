@@ -74,15 +74,8 @@ index 0000000..0000000 100644
 -                value: tavernTokenCount(usage.completion, zh: zh),
 +                value: tavernTokenCount(usage.completion, zh: zh, russian: russian),
 diff --git a/app/test/tavern/tavern_session_usage_test.dart b/app/test/tavern/tavern_session_usage_test.dart
-index 0000000..0000000 100644
 --- a/app/test/tavern/tavern_session_usage_test.dart
 +++ b/app/test/tavern/tavern_session_usage_test.dart
-@@ -54,4 +54,6 @@
-     expect(tavernTokenCount(12345, zh: false), '12.3k');
-     expect(tavernTokenCount(123456, zh: false), '123k');
-     expect(tavernTokenCount(2500000, zh: false), '2.5M');
+@@ -57,0 +57,2 @@
 +    expect(tavernTokenCount(12345, zh: false, russian: true), contains('тыс.'));
 +    expect(tavernTokenCount(1234567, zh: false, russian: true), contains('млн'));
-   });
---
-2.43.0
