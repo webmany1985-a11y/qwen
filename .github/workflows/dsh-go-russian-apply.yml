@@ -71,7 +71,7 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
-            if [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ]; then
+            if [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ]; then
               python - "${matches[0]}" "$GITHUB_WORKSPACE/upstream" <<'PY'
           import pathlib, re, sys
           patch_text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -102,7 +102,8 @@ jobs:
               for line in block.splitlines():
                   if line.startswith("@@"):
                       apply_hunk()
-                      old_start = int(re.match(r"^@@ -(\d+)", line).group(1))
+                      m = re.match(r"^@@ -(\d+)", line)
+                  old_start = int(m.group(1)) if m else 0
                       inside = True
                   elif inside and line == "-- ":
                       apply_hunk()
