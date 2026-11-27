@@ -103,7 +103,7 @@ jobs:
                   if line.startswith("@@"):
                       apply_hunk()
                       m = re.match(r"^@@ -(\d+)", line)
-                  old_start = int(m.group(1)) if m else 0
+                      old_start = int(m.group(1)) if m else 0
                       inside = True
                   elif inside and line == "-- ":
                       apply_hunk()
