@@ -5,11 +5,10 @@ Subject: [PATCH] fix: respect system language preference order for Russian
 
 ---
  app/lib/l10n/l10n.dart | 12 ++++++------
- app/test/l10n/app_locale_test.dart | 6 ++++++
- 2 files changed, 10 insertions(+), 4 deletions(-)
+ app/test/l10n/app_locale_test.dart | 3 +++
+ 2 files changed, 9 insertions(+), 6 deletions(-)
 
 diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
-index 40d19e7..0000000 100644
 --- a/app/lib/l10n/l10n.dart
 +++ b/app/lib/l10n/l10n.dart
 @@ -49,9 +49,13 @@ abstract final class AppLocale {
@@ -28,12 +27,11 @@ index 40d19e7..0000000 100644
 +      if (match != null) return match;
      }
      return (system == null || system.isEmpty) ? zhCN : en;
-   }
 diff --git a/app/test/l10n/app_locale_test.dart b/app/test/l10n/app_locale_test.dart
 --- a/app/test/l10n/app_locale_test.dart
 +++ b/app/test/l10n/app_locale_test.dart
-@@
-      expect(AppLocale.resolve(null, const [Locale('fr'), Locale('ru', 'RU')]), AppLocale.ru);
+@@ -25,1 +25,4 @@
+       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('ru', 'RU')]), AppLocale.ru);
 +      expect(AppLocale.resolve(null, const [Locale('ru', 'RU'), Locale('en', 'US')]), AppLocale.ru);
 +      expect(AppLocale.resolve(null, const [Locale('en', 'US'), Locale('ru', 'RU')]), AppLocale.en);
 +      expect(AppLocale.resolve(null, const [Locale('zh', 'CN'), Locale('ru', 'RU')]), AppLocale.zhCN);
