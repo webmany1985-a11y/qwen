@@ -119,7 +119,7 @@ jobs:
                       m = re.match(r"^@@ -(\d+)", line)
                       old_start = int(m.group(1)) if m else 0
                       inside = True
-                  elif inside and line == "-- ":
+                  elif inside and line.startswith("--"):
                       apply_hunk()
                   elif inside and line.startswith(" "):
                       old.append(line[1:]); new.append(line[1:])
