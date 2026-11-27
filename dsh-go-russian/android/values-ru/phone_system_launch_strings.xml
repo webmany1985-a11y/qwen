@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_system_start_attempted">Предпринята попытка выполнить действие «%1$s». Проверьте фактический экран: возврат системного вызова не подтверждает завершение.</string>
+    <string name="phone_system_start_rejected">Предпринята попытка выполнить действие «%1$s», но системный вызов завершился ошибкой. Перед повторной попыткой проверьте фактическое состояние.</string>
+    <string name="phone_system_review_notice">Проверьте, завершилось ли исходное действие. Если нет, выполните его самостоятельно, затем нажмите «Продолжить». DSH не отправит исходный запрос повторно.</string>
+    <string name="phone_system_review_unavailable">Ручная проверка недоступна. Попытка выполнить исходный запрос уже была предпринята и не будет повторена; проверьте нужный экран самостоятельно.</string>
+    <string name="phone_system_review_timeout">Время ожидания ручной проверки истекло. Фактический результат исходного действия по-прежнему неизвестен; проверьте его самостоятельно, прежде чем отправлять новый запрос.</string>
+    <string name="phone_system_review_continued">Вы нажали «Продолжить». Проверьте состояние на текущем экране; исходный запрос не отправлялся повторно.</string>
+    <string name="phone_system_handler_unconfirmed">При последующем чтении экрана не удалось подтвердить, что нужное приложение находится на переднем плане. Действие не будет повторено.</string>
+    <string name="phone_system_attempt_stopped">%1$s (попытка выполнена; затем остановлена)</string>
+    <string name="phone_system_choose_handler">Выберите приложение</string>
+    <string name="phone_system_unknown_app">Неизвестное приложение</string>
+    <string name="phone_system_confirm_unknown">Приложение-обработчик неизвестно. Разрешить эту операцию (%1$s)?</string>
+    <string name="phone_system_intent_unavailable">Не удалось подготовить это системное действие. Запрос не отправлялся.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_confirm_background_coordinate">. Это координата на последнем снимке экрана, сделанном в фоновом режиме. Проверьте целевой элемент. Это подтверждение не содержит исходное изображение.</string>
+</resources>

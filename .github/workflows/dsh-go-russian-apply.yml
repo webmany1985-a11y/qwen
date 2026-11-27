@@ -44,6 +44,11 @@ jobs:
             count=$(find "$patch_dir" -maxdepth 1 -name "${number}-*.patch" | wc -l)
             test "$count" -eq 1 || { echo "::error::Patch ${number} missing or duplicated"; exit 1; }
           done
+          ru_dir="$GITHUB_WORKSPACE/localization/dsh-go-russian/android/values-ru"
+          ru_count=$(find "$ru_dir" -maxdepth 1 -type f -name "*.xml" | wc -l)
+          test "$ru_count" -eq 17 || { echo "::error::Expected 17 Russian Android XML files, found $ru_count"; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
+          cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
       - name: Verify and apply all 79 patches in order
         shell: bash
@@ -155,6 +160,8 @@ jobs:
           root = pathlib.Path("upstream")
           arb = list(root.rglob("*.arb"))
           xml = [p for p in root.rglob("*.xml") if "values-ru" in p.parts]
+          if len(xml) != 17:
+              raise SystemExit(f"Expected 17 Russian Android XML files, found {len(xml)}")
           for path in arb:
               with path.open(encoding="utf-8") as f:
                   data = json.load(f)
