@@ -66,31 +66,8 @@ jobs:
               echo "::endgroup::"
             fi
             echo "::group::${matches[0]##*/}"
-            if [ "$number" = "0046" ]; then
-              python - "${matches[0]}" "$GITHUB_WORKSPACE/upstream" <<'PY'
-          import pathlib, re, subprocess, sys, tempfile
-          patch = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-          repo = pathlib.Path(sys.argv[2])
-          blocks = re.split(r"(?=^diff --git )", patch, flags=re.M)
-          diffs = [b for b in blocks if b.startswith("diff --git ")]
-          if not diffs:
-              raise SystemExit("Patch 0046 contains no file diffs")
-          with tempfile.TemporaryDirectory() as td:
-              for i, block in enumerate(diffs, 1):
-                  path = block.splitlines()[0].split(" b/", 1)[1]
-                  file = pathlib.Path(td) / f"{i:02d}.patch"
-                  file.write_text(block, encoding="utf-8")
-                  print(f"Checking patch 0046 file {i}/{len(diffs)}: {path}", flush=True)
-                  subprocess.run(["git", "-C", str(repo), "apply", "--check", str(file)], check=True)
-              for i, block in enumerate(diffs, 1):
-                  file = pathlib.Path(td) / f"{i:02d}.patch"
-                  file.write_text(block, encoding="utf-8")
-                  subprocess.run(["git", "-C", str(repo), "apply", str(file)], check=True)
-          PY
-            else
-              git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
-              git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
-            fi
+            git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
+            git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
             echo "::endgroup::"
           done
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
