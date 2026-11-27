@@ -116,7 +116,7 @@ index f98f675..0000000 100644
 +    /** True when native content should use the English fallback rather than Chinese. */
      fun isEnglish(ctx: Context): Boolean =
          context(ctx).resources.configuration.locales[0].language != "zh"
-@@ -45,3 +44,7 @@ object AppStrings {
+@@ -45,1 +44,5 @@ object AppStrings {
 -        val locale = if (lang == "zh") Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH
 +        val locale = when (lang) {
 +            "zh" -> Locale.SIMPLIFIED_CHINESE
