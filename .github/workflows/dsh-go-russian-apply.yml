@@ -184,6 +184,10 @@ jobs:
         working-directory: upstream/app
         run: flutter pub get
 
+      - name: Merge Russian ARB parts and generate L10n
+        working-directory: upstream/app
+        run: python3 tool/l10n_merge.py --locale ru
+
       - name: Run Russian localization regression tests
         working-directory: upstream/app
         run: >-
