@@ -79,6 +79,10 @@ jobs:
                   file = pathlib.Path(td) / f"{i:02d}.patch"
                   file.write_text(block, encoding="utf-8")
                   print("CHECK FILE", i, path, flush=True)
+                  if i == 1:
+                      src = (repo / path).read_text(encoding="utf-8")
+                      print("SOURCE REPR", repr("\\n".join(src.splitlines()[22:28])), flush=True)
+                      print("PATCH BLOCK REPR", repr(block[:900]), flush=True)
                   subprocess.run(["git", "-C", str(repo), "apply", "--check", "--verbose", str(file)], check=True)
               for i, block in enumerate(diffs, 1):
                   file = pathlib.Path(td) / f"{i:02d}.patch"
