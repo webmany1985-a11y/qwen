@@ -30,17 +30,10 @@ index 40d19e7..0000000 100644
      return (system == null || system.isEmpty) ? zhCN : en;
    }
 diff --git a/app/test/l10n/app_locale_test.dart b/app/test/l10n/app_locale_test.dart
-index 0000000..0000000 100644
 --- a/app/test/l10n/app_locale_test.dart
 +++ b/app/test/l10n/app_locale_test.dart
-@@ -41,5 +41,8 @@ void main() {
-       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
-       expect(AppLocale.resolve(null, const [Locale('ja')]), AppLocale.en);
-       expect(AppLocale.resolve(null, const []), AppLocale.zhCN);
+@@
+      expect(AppLocale.resolve(null, const [Locale('fr'), Locale('ru', 'RU')]), AppLocale.ru);
 +      expect(AppLocale.resolve(null, const [Locale('ru', 'RU'), Locale('en', 'US')]), AppLocale.ru);
 +      expect(AppLocale.resolve(null, const [Locale('en', 'US'), Locale('ru', 'RU')]), AppLocale.en);
 +      expect(AppLocale.resolve(null, const [Locale('zh', 'CN'), Locale('ru', 'RU')]), AppLocale.zhCN);
-     });
-   });
--- 
-2.43.0
