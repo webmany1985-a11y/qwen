@@ -23,7 +23,7 @@ index 40d19e7..0000000 100644
    /// Chinese on non-Chinese systems (typography.dart「汉字字形」).
 -  static const supported = [zhCN, en];
 +  static const supported = [zhCN, en, ru];
-@@ -31,2 +32,4 @@ abstract final class AppLocale {
+@@ -36,2 +37,4 @@ abstract final class AppLocale {
    static bool get isEnglish => _locale.languageCode == 'en';
 +
 +  static bool get isRussian => _locale.languageCode == 'ru';
@@ -67,7 +67,7 @@ index 29841be..0000000 100644
 -  en;
 +  en,
 +  ru;
-@@ -17,4 +18,5 @@ enum AppLanguage {
+@@ -18,4 +19,5 @@ enum AppLanguage {
      AppLanguage.system => null,
      AppLanguage.zh => AppLocale.zhCN,
      AppLanguage.en => AppLocale.en,
