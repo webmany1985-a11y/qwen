@@ -1,17 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: ChatGPT <noreply@openai.com>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
-Subject: [PATCH] l10n: translate Theme Studio validation diagnostics into Russian
-
----
- app/lib/ui/settings/appearance/theme_studio_problems.dart | 48 +++++++++++++--
- 1 file changed, 42 insertions(+), 6 deletions(-)
+Subject: [PATCH] l10n: add Russian Theme Studio validation diagnostics
 
 diff --git a/app/lib/ui/settings/appearance/theme_studio_problems.dart b/app/lib/ui/settings/appearance/theme_studio_problems.dart
-index 0000000..0000000 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_problems.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_problems.dart
-@@ -83,15 +83,57 @@ const _fieldNames = <String, (String, String)>{
+@@
    'emptyState.suggestionsDisplay': ('建议卡', 'Suggestions'),
  };
  
@@ -58,22 +53,20 @@ index 0000000..0000000 100644
 +
  /// The control's name for [path], or null when no control edits it.
 -String? _fieldName(String path, bool english) {
--  String? pick((String, String)? names) => names == null ? null : (english ? names.$2 : names.$1);
 +String? _fieldName(String path, bool english, bool russian) {
 +  if (russian) {
-    final russianName = _fieldNamesRu[path];
-    if (russianName != null) return russianName;
-  }
-+  String? pick((String, String)? names) => names == null ? null : (english ? names.$2 : names.$1);
++    final russianName = _fieldNamesRu[path];
++    if (russianName != null) return russianName;
++  }
+   String? pick((String, String)? names) => names == null ? null : (english ? names.$2 : names.$1);
    if (pick(_fieldNames[path]) case final name?) return name;
-   for (final (mode, zh, en) in const [('light', '浅色', 'Light'), ('dark', '深色', 'Dark')]) {
-     final prefix = 'palette.$mode.';
-     if (!path.startsWith(prefix)) continue;
+@@
 -    final color = studioColorName(path.substring(prefix.length), english: english);
 -    return color == null ? null : '${english ? en : zh} · $color';
 +    final color = studioColorName(path.substring(prefix.length), english: english, russian: russian);
 +    return color == null ? null : '${english ? en : russian ? (mode == 'dark' ? 'Тёмная тема' : 'Светлая тема') : zh} · $color';
-@@ -122,8 +150,29 @@ String studioProblemText(String message) {
+@@
+ String studioProblemText(String message) {
    final english = AppLocale.isEnglish;
 +  final russian = AppLocale.isRussian;
    final unknown = RegExp(r'^Unknown theme\.json field: (.+)$').firstMatch(message);
@@ -81,6 +74,7 @@ index 0000000..0000000 100644
 -    return english ? 'There is no field called "${unknown[1]}".' : '不认识「${unknown[1]}」这一项。';
 +    return english ? 'There is no field called "${unknown[1]}".' : russian ? 'Неизвестный параметр theme.json: "${unknown[1]}".' : '不认识「${unknown[1]}」这一项。';
    }
+@@
 -  final known = _fieldName(path, english);
 +  final known = _fieldName(path, english, russian);
    if (english) return known == null ? message : '$known $rule';
@@ -105,4 +99,3 @@ index 0000000..0000000 100644
 +    return 'Некорректное значение параметра $name.';
 +  }
    final name = '「${known ?? path}」';
-*** End Patch
