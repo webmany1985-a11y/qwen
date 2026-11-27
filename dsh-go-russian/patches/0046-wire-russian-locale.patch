@@ -11,7 +11,6 @@ Subject: [PATCH] l10n: wire Russian locale into Flutter and Android language sta
  4 files changed, 33 insertions(+), 15 deletions(-)
 
 diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
-index 40d19e7..0000000 100644
 --- a/app/lib/l10n/l10n.dart
 +++ b/app/lib/l10n/l10n.dart
 @@ -23,6 +23,7 @@ abstract final class AppLocale {
@@ -58,7 +57,6 @@ index 40d19e7..0000000 100644
      return (system == null || system.isEmpty) ? zhCN : en;
    }
 diff --git a/app/lib/state/locale_state.dart b/app/lib/state/locale_state.dart
-index 29841be..0000000 100644
 --- a/app/lib/state/locale_state.dart
 +++ b/app/lib/state/locale_state.dart
 @@ -12,3 +12,4 @@ enum AppLanguage {
@@ -74,7 +72,6 @@ index 29841be..0000000 100644
 +    AppLanguage.ru => AppLocale.ru,
    };
 diff --git a/app/lib/ui/settings/language_tile.dart b/app/lib/ui/settings/language_tile.dart
-index 5d5e0f3..0000000 100644
 --- a/app/lib/ui/settings/language_tile.dart
 +++ b/app/lib/ui/settings/language_tile.dart
 @@ -28,4 +28,5 @@ class LanguageSettingsTile extends ConsumerWidget {
@@ -84,7 +81,6 @@ index 5d5e0f3..0000000 100644
 +        PillSegment(AppLanguage.ru, l10n.localeRu),
        ],
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
-index f98f675..0000000 100644
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
 @@ -9,9 +9,8 @@
