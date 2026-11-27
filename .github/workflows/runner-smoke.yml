@@ -1,0 +1,18 @@
+name: Проверка GitHub Actions runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Проверка запуска runner
+        run: |
+          echo "QWEN_ACTIONS_RUNNER_OK"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Runner: $RUNNER_OS"
