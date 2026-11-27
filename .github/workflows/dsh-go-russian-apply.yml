@@ -71,8 +71,8 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
-            git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
-            git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
+            patch --dry-run --batch --fuzz=0 -p1 -d "$GITHUB_WORKSPACE/upstream" < "${matches[0]}"
+            patch --batch --fuzz=0 -p1 -d "$GITHUB_WORKSPACE/upstream" < "${matches[0]}"
             echo "::endgroup::"
           done
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
