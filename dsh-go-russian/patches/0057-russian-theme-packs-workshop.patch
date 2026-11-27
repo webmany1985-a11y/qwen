@@ -42,8 +42,8 @@ index 0000000..0000000 100644
 +            ? (english ? 'Theme pack updated and applied.' : russian ? 'Тема обновлена и применена.' : '主题包已更新并启用。')
 +            : (english ? 'Theme pack imported and applied.' : russian ? 'Тема импортирована и применена.' : '主题包已导入并启用。'),
 @@ -94,1 +95,1 @@
--         showBriefNotice(context, themeImportProblemText(error, english: english));
-+         showBriefNotice(context, themeImportProblemText(error, english: english, russian: russian));
+-        showBriefNotice(context, themeImportProblemText(error, english: english));
++        showBriefNotice(context, themeImportProblemText(error, english: english, russian: russian));
 @@ -98,1 +99,1 @@
 -        showBriefNotice(context, english ? 'Failed to import theme pack.' : '导入主题包失败。');
 +        showBriefNotice(context, english ? 'Failed to import theme pack.' : russian ? 'Не удалось импортировать тему.' : '导入主题包失败。');
