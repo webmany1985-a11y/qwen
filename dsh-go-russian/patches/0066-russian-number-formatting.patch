@@ -26,6 +26,3 @@ index 0000000..0000000 100644
 @@ -1310,1 +1312,2 @@ String formatDshUiCompact(double value) {
    if (abs >= 1e16) return value.toStringAsExponential(0);
 +  if (AppLocale.isRussian) return NumberFormat.compact(locale: 'ru').format(value);
-@@ -1311,2 +1314,2 @@ String formatDshUiCompact(double value) {
-   if (AppLocale.isEnglish) {
- 
