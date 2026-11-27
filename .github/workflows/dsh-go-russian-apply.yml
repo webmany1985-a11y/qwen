@@ -71,7 +71,7 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
-            if [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ] || [ "$number" = "0051" ] || [ "$number" = "0052" ] || [ "$number" = "0053" ] || [ "$number" = "0055" ] || [ "$number" = "0056" ] || [ "$number" = "0057" ] || [ "$number" = "0058" ] || [ "$number" = "0059" ] || [ "$number" = "0060" ] || [ "$number" = "0061" ] || [ "$number" = "0062" ] || [ "$number" = "0063" ] || [ "$number" = "0064" ] || [ "$number" = "0065" ]; then
+            if [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ] || [ "$number" = "0051" ] || [ "$number" = "0052" ] || [ "$number" = "0053" ] || [ "$number" = "0055" ] || [ "$number" = "0056" ] || [ "$number" = "0057" ] || [ "$number" = "0058" ] || [ "$number" = "0059" ] || [ "$number" = "0060" ] || [ "$number" = "0061" ] || [ "$number" = "0062" ] || [ "$number" = "0063" ] || [ "$number" = "0064" ] || [ "$number" = "0065" ] || [ "$number" = "0066" ]; then
               python - "${matches[0]}" "$GITHUB_WORKSPACE/upstream" <<'PY'
           import pathlib, re, sys
           patch_text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
