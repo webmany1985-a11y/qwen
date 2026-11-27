@@ -60,6 +60,9 @@ jobs:
           ]:
               raw = (root / rel).read_bytes()
               print(f"LINE_ENDINGS {rel}: CRLF={raw.count(bytes([13,10]))} LF={raw.count(bytes([10]))}")
+              import subprocess
+              blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
+              print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
           for number in $(seq -f "%04g" 1 79); do
             matches=( "$patch_dir/${number}"-*.patch )
