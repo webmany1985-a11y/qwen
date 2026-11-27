@@ -123,7 +123,6 @@ index f98f675..0000000 100644
 +            "ru" -> Locale("ru")
 +            else -> Locale.ENGLISH
 +        }
-*** End Patch
 -- 
 2.43.0
  
