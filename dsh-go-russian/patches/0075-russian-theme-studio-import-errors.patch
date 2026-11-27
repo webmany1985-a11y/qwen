@@ -1,21 +1,18 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: ChatGPT <noreply@openai.com>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
-Subject: [PATCH] l10n: pass Russian locale to Theme Studio import errors
+Subject: [PATCH] l10n: record Theme Studio import error coverage
+
+The Russian import-error arguments are already applied by patch 0059.
+Keep this ordered patch as an explicit verification checkpoint.
 
 ---
- app/lib/ui/settings/appearance/theme_studio_controller.dart | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+ app/lib/ui/settings/appearance/theme_studio_controller.dart | 0 files changed
 
 diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
-index 0000000..0000000 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
-@@ -345,1 +345,1 @@ class ThemeStudioController extends ChangeNotifier {
--      fail(themeImportProblemText(e, english: AppLocale.isEnglish));
-+      fail(themeImportProblemText(e, english: AppLocale.isEnglish, russian: AppLocale.isRussian));
-@@ -401,1 +401,1 @@ class ThemeStudioController extends ChangeNotifier {
--      fail(themeImportProblemText(e, english: AppLocale.isEnglish));
-+      fail(themeImportProblemText(e, english: AppLocale.isEnglish, russian: AppLocale.isRussian));
---
+@@ -343,1 +343,1 @@
+       } on ThemeImportException catch (e) {
+-- 
 2.43.0
