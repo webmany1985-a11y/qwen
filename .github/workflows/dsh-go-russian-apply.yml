@@ -173,6 +173,29 @@ jobs:
           print(f"ANDROID_RU_XML_OK={len(xml)}")
           PY
 
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          cache-key: flutter-${{ runner.os }}-${{ hashFiles('upstream/app/pubspec.lock') }}
+
+      - name: Resolve Flutter dependencies
+        working-directory: upstream/app
+        run: flutter pub get --enforce-lockfile
+
+      - name: Run Russian localization regression tests
+        working-directory: upstream/app
+        run: >-
+          flutter test
+          test/l10n
+          test/state/android_features_test.dart
+          test/access/access_harmony_test.dart
+          test/wallpaper/wallpaper_search_test.dart
+          test/settings/media_settings_test.dart
+          test/settings/chat_suggestions_test.dart
+          test/tavern/tavern_session_usage_test.dart
+
       - name: Upload integrated source tree
         uses: actions/upload-artifact@v4
         with:
