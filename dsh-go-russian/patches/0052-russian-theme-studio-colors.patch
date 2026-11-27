@@ -1,0 +1,194 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate Theme Studio colour editor into Russian
+
+---
+ app/lib/ui/settings/appearance/theme_studio_colors.dart | 93 +++++++++++++++++-
+ 1 file changed, 82 insertions(+), 11 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_colors.dart b/app/lib/ui/settings/appearance/theme_studio_colors.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_colors.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_colors.dart
+@@ -212,8 +212,122 @@ const List<(String zh, String en, List<_Token> tokens)> _colorGroups = [
+   ),
+ ];
+ 
++const _groupRu = {
++  '背景与光晕': 'Фон и свечение',
++  '表面与描边': 'Поверхности и границы',
++  '文字': 'Текст',
++  '主色': 'Акцентный цвет',
++  '消息气泡': 'Облачка сообщений',
++  '输入框与发送键': 'Поле ввода и отправка',
++  '代码': 'Код',
++  '状态色': 'Цвета состояний',
++  '其它': 'Другое',
++};
++
++const _tokenRu = {
++  'backdropTop': 'Верхняя часть фона',
++  'backdropBottom': 'Нижняя часть фона',
++  'glowPrimary': 'Основное свечение',
++  'glowSecondary': 'Дополнительное свечение',
++  'patternInk': 'Узор',
++  'surface': 'Основной фон',
++  'cardFill': 'Карточки',
++  'chromeFill': 'Верхняя панель и поле ввода',
++  'sheetFill': 'Выдвижные панели',
++  'hairline': 'Тонкая граница',
++  'outline': 'Контрастная граница',
++  'outlineVariant': 'Мягкая граница',
++  'onSurface': 'Основной текст',
++  'onSurfaceVariant': 'Вторичный текст',
++  'textTertiary': 'Приглушённый текст',
++  'heading': 'Заголовки ответов',
++  'link': 'Ссылки',
++  'primary': 'Акцентный цвет',
++  'onPrimary': 'Текст на акцентном фоне',
++  'primaryContainer': 'Светлый акцентный фон',
++  'onPrimaryContainer': 'Текст на светлом акцентном фоне',
++  'rule': 'Акцентная линия',
++  'userBubble': 'Моё сообщение',
++  'onUserBubble': 'Текст моего сообщения',
++  'userBubbleBorder': 'Граница моего сообщения',
++  'assistantBubble': 'Карточка ответа',
++  'onAssistantBubble': 'Текст ответа',
++  'assistantBorder': 'Граница карточки ответа',
++  'composerFill': 'Фон поля ввода',
++  'composerBorder': 'Граница поля ввода',
++  'sendButton': 'Кнопка отправки',
++  'onSendButton': 'Значок кнопки отправки',
++  'codeWellBg': 'Фон блока кода',
++  'codeWellHeader': 'Заголовок блока кода',
++  'codeWellFg': 'Текст кода',
++  'codeWellBorder': 'Граница блока кода',
++  'inlineCodeBg': 'Фон встроенного кода',
++  'inlineCodeFg': 'Текст встроенного кода',
++  'syntaxKeyword': 'Ключевые слова',
++  'syntaxString': 'Строки',
++  'syntaxNumber': 'Числа',
++  'syntaxComment': 'Комментарии',
++  'syntaxFunction': 'Имена функций',
++  'syntaxType': 'Имена типов',
++  'success': 'Успех',
++  'warning': 'Предупреждение',
++  'danger': 'Опасность',
++  'info': 'Информация',
++};
++
++const _tokenUseRu = {
++  'backdropTop': 'Верхняя часть градиента фона',
++  'backdropBottom': 'Нижняя часть градиента фона',
++  'glowPrimary': 'Первое световое пятно на фоне',
++  'glowSecondary': 'Второе световое пятно на фоне',
++  'patternInk': 'Точки и линии фонового узора',
++  'surface': 'Основной фон страниц и панелей',
++  'cardFill': 'Заливка карточек, может быть полупрозрачной',
++  'chromeFill': 'Заливка верхней панели и поля ввода',
++  'sheetFill': 'Панели, выдвигающиеся снизу',
++  'hairline': 'Тонкая граница карточек, панелей и верхней строки',
++  'outline': 'Более заметные границы и разделители',
++  'outlineVariant': 'Менее заметные границы и разделители',
++  'onSurface': 'Основной текст и заголовки',
++  'onSurfaceVariant': 'Пояснения и значки',
++  'textTertiary': 'Время, подсказки и другой приглушённый текст',
++  'heading': 'Заголовки внутри ответов',
++  'link': 'Ссылки внутри ответов',
++  'primary': 'Кнопки, переключатели и выбранные элементы',
++  'onPrimary': 'Текст и значки на акцентных кнопках',
++  'primaryContainer': 'Светлая заливка выбранных элементов и меток',
++  'onPrimaryContainer': 'Текст на светлой акцентной заливке',
++  'rule': 'Боковая линия ответа и маркеры заголовков',
++  'userBubble': 'Фон отправленных вами сообщений',
++  'onUserBubble': 'Текст отправленных вами сообщений',
++  'userBubbleBorder': 'Граница контурного облачка сообщения',
++  'assistantBubble': 'Фон ответов, оформленных карточками',
++  'onAssistantBubble': 'Текст ответов',
++  'assistantBorder': 'Граница карточек ответов и цитат',
++  'composerFill': 'Заливка поля ввода',
++  'composerBorder': 'Граница поля ввода',
++  'sendButton': 'Фон кнопки, когда сообщение можно отправить',
++  'onSendButton': 'Стрелка кнопки отправки',
++  'codeWellBg': 'Фон блока кода',
++  'codeWellHeader': 'Панель с названием языка',
++  'codeWellFg': 'Текст внутри блока кода',
++  'codeWellBorder': 'Граница блока кода',
++  'inlineCodeBg': 'Фон кода внутри строки',
++  'inlineCodeFg': 'Текст кода внутри строки',
++  'syntaxKeyword': 'Слова вроде if, return и class',
++  'syntaxString': 'Текст в кавычках',
++  'syntaxNumber': 'Числа и константы',
++  'syntaxComment': 'Пояснения для читателя',
++  'syntaxFunction': 'Имена функций и методов',
++  'syntaxType': 'Имена классов и типов',
++  'success': 'Завершение и успешный результат',
++  'warning': 'То, на что стоит обратить внимание',
++  'danger': 'Ошибки и удаление',
++  'info': 'Обычные информационные сообщения',
++};
++
+ /// The name the colour list gives [key]; null for a key it has no name for.
+-String? studioColorName(String key, {required bool english}) {
++String? studioColorName(String key, {required bool english, bool russian = false}) {
+   for (final (_, _, tokens) in _colorGroups) {
+     for (final token in tokens) {
+-      if (token.key == key) return english ? token.en : token.zh;
++      if (token.key == key) return english ? token.en : russian ? _tokenRu[key] ?? token.zh : token.zh;
+@@ -323,2 +427,3 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
+   Widget build(BuildContext context) {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -335,1 +440,1 @@ class _ColorGroups extends StatelessWidget {
+-        if (!known.contains(key)) (key: key, zh: key, en: key, useZh: '', useEn: ''),
++        if (!known.contains(key)) (key: key, zh: key, en: key, useZh: '', useEn: ''),
+@@ -338,1 +444,1 @@ class _ColorGroups extends StatelessWidget {
+-        SheetHeader(english ? 'All Colors' : '全部颜色'),
++        SheetHeader(english ? 'All Colors' : russian ? 'Все цвета' : '全部颜色'),
+@@ -342,1 +448,1 @@ class _ColorGroups extends StatelessWidget {
+-            segments: [PillSegment(false, english ? 'Light' : '浅色'), PillSegment(true, english ? 'Dark' : '深色')],
++            segments: [PillSegment(false, english ? 'Light' : russian ? 'Светлая' : '浅色'), PillSegment(true, english ? 'Dark' : russian ? 'Тёмная' : '深色')],
+@@ -350,3 +456,3 @@ class _ColorGroups extends StatelessWidget {
+-            english
++            english
+                 ? 'Colours left empty follow the accent and material. The grey value is what is used now.'
+-                : '没填的颜色会跟着主色和材质走，灰色的色号就是现在用的。',
++                : russian ? 'Если цвет не задан, он зависит от акцентного цвета и темы оформления. Серый образец показывает текущий цвет.' : '没填的颜色会跟着主色和材质走，灰色的色号就是现在用的。',
+@@ -367,1 +473,1 @@ class _ColorGroups extends StatelessWidget {
+-                  for (final (zh, en, tokens) in [..._colorGroups, if (rest.isNotEmpty) ('其它', 'Other', rest)]) ...[
++                  for (final (zh, en, tokens) in [..._colorGroups, if (rest.isNotEmpty) ('其它', 'Other', rest)]) ...[
+@@ -371,1 +477,1 @@ class _ColorGroups extends StatelessWidget {
+-                        english ? en : zh,
++                        english ? en : russian ? _groupRu[zh] ?? zh : zh,
+@@ -379,2 +485,2 @@ class _ColorGroups extends StatelessWidget {
+-                        name: english ? token.en : token.zh,
+-                        use: english ? token.useEn : token.useZh,
++                        name: english ? token.en : russian ? _tokenRu[token.key] ?? token.key : token.zh,
++                        use: english ? token.useEn : russian ? _tokenUseRu[token.key] ?? '' : token.useZh,
+@@ -426,1 +532,1 @@ class _ColorRow extends StatelessWidget {
+-            label: AppLocale.isEnglish ? 'Pick $name' : '选择$name',
++            label: AppLocale.isEnglish ? 'Pick $name' : AppLocale.isRussian ? 'Выбрать: $name' : '选择$name',
+@@ -481,1 +587,1 @@ class _ColorRow extends StatelessWidget {
+-                    tooltip: AppLocale.isEnglish ? 'Follow the default' : '恢复默认',
++                    tooltip: AppLocale.isEnglish ? 'Follow the default' : AppLocale.isRussian ? 'Использовать цвет по умолчанию' : '恢复默认',
+@@ -518,1 +624,2 @@ class _ColorPickerState extends State<_ColorPicker> {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -528,1 +635,1 @@ class _ColorPickerState extends State<_ColorPicker> {
+-        SheetHeader(english ? 'Pick a Color' : '选颜色'),
++        SheetHeader(english ? 'Pick a Color' : russian ? 'Выбор цвета' : '选颜色'),
+@@ -559,1 +666,1 @@ class _ColorPickerState extends State<_ColorPicker> {
+-                  label: english ? 'Lightness' : '明暗',
++                  label: english ? 'Lightness' : russian ? 'Светлота' : '明暗',
+@@ -569,1 +676,1 @@ class _ColorPickerState extends State<_ColorPicker> {
+-                  label: english ? 'Vividness' : '鲜艳程度',
++                  label: english ? 'Vividness' : russian ? 'Насыщенность' : '鲜艳程度',
+@@ -580,1 +687,1 @@ class _ColorPickerState extends State<_ColorPicker> {
+-                    label: english ? 'Opacity' : '不透明度',
++                    label: english ? 'Opacity' : russian ? 'Непрозрачность' : '不透明度',
+@@ -592,1 +699,1 @@ class _ColorPickerState extends State<_ColorPicker> {
+-                  child: Text(english ? 'Use This Color' : '用这个颜色'),
++                  child: Text(english ? 'Use This Color' : russian ? 'Применить цвет' : '用这个颜色'),
+-- 
+2.43.0

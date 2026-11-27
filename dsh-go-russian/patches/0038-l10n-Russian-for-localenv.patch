@@ -1,0 +1,48 @@
+diff --git a/app/lib/l10n/parts/localenv_ru.arb b/app/lib/l10n/parts/localenv_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/localenv_ru.arb
+@@ -0,0 +1,43 @@
++{
++  "@@locale": "ru",
++  "localEnvChooseTitle": "Где запускать DSH?",
++  "localEnvChooseMessage": "Это можно изменить позже в настройках",
++  "localEnvThisPhoneDetail": "{storage} МБ памяти · {memory} МБ ОЗУ",
++  "localEnvThisPhoneDetailShort": "{memory} МБ ОЗУ во время работы",
++  "localEnvLowStorage": "Требуется около {needed} МБ свободного места",
++  "localEnvRemoteDetail": "Использовать DSH на компьютере или сервере",
++  "localEnvUnavailable": "DSH пока нельзя запустить на этом устройстве",
++  "localEnvUnsupported": "Не поддерживается",
++  "localEnvRecommended": "Рекомендуется",
++  "localEnvInstallTitle": "Установить на этот телефон",
++  "localEnvInstallMessage": "Запускать DSH прямо на этом телефоне",
++  "localEnvFactStorage": "Около {storage} МБ памяти",
++  "localEnvFactMemory": "Около {memory} МБ ОЗУ во время работы",
++  "localEnvUseRemote": "Вместо этого использовать удалённый хост",
++  "localEnvNotInstalled": "На этом телефоне не установлено",
++  "localEnvUninstall": "Удалить среду выполнения",
++  "localEnvUninstallHint": "Освободить место в памяти",
++  "localEnvUninstallTitle": "Удалить среду выполнения?",
++  "localEnvUninstallBody": "На этом телефоне будут удалены чаты, рабочие пространства, плагины, настройки, настройки интерфейса и навыки.",
++  "localEnvUninstallConfirm": "Удалить",
++  "localEnvUninstallFailed": "Не удалось удалить. Попробуй ещё раз.",
++  "localEnvPhoneNeedsRuntime": "Станет доступно после установки на этот телефон",
++  "localEnvSignInNeedsRuntime": "Требуется DSH на этом телефоне",
++  "localEnvSignInInstallFirst": "Сначала установи его, чтобы войти",
++  "engineStartReopensApp": "Движок запускается один раз при каждом открытии приложения, поэтому повторный запуск заново откроет приложение.",
++  "engineReopenFailed": "Чтобы снова запустить движок, нужно заново открыть приложение. Пожалуйста, открой его ещё раз.",
++  "engineCapShell": "Командная строка",
++  "engineCapShellBuiltin": "Встроенных команд: {count}",
++  "engineCapShellSystem": "Системные",
++  "engineCapNodeScripts": "Скрипты Node.js",
++  "engineCapMarket": "Плагины из каталога",
++  "engineCapBackground": "В фоновом режиме",
++  "engineCapMayFreeze": "Система может приостанавливать работу",
++  "engineCapKeepsRunning": "Продолжает работать",
++  "engineCapYes": "Доступно",
++  "engineCapNone": "Недоступно",
++  "marketInstallRefused": "Этот движок не может устанавливать плагины из каталога",
++  "localEnvChooseUseTitle": "Как ты будешь использовать dsh-Go?",
++  "localEnvTavernTitle": "Общайся с персонажами",
++  "localEnvTavernDetail": "Перенеси сюда и чаты DeepSeek · ничего устанавливать не нужно"
++}

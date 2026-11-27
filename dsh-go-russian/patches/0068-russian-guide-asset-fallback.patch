@@ -1,0 +1,16 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: use English guide assets as Russian fallback
+
+---
+ app/lib/state/ask_ai.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/lib/state/ask_ai.dart b/app/lib/state/ask_ai.dart
+index 0000000..0000000 100644
+--- a/app/lib/state/ask_ai.dart
++++ b/app/lib/state/ask_ai.dart
+@@ -145,1 +145,1 @@
+-        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.isEnglish));
++        page = await read(guidePageAsset(guidePage, english: english ?? (AppLocale.isEnglish || AppLocale.isRussian)));

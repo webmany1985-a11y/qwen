@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] test: cover Russian locale resolution and live language switching
+
+---
+ 2 files changed, 26 insertions(+)
+
+diff --git a/app/test/l10n/app_locale_test.dart b/app/test/l10n/app_locale_test.dart
+index 0000000..0000000 100644
+--- a/app/test/l10n/app_locale_test.dart
++++ b/app/test/l10n/app_locale_test.dart
+@@ -16,6 +16,11 @@ void main() {
+     test('a fixed choice wins over the system', () {
+       expect(AppLocale.resolve(AppLocale.en, const [Locale('zh', 'CN')]), AppLocale.en);
+       expect(AppLocale.resolve(AppLocale.zhCN, const [Locale('en', 'US')]), AppLocale.zhCN);
++      expect(AppLocale.resolve(AppLocale.ru, const [Locale('zh', 'CN')]), AppLocale.ru);
++    });
++
++    test('a Russian system language selects Russian', () {
++      expect(AppLocale.resolve(null, const [Locale('ru', 'RU')]), AppLocale.ru);
+     });
+ 
+     test('any Chinese system language is Chinese', () {
+@@ -36,6 +41,7 @@ void main() {
+       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
+       expect(AppLocale.resolve(null, const [Locale('ja')]), AppLocale.en);
+       expect(AppLocale.resolve(null, const []), AppLocale.zhCN);
++      expect(AppLocale.resolve(null, const [Locale('fr'), Locale('ru', 'RU')]), AppLocale.ru);
+     });
+   });
+ 
+diff --git a/app/test/l10n/language_switch_test.dart b/app/test/l10n/language_switch_test.dart
+index 0000000..0000000 100644
+--- a/app/test/l10n/language_switch_test.dart
++++ b/app/test/l10n/language_switch_test.dart
+@@ -74,4 +74,26 @@ void main() {
+     expect(AppLocale.current, AppLocale.zhCN);
+   });
+ 
++  testWidgets('Russian takes over the whole screen at once and is stored', (tester) async {
++    SharedPreferences.setMockInitialValues({});
++    await pump(tester);
++    await tester.tap(find.text('Русский'));
++    await tester.pumpAndSettle();
++    expect(find.text('ctx Отмена'), findsOneWidget);
++    expect(find.text('plain Отмена'), findsOneWidget);
++    expect(find.text('Язык'), findsOneWidget);
++    expect(AppLocale.current, AppLocale.ru);
++    expect(Localizations.localeOf(tester.element(find.byType(_Page))), AppLocale.ru);
++    final prefs = await SharedPreferences.getInstance();
++    expect(prefs.getString(AppLanguageController.prefsKey), 'ru');
++  });
++
++  testWidgets('a stored Russian choice is there from the first frame', (tester) async {
++    SharedPreferences.setMockInitialValues({AppLanguageController.prefsKey: 'ru'});
++    await AppLanguageController.load();
++    expect(AppLanguageController.initial, AppLanguage.ru);
++    await pump(tester);
++    expect(find.text('ctx Отмена'), findsOneWidget);
++  });
++
+   testWidgets('a stored choice is there from the first frame', (tester) async {
+*** End Patch

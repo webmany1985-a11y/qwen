@@ -1,0 +1,65 @@
+diff --git a/app/lib/l10n/parts/workshop_installed_ru.arb b/app/lib/l10n/parts/workshop_installed_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/workshop_installed_ru.arb
+@@ -0,0 +1,60 @@
++{
++  "@@locale": "ru",
++  "workshopInstalledEmptyTitle": "В мастерской пока ничего не установлено",
++  "workshopInstalledEmptyMessage": "Питомцы и компаньоны, которых ты получишь в разделе «Обзор», появятся здесь.",
++  "workshopInstalledEmptyAction": "Обзор",
++  "workshopInstalledLoadFailedTitle": "Не удалось прочитать список установленных",
++  "workshopInstalledLoadStale": "Не удалось повторно прочитать данные этого телефона. Показан последний результат.",
++  "workshopInstalledCatalogStale": "Сведения об обновлениях и отзывах могут быть устаревшими.",
++  "workshopInstalledCatalogUnknown": "Сведения об обновлениях и отзывах сейчас недоступны.",
++  "workshopInstalledStatusUpdate": "Доступно обновление",
++  "workshopInstalledStatusWithdrawn": "Эта версия отозвана",
++  "workshopInstalledStatusOtherOrigin": "Из другой мастерской",
++  "workshopInstalledStatusNotListed": "Сейчас отсутствует в мастерской",
++  "workshopInstalledStatusCompanionOff": "Компаньоны пока выключены",
++  "workshopInstalledStatusRewritten": "Отличается от версии с таким же номером в мастерской",
++  "workshopInstalledStatusRemoving": "Удаление…",
++  "workshopInstalledStatusRemoveFailed": "Не удалось удалить",
++  "workshopInstalledStatusRemoved": "Удалено",
++  "workshopInstalledIssueBroken": "Этот пакет повреждён",
++  "workshopInstalledIssueUnreadable": "Не удалось прочитать этот пакет",
++  "workshopInstalledIssueRecord": "Запись об установке не совпадает",
++  "workshopInstalledIssueOther": "С этим материалом что-то не так",
++  "workshopInstalledNoteBroken": "Этот пакет повреждён и может не работать.",
++  "workshopInstalledNoteUnreadable": "Не удалось прочитать файлы этого пакета.",
++  "workshopInstalledNoteRecord": "Запись об установке не совпадает.",
++  "workshopInstalledNoteOther": "С этим материалом что-то не так, и прочитать дополнительные сведения не удалось.",
++  "workshopInstalledNoteUntrusted": "Записи об установке нельзя доверять, поэтому удалить материал отсюда не получится.",
++  "workshopInstalledNoteOtherOrigin": "Материал получен из другой мастерской, поэтому проверить его обновления здесь нельзя.",
++  "workshopInstalledNoteNotListed": "Сейчас мастерская не показывает этот материал. Копия на телефоне не затрагивается.",
++  "workshopInstalledNoteRewritten": "У версии с таким же номером в мастерской другое содержимое. Копия на телефоне не изменялась.",
++  "workshopInstalledNoteMinApp": "Для текущей версии в мастерской требуется более новая версия приложения.",
++  "workshopInstalledNoteUnavailable": "Текущую версию в мастерской сейчас нельзя установить.",
++  "workshopInstalledNoteGone": "Этого материала больше нет на телефоне.",
++  "workshopInstalledNoteUnread": "Сейчас не удаётся прочитать записи об установке на этом телефоне. Показано их предыдущее состояние.",
++  "workshopInstalledRemoveFailed": "Не удалось удалить. {reason}",
++  "@workshopInstalledRemoveFailed": {
++    "placeholders": {
++      "reason": {
++        "type": "String"
++      }
++    }
++  },
++  "workshopInstalledFactKind": "Тип",
++  "workshopInstalledFactId": "ID материала",
++  "workshopInstalledFactOrigin": "Источник",
++  "workshopInstalledFactLocalId": "Локальный ID",
++  "workshopInstalledRemoveTitle": "Удалить «{title}»?",
++  "@workshopInstalledRemoveTitle": {
++    "placeholders": {
++      "title": {
++        "type": "String"
++      }
++    }
++  },
++  "workshopInstalledRemoveMessage": "Копия на этом телефоне будет удалена. Чтобы использовать её снова, получи материал из мастерской ещё раз.",
++  "workshopInstalledRemoveNoReinstall": "Сейчас мастерская не показывает этот материал, поэтому получить его снова может не получиться.",
++  "workshopInstalledRemovedRefreshIssue": "Удалено, но список не удалось обновить. Потяни вниз, чтобы обновить его.",
++  "workshopInstalledRemovedLocalIssue": "Удалено, но некоторые разделы ещё не обновились. Открой приложение заново, чтобы синхронизировать их.",
++  "workshopInstalledDismissFailure": "Понятно"
++}

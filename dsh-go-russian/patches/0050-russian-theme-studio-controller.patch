@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: add Russian Theme Studio import and validation messages
+
+---
+ app/lib/ui/settings/appearance/theme_studio_controller.dart | 27 ++++++++++++----------
+ 1 file changed, 16 insertions(+), 11 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
+@@ -32,2 +32,3 @@ const _fontExtensions = ['.ttf', '.otf'];
+ 
+-String _t(String zh, String en) => AppLocale.isEnglish ? en : zh;
++String _t(String zh, String en, String ru) =>
++    AppLocale.isEnglish ? en : AppLocale.isRussian ? ru : zh;
+@@ -142,2 +143,2 @@ class ThemeStudioController extends ChangeNotifier {
+       id: id,
+-      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
++      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : AppLocale.isRussian ? '${base.name} · Своя тема' : '${base.name} · 自定义',
+@@ -343,4 +344,4 @@ class ThemeStudioController extends ChangeNotifier {
+     } on ThemeImportException catch (e) {
+       fail(themeImportProblemText(e, english: AppLocale.isEnglish));
+     } on Object {
+-      fail(_t('读取图片失败。', 'Could not read the image.'));
++      fail(_t('读取图片失败。', 'Could not read the image.', 'Не удалось прочитать изображение.'));
+@@ -351,3 +352,3 @@ class ThemeStudioController extends ChangeNotifier {
+     // The stored name takes the type the bytes really are, whatever the picked file was called.
+     final extension = themeImageExtensions.where((e) => themeImageHeaderMatches('x$e', bytes)).firstOrNull;
+-    if (extension == null) return fail(_t('这不是 PNG、WebP 或 GIF 图片。', 'Not a PNG, WebP or GIF image.'));
++    if (extension == null) return fail(_t('这不是 PNG、WebP 或 GIF 图片。', 'Not a PNG, WebP or GIF image.', 'Это не изображение PNG, WebP или GIF.'));
+@@ -363,3 +364,3 @@ class ThemeStudioController extends ChangeNotifier {
+       );
+     } on ThemeValidationException catch (e) {
+-      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).'));
++      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).', 'Изображение не прошло проверку (${e.code}).'));
+@@ -399,4 +400,4 @@ class ThemeStudioController extends ChangeNotifier {
+     } on ThemeImportException catch (e) {
+       fail(themeImportProblemText(e, english: AppLocale.isEnglish));
+     } on Object {
+-      fail(_t('读取字体失败。', 'Could not read the font.'));
++      fail(_t('读取字体失败。', 'Could not read the font.', 'Не удалось прочитать шрифт.'));
+@@ -405,3 +406,3 @@ class ThemeStudioController extends ChangeNotifier {
+   /// Makes [bytes], picked as the file [pickedName], the font of [role].
+   Future<void> useFont(ThemeFontRole role, String pickedName, Uint8List bytes) async {
+-    if (!isValidThemeFontBytes(bytes)) return fail(_t('这不是有效的 TTF/OTF 字体。', 'Not a valid TTF/OTF font.'));
++    if (!isValidThemeFontBytes(bytes)) return fail(_t('这不是有效的 TTF/OTF 字体。', 'Not a valid TTF/OTF font.', 'Это некорректный файл шрифта TTF/OTF.'));
+@@ -465,15 +466,17 @@ class ThemeStudioController extends ChangeNotifier {
+   String? get saveBlocker {
+     final pack = forSave;
+-    if (pack.name.isEmpty) return _t('请填写主题名称。', 'Please enter a theme name.');
++    if (pack.name.isEmpty) return _t('请填写主题名称。', 'Please enter a theme name.', 'Укажите название темы.');
+     if (!isValidThemeId(pack.id) || ThemePack.builtInById(pack.id) != null) {
+       return _t(
+         '主题 ID 只能用小写字母、数字和连字符，且不能和内置主题重名。',
+         'The ID takes lower-case letters, digits and hyphens, and cannot be a built-in theme\'s.',
++        'Идентификатор темы может содержать только строчные латинские буквы, цифры и дефисы и не должен совпадать со встроенной темой.',
+       );
+     }
+     if (!savesOverInitial && existingIds.contains(pack.id)) {
+       return _t(
+         '主题 ID「${pack.id}」已经有了，换一个以免盖掉原来的主题。',
+         'A theme with ID "${pack.id}" already exists. Pick another ID so it is not replaced.',
++        'Тема с идентификатором «${pack.id}» уже существует. Выберите другой, чтобы не перезаписать её.',
+       );
+     }
+@@
+-      return _t('文字和印章样式要先填 1–4 个字。', 'The glyph and seal styles need 1–4 characters.');
++      return _t('文字和印章样式要先填 1–4 个字。', 'The glyph and seal styles need 1–4 characters.', 'Для стилей с символом или печатью укажите от 1 до 4 символов.');
+@@
+-      return _t('请先选一张主视觉图。', 'Pick a hero image first.');
++      return _t('请先选一张主视觉图。', 'Pick a hero image first.', 'Сначала выберите главное изображение.');
+@@
+       return _t(
+         '还缺素材文件：${missing.join('、')}。请在用到它的地方重新选一个。',
+         'Missing files: ${missing.join(', ')}. Pick them again where they are used.',
++        'Не найдены файлы ресурсов: ${missing.join(', ')}. Выберите их заново в соответствующих настройках.',
+       );
+*** End Patch

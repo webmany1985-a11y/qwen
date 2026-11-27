@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: set Russian language metadata in Tavern EPUB exports
+
+---
+ app/lib/ui/tavern/tavern_storybook_page.dart | 5 ++++-
+ app/test/tavern/tavern_storybook_test.dart   | 9 +++++++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/app/lib/ui/tavern/tavern_storybook_page.dart b/app/lib/ui/tavern/tavern_storybook_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/tavern/tavern_storybook_page.dart
++++ b/app/lib/ui/tavern/tavern_storybook_page.dart
+@@ -121,8 +121,13 @@
+   void _epub() {
+     final l10n = context.l10n;
+     final story = _story();
++    final languageCode = Localizations.localeOf(context).languageCode;
+     final words = TavernBookWords(
+-      language: Localizations.localeOf(context).languageCode == 'zh' ? 'zh-CN' : 'en',
++      language: switch (languageCode) {
++        'zh' => 'zh-CN',
++        'ru' => 'ru',
++        _ => 'en',
++      },
+       contents: l10n.tavernStorybookContents,
+       chapter: l10n.tavernStorybookChapter,
+       madeWith: l10n.tavernStorybookMadeWith,
+diff --git a/app/test/tavern/tavern_storybook_test.dart b/app/test/tavern/tavern_storybook_test.dart
+index 0000000..0000000 100644
+--- a/app/test/tavern/tavern_storybook_test.dart
++++ b/app/test/tavern/tavern_storybook_test.dart
+@@ -84,6 +84,23 @@
+       expect(a.findFile('OEBPS/cover.xhtml'), isNull); // no picture, no cover page
+     });
+ 
++    test('writes the Russian language tag when requested', () {
++      const russianWords = TavernBookWords(
++        language: 'ru',
++        contents: 'Содержание',
++        chapter: _chapter,
++        madeWith: 'Создано в DSH Go',
++      );
++      final bytes = buildTavernEpub(
++        const TavernStory(title: 'Ночь', byline: 'Автор', lines: []),
++        russianWords,
++        id: 'ru1',
++        modified: DateTime.utc(2026, 11, 10),
++      );
++      final a = ZipDecoder().decodeBytes(bytes);
++      expect(utf8.decode(a.findFile('OEBPS/content.opf')!.content), contains('<dc:language>ru</dc:language>'));
++    });
++
+     test('takes the character\'s picture as its cover', () {
+       final a = book(TavernStory(title: '雨夜', byline: '林晚 和 你', lines: const [], cover: _png));
+       expect(a.findFile('OEBPS/images/cover.png'), isNotNull);
+--
+2.43.0

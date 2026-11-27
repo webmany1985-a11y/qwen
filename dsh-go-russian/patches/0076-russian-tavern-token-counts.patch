@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: format Tavern token counts in Russian
+
+---
+ app/lib/tavern/tavern_session_usage.dart       | 5 ++++-
+ app/lib/ui/tavern/tavern_usage_page.dart       | 9 +++++----
+ app/lib/ui/tavern/tavern_stage_panel.dart      | 5 +++--
+ app/test/tavern/tavern_session_usage_test.dart | 2 ++
+ 4 files changed, 12 insertions(+), 7 deletions(-)
+
+diff --git a/app/lib/tavern/tavern_session_usage.dart b/app/lib/tavern/tavern_session_usage.dart
+index 0000000..0000000 100644
+--- a/app/lib/tavern/tavern_session_usage.dart
++++ b/app/lib/tavern/tavern_session_usage.dart
+@@ -5,4 +5,5 @@
+ import 'package:dsh_tavern/dsh_tavern.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:intl/intl.dart';
+ 
+ import 'tavern_provider.dart';
+@@ -125,10 +126,11 @@
+ /// A token count at a glance: 8,421 as it is; 12,345 as 1.2万 (or 12.3k).
+-String tavernTokenCount(int tokens, {required bool zh}) {
++String tavernTokenCount(int tokens, {required bool zh, bool russian = false}) {
+   if (tokens < 10000) return '$tokens';
+   if (zh) {
+     final wan = tokens / 10000;
+     return '${wan >= 100 ? wan.round() : wan.toStringAsFixed(1)}万';
+   }
++  if (russian) return NumberFormat.compact(locale: 'ru').format(tokens);
+   final k = tokens / 1000;
+   return k >= 1000 ? '${(k / 1000).toStringAsFixed(1)}M' : '${k >= 100 ? k.round() : k.toStringAsFixed(1)}k';
+ }
+diff --git a/app/lib/ui/tavern/tavern_usage_page.dart b/app/lib/ui/tavern/tavern_usage_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/tavern/tavern_usage_page.dart
++++ b/app/lib/ui/tavern/tavern_usage_page.dart
+@@ -31,5 +31,6 @@
+     final quiet = theme.textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary, height: 1.5);
+     final zh = Localizations.localeOf(context).languageCode == 'zh';
++    final russian = Localizations.localeOf(context).languageCode == 'ru';
+     final all = ref.watch(tavernAllUsageProvider).value;
+     final names = {
+       for (final c in ref.watch(tavernCharactersProvider).value ?? const <TavernCharacter>[]) c.id: c.name,
+@@ -59,1 +60,1 @@
+-                  value: tavernTokenCount(all.fold(0, (n, c) => n + c.usage.prompt), zh: zh),
++                  value: tavernTokenCount(all.fold(0, (n, c) => n + c.usage.prompt), zh: zh, russian: russian),
+@@ -72,1 +73,1 @@
+-                  value: tavernTokenCount(all.fold(0, (n, c) => n + c.usage.completion), zh: zh),
++                  value: tavernTokenCount(all.fold(0, (n, c) => n + c.usage.completion), zh: zh, russian: russian),
+@@ -106,1 +107,1 @@
+-                    l10n.tavernUsageChatReplies(c.usage.replies, tavernTokenCount(c.usage.completion, zh: zh)),
++                    l10n.tavernUsageChatReplies(c.usage.replies, tavernTokenCount(c.usage.completion, zh: zh, russian: russian)),
+@@ -109,1 +110,1 @@
+-                  value: Text(tavernTokenCount(c.total, zh: zh)),
++                  value: Text(tavernTokenCount(c.total, zh: zh, russian: russian)),
+diff --git a/app/lib/ui/tavern/tavern_stage_panel.dart b/app/lib/ui/tavern/tavern_stage_panel.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/tavern/tavern_stage_panel.dart
++++ b/app/lib/ui/tavern/tavern_stage_panel.dart
+@@ -1512,5 +1512,6 @@
+     final l10n = context.l10n;
+     final theme = Theme.of(context);
+     final quiet = theme.textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary);
+     final zh = Localizations.localeOf(context).languageCode == 'zh';
++    final russian = Localizations.localeOf(context).languageCode == 'ru';
+     // Nothing reported yet: no section to say so.
+@@ -1537,1 +1538,1 @@
+-                value: tavernTokenCount(usage.prompt, zh: zh),
++                value: tavernTokenCount(usage.prompt, zh: zh, russian: russian),
+@@ -1547,1 +1548,1 @@
+-                value: tavernTokenCount(usage.completion, zh: zh),
++                value: tavernTokenCount(usage.completion, zh: zh, russian: russian),
+diff --git a/app/test/tavern/tavern_session_usage_test.dart b/app/test/tavern/tavern_session_usage_test.dart
+index 0000000..0000000 100644
+--- a/app/test/tavern/tavern_session_usage_test.dart
++++ b/app/test/tavern/tavern_session_usage_test.dart
+@@ -54,4 +54,6 @@
+     expect(tavernTokenCount(12345, zh: false), '12.3k');
+     expect(tavernTokenCount(123456, zh: false), '123k');
+     expect(tavernTokenCount(2500000, zh: false), '2.5M');
++    expect(tavernTokenCount(12345, zh: false, russian: true), contains('тыс.'));
++    expect(tavernTokenCount(1234567, zh: false, russian: true), contains('млн'));
+   });
+--
+2.43.0

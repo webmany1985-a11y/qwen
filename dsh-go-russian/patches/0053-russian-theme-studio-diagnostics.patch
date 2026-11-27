@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate Theme Studio validation diagnostics into Russian
+
+---
+ app/lib/ui/settings/appearance/theme_studio_problems.dart | 48 +++++++++++++--
+ 1 file changed, 42 insertions(+), 6 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_problems.dart b/app/lib/ui/settings/appearance/theme_studio_problems.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_problems.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_problems.dart
+@@ -83,15 +83,57 @@ const _fieldNames = <String, (String, String)>{
+   'emptyState.suggestionsDisplay': ('建议卡', 'Suggestions'),
+ };
+ 
++const _fieldNamesRu = {
++  'id': 'Идентификатор темы',
++  'name': 'Название темы',
++  'description': 'Краткое описание',
++  'title': 'Название',
++  'title.zh': 'Название на китайском',
++  'title.en': 'Название на английском',
++  'tags': 'Теги',
++  'tag': 'Тег',
++  'author': 'Автор',
++  'license': 'Лицензия',
++  'source': 'Ссылка на источник',
++  'palette.seed': 'Акцентный цвет',
++  'palette.seedDark': 'Акцентный цвет в тёмной теме',
++  'palette.tintHue': 'Оттенок фона и текста',
++  'palette.tintChroma': 'Насыщенность оттенка',
++  'palette.glowOpacity': 'Интенсивность свечения',
++  'surfaces.preset': 'Стиль поверхностей',
++  'surfaces.chromeBlur': 'Размытие верхней панели',
++  'surfaces.sheetBlur': 'Размытие панелей',
++  'surfaces.cardOpacity': 'Непрозрачность карточек',
++  'surfaces.backdropImage': 'Фоновое изображение',
++  'surfaces.backdropOpacity': 'Непрозрачность фона',
++  'surfaces.backdropBlur': 'Размытие фона',
++  'typography.uiFont': 'Шрифт интерфейса',
++  'typography.readingFont': 'Шрифт ответов',
++  'typography.headingFont': 'Шрифт заголовков',
++  'typography.codeFont': 'Шрифт кода',
++  'shapes.cornerScale': 'Общее скругление углов',
++  'shapes.cornerStyle': 'Стиль углов',
++  'components.headerStyle': 'Верхняя панель',
++  'components.composerStyle': 'Поле ввода',
++  'components.sendButtonStyle': 'Кнопка отправки',
++  'components.userBubbleStyle': 'Мои сообщения',
++  'components.assistantStyle': 'Ответы',
++  'components.codeBlockStyle': 'Блоки кода',
++  'emptyState.layout': 'Макет нового чата',
++  'emptyState.greeting': 'Приветствие',
++  'emptyState.subtitle': 'Подзаголовок',
++};
++
+ /// The control's name for [path], or null when no control edits it.
+-String? _fieldName(String path, bool english) {
+-  String? pick((String, String)? names) => names == null ? null : (english ? names.$2 : names.$1);
++String? _fieldName(String path, bool english, bool russian) {
++  if (russian) {
+    final russianName = _fieldNamesRu[path];
+    if (russianName != null) return russianName;
+  }
++  String? pick((String, String)? names) => names == null ? null : (english ? names.$2 : names.$1);
+   if (pick(_fieldNames[path]) case final name?) return name;
+   for (final (mode, zh, en) in const [('light', '浅色', 'Light'), ('dark', '深色', 'Dark')]) {
+     final prefix = 'palette.$mode.';
+     if (!path.startsWith(prefix)) continue;
+-    final color = studioColorName(path.substring(prefix.length), english: english);
+-    return color == null ? null : '${english ? en : zh} · $color';
++    final color = studioColorName(path.substring(prefix.length), english: english, russian: russian);
++    return color == null ? null : '${english ? en : russian ? (mode == 'dark' ? 'Тёмная тема' : 'Светлая тема') : zh} · $color';
+@@ -122,8 +150,29 @@ String studioProblemText(String message) {
+   final english = AppLocale.isEnglish;
++  final russian = AppLocale.isRussian;
+   final unknown = RegExp(r'^Unknown theme\.json field: (.+)$').firstMatch(message);
+   if (unknown != null) {
+-    return english ? 'There is no field called "${unknown[1]}".' : '不认识「${unknown[1]}」这一项。';
++    return english ? 'There is no field called "${unknown[1]}".' : russian ? 'Неизвестный параметр theme.json: "${unknown[1]}".' : '不认识「${unknown[1]}」这一项。';
+   }
+-  final known = _fieldName(path, english);
++  final known = _fieldName(path, english, russian);
+   if (english) return known == null ? message : '$known $rule';
++  if (russian) {
++    final name = '«${known ?? path}»';
++    final range = RegExp(r'between (\S+) and (\S+)$').firstMatch(rule);
++    if (rule.startsWith('must be between ') && range != null) return '$name должно быть в диапазоне ${_plain(range[1]!)}–${_plain(range[2]!)}.';
++    if (rule.startsWith('is not supported') || rule.startsWith('is not a supported')) return 'Значение $name не поддерживается.';
++    if (rule == 'is invalid') return 'Некорректное значение параметра $name.';
++    if (rule.startsWith('must be #RRGGBB')) return 'Цвет для $name нужно указать в формате #RRGGBB.';
++    if (rule.contains('or a local ')) return 'Для $name выберите встроенный шрифт или файл шрифта из пакета.';
++    if (rule.startsWith('must be a local ')) return 'Для $name выберите файл из пакета.';
++    if (rule.startsWith('is required when ')) return 'Не заполнен обязательный параметр $name.';
++    if (rule == 'must be a boolean') return 'Параметр $name должен иметь значение true или false.';
++    if (rule == 'must be an object' || rule == 'must be a string') return 'Неверный формат параметра $name.';
++    if (rule == 'needs zh or en') return 'Для $name укажите хотя бы китайское или английское название.';
++    final length = RegExp(r'^must be (?:non-empty up to|1 to) (\d+) char').firstMatch(rule);
++    if (length != null) return 'Для $name укажите от 1 до ${length[1]} символов.';
++    if (path == 'tags' && rule.contains('unique')) return 'Теги не должны повторяться.';
++    if (path == 'tags') return 'Можно указать не более 8 тегов.';
++    if (path == 'source') return 'Ссылка на источник должна начинаться с https://.';
++    return 'Некорректное значение параметра $name.';
++  }
+   final name = '「${known ?? path}」';
+*** End Patch

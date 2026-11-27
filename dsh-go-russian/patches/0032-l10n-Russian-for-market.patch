@@ -1,0 +1,113 @@
+diff --git a/app/lib/l10n/parts/market_ru.arb b/app/lib/l10n/parts/market_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/market_ru.arb
+@@ -0,0 +1,108 @@
++{
++  "@@locale": "ru",
++  "marketSectionOfficial": "Официальные",
++  "marketSectionAdapted": "Для DSH Go",
++  "marketSectionAll": "Все",
++  "marketSectionLoading": "Загрузка…",
++  "marketSectionFailed": "Не удалось загрузить официальный каталог",
++  "marketSectionEmpty": "Пока ничего нет",
++  "marketTierOfficial": "Официальный",
++  "marketTierAdapted": "Для DSH Go",
++  "marketRiskMedium": "Средний риск",
++  "marketRiskHigh": "Высокий риск",
++  "marketFlagInstallScripts": "Запускает скрипты установки",
++  "marketFlagInstallScriptsBody": "Во время установки запускает собственные скрипты пакета (preinstall, install или postinstall)",
++  "marketFlagNativeCode": "Нативный код",
++  "marketFlagNativeCodeBody": "Содержит скомпилированный нативный код (.node, binding.gyp или бинарные файлы), который нельзя прочитать как исходный код",
++  "marketFlagShell": "Выполняет команды",
++  "marketFlagShellBody": "Код запускает системные команды (child_process)",
++  "marketFlagNetwork": "Доступ к сети",
++  "marketFlagNetworkBody": "Код отправляет сетевые запросы (fetch, http, WebSocket)",
++  "marketFlagFilesystem": "Записывает за пределами рабочего пространства",
++  "marketFlagFilesystemBody": "Записывает данные по путям за пределами рабочего пространства",
++  "marketFlagObfuscated": "Сложно проверить",
++  "marketFlagObfuscatedBody": "Содержит большие минифицированные или обфусцированные файлы; трудно понять, что они делают",
++  "marketFlagNotAdapted": "Не адаптирован для DSH Go",
++  "marketFlagNotAdaptedBody": "Не объявляет нативный протокол DSH Go, поэтому в приложении у него нет встроенных экранов",
++  "marketFlagOtherBody": "Другой признак, обнаруженный автоматической проверкой",
++  "marketChecksTitle": "Автоматические проверки",
++  "marketChecksClean": "Рискованных признаков не обнаружено",
++  "marketChecksNote": "Признаки, обнаруженные автоматической проверкой; они не означают, что плагин вредоносный",
++  "marketCheckedOn": "Проверено: {date}",
++  "@marketCheckedOn": {
++    "placeholders": {
++      "date": {
++        "type": "String"
++      }
++    }
++  },
++  "marketScreenshot": "Снимок экрана {index}",
++  "@marketScreenshot": {
++    "placeholders": {
++      "index": {
++        "type": "int"
++      }
++    }
++  },
++  "marketRiskConfirmTitle": "У «{name}» обнаружены рискованные признаки",
++  "@marketRiskConfirmTitle": {
++    "placeholders": {
++      "name": {
++        "type": "String"
++      }
++    }
++  },
++  "marketRiskConfirmAction": "Всё равно установить",
++  "marketPinnedVersion": "Зафиксированная версия",
++  "marketRequiresApp": "Требуется DSH Go",
++  "marketNeedsApp": "Нужен DSH Go версии {version} или новее",
++  "@marketNeedsApp": {
++    "placeholders": {
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "marketUpdateAvailable": "Доступно обновление",
++  "marketBlockedTitle": "Эта версия отозвана",
++  "marketBlockedMessage": "Установленная версия {version} отозвана из каталога плагинов. Рекомендуется удалить её.",
++  "@marketBlockedMessage": {
++    "placeholders": {
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "marketBlockedRow": "Отозванная версия: рекомендуется удалить",
++  "marketBlockedBadge": "Отозвано",
++  "marketVerifying": "Проверка версии…",
++  "marketMismatchTitle": "Не удалось проверить версию",
++  "marketMismatchMessage": "Пакет {version} на npm не совпадает с пакетом, проверенным каталогом плагинов. Ничего не установлено.",
++  "@marketMismatchMessage": {
++    "placeholders": {
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "marketSubmit": "Предложить плагин",
++  "marketSubmitHint": "На GitHub; появится в каталоге после успешной автоматической проверки",
++  "marketLinkNotFound": "«{name}» не найден в каталоге плагинов",
++  "@marketLinkNotFound": {
++    "placeholders": {
++      "name": {
++        "type": "String"
++      }
++    }
++  },
++  "marketVerificationUnavailableTitle": "Не удалось проверить версию",
++  "marketVerificationUnavailableBody": "npm не вернул данные для проверки целостности. Установка не началась. Проверь подключение и попробуй ещё раз.",
++  "marketCombinedCount": "Плагинов: {count}",
++  "@marketCombinedCount": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  }
++}

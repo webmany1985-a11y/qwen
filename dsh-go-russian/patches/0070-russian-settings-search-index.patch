@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: index Russian settings search terms
+
+---
+ 3 files changed, 24 insertions(+), 6 deletions(-)
+
+diff --git a/app/lib/ui/settings/search/settings_search.dart b/app/lib/ui/settings/search/settings_search.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/search/settings_search.dart
++++ b/app/lib/ui/settings/search/settings_search.dart
+@@ -110,4 +110,4 @@ const searchLimit = 20;
+ /// The results for [query]: settings ([spots], pages and rows) and
+ /// 全部功能's cards ([features]), scored by how they matched plus how often
+-/// people come for them, best first, [searchLimit] at most. Matches in [zh]
+-/// and [en] alike. Without [androidFeatures], nothing that is Android's own
++/// people come for them, best first, [searchLimit] at most. Matches in [zh],
++/// [en] and [ru] alike. Without [androidFeatures], nothing that is Android's own
+@@ -116,5 +116,6 @@ List<SearchHit> searchSettings(
+   required List<FeatureSection> features,
+   required L10n zh,
+   required L10n en,
++  required L10n ru,
+   bool androidFeatures = true,
+   bool ios = false,
+@@ -126,5 +127,6 @@ List<SearchHit> searchSettings(
+     features: features,
+     zh: zh,
+     en: en,
++    ru: ru,
+     androidFeatures: androidFeatures,
+     ios: ios,
+@@ -139,6 +141,7 @@ class SettingsSearchIndex {
+     required Iterable<SettingSpot> spots,
+     required List<FeatureSection> features,
+     required L10n zh,
+     required L10n en,
++    required L10n ru,
+     bool androidFeatures = true,
+     bool ios = false,
+@@ -152,1 +155,1 @@ class SettingsSearchIndex {
+-          for (final l in [zh, en])
++          for (final l in [zh, en, ru])
+@@ -168,1 +171,1 @@ class SettingsSearchIndex {
+-            for (final l in [zh, en]) _Words(item.titleIn(l), const [], section.titleIn(l)),
++            for (final l in [zh, en, ru]) _Words(item.titleIn(l), const [], section.titleIn(l)),
+diff --git a/app/lib/ui/settings/search/settings_search_page.dart b/app/lib/ui/settings/search/settings_search_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/search/settings_search_page.dart
++++ b/app/lib/ui/settings/search/settings_search_page.dart
+@@ -258,0 +259,1 @@ final _searchIndexProvider = Provider.autoDispose.family<SettingsSearchIndex, _IndexKey>(
++    ru: lookupL10n(AppLocale.ru),
+diff --git a/app/test/settings/search/settings_search_test.dart b/app/test/settings/search/settings_search_test.dart
+index 0000000..0000000 100644
+--- a/app/test/settings/search/settings_search_test.dart
++++ b/app/test/settings/search/settings_search_test.dart
+@@ -25,2 +25,3 @@ import '../../shell/golden_harness.dart';
+ final _zh = lookupL10n(AppLocale.zhCN);
+ final _en = lookupL10n(AppLocale.en);
++final _ru = lookupL10n(AppLocale.ru);
+@@ -32,1 +33,1 @@ List<SearchHit> _search(String q) =>
+-    searchSettings(q, spots: SettingsIndex.spots, features: featureSections, zh: _zh, en: _en);
++    searchSettings(q, spots: SettingsIndex.spots, features: featureSections, zh: _zh, en: _en, ru: _ru);
+@@ -78,2 +79,2 @@ void main() {
+-      final index = SettingsSearchIndex(spots: [spot], features: const [], zh: _zh, en: _en);
+-      expect((titles, keywords), (2, 2));
++      final index = SettingsSearchIndex(spots: [spot], features: const [], zh: _zh, en: _en, ru: _ru);
++      expect((titles, keywords), (3, 3));
+@@ -96,1 +97,2 @@ void main() {
+           en: _en,
++          ru: _ru,
+@@ -104,0 +106,12 @@ void main() {
++    test('Russian titles and synonyms are searchable', () {
++      final spot = SettingSpot(
++        'russian-search',
++        page: SettingsPageId.about,
++        title: (l) => l.localeName == 'ru' ? 'Тёмный режим' : 'Dark mode',
++        keywords: (l) => l.localeName == 'ru' ? 'ночная тема' : 'dark',
++      );
++      final index = SettingsSearchIndex(spots: [spot], features: const [], zh: _zh, en: _en, ru: _ru);
++      expect(index.search('тёмный').single.spot, same(spot));
++      expect(index.search('ночная').single.spot, same(spot));
++    });
++
+-- 
+2.43.0

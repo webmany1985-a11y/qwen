@@ -1,0 +1,38 @@
+diff --git a/app/lib/l10n/parts/plugin_controls_ru.arb b/app/lib/l10n/parts/plugin_controls_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/plugin_controls_ru.arb
+@@ -0,0 +1,33 @@
++{
++  "@@locale": "ru",
++  "plugInputRequired": "Заполни это поле",
++  "plugInputInvalidValue": "Недопустимое значение",
++  "plugInputNumber": "Введи корректное число",
++  "plugInputBounds": "Введи значение от {min} до {max}",
++  "plugInputLength": "Используй от {min} до {max} символов",
++  "plugInputPattern": "Проверь формат",
++  "plugInputDate": "Выбери корректную дату",
++  "plugInputTime": "Выбери корректное время",
++  "plugInputUnavailable": "Этот компонент здесь не поддерживается",
++  "plugInputNoPassword": "Плагины не могут использовать поля пароля",
++  "plugInputBadBinding": "Привязка ввода должна указывать на путь к полю внутри data",
++  "plugInputDuplicateBinding": "Каждое поле можно привязать только к одному элементу ввода",
++  "plugInputNamedPattern": "Используй встроенный шаблон проверки",
++  "plugInputNestedForm": "Формы нельзя вкладывать друг в друга",
++  "plugInputSubmitMissing": "Для формы требуется действие отправки",
++  "plugInputTooLarge": "Слишком много содержимого. Сократи его и попробуй ещё раз.",
++  "plugInputCheckFields": "Проверь выделенные поля",
++  "plugInputFailed": "Не сохранено. Попробуй ещё раз.",
++  "plugInputSubmit": "Сохранить",
++  "plugInputChoose": "Выбрать",
++  "plugInputPrevious": "Назад",
++  "plugInputNext": "Далее",
++  "plugInputDecrease": "Уменьшить: {label}",
++  "plugInputIncrease": "Увеличить: {label}",
++  "plugInputRating": "{label}: {value} из {max}",
++  "plugInputFormula": "Формула неверна или превышен лимит формулы",
++  "plugInputDatePicker": "Дата плагина",
++  "plugInputTimePicker": "Время плагина",
++  "plugInputChoices": "Варианты плагина",
++  "plugInputGestureRequired": "Для этого эффекта нужно нажатие пользователя"
++}

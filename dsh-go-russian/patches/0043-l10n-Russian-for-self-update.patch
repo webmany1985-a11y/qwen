@@ -1,0 +1,60 @@
+diff --git a/app/lib/l10n/parts/self_update_ru.arb b/app/lib/l10n/parts/self_update_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/self_update_ru.arb
+@@ -0,0 +1,55 @@
++{
++  "@@locale": "ru",
++  "selfUpdateTransport": "Способ установки",
++  "selfUpdateSystem": "Обычная установка (по умолчанию)",
++  "selfUpdateShizuku": "Shizuku",
++  "selfUpdateAdb": "Локальный ADB",
++  "selfUpdateSecurityNote": "Для любого способа действуют проверки подписи APK и политики безопасности Android и производителя. Пропуск проверок не гарантируется. Root не поддерживается; при ошибке способ установки не переключается автоматически.",
++  "selfUpdateNativeConfirm": "Устанавливается только проверенное обновление этого приложения, при этом системное подтверждение остаётся обязательным. Авторизация Shizuku не означает согласие на установку. Управление телефоном и AI Shell можно не включать.",
++  "selfUpdateAuthorize": "Запросить разрешение Shizuku для обновлений",
++  "selfUpdateRefresh": "Обновить состояние подключения",
++  "selfUpdateShizukuStatus": "Shizuku: {status}",
++  "selfUpdateReady": "Авторизован",
++  "selfUpdatePermissionRequired": "Сначала установи, запусти и авторизуй Shizuku",
++  "selfUpdateUnsupportedIdentity": "Поддерживается только UID оболочки 2000; root и другие идентификаторы не поддерживаются",
++  "selfUpdateAdbHint": "Используется идентичность беспроводной отладки этого телефона; подключение начинается только после нажатия «Установить». Если сопряжения ещё нет, открой существующую инструкцию сопряжения Android Shell — включать управление телефоном или AI Shell не нужно. Коды сопряжения и порты не сохраняются и не записываются в журналы.",
++  "selfUpdatePairing": "Открыть инструкцию по сопряжению Android Shell",
++  "selfUpdateAdbPaired": "Локальный ADB сопряжён",
++  "selfUpdateAdbNotPaired": "Локальный ADB не сопряжён",
++  "selfUpdatePendingTitle": "Проверка результата установки",
++  "selfUpdatePendingMessage": "Установка ещё может выполняться. Автоматического повтора или переключения способа не будет. Проверь системные запросы, затем прочитай фактическое состояние установленного приложения.",
++  "selfUpdateUnknownTitle": "Результат установки неизвестен",
++  "selfUpdateUnknownMessage": "Истечение времени ожидания, потеря соединения или завершение процесса не доказывают, что установка не удалась. Автоматического повтора или переключения способа не будет. Сначала проверь фактическое состояние установленного приложения.",
++  "selfUpdateReadResult": "Прочитать фактическое состояние установки",
++  "selfUpdateVerifiedTitle": "Версия установки проверена",
++  "selfUpdateVerifiedVersion": "Текущая версия {version} (сборка {code}); проверено нативным компонентом.",
++  "selfUpdateFailedTitle": "Установка не завершена",
++  "selfUpdateFailedMessage": "Нативный компонент сообщил, что установка не удалась. Проверь системные запросы и код ошибки, затем явно выбери способ установки.",
++  "selfUpdateErrorCode": "Код ошибки: {code}",
++  "@selfUpdateShizukuStatus": {
++    "placeholders": {
++      "status": {
++        "type": "String"
++      }
++    }
++  },
++  "@selfUpdateVerifiedVersion": {
++    "placeholders": {
++      "version": {
++        "type": "String"
++      },
++      "code": {
++        "type": "int"
++      }
++    }
++  },
++  "@selfUpdateErrorCode": {
++    "placeholders": {
++      "code": {
++        "type": "String"
++      }
++    }
++  },
++  "selfUpdateEndWaiting": "Завершить ожидание",
++  "selfUpdateEndWaitingNote": "Завершай ожидание, только убедившись, что системная установка больше не выполняется. Удаление записи не отменяет системную установку и не запускает повтор или переключение способа. Системное подтверждение потребуется снова."
++}

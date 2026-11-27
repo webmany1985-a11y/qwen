@@ -1,0 +1,103 @@
+diff --git a/app/lib/l10n/parts/workshop_mine_ru.arb b/app/lib/l10n/parts/workshop_mine_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/workshop_mine_ru.arb
+@@ -0,0 +1,98 @@
++{
++  "@@locale": "ru",
++  "workshopMinePublish": "Отправить",
++  "workshopMinePublishHint": "После одобрения появится в разделе «Обзор»",
++  "workshopMineSignInTitle": "Публикации привязаны к аккаунту GitHub",
++  "workshopMineSignInMessage": "Войди, чтобы увидеть отправленные материалы.",
++  "workshopMineConsentTitle": "Ещё один шаг",
++  "workshopMineConsentMessage": "Мастерская проверяет твою личность через вход в GitHub. Дай согласие, чтобы увидеть свои публикации.",
++  "workshopMineConsentAction": "Подробнее",
++  "workshopMineEmptyTitle": "Публикаций пока нет",
++  "workshopMineEmptyMessage": "Создал питомца или компаньона? Поделись им, чтобы другие тоже могли использовать.",
++  "workshopMineEmptyFiltered": "Нет материалов с таким статусом",
++  "workshopMineLoadFailed": "Не удалось загрузить твои публикации",
++  "workshopMineStale": "Не удалось получить свежие данные. Показаны ранее загруженные.",
++  "workshopMineLoadMore": "Загрузить ещё",
++  "workshopMineStatusPending": "На проверке",
++  "workshopMineStatusApproved": "Одобрено",
++  "workshopMineStatusRejected": "Отклонено",
++  "workshopMineStatusWithdrawn": "Отозвано",
++  "workshopMineStatusDraft": "Черновик",
++  "workshopMineDetailTitle": "Публикация",
++  "workshopMineRefreshOne": "Обновить эту публикацию",
++  "workshopMineAboutPending": "Отправлено и ожидает проверки. После одобрения появится в разделе «Обзор».",
++  "workshopMineAboutApproved": "Одобрено. Доступно ли оно сейчас всем, смотри в разделе «Обзор».",
++  "workshopMineAboutRejected": "Не одобрено.",
++  "workshopMineAboutWithdrawn": "Отозвано. Отменить это действие нельзя.",
++  "workshopMineAboutDraft": "Загрузка файла ещё не завершена, поэтому он не отправлен на проверку.",
++  "workshopMineReviewReason": "Комментарий проверяющего",
++  "workshopMineWithdrawReason": "Причина отзыва",
++  "workshopMineWithdrawReasonHint": "Например: не тот файл, сначала хочу внести изменения",
++  "workshopMineCreatedAt": "Отправлено",
++  "workshopMineUpdatedAt": "Последнее обновление",
++  "workshopMineDetailStale": "Не удалось обновить эту публикацию. Показан ранее загруженный статус.",
++  "workshopMineAccountChanged": "Аккаунт изменился",
++  "workshopMineAccountChangedMessage": "Эта публикация принадлежит предыдущему аккаунту и больше не показывается.",
++  "workshopMineWithdraw": "Отозвать",
++  "workshopMineWithdrawConfirmTitle": "Отозвать эту публикацию?",
++  "workshopMineWithdrawConfirmMessage": "Отменить это действие нельзя. Если «{title}» уже опубликовано, скачать эту версию больше никто не сможет, а повторно опубликовать её под тем же номером версии не получится.",
++  "@workshopMineWithdrawConfirmMessage": {
++    "placeholders": {
++      "title": {
++        "type": "String"
++      }
++    }
++  },
++  "workshopMineWithdrawConfirm": "Отозвать",
++  "workshopMineWithdrawing": "Отзыв…",
++  "workshopMineWithdrawDone": "Публикация отозвана",
++  "workshopMineWithdrawUnknown": "Не удалось определить, отозвана ли публикация. Сначала проверь результат; пока не повторяй отзыв.",
++  "workshopMineWithdrawQuery": "Проверить результат",
++  "workshopMineWithdrawStill": "Публикация ещё не отозвана. Если хочешь, можешь повторить действие.",
++  "workshopMineWithdrawReconciled": "Теперь публикация отозвана.",
++  "workshopMineReasonEmpty": "Сначала укажи причину.",
++  "workshopMineReasonTooLong": "Не более {max} символов. Текст слишком длинный.",
++  "@workshopMineReasonTooLong": {
++    "placeholders": {
++      "max": {
++        "type": "String"
++      }
++    }
++  },
++  "workshopMineReasonBadChars": "В тексте есть недопустимые символы. Удали их и попробуй ещё раз.",
++  "workshopMineReasonRejected": "Эта причина не принята. Измени текст и попробуй ещё раз.",
++  "workshopReportTarget": "{title} · {version}",
++  "@workshopReportTarget": {
++    "placeholders": {
++      "title": {
++        "type": "String"
++      },
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "workshopReportReason": "Причина",
++  "workshopReportReasonHint": "Что с материалом не так, например нарушение прав или неподходящее содержимое",
++  "workshopReportNote": "Проверяющий рассмотрит жалобу. Сама по себе жалоба не удаляет материал.",
++  "workshopReportSubmit": "Отправить жалобу",
++  "workshopReportSending": "Отправка…",
++  "workshopReportDone": "Жалоба получена. Проверяющий рассмотрит её.",
++  "workshopReportSignInTitle": "Для жалобы нужен аккаунт GitHub",
++  "workshopReportSignInMessage": "Войди, чтобы отправить жалобу.",
++  "workshopReportConsentMessage": "Мастерская проверяет твою личность через вход в GitHub. Дай согласие, чтобы отправить жалобу.",
++  "workshopReportUnknownTitle": "Неизвестно, дошла ли жалоба",
++  "workshopReportUnknownMessage": "Предыдущая жалоба могла быть получена, а могла и нет; проверить это невозможно. Повторная отправка может создать дубликат.",
++  "workshopReportUnknownOther": "Эта жалоба относилась к {id} {version}.",
++  "@workshopReportUnknownOther": {
++    "placeholders": {
++      "id": {
++        "type": "String"
++      },
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "workshopReportUnknownAgain": "Понимаю, написать ещё раз"
++}

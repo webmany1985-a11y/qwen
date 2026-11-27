@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate Theme Studio JSON editor into Russian
+
+---
+ app/lib/ui/settings/appearance/theme_studio_json.dart | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_json.dart b/app/lib/ui/settings/appearance/theme_studio_json.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_json.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_json.dart
+@@ -49,2 +49,3 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+   void _check(String text) {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -60,6 +60,6 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+       _errorAt = at;
+       if (at == null) {
+-        _error = english ? 'This is not valid JSON.' : '这不是合法的 JSON。';
++        _error = english ? 'This is not valid JSON.' : russian ? 'Некорректный JSON.' : '这不是合法的 JSON。';
+       } else {
+         final line = '\n'.allMatches(text.substring(0, at)).length + 1;
+-        _error = english ? 'Not valid JSON near line $line. Tap here to go there.' : 'JSON 在第 $line 行附近写错了，点这里跳过去。';
++        _error = english ? 'Not valid JSON near line $line. Tap here to go there.' : russian ? 'Ошибка JSON около строки $line. Нажмите, чтобы перейти к ней.' : 'JSON 在第 $line 行附近写错了，点这里跳过去。';
+@@ -68,3 +68,3 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+     }
+     if (decoded is! Map<String, Object?>) {
+-      _error = english ? 'The whole text has to sit inside one pair of { }.' : '最外层要是一对花括号 { }。';
++      _error = english ? 'The whole text has to sit inside one pair of { }.' : russian ? 'Весь текст должен находиться внутри одной пары фигурных скобок { }.' : '最外层要是一对花括号 { }。';
+@@ -88,3 +88,3 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+   Future<void> _copy() async {
+     await Clipboard.setData(ClipboardData(text: _text.text));
+-    if (mounted) setState(() => _note = AppLocale.isEnglish ? 'Copied.' : '已复制。');
++    if (mounted) setState(() => _note = AppLocale.isEnglish ? 'Copied.' : AppLocale.isRussian ? 'Скопировано.' : '已复制。');
+@@ -111,2 +111,3 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+   Widget build(BuildContext context) {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -119,5 +120,5 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+         (keepsId
+             ? (english
+                   ? 'This theme keeps its ID "${c.pack.id}"; the ID here is ignored.'
+-                  : '正在编辑已有主题，ID 仍然是「${c.pack.id}」，这里写的 ID 不会生效。')
+-            : (english ? 'Looks good.' : '格式没问题。'));
++                  : russian ? 'У этой темы сохранится идентификатор «${c.pack.id}»; указанный здесь ID будет проигнорирован.' : '正在编辑已有主题，ID 仍然是「${c.pack.id}」，这里写的 ID 不会生效。')
++            : (english ? 'Looks good.' : russian ? 'Ошибок нет.' : '格式没问题。'));
+@@ -126,2 +127,2 @@ class _ThemeStudioJsonState extends State<ThemeStudioJson> {
+         SheetHeader(
+-          english ? 'Edit as JSON' : '直接编辑 JSON',
++          english ? 'Edit as JSON' : russian ? 'Редактировать JSON' : '直接编辑 JSON',
+@@ -135,1 +136,1 @@
+-              tooltip: english ? 'Copy' : '复制',
++              tooltip: english ? 'Copy' : russian ? 'Копировать' : '复制',
+@@ -141,1 +142,1 @@
+-              tooltip: english ? 'Paste' : '粘贴',
++              tooltip: english ? 'Paste' : russian ? 'Вставить' : '粘贴',
+@@ -190,1 +191,1 @@
+-                child: Text(english ? 'Apply' : '应用'),
++                child: Text(english ? 'Apply' : russian ? 'Применить' : '应用'),
+-- 
+2.43.0

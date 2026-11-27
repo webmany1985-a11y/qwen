@@ -1,0 +1,90 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate remaining simple Chinese fallback UI labels to Russian
+
+---
+ app/lib/ui/settings/appearance/theme_studio_preview.dart | 18 ++++++++++++----
+ app/lib/ui/chat/empty_state.dart                         |  2 +-
+ 2 files changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_preview.dart b/app/lib/ui/settings/appearance/theme_studio_preview.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_preview.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_preview.dart
+@@ -35,15 +35,29 @@ const _replyEn = '''## All set
+ 
+ A reply with `inline code` and a [link](https://example.com).
+ 
+ - Corners and spacing
+ - Colours and material
+ 
+ ```dart
+ // Apply the theme
+ Theme load(String id) {
+   return Theme('\$id.json', size: 16);
+ }
+ ```''';
+ 
++const _replyRu = '''## Готово
++
++Это пример ответа со `встроенным кодом` и [ссылкой](https://example.com).
++
++- Скругления и интервалы
++- Цвета и материалы
++
++```dart
++// Применить тему
++Theme load(String id) {
++  return Theme('\$id.json', size: 16);
++}
++```''';
++
+ /// One page of the app under [theme], scaled to fit: a stretch of conversation, or the new-chat page.
+ class ThemeStudioPreview extends StatefulWidget {
+@@ -69,3 +83,5 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+   final _idle = TextEditingController();
+-  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : '帮我整理一下这个文件夹');
++  late final _draft = TextEditingController(
++    text: AppLocale.isEnglish ? 'Tidy up this folder' : AppLocale.isRussian ? 'Наведи порядок в этой папке' : '帮我整理一下这个文件夹',
++  );
+@@ -112,3 +128,3 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+               crossAxisAlignment: CrossAxisAlignment.stretch,
+               children: [
+-                _Header(title: chat ? studioPreviewTitle : (AppLocale.isEnglish ? 'New chat' : '新对话')),
++                _Header(title: chat ? studioPreviewTitle : (AppLocale.isEnglish ? 'New chat' : AppLocale.isRussian ? 'Новый чат' : '新对话')),
+@@ -161,3 +177,3 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+           child: Semantics(
+             image: true,
+-            label: AppLocale.isEnglish ? 'Theme preview' : '主题预览',
++            label: AppLocale.isEnglish ? 'Theme preview' : AppLocale.isRussian ? 'Предпросмотр темы' : '主题预览',
+@@ -191,1 +207,1 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+-String get studioPreviewTitle => AppLocale.isEnglish ? 'Live preview' : '实时预览';
++String get studioPreviewTitle => AppLocale.isEnglish ? 'Live preview' : AppLocale.isRussian ? 'Предпросмотр в реальном времени' : '实时预览';
+@@ -199,4 +215,5 @@ class _Conversation extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+     final style = DshThemeStyle.of(context);
+@@ -211,2 +228,2 @@ class _Conversation extends StatelessWidget {
+           child: AssistantMessage(
+-            item: AssistantChatItem(id: 'a1', text: english ? _replyEn : _replyZh, reasoning: ''),
++            item: AssistantChatItem(id: 'a1', text: english ? _replyEn : russian ? _replyRu : _replyZh, reasoning: ''),
+@@ -222,1 +239,1 @@ class _Conversation extends StatelessWidget {
+-            child: UserBubble(text: english ? 'Now try it in dark mode' : '再换成深色看看'),
++            child: UserBubble(text: english ? 'Now try it in dark mode' : russian ? 'Теперь попробуй тёмную тему' : '再换成深色看看'),
+diff --git a/app/lib/ui/chat/empty_state.dart b/app/lib/ui/chat/empty_state.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/chat/empty_state.dart
++++ b/app/lib/ui/chat/empty_state.dart
+@@ -386,5 +386,5 @@ class _EmptyState extends StatelessWidget {
+                     collapsedShape: const Border(),
+                     leading: const Icon(AppIcons.tip, size: 18),
+-                    title: Text(AppLocale.isEnglish ? 'Quick start' : '快速上手'),
++                    title: Text(AppLocale.isEnglish ? 'Quick start' : AppLocale.isRussian ? 'Быстрый старт' : '快速上手'),
+                     children: [
+                       _suggestionsBlock(order, tipList, editorial),
+-- 
+2.43.0

@@ -1,0 +1,73 @@
+diff --git a/app/lib/l10n/parts/linux_ru.arb b/app/lib/l10n/parts/linux_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/linux_ru.arb
+@@ -0,0 +1,68 @@
++{
++  "@@locale": "ru",
++  "linuxTitle": "Среда Linux",
++  "linuxSubtitle": "Запускай gh, Python, git и другие инструменты командной строки прямо на этом телефоне",
++  "linuxSwitch": "Включить Linux",
++  "linuxStatus": "Состояние",
++  "linuxFirstHint": "При первом запуске скачивается базовая система размером 3,5 МБ и устанавливается — это занимает минуту или две. После этого запуск длится несколько секунд.",
++  "linuxMemoryNote": "Во включённом состоянии Linux использует примерно на 100 МБ больше памяти. При выключении эта память освобождается; чтобы включить Linux снова, потребуется заново открыть приложение.",
++  "linuxStateOn": "Включено",
++  "linuxStateOff": "Выключено",
++  "linuxStateInstalling": "Подготовка",
++  "linuxStateStopping": "Выключение",
++  "linuxStateFailed": "Ошибка",
++  "linuxStateUnavailable": "Недоступно",
++  "linuxStageDownload": "Загрузка базовой системы",
++  "linuxStageDisk": "Подготовка дисков",
++  "linuxStageBoot": "Запуск",
++  "linuxStageTools": "Установка инструментов",
++  "linuxEngineOffline": "Локальный движок не запущен. Запусти его, затем включи Linux.",
++  "linuxRequestFailed": "Не удалось связаться с движком. Попробуй ещё раз чуть позже.",
++  "linuxRestartRequired": "Linux остановлен. Открой приложение заново, чтобы включить его.",
++  "linuxReopenApp": "Открыть приложение заново",
++  "linuxReopenFailed": "Не удалось перезапустить приложение. Закрой его и открой снова.",
++  "linuxErrorWithCode": "Не удалось включить: {code}",
++  "@linuxErrorWithCode": {
++    "placeholders": {
++      "code": {
++        "type": "String"
++      }
++    }
++  },
++  "linuxReinstall": "Переустановить Linux",
++  "linuxReinstallHint": "Удаляет всё содержимое Linux; при следующем включении система установится заново",
++  "linuxReinstallAfterRestart": "Linux уже запускался в текущем сеансе приложения. Закрой и открой приложение заново, чтобы переустановить систему.",
++  "linuxReinstallTitle": "Переустановить Linux?",
++  "linuxReinstallBody": "Будет удалено всё содержимое Linux: установленные программы и пакеты Python, файлы, которые есть только внутри Linux, а также аккаунты, в которые ты там вошёл (например, gh). Файлы в рабочих пространствах чатов не затрагиваются.\n\nПереключатель останется выключенным; при следующем включении Linux будет скачан и установлен заново.",
++  "linuxRetainedRefused": "Существующие данные Linux больше нельзя использовать (обычно после обновления приложения), и приложение не станет перезаписывать их автоматически. Нажми «Переустановить Linux», чтобы удалить их, затем включи Linux для чистой установки. ({code})",
++  "@linuxRetainedRefused": {
++    "placeholders": {
++      "code": {
++        "type": "String"
++      }
++    }
++  },
++  "linuxReinstallRestart": "Linux уже запускался в текущем сеансе приложения, поэтому его данные ещё могут использоваться. Закрой и открой приложение заново, затем нажми «Переустановить Linux».",
++  "linuxReinstallFailed": "Не удалось переустановить: {code}",
++  "@linuxReinstallFailed": {
++    "placeholders": {
++      "code": {
++        "type": "String"
++      }
++    }
++  },
++  "linuxProxyTitle": "Сетевой прокси",
++  "linuxProxyFooter": "Применяется только к командам внутри Linux. Зеркала Gitee, Huawei Cloud и другие зеркала в Китае всегда подключаются напрямую.",
++  "linuxProxyMode": "Режим",
++  "linuxProxyInherit": "Как в приложении",
++  "linuxProxyDirect": "Без прокси",
++  "linuxProxyManual": "Вручную",
++  "linuxProxyHttp": "HTTP-прокси",
++  "linuxProxyHttps": "HTTPS-прокси",
++  "linuxProxyNoProxy": "Не использовать прокси для",
++  "linuxProxyUnset": "Не задано",
++  "linuxProxySameAsHttp": "Как HTTP",
++  "linuxProxyLoopbackNote": "127.0.0.1 означает этот телефон, а не твой компьютер.",
++  "linuxProxyUrlInvalid": "Введи адрес, начинающийся с http:// или https://, например http://127.0.0.1:7890",
++  "searchKwLinux": "Linux, терминал, командная строка, виртуальная машина, gh, GitHub CLI, python, pip, прокси"
++}

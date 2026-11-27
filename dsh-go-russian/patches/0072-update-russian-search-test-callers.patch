@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] test: update settings search callers for Russian index
+
+---
+ app/test/phone/ios_phone_settings_test.dart | 1 +
+ app/test/engine/harmony_reset_test.dart | 2 ++
+ app/test/state/android_features_test.dart | 2 ++
+ app/test/access/access_harmony_test.dart | 2 ++
+ app/test/wallpaper/wallpaper_search_test.dart | 2 ++
+ app/test/settings/media_settings_test.dart | 2 ++
+ app/test/settings/chat_suggestions_test.dart | 2 ++
+ 7 files changed, 14 insertions(+)
+
+diff --git a/app/test/phone/ios_phone_settings_test.dart b/app/test/phone/ios_phone_settings_test.dart
+index 0000000..0000000 100644
+--- a/app/test/phone/ios_phone_settings_test.dart
++++ b/app/test/phone/ios_phone_settings_test.dart
+@@ -16,6 +16,7 @@ void main() {
+         features: featureSections,
+         zh: lookupL10n(AppLocale.zhCN),
+         en: lookupL10n(AppLocale.en),
++        ru: lookupL10n(AppLocale.ru),
+         androidFeatures: false,
+         ios: ios,
+       ))
+diff --git a/app/test/engine/harmony_reset_test.dart b/app/test/engine/harmony_reset_test.dart
+index 0000000..0000000 100644
+--- a/app/test/engine/harmony_reset_test.dart
++++ b/app/test/engine/harmony_reset_test.dart
+@@ -29,2 +29,3 @@ final _zh = lookupL10n(AppLocale.zhCN);
+ final _en = lookupL10n(AppLocale.en);
++final _ru = lookupL10n(AppLocale.ru);
+ const _receipt = 'engine_reset_receipt';
+@@ -383,4 +384,5 @@ void main() {
+           zh: _zh,
+           en: _en,
++          ru: _ru,
+           androidFeatures: android,
+         ))
+diff --git a/app/test/state/android_features_test.dart b/app/test/state/android_features_test.dart
+index 0000000..0000000 100644
+--- a/app/test/state/android_features_test.dart
++++ b/app/test/state/android_features_test.dart
+@@ -89,1 +89,2 @@ final _zh = lookupL10n(AppLocale.zhCN);
+ final _en = lookupL10n(AppLocale.en);
++final _ru = lookupL10n(AppLocale.ru);
+@@ -237,3 +238,4 @@ void main() {
+         zh: _zh,
+         en: _en,
++        ru: _ru,
+         androidFeatures: android,
+@@ -524,3 +526,4 @@ void main() {
+             zh: _zh,
+             en: _en,
++            ru: _ru,
+             androidFeatures: false,
+diff --git a/app/test/access/access_harmony_test.dart b/app/test/access/access_harmony_test.dart
+index 0000000..0000000 100644
+--- a/app/test/access/access_harmony_test.dart
++++ b/app/test/access/access_harmony_test.dart
+@@ -50,1 +50,2 @@ final _zh = lookupL10n(AppLocale.zhCN);
+ final _en = lookupL10n(AppLocale.en);
++final _ru = lookupL10n(AppLocale.ru);
+@@ -440,3 +441,4 @@ void main() {
+         zh: _zh,
+         en: _en,
++        ru: _ru,
+         androidFeatures: android,
+diff --git a/app/test/wallpaper/wallpaper_search_test.dart b/app/test/wallpaper/wallpaper_search_test.dart
+index 0000000..0000000 100644
+--- a/app/test/wallpaper/wallpaper_search_test.dart
++++ b/app/test/wallpaper/wallpaper_search_test.dart
+@@ -10,2 +10,3 @@ void main() {
+   final zh = lookupL10n(AppLocale.zhCN);
+   final en = lookupL10n(AppLocale.en);
++  final ru = lookupL10n(AppLocale.ru);
+@@ -13,1 +14,1 @@ void main() {
+-    for (final h in searchSettings(q, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en))
++    for (final h in searchSettings(q, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en, ru: ru))
+diff --git a/app/test/settings/media_settings_test.dart b/app/test/settings/media_settings_test.dart
+index 0000000..0000000 100644
+--- a/app/test/settings/media_settings_test.dart
++++ b/app/test/settings/media_settings_test.dart
+@@ -19,1 +19,2 @@ final _zh = lookupL10n(AppLocale.zhCN);
+ final _en = lookupL10n(AppLocale.en);
++final _ru = lookupL10n(AppLocale.ru);
+@@ -33,1 +34,1 @@ void main() {
+-      final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], zh: _zh, en: _en);
++      final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], zh: _zh, en: _en, ru: _ru);
+diff --git a/app/test/settings/chat_suggestions_test.dart b/app/test/settings/chat_suggestions_test.dart
+index 0000000..0000000 100644
+--- a/app/test/settings/chat_suggestions_test.dart
++++ b/app/test/settings/chat_suggestions_test.dart
+@@ -125,2 +125,3 @@ void main() {
+     final zh = lookupL10n(AppLocale.zhCN);
+     final en = lookupL10n(AppLocale.en);
++    final ru = lookupL10n(AppLocale.ru);
+@@ -128,1 +129,1 @@ void main() {
+-      final hits = searchSettings(query, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en);
++      final hits = searchSettings(query, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en, ru: ru);
+-- 
+2.43.0

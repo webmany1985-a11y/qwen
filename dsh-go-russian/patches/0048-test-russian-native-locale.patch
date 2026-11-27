@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] test(l10n): cover Russian native plugin locale
+
+---
+ app/test/plugins/native/native_locale_test.dart | 33 +++++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)
+
+diff --git a/app/test/plugins/native/native_locale_test.dart b/app/test/plugins/native/native_locale_test.dart
+index 0000000..0000000 100644
+--- a/app/test/plugins/native/native_locale_test.dart
++++ b/app/test/plugins/native/native_locale_test.dart
+@@ -119,7 +119,30 @@ void main() {
+     contributions.close();
+     stream.close();
+   });
+ 
++  test('switching to Russian: plugins hear it before the app has rebuilt', () async {
++    final bridge = _LocaleBridge();
++    final container = ProviderContainer(overrides: nativeOverrides(bridge));
++    addTearDown(container.dispose);
++    final contributions = container.listen(nativeRawContributionsProvider, (_, _) {});
++    final stream = container.listen(nativeStreamProvider, (_, _) {});
++    await container.read(nativeRawContributionsProvider.future);
++    expect(container.read(nativeLocaleProvider), 'zh-CN');
++    expect(bridge.asked.toSet(), {'zh-CN'});
++    expect(bridge.streams, ['zh-CN']);
++
++    await container.read(appLanguageProvider.notifier).set(AppLanguage.ru);
++    expect(container.read(nativeLocaleProvider), 'ru');
++    expect(container.read(nativeCapsProvider).locale, 'ru');
++    await container.read(nativeRawContributionsProvider.future);
++    await _settle();
++    expect(bridge.asked.last, 'ru');
++    expect(container.read(nativeStreamProvider), isNotNull);
++    expect(bridge.streams.last, 'ru');
++    contributions.close();
++    stream.close();
++  });
++
+   test('following the system: a system language change is heard', () async {
+     final binding = TestWidgetsFlutterBinding.instance;
+     binding.platformDispatcher.localesTestValue = const [Locale('zh', 'CN')];
+@@ -139,7 +162,11 @@ void main() {
+     binding.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+     binding.handleLocaleChanged();
+     await _settle();
+     expect(locale.read(), 'en');
++    binding.platformDispatcher.localesTestValue = const [Locale('ru', 'RU')];
++    binding.handleLocaleChanged();
++    await _settle();
++    expect(locale.read(), 'ru');
+     locale.close();
+   });
+ }
+-- 
+2.43.0

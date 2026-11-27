@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: prefer localized built-in pet names in Russian
+
+---
+ app/lib/ui/pets/pet_settings_page.dart | 2 +-
+ app/lib/ui/pets/pet_picker.dart | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/app/lib/ui/pets/pet_settings_page.dart b/app/lib/ui/pets/pet_settings_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/pets/pet_settings_page.dart
++++ b/app/lib/ui/pets/pet_settings_page.dart
+@@ -42,1 +42,1 @@
+-    final name = AppLocale.isEnglish ? petNames[id] ?? packName ?? id : packName ?? petNames[id] ?? id;
++    final name = AppLocale.isEnglish || AppLocale.isRussian ? petNames[id] ?? packName ?? id : packName ?? petNames[id] ?? id;
+diff --git a/app/lib/ui/pets/pet_picker.dart b/app/lib/ui/pets/pet_picker.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/pets/pet_picker.dart
++++ b/app/lib/ui/pets/pet_picker.dart
+@@ -288,1 +288,1 @@
+-    final name = AppLocale.isEnglish ? petNames[id] ?? pack?.name ?? id : pack?.name ?? petNames[id] ?? id;
++    final name = AppLocale.isEnglish || AppLocale.isRussian ? petNames[id] ?? pack?.name ?? id : pack?.name ?? petNames[id] ?? id;

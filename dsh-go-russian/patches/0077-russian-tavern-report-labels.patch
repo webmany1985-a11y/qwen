@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate Tavern report count labels into Russian
+
+---
+ app/lib/ui/tavern/tavern_report_page.dart | 31 ++++++++++++++++---------------
+ 1 file changed, 16 insertions(+), 15 deletions(-)
+
+diff --git a/app/lib/ui/tavern/tavern_report_page.dart b/app/lib/ui/tavern/tavern_report_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/tavern/tavern_report_page.dart
++++ b/app/lib/ui/tavern/tavern_report_page.dart
+@@ -166,21 +166,22 @@
+ String _countName(BuildContext context, String key) {
+   final zh = Localizations.localeOf(context).languageCode == 'zh';
++  final russian = Localizations.localeOf(context).languageCode == 'ru';
+   const names = {
+-    'worldInfoBooks': ('世界书', 'Lorebooks'),
+-    'entriesStored': ('世界书条目', 'Lorebook entries'),
+-    'entriesEnabled': ('启用的条目', 'Entries on'),
+-    'entriesDisabled': ('关闭的条目', 'Entries off'),
+-    'regexScripts': ('正则脚本', 'Regex scripts'),
+-    'regexIncompatible': ('不兼容的正则', 'Regex that will not run'),
+-    'scripts': ('脚本', 'Scripts'),
+-    'helperScripts': ('酒馆助手脚本', 'Helper scripts'),
+-    'htmlFragments': ('HTML 片段', 'HTML fragments'),
+-    'assets': ('资源', 'Assets'),
+-    'embeddedFiles': ('内嵌文件', 'Embedded files'),
+-    'prompts': ('提示词', 'Prompts'),
+-    'macroOccurrences': ('宏', 'Macros'),
+-    'decoratorLines': ('装饰器', 'Decorators'),
++    'worldInfoBooks': ('世界书', 'Lorebooks', 'Лорбуки'),
++    'entriesStored': ('世界书条目', 'Lorebook entries', 'Записи в лорбуках'),
++    'entriesEnabled': ('启用的条目', 'Entries on', 'Включённые записи'),
++    'entriesDisabled': ('关闭的条目', 'Entries off', 'Отключённые записи'),
++    'regexScripts': ('正则脚本', 'Regex scripts', 'Регулярные выражения'),
++    'regexIncompatible': ('不兼容的正则', 'Regex that will not run', 'Несовместимые регулярные выражения'),
++    'scripts': ('脚本', 'Scripts', 'Скрипты'),
++    'helperScripts': ('酒馆助手脚本', 'Helper scripts', 'Скрипты-помощники'),
++    'htmlFragments': ('HTML 片段', 'HTML fragments', 'HTML-фрагменты'),
++    'assets': ('资源', 'Assets', 'Ресурсы'),
++    'embeddedFiles': ('内嵌文件', 'Embedded files', 'Встроенные файлы'),
++    'prompts': ('提示词', 'Prompts', 'Промпты'),
++    'macroOccurrences': ('宏', 'Macros', 'Макросы'),
++    'decoratorLines': ('装饰器', 'Decorators', 'Строки декораторов'),
+   };
+   final name = names[key];
+-  return name == null ? key : (zh ? name.$1 : name.$2);
++  return name == null ? key : (zh ? name.$1 : russian ? name.$3 : name.$2);
+ }
+--
+2.43.0

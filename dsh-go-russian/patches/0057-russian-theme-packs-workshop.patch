@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate theme pack and workshop entry UI into Russian
+
+---
+ app/lib/ui/settings/appearance/theme_packs_section.dart | 37 +++++++++++------
+ 1 file changed, 25 insertions(+), 12 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_packs_section.dart b/app/lib/ui/settings/appearance/theme_packs_section.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_packs_section.dart
++++ b/app/lib/ui/settings/appearance/theme_packs_section.dart
+@@ -41,12 +41,12 @@ final themePackPickerProvider = Provider<Future<File?> Function()>(
+-String themeImportProblemText(ThemeImportException error, {required bool english}) => switch (error.problem) {
+-  ThemeImportProblem.notAZip => english ? 'Selected file is not a valid ZIP archive.' : '所选文件不是有效的 ZIP 压缩包。',
+-  ThemeImportProblem.noPack => english ? 'No theme.json found in the archive.' : '压缩包中未找到 theme.json 清单。',
++String themeImportProblemText(ThemeImportException error, {required bool english, bool russian = false}) => switch (error.problem) {
++  ThemeImportProblem.notAZip => english ? 'Selected file is not a valid ZIP archive.' : russian ? 'Выбранный файл не является корректным ZIP-архивом.' : '所选文件不是有效的 ZIP 压缩包。',
++  ThemeImportProblem.noPack => english ? 'No theme.json found in the archive.' : russian ? 'В архиве не найден файл theme.json.' : '压缩包中未找到 theme.json 清单。',
+   ThemeImportProblem.badPack =>
+-    english ? 'Invalid theme.json (${error.detail ?? 'schema'}).' : '主题配置格式有误（${error.detail ?? 'schema'}）。',
++    english ? 'Invalid theme.json (${error.detail ?? 'schema'}).' : russian ? 'Некорректный theme.json (${error.detail ?? 'структура'}).' : '主题配置格式有误（${error.detail ?? 'schema'}）。',
+   ThemeImportProblem.missingAsset =>
+-    english ? 'Missing referenced asset: ${error.detail ?? ''}.' : '缺少主题引用的素材文件：${error.detail ?? ''}。',
++    english ? 'Missing referenced asset: ${error.detail ?? ''}.' : russian ? 'Не найден файл ресурса: ${error.detail ?? ''}.' : '缺少主题引用的素材文件：${error.detail ?? ''}。',
+   ThemeImportProblem.badAsset =>
+-    english ? 'Invalid image or font asset: ${error.detail ?? ''}.' : '主题图片或字体素材无效：${error.detail ?? ''}。',
+-  ThemeImportProblem.tooLarge => english ? 'Theme pack or asset exceeds size limits.' : '主题包或素材体积超出上限。',
+-  ThemeImportProblem.storage => english ? 'Could not write theme pack to local storage.' : '无法写入本地存储。',
++    english ? 'Invalid image or font asset: ${error.detail ?? ''}.' : russian ? 'Некорректное изображение или файл шрифта: ${error.detail ?? ''}.' : '主题图片或字体素材无效：${error.detail ?? ''}。',
++  ThemeImportProblem.tooLarge => english ? 'Theme pack or asset exceeds size limits.' : russian ? 'Тема или её ресурс превышает допустимый размер.' : '主题包或素材体积超出上限。',
++  ThemeImportProblem.storage => english ? 'Could not write theme pack to local storage.' : russian ? 'Не удалось сохранить тему в локальное хранилище.' : '无法写入本地存储。',
+ };
+@@ -71,2 +71,3 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+     if (_busy) return;
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -86,2 +87,2 @@
+-            ? (english ? 'Theme pack updated and applied.' : '主题包已更新并启用。')
+-            : (english ? 'Theme pack imported and applied.' : '主题包已导入并启用。'),
++            ? (english ? 'Theme pack updated and applied.' : russian ? 'Тема обновлена и применена.' : '主题包已更新并启用。')
++            : (english ? 'Theme pack imported and applied.' : russian ? 'Тема импортирована и применена.' : '主题包已导入并启用。'),
+@@ -94,1 +95,1 @@
+-         showBriefNotice(context, themeImportProblemText(error, english: english));
++         showBriefNotice(context, themeImportProblemText(error, english: english, russian: russian));
+@@ -98,1 +99,1 @@
+-        showBriefNotice(context, english ? 'Failed to import theme pack.' : '导入主题包失败。');
++        showBriefNotice(context, english ? 'Failed to import theme pack.' : russian ? 'Не удалось импортировать тему.' : '导入主题包失败。');
+@@ -108,2 +109,3 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+     if (_busy) return;
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -123,1 +125,1 @@
+-      showBriefNotice(context, english ? 'Exported $fileName ($where)' : '已导出 $fileName（$where）');
++      showBriefNotice(context, english ? 'Exported $fileName ($where)' : russian ? 'Экспортирован файл $fileName ($where)' : '已导出 $fileName（$where）');
+@@ -126,1 +128,1 @@
+-        showBriefNotice(context, themeImportProblemText(error, english: english));
++        showBriefNotice(context, themeImportProblemText(error, english: english, russian: russian));
+@@ -130,1 +132,1 @@
+-        showBriefNotice(context, english ? 'Failed to export theme pack.' : '导出主题包失败。');
++        showBriefNotice(context, english ? 'Failed to export theme pack.' : russian ? 'Не удалось экспортировать тему.' : '导出主题包失败。');
+@@ -139,2 +141,3 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+   Future<void> _removePack(ThemePack pack) async {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -151,1 +154,1 @@
+-    showBriefNotice(context, english ? 'Removed "${pack.displayName('en')}".' : '已移除「${pack.displayName('zh')}」。');
++    showBriefNotice(context, english ? 'Removed "${pack.displayName('en')}".' : russian ? 'Тема «${pack.displayName('ru')}» удалена.' : '已移除「${pack.displayName('zh')}」。');
+@@ -168,1 +171,1 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+-      AppLocale.isEnglish ? 'Saved and applied "${saved.displayName('en')}".' : '已保存并启用「${saved.displayName('zh')}」。',
++      AppLocale.isEnglish ? 'Saved and applied "${saved.displayName('en')}".' : AppLocale.isRussian ? 'Тема «${saved.displayName('ru')}» сохранена и применена.' : '已保存并启用「${saved.displayName('zh')}」。',
+@@ -170,2 +173,2 @@
+-          title: english ? 'Mist Glass (Default)' : '晨雾玻璃（默认）',
+-          subtitle: english ? 'Translucent glass chrome with ambient hue glow' : '半透明磨砂玻璃与柔和环境光晕',
++          title: english ? 'Mist Glass (Default)' : russian ? 'Матовая дымка (по умолчанию)' : '晨雾玻璃（默认）',
++          subtitle: english ? 'Translucent glass chrome with ambient hue glow' : russian ? 'Полупрозрачные стеклянные панели с мягким цветным свечением' : '半透明磨砂玻璃与柔和环境光晕',
+@@ -174,3 +177,4 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+   Widget build(BuildContext context) {
+     final english = AppLocale.isEnglish;
+-    final lang = english ? 'en' : 'zh';
++    final russian = AppLocale.isRussian;
++    final lang = english ? 'en' : russian ? 'ru' : 'zh';
+@@ -225,1 +229,1 @@
+-          title: english ? 'Create Custom Theme Pack' : '自定义并创建主题包',
++          title: english ? 'Create Custom Theme Pack' : russian ? 'Создать свою тему' : '自定义并创建主题包',
+@@ -227,1 +231,1 @@
+-              : '实时预览 · 任意色号、材质、本地字体与背景/插画自由组合',
++              : russian ? 'Предпросмотр в реальном времени · цвета, материалы, локальные шрифты и изображения' : '实时预览 · 任意色号、材质、本地字体与背景/插画自由组合',
+@@ -236,1 +240,1 @@
+-          title: english ? 'Import Theme Pack (.zip)' : '导入主题包 (.zip)',
++          title: english ? 'Import Theme Pack (.zip)' : russian ? 'Импорт темы (.zip)' : '导入主题包 (.zip)',
+@@ -239,1 +243,1 @@
+-              : '导入含 theme.json、自定义字体或插画的主题压缩包',
++              : russian ? 'Загрузить архив темы с theme.json, шрифтами или изображениями' : '导入含 theme.json、自定义字体或插画的主题压缩包',
+@@ -247,2 +251,2 @@
+-            title: english ? 'Theme Workshop' : '主题创意工坊',
+-            subtitle: english ? 'Discover community themes or publish your own' : '浏览安装社区创作者的主题，或将你的作品投稿上架',
++            title: english ? 'Theme Workshop' : russian ? 'Мастерская тем' : '主题创意工坊',
++            subtitle: english ? 'Discover community themes or publish your own' : russian ? 'Находите темы сообщества или публикуйте собственные' : '浏览安装社区创作者的主题，或将你的作品投稿上架',
+@@ -248,1 +252,1 @@
+-            tooltip: english ? 'More actions' : '更多操作',
++            tooltip: english ? 'More actions' : russian ? 'Другие действия' : '更多操作',
+@@ -297,1 +301,2 @@ class _ThemePackRow extends StatelessWidget {
+-    final english = languageCode == 'en';
++    final english = languageCode == 'en';
++    final russian = languageCode == 'ru';
+@@ -333,2 +338,2 @@
+-              PopupMenuItem(value: _PackMenuAction.customize, child: Text(english ? 'Edit / Remix' : '以此为模板编辑')),
+-              PopupMenuItem(value: _PackMenuAction.exportZip, child: Text(english ? 'Export ZIP' : '导出主题包 (.zip)')),
++              PopupMenuItem(value: _PackMenuAction.customize, child: Text(english ? 'Edit / Remix' : russian ? 'Изменить / создать вариант' : '以此为模板编辑')),
++              PopupMenuItem(value: _PackMenuAction.exportZip, child: Text(english ? 'Export ZIP' : russian ? 'Экспорт ZIP' : '导出主题包 (.zip)')),
+@@ -340,1 +345,1 @@
+-                  child: Text(english ? 'Remove' : '移除主题包', style: TextStyle(color: scheme.error)),
++                  child: Text(english ? 'Remove' : russian ? 'Удалить тему' : '移除主题包', style: TextStyle(color: scheme.error)),
+-- 
+2.43.0
+ 

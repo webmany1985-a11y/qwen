@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate Theme Studio language selectors into Russian
+
+---
+ app/lib/ui/settings/appearance/theme_studio_controls.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_controls.dart b/app/lib/ui/settings/appearance/theme_studio_controls.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_controls.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_controls.dart
+@@ -515,1 +515,1 @@
+-              label: studioText('中文', 'Chinese'),
++              label: studioText('中文', 'Chinese', 'Китайский'),
+@@ -524,1 +524,1 @@
+-              label: studioText('英文', 'English'),
++              label: studioText('英文', 'English', 'Английский'),

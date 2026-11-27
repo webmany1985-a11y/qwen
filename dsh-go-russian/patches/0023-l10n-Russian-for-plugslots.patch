@@ -1,0 +1,238 @@
+diff --git a/app/lib/l10n/parts/plugslots_ru.arb b/app/lib/l10n/parts/plugslots_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/plugslots_ru.arb
+@@ -0,0 +1,233 @@
++{
++  "@@locale": "ru",
++  "plugslotsSurfaceComposerTools": "Инструменты панели ввода",
++  "plugslotsSurfaceSessionActions": "Действия чата",
++  "plugslotsSurfaceTurnNote": "Заметки о ходе",
++  "plugslotsSurfaceComposerActions": "Кнопки поля ввода",
++  "plugslotsSurfaceMessageActions": "Меню сообщения",
++  "plugslotsSurfaceComposerStrip": "Строка состояния",
++  "plugslotsSurfacePanel": "Панели",
++  "plugslotsNativeUi": "Встроенный интерфейс",
++  "plugslotsIssueCount": "{count, plural, one{1 проблема} few{{count} проблемы} many{{count} проблем} other{{count} проблемы}}",
++  "@plugslotsIssueCount": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "plugslotsAllGood": "Проблем нет",
++  "plugslotsViewSize": "Представление {size}",
++  "@plugslotsViewSize": {
++    "placeholders": {
++      "size": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsInvokeMs": "{ms} мс",
++  "@plugslotsInvokeMs": {
++    "placeholders": {
++      "ms": {
++        "type": "int"
++      }
++    }
++  },
++  "plugslotsLastView": "Последнее представление",
++  "plugslotsLastInvoke": "Последний ответ",
++  "plugslotsProblems": "Проблемы",
++  "plugslotsNoProblems": "Проблем нет",
++  "plugslotsWantsDraft": "{plugin} хочет прочитать твой черновик",
++  "@plugslotsWantsDraft": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsWantsClipboard": "{plugin} хочет прочитать буфер обмена",
++  "@plugslotsWantsClipboard": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsWantsBoth": "{plugin} хочет прочитать черновик и буфер обмена",
++  "@plugslotsWantsBoth": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsWantsWhen": "Только когда ты нажмёшь",
++  "plugslotsAllow": "Разрешить",
++  "plugslotsNoResponse": "{plugin} не ответил",
++  "@plugslotsNoResponse": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsFailed": "У {plugin} возникла проблема",
++  "@plugslotsFailed": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsNeedsChat": "Сначала открой чат",
++  "plugslotsFromPlugin": "От плагина {plugin}",
++  "@plugslotsFromPlugin": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsPanelOffline": "Не удаётся связаться с плагином",
++  "plugslotsIssueTooMany": "Не более {max}; остальные скрыты",
++  "@plugslotsIssueTooMany": {
++    "placeholders": {
++      "max": {
++        "type": "int"
++      }
++    }
++  },
++  "plugslotsIssueTrimmed": "Больше {max} символов; текст сокращён",
++  "@plugslotsIssueTrimmed": {
++    "placeholders": {
++      "max": {
++        "type": "int"
++      }
++    }
++  },
++  "plugslotsIssueNeedsApp": "Требуется DSH Go {version} или новее",
++  "@plugslotsIssueNeedsApp": {
++    "placeholders": {
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsIssueNewerProtocol": "Требуется более новая версия приложения",
++  "plugslotsIssueUnknownIcon": "Неизвестный значок; используется значок по умолчанию",
++  "plugslotsIssueUnknownEffect": "Неподдерживаемый эффект «{name}»",
++  "@plugslotsIssueUnknownEffect": {
++    "placeholders": {
++      "name": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsIssueLate": "Ответ пришёл более чем через 3 с после нажатия; проигнорирован",
++  "plugslotsIssueHttps": "Разрешены только ссылки HTTPS",
++  "plugslotsIssueUnknownPage": "Нет страницы с названием «{page}»",
++  "@plugslotsIssueUnknownPage": {
++    "placeholders": {
++      "page": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsIssueThrottled": "Слишком частые уведомления; пропущено",
++  "plugslotsIssueInvoke": "Не удалось выполнить вызов: {message}",
++  "@plugslotsIssueInvoke": {
++    "placeholders": {
++      "message": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsIssueStream": "Ошибка данных: {message}",
++  "@plugslotsIssueStream": {
++    "placeholders": {
++      "message": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsIssueMissing": "Не заполнено обязательное поле",
++  "plugslotsIssueDuplicate": "Повторяющийся идентификатор; пропущен",
++  "plugslotsIssueNoPlacement": "Некуда поместить",
++  "plugslotsWantsMessage": "{plugin} хочет прочитать этот ответ",
++  "@plugslotsWantsMessage": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsCodeInvalidManifest": "Объявление неверно; встроенные части выключены",
++  "plugslotsCodeInvalidField": "Неверный формат; пропущено",
++  "plugslotsCodeUnknownField": "Неизвестное поле; проигнорировано",
++  "plugslotsCodeUnknownSurface": "Пока здесь не поддерживается; проигнорировано",
++  "plugslotsCodeTooMany": "Слишком много; лишнее скрыто",
++  "plugslotsCodeTooLong": "Слишком длинно; сокращено",
++  "plugslotsCodeNoHandler": "Плагин пока не обрабатывает это; скрыто",
++  "plugslotsCodeUndeclared": "Зарегистрировано, но не объявлено; проигнорировано",
++  "plugslotsCodeViewFile": "Не удалось прочитать файл представления",
++  "plugslotsCodeBadEffect": "Неверно сформированное действие; пропущено",
++  "plugslotsCodeViolation": "Ошибок: {count, plural, one{1} few{{count}} many{{count}} other{{count}}}",
++  "@plugslotsCodeViolation": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "plugslotsCodeDegraded": "Слишком много ошибок; выключено до следующего запуска",
++  "plugslotsCodeTimeout": "Плагин не ответил вовремя",
++  "plugslotsCodeRateLimited": "Слишком частые нажатия",
++  "plugslotsCodeNotFound": "Плагин выключен или отсутствует",
++  "plugslotsCodePluginError": "Ошибка плагина",
++  "plugslotsCodeInvalidView": "Представление недопустимо",
++  "plugslotsCodeLimit": "Слишком много подписок",
++  "plugslotsCodeOther": "Другая проблема",
++  "plugslotsCodeUnknownEffect": "Неподдерживаемое действие; пропущено",
++  "plugslotsNotDone": "Не завершено",
++  "plugslotsWorking": "Выполняется",
++  "plugslotsTapToCancel": "Нажми, чтобы отменить",
++  "plugslotsCodeTooManyPending": "Два действия ещё выполняются",
++  "plugslotsCodeNoStream": "Соединение прервалось",
++  "plugslotsVoiceAsk": "Разрешить {plugin} услышать твой голос?",
++  "@plugslotsVoiceAsk": {
++    "placeholders": {
++      "plugin": {
++        "type": "String"
++      }
++    }
++  },
++  "plugslotsVoiceWhen": "Запись прекращается сразу, как только ты заговоришь. Голос обрабатывается на этом телефоне, не сохраняется и не отправляется.",
++  "plugslotsVoiceDeny": "Не разрешать",
++  "plugslotsVoiceSwitch": "Разрешить голосовой ввод",
++  "plugslotsPickerUnavailable": "На этом устройстве выбор файлов недоступен",
++  "plugslotsPickerBusy": "Сначала заверши текущий выбор файлов",
++  "plugslotsPickerLimit": "До {count} файлов, не более 8 МиБ каждый и 16 МиБ суммарно",
++  "@plugslotsPickerLimit": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "plugslotsPickerFailed": "Не удалось поделиться файлами с этим плагином. Попробуй ещё раз.",
++  "plugslotsWebPlacesTitle": "В DSH Web",
++  "plugslotsPlaceBesideComposer": "Рядом с полем ввода",
++  "plugslotsPlaceHeader": "Заголовок беседы",
++  "plugslotsPlaceMessages": "В сообщениях",
++  "plugslotsPlaceOverlay": "Плавающий слой",
++  "plugslotsPlaceSidebar": "Боковая панель",
++  "plugslotsPlaceRightbar": "Правая боковая панель",
++  "plugslotsPlaceFiles": "Предпросмотр файлов",
++  "plugslotsPlaceSettings": "Настройки",
++  "plugslotsPlacePlugins": "Страница плагинов",
++  "plugslotsPlaceNewChat": "Новая беседа",
++  "plugslotsPlaceElsewhere": "В другом месте",
++  "plugslotsPlaceUnknown": "Его веб-интерфейс",
++  "plugslotsChatEntry": "Плагины",
++  "plugslotsChatWebFrom": "Веб-плагины · {names}"
++}

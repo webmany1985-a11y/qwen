@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: complete Russian labels in Theme Studio sheet
+
+---
+ app/lib/ui/settings/appearance/theme_studio_sheet.dart | 28 +++++++++++--------
+ 1 file changed, 16 insertions(+), 12 deletions(-)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_sheet.dart b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_sheet.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
+@@ -23,10 +23,10 @@ import 'theme_studio_problems.dart';
+ /// The groups in page order, with the names the jump row shows.
+-const _groups = <(String id, String zh, String en)>[
+-  ('info', '基本信息', 'Basics'),
+-  ('colors', '颜色', 'Colors'),
+-  ('surfaces', '材质与背景', 'Material'),
+-  ('typography', '字体', 'Fonts'),
+-  ('shapes', '形状与间距', 'Shape'),
+-  ('components', '界面组件', 'Components'),
+-  ('empty', '新对话页', 'New chat'),
++const _groups = <(String id, String zh, String en, String ru)>[
++  ('info', '基本信息', 'Basics', 'Основное'),
++  ('colors', '颜色', 'Colors', 'Цвета'),
++  ('surfaces', '材质与背景', 'Material', 'Поверхности и фон'),
++  ('typography', '字体', 'Fonts', 'Шрифты'),
++  ('shapes', '形状与间距', 'Shape', 'Форма и отступы'),
++  ('components', '界面组件', 'Components', 'Элементы интерфейса'),
++  ('empty', '新对话页', 'New chat', 'Новый чат'),
+ ];
+@@ -57,1 +57,1 @@
+-  final _groupKeys = {for (final (id, _, _) in _groups) id: GlobalKey()};
++  final _groupKeys = {for (final (id, _, _, _) in _groups) id: GlobalKey()};
+@@ -155,1 +155,1 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+-    return themeImportProblemText(error, english: AppLocale.isEnglish);
++    return themeImportProblemText(error, english: AppLocale.isEnglish, russian: AppLocale.isRussian);
+@@ -188,1 +188,2 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@ -203,1 +204,1 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+-            english ? 'Theme Studio' : '主题工坊创作器',
++            english ? 'Theme Studio' : russian ? 'Редактор тем' : '主题工坊创作器',
+@@
+-                tooltip: english ? 'Edit as JSON' : '直接编辑 JSON',
++                tooltip: english ? 'Edit as JSON' : russian ? 'Редактировать JSON' : '直接编辑 JSON',
+@@
+-                      child: Text(english ? 'Save & Apply Theme Pack' : '保存并启用主题包'),
++                      child: Text(english ? 'Save & Apply Theme Pack' : russian ? 'Сохранить и применить тему' : '保存并启用主题包'),
+@@ -230,4 +231,4 @@
+-                for (final (id, zh, en) in _groups)
++                for (final (id, zh, en, ru) in _groups)
+                   ActionChip(
+                     key: ValueKey('theme-studio-jump-$id'),
+-                    label: Text(english ? en : zh),
++                    label: Text(english ? en : russian ? ru : zh),
+@@ -325,1 +326,2 @@ class _PreviewDock extends StatelessWidget {
+     final english = AppLocale.isEnglish;
++    final russian = AppLocale.isRussian;
+@@
+-                  label: english ? 'Preview' : '预览哪一页',
++                  label: english ? 'Preview' : russian ? 'Предпросмотр' : '预览哪一页',
+@@
+-                    (StudioPreviewPage.chat, english ? 'Chat' : '对话'),
+-                    (StudioPreviewPage.newChat, english ? 'New chat' : '新对话页'),
++                    (StudioPreviewPage.chat, english ? 'Chat' : russian ? 'Чат' : '对话'),
++                    (StudioPreviewPage.newChat, english ? 'New chat' : russian ? 'Новый чат' : '新对话页'),
+@@
+-                  label: english ? 'Appearance' : '明暗',
+-                  items: [(false, english ? 'Light' : '浅色'), (true, english ? 'Dark' : '深色')],
++                  label: english ? 'Appearance' : russian ? 'Оформление' : '明暗',
++                  items: [(false, english ? 'Light' : russian ? 'Светлая' : '浅色'), (true, english ? 'Dark' : russian ? 'Тёмная' : '深色')],

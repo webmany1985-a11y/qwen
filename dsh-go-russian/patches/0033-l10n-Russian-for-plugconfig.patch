@@ -1,0 +1,72 @@
+diff --git a/app/lib/l10n/parts/plugconfig_ru.arb b/app/lib/l10n/parts/plugconfig_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/plugconfig_ru.arb
+@@ -0,0 +1,67 @@
++{
++  "@@locale": "ru",
++  "pluginConfigUnsaved": "Не сохранено",
++  "pluginConfigSecretSet": "Задано",
++  "pluginConfigAdvanced": "Дополнительно",
++  "pluginConfigSearchHint": "Поиск настроек",
++  "pluginConfigNoMatch": "Подходящих настроек нет",
++  "pluginConfigOpenWeb": "Настроить в веб-версии",
++  "pluginConfigOpenWebHint": "Собственная страница плагина",
++  "pluginConfigResetAll": "Сбросить всё до значений по умолчанию",
++  "pluginConfigResetAllTitle": "Сбросить всё до значений по умолчанию?",
++  "pluginConfigReset": "Сбросить",
++  "pluginConfigChanges": "{count, plural, one{1 изменение} few{{count} изменения} many{{count} изменений} other{{count} изменения}}",
++  "@pluginConfigChanges": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "pluginConfigAppliesOnReload": "При сохранении плагин перезапустится",
++  "pluginConfigSaving": "Сохранение…",
++  "pluginConfigReloading": "Перезапуск…",
++  "pluginConfigApplied": "Применено",
++  "pluginConfigFailed": "Не удалось применить",
++  "pluginConfigRestored": "Предыдущие настройки восстановлены",
++  "pluginConfigStopped": "Не удалось применить, а восстановить предыдущие настройки тоже не получилось",
++  "pluginConfigRestore": "Восстановить",
++  "pluginConfigDiscard": "Отменить",
++  "pluginConfigNotStarted": "Плагин не запустился",
++  "pluginConfigNone": "Настраивать нечего",
++  "pluginConfigInvalidOperation": "Это изменение нельзя применить",
++  "pluginConfigGone": "Плагин больше не работает. Данные обновлены.",
++  "pluginConfigUnknown": "Соединение потеряно. Настройки загружены заново.",
++  "pluginConfigUnsupported": "Пока нельзя настроить здесь",
++  "pluginConfigSecretUnbound": "Требуется поддержка плагина",
++  "pluginConfigListFailed": "Не удалось прочитать список плагинов. Попробуй позже.",
++  "pluginConfigListUpdating": "Список плагинов обновляется. Попробуй через минуту.",
++  "pluginConfigFixed": "Задано в файле конфигурации",
++  "pluginConfigFixedNote": "Задано в файле конфигурации. Здесь доступен только просмотр.",
++  "pluginConfigReadOnly": "Только чтение",
++  "pluginConfigEntryTitle": "{bundle} · {entry}",
++  "@pluginConfigEntryTitle": {
++    "placeholders": {
++      "bundle": {
++        "type": "String"
++      },
++      "entry": {
++        "type": "String"
++      }
++    }
++  },
++  "pluginConfigNameSpeechToText": "Распознавание речи",
++  "pluginConfigNameSenseVoice": "Распознавание SenseVoice",
++  "pluginConfigNameSpeechApi": "API транскрибации",
++  "pluginConfigNameTranslator": "Сервис перевода",
++  "pluginConfigNameSessionIndex": "Индекс сессий",
++  "pluginConfigNameSessionSearchTool": "Инструмент поиска по сессиям",
++  "pluginConfigNameTerminalService": "Служба терминала",
++  "pluginConfigNameTerminalBash": "Терминал Bash",
++  "pluginConfigNameTerminalPwsh": "Терминал PowerShell",
++  "pluginConfigNameTerminalTools": "Инструменты терминала",
++  "pluginConfigNameWorktree": "Управление рабочими деревьями",
++  "pluginConfigNameWorktreeTools": "Инструменты рабочих деревьев",
++  "pluginConfigNameRalphWorkflow": "Движок рабочих процессов",
++  "pluginConfigNameRalphTools": "Инструменты Ralph"
++}

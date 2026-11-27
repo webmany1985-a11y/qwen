@@ -1,0 +1,15 @@
+diff --git a/app/lib/l10n/parts/remote_upload_ru.arb b/app/lib/l10n/parts/remote_upload_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/remote_upload_ru.arb
+@@ -0,0 +1,10 @@
++{
++  "@@locale": "ru",
++  "stateWorkspaceFilesHint": "Файлы, загруженные в текущее рабочее пространство:",
++  "stateRemoteUploadNameInvalid": "Хост отклонил имя файла. Сократи его или убери специальные символы и попробуй ещё раз.",
++  "stateRemoteUploadWorkspaceUnavailable": "У этого чата нет доступного для записи рабочего каталога",
++  "stateRemoteUploadWorkspaceChanged": "Рабочий каталог изменился. Проверь его, прежде чем загружать файл снова.",
++  "stateRemoteUploadLimit": "Хост отклонил загрузку. Проверь размер файла или попробуй позже.",
++  "stateRemoteUploadUnsupported": "Этот хост не поддерживает загрузку файлов. Обнови его плагин Remote и подключись снова.",
++  "stateRemoteUploadTooLarge": "Размер файла превышает лимит протокола удалённой загрузки"
++}

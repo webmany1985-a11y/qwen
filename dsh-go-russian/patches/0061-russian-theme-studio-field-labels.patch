@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: complete Russian Theme Studio field diagnostics
+
+---
+ app/lib/ui/settings/appearance/theme_studio_problems.dart | 44 +++++++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+
+diff --git a/app/lib/ui/settings/appearance/theme_studio_problems.dart b/app/lib/ui/settings/appearance/theme_studio_problems.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_problems.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_problems.dart
+@@ -124,2 +124,46 @@
+   'emptyState.subtitle': 'Подзаголовок',
++  'surfaces.pillOpacity': 'Непрозрачность плашек',
++  'surfaces.hairlineWidth': 'Толщина тонкой границы',
++  'surfaces.rimOpacity': 'Интенсивность краевого свечения',
++  'surfaces.shadowOpacity': 'Интенсивность тени',
++  'surfaces.backdropRepeat': 'Повторять фоновое изображение',
++  'surfaces.backdropAnimate': 'Воспроизводить анимированный фон',
++  'surfaces.backdropAlign': 'Выравнивание фонового изображения',
++  'surfaces.pattern': 'Фоновый узор',
++  'surfaces.patternOpacity': 'Интенсивность узора',
++  'surfaces.patternScale': 'Масштаб узора',
++  'surfaces.glowLayout': 'Расположение свечения',
++  'typography.readingScale': 'Размер текста ответов',
++  'typography.readingLineHeight': 'Межстрочный интервал ответов',
++  'typography.readingLetterSpacing': 'Межбуквенный интервал ответов',
++  'typography.headingScale': 'Размер заголовков',
++  'typography.headingLetterSpacing': 'Межбуквенный интервал заголовков',
++  'typography.headingWeight': 'Начертание заголовков',
++  'typography.codeScale': 'Размер шрифта кода',
++  'shapes.bubbleCorners': 'Скругление углов сообщений',
++  'shapes.bubbleRadius': 'Радиус скругления сообщений',
++  'shapes.cardRadius': 'Радиус скругления карточек',
++  'shapes.codeRadius': 'Радиус скругления блоков кода',
++  'shapes.composerRadius': 'Радиус скругления поля ввода',
++  'shapes.bubblePadH': 'Горизонтальные отступы сообщений',
++  'shapes.bubblePadV': 'Вертикальные отступы сообщений',
++  'shapes.borderWidth': 'Толщина границ',
++  'shapes.turnGap': 'Расстояние между ходами диалога',
++  'shapes.inTurnGap': 'Расстояние между сообщениями одного хода',
++  'shapes.gutter': 'Боковые поля',
++  'components.sendButtonShape': 'Форма кнопки отправки',
++  'components.turnDivider': 'Разделитель между ходами диалога',
++  'components.headingStyle': 'Стиль заголовков в ответах',
++  'components.bulletStyle': 'Маркеры списков',
++  'components.headerTitleFont': 'Шрифт заголовка верхней панели',
++  'components.suggestionCardStyle': 'Стиль карточек подсказок',
++  'components.useReadingFontForReply': 'Использовать шрифт ответов для текста ответа',
++  'components.userLabel': 'Метка пользователя',
++  'components.assistantLabel': 'Метка помощника',
++  'components.composerHint': 'Подсказка в поле ввода',
++  'components.assistantAvatar': 'Аватар помощника',
++  'components.userAvatar': 'Аватар пользователя',
++  'emptyState.useReadingFontForGreeting': 'Использовать шрифт ответов для приветствия',
++  'emptyState.showConnectedSubtitle': 'Показывать подзаголовок после подключения',
++  'emptyState.suggestionsDisplay': 'Карточки подсказок',
+ };

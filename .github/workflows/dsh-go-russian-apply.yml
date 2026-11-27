@@ -1,0 +1,95 @@
+name: DSH Go — применение русской локализации
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'dsh-go-russian/patches/**'
+      - 'dsh-go-russian/inbox/**'
+      - '.github/workflows/dsh-go-russian-apply.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apply-russian-patches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout localization package
+        uses: actions/checkout@v4
+        with:
+          path: localization
+
+      - name: Checkout pinned DSH Go 1.4.1 source
+        uses: actions/checkout@v4
+        with:
+          repository: ccch1mneyyy/dsh-go
+          ref: 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442
+          path: upstream
+          fetch-depth: 1
+
+      - name: Restore patches 0001–0009
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch_dir="$GITHUB_WORKSPACE/localization/dsh-go-russian/patches"
+          archive="$GITHUB_WORKSPACE/localization/dsh-go-russian/inbox/dsh-go-russian-patches.tar.gz"
+          gzip -t "$archive"
+          mkdir -p "$RUNNER_TEMP/recovered"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/recovered"
+          find "$RUNNER_TEMP/recovered" -type f -name '000[1-9]-*.patch' -exec cp {} "$patch_dir/" \;
+          for number in $(seq -f "%04g" 1 9); do
+            count=$(find "$patch_dir" -maxdepth 1 -name "${number}-*.patch" | wc -l)
+            test "$count" -eq 1 || { echo "::error::Patch ${number} missing or duplicated"; exit 1; }
+          done
+
+      - name: Verify and apply all 79 patches in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch_dir="$GITHUB_WORKSPACE/localization/dsh-go-russian/patches"
+          for number in $(seq -f "%04g" 1 79); do
+            matches=( "$patch_dir/${number}"-*.patch )
+            if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
+              echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
+              exit 1
+            fi
+            echo "::group::${matches[0]##*/}"
+            git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
+            git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
+            echo "::endgroup::"
+          done
+          git -C "$GITHUB_WORKSPACE/upstream" diff --check
+
+      - name: Validate ARB and Android XML resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path("upstream")
+          arb = list(root.rglob("*.arb"))
+          xml = [p for p in root.rglob("*.xml") if "values-ru" in p.parts]
+          for path in arb:
+              with path.open(encoding="utf-8") as f:
+                  data = json.load(f)
+              if not isinstance(data, dict):
+                  raise SystemExit(f"ARB root is not an object: {path}")
+          for path in xml:
+              ET.parse(path)
+          print(f"ARB_OK={len(arb)}")
+          print(f"ANDROID_RU_XML_OK={len(xml)}")
+          PY
+
+      - name: Upload integrated source tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-go-russian-upstream-integrated
+          path: upstream/
+          if-no-files-found: error
+          retention-days: 7

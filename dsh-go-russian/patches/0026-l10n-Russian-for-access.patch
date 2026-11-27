@@ -1,0 +1,144 @@
+diff --git a/app/lib/l10n/parts/access_ru.arb b/app/lib/l10n/parts/access_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/access_ru.arb
+@@ -0,0 +1,139 @@
++{
++  "@@locale": "ru",
++  "accessPickTitle": "Что DSH Go может сделать для тебя?",
++  "accessPickMessage": "Выбери нужное, а потом включи каждую функцию",
++  "accessPickConfirm": "Включить выбранное",
++  "accessSkip": "Пропустить",
++  "accessFeatureFiles": "Читать и изменять файлы телефона",
++  "accessFeatureFilesNeeds": "Нужен доступ к файлам",
++  "accessFeaturePet": "Питомец поверх других приложений",
++  "accessFeaturePetNeeds": "Нужно разрешение на показ поверх других приложений",
++  "accessFeaturePhone": "Управление телефоном",
++  "accessFeaturePhoneNeeds": "Нужны специальные возможности и уведомления",
++  "accessFeatureBackground": "Работа в фоне",
++  "accessFeatureBackgroundNeeds": "Сообщает о завершении задач; нужны уведомления и фоновый доступ",
++  "accessFeatureVoice": "Голосовой ввод",
++  "accessFeatureVoiceNeeds": "Нужен доступ к микрофону",
++  "accessFeatureAlerts": "Уведомления об ответах",
++  "accessFeatureAlertsNeeds": "Нужны уведомления",
++  "accessVoiceModel": "Работает без интернета; скачивает голосовую модель размером около {size} МБ",
++  "@accessVoiceModel": {
++    "placeholders": {
++      "size": {
++        "type": "int"
++      }
++    }
++  },
++  "accessVoiceMetered": "Сейчас используется мобильная сеть — загрузка пойдёт через неё",
++  "accessFilesRiskBody": "ИИ сможет читать и изменять твои фотографии, загрузки и документы.",
++  "accessStepCount": "{index} / {total}",
++  "@accessStepCount": {
++    "placeholders": {
++      "index": {
++        "type": "int"
++      },
++      "total": {
++        "type": "int"
++      }
++    }
++  },
++  "accessTurnOn": "Включить",
++  "accessOpenSettings": "Открыть настройки",
++  "accessItsSet": "Готово",
++  "accessOpenAgain": "Открыть снова",
++  "accessIsOn": "Включено",
++  "accessNotOnYet": "Пока не включено",
++  "accessDidYouSet": "Ты включил это разрешение там?",
++  "accessWhere": "Где: {path}",
++  "@accessWhere": {
++    "placeholders": {
++      "path": {
++        "type": "String"
++      }
++    }
++  },
++  "accessOpenFailed": "Не удалось открыть системные настройки",
++  "accessMicTitle": "Разреши доступ к микрофону",
++  "accessMicWhy": "Для голосового ввода",
++  "accessStorageTitle": "Разреши доступ к файлам",
++  "accessStorageWhy": "ИИ сможет читать и изменять фотографии, загрузки и документы",
++  "accessNotifyTitle": "Разреши уведомления",
++  "accessNotifyWhy": "Сообщаем, когда задача завершена или ждёт тебя",
++  "accessBatteryTitle": "Разреши работу в фоне",
++  "accessBatteryWhy": "Задачи продолжаются, даже когда ты переключаешься между приложениями",
++  "accessVendorBackgroundWhy": "Не даёт системе прерывать задачи в фоне",
++  "accessAutostartTitle": "Разреши автозапуск",
++  "accessAutostartWhy": "Позволяет DSH Go запускаться снова, если система его закроет",
++  "accessVivoAutostartPath": "Управление разрешениями › Автозапуск › {app}",
++  "@accessVivoAutostartPath": {
++    "placeholders": {
++      "app": {
++        "type": "String"
++      }
++    }
++  },
++  "accessXiaomiAutostartPath": "Управление приложениями › {app} › Автозапуск",
++  "@accessXiaomiAutostartPath": {
++    "placeholders": {
++      "app": {
++        "type": "String"
++      }
++    }
++  },
++  "accessA11yTitle": "Включи специальные возможности",
++  "accessA11yWhy": "Управление телефоном считывает экран и выполняет нажатия",
++  "accessPopupTitle": "Разреши всплывающие окна в фоне",
++  "accessPopupWhy": "Возвращает тебя в DSH Go после завершения управления телефоном",
++  "accessVivoPopupPath": "Управление разрешениями › {app} › Показ всплывающих окон в фоне",
++  "@accessVivoPopupPath": {
++    "placeholders": {
++      "app": {
++        "type": "String"
++      }
++    }
++  },
++  "accessXiaomiPopupPath": "Управление приложениями › {app} › Другие разрешения › Показывать всплывающие окна в фоне",
++  "@accessXiaomiPopupPath": {
++    "placeholders": {
++      "app": {
++        "type": "String"
++      }
++    }
++  },
++  "accessOverlayTitle": "Разреши показ поверх других приложений",
++  "accessOverlayWhy": "Питомец сможет появляться поверх других приложений",
++  "accessOverlayGreyed": "Переключатель неактивен?",
++  "accessRestrictedTitle": "Сначала разреши ограниченные настройки",
++  "accessRestrictedTap": "В разделе «Специальные возможности» нажми «Управление телефоном DSH»; когда появится пункт «Ограниченные настройки», нажми «ОК»",
++  "accessRestrictedMenu": "В сведениях о приложении нажми три точки вверху справа и выбери «Разрешить ограниченные настройки»",
++  "accessRestrictedAdvanced": "В сведениях о приложении открой «Дополнительные настройки» и включи «Разрешить ограниченные настройки»",
++  "accessRestrictedBack": "Вернись в раздел «Специальные возможности» и включи «Управление телефоном DSH»",
++  "accessRestrictedHelp": "Как это сделать",
++  "accessOpenA11y": "Открыть специальные возможности",
++  "accessOpenAppInfo": "Открыть сведения о приложении",
++  "accessStateOn": "Включено",
++  "accessStateOff": "Выключено",
++  "accessStateVisited": "Открыто",
++  "accessStateUnknown": "Настроить",
++  "accessSummaryAllSet": "Всё готово",
++  "accessSummaryLeft": "{count, plural, one{Осталось выключить 1} few{Осталось выключить {count}} many{Осталось выключить {count}} other{Осталось выключить {count}}}",
++  "@accessSummaryLeft": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "accessSummaryMessage": "Остальное можно включить позже в разделе «Настройки › Общие › Системные разрешения»",
++  "accessFinishFailed": "Не удалось завершить настройку",
++  "accessVoiceDownload": "Загрузка голосовой модели (около {size} МБ) начнётся, когда движок будет готов. Следи за ней в разделе «Настройки › Общие › Голосовой ввод».",
++  "@accessVoiceDownload": {
++    "placeholders": {
++      "size": {
++        "type": "int"
++      }
++    }
++  },
++  "accessPageTitle": "Системные разрешения",
++  "accessPageSubtitle": "Какие разрешения Android нужны каждой функции"
++}

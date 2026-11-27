@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] fix: respect system language preference order for Russian
+
+---
+ app/lib/l10n/l10n.dart | 12 ++++++------
+ app/test/l10n/app_locale_test.dart | 6 ++++++
+ 2 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
+index 40d19e7..0000000 100644
+--- a/app/lib/l10n/l10n.dart
++++ b/app/lib/l10n/l10n.dart
+@@ -49,9 +49,13 @@ abstract final class AppLocale {
+       };
+     }
+     for (final l in system ?? const <Locale>[]) {
+-      if (l.languageCode == 'zh') return zhCN;
+-      if (l.languageCode == 'en') return en;
+-      if (l.languageCode == 'ru') return ru;
++      final match = switch (l.languageCode) {
++        'zh' => zhCN,
++        'en' => en,
++        'ru' => ru,
++        _ => null,
++      };
++      if (match != null) return match;
+     }
+     return (system == null || system.isEmpty) ? zhCN : en;
+   }
+diff --git a/app/test/l10n/app_locale_test.dart b/app/test/l10n/app_locale_test.dart
+index 0000000..0000000 100644
+--- a/app/test/l10n/app_locale_test.dart
++++ b/app/test/l10n/app_locale_test.dart
+@@ -41,5 +41,8 @@ void main() {
+       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
+       expect(AppLocale.resolve(null, const [Locale('ja')]), AppLocale.en);
+       expect(AppLocale.resolve(null, const []), AppLocale.zhCN);
++      expect(AppLocale.resolve(null, const [Locale('ru', 'RU'), Locale('en', 'US')]), AppLocale.ru);
++      expect(AppLocale.resolve(null, const [Locale('en', 'US'), Locale('ru', 'RU')]), AppLocale.en);
++      expect(AppLocale.resolve(null, const [Locale('zh', 'CN'), Locale('ru', 'RU')]), AppLocale.zhCN);
+     });
+   });
+-- 
+2.43.0

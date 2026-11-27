@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: avoid leaking Chinese native error text in Russian UI
+
+---
+ app/lib/ui/chat/tool_view.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/lib/ui/chat/tool_view.dart b/app/lib/ui/chat/tool_view.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/chat/tool_view.dart
++++ b/app/lib/ui/chat/tool_view.dart
+@@ -536,6 +536,6 @@ String _systemActionResultText(String status, String message, L10n appL10n) =>
+       'not_foreground' => appL10n.systemActionsResultOffScreen,
+       'native_unavailable' || 'owner_retired' || 'closed' => appL10n.systemActionsResultUnavailable,
+-      'reminder_refused' when AppLocale.isEnglish => appL10n.harmonyReminderRefused,
++      'reminder_refused' when AppLocale.isEnglish || AppLocale.isRussian => appL10n.harmonyReminderRefused,
+       // The native side's own reason says which part of it; it only has Chinese.
+       _ => AppLocale.isEnglish || AppLocale.isRussian ? appL10n.systemActionsResultNotRun : message,
+     },

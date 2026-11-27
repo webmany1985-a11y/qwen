@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: use English provider names as Russian media fallback
+
+---
+ app/lib/ui/settings/media/media_settings_home.dart | 4 ++--
+ app/lib/ui/settings/media/media_service_detail_page.dart | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/app/lib/ui/settings/media/media_settings_home.dart b/app/lib/ui/settings/media/media_settings_home.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/media/media_settings_home.dart
++++ b/app/lib/ui/settings/media/media_settings_home.dart
+@@ -199,1 +199,1 @@
+-        title: mediaServiceTitle(service, presets, english: AppLocale.isEnglish),
++        title: mediaServiceTitle(service, presets, english: AppLocale.isEnglish || AppLocale.isRussian),
+@@ -231,1 +231,1 @@
+-                options: [for (final (preset, _) in addable) (preset, preset.title(AppLocale.isEnglish))],
++                options: [for (final (preset, _) in addable) (preset, preset.title(AppLocale.isEnglish || AppLocale.isRussian))],
+diff --git a/app/lib/ui/settings/media/media_service_detail_page.dart b/app/lib/ui/settings/media/media_service_detail_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/media/media_service_detail_page.dart
++++ b/app/lib/ui/settings/media/media_service_detail_page.dart
+@@ -47,1 +47,1 @@
+-    final title = service == null ? serviceId : mediaServiceTitle(service, presets, english: AppLocale.isEnglish);
++    final title = service == null ? serviceId : mediaServiceTitle(service, presets, english: AppLocale.isEnglish || AppLocale.isRussian);
+@@ -80,1 +80,1 @@
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.isEnglish || AppLocale.isRussian;

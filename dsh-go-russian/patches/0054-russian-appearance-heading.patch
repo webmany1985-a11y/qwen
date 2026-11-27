@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate appearance theme workshop heading into Russian
+
+---
+ app/lib/ui/settings/appearance/appearance_page.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/lib/ui/settings/appearance/appearance_page.dart b/app/lib/ui/settings/appearance/appearance_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/appearance_page.dart
++++ b/app/lib/ui/settings/appearance/appearance_page.dart
+@@ -124,6 +124,6 @@
+         ),
+         if (includeThemePacks)
+           SettingsSection(
+-            title: AppLocale.isEnglish ? 'Theme Packs & Workshop' : '主题包与创意工坊',
++            title: AppLocale.isEnglish ? 'Theme Packs & Workshop' : AppLocale.isRussian ? 'Темы и мастерская' : '主题包与创意工坊',
+             children: const [ThemePacksSection()],
+           ),

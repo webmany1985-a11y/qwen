@@ -1,0 +1,129 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: wire Russian locale into Flutter and Android language state
+
+---
+ app/lib/l10n/l10n.dart                         | 20 ++++++++++++++---
+ app/lib/state/locale_state.dart                |  4 +++
+ app/lib/ui/settings/language_tile.dart         |  1 +
+ app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt | 23 +++++++++++---------
+ 4 files changed, 33 insertions(+), 15 deletions(-)
+
+diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
+index 40d19e7..0000000 100644
+--- a/app/lib/l10n/l10n.dart
++++ b/app/lib/l10n/l10n.dart
+@@ -23,6 +23,7 @@ abstract final class AppLocale {
+   static const zhCN = Locale('zh', 'CN');
+   static const en = Locale('en');
++  static const ru = Locale('ru');
+ 
+   /// Locales MaterialApp offers. zh_CN (not bare zh) keeps CJK glyphs
+   /// Chinese on non-Chinese systems (typography.dart「汉字字形」).
+-  static const supported = [zhCN, en];
++  static const supported = [zhCN, en, ru];
+@@ -31,2 +32,4 @@ abstract final class AppLocale {
+   static bool get isEnglish => _locale.languageCode == 'en';
++
++  static bool get isRussian => _locale.languageCode == 'ru';
+ 
+@@ -40,3 +43,7 @@ abstract final class AppLocale {
+-  /// Switches [appL10n] to [locale] (zh_CN or en).
++  /// Switches [appL10n] to [locale] (zh_CN, en, or ru).
+   static void use(Locale locale) {
+-    final next = locale.languageCode == 'en' ? en : zhCN;
++    final next = switch (locale.languageCode) {
++      'en' => en,
++      'ru' => ru,
++      _ => zhCN,
++    };
+@@ -48,9 +55,16 @@ abstract final class AppLocale {
+-  /// Chinese for any Chinese system language, English for everything else.
++  /// Chinese for Chinese systems, Russian for Russian systems, English otherwise.
+   static Locale resolve(Locale? chosen, List<Locale>? system) {
+-    if (chosen != null) return chosen.languageCode == 'en' ? en : zhCN;
++    if (chosen != null) {
++      return switch (chosen.languageCode) {
++        'en' => en,
++        'ru' => ru,
++        _ => zhCN,
++      };
++    }
+     for (final l in system ?? const <Locale>[]) {
+       if (l.languageCode == 'zh') return zhCN;
+       if (l.languageCode == 'en') return en;
++      if (l.languageCode == 'ru') return ru;
+     }
+     return (system == null || system.isEmpty) ? zhCN : en;
+   }
+diff --git a/app/lib/state/locale_state.dart b/app/lib/state/locale_state.dart
+index 29841be..0000000 100644
+--- a/app/lib/state/locale_state.dart
++++ b/app/lib/state/locale_state.dart
+@@ -12,3 +12,4 @@ enum AppLanguage {
+   system,
+   zh,
+-  en;
++  en,
++  ru;
+@@ -17,4 +18,5 @@ enum AppLanguage {
+     AppLanguage.system => null,
+     AppLanguage.zh => AppLocale.zhCN,
+     AppLanguage.en => AppLocale.en,
++    AppLanguage.ru => AppLocale.ru,
+   };
+diff --git a/app/lib/ui/settings/language_tile.dart b/app/lib/ui/settings/language_tile.dart
+index 5d5e0f3..0000000 100644
+--- a/app/lib/ui/settings/language_tile.dart
++++ b/app/lib/ui/settings/language_tile.dart
+@@ -27,4 +27,5 @@ class LanguageSettingsTile extends ConsumerWidget {
+         PillSegment(AppLanguage.system, l10n.localeSystem),
+         PillSegment(AppLanguage.zh, l10n.localeZh),
+         PillSegment(AppLanguage.en, l10n.localeEn),
++        PillSegment(AppLanguage.ru, l10n.localeRu),
+       ],
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
+index f98f675..0000000 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
+@@ -9,9 +9,8 @@
+ /**
+  * Native text in the language the app shows (设置 → 语言), not the system's.
+  *
+- * The Flutter side stores the choice in SharedPreferences as `app_language`
+- * (`system` / `zh` / `en`, lib/state/locale_state.dart); here it is
+- * `flutter.app_language` in `FlutterSharedPreferences`. `values/` holds
+- * English, `values-zh/` Chinese, so "follow the system" is plain resource
+- * resolution: any Chinese system language gets Chinese, everything else
+- * English, the same rule as AppLocale.resolve in Dart.
++ * The Flutter side stores the choice in SharedPreferences as `app_language`
++ * (`system` / `zh` / `en` / `ru`, lib/state/locale_state.dart); here it is
++ * `flutter.app_language` in `FlutterSharedPreferences`. `values/` holds
++ * English, `values-zh/` Chinese, and `values-ru/` Russian. With "follow
++ * the system", Android resolves resources from the system locale.
+@@ -29,6 +28,6 @@ object AppStrings {
+-    /** `zh`, `en`, or null to follow the system. */
++    /** `zh`, `en`, `ru`, or null to follow the system. */
+     fun language(ctx: Context): String? =
+         (ctx.applicationContext ?: ctx)
+             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+             .getString(KEY, null)
+-            ?.takeIf { it == "zh" || it == "en" }
++            ?.takeIf { it == "zh" || it == "en" || it == "ru" }
+@@ -36,3 +35,3 @@ object AppStrings {
+-    /** True when native text comes out in English. */
++    /** True when native content should use the English fallback rather than Chinese. */
+     fun isEnglish(ctx: Context): Boolean =
+         context(ctx).resources.configuration.locales[0].language != "zh"
+@@ -45,1 +44,5 @@ object AppStrings {
+-        val locale = if (lang == "zh") Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH
++        val locale = when (lang) {
++            "zh" -> Locale.SIMPLIFIED_CHINESE
++            "ru" -> Locale("ru")
++            else -> Locale.ENGLISH
++        }
+*** End Patch
+-- 
+2.43.0
+ 

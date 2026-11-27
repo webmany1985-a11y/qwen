@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: correct theme metadata fallback documentation
+
+---
+ app/lib/themes/theme_pack.dart | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/app/lib/themes/theme_pack.dart b/app/lib/themes/theme_pack.dart
+index 0000000..0000000 100644
+--- a/app/lib/themes/theme_pack.dart
++++ b/app/lib/themes/theme_pack.dart
+@@ -111,2 +111,2 @@
+-/// Short copy a pack supplies itself. Packs only carry zh and en, so every
+-/// other locale reads zh first.
++/// Short copy a pack supplies itself. Packs only carry zh and en; Russian
++/// prefers English when available, then falls back to Chinese.
+*** End Patch

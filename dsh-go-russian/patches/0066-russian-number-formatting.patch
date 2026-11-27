@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: format compact numbers with Russian locale
+
+---
+ app/lib/ui/bots/bot_format.dart | 1 +
+ app/lib/ui/chat/dsh_ui/dsh_ui_model.dart | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/app/lib/ui/bots/bot_format.dart b/app/lib/ui/bots/bot_format.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/bots/bot_format.dart
++++ b/app/lib/ui/bots/bot_format.dart
+@@ -53,1 +53,2 @@ String compactCount(int value) {
+   if (AppLocale.isEnglish) return NumberFormat.compact(locale: 'en').format(value);
++  if (AppLocale.isRussian) return NumberFormat.compact(locale: 'ru').format(value);
+diff --git a/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart b/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
++++ b/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
+@@ -11,1 +11,3 @@ import 'dart:typed_data';
+ 
++import 'package:intl/intl.dart';
++
+@@ -1310,1 +1312,2 @@ String formatDshUiCompact(double value) {
+   if (abs >= 1e16) return value.toStringAsExponential(0);
++  if (AppLocale.isRussian) return NumberFormat.compact(locale: 'ru').format(value);
+@@ -1311,2 +1314,2 @@ String formatDshUiCompact(double value) {
+   if (AppLocale.isEnglish) {
+ 

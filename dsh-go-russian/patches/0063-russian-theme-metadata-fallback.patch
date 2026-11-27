@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: use English metadata fallback for Russian theme content
+
+---
+ app/lib/themes/theme_pack.dart                         | 5 ++++-
+ app/lib/ui/theme/theme_style.dart                      | 2 +-
+ app/lib/ui/theme/accent.dart                           | 2 +-
+ app/lib/ui/settings/appearance/theme_studio_controller.dart | 2 +-
+ 4 files changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/app/lib/themes/theme_pack.dart b/app/lib/themes/theme_pack.dart
+index 0000000..0000000 100644
+--- a/app/lib/themes/theme_pack.dart
++++ b/app/lib/themes/theme_pack.dart
+@@ -120,1 +120,1 @@ class ThemeLocalizedText {
+-  String? resolve(String? languageCode) => languageCode == 'en' ? (en ?? zh) : (zh ?? en);
++  String? resolve(String? languageCode) => languageCode == 'en' || languageCode == 'ru' ? (en ?? zh) : (zh ?? en);
+@@ -1586,4 +1586,7 @@ class ThemePack {
+   String displayName([String? languageCode]) {
++    if (languageCode == 'ru' && titleEn != null && titleEn!.trim().isNotEmpty) {
++      return titleEn!.trim();
++    }
+     if (languageCode == 'en' && titleEn != null && titleEn!.trim().isNotEmpty) {
+       return titleEn!.trim();
+     }
+diff --git a/app/lib/ui/theme/theme_style.dart b/app/lib/ui/theme/theme_style.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/theme/theme_style.dart
++++ b/app/lib/ui/theme/theme_style.dart
+@@ -79,1 +79,1 @@
+-  String? localized(ThemeLocalizedText? text) => text?.resolve(AppLocale.isEnglish ? 'en' : 'zh');
++  String? localized(ThemeLocalizedText? text) => text?.resolve(AppLocale.isEnglish || AppLocale.isRussian ? 'en' : 'zh');
+diff --git a/app/lib/ui/theme/accent.dart b/app/lib/ui/theme/accent.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/theme/accent.dart
++++ b/app/lib/ui/theme/accent.dart
+@@ -277,1 +277,1 @@
+-    final displayLabel = label ?? pack.displayName(AppLocale.isEnglish ? 'en' : 'zh');
++    final displayLabel = label ?? pack.displayName(AppLocale.isEnglish || AppLocale.isRussian ? 'en' : 'zh');
+diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
+@@ -145,1 +145,1 @@ class ThemeStudioController extends ChangeNotifier {
+-      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : AppLocale.isRussian ? '${base.name} · Своя тема' : '${base.name} · 自定义',
++      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : AppLocale.isRussian ? '${base.displayName('en')} · Своя тема' : '${base.name} · 自定义',

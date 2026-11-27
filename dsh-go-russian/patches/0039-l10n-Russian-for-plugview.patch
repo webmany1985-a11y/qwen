@@ -1,0 +1,169 @@
+diff --git a/app/lib/l10n/parts/plugview_ru.arb b/app/lib/l10n/parts/plugview_ru.arb
+new file mode 100644
+--- /dev/null
++++ b/app/lib/l10n/parts/plugview_ru.arb
+@@ -0,0 +1,164 @@
++{
++  "@@locale": "ru",
++  "plugViewInvalid": "В представлении плагина ошибка",
++  "plugViewEmpty": "Данных пока нет",
++  "plugViewImageUnavailable": "Не удалось показать изображение",
++  "plugViewUnavailableList": "Не удалось показать список",
++  "plugViewUnavailableKeyValue": "Не удалось показать подробности",
++  "plugViewUnavailableProgress": "Не удалось показать прогресс",
++  "plugViewUnavailableTable": "Не удалось показать таблицу",
++  "plugViewUnavailableActions": "Не удалось показать кнопки",
++  "plugViewFrom": "От {name}",
++  "@plugViewFrom": {
++    "placeholders": {
++      "name": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewUnknownTone": "Неизвестный тон {value}, проигнорирован; доступны: good, warn, bad, info, muted",
++  "@plugViewUnknownTone": {
++    "placeholders": {
++      "value": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewBadActionId": "Недопустимый ID действия {value}; на этот элемент нельзя нажать",
++  "@plugViewBadActionId": {
++    "placeholders": {
++      "value": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewBadAction": "Действие должно быть строковым ID или объектом {shape}; проигнорировано",
++  "@plugViewBadAction": {
++    "placeholders": {
++      "shape": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewArgsLimit": "Аргументы действия превышают {limit, plural, one{1 байт} few{{limit} байта} many{{limit} байт} other{{limit} байта}}; действие проигнорировано",
++  "@plugViewArgsLimit": {
++    "placeholders": {
++      "limit": {
++        "type": "int"
++      }
++    }
++  },
++  "plugViewUnknownIcon": "Неизвестный значок {value}; будет использован значок по умолчанию",
++  "@plugViewUnknownIcon": {
++    "placeholders": {
++      "value": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewExpectedItems": "Ожидался массив {shape}",
++  "@plugViewExpectedItems": {
++    "placeholders": {
++      "shape": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewSkippedItem": "Ожидался {shape}; элемент пропущен",
++  "@plugViewSkippedItem": {
++    "placeholders": {
++      "shape": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewBadMax": "Параметр max должен быть числом больше 0; используется 100",
++  "plugViewColumnLimit": "{first, plural, one{1 столбец} few{{first} столбца} many{{first} столбцов} other{{first} столбца}}, превышает лимит {second}",
++  "@plugViewColumnLimit": {
++    "placeholders": {
++      "first": {
++        "type": "int"
++      },
++      "second": {
++        "type": "int"
++      }
++    }
++  },
++  "plugViewFirstColumns": "Показаны только первые {limit, plural, one{1 столбец} few{{limit} столбца} many{{limit} столбцов} other{{limit} столбца}}",
++  "@plugViewFirstColumns": {
++    "placeholders": {
++      "limit": {
++        "type": "int"
++      }
++    }
++  },
++  "plugViewFirstRows": "Показаны только первые {limit, plural, one{1 строка} few{{limit} строки} many{{limit} строк} other{{limit} строки}}",
++  "@plugViewFirstRows": {
++    "placeholders": {
++      "limit": {
++        "type": "int"
++      }
++    }
++  },
++  "plugViewOnePrimary": "В представлении может быть не более одной основной кнопки; эта будет показана как обычная",
++  "plugViewBadImageSource": "Для изображения укажи ресурс плагина (asset:<path>, png, jpg, webp или gif) либо URL data:image/…",
++  "plugViewBadAspect": "Параметр aspect должен быть числом от 0,25 до 4; значение проигнорировано",
++  "plugViewImageTooLarge": "Изображение data: превышает {limit, plural, one{1 байт} few{{limit} байта} many{{limit} байт} other{{limit} байта}}",
++  "@plugViewImageTooLarge": {
++    "placeholders": {
++      "limit": {
++        "type": "int"
++      }
++    }
++  },
++  "plugViewImageDecode": "Не удалось декодировать изображение (поддерживаются только PNG, JPEG, WebP и GIF)",
++  "plugViewImagePixels": "Изображение превышает допустимый размер: не более 4096 пикселей по каждой стороне и 4 миллионов пикселей всего",
++  "plugViewTooDeep": "Вложенность JSON превышает {limit, plural, one{1 уровень} few{{limit} уровня} many{{limit} уровней} other{{limit} уровня}}",
++  "@plugViewTooDeep": {
++    "placeholders": {
++      "limit": {
++        "type": "int"
++      }
++    }
++  },
++  "plugViewV2Content": "Содержимое плагина",
++  "plugViewVersionFallback": "Версия представления {version} не поддерживается; используется совместимое представление",
++  "@plugViewVersionFallback": {
++    "placeholders": {
++      "version": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewStyleInvalid": "Недопустимый стиль; ожидалось одно из значений: {values}",
++  "@plugViewStyleInvalid": {
++    "placeholders": {
++      "values": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewStyleReserved": "Этот вариант оформления зарезервирован для приложения; он проигнорирован",
++  "plugViewStyleContainerOnly": "Этот стиль доступен только для stack и row",
++  "plugViewStyleTextOnly": "Этот стиль доступен только для text, metric и callout",
++  "plugViewContrastAdjusted": "{mode}: {before} изменён на {after}; контраст не менее {minimum}:1",
++  "@plugViewContrastAdjusted": {
++    "placeholders": {
++      "mode": {
++        "type": "String"
++      },
++      "before": {
++        "type": "String"
++      },
++      "after": {
++        "type": "String"
++      },
++      "minimum": {
++        "type": "String"
++      }
++    }
++  },
++  "plugViewRichLimit": "Превышен лимит форматированного текста; текст обрезан",
++  "plugViewBadTrend": "Для trend нужны 2–{max} чисел (допускаются null); значение проигнорировано",
++  "plugViewGalleryPicture": "Изображение {index}"
++}

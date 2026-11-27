@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: avoid Chinese metadata fallbacks in Russian settings
+
+---
+ app/lib/phone/phone_channel.dart | 2 +-
+ app/lib/ui/engine_settings/namespace_copy.dart | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/app/lib/phone/phone_channel.dart b/app/lib/phone/phone_channel.dart
+index 0000000..0000000 100644
+--- a/app/lib/phone/phone_channel.dart
++++ b/app/lib/phone/phone_channel.dart
+@@ -904,1 +904,1 @@
+-Map<String, String> get knownAppLabels => AppLocale.isEnglish ? _knownAppLabelsEn : _knownAppLabelsZh;
++Map<String, String> get knownAppLabels => AppLocale.isEnglish || AppLocale.isRussian ? _knownAppLabelsEn : _knownAppLabelsZh;
+diff --git a/app/lib/ui/engine_settings/namespace_copy.dart b/app/lib/ui/engine_settings/namespace_copy.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/engine_settings/namespace_copy.dart
++++ b/app/lib/ui/engine_settings/namespace_copy.dart
+@@ -17,1 +17,1 @@
+-  if (!AppLocale.isEnglish) ...pluginNamespaceTitlesZh,
++  if (!AppLocale.isEnglish && !AppLocale.isRussian) ...pluginNamespaceTitlesZh,
+@@ -52,1 +52,1 @@
+-  if (!AppLocale.isEnglish) ...pluginNamespaceCopyZh,
++  if (!AppLocale.isEnglish && !AppLocale.isRussian) ...pluginNamespaceCopyZh,

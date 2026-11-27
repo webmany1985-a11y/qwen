@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ChatGPT <noreply@openai.com>
+Date: Fri, 27 Nov 2026 00:00:00 +0000
+Subject: [PATCH] l10n: translate workshop theme category into Russian
+
+---
+ app/lib/ui/workshop/workshop_text.dart  | 2 +-
+ app/lib/ui/workshop/workshop_browse.dart | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/app/lib/ui/workshop/workshop_text.dart b/app/lib/ui/workshop/workshop_text.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/workshop/workshop_text.dart
++++ b/app/lib/ui/workshop/workshop_text.dart
+@@ -80,3 +80,3 @@ String workshopKindText(L10n l10n, String kind) => switch (kind) {
+-  'theme' => AppLocale.isEnglish ? 'Theme' : '主题包',
++  'theme' => AppLocale.isEnglish ? 'Theme' : AppLocale.isRussian ? 'Тема' : '主题包',
+   _ => kind,
+ };
+
+diff --git a/app/lib/ui/workshop/workshop_browse.dart b/app/lib/ui/workshop/workshop_browse.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/workshop/workshop_browse.dart
++++ b/app/lib/ui/workshop/workshop_browse.dart
+@@ -117,1 +117,1 @@ class _WorkshopBrowseSliverState extends ConsumerState<WorkshopBrowseSliver> {
+-                  (WorkshopKindFilter.theme, AppLocale.isEnglish ? 'Themes' : '主题包'),
++                  (WorkshopKindFilter.theme, AppLocale.isEnglish ? 'Themes' : AppLocale.isRussian ? 'Темы' : '主题包'),
