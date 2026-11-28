@@ -283,7 +283,7 @@ jobs:
 
       - name: Build release arm64 APK
         working-directory: upstream
-        run: tooling/build-apk.sh --no-companion --side
+        run: tooling/build-apk.sh --no-companion
         timeout-minutes: 60
 
       - name: Verify APK and calculate SHA-256
