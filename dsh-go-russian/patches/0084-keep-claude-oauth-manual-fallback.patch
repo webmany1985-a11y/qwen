@@ -1,0 +1,101 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -644,5 +644,6 @@
+       this.#log(`${attempt.provider}: authorize page at ${hostOf(url)}${attempt.callbackLikely ? '' : ' (paste only)'}`)
+       attempt.url = url
+-      if (attempt.callbackLikely) attempt.set('open', COPY.open)
++      if (attempt.pending !== undefined) attempt.set('prompt', COPY.prompt)
++      else if (attempt.callbackLikely) attempt.set('open', COPY.open)
+       else attempt.set('prompt', COPY.prompt)
+       return
+@@ -683,5 +684,8 @@
+       attempt.pending = pending
+       attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
+-      if (attempt.url !== undefined && attempt.callbackLikely) attempt.set('open', COPY.open)
+-      else attempt.set('prompt', COPY.prompt)
++      // Keep the manual callback field visible while the browser callback is pending.
++      // Android may complete OAuth in the browser but fail to reach the engine's
++      // loopback listener; the user must still be able to paste the redirect URL.
++      attempt.set('prompt', COPY.prompt)
+     })
+   }
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -100,5 +100,5 @@
+     if (!mounted) return;
+     final step = _session!.step;
+-    if (step.phase == LoginPhase.open && step.url != null && step.url != _opened) {
++    if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
+       unawaited(_open(step.url!));
+     }
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -211,9 +211,9 @@
+   const { attemptId } = await bridge.begin('openai-codex')
+   assert.match(attemptId, /^[0-9a-f-]{36}$/)
+-  const open = await waitFor(bridge, attemptId, phase('open'))
+-  assert.deepEqual(open, {
+-    phase: 'open',
++  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
++  assert.deepEqual(prompt, {
++    phase: 'prompt',
+     url: 'https://auth.openai.com/oauth/authorize?state=state-1',
+     placeholder: 'http://localhost:1455/auth/callback',
+-    message: COPY.open,
++    message: COPY.prompt,
+   })
+@@ -248,4 +248,4 @@
+   })
+   const { attemptId } = await bridge.begin('anthropic')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+   callback.resolve('code')
+@@ -280,9 +280,15 @@
+-test('a paste is accepted while the browser callback is still pending (open phase)', async () => {
++test('manual fallback stays visible while the browser callback is pending', async () => {
+   const { bridge, authorization } = setup()
+   const login = browserLogin({ provider: 'anthropic', state: 'verifier', callback: new Promise(() => {}) })
+   authorization.register('llm-pi-ai/anthropic', login.run)
+   const { attemptId } = await bridge.begin('anthropic')
+-  await waitFor(bridge, attemptId, phase('open'))
++  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
++  assert.deepEqual(prompt, {
++    phase: 'prompt',
++    url: 'https://claude.ai/oauth/authorize?state=verifier',
++    placeholder: 'http://localhost:53692/callback',
++    message: COPY.prompt,
++  })
+   bridge.answer(attemptId, 'http://localhost:53692/callback?code=c&state=verifier')
+   await waitFor(bridge, attemptId, phase('done'))
+ })
+@@ -333,7 +339,7 @@
+   })
+   const { attemptId } = await bridge.begin('openai-codex')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+   assert.deepEqual(bridge.cancel(attemptId), {})
+@@ -350,7 +356,7 @@
+   authorization.register('llm-pi-ai/anthropic', browserLogin({ provider: 'anthropic', callback: new Promise(() => {}) }).run)
+   const first = (await bridge.begin('anthropic')).attemptId
+-  await waitFor(bridge, first, phase('open'))
++  await waitFor(bridge, first, phase('prompt'))
+@@ -354,7 +360,7 @@
+   assert.notEqual(first, second)
+   assert.deepEqual(bridge.poll(first), { phase: 'cancelled', error: ERRORS.cancelled })
+-  await waitFor(bridge, second, phase('open'))
++  await waitFor(bridge, second, phase('prompt'))
+@@ -436,7 +442,7 @@
+   credentials.records.set('llm-pi-ai/anthropic', { kind: 'grant', payload: { type: 'oauth', access: 'opaque' } })
+   const { attemptId } = await bridge.begin('anthropic')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+   await bridge.signOut('anthropic')
+@@ -591,7 +597,7 @@
+   authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
+   const { attemptId } = await bridge.begin('openai-codex')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+   bridge.dispose()
