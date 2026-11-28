@@ -47,9 +47,12 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 -    message: COPY.prompt,
 +    message: COPY.open,
    })
-@@ -248 +248 @@
+@@ -248,4 +248,4 @@
+   })
+   const { attemptId } = await bridge.begin('anthropic')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
+   callback.resolve('code')
 @@ -280,15 +280,9 @@
 -test('manual fallback stays visible while the browser callback is pending', async () => {
 +test('a paste is accepted while the browser callback is still pending (open phase)', async () => {
@@ -68,18 +71,39 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    bridge.answer(attemptId, 'http://localhost:53692/callback?code=c&state=verifier')
    await waitFor(bridge, attemptId, phase('done'))
  })
-@@ -335 +335 @@
+@@ -330,8 +330,8 @@
+       throw error
+     })
+   })
+   const { attemptId } = await bridge.begin('openai-codex')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -352 +352 @@
+   assert.deepEqual(bridge.cancel(attemptId), {})
+@@ -349,4 +349,4 @@
+ test('begin again replaces the attempt in flight', async () => {
+   const { bridge, authorization } = setup()
+   authorization.register('llm-pi-ai/anthropic', browserLogin({ provider: 'anthropic', callback: new Promise(() => {}) }).run)
+   const first = (await bridge.begin('anthropic')).attemptId
 -  await waitFor(bridge, first, phase('prompt'))
 +  await waitFor(bridge, first, phase('open'))
-@@ -356 +356 @@
+@@ -354,5 +354,5 @@
+   const second = (await bridge.begin('anthropic')).attemptId
+   assert.notEqual(first, second)
+   assert.deepEqual(bridge.poll(first), { phase: 'cancelled', error: ERRORS.cancelled })
 -  await waitFor(bridge, second, phase('prompt'))
 +  await waitFor(bridge, second, phase('open'))
-@@ -438 +438 @@
+   bridge.cancel(second)
+@@ -436,4 +436,4 @@
+   authorization.register('llm-pi-ai/anthropic', browserLogin({ provider: 'anthropic', callback: new Promise(() => {}) }).run)
+   credentials.records.set('llm-pi-ai/anthropic', { kind: 'grant', payload: { type: 'oauth', access: 'opaque' } })
+   const { attemptId } = await bridge.begin('anthropic')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -593 +593 @@
+   await bridge.signOut('anthropic')
+@@ -591,4 +591,4 @@
+   const { bridge, authorization } = setup()
+   authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
+   const { attemptId } = await bridge.begin('openai-codex')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
+   bridge.dispose()
