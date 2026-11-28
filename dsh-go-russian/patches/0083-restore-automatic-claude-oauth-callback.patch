@@ -47,7 +47,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 -    message: COPY.prompt,
 +    message: COPY.open,
    })
-@@ -250 +250 @@
+@@ -248 +248 @@
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
 @@ -280,15 +280,9 @@
@@ -68,18 +68,18 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    bridge.answer(attemptId, 'http://localhost:53692/callback?code=c&state=verifier')
    await waitFor(bridge, attemptId, phase('done'))
  })
-@@ -333 +331 @@
+@@ -335 +335 @@
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -350 +348 @@
+@@ -352 +352 @@
 -  await waitFor(bridge, first, phase('prompt'))
 +  await waitFor(bridge, first, phase('open'))
-@@ -354 +352 @@
+@@ -356 +356 @@
 -  await waitFor(bridge, second, phase('prompt'))
 +  await waitFor(bridge, second, phase('open'))
-@@ -436 +434 @@
+@@ -438 +438 @@
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -591 +589 @@
+@@ -593 +593 @@
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
