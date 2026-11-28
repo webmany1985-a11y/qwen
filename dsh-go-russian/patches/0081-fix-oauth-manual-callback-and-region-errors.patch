@@ -71,14 +71,11 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +      }
      }
    }
-@@ -628,7 +642,8 @@
-       this.#log(\`\${attempt.provider}: authorize page at \${hostOf(url)}\${attempt.callbackLikely ? '' : ' (paste only)'}\`)
+@@ -630,3 +644,4 @@
        attempt.url = url
 -      if (attempt.callbackLikely) attempt.set('open', COPY.open)
 +      if (attempt.pending !== undefined) attempt.set('prompt', COPY.prompt)
 +      else if (attempt.callbackLikely) attempt.set('open', COPY.open)
-       else attempt.set('prompt', COPY.prompt)
-       return
 @@ -669,7 +684,7 @@
        prompt?.signal?.addEventListener?.('abort', withdraw, { once: true })
        attempt.controller.signal.addEventListener('abort', withdraw, { once: true })
