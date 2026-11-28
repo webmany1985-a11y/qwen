@@ -33,7 +33,7 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
-@@ -211,9 +211,9 @@
+@@ -211,10 +211,10 @@
    const { attemptId } = await bridge.begin('openai-codex')
    assert.match(attemptId, /^[0-9a-f-]{36}$/)
 -  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
@@ -46,6 +46,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
      placeholder: 'http://localhost:1455/auth/callback',
 -    message: COPY.prompt,
 +    message: COPY.open,
+   })
 @@ -248,3 +248,3 @@
    })
    const { attemptId } = await bridge.begin('anthropic')
