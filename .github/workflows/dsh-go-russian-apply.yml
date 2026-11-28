@@ -269,7 +269,7 @@ jobs:
             echo "::error::Android signing secrets are incomplete; configure all four DSH_RELEASE_* secrets."
             exit 1
           fi
-          printf '%s' "$DSH_RELEASE_KEYSTORE_BASE64" | base64 --decode > release-key.p12
+          printf '%s' "$DSH_RELEASE_KEYSTORE_BASE64" | base64 --decode > app/release-key.p12
           test -s release-key.p12
           {
             printf 'storeFile=release-key.p12\n'
@@ -277,7 +277,7 @@ jobs:
             printf 'keyAlias=%s\n' "$DSH_RELEASE_KEY_ALIAS"
             printf 'keyPassword=%s\n' "$DSH_RELEASE_KEY_PASSWORD"
           } > key.properties
-          chmod 600 release-key.p12 key.properties
+          chmod 600 app/release-key.p12 key.properties
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Build release arm64 APK
