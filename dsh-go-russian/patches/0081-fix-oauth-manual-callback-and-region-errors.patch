@@ -1,0 +1,219 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -57,21 +57,27 @@
+-/** Product copy shown by the app (Chinese, short). */
++/** Product copy shown by the Russian-localized app. */
+ export const COPY = Object.freeze({
+-  starting: '正在准备登录…',
+-  open: '在浏览器里完成登录',
+-  device: '在打开的网页里输入下面的代码',
+-  prompt: '在浏览器里登录后，把地址栏里的完整网址复制下来，粘贴到这里',
+-  finishing: '正在完成登录…',
++  starting: 'Подготавливаем вход…',
++  open: 'Заверши вход в браузере',
++  device: 'Введи этот код на открытой странице',
++  prompt: 'После входа скопируй полный URL перенаправления из адресной строки браузера и вставь сюда',
++  finishing: 'Завершаем вход…',
+ })
+ 
+ export const ERRORS = Object.freeze({
+-  cancelled: '登录已取消',
+-  timeout: '登录超时了，再试一次',
+-  denied: '授权被拒绝了，再试一次',
+-  network: '网络连不上，检查网络后再试',
+-  badPaste: '粘贴的内容不对，再试一次',
+-  unavailable: '引擎暂时不能登录，重启引擎后再试',
+-  busy: '上一次登录还没结束，稍后再试',
+-  generic: '授权没有完成，再试一次',
+-  expired: '这次登录已失效，请重新开始',
+-  signOut: '退出登录没有完成，再试一次',
++  cancelled: 'Вход отменён',
++  timeout: 'Время ожидания входа истекло. Попробуй ещё раз',
++  denied: 'Авторизация отклонена. Попробуй ещё раз',
++  network: 'Не удалось подключиться к сети. Проверь соединение',
++  badPaste: 'Ссылка или код введены неверно. Попробуй ещё раз',
++  unavailable: 'Механизм входа временно недоступен. Перезапусти движок',
++  busy: 'Предыдущий вход ещё не завершён. Подожди немного',
++  generic: 'Не удалось завершить авторизацию. Попробуй ещё раз',
++  expired: 'Попытка входа устарела. Начни заново',
++  signOut: 'Не удалось завершить выход из аккаунта',
++  regionNotSupported: 'OpenAI не разрешает авторизацию из текущего региона. Это ограничение сервиса, а не ошибка приложения',
++  callback: 'Браузер не вернул ответ авторизации. Вставь сюда полный URL из адресной строки',
++  storeFailed: 'Не удалось безопасно сохранить данные входа на телефоне',
++  invalidClient: 'Сервис отклонил регистрацию приложения',
++  invalidIdentity: 'Не удалось проверить аккаунт после входа',
++  planMissing: 'Вход выполнен, но разрешение на использование подписки не выдано',
+ })
+@@ -137,2 +143,13 @@
+   if (codes.some((c) => c === 'NO_FLOW' || c === 'UNKNOWN_METHOD' || c === 'NO_CREDENTIAL_STORE')) return ERRORS.unavailable
+   if (codes.includes('ALREADY_IN_FLIGHT')) return ERRORS.busy
++  if (codes.includes('region_not_supported') || /country, region, or territory not supported/i.test(text)) return ERRORS.regionNotSupported
++  if (codes.includes('siwc_store_failed')) return ERRORS.storeFailed
++  if (codes.includes('siwc_invalid_client') || codes.includes('invalid_client')) return ERRORS.invalidClient
++  if (codes.includes('siwc_invalid_identity')) return ERRORS.invalidIdentity
++  if (codes.includes('siwc_plan_permission_missing')) return ERRORS.planMissing
++  if (codes.includes('siwc_callback_unavailable') || codes.includes('siwc_invalid_callback')) return ERRORS.callback
++  if (codes.includes('siwc_unavailable')) return ERRORS.unavailable
++  if (codes.includes('siwc_timeout')) return ERRORS.timeout
++  if (codes.includes('siwc_network')) return ERRORS.network
++  if (codes.includes('siwc_access_denied') || codes.includes('access_denied')) return ERRORS.denied
++  if (codes.includes('siwc_sign_out_incomplete')) return ERRORS.signOut
+@@ -603,10 +619,8 @@
+     } catch (error) {
+       if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
+-      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
+-        : error?.code === 'siwc_network' ? ERRORS.network
+-          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
++      else {
++        this.#log('openai-siwc: sign-in failed: ' + redact(causes(error).map((e) => String(e?.message ?? e)).join(' <- ')))
++        this.#finish(attempt, 'failed', describeFailure(error))
++      }
+     }
+   }
+@@ -628,7 +642,8 @@
+       this.#log(\`\${attempt.provider}: authorize page at \${hostOf(url)}\${attempt.callbackLikely ? '' : ' (paste only)'}\`)
+       attempt.url = url
+-      if (attempt.callbackLikely) attempt.set('open', COPY.open)
++      if (attempt.pending !== undefined) attempt.set('prompt', COPY.prompt)
++      else if (attempt.callbackLikely) attempt.set('open', COPY.open)
+       else attempt.set('prompt', COPY.prompt)
+       return
+@@ -669,7 +684,7 @@
+       prompt?.signal?.addEventListener?.('abort', withdraw, { once: true })
+       attempt.controller.signal.addEventListener('abort', withdraw, { once: true })
+       attempt.pending = pending
+       attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
+-      if (attempt.url !== undefined && attempt.callbackLikely) attempt.set('open', COPY.open)
+-      else attempt.set('prompt', COPY.prompt)
++      // Keep the manual field visible even when the loopback listener started.
++      // On Android the browser may complete OAuth but fail to reach the guest's
++      // loopback socket; pi-ai races this prompt against that callback.
++      attempt.set('prompt', COPY.prompt)
+     })
+   }
+diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
+--- a/app/assets/engine/auth/siwc/oauth.mjs
++++ b/app/assets/engine/auth/siwc/oauth.mjs
+@@ -261,6 +261,12 @@
+     }
+     if (response.status === 200) return body
+     if (!tokenGrant) void response.body?.cancel().catch(() => {})
++    const providerError = typeof body?.error === 'string'
++      ? body.error
++      : [body?.error?.code, body?.error?.message, body?.error_description].filter((value) => typeof value === 'string').join(' ')
++    if (response.status === 403 && /country, region, or territory not supported/i.test(providerError)) {
++      throw error('region_not_supported', 'OpenAI does not support authorization from this region.')
++    }
+     if (tokenGrant && body?.error === 'invalid_client') {
+       throw error('invalid_client', 'OpenAI rejected the registered client.')
+     }
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -100,7 +100,7 @@
+   void _onStep() {
+     if (!mounted) return;
+     final step = _session!.step;
+-    if (step.phase == LoginPhase.open && step.url != null && step.url != _opened) {
++    if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
+       unawaited(_open(step.url!));
+     }
+@@ -430,7 +430,7 @@
+ String promptTitle(String? message) {
+   final m = message?.toLowerCase() ?? '';
+   // l10n:keep matches the engine’s prompt wording
+-  return m.contains('url') || m.contains('redirect') || m.contains('链接') || m.contains('网址')
++  return m.contains('url') || m.contains('redirect') || m.contains('ссыл') || m.contains('адрес') || m.contains('链接') || m.contains('网址')
+       ? appL10n.engineSubscriptionPasteRedirect
+       : appL10n.engineSubscriptionPasteCode;
+ }
+@@ -521,7 +521,7 @@
+           decoration: InputDecoration(
+             hintText: widget.hint?.trim().isNotEmpty == true ? widget.hint : l10n.engineSubscriptionPasteHere,
+-            helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,
++            helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,
+             helperMaxLines: 3,
+             errorText: _pasteError,
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -211,12 +211,12 @@
+   const { attemptId } = await bridge.begin('openai-codex')
+   assert.match(attemptId, /^[0-9a-f-]{36}$/)
+-  const open = await waitFor(bridge, attemptId, phase('open'))
+-  assert.deepEqual(open, {
+-    phase: 'open',
++  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
++  assert.deepEqual(prompt, {
++    phase: 'prompt',
+     url: 'https://auth.openai.com/oauth/authorize?state=state-1',
+     placeholder: 'http://localhost:1455/auth/callback',
+-    message: COPY.open,
++    message: COPY.prompt,
+   })
+@@ -248,7 +248,7 @@
+   })
+   const { attemptId } = await bridge.begin('anthropic')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+   callback.resolve('code')
+@@ -280,13 +280,15 @@
+-test('a paste is accepted while the browser callback is still pending (open phase)', async () => {
++test('manual fallback stays visible while the browser callback is pending', async () => {
+   const { bridge, authorization } = setup()
+   const login = browserLogin({ provider: 'anthropic', state: 'verifier', callback: new Promise(() => {}) })
+   authorization.register('llm-pi-ai/anthropic', login.run)
+   const { attemptId } = await bridge.begin('anthropic')
+-  await waitFor(bridge, attemptId, phase('open'))
++  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
++  assert.deepEqual(prompt, {
++    phase: 'prompt',
++    url: 'https://claude.ai/oauth/authorize?state=verifier',
++    placeholder: 'http://localhost:53692/callback',
++    message: COPY.prompt,
++  })
+   bridge.answer(attemptId, 'http://localhost:53692/callback?code=c&state=verifier')
+   await waitFor(bridge, attemptId, phase('done'))
+ })
+@@ -333,7 +335,7 @@
+   })
+   const { attemptId } = await bridge.begin('openai-codex')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+@@ -350,12 +352,12 @@
+   authorization.register('llm-pi-ai/anthropic', browserLogin({ provider: 'anthropic', callback: new Promise(() => {}) }).run)
+   const first = (await bridge.begin('anthropic')).attemptId
+-  await waitFor(bridge, first, phase('open'))
++  await waitFor(bridge, first, phase('prompt'))
+@@ -354,7 +356,7 @@
+   assert.notEqual(first, second)
+   assert.deepEqual(bridge.poll(first), { phase: 'cancelled', error: ERRORS.cancelled })
+-  await waitFor(bridge, second, phase('open'))
++  await waitFor(bridge, second, phase('prompt'))
+@@ -436,7 +438,7 @@
+   credentials.records.set('llm-pi-ai/anthropic', { kind: 'grant', payload: { type: 'oauth', access: 'opaque' } })
+   const { attemptId } = await bridge.begin('anthropic')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+@@ -591,7 +593,7 @@
+   authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
+   const { attemptId } = await bridge.begin('openai-codex')
+-  await waitFor(bridge, attemptId, phase('open'))
++  await waitFor(bridge, attemptId, phase('prompt'))
+@@ -391,6 +393,7 @@
+   assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'ALREADY_IN_FLIGHT' })), ERRORS.busy)
+   assert.equal(describeFailure(new Error('Missing authorization code')), ERRORS.badPaste)
+   assert.equal(describeFailure(Object.assign(new Error('x'), { name: 'TimeoutError' })), ERRORS.network)
++  assert.equal(describeFailure(new Error('OpenAI Codex token exchange failed (403): {"error":{"message":"Country, region, or territory not supported"}}')), ERRORS.regionNotSupported)
+   const jwt = fakeCodexToken({ a: 1 })
+   assert.equal(redact(\`token \${jwt}\`).includes(jwt), false)
+diff --git a/.github/workflows/dsh-go-russian-apply.yml b/.github/workflows/dsh-go-russian-apply.yml
+--- a/.github/workflows/dsh-go-russian-apply.yml
++++ b/.github/workflows/dsh-go-russian-apply.yml
+@@ -52,7 +52,7 @@
+-          for number in $(seq -f "%04g" 1 80); do
++          for number in $(seq -f "%04g" 1 81); do
+@@ -89,7 +89,7 @@
+-            elif [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ] || [ "$number" = "0051" ] || [ "$number" = "0052" ] || [ "$number" = "0053" ] || [ "$number" = "0055" ] || [ "$number" = "0056" ] || [ "$number" = "0057" ] || [ "$number" = "0058" ] || [ "$number" = "0059" ] || [ "$number" = "0060" ] || [ "$number" = "0061" ] || [ "$number" = "0062" ] || [ "$number" = "0063" ] || [ "$number" = "0064" ] || [ "$number" = "0065" ] || [ "$number" = "0066" ] || [ "$number" = "0067" ] || [ "$number" = "0068" ] || [ "$number" = "0069" ] || [ "$number" = "0070" ] || [ "$number" = "0071" ] || [ "$number" = "0072" ] || [ "$number" = "0073" ] || [ "$number" = "0074" ] || [ "$number" = "0076" ] || [ "$number" = "0077" ] || [ "$number" = "0078" ] || [ "$number" = "0079" ] || [ "$number" = "0080" ]; then
++            elif [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ] || [ "$number" = "0051" ] || [ "$number" = "0052" ] || [ "$number" = "0053" ] || [ "$number" = "0055" ] || [ "$number" = "0056" ] || [ "$number" = "0057" ] || [ "$number" = "0058" ] || [ "$number" = "0059" ] || [ "$number" = "0060" ] || [ "$number" = "0061" ] || [ "$number" = "0062" ] || [ "$number" = "0063" ] || [ "$number" = "0064" ] || [ "$number" = "0065" ] || [ "$number" = "0066" ] || [ "$number" = "0067" ] || [ "$number" = "0068" ] || [ "$number" = "0069" ] || [ "$number" = "0070" ] || [ "$number" = "0071" ] || [ "$number" = "0072" ] || [ "$number" = "0073" ] || [ "$number" = "0074" ] || [ "$number" = "0076" ] || [ "$number" = "0077" ] || [ "$number" = "0078" ] || [ "$number" = "0079" ] || [ "$number" = "0080" ] || [ "$number" = "0081" ]; then
