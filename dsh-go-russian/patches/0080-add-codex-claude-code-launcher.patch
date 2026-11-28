@@ -1,0 +1,126 @@
+diff --git a/app/lib/ui/terminal/terminal_page.dart b/app/lib/ui/terminal/terminal_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/terminal/terminal_page.dart
++++ b/app/lib/ui/terminal/terminal_page.dart
+@@ -29,12 +29,15 @@ import 'terminal_screen.dart';
+ /// and reattaches on return. Only closing a tab ends its process.
+ class TerminalPage extends ConsumerStatefulWidget {
+-  const TerminalPage({super.key, required this.sessionId});
++  const TerminalPage({super.key, required this.sessionId, this.initialCommand});
+ 
+   final String sessionId;
++  /// Optional command started in a fresh terminal tab after it becomes writable.
++  final String? initialCommand;
+ 
+-  static Route<void> route(String sessionId) =>
+-      MaterialPageRoute<void>(builder: (_) => TerminalPage(sessionId: sessionId));
++  static Route<void> route(String sessionId, {String? initialCommand}) =>
++      MaterialPageRoute<void>(
++        builder: (_) => TerminalPage(sessionId: sessionId, initialCommand: initialCommand),
++      );
+@@ -53,6 +56,9 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
+   final _screen = GlobalKey<TerminalScreenState>();
+   late final AppLifecycleListener _lifecycle;
++  bool _initialCommandTabRequested = false;
++  bool _initialCommandReady = false;
++  bool _initialCommandSent = false;
+ 
+   NotifierProvider<TerminalWorkspace, TerminalWorkspaceState> get _provider =>
+       terminalWorkspaceProvider(widget.sessionId);
+@@ -138,6 +144,30 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
+     ref.read(_provider.notifier).closeTab(tab.id);
+   }
+ 
++  void _maybeSendInitialCommand() {
++    final command = widget.initialCommand;
++    if (!mounted || command == null || !_initialCommandReady || _initialCommandSent) return;
++    final tab = ref.read(_provider).selected;
++    if (tab == null || tab.phase != TerminalPhase.live || !tab.writable) return;
++    _initialCommandSent = true;
++    ref.read(_provider.notifier).send(tab.id, '$command\r');
++  }
++
++  Future<void> _startInitialCommandTerminal() async {
++    await ref.read(_provider.notifier).newTerminal();
++    if (!mounted) return;
++    _initialCommandReady = true;
++    _maybeSendInitialCommand();
++  }
++
+   // ── Build ──
+ 
+   @override
+   Widget build(BuildContext context) {
+@@ -146,6 +176,16 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
+     final theme = Theme.of(context);
+     final state = ref.watch(_provider);
+     final workspace = ref.read(_provider.notifier);
++    ref.listen<TerminalWorkspaceState>(_provider, (_, __) => _maybeSendInitialCommand());
++    if (widget.initialCommand != null && !state.loading && !_initialCommandTabRequested) {
++      _initialCommandTabRequested = true;
++      WidgetsBinding.instance.addPostFrameCallback((_) {
++        if (mounted) unawaited(_startInitialCommandTerminal());
++      });
++    }
+     final selected = state.selected;
+     final padding = MediaQuery.paddingOf(context);
+     final cwd = selected?.info?.cwd ?? state.environment?.cwd ?? '';
+diff --git a/app/lib/ui/session/session_detail_page.dart b/app/lib/ui/session/session_detail_page.dart
+index 0000000..0000000 100644
+--- a/app/lib/ui/session/session_detail_page.dart
++++ b/app/lib/ui/session/session_detail_page.dart
+@@ -25,7 +25,7 @@ import '../chat/widgets/activity_strip.dart' show TodoProgress;
+ import '../chat/widgets/change_card.dart' show DiffCounts;
+ import '../chat/widgets/live_clock.dart';
+-import '../common/app_sheet.dart' show SheetIconButton, kSheetGutter;
++import '../common/app_sheet.dart' show SheetIconButton, kSheetGutter, showAppSheet;
+ import '../common/empty_view.dart';
+ import '../common/expand_reveal.dart';
+ import '../common/feature_tile.dart';
+@@ -208,7 +208,38 @@ class _SessionDetailPageState extends ConsumerState<SessionDetailPage> with Tick
+     }
+   }
+ 
+-  void _openTerminal() => Navigator.of(context).push(TerminalPage.route(widget.sessionId));
++  Future<void> _openTerminal() async {
++    final choice = await showAppSheet<String>(
++      context,
++      builder: (sheet) => SafeArea(
++        child: Column(
++          mainAxisSize: MainAxisSize.min,
++          children: [
++            const SheetTitleBar('Режим работы'),
++            ListTile(
++              leading: const Icon(AppIcons.terminal),
++              title: const Text('Обычный терминал'),
++              onTap: () => Navigator.of(sheet).pop('terminal'),
++            ),
++            ListTile(
++              leading: const Icon(Icons.code),
++              title: const Text('Codex'),
++              subtitle: const Text('Войти через аккаунт ChatGPT'),
++              onTap: () => Navigator.of(sheet).pop('codex'),
++            ),
++            ListTile(
++              leading: const Icon(Icons.smart_toy_outlined),
++              title: const Text('Claude Code'),
++              subtitle: const Text('Войти через аккаунт Claude'),
++              onTap: () => Navigator.of(sheet).pop('claude'),
++            ),
++          ],
++        ),
++      ),
++    );
++    if (!mounted || choice == null) return;
++    final command = switch (choice) {
++      'codex' =>
++        'command -v codex >/dev/null 2>&1 || npm install -g @openai/codex; codex login status >/dev/null 2>&1 || codex login --device-auth; exec codex',
++      'claude' =>
++        'command -v claude >/dev/null 2>&1 || npm install -g @anthropic-ai/claude-code; exec claude',
++      _ => null,
++    };
++    Navigator.of(context).push(TerminalPage.route(widget.sessionId, initialCommand: command));
++  }
+ 
+   /// The page's bar: ‹ back, the title once the hero is gone, the terminal.
+   Widget _pageBar(BuildContext context, String title) => SizedBox(
