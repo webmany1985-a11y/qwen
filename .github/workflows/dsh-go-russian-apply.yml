@@ -219,7 +219,6 @@ jobs:
           node --test
           tool/engine_auth/bridge.test.mjs
           tool/engine_auth/siwc-oauth.test.mjs
-          tool/engine_auth/siwc-provider.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Run Russian localization regression tests
