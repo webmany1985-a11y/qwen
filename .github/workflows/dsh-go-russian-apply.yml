@@ -319,5 +319,5 @@ jobs:
           gh release create "$tag" "$apk" "$sums" \
             --repo "$GITHUB_REPOSITORY" \
             --title "DSH Go 1.4.1 Russian ARM64" \
-            --notes "Russian-localized DSH Go 1.4.1 side-by-side APK build. SHA-256 is included in SHA256SUMS."
+            --notes "Russian-localized DSH Go 1.4.1 ARM64 APK for in-place update of the regular io.github.ccch1mneyyy.dsh_app package. SHA-256 is included in SHA256SUMS."
 # Rebuild trigger after persistent signing key setup
