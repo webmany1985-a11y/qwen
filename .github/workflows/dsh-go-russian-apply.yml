@@ -11,7 +11,7 @@ on:
       - '.github/workflows/dsh-go-russian-apply.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apply-russian-patches:
@@ -305,4 +305,19 @@ jobs:
             upstream/app/build/app/outputs/flutter-apk/SHA256SUMS
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish direct APK download
+        working-directory: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/app/outputs/flutter-apk/app-arm64-release.apk"
+          sums="app/build/app/outputs/flutter-apk/SHA256SUMS"
+          tag="dsh-go-1.4.1-russian-${GITHUB_RUN_ID}"
+          gh release create "$tag" "$apk" "$sums" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "DSH Go 1.4.1 Russian ARM64" \
+            --notes "Russian-localized DSH Go 1.4.1 side-by-side APK build. SHA-256 is included in SHA256SUMS."
 # Rebuild trigger after persistent signing key setup
