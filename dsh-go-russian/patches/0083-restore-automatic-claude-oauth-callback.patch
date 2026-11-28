@@ -51,7 +51,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    const { attemptId } = await bridge.begin('anthropic')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -280,15 +280,8 @@
+@@ -280,15 +280,9 @@
 -test('manual fallback stays visible while the browser callback is pending', async () => {
 +test('a paste is accepted while the browser callback is still pending (open phase)', async () => {
    const { bridge, authorization } = setup()
