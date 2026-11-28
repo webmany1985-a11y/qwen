@@ -198,10 +198,9 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    const { attemptId } = await bridge.begin('openai-codex')
 -  await waitFor(bridge, attemptId, phase('open'))
 +  await waitFor(bridge, attemptId, phase('prompt'))
-@@ -391,6 +393,7 @@
+@@ -390,4 +390,5 @@
+ test('describeFailure and redact', () => {
    assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'ALREADY_IN_FLIGHT' })), ERRORS.busy)
    assert.equal(describeFailure(new Error('Missing authorization code')), ERRORS.badPaste)
    assert.equal(describeFailure(Object.assign(new Error('x'), { name: 'TimeoutError' })), ERRORS.network)
 +  assert.equal(describeFailure(new Error('OpenAI Codex token exchange failed (403): {"error":{"message":"Country, region, or territory not supported"}}')), ERRORS.regionNotSupported)
-   const jwt = fakeCodexToken({ a: 1 })
-   assert.equal(redact(\`token \${jwt}\`).includes(jwt), false)
