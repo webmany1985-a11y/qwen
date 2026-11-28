@@ -304,3 +304,4 @@ jobs:
             upstream/app/build/app/outputs/flutter-apk/SHA256SUMS
           if-no-files-found: error
           retention-days: 30
+# Rebuild trigger after persistent signing key setup
