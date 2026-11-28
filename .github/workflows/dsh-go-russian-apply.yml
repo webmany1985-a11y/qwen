@@ -248,6 +248,38 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$version"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
 
+      - name: Configure persistent Android release signing key
+        working-directory: upstream/app/android
+        shell: bash
+        env:
+          DSH_RELEASE_KEYSTORE_BASE64: ${{ secrets.DSH_RELEASE_KEYSTORE_BASE64 }}
+          DSH_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.DSH_RELEASE_KEYSTORE_PASSWORD }}
+          DSH_RELEASE_KEY_ALIAS: ${{ secrets.DSH_RELEASE_KEY_ALIAS }}
+          DSH_RELEASE_KEY_PASSWORD: ${{ secrets.DSH_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          values=( "${DSH_RELEASE_KEYSTORE_BASE64:-}" "${DSH_RELEASE_KEYSTORE_PASSWORD:-}" "${DSH_RELEASE_KEY_ALIAS:-}" "${DSH_RELEASE_KEY_PASSWORD:-}" )
+          present=0
+          for value in "${values[@]}"; do [[ -z "$value" ]] || ((present+=1)); done
+          if ((present == 0)); then
+            echo "::warning::Persistent signing key is not configured; Gradle will use its fallback signing key."
+            exit 0
+          fi
+          if ((present != 4)); then
+            echo "::error::Android signing secrets are incomplete; configure all four DSH_RELEASE_* secrets."
+            exit 1
+          fi
+          printf '%s' "$DSH_RELEASE_KEYSTORE_BASE64" | base64 --decode > release-key.p12
+          test -s release-key.p12
+          {
+            printf 'storeFile=release-key.p12\\n'
+            printf 'storePassword=%s\\n' "$DSH_RELEASE_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\\n' "$DSH_RELEASE_KEY_ALIAS"
+            printf 'keyPassword=%s\\n' "$DSH_RELEASE_KEY_PASSWORD"
+          } > key.properties
+          chmod 600 release-key.p12 key.properties
+          echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
+
       - name: Build release arm64 APK
         working-directory: upstream
         run: tooling/build-apk.sh --no-companion --side
