@@ -2,7 +2,7 @@ diff --git a/app/lib/ui/terminal/terminal_page.dart b/app/lib/ui/terminal/termin
 index 0000000..0000000 100644
 --- a/app/lib/ui/terminal/terminal_page.dart
 +++ b/app/lib/ui/terminal/terminal_page.dart
-@@ -37,8 +29,12 @@
+@@ -37,8 +37,12 @@
  /// and reattaches on return. Only closing a tab ends its process.
  class TerminalPage extends ConsumerStatefulWidget {
 -  const TerminalPage({super.key, required this.sessionId});
@@ -18,7 +18,7 @@ index 0000000..0000000 100644
 +      MaterialPageRoute<void>(
 +        builder: (_) => TerminalPage(sessionId: sessionId, initialCommand: initialCommand),
 +      );
-@@ -59,5 +56,8 @@
+@@ -59,5 +63,8 @@
    final _screen = GlobalKey<TerminalScreenState>();
    late final AppLifecycleListener _lifecycle;
 +  bool _initialCommandTabRequested = false;
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
  
    NotifierProvider<TerminalWorkspace, TerminalWorkspaceState> get _provider =>
        terminalWorkspaceProvider(widget.sessionId);
-@@ -157,7 +144,23 @@
+@@ -157,7 +164,23 @@
      ref.read(_provider.notifier).closeTab(tab.id);
    }
  
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
  
    @override
    Widget build(BuildContext context) {
-@@ -165,6 +176,13 @@
+@@ -165,6 +188,13 @@
      final theme = Theme.of(context);
      final state = ref.watch(_provider);
      final workspace = ref.read(_provider.notifier);
