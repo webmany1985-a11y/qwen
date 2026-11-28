@@ -1,0 +1,72 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -145,10 +145,10 @@
+-  if (codes.includes('siwc_store_failed')) return ERRORS.storeFailed
++  if (codes.includes('siwc_store_failed') || codes.includes('store_failed')) return ERRORS.storeFailed
+   if (codes.includes('siwc_invalid_client') || codes.includes('invalid_client')) return ERRORS.invalidClient
+-  if (codes.includes('siwc_invalid_identity')) return ERRORS.invalidIdentity
+-  if (codes.includes('siwc_plan_permission_missing')) return ERRORS.planMissing
+-  if (codes.includes('siwc_callback_unavailable') || codes.includes('siwc_invalid_callback')) return ERRORS.callback
+-  if (codes.includes('siwc_unavailable')) return ERRORS.unavailable
+-  if (codes.includes('siwc_timeout')) return ERRORS.timeout
+-  if (codes.includes('siwc_network')) return ERRORS.network
+-  if (codes.includes('siwc_access_denied') || codes.includes('access_denied')) return ERRORS.denied
+-  if (codes.includes('siwc_sign_out_incomplete')) return ERRORS.signOut
++  if (codes.includes('siwc_invalid_identity') || codes.includes('invalid_identity')) return ERRORS.invalidIdentity
++  if (codes.includes('siwc_plan_permission_missing') || codes.includes('plan_permission_missing')) return ERRORS.planMissing
++  if (codes.includes('siwc_callback_unavailable') || codes.includes('callback_unavailable') || codes.includes('siwc_invalid_callback') || codes.includes('invalid_callback') || codes.includes('notification_failed')) return ERRORS.callback
++  if (codes.includes('siwc_unavailable') || codes.includes('unavailable')) return ERRORS.unavailable
++  if (codes.includes('siwc_timeout') || codes.includes('timeout')) return ERRORS.timeout
++  if (codes.includes('siwc_network') || codes.includes('network')) return ERRORS.network
++  if (codes.includes('siwc_access_denied') || codes.includes('access_denied') || codes.includes('access_rejected') || codes.includes('authorization_rejected')) return ERRORS.denied
++  if (codes.includes('siwc_sign_out_incomplete') || codes.includes('sign_out_incomplete')) return ERRORS.signOut
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -398,6 +398,16 @@
+   assert.equal(redact('/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js'), '/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js')
+ })
+ 
++test('SIWC failures are mapped to actionable Russian messages', () => {
++  assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'store_failed' })), ERRORS.storeFailed)
++  assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'invalid_identity' })), ERRORS.invalidIdentity)
++  assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'callback_unavailable' })), ERRORS.callback)
++  assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'plan_permission_missing' })), ERRORS.planMissing)
++  assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'authorization_rejected' })), ERRORS.denied)
++})
++
+ test('device code notices map to the device phase', async () => {
+   const { bridge, authorization } = setup()
+   authorization.register('llm-pi-ai/openai-codex', async ({ notify }) => {
+diff --git a/.github/workflows/dsh-go-russian-apply.yml b/.github/workflows/dsh-go-russian-apply.yml
+--- a/.github/workflows/dsh-go-russian-apply.yml
++++ b/.github/workflows/dsh-go-russian-apply.yml
+@@ -52,7 +52,7 @@
+-          for number in $(seq -f "%04g" 1 81); do
++          for number in $(seq -f "%04g" 1 82); do
+@@ -89,7 +89,7 @@
+-            elif [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ] || [ "$number" = "0051" ] || [ "$number" = "0052" ] || [ "$number" = "0053" ] || [ "$number" = "0055" ] || [ "$number" = "0056" ] || [ "$number" = "0057" ] || [ "$number" = "0058" ] || [ "$number" = "0059" ] || [ "$number" = "0060" ] || [ "$number" = "0061" ] || [ "$number" = "0062" ] || [ "$number" = "0063" ] || [ "$number" = "0064" ] || [ "$number" = "0065" ] || [ "$number" = "0066" ] || [ "$number" = "0067" ] || [ "$number" = "0068" ] || [ "$number" = "0069" ] || [ "$number" = "0070" ] || [ "$number" = "0071" ] || [ "$number" = "0072" ] || [ "$number" = "0073" ] || [ "$number" = "0074" ] || [ "$number" = "0076" ] || [ "$number" = "0077" ] || [ "$number" = "0078" ] || [ "$number" = "0079" ] || [ "$number" = "0080" ] || [ "$number" = "0081" ]; then
++            elif [ "$number" = "0046" ] || [ "$number" = "0047" ] || [ "$number" = "0049" ] || [ "$number" = "0050" ] || [ "$number" = "0051" ] || [ "$number" = "0052" ] || [ "$number" = "0053" ] || [ "$number" = "0055" ] || [ "$number" = "0056" ] || [ "$number" = "0057" ] || [ "$number" = "0058" ] || [ "$number" = "0059" ] || [ "$number" = "0060" ] || [ "$number" = "0061" ] || [ "$number" = "0062" ] || [ "$number" = "0063" ] || [ "$number" = "0064" ] || [ "$number" = "0065" ] || [ "$number" = "0066" ] || [ "$number" = "0067" ] || [ "$number" = "0068" ] || [ "$number" = "0069" ] || [ "$number" = "0070" ] || [ "$number" = "0071" ] || [ "$number" = "0072" ] || [ "$number" = "0073" ] || [ "$number" = "0074" ] || [ "$number" = "0076" ] || [ "$number" = "0077" ] || [ "$number" = "0078" ] || [ "$number" = "0079" ] || [ "$number" = "0080" ] || [ "$number" = "0081" ] || [ "$number" = "0082" ]; then
+@@ -207,6 +207,17 @@
+       - name: Merge Russian ARB parts and generate L10n
+         working-directory: upstream/app
+         run: python3 tool/l10n_merge.py --locale ru
+ 
++      - name: Set up Node 22 for OAuth regression tests
++        uses: actions/setup-node@v4
++        with:
++          node-version: 22
++
++      - name: Run OAuth bridge and SIWC regression tests
++        working-directory: upstream/app
++        run: >-
++          node --test
++          tool/engine_auth/bridge.test.mjs
++          tool/engine_auth/siwc-oauth.test.mjs
++          tool/engine_auth/siwc-provider.test.mjs
++          tool/engine_auth/usage.test.mjs
++
+       - name: Run Russian localization regression tests
+         working-directory: upstream/app
+         run: >-
