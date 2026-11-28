@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -644,8 +644,7 @@
+@@ -644,6 +644,5 @@
        this.#log(`${attempt.provider}: authorize page at ${hostOf(url)}${attempt.callbackLikely ? '' : ' (paste only)'}`)
        attempt.url = url
 -      if (attempt.pending !== undefined) attempt.set('prompt', COPY.prompt)
@@ -9,7 +9,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +      if (attempt.callbackLikely) attempt.set('open', COPY.open)
        else attempt.set('prompt', COPY.prompt)
        return
-@@ -684,10 +683,8 @@
+@@ -684,7 +683,5 @@
        attempt.pending = pending
        attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
 -      // Keep the manual field visible even when the loopback listener started.
@@ -23,7 +23,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
 --- a/app/lib/ui/providers/subscription_sheet.dart
 +++ b/app/lib/ui/providers/subscription_sheet.dart
-@@ -100,7 +100,7 @@
+@@ -100,5 +100,5 @@
      if (!mounted) return;
      final step = _session!.step;
 -    if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
@@ -33,7 +33,7 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
-@@ -211,12 +211,12 @@
+@@ -211,9 +211,9 @@
    const { attemptId } = await bridge.begin('openai-codex')
    assert.match(attemptId, /^[0-9a-f-]{36}$/)
 -  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
@@ -46,12 +46,12 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
      placeholder: 'http://localhost:1455/auth/callback',
 -    message: COPY.prompt,
 +    message: COPY.open,
-@@ -248,7 +248,7 @@
+@@ -248,3 +248,3 @@
    })
    const { attemptId } = await bridge.begin('anthropic')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -280,15 +280,13 @@
+@@ -280,15 +280,8 @@
 -test('manual fallback stays visible while the browser callback is pending', async () => {
 +test('a paste is accepted while the browser callback is still pending (open phase)', async () => {
    const { bridge, authorization } = setup()
@@ -69,26 +69,26 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    bridge.answer(attemptId, 'http://localhost:53692/callback?code=c&state=verifier')
    await waitFor(bridge, attemptId, phase('done'))
  })
-@@ -333,7 +331,7 @@
+@@ -333,3 +331,3 @@
    })
    const { attemptId } = await bridge.begin('openai-codex')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -350,12 +348,12 @@
+@@ -350,3 +348,3 @@
    authorization.register('llm-pi-ai/anthropic', browserLogin({ provider: 'anthropic', callback: new Promise(() => {}) }).run)
    const first = (await bridge.begin('anthropic')).attemptId
 -  await waitFor(bridge, first, phase('prompt'))
 +  await waitFor(bridge, first, phase('open'))
-@@ -354,7 +352,7 @@
+@@ -354,3 +352,3 @@
    assert.deepEqual(bridge.poll(first), { phase: 'cancelled', error: ERRORS.cancelled })
 -  await waitFor(bridge, second, phase('prompt'))
 +  await waitFor(bridge, second, phase('open'))
-@@ -436,7 +434,7 @@
+@@ -436,3 +434,3 @@
    credentials.records.set('llm-pi-ai/anthropic', { kind: 'grant', payload: { type: 'oauth', access: 'opaque' } })
    const { attemptId } = await bridge.begin('anthropic')
 -  await waitFor(bridge, attemptId, phase('prompt'))
 +  await waitFor(bridge, attemptId, phase('open'))
-@@ -591,7 +589,7 @@
+@@ -591,3 +589,3 @@
    authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
    const { attemptId } = await bridge.begin('openai-codex')
 -  await waitFor(bridge, attemptId, phase('prompt'))
