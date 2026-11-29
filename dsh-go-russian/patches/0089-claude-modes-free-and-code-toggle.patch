@@ -58,7 +58,7 @@ index 0000000..0000000 100644
 +    try {
 +      if (bundle?.installed != true) {
 +        final job = await ref.read(pluginInstallsProvider.notifier).install(
-+          const PluginInstallRequest(
++          PluginInstallRequest(
 +            name: _bundleName,
 +            spec: bundle?.installTargetSpec ?? _installSpec,
 +            title: 'Claude Code',
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
 +          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 +        }
 +      } else {
-+        final result = await ref.read(installedPluginsProvider.notifier).setEnabled(bundle, enabled);
++        final result = await ref.read(installedPluginsProvider.notifier).setEnabled(bundle!, enabled);
 +        if (context.mounted && result.needsRestart) {
 +          ScaffoldMessenger.of(context).showSnackBar(
 +            const SnackBar(content: Text('Перезапусти движок DSH, чтобы применить переключение Claude Code.')),
