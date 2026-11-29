@@ -8,7 +8,7 @@ index 0000000..0000000 100644
  import '../../state/subscriptions_state.dart';
 +import '../../state/plugins_state.dart';
  import '../account/account_page.dart';
-@@ -50,5 +50,5 @@ class ProvidersPage extends ConsumerWidget {
+@@ -50,5 +51,5 @@ class ProvidersPage extends ConsumerWidget {
      final legacy = [
        if (subs != null && subs.available)
          for (final status in subs.statuses)
@@ -16,7 +16,7 @@ index 0000000..0000000 100644
 +          if (status.subscription == Subscription.chatgpt) status,
      ];
 
-@@ -69,4 +69,5 @@ class ProvidersPage extends ConsumerWidget {
+@@ -69,4 +70,5 @@ class ProvidersPage extends ConsumerWidget {
        children: [
          const NewChatDefaultsCard(),
          _OfficialAccounts(openAi: official, openAiReady: officialReady),
