@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -64,5 +64,5 @@ export const COPY = Object.freeze({
+@@ -64,6 +64,6 @@ export const COPY = Object.freeze({
    open: 'Заверши вход в браузере',
    device: 'Введи этот код на открытой странице',
    prompt: 'После входа скопируй полный URL перенаправления из адресной строки браузера и вставь сюда',
