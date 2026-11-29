@@ -8,7 +8,7 @@ index 0000000..0000000 100644
      const val STATE_DIR = "/var/lib/dsh-app/phone"
      const val CONFIG = "$STATE_DIR/bridge.json"
 +    const val CLAUDE_CONFIG = "/root/.claude.json"
-@@ -153,6 +154,45 @@ object PhoneGuest {
+@@ -153,7 +154,51 @@ object PhoneGuest {
      fun clearConfig(rootfs: File) {
          try {
              guestFile(rootfs, CONFIG).delete()
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
              refreshScreenOff()
              emitStatus()
              true
-@@ -1067,5 +1068,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Co
+@@ -1067,6 +1068,6 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Co
          PhoneRegistry.overlayGate?.clearStatus { /* Stale displayed status only. */ }
          core.worker.retire()
 -        if (stopTransport) rootfs?.let { PhoneGuest.clearConfig(it) }
@@ -82,7 +82,7 @@ diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone
 index 0000000..0000000 100644
 --- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCallerGuestTest.kt
 +++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCallerGuestTest.kt
-@@ -37,4 +37,28 @@ class PhoneCallerGuestTest {
+@@ -37,4 +37,33 @@ class PhoneCallerGuestTest {
              root.deleteRecursively()
          }
      }
