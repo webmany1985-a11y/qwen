@@ -1,7 +1,13 @@
 diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/providers_page.dart
 --- a/app/lib/ui/providers/providers_page.dart
 +++ b/app/lib/ui/providers/providers_page.dart
-@@ -47,10 +47,17 @@ class ProvidersPage extends ConsumerWidget {
+@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
+ import '../../state/account_state.dart';
++import '../../state/android_features.dart';
+ import '../../state/connection_state.dart';
+ import '../../state/models_state.dart';
+ import '../../state/providers_state.dart';
+@@ -47,10 +48,17 @@ class ProvidersPage extends ConsumerWidget {
      final view = ref.watch(providerListViewProvider);
      final snapshot = view.authoritative ? async.value : null;
      final subs = ref.watch(subscriptionsProvider).value;
