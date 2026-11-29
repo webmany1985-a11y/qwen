@@ -124,3 +124,11 @@ index 0000000..0000000 100644
  
  /// 「订阅」: ChatGPT and Claude, signed in through the engine's bridge. Left
  /// out entirely when the engine has no bridge (older DSH, a remote host
+
+@@ -36,5 +36,5 @@ class ProvidersPage extends ConsumerWidget {
+     final legacy = [
+       if (subs != null && subs.available)
+         for (final status in subs.statuses)
+-          if (status.subscription != Subscription.chatgptOfficial) status,
++          if (status.subscription == Subscription.chatgpt) status,
+     ];
