@@ -55,7 +55,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 90 patches in order (native Claude row v2)
+      - name: Verify and apply all 91 patches in order (Claude sign-in visibility)
         shell: bash
         run: |
           set -euo pipefail
@@ -74,7 +74,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 90); do
+          for number in $(seq -f "%04g" 1 91); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -253,6 +253,15 @@ jobs:
         working-directory: upstream
         run: runtime/build-runtime.sh arm64-v8a
         timeout-minutes: 60
+
+      - name: Smoke-test auth bridge against real DSH runtime
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          dsh_dir="$GITHUB_WORKSPACE/upstream/runtime/.work/arm64-v8a/dsh-prefix/node_modules/@deepseek-ai/dsh"
+          test -f "$dsh_dir/lib/bin.js"
+          node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
 
       - name: Install pinned Android NDK
         shell: bash
