@@ -2,11 +2,11 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
 @@ -62,6 +62,7 @@ export const COPY = Object.freeze({
-   open: '在浏览器里完成登录',
-   device: '在打开的网页里输入下面的代码',
-   prompt: '在浏览器里登录后，把地址栏里的完整网址复制下来，粘贴到这里',
+   open: 'Заверши вход в браузере',
+   device: 'Введи этот код на открытой странице',
+   prompt: 'После входа скопируй полный URL перенаправления из адресной строки браузера и вставь сюда',
 +  copyCode: 'Claude 授权完成后会显示一个代码，把代码复制并粘贴到这里',
-   finishing: '正在完成登录…',
+   finishing: 'Завершаем вход…',
  })
 @@ -642,11 +643,12 @@ export class AuthBridge {
    /** A question from pi-ai's login. */
