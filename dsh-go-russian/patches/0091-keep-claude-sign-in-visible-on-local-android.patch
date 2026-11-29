@@ -1,0 +1,45 @@
+diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/providers_page.dart
+--- a/app/lib/ui/providers/providers_page.dart
++++ b/app/lib/ui/providers/providers_page.dart
+@@ -47,10 +47,17 @@ class ProvidersPage extends ConsumerWidget {
+     final view = ref.watch(providerListViewProvider);
+     final snapshot = view.authoritative ? async.value : null;
+     final subs = ref.watch(subscriptionsProvider).value;
++    final localAndroid = conn?.isLocal == true && ref.watch(operatingSystemProvider) == 'android';
+     final legacy = [
+       if (subs != null && subs.available)
+         for (final status in subs.statuses)
+           if (status.subscription != Subscription.chatgptOfficial) status,
++      // Do not hide Claude's entry when appAuth/list itself is unavailable.
++      // On the bundled Android host the row is also the only way to expose a
++      // useful sign-in failure instead of silently showing no Claude option.
++      if (localAndroid &&
++          !(subs?.statuses.any((status) => status.subscription == Subscription.claude) ?? false))
++        const SubscriptionStatus(subscription: Subscription.claude, signedIn: false),
+     ];
+     final official = ref.watch(officialChatGptStatusProvider);
+     final officialReady =
+diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
+--- a/app/test/providers/subscriptions_test.dart
++++ b/app/test/providers/subscriptions_test.dart
+@@ -123,6 +123,21 @@ void main() {
+       expect(find.text('Claude'), findsNothing);
+     });
+ 
++    testWidgets('local Android keeps the Claude sign-in row visible when appAuth is unavailable', (tester) async {
++      await _pump(
++        tester,
++        const ProvidersPage(),
++        [
++          ...providerOverrides(FakeProviderBackend(), subscriptions: FakeSubscriptionBackend(available: false)),
++          operatingSystemProvider.overrideWithValue('android'),
++        ],
++      );
++      expect(find.text('订阅'), findsOneWidget);
++      expect(find.text('Claude'), findsOneWidget);
++      expect(find.widgetWithText(FilledButton, '登录'), findsOneWidget);
++    });
++
+     testWidgets('the 登录 capsule ends 16 in, centred on the row', (tester) async {
+       await _pump(
+         tester,
