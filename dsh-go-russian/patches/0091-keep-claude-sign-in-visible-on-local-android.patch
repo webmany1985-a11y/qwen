@@ -28,7 +28,7 @@ diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/pro
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
-@@ -123,11 +123,25 @@ void main() {
+@@ -126,9 +126,23 @@ void main() {
        expect(find.text('Claude'), findsNothing);
      });
  
