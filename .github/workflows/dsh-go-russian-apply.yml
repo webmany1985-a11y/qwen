@@ -55,7 +55,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 90 patches in order
+      - name: Verify and apply all 90 patches in order (corrected patch set)
         shell: bash
         run: |
           set -euo pipefail
