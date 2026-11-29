@@ -1,0 +1,33 @@
+diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
+--- a/app/tool/engine_auth/smoke-real-dsh.mjs
++++ b/app/tool/engine_auth/smoke-real-dsh.mjs
+@@ -122,13 +122,20 @@ try {
+     console.log(`== ${provider}: begin → open → cancel`)
+     const { attemptId } = await value('appAuth/begin', { provider })
+-    const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
+-    const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
+-    check(step.phase === 'open' && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
+-    check(redirect === `http://localhost:${port}${provider === 'anthropic' ? '/callback' : '/auth/callback'}`, `redirect_uri ${redirect}`)
+-    check(await listening(port), `pi-ai's callback server listens on 127.0.0.1:${port}`)
+-    check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
++    const claudeCopyCode = provider === 'anthropic'
++    const step = await pollUntil(attemptId, claudeCopyCode ? ['prompt', 'failed', 'cancelled'] : ['open', 'failed', 'cancelled'])
++    check(step.phase === (claudeCopyCode ? 'prompt' : 'open') && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
++    if (claudeCopyCode) {
++      check(step.placeholder === 'code#state', `Claude copy-code placeholder: ${step.placeholder}`)
++      check(typeof step.message === 'string' && /Claude|код|code/i.test(step.message), `Claude copy-code prompt: ${step.message}`)
++    } else {
++      const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
++      check(redirect === `http://localhost:${port}/auth/callback`, `redirect_uri ${redirect}`)
++      check(await listening(port), `pi-ai's callback server listens on 127.0.0.1:${port}`)
++      check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
++    }
+     await value('appAuth/cancel', { attemptId })
+     const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
+     check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
+-    await sleep(200)
+-    check(!(await listening(port)), `port ${port} released`)
++    if (!claudeCopyCode) {
++      await sleep(200)
++      check(!(await listening(port)), `port ${port} released`)
++    }
