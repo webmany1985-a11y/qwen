@@ -28,7 +28,7 @@ diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/pro
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
-@@ -174,10 +174,24 @@ void main() {
+@@ -174,7 +174,21 @@ void main() {
        expect(find.text('Claude'), findsNothing);
      });
  
@@ -50,6 +50,3 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        await _pump(
          tester,
          const ProvidersPage(),
-         providerOverrides(
-           FakeProviderBackend(),
-           subscriptions: FakeSubscriptionBackend(),
