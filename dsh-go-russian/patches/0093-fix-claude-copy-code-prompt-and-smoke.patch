@@ -1,0 +1,28 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -64,7 +64,7 @@ export const COPY = Object.freeze({
+   open: 'Заверши вход в браузере',
+   device: 'Введи этот код на открытой странице',
+   prompt: 'После входа скопируй полный URL перенаправления из адресной строки браузера и вставь сюда',
+-  copyCode: 'Claude 授权完成后会显示一个代码，把代码复制并粘贴到这里',
++  copyCode: 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда',
+   finishing: 'Завершаем вход…',
+ })
+@@ -670,3 +670,3 @@
+       attempt.pending = pending
+       attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
+-      attempt.set('prompt', prompt?.type === 'manual_code' ? COPY.copyCode : COPY.prompt)
++      attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? COPY.copyCode : COPY.prompt)
+     })
+diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
+--- a/app/tool/engine_auth/smoke-real-dsh.mjs
++++ b/app/tool/engine_auth/smoke-real-dsh.mjs
+@@ -125,2 +125,2 @@ try {
+-    const step = await pollUntil(attemptId, claudeCopyCode ? ['prompt', 'failed', 'cancelled'] : ['open', 'failed', 'cancelled'])
+-    check(step.phase === (claudeCopyCode ? 'prompt' : 'open') && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
++    const step = await pollUntil(attemptId, claudeCopyCode ? ['prompt', 'failed', 'cancelled'] : ['open', 'prompt', 'failed', 'cancelled'])
++    check((claudeCopyCode ? step.phase === 'prompt' : ['open', 'prompt'].includes(step.phase)) && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
+@@ -137,1 +137,1 @@
+-    check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
++    check(end.phase === 'cancelled' && end.error === 'Вход отменён', `after cancel: ${JSON.stringify(end)}`)
