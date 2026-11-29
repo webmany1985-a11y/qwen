@@ -1,7 +1,7 @@
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
-@@ -122,13 +122,20 @@ try {
+@@ -122,13 +122,21 @@ try {
      console.log(`== ${provider}: begin → open → cancel`)
      const { attemptId } = await value('appAuth/begin', { provider })
 -    const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
