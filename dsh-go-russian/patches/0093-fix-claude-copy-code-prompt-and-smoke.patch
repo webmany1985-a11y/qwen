@@ -1,20 +1,3 @@
-diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
---- a/app/assets/engine/auth/bridge.mjs
-+++ b/app/assets/engine/auth/bridge.mjs
-@@ -64,6 +64,6 @@ export const COPY = Object.freeze({
-   open: 'Заверши вход в браузере',
-   device: 'Введи этот код на открытой странице',
-   prompt: 'После входа скопируй полный URL перенаправления из адресной строки браузера и вставь сюда',
--  copyCode: 'Claude 授权完成后会显示一个代码，把代码复制并粘贴到这里',
-+  copyCode: 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда',
-   finishing: 'Завершаем вход…',
- })
-@@ -670,4 +670,4 @@
-       attempt.pending = pending
-       attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
--      attempt.set('prompt', prompt?.type === 'manual_code' ? COPY.copyCode : COPY.prompt)
-+      attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? COPY.copyCode : COPY.prompt)
-     })
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
