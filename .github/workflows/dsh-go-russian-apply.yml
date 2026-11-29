@@ -156,9 +156,9 @@ jobs:
 
           path = Path("upstream/app/assets/engine/auth/bridge.mjs")
           lines = path.read_text(encoding="utf-8").splitlines()
-          matches = [i for i, line in enumerate(lines) if "attempt.set('prompt'," in line]
+          matches = [i + 1 for i, line in enumerate(lines[:-1]) if "attempt.placeholder = typeof prompt?.placeholder" in line and "attempt.set('prompt'," in lines[i + 1]]
           if len(matches) != 1:
-              raise SystemExit(f"Expected one auth prompt assignment, found {len(matches)}")
+              raise SystemExit(f"Expected one auth prompt assignment after placeholder capture, found {len(matches)}")
           i = matches[0]
           indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
           lines[i] = indent + "attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда' : COPY.prompt)"
