@@ -254,12 +254,26 @@ jobs:
         run: runtime/build-runtime.sh arm64-v8a
         timeout-minutes: 60
 
+      - name: Install host-architecture DSH for auth smoke
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          dsh_lock="$GITHUB_WORKSPACE/upstream/runtime/locks/dsh-0.2.2-rc.1"
+          host_prefix="$RUNNER_TEMP/dsh-host-prefix"
+          mkdir -p "$host_prefix"
+          cp "$dsh_lock/package.json" "$dsh_lock/package-lock.json" "$host_prefix/"
+          : > "$RUNNER_TEMP/empty-npmrc"
+          npm ci --prefix "$host_prefix" --cpu=x64 --os=linux --libc=glibc \
+            --registry=https://registry.npmmirror.com --ignore-scripts --no-audit --no-fund \
+            --userconfig "$RUNNER_TEMP/empty-npmrc" --globalconfig "$RUNNER_TEMP/empty-npmrc"
+
       - name: Smoke-test auth bridge against real DSH runtime
         working-directory: upstream
         shell: bash
         run: |
           set -euo pipefail
-          dsh_dir="$GITHUB_WORKSPACE/upstream/runtime/.work/arm64-v8a/dsh-prefix/node_modules/@deepseek-ai/dsh"
+          dsh_dir="$RUNNER_TEMP/dsh-host-prefix/node_modules/@deepseek-ai/dsh"
           test -f "$dsh_dir/lib/bin.js"
           node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
 
