@@ -28,7 +28,7 @@ diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/pro
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
-@@ -126,7 +126,21 @@ void main() {
+@@ -126,10 +126,24 @@ void main() {
        expect(find.text('Claude'), findsNothing);
      });
  
@@ -49,3 +49,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
      testWidgets('the 登录 capsule ends 16 in, centred on the row', (tester) async {
        await _pump(
          tester,
+         const ProvidersPage(),
+         providerOverrides(
+         FakeProviderBackend(),
+         subscriptions: FakeSubscriptionBackend(),
