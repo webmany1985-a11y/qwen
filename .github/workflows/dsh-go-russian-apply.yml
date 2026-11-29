@@ -263,10 +263,11 @@ jobs:
           host_prefix="$RUNNER_TEMP/dsh-host-prefix"
           mkdir -p "$host_prefix"
           cp "$dsh_lock/package.json" "$dsh_lock/package-lock.json" "$host_prefix/"
-          : > "$RUNNER_TEMP/empty-npmrc"
+          : > "$RUNNER_TEMP/empty-user-npmrc"
+          : > "$RUNNER_TEMP/empty-global-npmrc"
           npm ci --prefix "$host_prefix" --cpu=x64 --os=linux --libc=glibc \
             --registry=https://registry.npmmirror.com --ignore-scripts --no-audit --no-fund \
-            --userconfig "$RUNNER_TEMP/empty-npmrc" --globalconfig "$RUNNER_TEMP/empty-npmrc"
+            --userconfig "$RUNNER_TEMP/empty-user-npmrc" --globalconfig "$RUNNER_TEMP/empty-global-npmrc"
 
       - name: Smoke-test auth bridge against real DSH runtime
         working-directory: upstream
