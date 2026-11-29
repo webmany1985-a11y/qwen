@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -64,7 +64,7 @@ export const COPY = Object.freeze({
+@@ -64,5 +64,5 @@ export const COPY = Object.freeze({
    open: 'Заверши вход в браузере',
    device: 'Введи этот код на открытой странице',
    prompt: 'После входа скопируй полный URL перенаправления из адресной строки браузера и вставь сюда',
@@ -9,7 +9,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +  copyCode: 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда',
    finishing: 'Завершаем вход…',
  })
-@@ -670,3 +670,3 @@
+@@ -670,4 +670,4 @@
        attempt.pending = pending
        attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
 -      attempt.set('prompt', prompt?.type === 'manual_code' ? COPY.copyCode : COPY.prompt)
