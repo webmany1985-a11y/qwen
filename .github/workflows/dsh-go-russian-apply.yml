@@ -156,6 +156,21 @@ jobs:
 
           path = Path("upstream/app/assets/engine/auth/bridge.mjs")
           lines = path.read_text(encoding="utf-8").splitlines()
+          copy_line = "copyCode: 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда',"
+          copy_matches = [i for i, line in enumerate(lines) if "copyCode:" in line]
+          if len(copy_matches) == 1:
+              i = copy_matches[0]
+              indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+              lines[i] = indent + copy_line
+          elif len(copy_matches) == 0:
+              prompt_matches = [i for i, line in enumerate(lines) if "prompt: 'После входа скопируй полный URL" in line]
+              if len(prompt_matches) != 1:
+                  raise SystemExit(f"Expected one generic auth prompt copy, found {len(prompt_matches)}")
+              i = prompt_matches[0]
+              indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+              lines.insert(i + 1, indent + copy_line)
+          else:
+              raise SystemExit(f"Expected at most one copyCode constant, found {len(copy_matches)}")
           matches = []
           for i, line in enumerate(lines):
               if "attempt.placeholder = typeof prompt?.placeholder" in line:
@@ -166,7 +181,7 @@ jobs:
               raise SystemExit(f"Expected one auth prompt assignment after placeholder capture, found {len(matches)}")
           i = matches[0]
           indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-          lines[i] = indent + "attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда' : COPY.prompt)"
+          lines[i] = indent + "attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? COPY.copyCode : COPY.prompt)"
           path.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_PROMPT_NORMALIZED")
           PY
