@@ -56,11 +56,11 @@ index 0000000..0000000 100644
 +
 +  Future<void> _change(BuildContext context, WidgetRef ref, PluginBundle? bundle, bool enabled) async {
 +    try {
-+      if (bundle == null) {
++      if (bundle?.installed != true) {
 +        final job = await ref.read(pluginInstallsProvider.notifier).install(
 +          const PluginInstallRequest(
 +            name: _bundleName,
-+            spec: _installSpec,
++            spec: bundle?.installTargetSpec ?? _installSpec,
 +            title: 'Claude Code',
 +          ),
 +        );
