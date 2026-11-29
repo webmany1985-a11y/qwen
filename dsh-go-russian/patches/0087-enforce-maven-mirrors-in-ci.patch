@@ -1,0 +1,43 @@
+diff --git a/app/android/settings.gradle.kts b/app/android/settings.gradle.kts
+--- a/app/android/settings.gradle.kts
++++ b/app/android/settings.gradle.kts
+@@ -12,12 +12,17 @@ pluginManagement {
+ 
+     repositories {
+-        // Keep local mirror defaults; cloud CI can use the official upstreams.
+-        if (System.getenv("DSH_MAVEN_MIRRORS") != "0") {
++        // CI mirror mode must not silently fall back to blocked public Maven hosts.
++        if (System.getenv("DSH_MAVEN_MIRRORS") == "1") {
+             maven { url = uri("https://maven.aliyun.com/repository/google") }
+             maven { url = uri("https://maven.aliyun.com/repository/central") }
+             maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
++        } else {
++            google()
++            mavenCentral()
++            gradlePluginPortal()
+         }
+-        google()
+-        mavenCentral()
+-        gradlePluginPortal()
+     }
+ }
+diff --git a/app/android/build.gradle.kts b/app/android/build.gradle.kts
+--- a/app/android/build.gradle.kts
++++ b/app/android/build.gradle.kts
+@@ -1,12 +1,15 @@
+ allprojects {
+     repositories {
+-        if (System.getenv("DSH_MAVEN_MIRRORS") != "0") {
++        if (System.getenv("DSH_MAVEN_MIRRORS") == "1") {
+             maven { url = uri("https://maven.aliyun.com/repository/google") }
+             maven { url = uri("https://maven.aliyun.com/repository/central") }
++        } else {
++            google()
++            mavenCentral()
+         }
+-        google()
+-        mavenCentral()
+         // libadb-android (不打扰模式 self-ADB path) is published on JitPack only.
+         maven { url = uri("https://jitpack.io") }
+     }
+ }
