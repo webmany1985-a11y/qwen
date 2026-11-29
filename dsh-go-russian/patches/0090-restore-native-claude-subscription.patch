@@ -1,20 +1,16 @@
 diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/providers_page.dart
 --- a/app/lib/ui/providers/providers_page.dart
 +++ b/app/lib/ui/providers/providers_page.dart
-@@ -50,7 +50,7 @@ class ProvidersPage extends ConsumerWidget {
-     final legacy = [
-       if (subs != null && subs.available)
-         for (final status in subs.statuses)
+@@ -54,1 +54,1 @@
 -          if (status.subscription == Subscription.chatgpt) status,
 +          if (status.subscription != Subscription.chatgptOfficial) status,
-     ];
-@@ -69,7 +69,6 @@ class ProvidersPage extends ConsumerWidget {
+@@ -69,5 +69,4 @@ class ProvidersPage extends ConsumerWidget {
        children: [
          const NewChatDefaultsCard(),
          _OfficialAccounts(openAi: official, openAiReady: officialReady),
 -        const _ClaudeModes(),
          if (legacy.isNotEmpty) _SubscriptionAccounts(statuses: legacy),
-@@ -207,14 +206,6 @@ class _OfficialAccounts extends ConsumerWidget {
+@@ -207,11 +206,4 @@ class _OfficialAccounts extends ConsumerWidget {
          children: [
            row,
            if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady),
@@ -26,5 +22,3 @@ diff --git a/app/lib/ui/providers/providers_page.dart b/app/lib/ui/providers/pro
 -            onTap: () => ref.read(accountBrowserProvider).open(Uri.parse('https://claude.ai/new')),
 -          ),
          ],
-       ),
-     );
