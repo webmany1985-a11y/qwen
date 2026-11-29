@@ -1,7 +1,7 @@
 diff --git a/app/android/settings.gradle.kts b/app/android/settings.gradle.kts
 --- a/app/android/settings.gradle.kts
 +++ b/app/android/settings.gradle.kts
-@@ -12,13 +12,15 @@ pluginManagement {
+@@ -12,13 +12,14 @@ pluginManagement {
  
      repositories {
 -        // Keep local mirror defaults; cloud CI can use the official upstreams.
