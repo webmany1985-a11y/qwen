@@ -61,7 +61,7 @@ index 0000000..0000000 100644
 +              ? (job.needsRestart
 +                  ? 'Claude Code установлен. Перезапусти движок DSH.'
 +                  : 'Claude Code установлен и включён.')
-+              : (job.failure?.body ?? 'Не удалось установить Claude Code.');
++              : (job.failure?.message ?? 'Не удалось установить Claude Code.');
 +          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 +        }
 +      } else {
