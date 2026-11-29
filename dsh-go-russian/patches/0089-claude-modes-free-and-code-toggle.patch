@@ -100,7 +100,7 @@ index 0000000..0000000 100644
 +    final subtitle = busy
 +        ? job!.phaseLabel
 +        : installed
-+        ? (enabled ? 'Включён · вход через подписку Claude' : 'Выключен')
++        ? (enabled ? 'Включён · вход через меню терминала' : 'Выключен')
 +        : bundles == null
 +        ? 'Подключи локальный движок DSH'
 +        : 'Встроенный Claude Code · без API-ключа';
