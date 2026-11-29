@@ -2,13 +2,13 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone
 index 0000000..0000000 100644
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneGuest.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneGuest.kt
-@@ -23,4 +23,5 @@ object PhoneGuest {
+@@ -25,4 +25,5 @@ object PhoneGuest {
      const val SKILLS = "$GUEST_DIR/skills.mjs"
      const val PATCH = "$GUEST_DIR/phone.patch.yml"
      const val STATE_DIR = "/var/lib/dsh-app/phone"
      const val CONFIG = "$STATE_DIR/bridge.json"
 +    const val CLAUDE_CONFIG = "/root/.claude.json"
-@@ -153,6 +154,50 @@ object PhoneGuest {
+@@ -160,6 +161,50 @@ object PhoneGuest {
      fun clearConfig(rootfs: File) {
          try {
              guestFile(rootfs, CONFIG).delete()
@@ -63,7 +63,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone
 index 0000000..0000000 100644
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneControl.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneControl.kt
-@@ -425,6 +425,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Co
+@@ -394,6 +394,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Co
              tasks.clearStop()
              val ep = bridge.start(withTcp = prefs.getBoolean(K_TCP_FALLBACK, false))
              PhoneGuest.writeConfig(rootfs, ep)
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
              refreshScreenOff()
              emitStatus()
              true
-@@ -1067,5 +1068,5 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Co
+@@ -542,5 +543,5 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Co
          PhoneRegistry.overlayGate?.clearStatus { /* Stale displayed status only. */ }
          core.worker.retire()
 -        if (stopTransport) rootfs?.let { PhoneGuest.clearConfig(it) }
@@ -82,7 +82,7 @@ diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone
 index 0000000..0000000 100644
 --- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCallerGuestTest.kt
 +++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhoneCallerGuestTest.kt
-@@ -37,4 +37,33 @@ class PhoneCallerGuestTest {
+@@ -47,4 +47,33 @@ class PhoneCallerGuestTest {
              root.deleteRecursively()
          }
      }
