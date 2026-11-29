@@ -1,7 +1,7 @@
 diff --git a/app/android/settings.gradle.kts b/app/android/settings.gradle.kts
 --- a/app/android/settings.gradle.kts
 +++ b/app/android/settings.gradle.kts
-@@ -12,12 +12,17 @@ pluginManagement {
+@@ -12,13 +12,15 @@ pluginManagement {
  
      repositories {
 -        // Keep local mirror defaults; cloud CI can use the official upstreams.
@@ -24,7 +24,7 @@ diff --git a/app/android/settings.gradle.kts b/app/android/settings.gradle.kts
 diff --git a/app/android/build.gradle.kts b/app/android/build.gradle.kts
 --- a/app/android/build.gradle.kts
 +++ b/app/android/build.gradle.kts
-@@ -1,12 +1,15 @@
+@@ -1,12 +1,13 @@
  allprojects {
      repositories {
 -        if (System.getenv("DSH_MAVEN_MIRRORS") != "0") {
