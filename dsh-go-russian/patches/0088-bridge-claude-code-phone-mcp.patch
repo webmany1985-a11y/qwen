@@ -8,7 +8,7 @@ index 0000000..0000000 100644
      const val STATE_DIR = "/var/lib/dsh-app/phone"
      const val CONFIG = "$STATE_DIR/bridge.json"
 +    const val CLAUDE_CONFIG = "/root/.claude.json"
-@@ -153,7 +154,51 @@ object PhoneGuest {
+@@ -153,6 +154,50 @@ object PhoneGuest {
      fun clearConfig(rootfs: File) {
          try {
              guestFile(rootfs, CONFIG).delete()
