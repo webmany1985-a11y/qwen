@@ -185,14 +185,14 @@ jobs:
           path.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_PROMPT_NORMALIZED")
           sheet_path = Path("upstream/app/lib/ui/providers/subscription_sheet.dart")
-          sheet_text = sheet_path.read_text(encoding="utf-8")
-          old_helper = "            helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,"
-          new_helper = "            helperText: (_cjk.hasMatch(widget.helper ?? '') || widget.helper?.trim().isNotEmpty == true) ? widget.helper!.trim() : null,"
-          if sheet_text.count(old_helper) == 1:
-              sheet_text = sheet_text.replace(old_helper, new_helper)
-          elif sheet_text.count(new_helper) != 1:
-              raise SystemExit("Expected one Claude prompt helperText expression")
-          sheet_path.write_text(sheet_text, encoding="utf-8")
+          sheet_lines = sheet_path.read_text(encoding="utf-8").splitlines()
+          helper_rows = [i for i, line in enumerate(sheet_lines) if "helperText:" in line and "widget.helper" in line]
+          if len(helper_rows) != 1:
+              raise SystemExit(f"Expected one Claude prompt helperText row, found {len(helper_rows)}")
+          i = helper_rows[0]
+          indent = sheet_lines[i][:len(sheet_lines[i]) - len(sheet_lines[i].lstrip())]
+          sheet_lines[i] = indent + "helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,"
+          sheet_path.write_text("\n".join(sheet_lines) + "\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_HELPER_NORMALIZED")
           PY
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
