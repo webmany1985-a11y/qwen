@@ -1,0 +1,105 @@
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -64,7 +64,7 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
+   void _onStep() {
+     if (!mounted) return;
+     final step = _session!.step;
+-    if (step.phase == LoginPhase.open && step.url != null && step.url != _opened) {
++    if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
+       unawaited(_open(step.url!));
+     }
+     if (step.phase == LoginPhase.done && _doneTimer == null) {
+@@ -279,9 +279,6 @@ class _DeviceBody extends StatelessWidget {
+   }
+ }
+ 
+-/// Chinese text: the flow's own words are shown only when already localized.
+-// l10n:keep detects Chinese engine text
+-final _cjk = RegExp(r'[\u4e00-\u9fff]');
+-
+ /// What a prompt asks for, from the flow's wording: a redirect URL or a code.
+ String promptTitle(String? message) {
+   final m = message?.toLowerCase() ?? '';
+@@ -378,7 +375,7 @@ class _PromptBodyState extends State<_PromptBody> with FieldPaste<_PromptBody> {
+             enableIMEPersonalizedLearning: false,
+             onSubmitted: (_) => _submit(),
+             decoration: InputDecoration(
+               hintText: widget.hint?.trim().isNotEmpty == true ? widget.hint : l10n.engineSubscriptionPasteHere,
+-              helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,
++              helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,
+               helperMaxLines: 3,
+               errorText: _pasteError,
+               errorMaxLines: 3,
+diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/providers/subscription_copy_retry_test.dart
+--- a/app/test/providers/subscription_copy_retry_test.dart
++++ b/app/test/providers/subscription_copy_retry_test.dart
+@@ -48,7 +48,8 @@ class _OpenerState extends State<_Opener> {
+         Text('result: $result'),
+         TextButton(
+           onPressed: () async {
+-            final result = await showSubscriptionLogin(context, Subscription.chatgpt);
++            final result = await showSubscriptionLogin(context, widget.subscription);
+             setState(() => this.result = '$result');
+           },
+           child: const Text('open'),
+@@ -60,6 +61,8 @@ class _OpenerState extends State<_Opener> {
+ class _Opener extends StatefulWidget {
+-  const _Opener();
++  const _Opener({this.subscription = Subscription.chatgpt});
++
++  final Subscription subscription;
+ 
+   @override
+   State<_Opener> createState() => _OpenerState();
+@@ -172,4 +175,56 @@ void main() {
+       }
+     });
+   }
++
++  testWidgets('Claude copy-code prompt opens its auth URL and shows the helper text', (tester) async {
++    const helper = 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда';
++    final backend = FakeSubscriptionBackend(
++      steps: const [
++        LoginStep(
++          phase: LoginPhase.prompt,
++          url: _a,
++          placeholder: 'code#state',
++          message: helper,
++        ),
++      ],
++    );
++    final browser = FakeBrowser();
++    var routeOpened = false;
++    try {
++      await tester.pumpWidget(
++        goldenApp(
++          home: const _Opener(subscription: Subscription.claude),
++          brightness: Brightness.light,
++          overrides: [
++            ...providerOverrides(FakeProviderBackend(), subscriptions: backend),
++            accountBrowserProvider.overrideWithValue(browser),
++          ],
++        ),
++      );
++      await settle(tester);
++      await tester.tap(find.text('open'));
++      routeOpened = true;
++      await settle(tester);
++      expect(browser.opened, [Uri.parse(_a)]);
++      expect(find.text(helper), findsOneWidget);
++      expect(find.byKey(const ValueKey('prompt')), findsOneWidget);
++    } finally {
++      try {
++        if (routeOpened && find.byType(SubscriptionLoginSheet).evaluate().isNotEmpty) {
++          await tester.tap(find.byTooltip(appL10n.commonClose).hitTestable());
++          await settle(tester);
++        }
++      } finally {
++        await tester.pumpWidget(const SizedBox.shrink());
++        await tester.pump();
++        tester.view.reset();
++      }
++    }
++  });
+ }
