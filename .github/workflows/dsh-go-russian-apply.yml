@@ -2,6 +2,12 @@ name: DSH Go — применение русской локализации
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_apk:
+        description: Publish the side-by-side test APK after a successful build
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - dsh-go-russian-integration
@@ -55,7 +61,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 95 patches in order (Claude copy-code UI regression + auth bridge smoke)
+      - name: Verify and apply all 97 patches in order (Claude OAuth bridge regression + auth bridge smoke)
         shell: bash
         run: |
           set -euo pipefail
@@ -74,7 +80,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 96); do
+          for number in $(seq -f "%04g" 1 97); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -380,6 +386,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Upload Russian DSH Go APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_apk }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-1.4.1-russian-arm64-apk
@@ -390,6 +397,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_apk }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}

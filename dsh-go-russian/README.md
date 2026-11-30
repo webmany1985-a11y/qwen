@@ -4,10 +4,10 @@ This directory contains the ordered Russian localization patch series for the pu
 
 - Upstream repository: https://github.com/ccch1mneyyy/dsh-go
 - Pinned upstream commit: `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`
-- Patches: `patches/0001-*.patch` through `patches/0095-*.patch`
+- Patches: `patches/0001-*.patch` through `patches/0097-*.patch`
 - Patches 0001–0009 are restored from `inbox/dsh-go-russian-patches.tar.gz`.
 - Integration workflow: `.github/workflows/dsh-go-russian-apply.yml`
 
-The workflow applies patches in numerical order, runs `git diff --check`, parses all ARB files and Russian Android XML resources, then uploads the integrated source tree as a short-lived artifact. It does not publish an APK.
+The workflow applies patches in numerical order, runs `git diff --check`, parses all ARB files and Russian Android XML resources, and builds the side-by-side test APK. APK artifacts and GitHub releases are uploaded only for a manual run with `publish_apk=true`.
 
 The original working copy and project notes remain in the private `android-team` repository; this public copy contains only the localization integration inputs needed by GitHub Actions.

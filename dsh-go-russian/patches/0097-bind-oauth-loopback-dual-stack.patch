@@ -1,0 +1,57 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -27,1 +27,7 @@
++// Claude redirects to http://localhost, which Android browsers may resolve to
++// ::1. pi-ai defaults its callback listener to IPv4-only 127.0.0.1; bind the
++// dual-stack wildcard so localhost callbacks reach the engine over either
++// loopback family. Respect an explicit host override from the runtime.
++process.env.PI_OAUTH_CALLBACK_HOST ||= '::'
++
+ /** The subscriptions this bridge signs in to, keyed by pi-ai provider id (= llm-pi-ai route id). */
+diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
+--- a/app/tool/engine_auth/smoke-real-dsh.mjs
++++ b/app/tool/engine_auth/smoke-real-dsh.mjs
+@@ -15,6 +15,7 @@
+ import { spawn } from 'node:child_process'
+ import { randomUUID } from 'node:crypto'
+ import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
++import { request } from 'node:http'
+ import { connect } from 'node:net'
+ import { homedir, tmpdir } from 'node:os'
+ import { dirname, join, resolve } from 'node:path'
+@@ -66,11 +67,22 @@
+ process.on('SIGINT', () => stop().then(() => process.exit(130)))
+-
++
+ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+ const listening = (port) =>
+   new Promise((resolveListening) => {
+     const socket = connect({ port, host: '127.0.0.1' })
+     socket.once('connect', () => (socket.destroy(), resolveListening(true)))
+     socket.once('error', () => resolveListening(false))
+   })
++
++const responds = (host, port) =>
++  new Promise((resolveResponse) => {
++    const req = request({ host, port, path: '/__dsh_auth_probe__', method: 'GET', headers: { connection: 'close' } }, (res) => {
++      res.resume()
++      resolveResponse(res.statusCode === 404)
++    })
++    req.setTimeout(1000, () => req.destroy())
++    req.once('error', () => resolveResponse(false))
++    req.end()
++  })
+-
++
+ try {
+@@ -129,6 +141,8 @@
+     const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
+     const callbackPath = provider === 'anthropic' ? '/callback' : '/auth/callback'
+     check(redirect === `http://localhost:${port}${callbackPath}`, `redirect_uri ${redirect}`)
+-    check(await listening(port), `pi-ai's callback server listens on 127.0.0.1:${port}`)
++    for (const host of ['::1', '127.0.0.1']) {
++      check(await responds(host, port), `pi-ai's callback server answers HTTP over ${host}:${port}`)
++    }
+     check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
+     await value('appAuth/cancel', { attemptId })
