@@ -1,20 +1,7 @@
-diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
---- a/app/lib/ui/providers/subscription_sheet.dart
-+++ b/app/lib/ui/providers/subscription_sheet.dart
-@@ -427,3 +427,0 @@
--/// Chinese text: the flow's own words are shown only when already localized.
--// l10n:keep detects Chinese engine text
--final _cjk = RegExp(r'[\u4e00-\u9fff]');
-diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
---- a/app/lib/ui/providers/subscription_sheet.dart
-+++ b/app/lib/ui/providers/subscription_sheet.dart
-@@ -522,1 +522,1 @@
--            helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,
-+            helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,
 diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/providers/subscription_copy_retry_test.dart
 --- a/app/test/providers/subscription_copy_retry_test.dart
 +++ b/app/test/providers/subscription_copy_retry_test.dart
-@@ -83,7 +83,8 @@ class _OpenerState extends State<_Opener> {
+@@ -83,7 +85,8 @@ class _OpenerState extends State<_Opener> {
          Text('result: $result'),
          TextButton(
            onPressed: () async {
@@ -23,7 +10,7 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
              setState(() => this.result = '$result');
            },
            child: const Text('open'),
-@@ -66,4 +66,6 @@ class _OpenerState extends State<_Opener> {
+@@ -66,4 +66,6 @@ class _Opener extends State<_Opener> {
  class _Opener extends StatefulWidget {
 -  const _Opener();
 +  const _Opener({this.subscription = Subscription.chatgpt});
@@ -32,7 +19,7 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
  
    @override
    State<_Opener> createState() => _OpenerState();
-@@ -208,2 +208,54 @@ void main() {
+@@ -208,2 +210,54 @@ void main() {
        }
      });
    }
