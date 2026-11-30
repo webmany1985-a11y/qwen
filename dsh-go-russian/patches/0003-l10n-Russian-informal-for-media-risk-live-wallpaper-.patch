@@ -1,0 +1,572 @@
+From c6f15e730af17dc65aeccb28c688d84589dc5eb3 Mon Sep 17 00:00:00 2001
+From: claude <claude@local>
+Date: Fri, 27 Nov 2026 12:35:49 +0000
+Subject: [PATCH 3/9] l10n: Russian (informal) for media, risk, live,
+ wallpaper, performance, phone keep/background, usage and more
+
+---
+ app/lib/l10n/parts/a11y_restore_ru.arb        | 19 +++++++++++
+ app/lib/l10n/parts/live_ru.arb                | 33 +++++++++++++++++++
+ .../l10n/parts/media_config_feedback_ru.arb   | 23 +++++++++++++
+ app/lib/l10n/parts/media_playback_ru.arb      |  9 +++++
+ app/lib/l10n/parts/media_render_ru.arb        |  8 +++++
+ app/lib/l10n/parts/nearby_ru.arb              | 10 ++++++
+ app/lib/l10n/parts/performance_ru.arb         | 28 ++++++++++++++++
+ app/lib/l10n/parts/pet_actions_ru.arb         | 12 +++++++
+ app/lib/l10n/parts/phone_background_ru.arb    | 26 +++++++++++++++
+ app/lib/l10n/parts/phone_keep_ru.arb          | 14 ++++++++
+ app/lib/l10n/parts/plugin_seams_ru.arb        |  9 +++++
+ app/lib/l10n/parts/remote_web_ru.arb          | 17 ++++++++++
+ app/lib/l10n/parts/risk_ru.arb                | 29 ++++++++++++++++
+ app/lib/l10n/parts/runtime_upgrade_ru.arb     |  8 +++++
+ .../l10n/parts/schema_documentation_ru.arb    |  8 +++++
+ app/lib/l10n/parts/star_ru.arb                | 18 ++++++++++
+ app/lib/l10n/parts/startup_failure_ru.arb     |  7 ++++
+ app/lib/l10n/parts/tavern_scripts_ru.arb      | 24 ++++++++++++++
+ app/lib/l10n/parts/usage_ru.arb               | 13 ++++++++
+ app/lib/l10n/parts/voice_scribe_ru.arb        | 19 +++++++++++
+ app/lib/l10n/parts/wallpaper_ru.arb           | 33 +++++++++++++++++++
+ app/lib/l10n/parts/workspace_recovery_ru.arb  | 17 ++++++++++
+ 22 files changed, 384 insertions(+)
+ create mode 100644 app/lib/l10n/parts/a11y_restore_ru.arb
+ create mode 100644 app/lib/l10n/parts/live_ru.arb
+ create mode 100644 app/lib/l10n/parts/media_config_feedback_ru.arb
+ create mode 100644 app/lib/l10n/parts/media_playback_ru.arb
+ create mode 100644 app/lib/l10n/parts/media_render_ru.arb
+ create mode 100644 app/lib/l10n/parts/nearby_ru.arb
+ create mode 100644 app/lib/l10n/parts/performance_ru.arb
+ create mode 100644 app/lib/l10n/parts/pet_actions_ru.arb
+ create mode 100644 app/lib/l10n/parts/phone_background_ru.arb
+ create mode 100644 app/lib/l10n/parts/phone_keep_ru.arb
+ create mode 100644 app/lib/l10n/parts/plugin_seams_ru.arb
+ create mode 100644 app/lib/l10n/parts/remote_web_ru.arb
+ create mode 100644 app/lib/l10n/parts/risk_ru.arb
+ create mode 100644 app/lib/l10n/parts/runtime_upgrade_ru.arb
+ create mode 100644 app/lib/l10n/parts/schema_documentation_ru.arb
+ create mode 100644 app/lib/l10n/parts/star_ru.arb
+ create mode 100644 app/lib/l10n/parts/startup_failure_ru.arb
+ create mode 100644 app/lib/l10n/parts/tavern_scripts_ru.arb
+ create mode 100644 app/lib/l10n/parts/usage_ru.arb
+ create mode 100644 app/lib/l10n/parts/voice_scribe_ru.arb
+ create mode 100644 app/lib/l10n/parts/wallpaper_ru.arb
+ create mode 100644 app/lib/l10n/parts/workspace_recovery_ru.arb
+
+diff --git a/app/lib/l10n/parts/a11y_restore_ru.arb b/app/lib/l10n/parts/a11y_restore_ru.arb
+new file mode 100644
+index 0000000..4b3986e
+--- /dev/null
++++ b/app/lib/l10n/parts/a11y_restore_ru.arb
+@@ -0,0 +1,19 @@
++{
++  "@@locale": "ru",
++  "a11yRestoreTitle": "Автовосстановление специальных возможностей",
++  "searchKwA11yRestore": "специальные возможности,восстановление,переподключение,автовосстановление,отвалилось,разрешение,ADB,Shizuku,Sui,root",
++  "a11yRestoreNeedsGrant": "Нужно разрешение",
++  "a11yRestoreNotice": "Если включить, то выключенные в системных настройках специальные возможности будут снова включаться автоматически. Чтобы выключить управление телефоном, сделай это в DSH Go.",
++  "a11yRestoreForceStop": "После принудительной остановки восстановление заработает, когда ты снова откроешь DSH Go.",
++  "a11yRestoreGrant": "Выдать и включить",
++  "a11yRestoreGrantShizuku": "Выдать через Shizuku",
++  "a11yRestoreGrantShizukuPermission": "Сначала выдай Shizuku доступ, потом разрешение",
++  "a11yRestoreGrantAdb": "Выдать через самоподключение ADB",
++  "a11yRestoreRootNote": "Через уже выданный root-доступ, выдаётся только это разрешение.",
++  "a11yRestoreSetup": "Настроить Shizuku или беспроводную отладку",
++  "a11yRestoreWaiting": "Разреши доступ в Shizuku",
++  "a11yRestoreWaitingSui": "Разреши доступ в Sui",
++  "a11yRestoreComputer": "Можно также подключить компьютер и выполнить один раз:",
++  "a11yRestoreCopy": "Скопировать команду выдачи доступа",
++  "a11yRestoreCopied": "Команда выдачи доступа скопирована"
++}
+diff --git a/app/lib/l10n/parts/live_ru.arb b/app/lib/l10n/parts/live_ru.arb
+new file mode 100644
+index 0000000..96e3ef4
+--- /dev/null
++++ b/app/lib/l10n/parts/live_ru.arb
+@@ -0,0 +1,33 @@
++{
++  "@@locale": "ru",
++  "liveThinking": "Думаю",
++  "liveWorking": "Работаю",
++  "liveJuggling": "Подагенты помогают",
++  "liveSweeping": "Привожу контекст в порядок",
++  "liveRunsCount": "Диалогов в работе: {count}",
++  "liveChipThinking": "Думает",
++  "liveChipWorking": "Работает",
++  "liveChipJuggling": "Совместная работа",
++  "liveChipSweeping": "Наводит порядок",
++  "liveChipApproval": "Ждёт подтверждения",
++  "liveChipQuestion": "Ждёт ответа",
++  "liveChipDone": "Готово",
++  "liveChipFailed": "Ошибка",
++  "livePublicRunning": "DSH работает",
++  "livePublicWaiting": "DSH ждёт тебя",
++  "livePublicDone": "DSH закончил",
++  "livePublicFailed": "У DSH ошибка",
++  "liveSettingsTitle": "Живая активность",
++  "liveSettingsSwitch": "Показывать живую активность",
++  "liveSettingsSubtitle": "Когда DSH работает, ждёт тебя или управляет телефоном, это показывается в капсуле в строке состояния и на экране блокировки. На поддерживаемых телефонах будет в «Динамическом острове»",
++  "liveSettingsFooter": "Живая активность Android 16 (Live Updates) показывается на Xiaomi с HyperOS 3.1+, на OPPO и OnePlus с ColorOS 16, на Honor с MagicOS 10 и на Pixel. Для vivo (атомный остров) и Now Bar на Samsung пока открыто только для партнёрских приложений.",
++  "liveUnsupported": "Система этого телефона пока не поддерживает живую активность",
++  "liveBlockedTitle": "Система не разрешила живую активность",
++  "liveBlockedText": "В системных настройках разреши DSH Go «Живую активность» (на некоторых телефонах это называется «Показ в плавающем облаке»)",
++  "liveStop": "Остановить",
++  "liveStale": "Обновления приостановлены · открой приложение",
++  "liveIosSubtitle": "Когда DSH работает или ждёт тебя, на «Динамическом острове» и экране блокировки показываются питомец, прогресс и время",
++  "liveIosFooter": "Нужен iOS 16.2 или новее. На iPhone с «Динамическим островом» карточка выводится в нём, на остальных моделях только на экране блокировки. Название диалога на экране блокировки не показывается. С iOS 17 можно остановить текущий ответ прямо с карточки. Если система приостановила приложение, на карточке появится «Обновления приостановлены».",
++  "liveIosUnsupported": "Нужен iOS 16.2 или новее",
++  "liveIosBlockedText": "Открой «Настройки» → «DSH Go» и включи «Живую активность»"
++}
+diff --git a/app/lib/l10n/parts/media_config_feedback_ru.arb b/app/lib/l10n/parts/media_config_feedback_ru.arb
+new file mode 100644
+index 0000000..627665a
+--- /dev/null
++++ b/app/lib/l10n/parts/media_config_feedback_ru.arb
+@@ -0,0 +1,23 @@
++{
++  "@@locale": "ru",
++  "mediaConfigKeySaved": "Сохранено · не проверено",
++  "mediaConfigKeyUnknown": "Статус неизвестен",
++  "mediaConfigKeyNote": "Есть ли ключ, решает хост. Сохранение не значит, что личность или доступ к модели проверены.",
++  "mediaConfigConsumers": "Ключ используют медиасервисы: {services}. Если изменить или удалить его, это затронет эти сервисы. Другие интеграции на хосте тоже могут его использовать.",
++  "mediaConfigCheck": "Проверить сохранённую конфигурацию",
++  "mediaConfigCheckNote": "Проверяется только локальный снимок настроек, провайдеру запрос не отправляется, генерация не тарифицируется. Ключ, соединение, баланс, доступ к моделям и регион не проверяются. Принимает ли хост настройки, решает он сам.",
++  "mediaConfigCheckReady": "Локальных проблем с настройками не найдено",
++  "mediaConfigCheckMissingKey": "Хост ещё не сообщил о сохранённом ключе.",
++  "mediaConfigCheckModels": "Модель не выбрана, либо часть выбранных моделей нет в каталоге или не подходит по протоколу.",
++  "mediaConfigCheckDisabled": "Этот сервис отключён.",
++  "mediaConfigUrlInvalid": "Укажи HTTPS-адрес API с именем хоста. В нём не должно быть учётных данных, параметров запроса, фрагментов и пробелов.",
++  "mediaConfigUrlEndpoint": "Похоже, это адрес конкретного метода. Укажи корневой адрес API: хост сам добавит путь запроса.",
++  "mediaConfigUrlRoot": "Для этого протокола нужен только адрес источника (https://имя-хоста), без пути API.",
++  "mediaConfigUrlHint": "Укажи корневой адрес API, а не адрес метода генерации. У сервисов, совместимых с OpenAI, сохраняется префикс пути (например, /v1).",
++  "mediaConfigPreview": "Предпросмотр запроса на создание",
++  "mediaConfigPreviewNote": "Показывается только запрос на генерацию или создание. Запросы редактирования и проверки статуса могут идти по другим путям. Предпросмотр не означает, что соединение работает или хост принял запрос.",
++  "mediaConfigPreviewUnavailable": "Каталог этого хоста не указывает путь запроса.",
++  "mediaConfigTargetTitle": "Использовать ключ для другого адреса?",
++  "mediaConfigTargetBody": "Адрес изменится с {before} на {after}. Следующие запросы могут отправить ключ на новый адрес, поэтому продолжай, только если доверяешь ему. Хост всё равно проверит изменение.",
++  "mediaConfigTargetConfirm": "Доверяю адресу, продолжить"
++}
+diff --git a/app/lib/l10n/parts/media_playback_ru.arb b/app/lib/l10n/parts/media_playback_ru.arb
+new file mode 100644
+index 0000000..9c54289
+--- /dev/null
++++ b/app/lib/l10n/parts/media_playback_ru.arb
+@@ -0,0 +1,9 @@
++{
++  "@@locale": "ru",
++  "mediaVideoLoading": "Загружаю видео…",
++  "mediaVideoCannotPlay": "Не получается воспроизвести это видео в приложении. Попробуй ещё раз или открой в другом приложении.",
++  "mediaVideoUnsupported": "В этой версии видео в приложении не воспроизводится. Его можно сохранить в галерею или открыть в другом приложении.",
++  "mediaVideoPlay": "Воспроизвести",
++  "mediaVideoPause": "Пауза",
++  "mediaVideoSaveFailed": "Не удалось сохранить видео, попробуй ещё раз."
++}
+diff --git a/app/lib/l10n/parts/media_render_ru.arb b/app/lib/l10n/parts/media_render_ru.arb
+new file mode 100644
+index 0000000..1ee8bba
+--- /dev/null
++++ b/app/lib/l10n/parts/media_render_ru.arb
+@@ -0,0 +1,8 @@
++{
++  "@@locale": "ru",
++  "mediaImageLoading": "Загружаю картинку",
++  "mediaImageReload": "Загрузить заново",
++  "mediaImageReloadHint": "Перечитывается только файл, ничего не генерируется и не списывается",
++  "mediaVideoNoPoster": "Нажми, чтобы воспроизвести видео",
++  "mediaSavedFilesCount": "Файлов сохранено в галерею: {count}"
++}
+diff --git a/app/lib/l10n/parts/nearby_ru.arb b/app/lib/l10n/parts/nearby_ru.arb
+new file mode 100644
+index 0000000..90a473b
+--- /dev/null
++++ b/app/lib/l10n/parts/nearby_ru.arb
+@@ -0,0 +1,10 @@
++{
++  "@@locale": "ru",
++  "nearbyThisChat": "Этот чат",
++  "nearbyPermissionTitle": "Разрешения этого чата",
++  "nearbyNewChatDefault": "Для новых чатов по умолчанию: {name}",
++  "nearbySetAsDefault": "Сделать по умолчанию для новых чатов",
++  "nearbyManageModels": "Управлять моделями",
++  "nearbyPermissionPill": "Разрешения этого чата: {name}",
++  "nearbyChange": "Изменить"
++}
+diff --git a/app/lib/l10n/parts/performance_ru.arb b/app/lib/l10n/parts/performance_ru.arb
+new file mode 100644
+index 0000000..f31aaed
+--- /dev/null
++++ b/app/lib/l10n/parts/performance_ru.arb
+@@ -0,0 +1,28 @@
++{
++  "@@locale": "ru",
++  "performanceTitle": "Производительность",
++  "performanceAuto": "Авто",
++  "performanceFull": "Полная",
++  "performanceLight": "Лёгкая",
++  "performanceAutoHint": "Подбирает эффекты под устройство",
++  "performanceFullHint": "Оставляет размытие и анимации",
++  "performanceLightHint": "Уменьшает постоянные эффекты и расход ресурсов",
++  "performanceChoiceHint": "Приоритет у питомца и настроек движка, которые ты выбрал вручную",
++  "performanceCooling": "Эффекты временно уменьшены, вернутся после остывания",
++  "performanceEffects": "Эффекты интерфейса",
++  "performanceBlur": "Размытие стекла",
++  "performanceAnimations": "Анимации интерфейса",
++  "performanceSystemMotion": "Учитывать системную настройку «Убрать анимации»",
++  "performanceFluid": "Плавные анимации",
++  "performanceFluidHint": "Упругий отскок, световой отклик при нажатии, карточки разворачиваются в страницы. Почти не тратит заряд",
++  "performanceFollowMode": "Эффекты следуют режиму производительности",
++  "performanceRemoteHint": "Рекомендуем подключиться к компьютеру или серверу, чтобы меньше нагружать телефон",
++  "performanceRefresh": "Частота обновления",
++  "performanceRefreshMax": "Максимум",
++  "performanceRefreshSystem": "Система",
++  "performanceRefreshHint": "Авто: при анимации используется максимальная частота, в покое она возвращается системе. Система: всё решает система.",
++  "performanceRefreshHintOhos": "Авто: при анимациях и прокрутке используется максимальная частота, в покое она возвращается системе. Максимум: всегда максимальная, больше расход и нагрев. Система: без дополнительных требований.",
++  "performanceFrameCache": "Кэш кадров",
++  "performanceFrameCacheHint": "Плавнее, но реакция на касание чуть медленнее",
++  "searchKwRefreshRate": "частота обновления,высокая частота,120 Гц,90 Гц,плавность"
++}
+diff --git a/app/lib/l10n/parts/pet_actions_ru.arb b/app/lib/l10n/parts/pet_actions_ru.arb
+new file mode 100644
+index 0000000..e07660c
+--- /dev/null
++++ b/app/lib/l10n/parts/pet_actions_ru.arb
+@@ -0,0 +1,12 @@
++{
++  "@@locale": "ru",
++  "petActionSending": "Отправляю…",
++  "petActionTargetChanged": "Хост изменился, «Спросить» открыто заново; текст сохранён",
++  "petActionSendFailed": "Не отправилось, текст сохранён, попробуй ещё раз",
++  "petActionBusy": "Этот чат занят, выбери «Новый чат»",
++  "petActionVoiceMissing": "Сначала скачай офлайн-модель голоса в приложении",
++  "petActionVoiceTitle": "Спросить голосом",
++  "petActionVoiceReturn": "Вернуться к питомцу",
++  "petActionVoiceStop": "Остановить запись",
++  "petActionVoiceStart": "Начать запись"
++}
+diff --git a/app/lib/l10n/parts/phone_background_ru.arb b/app/lib/l10n/parts/phone_background_ru.arb
+new file mode 100644
+index 0000000..6633091
+--- /dev/null
++++ b/app/lib/l10n/parts/phone_background_ru.arb
+@@ -0,0 +1,26 @@
++{
++  "@@locale": "ru",
++  "phoneTaskResultReady": "Задача выполнена · посмотреть результат",
++  "phoneTaskEndedResult": "Задача завершена · посмотреть результат",
++  "phoneBackgroundGuideTitle": "Подтверждения в фоне и возврат",
++  "phoneBackgroundGuideSubtitle": "Чтобы карточки подтверждения и результаты задач появлялись вовремя",
++  "phoneBackgroundGuideBody": "Когда нужно твоё подтверждение, появится карточка DSH Go. Если карточка недоступна, попробуем показать уведомление или вернуться в приложение. В системных настройках разреши уведомления и всплывающие окна для управления телефоном.",
++  "phoneBackgroundOemHint": "В системной странице разрешений DSH Go проверь пункт «Всплывающие окна из фона» (если он есть). С ним автоматический возврат работает лучше. Название пункта зависит от версии системы.",
++  "phoneBackgroundReturnHint": "Если после выполнения задачи приложение не вернулось само, нажми на уведомление «Задача выполнена · посмотреть результат». Если уведомления отключены или фоновые окна ограничены, может понадобиться открыть DSH Go вручную.",
++  "phoneBackgroundGotIt": "Понятно",
++  "phoneBackgroundOpenSettings": "Открыть системные настройки",
++  "phoneBackgroundNotificationBlocked": "Разреши всплывающие уведомления для управления телефоном",
++  "phonePrivilegedUpgrade": "Эта версия пока не поддерживает этот привилегированный канал. Обнови DSH Go и попробуй снова.",
++  "phonePrivilegedSui": "Sui",
++  "phonePrivilegedRoot": "Root",
++  "phonePrivilegedSuiDescription": "Использует интерфейс модуля Sui. Запрашивает разрешение только по твоему нажатию.",
++  "phonePrivilegedRootDescription": "Подходит для Magisk, KernelSU или APatch. Root-команды выполняются только после того, как ты сам выбрал этот вариант.",
++  "phonePrivilegedRootPrepare": "Запросить root-доступ",
++  "phonePrivilegedRootUnchecked": "Ещё не проверено",
++  "phonePrivilegedGrantRoot": "Выдать через root",
++  "phonePrivilegedGrantSui": "Выдать через Sui",
++  "phonePrivilegedGrantSuiPermission": "Сначала выдай Sui доступ, потом разрешение",
++  "phonePrivilegedSuggested": "Рекомендуем",
++  "phonePrivilegedRootRiskTitle": "Дать DSH Go root-доступ?",
++  "phonePrivilegedRootRiskBody": "Менеджер root (Magisk, KernelSU или APatch) спросит твоё разрешение. Если разрешишь, DSH Go запустит свою фоновую службу с root-правами. Попросить доступ снова само после отключения или перезапуска будет только при включённом «Сохранять root-канал»."
++}
+diff --git a/app/lib/l10n/parts/phone_keep_ru.arb b/app/lib/l10n/parts/phone_keep_ru.arb
+new file mode 100644
+index 0000000..55da534
+--- /dev/null
++++ b/app/lib/l10n/parts/phone_keep_ru.arb
+@@ -0,0 +1,14 @@
++{
++  "@@locale": "ru",
++  "phoneKeepTitle": "{mode, select, shizuku{Сохранять канал Shizuku} sui{Сохранять канал Sui} root{Сохранять root-канал} adb{Сохранять канал самоподключения ADB} other{Сохранять этот канал}}",
++  "phoneKeepRootDescription": "После разрыва, перезапуска приложения или телефона DSH Go сам снова запросит root у менеджера. Решение всё равно за менеджером.",
++  "phoneKeepSharedDescription": "После разрыва, перезапуска приложения или телефона DSH Go переподключится, используя уже выданные разрешения. Новый запрос доступа он не отправит.",
++  "phoneKeepAdbDescription": "После разрыва, перезапуска приложения или телефона DSH Go переподключится по Wi‑Fi, используя уже выполненное сопряжение. Если есть разрешение «Автовосстановление специальных возможностей», он также попробует один раз включить беспроводную отладку.",
++  "phoneKeepRestoring": "Переподключаюсь",
++  "phoneKeepWaiting": "Подключусь, когда канал станет доступен",
++  "phoneKeepWaitingService": "Подключусь, когда выбранная служба запустится",
++  "phoneKeepWaitingPermission": "Разрешения пока нет; подключусь сам, как только его выдадут",
++  "phoneKeepWaitingNetwork": "Подключусь, когда появится Wi‑Fi",
++  "phoneKeepNotPaired": "Сопряжения ещё нет, сначала сделай сопряжение через беспроводную отладку",
++  "phoneKeepFailed": "Не подключилось; попробую снова, когда ты откроешь приложение или начнёшь управление"
++}
+diff --git a/app/lib/l10n/parts/plugin_seams_ru.arb b/app/lib/l10n/parts/plugin_seams_ru.arb
+new file mode 100644
+index 0000000..2f84021
+--- /dev/null
++++ b/app/lib/l10n/parts/plugin_seams_ru.arb
+@@ -0,0 +1,9 @@
++{
++  "@@locale": "ru",
++  "seamsTitle": "Экраны в приложении",
++  "seamsOverlay": "Оверлей на странице чата",
++  "seamsOverlayNote": "Постоянно находится в области чата и уступает место при нехватке памяти",
++  "seamsSidebarPage": "Вход из боковой панели",
++  "seamsSettingsPage": "Страница настроек плагина",
++  "seamsDetailPage": "Расширение страницы плагина"
++}
+diff --git a/app/lib/l10n/parts/remote_web_ru.arb b/app/lib/l10n/parts/remote_web_ru.arb
+new file mode 100644
+index 0000000..53ddd71
+--- /dev/null
++++ b/app/lib/l10n/parts/remote_web_ru.arb
+@@ -0,0 +1,17 @@
++{
++  "@@locale": "ru",
++  "remoteWebTitle": "DSH Web",
++  "remoteWebOpening": "Открываю DSH Web…",
++  "remoteWebFailed": "Не получилось открыть DSH Web",
++  "remoteWebRefresh": "Обновить главную",
++  "remoteWebBusy": "Слишком много подключений, попробуй позже",
++  "remoteWebPairingRequired": "Доступ к подключению истёк, переподключись или заново сопряги хост.",
++  "remoteWebHostNotReady": "Веб-версия на хосте ещё не готова. Запусти DSH Web и обнови плагин Remote до версии 0.6.6 или новее.",
++  "remoteWebReconnect": "Соединение разорвано, переподключись к хосту и открой снова.",
++  "remoteWebUnsafeUrl": "Не удалось проверить адрес страницы, открытие остановлено. Проверь настройки хоста.",
++  "remoteWebExchangeRejected": "Проверка доступа не пройдена, попробуй ещё раз.",
++  "remoteWebSessionExpired": "Сессия веб-подключения истекла, попробуй ещё раз.",
++  "remoteWebPlatformUnavailable": "Эта платформа пока не поддерживает веб-вход. Используй нативный удалённый интерфейс.",
++  "remoteWebTryAgain": "Сейчас не получается открыть страницу, проверь подключение к хосту и попробуй снова.",
++  "remoteWebUnavailable": "Сейчас не открывается, попробуй позже"
++}
+diff --git a/app/lib/l10n/parts/risk_ru.arb b/app/lib/l10n/parts/risk_ru.arb
+new file mode 100644
+index 0000000..d47862b
+--- /dev/null
++++ b/app/lib/l10n/parts/risk_ru.arb
+@@ -0,0 +1,29 @@
++{
++  "@@locale": "ru",
++  "riskDontShowAgain": "Больше не показывать",
++  "riskAskAi": "Не уверен? Спроси ИИ",
++  "riskConfirmAlwaysAction": "Всегда без подтверждения",
++  "riskFullAccessAction": "Включить полный доступ",
++  "riskAutoReviewAction": "Включить автопроверку",
++  "riskAllowForChatTitle": "Разрешить всё в этом чате?",
++  "riskAllowForChatBody": "Команды и изменения в этом чате будут выполняться сразу. Выключить можно в любой момент над полем ввода.",
++  "riskAllowForChatAction": "Разрешить всё",
++  "riskPetOverlayTitle": "Показывать поверх других приложений?",
++  "riskPetOverlayBody": "Чтобы питомец появлялся в других приложениях, включи в системных настройках для DSH Go пункт «Показ поверх других приложений».",
++  "riskPetOverlayAction": "В настройки",
++  "askAiTooltip": "Спросить ИИ",
++  "askAiHelpTitle": "Справка",
++  "askAiHelpSubtitle": "Не понял что-то? Спроси ИИ",
++  "askAiAboutApp": "О приложении DSH Go: {question}",
++  "askAiWithGuide": "О приложении DSH Go: {question}\nОтветь по инструкции из вложения.",
++  "askAiNoGuide": "На этом хосте нет инструкции по DSH Go, ответ может быть неточным",
++  "askAiQuestionOverview": "Что умеет DSH Go? С чего мне начать?",
++  "askAiQuestionPhoneControl": "Как работает управление телефоном? Какие в нём риски?",
++  "askAiQuestionPhoneAlways": "Что будет, если выбрать «Всегда без подтверждения» для управления телефоном? Чем это опаснее, чем «спрашивать каждый раз»?",
++  "askAiQuestionAppRules": "Зачем нужен список приложений для управления телефоном? Какие риски, если разрешить банковские и платёжные приложения?",
++  "askAiQuestionFullAccess": "Что будет, если включить «Полный доступ»? Какие риски?",
++  "askAiQuestionPhoneFiles": "Если включить «Доступ к файлам телефона», что ИИ сможет читать и менять? Как это выключить?",
++  "askAiQuestionAllowForChat": "Что разрешает «Разрешить всё в этом чате»? Как это выключить?",
++  "askAiQuestionPlugins": "Что умеют плагины? На что обратить внимание при установке сторонних плагинов?",
++  "askAiQuestionRemote": "Как подключиться к своему компьютеру или серверу? Чем это отличается от работы на этом телефоне?"
++}
+diff --git a/app/lib/l10n/parts/runtime_upgrade_ru.arb b/app/lib/l10n/parts/runtime_upgrade_ru.arb
+new file mode 100644
+index 0000000..a82e645
+--- /dev/null
++++ b/app/lib/l10n/parts/runtime_upgrade_ru.arb
+@@ -0,0 +1,8 @@
++{
++  "@@locale": "ru",
++  "phoneRuntimeUpgradeBase": "Не получается подтвердить, что новый движок совместим с текущей средой Linux. Обновление остановлено. Среда и установленные инструменты не удалены. Сначала сделай полную резервную копию и напиши автору для переноса; не сбрасывай и не удаляй приложение.",
++  "phoneRuntimeUpgradeManifest": "Не удалось безопасно определить манифест обновления среды, обновление остановлено, текущая среда сохранена. Проверь установочный пакет и напиши автору; не сбрасывай среду.",
++  "phoneRuntimeUpgradeInterrupted": "Обновление среды ещё не завершено, данные и точка восстановления сохранены. Попробуй установить снова; если опять не получилось, экспортируй диагностику и напиши автору. Не сбрасывай и не удаляй каталог восстановления.",
++  "phoneRuntimeUpgradeSymlink": "Системные пути текущей среды заменены пользовательскими ссылками, безопасно обновить её нельзя. Среда сохранена; сделай резервную копию и напиши автору.",
++  "phoneRuntimeUpgradeRunning": "Движок или старые процессы ещё не подтвердили остановку, обновление не начато. Останови локальный движок, дождись окончания очистки и повтори. Среду не сбрасывай."
++}
+diff --git a/app/lib/l10n/parts/schema_documentation_ru.arb b/app/lib/l10n/parts/schema_documentation_ru.arb
+new file mode 100644
+index 0000000..9198d77
+--- /dev/null
++++ b/app/lib/l10n/parts/schema_documentation_ru.arb
+@@ -0,0 +1,8 @@
++{
++  "@@locale": "ru",
++  "schemaDocumentationTitle": "Описание полей",
++  "schemaDocumentationOverview": "Обзор",
++  "schemaDocumentationEach": "Каждый пункт",
++  "schemaDocumentationPosition": "Пункт {position}",
++  "schemaDocumentationOption": "Вариант {option}"
++}
+diff --git a/app/lib/l10n/parts/star_ru.arb b/app/lib/l10n/parts/star_ru.arb
+new file mode 100644
+index 0000000..b4f99c3
+--- /dev/null
++++ b/app/lib/l10n/parts/star_ru.arb
+@@ -0,0 +1,18 @@
++{
++  "@@locale": "ru",
++  "starPromptTitle": "{hours, plural, =0{Я уже полчаса с тобой в DSH Go ⁠~} =1{Я уже целый час с тобой в DSH Go ⁠~} other{Я уже {hours} ч. с тобой в DSH Go ⁠~}}",
++  "starPromptBody": "Это бесплатный проект с открытым кодом. Если DSH Go хоть немного делает твой телефон удобнее, поставь звёздочку, пожалуйста! Для меня это очень важно!",
++  "starPromptPlea": "Ну пожалуйста~ Это правда важно!!",
++  "starPromptBody2": "Похоже, тебе тут нравится! Звёздочка занимает пару секунд, а DSH Go так заметят больше людей, и я стану стараться ещё сильнее!",
++  "starPromptPlea2": "Осталась всего одна звёздочка от тебя~",
++  "starPromptBody3": "DSH Go бесплатный, без рекламы, и его видят больше людей только благодаря звёздочкам. Если он тебе помог, подари мне одну звёздочку!",
++  "starPromptPlea3": "Я жду тебя тут, ну~",
++  "starPromptBody4": "Прошло много времени, а я всё тут. Если DSH Go уже стал приложением, которое ты открываешь каждый день, звёздочка будет лучшей благодарностью автору.",
++  "starPromptPlea4": "Ну пожалуйста, всего один клик~",
++  "starPromptBody5": "Это последний раз, когда я тебя спрашиваю. Поставишь звёздочку или нет, я всё равно буду с тобой. Но если хочешь порадовать меня, поставь звёздочку!",
++  "starPromptPlea5": "Последний раз, пожалуйста!",
++  "starPromptStar": "Поставить звезду на GitHub",
++  "starPromptDone": "Уже поставил",
++  "starPromptLater": "Потом",
++  "starSettingsTitle": "Поставить DSH Go звезду"
++}
+diff --git a/app/lib/l10n/parts/startup_failure_ru.arb b/app/lib/l10n/parts/startup_failure_ru.arb
+new file mode 100644
+index 0000000..68a89e6
+--- /dev/null
++++ b/app/lib/l10n/parts/startup_failure_ru.arb
+@@ -0,0 +1,7 @@
++{
++  "@@locale": "ru",
++  "phoneStartupFailureStopping": "Запуск не удался, останавливаю",
++  "phoneStartupFailureStoppingDetail": "Запуск не удался, останавливаю. {reason}",
++  "phoneStartupTokenTimeout": "Время ожидания запуска истекло (за 180 секунд не пришёл маркер запуска), посмотри журнал",
++  "phoneStartupPortNotReady": "Маркер запуска получен, но порт локального сервиса ещё не готов, посмотри журнал"
++}
+diff --git a/app/lib/l10n/parts/tavern_scripts_ru.arb b/app/lib/l10n/parts/tavern_scripts_ru.arb
+new file mode 100644
+index 0000000..2eda392
+--- /dev/null
++++ b/app/lib/l10n/parts/tavern_scripts_ru.arb
+@@ -0,0 +1,24 @@
++{
++  "@@locale": "ru",
++  "tavernScripts": "Библиотека скриптов",
++  "tavernScriptsEmpty": "Глобальных скриптов пока нет",
++  "tavernScriptsEmptyMessage": "Можно импортировать JSON-скрипты, экспортированные из «Помощника таверны». Открытые скрипты работают на полноэкранном холсте",
++  "tavernScriptsImport": "Импортировать скрипт",
++  "tavernScriptsImported": "В библиотеку добавлено скриптов: {count}",
++  "tavernScriptsExportAll": "Экспортировать всё",
++  "tavernScriptsOrder": "Изменить порядок",
++  "tavernScriptsOrderNote": "Работают сверху вниз, порядок меняется перетаскиванием ручки справа.",
++  "tavernScriptCount": "{count} шт.",
++  "tavernScriptUnnamed": "Скрипт без названия",
++  "tavernScriptOpenFolder": "Открыть папку",
++  "tavernScriptExport": "Экспорт",
++  "tavernScriptDelete": "Удалить",
++  "tavernScriptDeleteTitle": "Удалить «{name}»?",
++  "tavernScriptDeleteMessage": "Вместе с ним удалятся его переменные и кнопки. Восстановить не получится.",
++  "tavernChatScripts": "Скрипты",
++  "tavernChatScriptsNote": "в порядке запуска",
++  "tavernScriptSourceGlobal": "Глобальный",
++  "tavernScriptSourcePreset": "Пресет",
++  "tavernScriptSourceCard": "Карточка",
++  "tavernChatScriptsSkipped": "Скриптов не запущено: {count}"
++}
+diff --git a/app/lib/l10n/parts/usage_ru.arb b/app/lib/l10n/parts/usage_ru.arb
+new file mode 100644
+index 0000000..ac2e125
+--- /dev/null
++++ b/app/lib/l10n/parts/usage_ru.arb
+@@ -0,0 +1,13 @@
++{
++  "@@locale": "ru",
++  "usageStatsTitle": "Отправлять анонимную статистику",
++  "usageStatsSection": "Помоги сделать DSH Go лучше",
++  "usageStatsFooter": "Этот переключатель управляет только статистикой самого dsh-go: сколько раз использовались функции (включая сообщения таверны, домик компаньона и голосовые звонки), число токенов, которое сообщает модель, версия, марка и модель телефона, версия системы. Диалоги, карточки персонажей, файлы и аккаунт не отправляются. Статистику Google ML Kit он не отключает.",
++  "usageNoticeBody": "Диалоги и личные данные не передаются, отключить можно в любой момент",
++  "usageUpgradeNotice": "Добавлена анонимная статистика использования, она помогает улучшать DSH Go.\nДиалоги и личные данные не передаются",
++  "usageV4Welcome": "Сводка использования и расхода модели собирается по дням, диалоги не передаются. Отключить можно в любой момент.",
++  "usageV4Notice": "Анонимная статистика собирает по дням итоги функций, расход модели и аварийные выходы, диалоги не передаются.",
++  "usageUpgradeLearn": "Подробнее",
++  "usageUpgradeOff": "Выключить",
++  "usageStatsAndroidFooter": "Анонимная статистика отправляет данные о некоторых функциях (диалоги, файлы и данные аккаунта не передаются). Если выключить, на Android собираются только данные о ежедневной активности."
++}
+diff --git a/app/lib/l10n/parts/voice_scribe_ru.arb b/app/lib/l10n/parts/voice_scribe_ru.arb
+new file mode 100644
+index 0000000..041be2d
+--- /dev/null
++++ b/app/lib/l10n/parts/voice_scribe_ru.arb
+@@ -0,0 +1,19 @@
++{
++  "@@locale": "ru",
++  "voiceScribeReadFailed": "Не удалось прочитать настройки голоса, попробуй ещё раз.",
++  "voiceScribeSavedReadFailed": "Сохранено. Чтобы увидеть последние настройки, обнови страницу.",
++  "voiceScribeSaveUnconfirmed": "Не удалось подтвердить сохранение, обнови страницу или повтори.",
++  "voiceScribeTitle": "Настройки голоса",
++  "voiceScribePolishPrompt": "Промпт для обработки текста",
++  "voiceScribeLanguage": "Язык распознавания",
++  "voiceScribeRefresh": "Обновить",
++  "voiceScribeHostChanged": "Подключение изменилось, открой заново.",
++  "voiceScribeUnsupported": "Текущее подключение пока не поддерживает настройки голоса.",
++  "voiceScribePluginDefault": "По умолчанию",
++  "voiceScribeBuiltInPrompt": "Встроенный промпт",
++  "voiceScribeProviders": "Сервисы распознавания",
++  "voiceScribeKeySet": "Ключ задан",
++  "voiceScribeNoKey": "Ключ не задан",
++  "voiceScribeHotwords": "Горячие слова",
++  "voiceScribeHotwordRules": "Правил: {count}"
++}
+diff --git a/app/lib/l10n/parts/wallpaper_ru.arb b/app/lib/l10n/parts/wallpaper_ru.arb
+new file mode 100644
+index 0000000..d81b652
+--- /dev/null
++++ b/app/lib/l10n/parts/wallpaper_ru.arb
+@@ -0,0 +1,33 @@
++{
++  "@@locale": "ru",
++  "wallpaperTitle": "Обои",
++  "wallpaperDefault": "По умолчанию",
++  "wallpaperCustom": "Свои",
++  "wallpaperFrame": "Положение",
++  "wallpaperBlur": "Размытие",
++  "wallpaperLighten": "Осветлить",
++  "wallpaperDim": "Затемнить",
++  "wallpaperGuard": "Автоматически сохранять чёткость текста",
++  "wallpaperGuardHint": "Если выключить, работают только ползунки выше. При нуле будет исходная картинка",
++  "wallpaperGuardMotionHint": "При анимации меняется только цвет текста, затемнение на картинку не накладывается",
++  "wallpaperPlay": "Проигрывать анимацию",
++  "wallpaperPlayHint": "При включённом «уменьшении движения» показывается только первый кадр",
++  "wallpaperReplace": "Заменить картинку",
++  "wallpaperPreview": "Предпросмотр",
++  "wallpaperFooter": "Используется на главной, в чатах и в боковой панели. «Осветлить» работает в светлой теме, «Затемнить» в тёмной. PNG, JPEG, WebP, GIF, до 15 МБ",
++  "wallpaperChanged": "Обои заменены",
++  "wallpaperTooLarge": "Картинка больше 15 МБ",
++  "wallpaperUnsupported": "Поддерживаются PNG, JPEG и WebP",
++  "wallpaperUnreadable": "Не получается прочитать эту картинку",
++  "wallpaperUnavailable": "Не удалось открыть галерею",
++  "wallpaperBroken": "Не удалось прочитать",
++  "wallpaperEditorHint": "Перетаскивай, масштабируй двумя пальцами",
++  "wallpaperEditorReset": "Сбросить",
++  "wallpaperSampleTitle": "Выходные на море",
++  "wallpaperSampleStatus": "Только что",
++  "wallpaperSampleQuestion": "Стоит ли в эту субботу ехать на море?",
++  "wallpaperSampleAnswer": "Стоит. В субботу днём ясно, ветер 2 балла, волна меньше полуметра, это лучший день недели.",
++  "wallpaperSampleNote": "Вечером заметно похолодает, возьми лёгкую куртку.",
++  "wallpaperSampleTool": "Сверил 3 источника погоды",
++  "searchKwWallpaper": "фон,фоновая картинка,фон чата,свой фон,сменить фон,размытие,обои,анимация,живые обои,GIF"
++}
+diff --git a/app/lib/l10n/parts/workspace_recovery_ru.arb b/app/lib/l10n/parts/workspace_recovery_ru.arb
+new file mode 100644
+index 0000000..5c447b4
+--- /dev/null
++++ b/app/lib/l10n/parts/workspace_recovery_ru.arb
+@@ -0,0 +1,17 @@
++{
++  "@@locale": "ru",
++  "workspaceRecoveryTitle": "Восстановление индекса рабочей области",
++  "workspaceRecoveryEnable": "Включить восстановление индекса",
++  "workspaceRecoveryDisable": "Вернуть исходный индекс",
++  "workspaceRecoveryHint": "Только на этом устройстве: если исходный индекс рабочей области сломан, для доступа к читаемым диалогам используется другой индекс.",
++  "workspaceRecoveryActive": "Выбран отдельный индекс восстановления; исходный и индекс восстановления сохраняются.",
++  "workspaceRecoveryWorking": "Обрабатываю…",
++  "workspaceRecoveryEnableBody": "Локальный движок будет остановлен, затем запущен заново с отдельным индексом восстановления. Исходный индекс рабочей области не трогаем. Файлы диалогов, плагины и учётные данные не удаляются.\n\nПри первом включении новый индекс собирается из читаемых сессий и тех папок, которые ещё существуют. Прежние названия рабочих областей, порядок, значения по умолчанию, архив и закрепления не переносятся автоматически. Пустые рабочие области и сессии с удалёнными папками могут не появиться в новом списке. Существующие на этом устройстве группировка и закрепления сохраняются.\n\nИндекс восстановления останется, его можно будет снова использовать при следующем включении. Это обход сбоя исходного индекса, а не его исправление.",
++  "workspaceRecoveryDisableBody": "Локальный движок будет остановлен, затем запущен заново с исходным индексом рабочей области. Сбой может повториться.\n\nФайлы диалогов, созданные во время восстановления, и индекс восстановления сохраняются. Связи и порядок рабочих областей между двумя индексами автоматически не синхронизируются. В исходном индексе могут не показываться сессии, созданные во время восстановления; их можно будет использовать, снова включив индекс восстановления.",
++  "workspaceRecoveryEnableStart": "Включить и перезапустить",
++  "workspaceRecoveryDisableStart": "Использовать исходный индекс и перезапустить",
++  "workspaceRecoveryUnavailable": "Эта версия пока не поддерживает восстановление индекса рабочей области. Проверь состояние локального движка и обнови приложение.",
++  "workspaceRecoveryRestartIncomplete": "Режим индекса переключён, но пока не удалось подтвердить остановку движка, поэтому перезапуска не было. Дождись окончания остановки и потом запусти снова.",
++  "workspaceRecoverySaveFailed": "Не удалось сохранить режим индекса, перезапуск не запрашивался. Проверь состояние локального движка и журнал.",
++  "workspaceRecoveryFailed": "Операция не завершена. Проверь состояние локального движка и журнал. Переключённый режим можно посмотреть на этой странице."
++}
+-- 
+2.43.0
+

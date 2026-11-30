@@ -74,7 +74,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 95); do
+          for number in $(seq -f "%04g" 1 96); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"

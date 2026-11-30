@@ -1,0 +1,56 @@
+From db7829c878bf5a1d8c99bed0f3d32d89cd1043fa Mon Sep 17 00:00:00 2001
+From: claude <claude@local>
+Date: Fri, 27 Nov 2026 12:32:46 +0000
+Subject: [PATCH 1/9] l10n: add Russian pilot for locale area
+
+---
+ app/lib/l10n/parts/locale_en.arb | 5 +++--
+ app/lib/l10n/parts/locale_ru.arb | 7 +++++++
+ app/lib/l10n/parts/locale_zh.arb | 5 +++--
+ 3 files changed, 13 insertions(+), 4 deletions(-)
+ create mode 100644 app/lib/l10n/parts/locale_ru.arb
+
+diff --git a/app/lib/l10n/parts/locale_en.arb b/app/lib/l10n/parts/locale_en.arb
+index 5593d9a..c877e35 100644
+--- a/app/lib/l10n/parts/locale_en.arb
++++ b/app/lib/l10n/parts/locale_en.arb
+@@ -2,5 +2,6 @@
+   "localeTitle": "Language",
+   "localeSystem": "System",
+   "localeZh": "简体中文",
+-  "localeEn": "English"
+-}
+\ No newline at end of file
++  "localeEn": "English",
++  "localeRu": "Русский"
++}
+diff --git a/app/lib/l10n/parts/locale_ru.arb b/app/lib/l10n/parts/locale_ru.arb
+new file mode 100644
+index 0000000..aa48048
+--- /dev/null
++++ b/app/lib/l10n/parts/locale_ru.arb
+@@ -0,0 +1,7 @@
++{
++  "localeTitle": "Язык",
++  "localeSystem": "Как в системе",
++  "localeZh": "简体中文",
++  "localeEn": "English",
++  "localeRu": "Русский"
++}
+diff --git a/app/lib/l10n/parts/locale_zh.arb b/app/lib/l10n/parts/locale_zh.arb
+index e6627c9..b2283a6 100644
+--- a/app/lib/l10n/parts/locale_zh.arb
++++ b/app/lib/l10n/parts/locale_zh.arb
+@@ -2,5 +2,6 @@
+   "localeTitle": "语言",
+   "localeSystem": "跟随系统",
+   "localeZh": "简体中文",
+-  "localeEn": "English"
+-}
+\ No newline at end of file
++  "localeEn": "English",
++  "localeRu": "Русский"
++}
+-- 
+2.43.0
+

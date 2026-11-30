@@ -1,0 +1,272 @@
+From 7410eaadc841cbc2ad854050684047594b44bb56 Mon Sep 17 00:00:00 2001
+From: claude <claude@local>
+Date: Fri, 27 Nov 2026 12:34:47 +0000
+Subject: [PATCH 2/9] l10n: Russian for common, launch, setup, start_page,
+ host_details, read_lists, modes, file, brand, locale
+
+---
+ app/lib/l10n/parts/brand_ru.arb        | 14 +++++
+ app/lib/l10n/parts/common_ru.arb       | 79 ++++++++++++++++++++++++++
+ app/lib/l10n/parts/file_ru.arb         | 11 ++++
+ app/lib/l10n/parts/host_details_ru.arb |  5 ++
+ app/lib/l10n/parts/launch_ru.arb       | 42 ++++++++++++++
+ app/lib/l10n/parts/modes_ru.arb        | 10 ++++
+ app/lib/l10n/parts/read_lists_ru.arb   |  6 ++
+ app/lib/l10n/parts/setup_ru.arb        | 14 +++++
+ app/lib/l10n/parts/start_page_ru.arb   |  7 +++
+ 9 files changed, 188 insertions(+)
+ create mode 100644 app/lib/l10n/parts/brand_ru.arb
+ create mode 100644 app/lib/l10n/parts/common_ru.arb
+ create mode 100644 app/lib/l10n/parts/file_ru.arb
+ create mode 100644 app/lib/l10n/parts/host_details_ru.arb
+ create mode 100644 app/lib/l10n/parts/launch_ru.arb
+ create mode 100644 app/lib/l10n/parts/modes_ru.arb
+ create mode 100644 app/lib/l10n/parts/read_lists_ru.arb
+ create mode 100644 app/lib/l10n/parts/setup_ru.arb
+ create mode 100644 app/lib/l10n/parts/start_page_ru.arb
+
+diff --git a/app/lib/l10n/parts/brand_ru.arb b/app/lib/l10n/parts/brand_ru.arb
+new file mode 100644
+index 0000000..5f2a0f3
+--- /dev/null
++++ b/app/lib/l10n/parts/brand_ru.arb
+@@ -0,0 +1,14 @@
++{
++  "@@locale": "ru",
++  "brandXiaomi": "Xiaomi / Redmi",
++  "brandHuawei": "Huawei",
++  "brandHonor": "Honor",
++  "brandOppo": "OPPO / OnePlus / realme",
++  "brandSamsung": "Samsung",
++  "brandVivoOs": "vivo / iQOO (OriginOS)",
++  "brandXiaomiOs": "Xiaomi / Redmi (HyperOS, MIUI)",
++  "brandHuaweiOs": "Huawei / Honor (HarmonyOS, MagicOS)",
++  "brandOppoOs": "OPPO / OnePlus / realme (ColorOS)",
++  "brandSamsungOs": "Samsung (One UI)",
++  "brandZhihu": "Zhihu"
++}
+diff --git a/app/lib/l10n/parts/common_ru.arb b/app/lib/l10n/parts/common_ru.arb
+new file mode 100644
+index 0000000..d585414
+--- /dev/null
++++ b/app/lib/l10n/parts/common_ru.arb
+@@ -0,0 +1,79 @@
++{
++  "@@locale": "ru",
++  "commonCancel": "Отмена",
++  "commonRetry": "Повторить",
++  "commonClose": "Закрыть",
++  "commonCopied": "Скопировано",
++  "commonSave": "Сохранить",
++  "commonSettings": "Настройки",
++  "commonBack": "Назад",
++  "commonCopy": "Копировать",
++  "commonDone": "Готово",
++  "commonDelete": "Удалить",
++  "commonInstall": "Установить",
++  "commonShare": "Поделиться",
++  "commonAdd": "Добавить",
++  "commonEdit": "Изменить",
++  "commonClear": "Очистить",
++  "commonCollapse": "Свернуть",
++  "commonEnable": "Включить",
++  "commonOpen": "Открыть",
++  "commonDetails": "Подробнее",
++  "commonMore": "Ещё",
++  "commonCreate": "Создать",
++  "commonSend": "Отправить",
++  "commonStop": "Остановить",
++  "commonPaste": "Вставить",
++  "commonHide": "Скрыть",
++  "commonLater": "Позже",
++  "commonConfirm": "Подтвердить",
++  "commonRename": "Переименовать",
++  "commonContinue": "Продолжить",
++  "commonNotSet": "Не задано",
++  "commonDefault": "По умолчанию",
++  "commonSaved": "Сохранено",
++  "commonSaveFailed": "Не удалось сохранить",
++  "commonSaveFailedRetry": "Не удалось сохранить, попробуй ещё раз",
++  "commonFailedTryAgain": "Не получилось, попробуй ещё раз",
++  "commonEngineUnreachable": "Не удалось подключиться к движку",
++  "commonStorageFull": "Не хватает места в памяти",
++  "commonConnectionFailed": "Ошибка подключения",
++  "commonCopyLink": "Копировать ссылку",
++  "commonOpenWith": "Открыть в другом приложении",
++  "commonOpenInWeb": "Открыть в веб-версии",
++  "commonUntitledChat": "Безымянный чат",
++  "commonNewChat": "Новый чат",
++  "commonYesterday": "Вчера",
++  "commonSignedIn": "Вход выполнен",
++  "commonSignIn": "Войти",
++  "commonSignOut": "Выйти из аккаунта",
++  "commonThisPhone": "Этот телефон",
++  "commonRemoteHost": "Удалённый хост",
++  "commonWeb": "Веб-версия",
++  "commonFollowSystem": "Как в системе",
++  "commonLight": "Светлая",
++  "commonDark": "Тёмная",
++  "commonInProgress": "В процессе",
++  "commonCompleted": "Готово",
++  "commonStopped": "Остановлено",
++  "commonCancelled": "Отменено",
++  "commonRunning": "Работает",
++  "commonPaused": "Приостановлено",
++  "commonDeclined": "Отклонено",
++  "commonFailed": "Ошибка",
++  "commonStopping": "Останавливаю",
++  "commonWaitingApproval": "Ждёт твоего подтверждения",
++  "commonWaitingAnswer": "Ждёт твоего ответа",
++  "commonNotConnected": "Не подключено",
++  "commonInstalled": "Установлено",
++  "commonName": "Имя",
++  "commonStatus": "Статус",
++  "commonVersion": "Версия",
++  "commonOther": "Другое",
++  "commonPin": "Закрепить",
++  "commonReply": "Ответить",
++  "commonUpdate": "Обновить",
++  "commonViewLogs": "Открыть логи",
++  "commonItemCount": "{count} шт.",
++  "commonMonthDay": "{day} {month}"
++}
+diff --git a/app/lib/l10n/parts/file_ru.arb b/app/lib/l10n/parts/file_ru.arb
+new file mode 100644
+index 0000000..8c7ce47
+--- /dev/null
++++ b/app/lib/l10n/parts/file_ru.arb
+@@ -0,0 +1,11 @@
++{
++  "@@locale": "ru",
++  "fileImageName": "Картинка",
++  "fileSharedText": "Общий текст.txt",
++  "fileChatFallback": "Чат",
++  "fileUploadToHost": "Отправить файл на компьютер",
++  "fileUploadToHostHint": "Файл попадёт в рабочую папку этого чата на компьютере, без сжатия",
++  "fileUploadProgress": "Отправляю {done}/{total}: {name}",
++  "fileUploadDone": "Отправлено на компьютер: {names}",
++  "fileUploadFailed": "Не получилось отправить на компьютер"
++}
+diff --git a/app/lib/l10n/parts/host_details_ru.arb b/app/lib/l10n/parts/host_details_ru.arb
+new file mode 100644
+index 0000000..3e7f3a5
+--- /dev/null
++++ b/app/lib/l10n/parts/host_details_ru.arb
+@@ -0,0 +1,5 @@
++{
++  "@@locale": "ru",
++  "hostDetailsConnectionType": "Способ подключения",
++  "hostDetailsSshNetworkHint": "Подключение через SSH-туннель. Этот способ не определяет путь LAN/P2P и не измеряет задержку."
++}
+diff --git a/app/lib/l10n/parts/launch_ru.arb b/app/lib/l10n/parts/launch_ru.arb
+new file mode 100644
+index 0000000..6c08cc8
+--- /dev/null
++++ b/app/lib/l10n/parts/launch_ru.arb
+@@ -0,0 +1,42 @@
++{
++  "@@locale": "ru",
++  "launchScreenTitle": "Заставка",
++  "launchDefault": "По умолчанию",
++  "launchCustom": "Своя",
++  "launchFit": "Масштаб",
++  "launchFitFill": "Заполнить",
++  "launchFitCenter": "По центру",
++  "launchFrame": "Положение",
++  "launchBackground": "Цвет фона",
++  "launchBackdropAuto": "Авто",
++  "launchBackdropEdge": "Из картинки",
++  "launchBackdropWhite": "Белый",
++  "launchBackdropBlack": "Чёрный",
++  "launchReplace": "Заменить картинку или видео",
++  "launchPreview": "Предпросмотр",
++  "launchFooter": "Картинка или гифка до 8 МБ, видео до 30 МБ. При холодном запуске проигрывается целиком, нажми, чтобы пропустить",
++  "launchChanged": "Заставка заменена",
++  "launchChangedSize": "Заставка заменена · {size}",
++  "launchTooLarge": "Картинка больше 8 МБ",
++  "launchOverLimit": "Файл больше 30 МБ",
++  "launchUnsupported": "Поддерживаются PNG, JPEG, WebP, GIF и MP4",
++  "launchUnreadable": "Не получается прочитать этот файл",
++  "launchUnavailable": "Не удалось открыть галерею",
++  "launchBroken": "Не удалось прочитать",
++  "iconShortcutRow": "Ярлык с картинкой",
++  "iconShortcutRowSubtitle": "Добавь на рабочий стол вход со своей картинкой",
++  "iconShortcutPick": "Выбрать картинку",
++  "iconShortcutChange": "Выбрать другую",
++  "iconShortcutHint": "Перетаскивай или масштабируй двумя пальцами",
++  "iconShortcutName": "Название",
++  "iconShortcutAdd": "Добавить на рабочий стол",
++  "iconShortcutNote": "Система не разрешает менять иконку на рабочем столе на любую картинку, поэтому здесь создаётся отдельный ярлык для открытия DSH Go. На некоторых рабочих столах в углу иконки появится маленький значок",
++  "iconShortcutAdded": "Добавлено на рабочий стол",
++  "iconShortcutConfirm": "Подтверди в появившемся окне",
++  "iconShortcutNoDialog": "Окна не появилось? Разреши DSH Go создавать ярлыки на рабочем столе в системных настройках",
++  "iconShortcutSettings": "В настройки",
++  "iconShortcutUnsupported": "Этот рабочий стол не поддерживает ярлыки",
++  "iconShortcutFailed": "Не получилось добавить, попробуй позже",
++  "searchKwLaunchScreen": "заставка,запуск,стартовый экран,загрузка,приветствие,анимация запуска",
++  "searchKwIconShortcut": "ярлык,своя иконка,картинка на рабочем столе,сменить иконку"
++}
+diff --git a/app/lib/l10n/parts/modes_ru.arb b/app/lib/l10n/parts/modes_ru.arb
+new file mode 100644
+index 0000000..0f4176c
+--- /dev/null
++++ b/app/lib/l10n/parts/modes_ru.arb
+@@ -0,0 +1,10 @@
++{
++  "@@locale": "ru",
++  "modeSheetTitle": "Режим",
++  "modeKeyTooltip": "Сменить режим",
++  "modeWork": "Работа",
++  "modeWorkSubtitle": "Работай вместе с DSH",
++  "modeCompanionShort": "Компаньон",
++  "modeTavernSubtitle": "Импортируй карточку персонажа и начни историю",
++  "modeStartup": "Открывать при запуске"
++}
+diff --git a/app/lib/l10n/parts/read_lists_ru.arb b/app/lib/l10n/parts/read_lists_ru.arb
+new file mode 100644
+index 0000000..c076935
+--- /dev/null
++++ b/app/lib/l10n/parts/read_lists_ru.arb
+@@ -0,0 +1,6 @@
++{
++  "@@locale": "ru",
++  "readListUpdating": "Обновляется · последний результат",
++  "readListOffline": "Нет сети · последний результат",
++  "readListFailed": "Не обновлено · последний результат"
++}
+diff --git a/app/lib/l10n/parts/setup_ru.arb b/app/lib/l10n/parts/setup_ru.arb
+new file mode 100644
+index 0000000..1c2416d
+--- /dev/null
++++ b/app/lib/l10n/parts/setup_ru.arb
+@@ -0,0 +1,14 @@
++{
++  "@@locale": "ru",
++  "setupAppearanceTitle": "Выбери оформление",
++  "setupAppearanceMessage": "Поменять можно в любой момент в настройках",
++  "setupLightMode": "Облегчённый режим",
++  "setupCapsulePreparing": "Готовлю среду выполнения",
++  "setupCapsuleProgress": "Среда выполнения {percent}%",
++  "setupCapsuleProgressSemantics": "Готовлю среду выполнения, готово {percent}%",
++  "setupCapsuleReady": "Среда выполнения готова",
++  "setupCapsuleFailed": "Установка не завершилась",
++  "setupWaitingBody": "Откроется само, когда закончится",
++  "setupNotifyWhenDone": "Сообщим, когда всё будет готово",
++  "setupAwaitSignIn": "Когда всё будет готово, откроем вход в DeepSeek"
++}
+diff --git a/app/lib/l10n/parts/start_page_ru.arb b/app/lib/l10n/parts/start_page_ru.arb
+new file mode 100644
+index 0000000..cc8db6a
+--- /dev/null
++++ b/app/lib/l10n/parts/start_page_ru.arb
+@@ -0,0 +1,7 @@
++{
++  "@@locale": "ru",
++  "hubStartPage": "Стартовая страница",
++  "hubChatSuggestions": "Подсказки в чате",
++  "hubChatSuggestionsHint": "Показывать подсказки для чата на стартовой странице",
++  "searchKwChatSuggestions": "стартовая страница,пустая страница,новый чат,подсказки,карточки подсказок"
++}
+-- 
+2.43.0
+

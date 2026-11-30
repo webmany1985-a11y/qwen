@@ -1,0 +1,25 @@
+From 6e67ef6a34353ba41f155b7af2e688783ec09d62 Mon Sep 17 00:00:00 2001
+From: claude <claude@local>
+Date: Fri, 27 Nov 2026 12:44:12 +0000
+Subject: [PATCH 7/9] l10n: fix leftover CJK in search
+
+---
+ app/lib/l10n/parts/search_ru.arb | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/lib/l10n/parts/search_ru.arb b/app/lib/l10n/parts/search_ru.arb
+index ebad396..2521771 100644
+--- a/app/lib/l10n/parts/search_ru.arb
++++ b/app/lib/l10n/parts/search_ru.arb
+@@ -48,7 +48,7 @@
+   "searchKwWebPhoneLayout": "телефонная вёрстка веб-версии,вёрстка",
+   "searchKwShareConfig": "поделиться,экспорт настроек,код настроек,конфигурация",
+   "searchKwOpenWeb": "веб-версия,веб,браузер,официальная веб-версия",
+-  "searchKwSafeMode": "безопасный режим,вернуть обычный режим,排障,сбой плагина",
++  "searchKwSafeMode": "безопасный режим,вернуть обычный режим,решение проблем,сбой плагина",
+   "searchKwVersion": "номер версии,о приложении",
+   "searchKwUpdate": "обновление,апдейт,новая версия",
+   "searchKwUpdateAuto": "автообновление,проверка обновлений",
+-- 
+2.43.0
+
