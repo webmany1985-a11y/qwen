@@ -1,0 +1,52 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+index 8ff4aeb..ff08e43 100644
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -640,8 +640,11 @@ export class AuthBridge {
+   #onPrompt(attempt, prompt) {
+     if (isObject(prompt) && prompt.kind === 'select') {
+       // pi-ai first asks which login to run. Browser login is the phone's best
+-      // path (one tap through Custom Tabs, the engine catches the localhost
+-      // redirect) and it keeps a paste fallback of its own.
++      // path: the engine's loopback listener is reachable from every browser on
++      // the device, so the redirect lands even when the sign-in link is opened
++      // outside the Custom Tab. Claude's copy-code variant instead requires the
++      // pasted `code#state`, which stays in whichever browser the e-mail link
++      // opened — a dead end on Android. Every provider therefore uses `browser`.
+       const options = Array.isArray(prompt.options) ? prompt.options : []
+       const choice = options.find((option) => option?.id === 'browser') ?? options[0]
+       if (choice === undefined) return Promise.reject(new Error('the login offered no method'))
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+index 7726e8b..04090cb 100644
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -238,6 +238,29 @@ test('open → done: browser callback, then the route is declared and list shows
+   assert.equal(settings.mutations.length, 1, 'list does not re-declare an existing route')
+ })
+ 
++test('Claude signs in through the browser callback, not the pasted code', async () => {
++  const { bridge, authorization, credentials } = setup()
++  const callback = deferred()
++  const login = browserLogin({ provider: 'anthropic', callback: callback.promise })
++  authorization.register('llm-pi-ai/anthropic', login.run)
++
++  const { attemptId } = await bridge.begin('anthropic')
++  const open = await waitFor(bridge, attemptId, phase('open'))
++  assert.deepEqual(open, {
++    phase: 'open',
++    url: 'https://claude.ai/oauth/authorize?state=state-1',
++    placeholder: 'http://localhost:53692/callback',
++    message: COPY.open,
++  })
++  // The e-mail link opens in whichever browser the phone picks; the engine's
++  // loopback listener is what turns that redirect into a finished sign-in.
++  assert.deepEqual(login.calls.methods, ['browser'], 'Claude must not need a pasted code#state')
++
++  callback.resolve('code-from-browser')
++  await waitFor(bridge, attemptId, phase('done'))
++  assert.equal(credentials.records.get('llm-pi-ai/anthropic')?.kind, 'grant')
++})
++
+ test('the callback withdrawing the paste prompt shows "finishing" until the grant lands', async () => {
+   const { bridge, authorization } = setup()
+   const callback = deferred()
