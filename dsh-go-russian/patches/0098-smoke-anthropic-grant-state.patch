@@ -1,0 +1,27 @@
+diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
+--- a/app/tool/engine_auth/smoke-real-dsh.mjs
++++ b/app/tool/engine_auth/smoke-real-dsh.mjs
+@@ -162,3 +162,3 @@
+     credentialsFile,
+-    `${existing.trimEnd()}\n${records}  llm-pi-ai/openai-codex:\n    kind: grant\n    payload:\n      type: oauth\n      access: ${fakeAccess}\n      refresh: fake\n      expires: ${Date.now() + 86400e3}\n      accountId: fake\n`,
++    `${existing.trimEnd()}\n${records}  llm-pi-ai/openai-codex:\n    kind: grant\n    payload:\n      type: oauth\n      access: ${fakeAccess}\n      refresh: fake\n      expires: ${Date.now() + 86400e3}\n      accountId: fake\n  llm-pi-ai/anthropic:\n    kind: grant\n    payload:\n      type: oauth\n      access: fake-anthropic-access\n      refresh: fake-anthropic-refresh\n      expires: ${Date.now() + 86400e3}\n`,
+   )
+@@ -168,2 +168,5 @@
+   check(signedIn.providers[0].signedIn === true && signedIn.providers[0].account === 'smoke@example.invalid', `list: ${JSON.stringify(signedIn.providers[0])}`)
++  const claudeGrant = signedIn.providers.find((provider) => provider.id === 'anthropic')
++  check(claudeGrant?.signedIn === true, `Anthropic list: ${JSON.stringify(claudeGrant)}`)
++  check(JSON.stringify((await piAi()).user?.providers?.anthropic) === '{"displayName":"Claude"}', 'route llm-pi-ai.providers.anthropic = {displayName: Claude}')
+   check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
+@@ -172,2 +175,4 @@
+   check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
++  const claudeGroup = catalog.groups.find((g) => (g.provider ?? g.id) === 'anthropic')
++  check((claudeGroup?.models?.length ?? 0) > 0, `Claude models in the catalog: ${(claudeGroup?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
+   await value('appAuth/signOut', { provider: 'openai-codex' })
+@@ -176,2 +181,7 @@
+   check((await value('appAuth/list')).providers[0].signedIn === false, 'list reads signed out')
++  await value('appAuth/signOut', { provider: 'anthropic' })
++  check((await piAi()).value.providers?.anthropic === undefined, 'Claude signOut removed the route')
++  check(!readFileSync(credentialsFile, 'utf8').includes('llm-pi-ai/anthropic'), 'Claude signOut deleted the grant')
++  const afterClaudeSignOut = await value('appAuth/list')
++  check(afterClaudeSignOut.providers.find((provider) => provider.id === 'anthropic')?.signedIn === false, 'Anthropic list reads signed out')
+ } catch (error) {
