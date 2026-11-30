@@ -1,26 +1,33 @@
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
-index 8ff4aeb..ff08e43 100644
+index c6a61a3..776713d 100644
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -640,8 +640,11 @@ export class AuthBridge {
+@@ -659,13 +659,14 @@ export class AuthBridge {
+   /** A question from pi-ai's login. */
    #onPrompt(attempt, prompt) {
-     if (isObject(prompt) && prompt.kind === 'select') {
-       // pi-ai first asks which login to run. Browser login is the phone's best
--      // path (one tap through Custom Tabs, the engine catches the localhost
--      // redirect) and it keeps a paste fallback of its own.
-+      // path: the engine's loopback listener is reachable from every browser on
-+      // the device, so the redirect lands even when the sign-in link is opened
-+      // outside the Custom Tab. Claude's copy-code variant instead requires the
-+      // pasted `code#state`, which stays in whichever browser the e-mail link
-+      // opened — a dead end on Android. Every provider therefore uses `browser`.
+     if (isObject(prompt) && (prompt.kind === 'select' || prompt.type === 'select')) {
+-      // Claude's hosted copy-code callback avoids Android browser-session
+-      // handoff problems. Other providers keep their browser-first flow.
++      // Every provider signs in through the browser. The engine's loopback
++      // listener is reachable from every browser on the device, so the redirect
++      // lands even when the sign-in e-mail opens the link outside the Custom
++      // Tab. Claude's copy-code variant instead needs the pasted `code#state`,
++      // which stays in whichever browser that link opened — a dead end on
++      // Android, where the code never reaches the app.
        const options = Array.isArray(prompt.options) ? prompt.options : []
-       const choice = options.find((option) => option?.id === 'browser') ?? options[0]
+-      const preferred = attempt.provider === 'anthropic' ? 'copy_code' : 'browser'
+-      const choice = options.find((option) => option?.id === preferred)
+-        ?? options.find((option) => option?.id === 'browser')
+-        ?? options[0]
++      const choice = options.find((option) => option?.id === 'browser') ?? options[0]
        if (choice === undefined) return Promise.reject(new Error('the login offered no method'))
+       this.#log(`${attempt.provider}: login method "${choice.id}"`)
+       return Promise.resolve(choice.id)
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
-index 7726e8b..04090cb 100644
+index c0db1fb..8044fa3 100644
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
-@@ -238,6 +238,29 @@ test('open → done: browser callback, then the route is declared and list shows
+@@ -238,6 +238,30 @@ test('open → done: browser callback, then the route is declared and list shows
    assert.equal(settings.mutations.length, 1, 'list does not re-declare an existing route')
  })
  
@@ -31,15 +38,16 @@ index 7726e8b..04090cb 100644
 +  authorization.register('llm-pi-ai/anthropic', login.run)
 +
 +  const { attemptId } = await bridge.begin('anthropic')
-+  const open = await waitFor(bridge, attemptId, phase('open'))
++  const open = await waitFor(bridge, attemptId, phase('prompt'))
 +  assert.deepEqual(open, {
-+    phase: 'open',
++    phase: 'prompt',
 +    url: 'https://claude.ai/oauth/authorize?state=state-1',
 +    placeholder: 'http://localhost:53692/callback',
-+    message: COPY.open,
++    message: COPY.prompt,
 +  })
-+  // The e-mail link opens in whichever browser the phone picks; the engine's
-+  // loopback listener is what turns that redirect into a finished sign-in.
++  // The sign-in e-mail opens the link in whichever browser the phone picks; the
++  // engine's loopback listener is what turns that redirect into a finished
++  // sign-in. Asking for the pasted code#state instead leaves the app waiting.
 +  assert.deepEqual(login.calls.methods, ['browser'], 'Claude must not need a pasted code#state')
 +
 +  callback.resolve('code-from-browser')
@@ -50,3 +58,109 @@ index 7726e8b..04090cb 100644
  test('the callback withdrawing the paste prompt shows "finishing" until the grant lands', async () => {
    const { bridge, authorization } = setup()
    const callback = deferred()
+@@ -293,7 +317,7 @@ test('manual fallback stays visible while the browser callback is pending', asyn
+   await waitFor(bridge, attemptId, phase('done'))
+ })
+ 
+-test('Claude prefers hosted copy-code login and accepts code#state', async () => {
++test('Claude offers the browser login only, so no code#state is ever required', async () => {
+   const { bridge, authorization, credentials } = setup()
+   const answers = []
+   authorization.register('llm-pi-ai/anthropic', async ({ notify, prompt, commit, signal }) => {
+@@ -306,8 +330,9 @@ test('Claude prefers hosted copy-code login and accepts code#state', async () =>
+       ],
+     })
+     answers.push(method)
+-    notify({ message: 'Complete login, then copy the code', url: 'https://claude.ai/oauth/authorize?state=verifier' })
+-    const input = await prompt({ type: 'manual_code', message: 'Paste the code', placeholder: 'code#state' })
++    notify({ message: 'Complete login in your browser', url: 'https://claude.ai/oauth/authorize?state=verifier' })
++    // A browser login still races a paste prompt; the callback withdraws it.
++    const input = await prompt({ kind: 'text', message: 'Paste the redirect URL', placeholder: 'http://localhost:53692/callback' })
+     answers.push(input)
+     signal.throwIfAborted()
+     await commit({ kind: 'grant', payload: { type: 'oauth', access: 'opaque', refresh: 'refresh' } })
+@@ -315,80 +340,14 @@ test('Claude prefers hosted copy-code login and accepts code#state', async () =>
+ 
+   const { attemptId } = await bridge.begin('anthropic')
+   const prompt = await waitFor(bridge, attemptId, phase('prompt'))
+-  assert.deepEqual(prompt, {
+-    phase: 'prompt',
+-    url: 'https://claude.ai/oauth/authorize?state=verifier',
+-    placeholder: 'code#state',
+-    message: COPY.copyCode,
+-  })
+-  bridge.answer(attemptId, 'test-code#verifier')
++  assert.equal(prompt.placeholder, 'http://localhost:53692/callback', 'the browser flow, not code#state')
++  assert.equal(prompt.message, COPY.prompt)
++  bridge.answer(attemptId, 'http://localhost:53692/callback?code=abc&state=verifier')
+   await waitFor(bridge, attemptId, phase('done'))
+-  assert.deepEqual(answers, ['copy_code', 'test-code#verifier'])
++  assert.equal(answers[0], 'browser', 'Claude must ask pi-ai for the browser login')
+   assert.equal(credentials.records.get('llm-pi-ai/anthropic')?.kind, 'grant')
+ })
+ 
+-test('Claude copy-code login handles pi-ai type=select prompt shape', async () => {
+-  const { bridge, authorization, credentials } = setup()
+-  const answers = []
+-  authorization.register('llm-pi-ai/anthropic', async ({ notify, prompt, commit, signal }) => {
+-    const method = await prompt({
+-      type: 'select',
+-      message: 'Select Anthropic login method:',
+-      options: [
+-        { id: 'browser', label: 'Browser login (default)' },
+-        { id: 'copy_code', label: 'Copy code login (headless)' },
+-      ],
+-    })
+-    answers.push(method)
+-    notify({ message: 'Complete login, then copy the code', url: 'https://claude.ai/oauth/authorize?state=verifier' })
+-    const input = await prompt({ type: 'manual_code', message: 'Paste the code', placeholder: 'code#state' })
+-    answers.push(input)
+-    signal.throwIfAborted()
+-    await commit({ kind: 'grant', payload: { type: 'oauth', access: 'opaque', refresh: 'refresh' } })
+-  })
+-
+-  const { attemptId } = await bridge.begin('anthropic')
+-  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
+-  assert.deepEqual(prompt, {
+-    phase: 'prompt',
+-    url: 'https://claude.ai/oauth/authorize?state=verifier',
+-    placeholder: 'code#state',
+-    message: COPY.copyCode,
+-  })
+-  bridge.answer(attemptId, 'test-code#verifier')
+-  await waitFor(bridge, attemptId, phase('done'))
+-  assert.deepEqual(answers, ['copy_code', 'test-code#verifier'])
+-  assert.equal(credentials.records.get('llm-pi-ai/anthropic')?.kind, 'grant')
+-})
+-
+-test('the hosted Claude paste prompt keeps its copy after llm-pi-ai restates it as text', async () => {
+-  const { bridge, authorization } = setup()
+-  const answers = []
+-  authorization.register('llm-pi-ai/anthropic', async ({ notify, prompt, commit }) => {
+-    answers.push(await prompt({
+-      kind: 'select',
+-      message: 'Select Anthropic login method:',
+-      options: [
+-        { id: 'browser', label: 'Browser login (default)' },
+-        { id: 'copy_code', label: 'Copy code login (headless)' },
+-      ],
+-    }))
+-    notify({ message: 'Complete login, then copy the code', url: 'https://claude.ai/oauth/authorize?state=verifier' })
+-    // llm-pi-ai's restate() turns pi-ai's manual_code into a plain text prompt:
+-    // no `type`, only the placeholder survives.
+-    answers.push(await prompt({ kind: 'text', message: 'Paste the code', placeholder: 'code#state' }))
+-    await commit({ kind: 'grant', payload: { type: 'oauth', access: 'opaque', refresh: 'refresh' } })
+-  })
+-
+-  const { attemptId } = await bridge.begin('anthropic')
+-  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
+-  assert.equal(prompt.message, COPY.copyCode, 'the pasted-code field keeps Claude copy, not the redirect-URL text')
+-  assert.equal(prompt.placeholder, 'code#state')
+-  bridge.answer(attemptId, 'test-code#verifier')
+-  await waitFor(bridge, attemptId, phase('done'))
+-  assert.deepEqual(answers, ['copy_code', 'test-code#verifier'])
+-})
+-
+ test('a wrong paste fails with product copy, not the library message', async () => {
+   const { bridge, authorization, logs, settings } = setup({ portFree: false })
+   authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: null }).run)
