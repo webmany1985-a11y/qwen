@@ -1,0 +1,56 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -690,8 +690,12 @@ export class AuthBridge {
+       attempt.controller.signal.addEventListener('abort', withdraw, { once: true })
+       attempt.pending = pending
+       attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
+-      // pi-ai labels the hosted Claude callback input as manual_code.
+-      attempt.set('prompt', prompt?.type === 'manual_code' ? COPY.copyCode : COPY.prompt)
++      // llm-pi-ai restates pi-ai's `manual_code` prompt as a plain text question,
++      // so the type is gone by now; the hosted Claude callback is the only login
++      // whose placeholder is `code#state`.
++      const copyCode = prompt?.type === 'manual_code' || prompt?.kind === 'manual_code'
++        || (prompt?.placeholder === 'code#state')
++      attempt.set('prompt', copyCode ? COPY.copyCode : COPY.prompt)
+     })
+   }
+ 
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -361,6 +361,34 @@ test('Claude copy-code login handles pi-ai type=select prompt shape', async () =
+   assert.equal(credentials.records.get('llm-pi-ai/anthropic')?.kind, 'grant')
+ })
+ 
++test('the hosted Claude paste prompt keeps its copy after llm-pi-ai restates it as text', async () => {
++  const { bridge, authorization } = setup()
++  const answers = []
++  authorization.register('llm-pi-ai/anthropic', async ({ notify, prompt, commit }) => {
++    answers.push(await prompt({
++      kind: 'select',
++      message: 'Select Anthropic login method:',
++      options: [
++        { id: 'browser', label: 'Browser login (default)' },
++        { id: 'copy_code', label: 'Copy code login (headless)' },
++      ],
++    }))
++    notify({ message: 'Complete login, then copy the code', url: 'https://claude.ai/oauth/authorize?state=verifier' })
++    // llm-pi-ai's restate() turns pi-ai's manual_code into a plain text prompt:
++    // no `type`, only the placeholder survives.
++    answers.push(await prompt({ kind: 'text', message: 'Paste the code', placeholder: 'code#state' }))
++    await commit({ kind: 'grant', payload: { type: 'oauth', access: 'opaque', refresh: 'refresh' } })
++  })
++
++  const { attemptId } = await bridge.begin('anthropic')
++  const prompt = await waitFor(bridge, attemptId, phase('prompt'))
++  assert.equal(prompt.message, COPY.copyCode, 'the pasted-code field keeps Claude copy, not the redirect-URL text')
++  assert.equal(prompt.placeholder, 'code#state')
++  bridge.answer(attemptId, 'test-code#verifier')
++  await waitFor(bridge, attemptId, phase('done'))
++  assert.deepEqual(answers, ['copy_code', 'test-code#verifier'])
++})
++
+ test('a wrong paste fails with product copy, not the library message', async () => {
+   const { bridge, authorization, logs, settings } = setup({ portFree: false })
+   authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: null }).run)
