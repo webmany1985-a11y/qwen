@@ -165,10 +165,10 @@ index c0db1fb..8044fa3 100644
    const { bridge, authorization, logs, settings } = setup({ portFree: false })
    authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: null }).run)
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
-index 871bcd4..662624d 100644
+index 871bcd4..f04824f 100644
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
-@@ -121,25 +121,20 @@ try {
+@@ -121,25 +121,21 @@ try {
    ]) {
      console.log(`== ${provider}: begin → open → cancel`)
      const { attemptId } = await value('appAuth/begin', { provider })
@@ -190,7 +190,8 @@ index 871bcd4..662624d 100644
 +    const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
 +    check(['open', 'prompt'].includes(step.phase) && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
 +    const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
-+    check(redirect === `http://localhost:${port}/callback`, `redirect_uri ${redirect}`)
++    const callbackPath = provider === 'anthropic' ? '/callback' : '/auth/callback'
++    check(redirect === `http://localhost:${port}${callbackPath}`, `redirect_uri ${redirect}`)
 +    check(await listening(port), `pi-ai's callback server listens on 127.0.0.1:${port}`)
 +    check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
      await value('appAuth/cancel', { attemptId })
