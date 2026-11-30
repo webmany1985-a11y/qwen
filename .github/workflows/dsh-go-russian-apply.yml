@@ -184,6 +184,16 @@ jobs:
           lines[i] = indent + "attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? COPY.copyCode : COPY.prompt)"
           path.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_PROMPT_NORMALIZED")
+          sheet_path = Path("upstream/app/lib/ui/providers/subscription_sheet.dart")
+          sheet_text = sheet_path.read_text(encoding="utf-8")
+          old_helper = "            helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,"
+          new_helper = "            helperText: (_cjk.hasMatch(widget.helper ?? '') || widget.helper?.trim().isNotEmpty == true) ? widget.helper!.trim() : null,"
+          if sheet_text.count(old_helper) == 1:
+              sheet_text = sheet_text.replace(old_helper, new_helper)
+          elif sheet_text.count(new_helper) != 1:
+              raise SystemExit("Expected one Claude prompt helperText expression")
+          sheet_path.write_text(sheet_text, encoding="utf-8")
+          print("CLAUDE_COPY_CODE_HELPER_NORMALIZED")
           PY
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
 
