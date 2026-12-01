@@ -155,6 +155,21 @@ index a914792..53f75ce 100644
      _answer.dispose();
      super.dispose();
    }
+diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/providers/subscription_copy_retry_test.dart
+index 7e7907f..d1ef9c3 100644
+--- a/app/test/providers/subscription_copy_retry_test.dart
++++ b/app/test/providers/subscription_copy_retry_test.dart
+@@ -194,7 +194,9 @@ void main() {
+           try {
+             await backend.joinStarted();
+             if (backend.starts.length == 2) {
+-              expect(backend.calls.where((c) => c.startsWith('cancel:')), ['cancel:att-2']);
++              // Closing the sheet stops polling but keeps the attempt with the
++              // engine, so a browser trip that outlives the sheet can finish.
++              expect(backend.calls.where((c) => c.startsWith('cancel:')), isEmpty);
+             }
+           } finally {
+             await tester.pumpWidget(const SizedBox.shrink());
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 index 6d706c8..8170c28 100644
 --- a/app/test/providers/subscriptions_test.dart
