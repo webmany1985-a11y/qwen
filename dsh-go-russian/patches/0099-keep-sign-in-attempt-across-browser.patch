@@ -1,0 +1,259 @@
+diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscriptions_state.dart
+index ec7cbda..b3cb356 100644
+--- a/app/lib/state/subscriptions_state.dart
++++ b/app/lib/state/subscriptions_state.dart
+@@ -177,8 +177,10 @@ final subscriptionProfileProvider = FutureProvider.autoDispose.family<ProviderPr
+ /// start → begin → poll … open | device | prompt … → done | failed | cancelled
+ /// ```
+ ///
+-/// [close] stops polling and requests cancellation unless the engine has
+-/// reported the attempt finished.
++/// [close] stops polling but leaves the attempt with the engine, so a sheet that
++/// went away while the browser owned the flow can [resume] the same attempt
++/// instead of beginning a new one. Beginning again would make the engine
++/// replace — and therefore withdraw — the attempt the browser is still using.
+ class LoginSession extends ChangeNotifier {
+   LoginSession(this.backend, this.subscription, {this.newAccount = false, this.interval = const Duration(seconds: 1)});
+ 
+@@ -272,13 +274,31 @@ class LoginSession extends ChangeNotifier {
+     await _poll();
+   }
+ 
+-  /// Stops polling and asks the engine to cancel an attempt not known to have finished.
++  /// Whether the engine reported a terminal step for this attempt.
++  bool get finished => _step.phase.finished;
++
++  /// Stops polling and leaves the attempt with the engine.
++  ///
++  /// The sheet goes away whenever the app hands the flow to a browser: the
++  /// sign-in e-mail opens the link in an external browser, and the Custom Tab is
++  /// destroyed on the way back. Cancelling here withdrew the attempt the browser
++  /// was still going to answer, so a completed Claude login never reached us.
+   void close() {
+     if (_closed) return;
+     _closed = true;
+     _timer?.cancel();
+-    final id = _attemptId;
+-    if (id != null) unawaited(backend.cancel(id).catchError((_) {}));
++  }
++
++  /// Continues observing the attempt this session already holds, after [close].
++  ///
++  /// Polls at once, so a reopened sheet shows the step the engine reached while
++  /// nobody was watching it.
++  Future<void> resume() async {
++    if (!_closed) return;
++    if (finished || _attemptId == null) return;
++    _closed = false;
++    _misses = 0;
++    await _poll();
+   }
+ 
+   @override
+@@ -287,3 +307,51 @@ class LoginSession extends ChangeNotifier {
+     super.dispose();
+   }
+ }
++
++/// Sign-in sessions that outlive their sheet, keyed by subscription.
++///
++/// The engine keeps an attempt alive for its own ten-minute limit no matter who
++/// polls it, and a browser trip routinely outlives the sheet that started it.
++/// Keeping the session here lets a reopened sheet continue the same attempt;
++/// starting over would make the engine replace it, and a replaced attempt is
++/// withdrawn — which is how a finished Claude login used to be lost.
++///
++/// The entry remembers the backend it started on, so a session never crosses
++/// engine connections.
++final _signInSessions = <Subscription, ({SubscriptionBackend backend, LoginSession session})>{};
++
++/// The session to show for [subscription], continuing one already in flight.
++///
++/// A session is reused only while it can still produce a new step on the same
++/// backend; a finished attempt or a different account choice needs a fresh one.
++Future<LoginSession> sessionFor(
++  SubscriptionBackend backend,
++  Subscription subscription, {
++  bool newAccount = false,
++  Duration interval = const Duration(seconds: 1),
++}) async {
++  final entry = _signInSessions[subscription];
++  if (entry != null &&
++      identical(entry.backend, backend) &&
++      entry.session.newAccount == newAccount &&
++      !entry.session.finished) {
++    await entry.session.resume();
++    return entry.session;
++  }
++  final session = LoginSession(backend, subscription, newAccount: newAccount, interval: interval);
++  _signInSessions[subscription] = (backend: backend, session: session);
++  await session.start();
++  return session;
++}
++
++/// Stops polling [session] without withdrawing its attempt.
++///
++/// An unfinished session stays in [_signInSessions] so the next sheet continues
++/// it; only a terminal one is dropped.
++void releaseSession(LoginSession session, Subscription subscription) {
++  session.close();
++  final entry = _signInSessions[subscription];
++  if (entry != null && identical(entry.session, session) && session.finished) {
++    _signInSessions.remove(subscription);
++  }
++}
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+index a914792..53f75ce 100644
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -76,23 +76,37 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet>
+     super.initState();
+     final backend = ref.read(subscriptionBackendProvider);
+     if (backend == null) return;
+-    final session = LoginSession(
+-      backend,
+-      widget.subscription,
+-      newAccount: widget.newAccount,
+-      interval: widget.interval,
+-    )..addListener(_onStep);
+-    _session = session;
+-    unawaited(session.start());
++    // Continue an attempt this sheet started before it went away: handing the
++    // flow to a browser routinely closes the sheet, and beginning again would
++    // make the engine withdraw the attempt the browser is still answering.
++    unawaited(
++      sessionFor(
++        backend,
++        widget.subscription,
++        newAccount: widget.newAccount,
++        interval: widget.interval,
++      ).then((session) {
++        if (!mounted) {
++          releaseSession(session, widget.subscription);
++          return;
++        }
++        _session = session..addListener(_onStep);
++        _onStep();
++      }),
++    );
+   }
+ 
+   @override
+   void dispose() {
+     _copiedTimer?.cancel();
+     _doneTimer?.cancel();
+-    _session
+-      ?..removeListener(_onStep)
+-      ..dispose();
++    // Stop polling, but leave the attempt with the engine: this sheet closes
++    // while the browser owns the flow, and its answer still has to land.
++    final session = _session;
++    if (session != null) {
++      session.removeListener(_onStep);
++      releaseSession(session, widget.subscription);
++    }
+     _answer.dispose();
+     super.dispose();
+   }
+diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
+index 6d706c8..8170c28 100644
+--- a/app/test/providers/subscriptions_test.dart
++++ b/app/test/providers/subscriptions_test.dart
+@@ -235,7 +235,7 @@ void main() {
+       expect(browser.opened, [Uri.parse(_url)]);
+       await tester.tap(find.byTooltip('关闭'));
+       await settle(tester);
+-      expect(bridge.calls, contains('cancel:att-1'));
++      expect(bridge.calls, isNot(contains('cancel:att-1')));
+     });
+ 
+     for (final (button, expected) in [
+@@ -424,10 +424,11 @@ void main() {
+       await tester.pump(const Duration(seconds: 2));
+       expect(find.text('复制链接'), findsOneWidget);
+ 
+-      // Closing stops polling and cancels the attempt.
++      // Closing stops polling but keeps the attempt: the browser still owns
++      // the flow, so withdrawing it here would lose a finished sign-in.
+       await tester.tap(find.byTooltip('关闭'));
+       await settle(tester);
+-      expect(bridge.calls, contains('cancel:att-1'));
++      expect(bridge.calls, isNot(contains('cancel:att-1')));
+       final after = bridge.polls;
+       await tester.pump(const Duration(seconds: 3));
+       expect(bridge.polls, after);
+@@ -622,14 +623,14 @@ void main() {
+         expect(bridge.polls, 3);
+         expect(find.text('登录没有完成'), findsOneWidget);
+ 
+-        // A local transport failure did not report a terminal Host step.
+-        // Cancelling as soon as polling is abandoned is also valid.
++        // A local transport failure did not report a terminal Host step. The
++        // attempt stays with the engine so reopening can pick it up again.
+         await tester.tap(find.byTooltip('关闭'));
+         await settle(tester);
+         await Future.wait(bridge.cancellations);
+         expect(find.byType(SubscriptionLoginSheet), findsNothing);
+         expect(find.text('result: false'), findsOneWidget);
+-        expect(bridge.calls.where((c) => c.startsWith('cancel:')).toList(), ['cancel:att-1']);
++        expect(bridge.calls.where((c) => c.startsWith('cancel:')), isEmpty);
+         await tester.pump(const Duration(seconds: 3));
+         expect(bridge.polls, 3);
+       } finally {
+@@ -653,11 +654,11 @@ void main() {
+         expect(session.answering, isFalse);
+         expect(bridge.polls, 1);
+ 
+-        // Do not advance the existing polling timer before this close.
++        // A close leaves the attempt with the engine; resume continues it.
+         session.close();
+         session.close();
+         await Future.wait(bridge.cancellations);
+-        expect(bridge.calls.where((c) => c.startsWith('cancel:')).toList(), ['cancel:att-1']);
++        expect(bridge.calls.where((c) => c.startsWith('cancel:')), isEmpty);
+         await tester.pump(const Duration(seconds: 1));
+         expect(bridge.polls, 1);
+       } finally {
+@@ -666,6 +667,42 @@ void main() {
+       }
+     });
+ 
++    testWidgets('[login-resume] a reopened sheet continues the same attempt', (tester) async {
++      // The browser owns the flow while the sheet is gone; reopening must poll
++      // the attempt already in flight rather than begin a second one, because
++      // the engine withdraws an attempt that a new begin replaces.
++      final bridge = FakeSubscriptionBackend(
++        steps: const [LoginStep(phase: LoginPhase.open, url: _url), LoginStep(phase: LoginPhase.done)],
++      );
++      final session = await sessionFor(bridge, Subscription.claude);
++      try {
++        expect(session.step.phase, LoginPhase.open);
++        expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), ['begin:anthropic']);
++        session.close();
++        await session.resume();
++        expect(session.step.phase, LoginPhase.done);
++        expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), ['begin:anthropic'],
++            reason: 'reopening must not begin a second attempt');
++        expect(bridge.calls.where((c) => c.startsWith('cancel:')), isEmpty);
++      } finally {
++        releaseSession(session, Subscription.claude);
++        session.dispose();
++      }
++    });
++
++    testWidgets('[login-resume] a finished attempt starts fresh next time', (tester) async {
++      final bridge = FakeSubscriptionBackend(steps: const [LoginStep(phase: LoginPhase.failed)]);
++      final first = await sessionFor(bridge, Subscription.claude);
++      expect(first.finished, isTrue);
++      releaseSession(first, Subscription.claude);
++      first.dispose();
++      final second = await sessionFor(bridge, Subscription.claude);
++      expect(identical(first, second), isFalse, reason: 'a finished attempt is not resumed');
++      expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), ['begin:anthropic', 'begin:anthropic']);
++      releaseSession(second, Subscription.claude);
++      second.dispose();
++    });
++
+     for (final phase in [LoginPhase.done, LoginPhase.failed, LoginPhase.cancelled]) {
+       testWidgets('[login-cancel] Host ${phase.name} remains terminal when closing', (tester) async {
+         final bridge = _CancellationBridge(steps: [LoginStep(phase: phase)]);
