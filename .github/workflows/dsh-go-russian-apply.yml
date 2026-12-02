@@ -25,6 +25,7 @@ jobs:
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
       NOTO_CJK_VERSION: 1:20230817+repack1-3
+      NOTO_CJK_UPSTREAM_COMMIT: f8d157532fbfaeda587e826d4cd5b21a49186f7c
       NOTO_EMOJI_VERSION: v2.051
       DSH_MAVEN_MIRRORS: "1"
     steps:
