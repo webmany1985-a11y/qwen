@@ -465,6 +465,28 @@ jobs:
           chmod 600 app/release-key.p12 key.properties
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
+      - name: Force Maven mirrors for every Gradle build (including Flutter included builds)
+        shell: bash
+        run: |
+          set -euo pipefail
+          init_dir="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+          mkdir -p "$init_dir"
+          cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+              }
+          }
+          GRADLE
+          echo "GRADLE_MAVEN_MIRRORS_ENFORCED"
+          cat "$init_dir/00-dsh-maven-mirrors.gradle"
+
       - name: Build release arm64 APK
         working-directory: upstream
         run: tooling/build-apk.sh --no-companion --side
