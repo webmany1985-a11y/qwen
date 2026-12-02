@@ -86,7 +86,7 @@ diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/tes
          ],
        ),
      );
-@@ -54,13 +57,16 @@
+@@ -54,14 +57,17 @@
      await tester.pump();
      await tester.pump(const Duration(milliseconds: 400));
      expect(foregroundCalls, 1);
