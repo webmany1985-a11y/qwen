@@ -14,8 +14,8 @@ diff --git a/app/assets/engine/auth/siwc/provider.mjs b/app/assets/engine/auth/s
 --- a/app/assets/engine/auth/siwc/provider.mjs
 +++ b/app/assets/engine/auth/siwc/provider.mjs
 @@ -342 +342 @@
--    providerInfo() { return { id: PROVIDER, name: 'OpenAI (Sign in with ChatGPT)' } },
-+    providerInfo() { return { id: PROVIDER, name: 'ChatGPT plan' } },
+-    providerInfo() { return { id: PROVIDER, name: 'OpenAI (Sign in with ChatGPT)' } }
++    providerInfo() { return { id: PROVIDER, name: 'ChatGPT plan' } }
 
 diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscriptions_state.dart
 --- a/app/lib/state/subscriptions_state.dart
