@@ -8,7 +8,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    }
      checkSignal(signal)
      if (pendingSignOut) throw signOutIncomplete()
-@@ -436,7 +439,13 @@
+@@ -436,13 +439,35 @@
        let body
        try {
          body = await exchange({
@@ -54,7 +54,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -244,8 +244,10 @@
+@@ -244,10 +244,14 @@
  test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
    const auths = []
 +  const diagnostics = []
