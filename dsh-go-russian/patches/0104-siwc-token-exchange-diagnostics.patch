@@ -1,0 +1,77 @@
+diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
+--- a/app/assets/engine/auth/siwc/oauth.mjs
++++ b/app/assets/engine/auth/siwc/oauth.mjs
+@@ -402,6 +402,10 @@
+   async function authorize(notify, prompt, diagnostic, signal, newAccount) {
++    const report = (event) => {
++      try { diagnostic?.(event) } catch {}
++    }
+     checkSignal(signal)
+     if (pendingSignOut) throw signOutIncomplete()
+@@ -418,17 +422,33 @@
+       const { code, clientId, redirectUri } = await browserCode({
+         hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent,
+       }).catch((cause) => {
+@@ -436,18 +456,38 @@
+       let body
+       try {
+         body = await exchange({
+           grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
+         }, signal)
++        report('token_exchange_succeeded')
+       } catch (cause) {
+-        if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) throw cause
++        if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) {
++          const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
++            ? cause.code.slice(5) : 'unknown'
++          report('token_exchange_failed_' + code)
++          throw cause
++        }
+         // Discard the code, not the newly issued client ID. No identity is saved yet.
++        report('token_exchange_invalid_grant_retry')
+         selected ??= { clientId }
+         continue
+       }
+-      const tokens = parseTokenSet(body)
+-      const verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
++      let tokens
++      try {
++        tokens = parseTokenSet(body)
++      } catch {
++        report('token_response_invalid')
++        throw invalidResponse()
++      }
++      let verified
++      try {
++        verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
++      } catch (cause) {
++        const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
++          ? cause.code.slice(5) : 'unknown'
++        report('identity_verification_failed_' + code)
++        throw cause
++      }
++      report('identity_verified')
+       const next = { ...tokens, ...verified, clientId, idToken: body.id_token, nonce }
+@@ -457,6 +497,7 @@
+       await storage(() => store.save(next))
++      report('grant_saved')
+       grant = next
+diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
+--- a/app/tool/engine_auth/siwc-oauth.test.mjs
++++ b/app/tool/engine_auth/siwc-oauth.test.mjs
+@@ -244,10 +244,12 @@
+ test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
+   const auths = []
++  const diagnostics = []
+   const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })
+   await assert.rejects(f.oauth.signIn({ notify: async (url) => {
+     const auth = new URL(url)
+     auths.push(auth)
+     await hit(callbackOf(auth, auths.length === 1 ? { client_id: CLIENT } : {}))
+-  } }), { code: 'siwc_invalid_grant' })
++  }, diagnostic: (event) => diagnostics.push(event) }), { code: 'siwc_invalid_grant' })
+   assert.deepEqual(auths.map((url) => url.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
++  assert.deepEqual(diagnostics.filter((event) => event.startsWith('token_exchange_')), [
++    'token_exchange_invalid_grant_retry', 'token_exchange_failed_invalid_grant',
++  ])
+   const exchanges = f.calls.map(({ form }) => form)
