@@ -1,18 +1,14 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -402,6 +402,10 @@
+@@ -402,3 +402,6 @@
    async function authorize(notify, prompt, diagnostic, signal, newAccount) {
 +    const report = (event) => {
 +      try { diagnostic?.(event) } catch {}
 +    }
      checkSignal(signal)
      if (pendingSignOut) throw signOutIncomplete()
-@@ -418,17 +422,33 @@
-       const { code, clientId, redirectUri } = await browserCode({
-         hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent,
-       }).catch((cause) => {
-@@ -436,18 +456,38 @@
+@@ -436,7 +439,13 @@
        let body
        try {
          body = await exchange({
@@ -51,15 +47,14 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +        throw cause
 +      }
 +      report('identity_verified')
-       const next = { ...tokens, ...verified, clientId, idToken: body.id_token, nonce }
-@@ -457,6 +497,7 @@
+@@ -457,2 +479,3 @@
        await storage(() => store.save(next))
 +      report('grant_saved')
        grant = next
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -244,10 +244,12 @@
+@@ -244,8 +244,10 @@
  test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
    const auths = []
 +  const diagnostics = []
