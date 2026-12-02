@@ -1,16 +1,12 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -20,6 +20,7 @@
+@@ -17,6 +17,7 @@ const LOOPBACK = '127.0.0.1'
  const CALLBACK = '/auth/callback'
  const RENEW_BEFORE_MS = 60_000
 +const MANUAL_CALLBACK_AFTER_MS = 15_000
  const UNUSABLE_REFRESH = new Set([
-@@ -65,6 +66,33 @@
- function reply(res, status, text) {
-@@
- }
- 
+@@ -81,1 +82,27 @@
 -async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {
 +function pastedCallback(value, redirect, selected, state) {
 +  let url
@@ -37,12 +33,12 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +}
 +
 +async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent }) {
-@@
+@@ -88,1 +114,2 @@ async function browserCode({ hostId, selected, state, nonce, verifier, notify, s
 -  let redirect, consumed = false
-+  let redirect, consumed = false, manualController
-@@
--    const notified = (async () => {
-+    const notified = (async () => {
++  let redirect, consumed = false
++  const manualController = new AbortController()
+@@ -155,9 +182,25 @@ async function browserCode({ hostId, selected, state, nonce, verifier, notify, s
+     const notified = (async () => {
        try { await notify(url.href) } catch {
          throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
        }
@@ -53,9 +49,13 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    // app's loopback listener. Keep the listener active first; if it has not
 +    // returned after a short grace period, offer a validated manual callback.
 +    const manual = (async () => {
-+      await waitFor(delay(MANUAL_CALLBACK_AFTER_MS), attempt, failure)
++      try {
++        await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
++      } catch {
++        if (manualController.signal.aborted) throw cancelled()
++        throw timeout()
++      }
 +      if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
-+      manualController = new AbortController()
 +      const value = await prompt({
 +        placeholder: 'Вставьте полный URL возврата из браузера',
 +        signal: manualController.signal,
@@ -64,36 +64,34 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    })()
 +    return await waitFor(Promise.race([callback, manual]), attempt, failure)
    } finally {
-+    manualController?.abort()
++    manualController.abort()
      server.close()
    }
  }
-@@
--async function authorize(notify, signal, newAccount) {
-+async function authorize(notify, prompt, signal, newAccount) {
-@@
+@@ -315,1 +358,1 @@
+-  async function authorize(notify, signal, newAccount) {
++  async function authorize(notify, prompt, signal, newAccount) {
+@@ -331,2 +374,2 @@
+       const { code, clientId, redirectUri } = await browserCode({
 -        hostId, selected, state, nonce, verifier, notify, signal, reconsent,
 +        hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent,
-@@
+@@ -489,1 +532,1 @@
 -    async signIn({ notify, signal, newAccount = false }) {
 +    async signIn({ notify, prompt, signal, newAccount = false }) {
-@@
+@@ -497,1 +540,1 @@
 -        return await serialize(() => authorize(notify, combined, newAccount === true))
 +        return await serialize(() => authorize(notify, prompt, combined, newAccount === true))
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -1,3 +1,3 @@
-@@
-   async #runSiwc(attempt, siwc, newAccount) {
-     try {
+@@ -595,5 +595,6 @@
        await siwc.oauth.signIn({
          newAccount,
          signal: attempt.controller.signal,
          notify: (url) => this.#onNotice(attempt, { url }),
 +        prompt: (prompt) => this.#onPrompt(attempt, prompt),
        })
-@@
+@@ -603,6 +604,10 @@
      } catch (error) {
        if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
 -      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
