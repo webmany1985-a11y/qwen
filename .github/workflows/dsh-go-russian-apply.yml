@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 105 patches in order
+      - name: Verify and apply all 106 patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -81,7 +81,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 105); do
+          for number in $(seq -f "%04g" 1 106); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -572,4 +572,4 @@ jobs:
             --notes "Russian-localized DSH Go 1.4.1 ARM64 side-by-side test APK (io.github.ccch1mneyyy.dsh_app.test), signed with the persistent integration key. It does not replace the official app. SHA-256 is included in SHA256SUMS."
 # Rebuild trigger after persistent signing key setup
 # Rebuild trigger for SIWC token-exchange diagnostics 0104
-# Rebuild trigger for SIWC retry browser lifecycle 0105 and project buildscript mirrors
+# Rebuild trigger for SIWC retry browser lifecycle 0106 foreground handshake
