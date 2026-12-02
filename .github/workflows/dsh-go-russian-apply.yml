@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ccch1mneyyy/dsh-go
-          ref: 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442
+          ref: 3b9fbbbb5953ad1afc383d d e c16bd63bc02c3442
           path: upstream
           fetch-depth: 1
 
@@ -81,7 +81,7 @@ jobs:
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
           for number in $(seq -f "%04g" 1 103); do
-            matches=( "$patch_dir/${number}"-*.patch )
+            matches=( "$patch_dir/"${number}"-"*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
               exit 1
@@ -132,7 +132,7 @@ jobs:
               for line in block.splitlines():
                   if line.startswith("@@"):
                       apply_hunk()
-                      m = re.match(r"^@@ -(\d+)", line)
+                      m = re.match(r"^@@ -(\\d+)", line)
                       old_start = int(m.group(1)) if m else 0
                       inside = True
                   elif inside and line.startswith("--"):
@@ -148,7 +148,7 @@ jobs:
                   elif inside:
                       apply_hunk()
               apply_hunk()
-              target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+              target.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
           print(f"PATCH_0046_STRICT_HUNKS_OK={changed}")
           PY
             else
@@ -188,7 +188,7 @@ jobs:
           i = matches[0]
           indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
           lines[i] = indent + "attempt.set('prompt', attempt.provider === 'anthropic' && attempt.placeholder === 'code#state' ? COPY.copyCode : COPY.prompt)"
-          path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_PROMPT_NORMALIZED")
           sheet_path = Path("upstream/app/lib/ui/providers/subscription_sheet.dart")
           sheet_lines = sheet_path.read_text(encoding="utf-8").splitlines()
@@ -198,7 +198,7 @@ jobs:
           i = helper_rows[0]
           indent = sheet_lines[i][:len(sheet_lines[i]) - len(sheet_lines[i].lstrip())]
           sheet_lines[i] = indent + "helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,"
-          sheet_path.write_text("\n".join(sheet_lines) + "\n", encoding="utf-8")
+          sheet_path.write_text("\\n".join(sheet_lines) + "\\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_HELPER_NORMALIZED")
           PY
           python - <<'PY'
@@ -265,16 +265,50 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Ubuntu hosted runners already carry apt package indexes; avoid an unbounded
-          # full index refresh here, which can stall the entire Android build.
-          apt-get download -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "fonts-noto-cjk=$NOTO_CJK_VERSION" "fonts-noto-cjk-extra=$NOTO_CJK_VERSION"
-          mkdir unpacked test-fonts
-          for deb in fonts-noto-cjk*.deb; do dpkg-deb -x "$deb" unpacked; done
+          mkdir -p unpacked test-fonts
+          echo "FONT_STAGE_START utc=$(date -u +%FT%TZ)"
+          echo "FONT_CJK_VERSION=$NOTO_CJK_VERSION"
+          echo "FONT_EMOJI_VERSION=$NOTO_EMOJI_VERSION"
+
+          echo "::group::Download pinned Noto CJK Debian packages (240s hard limit)"
+          if ! timeout --signal=TERM --kill-after=10s 240s apt-get download \
+            -o Acquire::Retries=1 \
+            -o Acquire::http::Timeout=25 \
+            -o Acquire::https::Timeout=25 \
+            "fonts-noto-cjk=$NOTO_CJK_VERSION" \
+            "fonts-noto-cjk-extra=$NOTO_CJK_VERSION"; then
+            status=$?
+            echo "::error::Noto CJK package download failed or exceeded its 240-second limit (status=$status)"
+            exit 1
+          fi
+          echo "FONT_CJK_DOWNLOAD_OK utc=$(date -u +%FT%TZ)"
+          echo "::endgroup::"
+
+          shopt -s nullglob
+          debs=(fonts-noto-cjk*.deb)
+          if [ "${#debs[@]}" -ne 2 ]; then
+            echo "::error::Expected two pinned Noto CJK .deb files, found ${#debs[@]}"
+            printf 'FOUND_DEB=%s\\n' "${debs[@]}"
+            exit 1
+          fi
+          for deb in "${debs[@]}"; do dpkg-deb -x "$deb" unpacked; done
           cp unpacked/usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold,Light}.ttc test-fonts/
-          curl -fsSL --retry 3 -o test-fonts/NotoColorEmoji.ttf "https://raw.githubusercontent.com/googlefonts/noto-emoji/$NOTO_EMOJI_VERSION/fonts/NotoColorEmoji.ttf"
+
+          echo "::group::Download pinned Noto Color Emoji (180s hard limit)"
+          if ! timeout --signal=TERM --kill-after=10s 180s curl -fL --connect-timeout 20 --max-time 120 --retry 2 --retry-all-errors --retry-delay 2 \
+            -o test-fonts/NotoColorEmoji.ttf \
+            "https://raw.githubusercontent.com/googlefonts/noto-emoji/$NOTO_EMOJI_VERSION/fonts/NotoColorEmoji.ttf"; then
+            status=$?
+            echo "::error::Noto Color Emoji download failed or exceeded its 180-second limit (status=$status)"
+            exit 1
+          fi
+          echo "FONT_EMOJI_DOWNLOAD_OK utc=$(date -u +%FT%TZ)"
+          echo "::endgroup::"
+
           echo "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b  test-fonts/NotoColorEmoji.ttf" | sha256sum -c -
           sudo install -Dm644 -t "$DSH_TEST_FONT_DIR" test-fonts/NotoSansCJK-*.ttc
           sudo install -Dm644 test-fonts/NotoColorEmoji.ttf /usr/share/fonts/noto/NotoColorEmoji.ttf
+          echo "FONT_INSTALL_OK utc=$(date -u +%FT%TZ)"
 
       - name: Merge Russian ARB parts and generate L10n
         working-directory: upstream/app
@@ -301,8 +335,8 @@ jobs:
 
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs")
           smoke_text = smoke.read_text(encoding="utf-8")
-          old_route = """check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')"""
-          new_route = """check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')"""
+          old_route = \"\"\"check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')\"\"\"
+          new_route = \"\"\"check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')\"\"\"
           if smoke_text.count(old_route) != 1:
               raise SystemExit("Expected exactly one stale real-runtime Codex route assertion")
           smoke_text = smoke_text.replace(old_route, new_route)
@@ -404,14 +438,13 @@ jobs:
             echo "::error::Android signing secrets are incomplete; configure all four DSH_RELEASE_* secrets."
             exit 1
           fi
-          # Gradle resolves storeFile relative to the Android app module directory.
           printf '%s' "$DSH_RELEASE_KEYSTORE_BASE64" | base64 --decode > app/release-key.p12
           test -s app/release-key.p12
           {
-            printf 'storeFile=release-key.p12\n'
-            printf 'storePassword=%s\n' "$DSH_RELEASE_KEYSTORE_PASSWORD"
-            printf 'keyAlias=%s\n' "$DSH_RELEASE_KEY_ALIAS"
-            printf 'keyPassword=%s\n' "$DSH_RELEASE_KEY_PASSWORD"
+            printf 'storeFile=release-key.p12\\n'
+            printf 'storePassword=%s\\n' "$DSH_RELEASE_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\\n' "$DSH_RELEASE_KEY_ALIAS"
+            printf 'keyPassword=%s\\n' "$DSH_RELEASE_KEY_PASSWORD"
           } > key.properties
           chmod 600 app/release-key.p12 key.properties
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
@@ -489,4 +522,3 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "DSH Go 1.4.1 Russian ARM64" \
             --notes "Russian-localized DSH Go 1.4.1 ARM64 side-by-side test APK (io.github.ccch1mneyyy.dsh_app.test), signed with the persistent integration key. It does not replace the official app. SHA-256 is included in SHA256SUMS."
-# Rebuild trigger after persistent signing key setup
