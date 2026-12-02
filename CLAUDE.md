@@ -96,5 +96,5 @@
 - В закреплённом upstream DSH bridge перечислены `openai-codex` и `anthropic`; отдельно подключается `openai-siwc`.
 - `openai-codex` — Codex login, не обычный ChatGPT chat.
 - `openai-siwc` — отдельный Sign in with ChatGPT adapter; его каталог моделей выключен при `planEnabled === false`, следовательно Free ChatGPT режим этим не реализован.
-- Enum `Subscription` содержит только `openai-codex`, `anthropic`, `openai-siwc`; Qwen consumer login/provider route в этой auth bridge реализации отсутствует.
+- Enum `Subscription` содержит только `openai-codex`, `anthropic`, `openai-siwc`; Qwen consumer OAuth в auth bridge отсутствует. При этом закреплённый `@earendil-works/pi-ai` версии `1.4.0` содержит Qwen Token Plan provider с API-key credential (это не consumer OAuth). Отдельно проверить, доступен ли этот provider в каталоге текущей сборки и можно ли поддержать официальный Qwen Code OAuth без API billing.
 - Следовательно, нельзя считать предыдущую работу выполнением полной задачи: переключение ChatGPT Free/Codex не завершено, раздельные режимы Claude не завершены, Qwen consumer chat не реализован. Дальше работать по матрице выше и отмечать только фактически проверенные пункты.
