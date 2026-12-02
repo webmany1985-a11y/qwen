@@ -1,0 +1,35 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -27,7 +27,7 @@
+ /** The subscriptions this bridge signs in to, keyed by pi-ai provider id (= llm-pi-ai route id). */
+ export const PROVIDERS = Object.freeze({
+   'openai-codex': Object.freeze({
+-    displayName: 'ChatGPT',
++    displayName: 'Codex',
+     // pi-ai's Codex login listens on this fixed port only; when it cannot bind
+     // it, the login continues with the pasted redirect URL alone.
+     callbackPort: 1455,
+diff --git a/app/assets/engine/auth/siwc/provider.mjs b/app/assets/engine/auth/siwc/provider.mjs
+--- a/app/assets/engine/auth/siwc/provider.mjs
++++ b/app/assets/engine/auth/siwc/provider.mjs
+@@ -339,7 +339,7 @@
+ 
+   return {
+     api: API,
+-    providerInfo() { return { id: PROVIDER, name: 'OpenAI (Sign in with ChatGPT)' } },
++    providerInfo() { return { id: PROVIDER, name: 'ChatGPT plan' } },
+     providerRetryPolicy() { return RETRY_POLICY },
+ 
+     async listModels(_provider, callerSignal) {
+diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscriptions_state.dart
+--- a/app/lib/state/subscriptions_state.dart
++++ b/app/lib/state/subscriptions_state.dart
+@@ -17,7 +17,8 @@
+ /// 订阅在界面上的名字。
+ String subscriptionLabel(Subscription s) => switch (s) {
+-  Subscription.chatgpt || Subscription.chatgptOfficial => 'ChatGPT',
++  Subscription.chatgpt => 'Codex',
++  Subscription.chatgptOfficial => 'ChatGPT plan',
+   Subscription.claude => 'Claude',
+ };
