@@ -260,61 +260,61 @@ jobs:
         working-directory: upstream/app
         run: flutter pub get
 
-      - name: Install pinned Noto CJK and emoji test fonts
+      - name: Restore cached Noto CJK test fonts
+        id: cache-fonts
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/test-fonts
+          key: dsh-test-fonts-v1-${{ env.NOTO_CJK_VERSION }}-${{ env.NOTO_CJK_UPSTREAM_COMMIT }}
+
+      - name: Prepare pinned Noto CJK test fonts
         working-directory: ${{ runner.temp }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p unpacked test-fonts
-          echo "FONT_STAGE_START utc=$(date -u +%FT%TZ)"
-          echo "FONT_CJK_VERSION=$NOTO_CJK_VERSION"
-          echo "FONT_EMOJI_VERSION=$NOTO_EMOJI_VERSION"
+          mkdir -p test-fonts unpacked
+          required=(NotoSansCJK-Light.ttc NotoSansCJK-Regular.ttc NotoSansCJK-Bold.ttc)
+          missing=0
+          for font in "${required[@]}"; do
+            if [ ! -s "test-fonts/$font" ]; then missing=1; fi
+          done
 
-          echo "::group::Download pinned Noto CJK Debian packages (240s hard limit)"
-          set +e
-          timeout --signal=TERM --kill-after=10s 240s apt-get download \
-            -o Acquire::Retries=1 \
-            -o Acquire::http::Timeout=25 \
-            -o Acquire::https::Timeout=25 \
-            "fonts-noto-cjk=$NOTO_CJK_VERSION" \
-            "fonts-noto-cjk-extra=$NOTO_CJK_VERSION"
-          status=$?
-          set -e
-          if [ "$status" -ne 0 ]; then
-            echo "::error::Noto CJK package download failed or exceeded its 240-second limit (status=$status)"
-            exit "$status"
+          if [ "$missing" -eq 1 ]; then
+            echo "FONT_CACHE_MISS"
+            echo "::group::Download only the regular/bold Noto CJK package"
+            timeout --signal=TERM --kill-after=10s 360s apt-get download \
+              -o Acquire::Retries=2 \
+              -o Acquire::http::Timeout=60 \
+              -o Acquire::https::Timeout=60 \
+              "fonts-noto-cjk=$NOTO_CJK_VERSION"
+            debs=(fonts-noto-cjk_*.deb)
+            test "${#debs[@]}" -eq 1
+            dpkg-deb -x "${debs[0]}" unpacked
+            cp unpacked/usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold}.ttc test-fonts/
+            echo "::endgroup::"
+
+            echo "::group::Download the single pinned Light face from Noto CJK"
+            timeout --signal=TERM --kill-after=10s 240s curl -fL \
+              --connect-timeout 20 --max-time 180 --retry 2 --retry-all-errors \
+              -o test-fonts/NotoSansCJK-Light.ttc \
+              "https://raw.githubusercontent.com/notofonts/noto-cjk/$NOTO_CJK_UPSTREAM_COMMIT/Sans/OTC/NotoSansCJK-Light.ttc"
+            echo "::endgroup::"
+          else
+            echo "FONT_CACHE_HIT"
           fi
-          echo "FONT_CJK_DOWNLOAD_OK utc=$(date -u +%FT%TZ)"
-          echo "::endgroup::"
 
-          shopt -s nullglob
-          debs=(fonts-noto-cjk*.deb)
-          if [ "${#debs[@]}" -ne 2 ]; then
-            echo "::error::Expected two pinned Noto CJK .deb files, found ${#debs[@]}"
-            printf 'FOUND_DEB=%s\\n' "${debs[@]}"
-            exit 1
-          fi
-          for deb in "${debs[@]}"; do dpkg-deb -x "$deb" unpacked; done
-          cp unpacked/usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold,Light}.ttc test-fonts/
-
-          echo "::group::Download pinned Noto Color Emoji (180s hard limit)"
-          set +e
-          timeout --signal=TERM --kill-after=10s 180s curl -fL --connect-timeout 20 --max-time 120 --retry 2 --retry-all-errors --retry-delay 2 \
-            -o test-fonts/NotoColorEmoji.ttf \
-            "https://raw.githubusercontent.com/googlefonts/noto-emoji/$NOTO_EMOJI_VERSION/fonts/NotoColorEmoji.ttf"
-          status=$?
-          set -e
-          if [ "$status" -ne 0 ]; then
-            echo "::error::Noto Color Emoji download failed or exceeded its 180-second limit (status=$status)"
-            exit "$status"
-          fi
-          echo "FONT_EMOJI_DOWNLOAD_OK utc=$(date -u +%FT%TZ)"
-          echo "::endgroup::"
-
-          echo "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b  test-fonts/NotoColorEmoji.ttf" | sha256sum -c -
+          for font in "${required[@]}"; do
+            test -s "test-fonts/$font" || { echo "::error::Missing required test font: $font"; exit 1; }
+          done
           sudo install -Dm644 -t "$DSH_TEST_FONT_DIR" test-fonts/NotoSansCJK-*.ttc
-          sudo install -Dm644 test-fonts/NotoColorEmoji.ttf /usr/share/fonts/noto/NotoColorEmoji.ttf
           echo "FONT_INSTALL_OK utc=$(date -u +%FT%TZ)"
+
+      - name: Save Noto CJK test font cache
+        if: ${{ steps.cache-fonts.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/test-fonts
+          key: dsh-test-fonts-v1-${{ env.NOTO_CJK_VERSION }}-${{ env.NOTO_CJK_UPSTREAM_COMMIT }}
 
       - name: Merge Russian ARB parts and generate L10n
         working-directory: upstream/app
