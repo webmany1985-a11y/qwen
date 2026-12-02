@@ -1,0 +1,98 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt
+@@ -39,6 +39,15 @@ class MainActivity : FlutterActivity() {
+     private val assistantMain = Handler(Looper.getMainLooper())
+     private var assistantYield: MethodChannel.Result? = null
+     private val assistantYieldTimeout = Runnable { finishAssistantYield(false) }
++    private var bringToFrontResult: MethodChannel.Result? = null
++    private val bringToFrontTimeout = Runnable {
++        val pending = bringToFrontResult
++        bringToFrontResult = null
++        pending?.error("bring_to_front_timeout", "The app did not return to the foreground", null)
++    }
++
++    private fun finishBringToFront() {
++        assistantMain.removeCallbacks(bringToFrontTimeout)
++        bringToFrontResult?.success(null)
++        bringToFrontResult = null
++    }
+ 
+     /** The selection toolbar's text actions, asked of the engine once (see [CachedTextActions]). */
+     private var textActions: CachedTextActions? = null
+@@ -112,6 +121,7 @@ class MainActivity : FlutterActivity() {
+         io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.get(applicationContext).restoreKeptChannel()
+         inForeground = true
++        finishBringToFront()
+         // Another app may have been changed meanwhile.
+         textActions?.forget()
+@@ -247,11 +257,25 @@ class MainActivity : FlutterActivity() {
+                 }
+                 "bringToFront" -> {
+-                    startActivity(
+-                        Intent(this, MainActivity::class.java)
+-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+-                    )
+-                    result.success(null)
++                    if (inForeground) {
++                        result.success(null)
++                    } else if (bringToFrontResult != null) {
++                        result.error("bring_to_front_busy", "A foreground transition is already pending", null)
++                    } else {
++                        bringToFrontResult = result
++                        try {
++                            startActivity(
++                                Intent(this, MainActivity::class.java)
++                                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
++                            )
++                            assistantMain.postDelayed(bringToFrontTimeout, 2_500)
++                        } catch (error: Exception) {
++                            assistantMain.removeCallbacks(bringToFrontTimeout)
++                            bringToFrontResult = null
++                            result.error("bring_to_front_failed", "The app could not return to the foreground", null)
++                        }
++                    }
+                 }
+@@ -270,6 +294,7 @@ class MainActivity : FlutterActivity() {
+     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+         finishAssistantYield(false)
++        finishBringToFront()
+         appChannel?.setMethodCallHandler(null)
+         appChannel = null
+         textActions = null
+diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/test/providers/siwc_retry_browser_lifecycle_test.dart
+--- a/app/test/providers/siwc_retry_browser_lifecycle_test.dart
++++ b/app/test/providers/siwc_retry_browser_lifecycle_test.dart
+@@ -1,3 +1,4 @@
++import 'dart:async';
++
+ import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
+ import 'package:dsh_app/state/app_foreground.dart';
+ import 'package:dsh_app/state/subscriptions_state.dart';
+@@ -29,7 +30,8 @@ void main() {
+       ],
+     );
+     final browser = FakeBrowser();
++    final foregroundGate = Completer<void>();
+     var foregroundCalls = 0;
+ 
+     await tester.pumpWidget(
+@@ -38,7 +40,7 @@ void main() {
+         overrides: [
+           ...providerOverrides(FakeProviderBackend(), subscriptions: backend),
+           accountBrowserProvider.overrideWithValue(browser),
+-          appForegroundProvider.overrideWithValue(() async { foregroundCalls++; }),
++          appForegroundProvider.overrideWithValue(() async { foregroundCalls++; await foregroundGate.future; }),
+         ],
+       ),
+     );
+@@ -54,7 +56,9 @@ void main() {
+     await tester.pump();
+     await tester.pump(const Duration(milliseconds: 400));
+     expect(foregroundCalls, 1);
++    expect(browser.opened, [Uri.parse(first)]);
++    foregroundGate.complete();
++    await settle(tester);
+     expect(browser.opened, [Uri.parse(first), Uri.parse(retry)]);
+ 
+     await tester.tap(find.byTooltip('关闭').hitTestable());
