@@ -545,3 +545,4 @@ jobs:
             --title "DSH Go 1.4.1 Russian ARM64" \
             --notes "Russian-localized DSH Go 1.4.1 ARM64 side-by-side test APK (io.github.ccch1mneyyy.dsh_app.test), signed with the persistent integration key. It does not replace the official app. SHA-256 is included in SHA256SUMS."
 # Rebuild trigger after persistent signing key setup
+# Rebuild trigger for SIWC token-exchange diagnostics 0104
