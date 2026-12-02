@@ -86,7 +86,7 @@ diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/tes
          ],
        ),
      );
-@@ -54,7 +57,10 @@ void main() {
+@@ -54,13 +57,16 @@
      await tester.pump();
      await tester.pump(const Duration(milliseconds: 400));
      expect(foregroundCalls, 1);
@@ -96,3 +96,10 @@ diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/tes
      expect(browser.opened, [Uri.parse(first), Uri.parse(retry)]);
  
      await tester.tap(find.byTooltip('关闭').hitTestable());
+     await settle(tester);
+     expect(find.byType(SubscriptionLoginSheet), findsNothing);
+     await tester.pumpWidget(const SizedBox.shrink());
+     await tester.pump();
+     expect(tester.takeException(), isNull);
+   });
+ }
