@@ -245,8 +245,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -q
-          apt-get download "fonts-noto-cjk=$NOTO_CJK_VERSION" "fonts-noto-cjk-extra=$NOTO_CJK_VERSION"
+          # Ubuntu hosted runners already carry apt package indexes; avoid an unbounded
+          # full index refresh here, which can stall the entire Android build.
+          apt-get download -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "fonts-noto-cjk=$NOTO_CJK_VERSION" "fonts-noto-cjk-extra=$NOTO_CJK_VERSION"
           mkdir unpacked test-fonts
           for deb in fonts-noto-cjk*.deb; do dpkg-deb -x "$deb" unpacked; done
           cp unpacked/usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold,Light}.ttc test-fonts/
