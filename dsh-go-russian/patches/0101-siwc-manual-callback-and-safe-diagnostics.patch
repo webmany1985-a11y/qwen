@@ -1,12 +1,12 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -17,6 +17,7 @@ const LOOPBACK = '127.0.0.1'
+@@ -18,3 +18,4 @@ const LOOPBACK = '127.0.0.1'
  const CALLBACK = '/auth/callback'
  const RENEW_BEFORE_MS = 60_000
 +const MANUAL_CALLBACK_AFTER_MS = 15_000
  const UNUSABLE_REFRESH = new Set([
-@@ -81,1 +82,27 @@
+@@ -81,1 +82,25 @@
 -async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {
 +function pastedCallback(value, redirect, selected, state) {
 +  let url
@@ -33,11 +33,11 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +}
 +
 +async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent }) {
-@@ -88,1 +114,2 @@ async function browserCode({ hostId, selected, state, nonce, verifier, notify, s
+@@ -88,1 +113,2 @@ async function browserCode({ hostId, selected, state, nonce, verifier, notify, s
 -  let redirect, consumed = false
 +  let redirect, consumed = false
 +  const manualController = new AbortController()
-@@ -155,9 +182,25 @@ async function browserCode({ hostId, selected, state, nonce, verifier, notify, s
+@@ -155,10 +181,29 @@ async function browserCode({ hostId, selected, state, nonce, verifier, notify, s
      const notified = (async () => {
        try { await notify(url.href) } catch {
          throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
@@ -68,17 +68,17 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
      server.close()
    }
  }
-@@ -315,1 +358,1 @@
+@@ -315,1 +360,1 @@
 -  async function authorize(notify, signal, newAccount) {
 +  async function authorize(notify, prompt, signal, newAccount) {
-@@ -331,2 +374,2 @@
+@@ -331,2 +376,2 @@
        const { code, clientId, redirectUri } = await browserCode({
 -        hostId, selected, state, nonce, verifier, notify, signal, reconsent,
 +        hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent,
-@@ -489,1 +532,1 @@
+@@ -489,1 +534,1 @@
 -    async signIn({ notify, signal, newAccount = false }) {
 +    async signIn({ notify, prompt, signal, newAccount = false }) {
-@@ -497,1 +540,1 @@
+@@ -497,1 +542,1 @@
 -        return await serialize(() => authorize(notify, combined, newAccount === true))
 +        return await serialize(() => authorize(notify, prompt, combined, newAccount === true))
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
@@ -91,7 +91,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
          notify: (url) => this.#onNotice(attempt, { url }),
 +        prompt: (prompt) => this.#onPrompt(attempt, prompt),
        })
-@@ -603,6 +604,10 @@
+@@ -603,7 +604,11 @@
      } catch (error) {
        if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
 -      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
