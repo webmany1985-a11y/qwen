@@ -6,7 +6,10 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
  const RENEW_BEFORE_MS = 60_000
 +const MANUAL_CALLBACK_AFTER_MS = 15_000
  const UNUSABLE_REFRESH = new Set([
-@@ -81,1 +82,25 @@
+@@ -78,4 +79,28 @@
+   res.end(text)
+ }
+ 
 -async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {
 +function pastedCallback(value, redirect, selected, state) {
 +  let url
@@ -91,7 +94,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
          notify: (url) => this.#onNotice(attempt, { url }),
 +        prompt: (prompt) => this.#onPrompt(attempt, prompt),
        })
-@@ -603,7 +604,11 @@
+@@ -609,7 +610,11 @@
      } catch (error) {
        if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
 -      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
