@@ -1,0 +1,22 @@
+diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
+--- a/app/assets/engine/auth/index.mjs
++++ b/app/assets/engine/auth/index.mjs
+@@ -88,12 +88,16 @@
+     ctx.inject(['llm'], async (owner) => {
+       let active = true
+       let registration
+       owner.effect(() => () => {
+         active = false
+         if (registration && this.#siwc?.invalidate === registration.invalidate) {
+           this.#siwc = undefined
+-          this.bridge.withdrawOpenAiAttempt()
++          // The LLM owner can be replaced while the appAuth service and its
++          // browser-based OAuth attempt remain alive. The attempt is owned by
++          // appAuth (see the sign-in attempts effect above), not by this
++          // transient provider registration. Withdrawing it here aborts the
++          // loopback callback as soon as the LLM owner detaches, losing a
++          // successful browser sign-in. Dispose only the provider route; the
++          // OAuth attempt may finish and persist its grant independently.
+         }
+         registration?.dispose()
+       }, 'appAuth: OpenAI channel')
