@@ -1,7 +1,7 @@
 diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
 --- a/app/lib/ui/providers/subscription_sheet.dart
 +++ b/app/lib/ui/providers/subscription_sheet.dart
-@@ -116,8 +116,17 @@
+@@ -116,7 +116,15 @@
    }
  
    Future<void> _open(String url) async {
@@ -26,7 +26,7 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
  import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
  import 'package:dsh_app/state/subscriptions_state.dart';
  import 'package:dsh_app/ui/providers/subscription_sheet.dart';
-@@ -207,4 +208,51 @@
+@@ -207,4 +208,42 @@
        }
      });
    }
