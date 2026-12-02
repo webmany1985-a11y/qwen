@@ -1,0 +1,71 @@
+diff --git a/app/lib/ui/providers/new_chat_defaults_card.dart b/app/lib/ui/providers/new_chat_defaults_card.dart
+--- a/app/lib/ui/providers/new_chat_defaults_card.dart
++++ b/app/lib/ui/providers/new_chat_defaults_card.dart
+@@ -104,6 +104,22 @@
+     }
+     await _save(snapshot, picked!, remember);
+   }
++
++  /// Switches the default for new chats between the two official OpenAI
++  /// routes. The selected model is changed together with the route, so the
++  /// next conversation cannot silently keep using the previous mode.
++  Future<void> _switchOpenAiMode(EngineSettings snapshot, String provider, bool? remember) async {
++    final catalog = ref.read(currentModelCatalogProvider);
++    final models = catalog?.models.where((model) => model.provider == provider).toList() ?? const [];
++    if (models.isEmpty) {
++      setState(() => _error = 'Для этого режима пока нет доступных моделей. Проверь вход в аккаунт OpenAI');
++      return;
++    }
++    final model = models.first;
++    await _save(
++      snapshot,
++      ModelSelection(provider: provider, model: model.id, reasoningEffort: startingEffort(model)),
++      remember,
++    );
++  }
+ 
+   @override
+   Widget build(BuildContext context) {
+@@ -124,6 +140,14 @@
+     final editable = writable && !_saving;
+     final modeEditable = editable && isValidModelSelection(catalog, selection);
+     final available = findModel(catalog, selection);
++    final isOpenAiDefault = selection != null &&
++        (selection.provider == 'openai-codex' || selection.provider == 'openai-siwc');
++    final hasBothOpenAiModes = catalog != null &&
++        catalog.models.any((model) => model.provider == 'openai-codex') &&
++        catalog.models.any((model) => model.provider == 'openai-siwc');
++    final showOpenAiModeSwitch = isOpenAiDefault && hasBothOpenAiModes;
+     final description = selection == null
+         ? l10n.viewModelSelect
+         : [
+@@ -164,6 +188,18 @@
+                     onChanged: !modeEditable || selection == null ? null : (value) => _save(settings, selection, value),
+                   ),
+                 ),
++              if (showOpenAiModeSwitch)
++                Padding(
++                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
++                  child: SegmentedPill<String>(
++                    height: 40,
++                    segments: const [
++                      PillSegment('openai-codex', 'Codex'),
++                      PillSegment('openai-siwc', 'ChatGPT plan'),
++                    ],
++                    selected: selection!.provider,
++                    onChanged: !editable
++                        ? null
++                        : (value) => _switchOpenAiMode(settings!, value, modeSupported ? remember : null),
++                  ),
++                ),
+               ListPageRow(
+                 icon: AppIcons.model,
+                 title: description,
+@@ -201,6 +237,8 @@
+             ],
+           ),
+           FeatureNote(l10n.engineNewChatDefaultsHint),
++          if (showOpenAiModeSwitch)
++            const FeatureNote('Codex использует квоту Codex (доступен на Free и платных планах). ChatGPT plan требует отдельного разрешения OpenAI; его использование учитывается в общем лимите Work/Codex. Обычный лимит сообщений ChatGPT Free сторонним приложениям не предоставляется.'),
+           if (active && !modeSupported) FeatureNote(l10n.engineNewChatDefaultsLegacy),
+           if (_error case final error?) FeatureNote(error),
