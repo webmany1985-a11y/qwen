@@ -25,7 +25,7 @@ diff --git a/app/assets/engine/auth/siwc/provider.mjs b/app/assets/engine/auth/s
 diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscriptions_state.dart
 --- a/app/lib/state/subscriptions_state.dart
 +++ b/app/lib/state/subscriptions_state.dart
-@@ -17,7 +17,8 @@
+@@ -18,5 +18,6 @@
  /// 订阅在界面上的名字。
  String subscriptionLabel(Subscription s) => switch (s) {
 -  Subscription.chatgpt || Subscription.chatgptOfficial => 'ChatGPT',
