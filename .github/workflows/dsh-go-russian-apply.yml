@@ -485,10 +485,6 @@ jobs:
                   maven { url = uri("https://maven.aliyun.com/repository/google") }
                   maven { url = uri("https://maven.aliyun.com/repository/central") }
               }
-              project.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-              }
           }
           GRADLE
           echo "GRADLE_MAVEN_MIRRORS_ENFORCED"
