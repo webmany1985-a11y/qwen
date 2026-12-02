@@ -17,24 +17,47 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
      final ok = await ref.read(accountBrowserProvider).open(Uri.parse(url));
      if (mounted) setState(() => _browserFailed = !ok);
    }
-diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/providers/subscription_copy_retry_test.dart
---- a/app/test/providers/subscription_copy_retry_test.dart
-+++ b/app/test/providers/subscription_copy_retry_test.dart
-@@ -1,4 +1,5 @@
- import 'package:dsh_app/l10n/l10n.dart';
+diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/test/providers/siwc_retry_browser_lifecycle_test.dart
+new file mode 100644
+--- /dev/null
++++ b/app/test/providers/siwc_retry_browser_lifecycle_test.dart
+@@ -0,0 +1,67 @@
++import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
 +import 'package:dsh_app/state/app_foreground.dart';
- import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
- import 'package:dsh_app/state/subscriptions_state.dart';
- import 'package:dsh_app/ui/providers/subscription_sheet.dart';
-@@ -206,4 +207,42 @@
-       }
-     });
-   }
++import 'package:dsh_app/state/subscriptions_state.dart';
++import 'package:dsh_app/ui/providers/subscription_sheet.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
 +
++import '../account/support.dart' show FakeBrowser;
++import '../shell/golden_harness.dart' show goldenApp;
++import 'support.dart';
++
++class _Opener extends StatelessWidget {
++  const _Opener();
++
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    body: TextButton(
++      onPressed: () => showSubscriptionLogin(context, Subscription.chatgpt),
++      child: const Text('open'),
++    ),
++  );
++}
++
++void main() {
 +  testWidgets('a retry URL closes the previous browser tab before opening', (tester) async {
-+    final backend = _Backend(tester.binding.clock.now);
++    const first = 'https://auth.example.com/authorize?state=first';
++    const retry = 'https://auth.example.com/authorize?state=retry';
++    final backend = FakeSubscriptionBackend(
++      steps: const [
++        LoginStep(phase: LoginPhase.open, url: first),
++        LoginStep(phase: LoginPhase.open, url: retry),
++      ],
++    );
 +    final browser = FakeBrowser();
 +    var foregroundCalls = 0;
++
 +    await tester.pumpWidget(
 +      goldenApp(
 +        home: const _Opener(),
@@ -49,23 +72,20 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
 +    await settle(tester);
 +    await tester.tap(find.text('open'));
 +    await settle(tester);
-+    expect(browser.opened, [Uri.parse(_a)]);
++    expect(browser.opened, [Uri.parse(first)]);
 +    expect(foregroundCalls, 0);
 +
-+    // The engine reports a different authorization URL after the first
-+    // callback was consumed and its authorization code exchange was retried.
-+    backend.steps = const [LoginStep(phase: LoginPhase.open, url: _b)];
 +    await tester.pump(const Duration(seconds: 1));
 +    await tester.pump();
 +    await tester.pump(const Duration(milliseconds: 400));
 +    expect(foregroundCalls, 1);
-+    expect(browser.opened, [Uri.parse(_a), Uri.parse(_b)]);
++    expect(browser.opened, [Uri.parse(first), Uri.parse(retry)]);
 +
-+    await tester.tap(find.byTooltip(appL10n.commonClose).hitTestable());
++    await tester.tap(find.byTooltip('关闭').hitTestable());
 +    await settle(tester);
-+    await backend.joinStarted();
++    expect(find.byType(SubscriptionLoginSheet), findsNothing);
 +    await tester.pumpWidget(const SizedBox.shrink());
 +    await tester.pump();
 +    expect(tester.takeException(), isNull);
 +  });
- }
++}
