@@ -1,0 +1,109 @@
+diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
+--- a/app/assets/engine/auth/siwc/oauth.mjs
++++ b/app/assets/engine/auth/siwc/oauth.mjs
+@@ -20,6 +20,7 @@
+ const CALLBACK = '/auth/callback'
+ const RENEW_BEFORE_MS = 60_000
++const MANUAL_CALLBACK_AFTER_MS = 15_000
+ const UNUSABLE_REFRESH = new Set([
+@@ -65,6 +66,33 @@
+ function reply(res, status, text) {
+@@
+ }
+ 
+-async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {
++function pastedCallback(value, redirect, selected, state) {
++  let url
++  try { url = new URL(value) } catch { throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.') }
++  if (url.origin !== redirect.origin || url.pathname !== CALLBACK || url.username || url.password || url.hash) {
++    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
++  }
++  const params = url.searchParams
++  const code = params.get('code'), providerError = params.get('error'), client = params.get('client_id')
++  if (params.getAll('state').length !== 1 || !sameString(params.get('state'), state) ||
++      params.getAll('code').length > 1 || params.getAll('error').length > 1 || params.getAll('client_id').length > 1 ||
++      (params.has('error') && (!providerError || params.has('code')))) {
++    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
++  }
++  if (providerError) {
++    throw providerError === 'access_denied'
++      ? error('access_denied', 'ChatGPT authorization was declined.')
++      : error('authorization_rejected', 'OpenAI declined the authorization request.')
++  }
++  if (!nonEmpty(code) || (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client))) {
++    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
++  }
++  return { code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href }
++}
++
++async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent }) {
+@@
+-  let redirect, consumed = false
++  let redirect, consumed = false, manualController
+@@
+-    const notified = (async () => {
++    const notified = (async () => {
+       try { await notify(url.href) } catch {
+         throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
+       }
+     })()
+-    return (await waitFor(Promise.all([callback, notified]), attempt, failure))[0]
++    await waitFor(notified, attempt, failure)
++    // Android browsers may complete the hosted login but fail to reach the
++    // app's loopback listener. Keep the listener active first; if it has not
++    // returned after a short grace period, offer a validated manual callback.
++    const manual = (async () => {
++      await waitFor(delay(MANUAL_CALLBACK_AFTER_MS), attempt, failure)
++      if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
++      manualController = new AbortController()
++      const value = await prompt({
++        placeholder: 'Вставьте полный URL возврата из браузера',
++        signal: manualController.signal,
++      })
++      return pastedCallback(value, redirect, selected, state)
++    })()
++    return await waitFor(Promise.race([callback, manual]), attempt, failure)
+   } finally {
++    manualController?.abort()
+     server.close()
+   }
+ }
+@@
+-async function authorize(notify, signal, newAccount) {
++async function authorize(notify, prompt, signal, newAccount) {
+@@
+-        hostId, selected, state, nonce, verifier, notify, signal, reconsent,
++        hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent,
+@@
+-    async signIn({ notify, signal, newAccount = false }) {
++    async signIn({ notify, prompt, signal, newAccount = false }) {
+@@
+-        return await serialize(() => authorize(notify, combined, newAccount === true))
++        return await serialize(() => authorize(notify, prompt, combined, newAccount === true))
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -1,3 +1,3 @@
+@@
+   async #runSiwc(attempt, siwc, newAccount) {
+     try {
+       await siwc.oauth.signIn({
+         newAccount,
+         signal: attempt.controller.signal,
+         notify: (url) => this.#onNotice(attempt, { url }),
++        prompt: (prompt) => this.#onPrompt(attempt, prompt),
+       })
+@@
+     } catch (error) {
+       if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
+-      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
++      else {
++        const code = typeof error?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(error.code) ? error.code : 'siwc_unknown'
++        this.#log(`${attempt.provider}: sign-in failed (${code})`)
++        this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
+         : error?.code === 'siwc_network' ? ERRORS.network
+-          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
++          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
++      }
+     }
+   }
