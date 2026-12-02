@@ -94,17 +94,6 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
          notify: (url) => this.#onNotice(attempt, { url }),
 +        prompt: (prompt) => this.#onPrompt(attempt, prompt),
        })
-@@ -609,7 +610,11 @@
+@@ -603,1 +603,2 @@
      } catch (error) {
-       if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
--      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
-+      else {
-+        const code = typeof error?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(error.code) ? error.code : 'siwc_unknown'
-+        this.#log(`${attempt.provider}: sign-in failed (${code})`)
-+        this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
-         : error?.code === 'siwc_network' ? ERRORS.network
--          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
-+          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
-+      }
-     }
-   }
++      if (!attempt.controller.signal.aborted) { const code = typeof error?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(error.code) ? error.code : 'siwc_unknown'; this.#log(`${attempt.provider}: sign-in failed (${code})`) }
