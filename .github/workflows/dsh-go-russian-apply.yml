@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 107 patches in order
+      - name: Verify and apply all 108 patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -81,7 +81,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 107); do
+          for number in $(seq -f "%04g" 1 108); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -214,6 +214,8 @@ jobs:
                   "token_exchange_failed_",
                   "token_exchange_invalid_grant_retry",
                   "callback_retry_redirect",
+                  "callback_retry_page_sent",
+                  "callback_retry_response_finished",
                   "token_response_invalid",
                   "identity_verification_failed_",
                   "identity_verified",
@@ -524,6 +526,8 @@ jobs:
                   b"token_exchange_failed_",
                   b"token_exchange_invalid_grant_retry",
               b"callback_retry_redirect",
+              b"callback_retry_page_sent",
+              b"callback_retry_response_finished",
                   b"token_response_invalid",
                   b"identity_verification_failed_",
                   b"identity_verified",
@@ -577,3 +581,5 @@ jobs:
 # Rebuild trigger for SIWC retry browser lifecycle 0106 foreground handshake
 
 # Rebuild trigger for SIWC single-browser-tab retry redirect 0107
+
+# Rebuild trigger for SIWC same-tab retry HTML navigation fallback 0108
