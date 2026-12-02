@@ -411,7 +411,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Upload Russian DSH Go APK
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_apk }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-1.4.1-russian-arm64-apk
@@ -422,7 +422,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_apk }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}
