@@ -1,110 +1,104 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -1,84 +1,5 @@
+@@ -68,13 +68,14 @@
+   }
+ }
+ 
 +function reply(res, status, text, headers = {}) {
-+    ...headers,
--// SPDX-License-Identifier: MIT
--// Protocol: https://developers.openai.com/siwc/token-sharing-open-source
--
--import { createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto'
--import { createServer } from 'node:http'
--import { setTimeout as delay } from 'node:timers/promises'
--
--const ISSUER = 'https://auth.openai.com'
--const AUTHORIZE = ISSUER + '/api/accounts/authorize'
--const TOKEN = ISSUER + '/api/accounts/oauth/token'
--const DISCOVERY = ISSUER + '/.well-known/openid-configuration'
--const JWKS = ISSUER + '/.well-known/jwks.json'
--const RESOURCE = 'https://api.openai.com/v1'
--const DYNAMIC_CLIENT = 'dynamic_agent_client'
--const PLAN_SCOPE = 'chatgpt.tokens.use.direct'
--const SCOPE = 'openid profile email offline_access resource.invoke ' + PLAN_SCOPE
--const LOOPBACK = '127.0.0.1'
--const CALLBACK = '/auth/callback'
--const RENEW_BEFORE_MS = 60_000
--const MANUAL_CALLBACK_AFTER_MS = 15_000
--const UNUSABLE_REFRESH = new Set([
--  'invalid_grant', 'invalid_refresh_token', 'token_expired', 'refresh_token_expired',
--  'refresh_token_invalidated', 'refresh_token_reused',
--])
--
--// Do not attach causes or copy upstream messages, URL parameters, or body fields.
--const error = (code, message) => Object.assign(new Error(message), { code: 'siwc_' + code })
--const cancelled = () => error('cancelled', 'OpenAI authorization request was cancelled.')
--const timeout = () => error('timeout', 'OpenAI authorization timed out. Try signing in again.')
--const invalidIdentity = () => error('invalid_identity', 'OpenAI identity could not be verified.')
--const invalidResponse = () => error('invalid_response', 'OpenAI returned an invalid authorization response.')
--const signInRequired = () => error('sign_in_required', 'Sign in with ChatGPT first.')
--const accessRejected = () => error('access_rejected', 'OpenAI did not accept the access token. Sign in with ChatGPT again.')
--const sessionExpired = () => error('session_expired', 'The OpenAI session expired. Sign in with ChatGPT again.')
--const planMissing = () => error('plan_permission_missing', 'This login does not allow direct use of your ChatGPT plan.')
--const storeFailed = () => error('store_failed', 'The OpenAI credential store could not be updated or read.')
--const signOutIncomplete = () => error('sign_out_incomplete', 'Local OpenAI credentials could not be removed. Retry signing out.')
--const revocationUnconfirmed = () => error('revocation_unconfirmed', 'Signed out locally, but OpenAI revocation could not be confirmed. Disconnect the app in ChatGPT Settings.')
--const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
--const nonEmpty = (value) => typeof value === 'string' && value.trim().length > 0
--const b64url = /^[A-Za-z0-9_-]+$/
--const issuedClient = (value) => nonEmpty(value) && /^[A-Za-z0-9._~-]+$/.test(value) && value !== DYNAMIC_CLIENT
--const randomValue = () => randomBytes(32).toString('base64url')
--const sha256 = (value) => createHash('sha256').update(value).digest()
--
--function sameString(left, right) {
--  if (typeof left !== 'string' || typeof right !== 'string' || left.length !== right.length) return false
--  const a = Buffer.from(left)
--  const b = Buffer.from(right)
--  return a.length === b.length && timingSafeEqual(a, b)
--}
--
--function checkSignal(signal, failure = cancelled) {
--  if (signal?.aborted) throw failure()
--}
--
--async function waitFor(promise, signal, failure = cancelled) {
--  if (!signal) return promise
--  let abort
--  try {
--    return await Promise.race([promise, new Promise((_, reject) => {
--      abort = () => reject(failure())
--      if (signal.aborted) abort()
--      else signal.addEventListener('abort', abort, { once: true })
--    })])
--  } finally {
--    signal.removeEventListener('abort', abort)
--  }
--}
--
 -function reply(res, status, text) {
--  res.writeHead(status, {
--    'Content-Type': 'text/plain; charset=utf-8',
--    'Cache-Control': 'no-store',
--    'Referrer-Policy': 'no-referrer',
--    'X-Content-Type-Options': 'nosniff',
--    Connection: 'close',
--  })
--  res.end(text)
--}
--
- function pastedCallback(value, redirect, selected, state, report) {
-   const reject = (reason) => {
-     try { report?.('manual_' + reason) } catch {}
-@@ -107,572 +28,151 @@
+   res.writeHead(status, {
+     'Content-Type': 'text/plain; charset=utf-8',
+     'Cache-Control': 'no-store',
+     'Referrer-Policy': 'no-referrer',
+     'X-Content-Type-Options': 'nosniff',
+     Connection: 'close',
++    ...headers,
+   })
+   res.end(text)
+ }
+@@ -107,18 +108,18 @@
    return { code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href }
  }
  
 +function redirectReply(res, url) {
 +  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
++}
++
 +async function createBrowserSession({ hostId, notify, prompt, diagnostic, signal }) {
+-async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {
+   const report = (event) => {
+     try { diagnostic?.(event) } catch {}
+   }
+   const deadline = AbortSignal.timeout(5 * 60_000)
+   const attempt = AbortSignal.any([signal, deadline])
+   const failure = () => signal.aborted ? cancelled() : timeout()
 +  let redirect, pending, heldResponse, opened = false, closed = false, manualUsed = false
+-  const { promise: callback, resolve: received, reject: failed } = Promise.withResolvers()
+-  // The listener can fail before the browser has been notified.
+-  callback.catch(() => {})
+-  let redirect, consumed = false
+-  const manualController = new AbortController()
+   const server = createServer((req, res) => {
+     if (req.method !== 'GET') {
+       report('wrong_method')
+@@ -141,12 +142,13 @@
+       return
+     }
+     const params = new URL(req.url, redirect).searchParams
 +    const current = pending
+     if (attempt.aborted) {
+       report('attempt_aborted')
+       reply(res, 400, 'Invalid authorization callback.')
+       return
+     }
 +    if (!current) {
+-    if (consumed) {
+       report('duplicate_callback')
+       reply(res, 400, 'Invalid authorization callback.')
+       return
+@@ -156,13 +158,12 @@
+       reply(res, 400, 'Invalid authorization callback.')
+       return
+     }
 +    if (!sameString(params.get('state'), current.state)) {
+-    if (!sameString(params.get('state'), state)) {
+       report('state_mismatch')
+-      // Unrelated requests cannot consume the pending browser attempt.
+       reply(res, 400, 'Invalid authorization callback.')
+       return
+     }
 +    pending = undefined
+-    consumed = true
+     const code = params.get('code')
+     const providerError = params.get('error')
+     const client = params.get('client_id')
+@@ -170,28 +171,34 @@
+         (params.has('error') && (!providerError || params.has('code')))) {
+       report('malformed_parameters')
+       reply(res, 400, 'Invalid authorization callback.')
 +      current.reject(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+     } else if (providerError) {
+       report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')
+       reply(res, 400, 'Authorization was not completed. Return to the app.')
 +      current.reject(providerError === 'access_denied'
+-      failed(providerError === 'access_denied'
+         ? error('access_denied', 'ChatGPT authorization was declined.')
+         : error('authorization_rejected', 'OpenAI declined the authorization request.'))
+     } else if (!nonEmpty(code)) {
+       report('missing_code')
+       reply(res, 400, 'Invalid authorization callback.')
 +      current.reject(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
 +    } else if (current.selected ? params.has('client_id') && client !== current.selected.clientId : !issuedClient(client)) {
+-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+-    } else if (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client)) {
+       report('invalid_client')
+       reply(res, 400, 'Invalid authorization callback.')
 +      current.reject(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+     } else {
+       report('automatic_accepted')
 +      // Hold the response through token exchange so invalid_grant can redirect
 +      // the same browser tab to a new authorization request.
 +      heldResponse = res
@@ -112,202 +106,45 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +        code,
 +        clientId: current.selected ? current.selected.clientId : client,
 +        redirectUri: redirect.href,
--async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {
--  const report = (event) => {
--    try { diagnostic?.(event) } catch {}
--  }
--  const deadline = AbortSignal.timeout(5 * 60_000)
--  const attempt = AbortSignal.any([signal, deadline])
--  const failure = () => signal.aborted ? cancelled() : timeout()
--  const { promise: callback, resolve: received, reject: failed } = Promise.withResolvers()
--  // The listener can fail before the browser has been notified.
--  callback.catch(() => {})
--  let redirect, consumed = false
--  const manualController = new AbortController()
--  const server = createServer((req, res) => {
--    if (req.method !== 'GET') {
--      report('wrong_method')
--      reply(res, 404, 'Not found.')
--      return
--    }
--    if (req.socket.remoteAddress !== LOOPBACK) {
--      report('wrong_peer')
--      reply(res, 404, 'Not found.')
--      return
--    }
--    if (req.headers.host !== redirect?.host) {
--      report('wrong_host')
--      reply(res, 404, 'Not found.')
--      return
--    }
--    if (req.url?.split('?', 1)[0] !== CALLBACK || req.url?.includes('#')) {
--      report('wrong_path')
--      reply(res, 404, 'Not found.')
--      return
--    }
--    const params = new URL(req.url, redirect).searchParams
--    if (attempt.aborted) {
--      report('attempt_aborted')
--      reply(res, 400, 'Invalid authorization callback.')
--      return
--    }
--    if (consumed) {
--      report('duplicate_callback')
--      reply(res, 400, 'Invalid authorization callback.')
--      return
--    }
--    if (params.getAll('state').length !== 1) {
--      report('state_missing_or_duplicate')
--      reply(res, 400, 'Invalid authorization callback.')
--      return
--    }
--    if (!sameString(params.get('state'), state)) {
--      report('state_mismatch')
--      // Unrelated requests cannot consume the pending browser attempt.
--      reply(res, 400, 'Invalid authorization callback.')
--      return
--    }
--    consumed = true
--    const code = params.get('code')
--    const providerError = params.get('error')
--    const client = params.get('client_id')
--    if (params.getAll('error').length > 1 || params.getAll('code').length > 1 || params.getAll('client_id').length > 1 ||
--        (params.has('error') && (!providerError || params.has('code')))) {
--      report('malformed_parameters')
--      reply(res, 400, 'Invalid authorization callback.')
--      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
--    } else if (providerError) {
--      report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')
--      reply(res, 400, 'Authorization was not completed. Return to the app.')
--      failed(providerError === 'access_denied'
--        ? error('access_denied', 'ChatGPT authorization was declined.')
--        : error('authorization_rejected', 'OpenAI declined the authorization request.'))
--    } else if (!nonEmpty(code)) {
--      report('missing_code')
--      reply(res, 400, 'Invalid authorization callback.')
--      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
--    } else if (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client)) {
--      report('invalid_client')
--      reply(res, 400, 'Invalid authorization callback.')
--      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
--    } else {
--      report('automatic_accepted')
++      })
 -      reply(res, 200, 'Authorization response received. Return to the app.')
 -      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })
--    }
--  })
+     }
+   })
++  server.setTimeout(120_000, (socket) => socket.destroy())
 -  server.setTimeout(10_000, (socket) => socket.destroy())
--  try {
--    checkSignal(attempt, failure)
--    await waitFor(new Promise((resolve, reject) => {
--      server.on('error', () => {
--        const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')
--        report('listener_error')
--        reject(cause)
+   try {
+     checkSignal(attempt, failure)
+     await waitFor(new Promise((resolve, reject) => {
+@@ -199,14 +206,19 @@
+         const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')
+         report('listener_error')
+         reject(cause)
++        pending?.reject(cause)
 -        failed(cause)
        })
-+  server.setTimeout(120_000, (socket) => socket.destroy())
-+        pending?.reject(cause)
+       server.listen({ host: LOOPBACK, port: 0, signal: attempt }, () => {
+         redirect = new URL('http://' + LOOPBACK + ':' + server.address().port + CALLBACK)
+         resolve()
+       })
+     }), attempt, failure)
 +  } catch (cause) {
--      server.listen({ host: LOOPBACK, port: 0, signal: attempt }, () => {
--        redirect = new URL('http://' + LOOPBACK + ':' + server.address().port + CALLBACK)
--        resolve()
--      })
--    }), attempt, failure)
--    checkSignal(attempt, failure)
--    const url = new URL(AUTHORIZE)
--    url.search = new URLSearchParams({
--      client_id: selected?.clientId ?? DYNAMIC_CLIENT,
--      ext_agent_host_id: hostId,
--      response_type: 'code',
--      redirect_uri: redirect.href,
--      scope: SCOPE,
--      resource: RESOURCE,
--      state,
--      nonce,
--      code_challenge_method: 'S256',
--      code_challenge: sha256(verifier).toString('base64url'),
--    }).toString()
--    if (!selected) url.searchParams.set('agent_name_hint', 'dsh-Go')
--    if (reconsent) url.searchParams.set('prompt', 'consent')
--    // Keep tokens out of the browser URL; returning users select their account.
--    const notified = (async () => {
--      try { await notify(url.href) } catch {
--        throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
--      }
--    })()
--    await waitFor(notified, attempt, failure)
--    // Android browsers may complete the hosted login but fail to reach the
--    // app's loopback listener. Keep the listener active first; if it has not
--    // returned after a short grace period, offer a validated manual callback.
--    report('manual_prompt_pending')
--    const manual = (async () => {
--      try {
--        await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
--      } catch {
--        if (manualController.signal.aborted) throw cancelled()
--        throw timeout()
--      }
--      if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
--      const value = await prompt({
--        placeholder: 'Вставьте полный URL возврата из браузера',
--        signal: manualController.signal,
--      })
--      return pastedCallback(value, redirect, selected, state, report)
--    })()
--    return await waitFor(Promise.race([callback, manual]), attempt, failure)
--  } finally {
--    manualController.abort()
-     server.close()
++    server.close()
 +    throw cause
-   }
--}
- 
++  }
++
 +  function authorizeUrl({ selected, state, nonce, verifier, reconsent }) {
+-    checkSignal(attempt, failure)
+     const url = new URL(AUTHORIZE)
+     url.search = new URLSearchParams({
+       client_id: selected?.clientId ?? DYNAMIC_CLIENT,
+@@ -222,38 +234,76 @@
+     }).toString()
+     if (!selected) url.searchParams.set('agent_name_hint', 'dsh-Go')
+     if (reconsent) url.searchParams.set('prompt', 'consent')
 +    return url.href
--function decodePart(part) {
--  const value = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'))
--  if (!isObject(value)) throw invalidIdentity()
--  return value
--}
--
--function parseTokenSet(body, previous) {
--  if (!isObject(body) || !nonEmpty(body.access_token) || !/^[A-Za-z0-9._~+/-]+=*$/.test(body.access_token) ||
--      typeof body.token_type !== 'string' || body.token_type.toLowerCase() !== 'bearer' ||
--      !Number.isSafeInteger(body.expires_in) || body.expires_in <= 0 ||
--      (body.refresh_token !== undefined && !nonEmpty(body.refresh_token)) ||
--      (body.id_token !== undefined && !nonEmpty(body.id_token))) throw invalidResponse()
--  const scopes = typeof body.scope === 'string'
--    ? [...new Set(body.scope.split(' ').filter(Boolean))]
--    : body.scope === undefined ? previous?.scopes : undefined
--  // This endpoint rotates every successful refresh; the prior token cannot be reused.
--  if (!scopes || (previous && (!body.refresh_token || body.refresh_token === previous.refreshToken)) ||
--      (scopes.includes('offline_access') && !body.refresh_token) || (!previous && !body.id_token)) throw invalidResponse()
--  const expiresAt = Date.now() + body.expires_in * 1000
--  if (!Number.isSafeInteger(expiresAt)) throw invalidResponse()
--  return { accessToken: body.access_token, refreshToken: body.refresh_token ?? null, scopes, expiresAt }
--}
--
--const registrationOf = ({ clientId, subject, email }) => ({ clientId, subject, email })
--const hasPlanPermission = (scopes) => scopes.includes(PLAN_SCOPE) && scopes.includes('resource.invoke')
--const accountStatus = (grant, registration) => grant
--  ? { signedIn: true, planEnabled: hasPlanPermission(grant.scopes), account: { subject: grant.subject, email: grant.email } }
--  : { signedIn: false, planEnabled: false, ...(registration && { reconnectAvailable: true }) }
--
--export function createSiwcOAuth({ fetch = globalThis.fetch, store, getHostId, onGrantLost = () => {} }) {
--  let grant, registration, loading, pendingSave = false, pendingPlanLoss = false
--  let tail = Promise.resolve(), signInController, tokenFlight, signingOut, epoch = 0
--  let pendingSignOut, jwks, jwksExpiresAt = 0
--  let rejectedAccess, consentRetry = false
--
--  // Refresh, authorization and sign-out share one writer. In-flight refresh is
--  // allowed to finish rotation so sign-out can revoke the replacement token.
--  function serialize(operation) {
--    const result = tail.then(operation)
--    tail = result.then(() => {}, () => {})
--    return result
-   }
- 
++  }
++
 +  return {
 +    canRedirect() { return heldResponse !== undefined && !manualUsed },
 +    async authorize(input) {
@@ -321,129 +158,137 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +        const notified = (async () => {
 +          try { await notify(url) } catch {
 +            throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
--  async function storage(fn) {
--    try { return await fn() } catch { throw storeFailed() }
--  }
++          }
++        })()
++        await waitFor(notified, attempt, failure)
++      } else {
++        const response = heldResponse
++        if (!response || manualUsed) {
++          pending = undefined
++          throw error('callback_unavailable', 'The previous browser response cannot be redirected.')
++        }
++        heldResponse = undefined
++        report('callback_retry_redirect')
++        redirectReply(response, url)
+-    // Keep tokens out of the browser URL; returning users select their account.
+-    const notified = (async () => {
+-      try { await notify(url.href) } catch {
+-        throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
+       }
++      report('manual_prompt_pending')
++      const manualController = new AbortController()
++      const manual = (async () => {
++        try {
++          await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
++        } catch {
++          if (manualController.signal.aborted) throw cancelled()
++          throw timeout()
++        }
++        if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
++        const value = await prompt({
++          placeholder: 'Вставьте полный URL возврата из браузера',
++          signal: manualController.signal,
++        })
++        manualUsed = true
++        pending = undefined
++        return pastedCallback(value, redirect, input.selected, input.state, report)
++      })()
+-    })()
+-    await waitFor(notified, attempt, failure)
+-    // Android browsers may complete the hosted login but fail to reach the
+-    // app's loopback listener. Keep the listener active first; if it has not
+-    // returned after a short grace period, offer a validated manual callback.
+-    report('manual_prompt_pending')
+-    const manual = (async () => {
+       try {
++        return await waitFor(Promise.race([callback.promise, manual]), attempt, failure)
++      } finally {
++        manualController.abort()
++      }
++    },
++    finish(success) {
++      if (closed) return
++      closed = true
++      pending?.reject(cancelled())
++      pending = undefined
++      if (heldResponse) {
++        reply(
++          heldResponse,
++          200,
++          success ? 'Authorization completed. Return to the app.' : 'Authorization could not be completed. Return to the app.',
++        )
++        heldResponse = undefined
+-        await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
+-      } catch {
+-        if (manualController.signal.aborted) throw cancelled()
+-        throw timeout()
+       }
++      server.close()
++    },
+-      if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
+-      const value = await prompt({
+-        placeholder: 'Вставьте полный URL возврата из браузера',
+-        signal: manualController.signal,
+-      })
+-      return pastedCallback(value, redirect, selected, state, report)
+-    })()
+-    return await waitFor(Promise.race([callback, manual]), attempt, failure)
+-  } finally {
+-    manualController.abort()
+-    server.close()
+   }
+ }
 -
--  async function load() {
--    if (grant === undefined) {
--      loading ??= storage(() => store.load()).then((stored) => {
--        if (stored === null) {
--          grant = null
--          return
--        }
--        if (!isObject(stored) || !issuedClient(stored.clientId) || !nonEmpty(stored.subject) ||
--            (stored.email !== null && !nonEmpty(stored.email)) || !Array.isArray(stored.scopes)) throw storeFailed()
--        const hasTokens = stored.accessToken !== undefined || stored.refreshToken !== undefined || stored.idToken !== undefined
--        if (hasTokens && (!nonEmpty(stored.accessToken) || !nonEmpty(stored.idToken) || !Number.isFinite(stored.expiresAt) ||
--            (stored.refreshToken !== null && !nonEmpty(stored.refreshToken)))) throw storeFailed()
--        registration = registrationOf(stored)
--        grant = hasTokens ? stored : null
--      }).finally(() => { loading = undefined })
--      await loading
--    }
--  }
--
--  async function http(url, { form, signal, revocation = false, tokenGrant } = {}) {
--    checkSignal(signal)
--    const deadline = AbortSignal.timeout(15_000)
--    const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline
--    const network = () => error('network', 'Could not reach OpenAI. Try again.')
--    const failure = () => signal?.aborted ? cancelled() : network()
--    let response
--    try {
--      response = await waitFor(fetch(url, {
--        redirect: 'error', signal: requestSignal,
--        method: form ? 'POST' : 'GET',
--        headers: form
--          ? { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' }
--          : { accept: 'application/json' },
--        body: form ? new URLSearchParams(form) : undefined,
--      }), requestSignal, failure)
--    } catch { throw failure() }
--    if (response.status === 200 && revocation) return
--    if (response.status >= 500) {
--      void response.body?.cancel().catch(() => {})
--      throw error('unavailable', 'OpenAI authorization is temporarily unavailable.')
--    }
--    let body
--    if (response.status === 200 || tokenGrant) {
--      try { body = await waitFor(response.json(), requestSignal, failure) } catch {
--        checkSignal(requestSignal, failure)
--        if (response.status === 200) throw invalidResponse()
--      }
--    }
--    if (response.status === 200) return body
--    if (!tokenGrant) void response.body?.cancel().catch(() => {})
--    if (tokenGrant && body?.error === 'invalid_client') {
--      throw error('invalid_client', 'OpenAI rejected the registered client.')
--    }
--    if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(body?.error)) throw sessionExpired()
--    if (tokenGrant === 'authorization_code' && body?.error === 'invalid_grant') {
--      throw error('invalid_grant', 'The OpenAI authorization code is no longer valid.')
--    }
--    throw error('authorization_rejected', 'OpenAI rejected the authorization request.')
--  }
--
--  function exchange(form, signal) {
--    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type })
--  }
--
--  async function identity(idToken, { clientId, nonce, previous, accessToken, signal }) {
--    let parts, header, claims
--    try {
--      parts = idToken.split('.')
--      if (parts.length !== 3 || !parts.every((part) => b64url.test(part))) throw invalidIdentity()
--      header = decodePart(parts[0])
--      claims = decodePart(parts[1])
--    } catch { throw invalidIdentity() }
--    if (header.alg !== 'RS256' || !nonEmpty(header.kid) || header.crit !== undefined || header.b64 !== undefined) {
--      throw invalidIdentity()
--    }
--    if (Date.now() >= jwksExpiresAt || !jwks?.some((key) => key?.kid === header.kid)) {
--      const published = await http(JWKS, { signal })
--      if (!Array.isArray(published?.keys)) throw invalidIdentity()
--      jwks = published.keys
--      jwksExpiresAt = Date.now() + 5 * 60_000
--    }
--    const keys = jwks.filter((key) => key?.kid === header.kid && key.kty === 'RSA' &&
--      (key.alg === undefined || key.alg === 'RS256') && (key.use === undefined || key.use === 'sig') &&
--      (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes('verify'))))
--    try {
--      if (keys.length !== 1 || !verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]),
--        createPublicKey({ format: 'jwk', key: keys[0] }), Buffer.from(parts[2], 'base64url'))) throw invalidIdentity()
--    } catch { throw invalidIdentity() }
--    const now = Date.now() / 1000
--    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud]
--    if (claims.iss !== ISSUER || !audiences.every(nonEmpty) || !audiences.includes(clientId) ||
--        ((audiences.length > 1 || claims.azp !== undefined) && claims.azp !== clientId) ||
--        !Number.isFinite(claims.exp) || claims.exp <= now || !Number.isFinite(claims.iat) || claims.iat > now + 5 ||
--        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 5)) ||
--        ((nonce !== undefined || claims.nonce !== undefined) && !sameString(claims.nonce, nonce ?? previous?.nonce)) ||
--        !nonEmpty(claims.sub) || (previous?.subject && claims.sub !== previous.subject) ||
--        (claims.at_hash !== undefined && !sameString(claims.at_hash, sha256(accessToken).subarray(0, 16).toString('base64url')))) {
--      throw invalidIdentity()
--    }
--    return { subject: claims.sub, email: nonEmpty(claims.email) ? claims.email : previous?.email ?? null }
--  }
--
--  async function authorize(notify, prompt, diagnostic, signal, newAccount) {
--    const report = (event) => {
--      try { diagnostic?.(event) } catch {}
--    }
--    checkSignal(signal)
--    if (pendingSignOut) throw signOutIncomplete()
--    await waitFor(load(), signal)
--    if (newAccount && grant) throw error('sign_out_required', 'Sign out before connecting another ChatGPT account.')
--    const hostId = await waitFor(storage(getHostId), signal)
--    if (typeof hostId !== 'string' || !/^(urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|urn:ietf:params:oauth:jwk-thumbprint:[a-z0-9-]+:[A-Za-z0-9_-]+|did:key:[A-Za-z0-9]+)$/i.test(hostId)) {
--      throw error('invalid_host_id', 'The OpenAI host identifier is not configured correctly.')
--    }
+ function decodePart(part) {
+   const value = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'))
+   if (!isObject(value)) throw invalidIdentity()
+@@ -415,70 +465,70 @@
+     if (typeof hostId !== 'string' || !/^(urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|urn:ietf:params:oauth:jwk-thumbprint:[a-z0-9-]+:[A-Za-z0-9_-]+|did:key:[A-Za-z0-9]+)$/i.test(hostId)) {
+       throw error('invalid_host_id', 'The OpenAI host identifier is not configured correctly.')
+     }
 -    // Reconnect keeps the issued client and its usage settings. Replace the
 -    // saved binding only after an explicit switch has verified the new grant.
--    let selected = newAccount ? undefined : registration
--    const reconnecting = Boolean(selected)
--    const reconsent = reconnecting && (consentRetry || (grant !== null && !hasPlanPermission(grant.scopes)))
+     let selected = newAccount ? undefined : registration
+     const reconnecting = Boolean(selected)
+     const reconsent = reconnecting && (consentRetry || (grant !== null && !hasPlanPermission(grant.scopes)))
++    const browser = await createBrowserSession({ hostId, notify, prompt, diagnostic, signal })
++    try {
++      for (let attempt = 0; ; attempt++) {
++        const state = randomValue(), nonce = randomValue(), verifier = randomValue()
++        const { code, clientId, redirectUri } = await browser.authorize({
++          selected, state, nonce, verifier, reconsent,
++        }).catch((cause) => {
++          if (reconnecting && cause.code === 'siwc_access_denied') consentRetry = true
++          throw cause
++        })
++        let body
++        try {
++          body = await exchange({
++            grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
++          }, signal)
++          report('token_exchange_succeeded')
++        } catch (cause) {
++          if (cause.code !== 'siwc_invalid_grant' || attempt !== 0 || !browser.canRedirect()) {
++            const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
++              ? cause.code.slice(5) : 'unknown'
++            report('token_exchange_failed_' + code)
++            throw cause
++          }
++          report('token_exchange_invalid_grant_retry')
++          selected ??= { clientId }
++          continue
++        }
++        let tokens
++        try {
++          tokens = parseTokenSet(body)
++        } catch {
++          report('token_response_invalid')
++          throw invalidResponse()
++        }
++        let verified
++        try {
++          verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
++        } catch (cause) {
 -    for (let attempt = 0; ; attempt++) {
 -      const state = randomValue(), nonce = randomValue(), verifier = randomValue()
 -      const { code, clientId, redirectUri } = await browserCode({
@@ -461,16 +306,32 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -        report('token_exchange_succeeded')
 -      } catch (cause) {
 -        if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) {
--          const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
--            ? cause.code.slice(5) : 'unknown'
+           const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
+             ? cause.code.slice(5) : 'unknown'
++          report('identity_verification_failed_' + code)
 -          report('token_exchange_failed_' + code)
--          throw cause
--        }
+           throw cause
+         }
++        report('identity_verified')
++        const next = { ...tokens, ...verified, clientId, idToken: body.id_token, nonce }
++        checkSignal(signal)
++        await storage(() => store.save(next))
++        report('grant_saved')
++        grant = next
++        if (rejectedAccess !== next.accessToken) rejectedAccess = undefined
++        registration = registrationOf(next)
++        consentRetry = pendingSave = pendingPlanLoss = false
++        if (signingOut) throw cancelled()
++        browser.finish(true)
++        return accountStatus(grant)
 -        // Discard the code, not the newly issued client ID. No identity is saved yet.
 -        report('token_exchange_invalid_grant_retry')
 -        selected ??= { clientId }
 -        continue
--      }
+       }
++    } catch (cause) {
++      browser.finish(false)
++      throw cause
 -      let tokens
 -      try {
 -        tokens = parseTokenSet(body)
@@ -500,312 +361,67 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -      consentRetry = pendingSave = pendingPlanLoss = false
 -      if (signingOut) throw cancelled()
 -      return accountStatus(grant)
--    }
--  }
+     }
+   }
 -
--  async function saveRotation() {
--    await storage(() => store.save(grant))
--    pendingSave = false
--    // A saved JWKS-pending rotation has already lost these scopes. Finishing
--    // its identity check later must not announce the same loss again.
--    const lost = pendingPlanLoss
--    pendingPlanLoss = false
--    if (lost && !signingOut) onGrantLost()
--  }
--
--  async function finishRotation() {
--    if (grant.pendingIdentity) {
--      let verified
--      try {
--        verified = await identity(grant.idToken, { clientId: grant.clientId, previous: grant, accessToken: grant.accessToken })
--      } catch (cause) {
--        if (!signingOut) {
--          if (cause.code === 'siwc_network' || cause.code === 'siwc_unavailable') {
--            // Preserve the replacement in protected storage, never use it
--            // until verification succeeds, and never replay the consumed token.
--            if (pendingSave) await saveRotation()
--          } else {
--            await clear()
-           }
-+        })()
-+        await waitFor(notified, attempt, failure)
-+      } else {
-+        const response = heldResponse
-+        if (!response || manualUsed) {
-+          pending = undefined
-+          throw error('callback_unavailable', 'The previous browser response cannot be redirected.')
-         }
-+        heldResponse = undefined
-+        report('callback_retry_redirect')
-+        redirectReply(response, url)
-+      report('manual_prompt_pending')
-+      const manualController = new AbortController()
-+      const manual = (async () => {
--        throw cause
--      }
--      const { pendingIdentity, ...verifiedGrant } = grant
--      grant = { ...verifiedGrant, ...verified }
--      registration = registrationOf(grant)
--      pendingSave = true
--    }
--    if (pendingSave && !signingOut) await saveRotation()
--  }
--
--  async function clear({ signedOut = false } = {}) {
--    const lost = grant != null && !signedOut
--    grant = null
--    rejectedAccess = undefined
--    pendingSave = pendingPlanLoss = false
--    try {
--      if (registration) {
-         try {
-+          await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
--          // Atomically drop every token but preserve the verified client binding.
--          await storage(() => store.save({ ...registration, scopes: [] }))
--          return
-         } catch {
-+          if (manualController.signal.aborted) throw cancelled()
-+          throw timeout()
--          // Losing the reconnect metadata is preferable to retaining credentials.
-         }
-+        if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
-+        const value = await prompt({
-+          placeholder: 'Вставьте полный URL возврата из браузера',
-+          signal: manualController.signal,
-+        })
-+        manualUsed = true
-+        pending = undefined
-+        return pastedCallback(value, redirect, input.selected, input.state, report)
-+      })()
-+        return await waitFor(Promise.race([callback.promise, manual]), attempt, failure)
--      }
--      await storage(() => store.clear())
--    } catch (cause) {
--      if (signedOut) throw cause // signOut retains any unconfirmed revocation.
--      pendingSignOut = {}
--      throw signOutIncomplete()
--    } finally {
--      if (lost) onGrantLost()
--    }
--  }
--
--  async function access() {
--    if (signingOut) throw signInRequired()
--    await load()
--    if (signingOut || !grant) throw signInRequired()
--    if (grant.pendingIdentity || pendingSave) await finishRotation()
--    if (signingOut) throw signInRequired()
--    if (!hasPlanPermission(grant.scopes)) throw planMissing()
--    const rejected = grant.accessToken === rejectedAccess
--    if (!rejected && grant.expiresAt > Date.now() + (grant.refreshToken ? RENEW_BEFORE_MS : 0)) return grant.accessToken
--    if (!grant.refreshToken) {
--      if (rejected) throw accessRejected()
--      await clear()
--      throw sessionExpired()
--    }
--    const previous = grant
--    let body
--    try {
--      body = await exchange({ grant_type: 'refresh_token', client_id: previous.clientId, refresh_token: previous.refreshToken })
--    } catch (cause) {
--      if (cause.code === 'siwc_session_expired' || cause.code === 'siwc_invalid_response') await clear()
--      throw cause
--    }
--    try {
--      const next = parseTokenSet(body, previous)
--      grant = { ...previous, ...next, idToken: body.id_token ?? previous.idToken, ...(body.id_token && { pendingIdentity: true }) }
--      if (rejectedAccess !== next.accessToken) rejectedAccess = undefined
--      pendingSave = true
--      pendingPlanLoss = !hasPlanPermission(next.scopes)
--    } catch (cause) {
--      // A successful HTTP refresh may already have consumed the old token.
--      // Do not retry it if the replacement fails validation.
--      await clear()
--      throw cause
--    }
--    if (signingOut) throw signInRequired()
--    await finishRotation()
--    if (signingOut) throw signInRequired()
--    if (!hasPlanPermission(grant.scopes)) throw planMissing()
--    return grant.accessToken
--  }
--
--  async function revoke({ clientId, refreshToken }) {
--    for (let retry = 0; ; retry++) {
--      try {
--        const metadata = await http(DISCOVERY)
--        let endpoint
--        try { endpoint = new URL(metadata?.revocation_endpoint) } catch { throw invalidResponse() }
--        if (metadata.issuer !== ISSUER || endpoint.origin !== ISSUER || endpoint.username || endpoint.password || endpoint.hash) {
--          throw invalidResponse()
--        }
--        await http(endpoint.href, { revocation: true, form: {
--          client_id: clientId, token: refreshToken, token_type_hint: 'refresh_token',
--        } })
--        return
--      } catch (cause) {
--        if (retry === 2 || (cause.code !== 'siwc_network' && cause.code !== 'siwc_unavailable')) {
--          throw revocationUnconfirmed()
--        }
--        await delay(250 * 2 ** retry)
--      }
--    }
--  }
--
--  return {
--    async signIn({ notify, prompt, diagnostic, signal, newAccount = false }) {
--      checkSignal(signal)
--      if (pendingSignOut) throw signOutIncomplete()
--      if (signInController || signingOut) throw error('busy', 'Another OpenAI authorization operation is in progress.')
--      const controller = new AbortController()
--      signInController = controller
--      const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
--      try {
--        return await serialize(() => authorize(notify, prompt, diagnostic, combined, newAccount === true))
-       } finally {
-+        manualController.abort()
--        signInController = undefined
-       }
-     },
-+    finish(success) {
-+      if (closed) return
-+      closed = true
-+      pending?.reject(cancelled())
-+      pending = undefined
-+      if (heldResponse) {
-+        reply(
-+          heldResponse,
-+          200,
-+          success ? 'Authorization completed. Return to the app.' : 'Authorization could not be completed. Return to the app.',
-+        )
-+        heldResponse = undefined
-+      server.close()
--    async token(signal) {
--      checkSignal(signal)
--      if (pendingSignOut) throw signOutIncomplete()
--      if (signingOut) throw signInRequired()
--      const requestedEpoch = epoch
--      tokenFlight ??= serialize(access).finally(() => { tokenFlight = undefined })
--      const token = await waitFor(tokenFlight, signal)
--      checkSignal(signal)
--      if (requestedEpoch !== epoch) throw signInRequired()
--      if (token === rejectedAccess) throw accessRejected()
--      return token
-     },
-+    const browser = await createBrowserSession({ hostId, notify, prompt, diagnostic, signal })
-+    try {
-+      for (let attempt = 0; ; attempt++) {
-+        const state = randomValue(), nonce = randomValue(), verifier = randomValue()
-+        const { code, clientId, redirectUri } = await browser.authorize({
-+          selected, state, nonce, verifier, reconsent,
-+        }).catch((cause) => {
-+          if (reconnecting && cause.code === 'siwc_access_denied') consentRetry = true
-+          throw cause
-+        })
-+        let body
--    replayScope(token) {
--      if (!grant || token !== grant.accessToken || signingOut) return undefined
--      return sha256(JSON.stringify([grant.clientId, grant.subject])).toString('base64url')
--    },
--    rejectAccess(token) {
--      // A response to an older request must not discredit a replacement token.
--      if (grant && token === grant.accessToken) rejectedAccess = token
--    },
--    async status() {
--      if (pendingSignOut) return { ...accountStatus(null, registration), signOutPending: true }
--      if (signingOut) return accountStatus(null, registration)
--      await load()
--      return accountStatus(signingOut ? null : grant, registration)
--    },
--    signOut() {
--      if (signingOut) return signingOut
--      epoch++
--      signingOut = serialize(async () => {
--        let revocation = pendingSignOut?.revocation, unreadable = false
-         try {
-+          body = await exchange({
-+            grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
-+          }, signal)
-+          report('token_exchange_succeeded')
-+        } catch (cause) {
-+          if (cause.code !== 'siwc_invalid_grant' || attempt !== 0 || !browser.canRedirect()) {
-+            const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
-+              ? cause.code.slice(5) : 'unknown'
-+            report('token_exchange_failed_' + code)
-+            throw cause
--          try { await load() } catch (cause) {
--            if (cause.code !== 'siwc_store_failed') throw cause
--            unreadable = true
--            throw revocationUnconfirmed()
-           }
-+          report('token_exchange_invalid_grant_retry')
-+          selected ??= { clientId }
-+          continue
-+        }
-+        let tokens
-+        try {
-+          tokens = parseTokenSet(body)
-+        } catch {
-+          report('token_response_invalid')
-+          throw invalidResponse()
--          if (grant?.refreshToken) revocation = { clientId: grant.clientId, refreshToken: grant.refreshToken }
--          if (revocation) {
--            await revoke(revocation)
--            revocation = undefined
--          }
--        } finally {
--          try {
--            await clear({ signedOut: true })
--          } catch {
--            // Keep only an unconfirmed revocation for retry, never a grant
--            // capable of inference. Suspend sign-ins until local cleanup works.
--            if (unreadable) grant = undefined // Retry reading once the vault recovers.
--            pendingSignOut = { revocation }
--            throw signOutIncomplete()
--          }
--          pendingSignOut = undefined
-         }
-+        let verified
-+        try {
-+          verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
-+        } catch (cause) {
-+          report('identity_verification_failed_' + code)
-+        report('identity_verified')
-+        const next = { ...tokens, ...verified, clientId, idToken: body.id_token, nonce }
-+        checkSignal(signal)
-+        await storage(() => store.save(next))
-+        report('grant_saved')
-+        grant = next
-+        if (rejectedAccess !== next.accessToken) rejectedAccess = undefined
-+        registration = registrationOf(next)
-+        consentRetry = pendingSave = pendingPlanLoss = false
-+        if (signingOut) throw cancelled()
-+        browser.finish(true)
-+        return accountStatus(grant)
-+    } catch (cause) {
-+      browser.finish(false)
-+      throw cause
--      }).finally(() => { signingOut = undefined })
--      signInController?.abort()
--      return signingOut
--    },
--  }
--}
+   async function saveRotation() {
+     await storage(() => store.save(grant))
+     pendingSave = false
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -1,663 +1,30 @@
+@@ -112,11 +112,10 @@
+ function signInAs(oauth, inspect, fields = { client_id: CLIENT }, newAccount = false) {
+   return oauth.signIn({ newAccount, notify: async (url) => {
+     const auth = new URL(url)
 +    inspect(auth)
 +    void hit(callbackOf(auth, fields)).catch(() => {})
+-    await inspect(auth)
+-    await hit(callbackOf(auth, fields))
+   } })
+ }
+-
+ test('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async () => {
+   let auth
+   const f = fixture({ exchange: (form) => {
+@@ -130,6 +129,7 @@
+   } })
+   assert.deepEqual(await f.oauth.status(), OUT)
+   const diagnostics = []
 +  let callbackReply
+   assert.deepEqual(await f.oauth.signIn({ notify: async (url) => {
+     auth = new URL(url)
+     const q = auth.searchParams
+@@ -157,12 +157,13 @@
+     duplicate.searchParams.append('state', q.get('state'))
+     assert.equal((await hit(duplicate)).status, 400)
+     assert.equal(f.calls.length, 0)
 +    callbackReply = hit(callback)
+-    const reply = await hit(callback)
+-    assert.equal(reply.status, 200)
+-    assert.equal(reply.headers['cache-control'], 'no-store')
+-    assert.equal(reply.headers['referrer-policy'], 'no-referrer')
+-    assert.doesNotMatch(reply.text, /mock-code|mock-refresh/)
+   }, diagnostic: (event) => diagnostics.push(event) }), IN)
 +  const reply = await callbackReply
 +  assert.equal(reply.status, 200)
 +  assert.equal(reply.headers['cache-control'], 'no-store')
 +  assert.equal(reply.headers['referrer-policy'], 'no-referrer')
 +  assert.doesNotMatch(reply.text, /mock-code|mock-refresh/)
+   for (const event of ['wrong_host', 'wrong_method', 'wrong_path', 'state_mismatch', 'state_missing_or_duplicate', 'automatic_accepted']) assert.ok(diagnostics.includes(event), event)
+   assert.deepEqual(await f.open().status(), IN)
+   assert.equal(await f.oauth.token(), 'mock-access')
+@@ -244,23 +245,35 @@
+   assert.deepEqual(await signInAs(f.oauth, inspect(CLIENT, null), {}), IN)
+ })
+ 
 +test('invalid_grant retries through a redirect in the same browser tab', async () => {
+-test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
+   const auths = []
+-  const diagnostics = []
+   const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })
 +  let browserFlow, notifyCount = 0
+   await assert.rejects(f.oauth.signIn({ notify: async (url) => {
 +    notifyCount++
 +    const first = new URL(url)
 +    auths.push(first)
@@ -821,668 +437,22 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 +  await browserFlow
 +  assert.equal(notifyCount, 1)
 +  assert.equal(auths.length, 2)
-+  assert.equal(auths[0].searchParams.get('redirect_uri'), auths[1].searchParams.get('redirect_uri'))
--// SPDX-License-Identifier: MIT
--
--import assert from 'node:assert/strict'
--import { createHash, generateKeyPairSync, sign } from 'node:crypto'
--import { request } from 'node:http'
--import { test } from 'node:test'
--
--import { createSiwcOAuth } from '../../assets/engine/auth/siwc/oauth.mjs'
--
--const ISSUER = 'https://auth.openai.com'
--const AUTHORIZE = ISSUER + '/api/accounts/authorize'
--const TOKEN = ISSUER + '/api/accounts/oauth/token'
--const DISCOVERY = ISSUER + '/.well-known/openid-configuration'
--const REVOKE = ISSUER + '/api/accounts/oauth/revoke'
--const JWKS = ISSUER + '/.well-known/jwks.json'
--const RESOURCE = 'https://api.openai.com/v1'
--const HOST = 'urn:uuid:983a2a22-265a-4a73-923a-c0b76bb15273'
--const CLIENT = 'oaiapp_mock'
--const PLAN = 'chatgpt.tokens.use.direct'
--const SCOPE = 'openid profile email offline_access resource.invoke ' + PLAN
--const ACCOUNT = { subject: 'mock-subject', email: 'mock@example.invalid' }
--const OUT = { signedIn: false, planEnabled: false }
--const IN = { signedIn: true, planEnabled: true, account: ACCOUNT }
--const META = { ...ACCOUNT, clientId: CLIENT, scopes: [] }
--const RECONNECT = { ...OUT, reconnectAvailable: true }
--const key = generateKeyPairSync('rsa', { modulusLength: 2048 })
--const jwk = { ...key.publicKey.export({ format: 'jwk' }), kid: 'mock-kid', alg: 'RS256', use: 'sig' }
--
--const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
--const digest = (value) => createHash('sha256').update(value).digest('base64url')
--
--function tokens(nonce, { claims = {}, forged = false, fields = {} } = {}) {
--  const now = Math.floor(Date.now() / 1000)
--  const signed = encode({ alg: 'RS256', kid: jwk.kid }) + '.' + encode({
--    iss: ISSUER, aud: [CLIENT], sub: ACCOUNT.subject, email: ACCOUNT.email,
--    exp: now + 3600, iat: now, nonce, ...claims,
--  })
--  const signature = forged ? Buffer.alloc(256) : sign('RSA-SHA256', Buffer.from(signed), key.privateKey)
--  return {
--    access_token: 'mock-access', refresh_token: 'mock-refresh', token_type: 'Bearer',
--    id_token: signed + '.' + signature.toString('base64url'), expires_in: 3600, scope: SCOPE, ...fields,
--  }
--}
--
--const expired = () => ({
--  ...ACCOUNT, clientId: CLIENT, accessToken: 'old-access', refreshToken: 'old-refresh',
--  idToken: tokens('old-nonce').id_token, nonce: 'old-nonce', scopes: SCOPE.split(' '), expiresAt: Date.now() - 1,
--})
--const rotation = (fields = {}) => Response.json({
--  access_token: 'rotated-access', refresh_token: 'rotated-refresh', token_type: 'Bearer', expires_in: 3600, ...fields,
--})
--
--function fixture({ exchange, revoke = () => new Response(null), keys = () => Response.json({ keys: [jwk] }), initial = null, discovery, save, onLoad, onClear, onGrantLost } = {}) {
--  let record = initial
--  const saves = [], calls = []
--  const store = {
--    async load() {
--      await onLoad?.()
--      return structuredClone(record)
--    },
--    async save(value) {
--      await save?.(value)
--      saves.push(structuredClone(value))
--      record = structuredClone(value)
--    },
--    async clear() {
--      await onClear?.()
--      record = null
--    },
--  }
--  async function fetch(url, options) {
--    const form = options.body && Object.fromEntries(options.body)
--    calls.push({ url, form })
--    assert.equal(options.redirect, 'error')
--    if (url === JWKS && options.method === 'GET') return keys()
--    if (url === DISCOVERY && options.method === 'GET') {
--      return Response.json(discovery ?? { issuer: ISSUER, revocation_endpoint: REVOKE })
--    }
--    assert.equal(options.method, 'POST')
--    assert.equal(options.headers['content-type'], 'application/x-www-form-urlencoded')
--    if (url === REVOKE) return revoke(form)
--    assert.equal(url, TOKEN)
--    return exchange(form)
--  }
--  const open = () => createSiwcOAuth({ fetch, store, getHostId: async () => HOST, onGrantLost })
--  return { oauth: open(), open, calls, saves, record: () => record }
--}
--
--// Only the 127.0.0.1 browser callback uses a socket. OpenAI requests are injected.
--function hit(url, options) {
--  return new Promise((resolve, reject) => {
--    const req = request(url, { agent: false, ...options }, (res) => {
--      res.setEncoding('utf8')
--      let text = ''
--      res.on('data', (chunk) => { text += chunk })
--      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, text }))
--      res.on('error', reject)
--    })
--    req.setTimeout(1_000, () => req.destroy(new Error('Mock callback timed out')))
--    req.on('error', reject)
--    req.end()
--  })
--}
--
--function callbackOf(auth, fields = {}) {
--  const redirect = new URL(auth.searchParams.get('redirect_uri'))
--  const query = { code: 'mock-code', state: auth.searchParams.get('state'), ...fields }
--  for (const [key, value] of Object.entries(query)) if (value !== null) redirect.searchParams.set(key, value)
--  return redirect
--}
--
--function signInAs(oauth, inspect, fields = { client_id: CLIENT }, newAccount = false) {
--  return oauth.signIn({ newAccount, notify: async (url) => {
--    const auth = new URL(url)
--    await inspect(auth)
--    await hit(callbackOf(auth, fields))
--  } })
--}
--
--test('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async () => {
--  let auth
--  const f = fixture({ exchange: (form) => {
--    assert.deepEqual(form, {
--      client_id: CLIENT, code: 'mock-code', code_verifier: form.code_verifier,
--      grant_type: 'authorization_code', redirect_uri: auth.searchParams.get('redirect_uri'), resource: RESOURCE,
--    })
--    assert.match(form.code_verifier, /^[A-Za-z0-9_-]{43}$/)
--    assert.equal(digest(form.code_verifier), auth.searchParams.get('code_challenge'))
--    return Response.json(tokens(auth.searchParams.get('nonce')))
--  } })
--  assert.deepEqual(await f.oauth.status(), OUT)
--  const diagnostics = []
--  assert.deepEqual(await f.oauth.signIn({ notify: async (url) => {
--    auth = new URL(url)
--    const q = auth.searchParams
--    assert.equal(auth.origin + auth.pathname, AUTHORIZE)
--    assert.equal(q.get('client_id'), 'dynamic_agent_client')
--    assert.equal(q.get('agent_name_hint'), 'dsh-Go')
--    assert.equal(q.get('ext_agent_host_id'), HOST)
--    assert.equal(q.get('scope'), SCOPE)
--    assert.equal(q.get('resource'), RESOURCE)
--    assert.equal(q.get('response_type'), 'code')
--    assert.equal(q.get('code_challenge_method'), 'S256')
--    assert.match(q.get('state'), /^[A-Za-z0-9_-]{43}$/)
--    assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
--    assert.notEqual(q.get('state'), q.get('nonce'))
--    assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
--    // Diagnostics expose categories only; callback parameters and secrets stay private.
--    const callback = callbackOf(auth, { client_id: CLIENT, scope: 'openid' })
--    assert.equal((await hit(callback, { headers: { Host: 'other.invalid' } })).status, 404)
--    assert.equal((await hit(callback, { method: 'POST' })).status, 404)
--    const wrongPath = new URL(callback)
--    wrongPath.pathname = '/callback'
--    assert.equal((await hit(wrongPath)).status, 404)
--    assert.equal((await hit(callbackOf(auth, { state: 'wrong', error: 'access_denied', code: null }))).status, 400)
--    const duplicate = new URL(callback)
--    duplicate.searchParams.append('state', q.get('state'))
--    assert.equal((await hit(duplicate)).status, 400)
--    assert.equal(f.calls.length, 0)
--    const reply = await hit(callback)
--    assert.equal(reply.status, 200)
--    assert.equal(reply.headers['cache-control'], 'no-store')
--    assert.equal(reply.headers['referrer-policy'], 'no-referrer')
--    assert.doesNotMatch(reply.text, /mock-code|mock-refresh/)
--  }, diagnostic: (event) => diagnostics.push(event) }), IN)
--  for (const event of ['wrong_host', 'wrong_method', 'wrong_path', 'state_mismatch', 'state_missing_or_duplicate', 'automatic_accepted']) assert.ok(diagnostics.includes(event), event)
--  assert.deepEqual(await f.open().status(), IN)
--  assert.equal(await f.oauth.token(), 'mock-access')
--  assert.deepEqual(f.record().scopes, SCOPE.split(' '))
--  assert.deepEqual(f.calls.map(({ url }) => url), [TOKEN, JWKS])
--})
--
--test('validated existing client can be reused; swapped client and subject never overwrite it', async () => {
--  let nonce, wrongSubject = true
--  const f = fixture({ initial: expired(), exchange: () => Response.json(tokens(nonce, {
--    claims: wrongSubject ? { sub: 'other-subject' } : { email: 'new@example.invalid' },
--  })) })
--  const auths = []
--  const inspect = (auth) => {
--    auths.push(auth)
--    assert.equal(auth.searchParams.get('client_id'), CLIENT)
--    assert.equal(auth.searchParams.get('ext_agent_host_id'), HOST)
--    assert.equal(auth.searchParams.has('agent_name_hint'), false)
--    assert.equal(auth.searchParams.has('id_token_hint'), false)
--    nonce = auth.searchParams.get('nonce')
--  }
--  await assert.rejects(signInAs(f.oauth, inspect, { client_id: 'oaiapp_other' }), { code: 'siwc_invalid_callback' })
--  assert.equal(f.calls.length, 0)
--  await assert.rejects(signInAs(f.oauth, inspect, {}), { code: 'siwc_invalid_identity' })
--  assert.equal(f.record().accessToken, 'old-access')
--  assert.equal(f.saves.length, 0)
--  wrongSubject = false
--  assert.deepEqual(await signInAs(f.oauth, inspect, {}), { ...IN, account: { ...ACCOUNT, email: 'new@example.invalid' } })
-   for (const key of ['state', 'nonce', 'code_challenge']) {
-+    assert.notEqual(auths[0].searchParams.get(key), auths[1].searchParams.get(key))
--    assert.equal(new Set(auths.map((url) => url.searchParams.get(key))).size, 3)
-   }
--})
--
--test('reconnect reuses the saved client, and switching requires explicit intent after sign-out', async () => {
--  const otherClient = 'oaiapp_other'
--  const otherAccount = { subject: 'other-subject', email: 'other@example.invalid' }
--  let nonce, offline = false
--  const f = fixture({ initial: { ...META, signedOut: true }, exchange: (form) => {
--    if (offline) throw new Error('mock network failure')
--    const claims = form.client_id === otherClient ? { aud: otherClient, sub: otherAccount.subject, email: otherAccount.email } : {}
--    return Response.json(tokens(nonce, { claims }))
--  } })
--  const inspect = (clientId) => (auth) => {
--    assert.equal(auth.searchParams.get('client_id'), clientId)
--    assert.equal(auth.searchParams.get('ext_agent_host_id'), HOST)
--    nonce = auth.searchParams.get('nonce')
--  }
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--  assert.deepEqual(await signInAs(f.oauth, inspect(CLIENT), {}), IN)
--  await assert.rejects(f.oauth.signIn({ newAccount: true, notify: () => assert.fail('must not notify') }), { code: 'siwc_sign_out_required' })
--  await f.oauth.signOut()
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--  const dynamic = inspect('dynamic_agent_client')
--  await assert.rejects(signInAs(f.oauth, dynamic, { code: null, error: 'access_denied' }, true), { code: 'siwc_access_denied' })
--  offline = true
--  await assert.rejects(signInAs(f.oauth, dynamic, { client_id: otherClient }, true), { code: 'siwc_network' })
--  assert.deepEqual(f.record(), META)
--  assert.deepEqual(await f.open().status(), RECONNECT)
--  offline = false
--  assert.deepEqual(await signInAs(f.oauth, dynamic, { client_id: otherClient }, true), { ...IN, account: otherAccount })
--  assert.equal(f.record().clientId, otherClient)
--  assert.deepEqual(await f.open().status(), { ...IN, account: otherAccount })
--})
--
--test('only retrying a denied verified registration requests consent', async () => {
--  let nonce
--  const f = fixture({ initial: META, exchange: () => Response.json(tokens(nonce)) })
--  const denied = { code: null, error: 'access_denied' }
--  const inspect = (client, prompt) => (auth) => {
--    assert.equal(auth.searchParams.get('client_id'), client)
--    assert.equal(auth.searchParams.get('prompt'), prompt)
--    nonce = auth.searchParams.get('nonce')
--  }
--  await assert.rejects(signInAs(f.oauth, inspect('dynamic_agent_client', null), denied, true), { code: 'siwc_access_denied' })
--  await assert.rejects(signInAs(f.oauth, inspect(CLIENT, null), denied), { code: 'siwc_access_denied' })
--  assert.deepEqual(f.record(), META)
--  assert.equal(f.calls.length, 0)
--  assert.deepEqual(await signInAs(f.oauth, inspect(CLIENT, 'consent'), {}), IN)
--  assert.deepEqual(await signInAs(f.oauth, inspect(CLIENT, null), {}), IN)
--})
--
--test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
--  const auths = []
--  const diagnostics = []
--  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })
--  await assert.rejects(f.oauth.signIn({ notify: async (url) => {
 -    const auth = new URL(url)
 -    auths.push(auth)
 -    await hit(callbackOf(auth, auths.length === 1 ? { client_id: CLIENT } : {}))
 -  }, diagnostic: (event) => diagnostics.push(event) }), { code: 'siwc_invalid_grant' })
--  assert.deepEqual(auths.map((url) => url.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
+   assert.deepEqual(auths.map((url) => url.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
++  assert.equal(auths[0].searchParams.get('redirect_uri'), auths[1].searchParams.get('redirect_uri'))
 -  assert.deepEqual(diagnostics.filter((event) => event.startsWith('token_exchange_')), [
 -    'token_exchange_invalid_grant_retry', 'token_exchange_failed_invalid_grant',
 -  ])
--  const exchanges = f.calls.map(({ form }) => form)
--  assert.equal(exchanges.length, 2)
--  assert.notEqual(exchanges[0].code_verifier, exchanges[1].code_verifier)
--  assert.deepEqual(exchanges.map((form) => form.client_id), [CLIENT, CLIENT])
--  assert.equal(f.saves.length, 0)
--})
--
--test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {
--  for (const [name, fields, code] of [
--    ['missing client', {}, 'siwc_invalid_callback'],
--    ['dynamic sentinel', { client_id: 'dynamic_agent_client' }, 'siwc_invalid_callback'],
--    ['denied', { code: null, error: 'access_denied', error_description: 'mock-private-detail' }, 'siwc_access_denied'],
--  ]) await t.test(name, async () => {
--    const f = fixture()
--    await assert.rejects(signInAs(f.oauth, () => {}, fields), (cause) => {
--      assert.equal(cause.code, code)
--      assert.doesNotMatch(cause.message, /mock-private-detail|mock-code/)
--      return true
--    })
--    assert.equal(f.calls.length, 0)
--    assert.deepEqual(await f.oauth.status(), OUT)
--  })
--})
--
--test('rejects invalid signed identity before saving any token', async (t) => {
--  for (const [name, input] of [
--    ['signature', { forged: true }],
--    ['issuer', { claims: { iss: 'https://mock.invalid' } }],
--    ['audience', { claims: { aud: 'oaiapp_other' } }],
--    ['nonce', { claims: { nonce: 'previous-nonce' } }],
--    ['expiration', { claims: { exp: 1 } }],
--    ['missing subject', { claims: { sub: undefined } }],
--    ['access token hash', { claims: { at_hash: 'mismatched' } }],
--  ]) await t.test(name, async () => {
--    let nonce
--    const f = fixture({ exchange: () => Response.json(tokens(nonce, input)) })
--    await assert.rejects(signInAs(f.oauth, (auth) => { nonce = auth.searchParams.get('nonce') }), { code: 'siwc_invalid_identity' })
--    assert.deepEqual(await f.oauth.status(), OUT)
--    assert.equal(f.saves.length, 0)
--  })
--})
--
--test('missing plan scope retains the identity but never supplies an inference token', async () => {
--  let nonce
--  const f = fixture({ exchange: () => Response.json(tokens(nonce, { fields: { scope: 'openid profile email', refresh_token: undefined } })) })
--  const status = await signInAs(f.oauth, (auth) => { nonce = auth.searchParams.get('nonce') })
--  assert.deepEqual(status, { ...IN, planEnabled: false })
--  await assert.rejects(f.oauth.token(), { code: 'siwc_plan_permission_missing' })
--  await signInAs(f.oauth, (auth) => {
--    nonce = auth.searchParams.get('nonce')
--    assert.equal(auth.searchParams.get('prompt'), 'consent')
--    assert.equal(auth.searchParams.get('scope'), SCOPE)
--  }, {})
--  assert.deepEqual(await f.oauth.status(), status)
--})
--
--test('cancel closes loopback and never leaks a caller-supplied cancellation reason', async () => {
--  const f = fixture()
--  const browser = Promise.withResolvers()
--  const controller = new AbortController()
--  const attempt = f.oauth.signIn({ signal: controller.signal, notify: browser.resolve })
--  const auth = new URL(await browser.promise)
--  await assert.rejects(f.oauth.signIn({ notify: () => assert.fail('must not notify') }), { code: 'siwc_busy' })
--  controller.abort(new Error('mock-private-abort'))
--  await assert.rejects(attempt, (cause) => {
--    assert.equal(cause.code, 'siwc_cancelled')
--    assert.doesNotMatch(cause.message, /mock-private-abort/)
--    return true
--  })
--  await assert.rejects(hit(callbackOf(auth)))
--  assert.deepEqual(await f.oauth.status(), OUT)
--})
--
--test('only rejection of the current access token forces a shared refresh on the next request', async () => {
--  let attempts = 0
--  const f = fixture({ initial: { ...expired(), expiresAt: Date.now() + 3_600_000 }, exchange: (form) => {
--    assert.equal(form.refresh_token, 'old-refresh')
--    if (++attempts === 1) throw new Error('mock network failure')
--    return rotation()
--  } })
--  f.oauth.rejectAccess('old-access') // Not loaded yet: do not affect the saved grant.
--  assert.equal(await f.oauth.token(), 'old-access')
--  f.oauth.rejectAccess('unrelated-access')
--  assert.equal(await f.oauth.token(), 'old-access')
--  f.oauth.rejectAccess('old-access')
--  assert.equal(f.calls.length, 0)
--  await assert.rejects(f.oauth.token(), { code: 'siwc_network' })
--  assert.equal(f.record().refreshToken, 'old-refresh')
--  assert.deepEqual(await f.oauth.status(), IN)
--  assert.deepEqual(await Promise.all([f.oauth.token(), f.oauth.token()]), ['rotated-access', 'rotated-access'])
--  f.oauth.rejectAccess('old-access') // Late response from the original request.
--  assert.equal(await f.oauth.token(), 'rotated-access')
--  assert.equal(attempts, 2)
--})
--
--test('rejects an unchanged access token after refresh and clears only when refresh is terminal', async () => {
--  let attempts = 0
--  const f = fixture({ initial: { ...expired(), expiresAt: Date.now() + 3_600_000 }, exchange: (form) => {
--    if (++attempts === 1) return rotation({ access_token: 'old-access' })
--    assert.equal(form.refresh_token, 'rotated-refresh')
--    return Response.json({ error: 'invalid_grant' }, { status: 400 })
--  } })
--  f.oauth.rejectAccess(await f.oauth.token())
--  await assert.rejects(f.oauth.token(), { code: 'siwc_access_rejected' })
--  assert.equal(attempts, 1)
--  assert.equal(f.record().refreshToken, 'rotated-refresh')
--  await assert.rejects(f.oauth.token(), { code: 'siwc_session_expired' })
--  assert.deepEqual(f.record(), META)
--})
--
--test('one refresh for concurrent readers; one cancellation does not cancel rotation', async () => {
--  const started = Promise.withResolvers(), ready = Promise.withResolvers()
--  const f = fixture({ initial: expired(), exchange: async (form) => {
--    assert.deepEqual(form, { grant_type: 'refresh_token', refresh_token: 'old-refresh', client_id: CLIENT, resource: RESOURCE })
--    started.resolve()
--    await ready.promise
--    return rotation()
--  } })
--  const controller = new AbortController()
--  const abandoned = assert.rejects(f.oauth.token(controller.signal), { code: 'siwc_cancelled' })
--  const b = f.oauth.token(), c = f.oauth.token()
--  await started.promise
--  controller.abort()
--  await abandoned
--  ready.resolve()
--  assert.deepEqual(await Promise.all([b, c]), ['rotated-access', 'rotated-access'])
--  assert.equal(f.calls.length, 1)
--  assert.equal(f.saves.length, 1)
--  assert.equal(f.record().refreshToken, 'rotated-refresh')
--  assert.deepEqual(f.record().scopes, SCOPE.split(' '))
--  assert.equal(await f.open().token(), 'rotated-access')
--})
--
--test('refresh scope loss invalidates once after save, while keeping the account signed in', async () => {
--  const scope = 'openid profile email offline_access resource.invoke'
--  let failSave = true
--  const notices = []
--  const f = fixture({
--    initial: expired(),
--    exchange: () => rotation({ scope }),
--    save: () => { if (failSave) throw new Error('mock storage error') },
--    onGrantLost: () => notices.push(f.record().scopes),
--  })
--  await assert.rejects(f.oauth.token(), { code: 'siwc_store_failed' })
--  assert.deepEqual(notices, [])
--  assert.deepEqual(f.record().scopes, SCOPE.split(' '))
--  failSave = false
--  await assert.rejects(f.oauth.token(), { code: 'siwc_plan_permission_missing' })
--  await assert.rejects(f.oauth.token(), { code: 'siwc_plan_permission_missing' })
--  const signedInWithoutPlan = { ...IN, planEnabled: false }
--  assert.deepEqual(await f.oauth.status(), signedInWithoutPlan)
--  assert.deepEqual(await f.open().status(), signedInWithoutPlan)
--  assert.deepEqual(notices, [scope.split(' ')])
--  assert.equal(f.record().refreshToken, 'rotated-refresh')
--  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
--})
--
--test('JWKS-pending scope loss invalidates once; saving verified identity does not repeat it', async () => {
--  const scope = 'openid profile email offline_access resource.invoke'
--  let available = false
--  const notices = []
--  const f = fixture({
--    initial: expired(),
--    exchange: () => rotation({ scope, id_token: tokens('old-nonce').id_token }),
--    keys: () => available ? Response.json({ keys: [jwk] }) : new Response(null, { status: 503 }),
--    onGrantLost: () => notices.push(f.record().scopes),
--  })
--  await assert.rejects(f.oauth.token(), { code: 'siwc_unavailable' })
--  assert.equal(f.record().pendingIdentity, true)
--  assert.deepEqual(await f.oauth.status(), { ...IN, planEnabled: false })
--  assert.deepEqual(notices, [scope.split(' ')])
--  await assert.rejects(f.oauth.token(), { code: 'siwc_unavailable' })
--  assert.deepEqual(notices, [scope.split(' ')])
--  available = true
--  await assert.rejects(f.oauth.token(), { code: 'siwc_plan_permission_missing' })
--  await assert.rejects(f.open().token(), { code: 'siwc_plan_permission_missing' })
--  assert.equal(f.record().pendingIdentity, undefined)
--  assert.deepEqual(notices, [scope.split(' ')])
--  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
--})
--
--test('temporary JWKS failure persists rotation without returning an unverified access token', async (t) => {
--  for (const action of ['retry', 'sign out', 'reject']) await t.test(action, async () => {
--    let unavailable = true, lost = 0
--    const f = fixture({
--      initial: expired(),
--      onGrantLost: () => lost++,
--      exchange: () => rotation({ id_token: tokens('old-nonce', { forged: action === 'reject' }).id_token }),
--      keys: () => unavailable ? new Response(null, { status: 503 }) : Response.json({ keys: [jwk] }),
--    })
--    await assert.rejects(f.oauth.token(), { code: 'siwc_unavailable' })
--    assert.equal(f.record().pendingIdentity, true)
--    assert.equal(f.record().refreshToken, 'rotated-refresh')
--    const restarted = f.open()
--    if (action === 'sign out') {
--      await restarted.signOut()
--      assert.equal(f.calls.at(-1).form.token, 'rotated-refresh')
--      assert.deepEqual(f.record(), META)
--    } else {
--      unavailable = false
--      if (action === 'retry') {
--        assert.equal(await restarted.token(), 'rotated-access')
--        assert.equal(f.record().pendingIdentity, undefined)
--      } else {
--        await assert.rejects(restarted.token(), { code: 'siwc_invalid_identity' })
--        assert.deepEqual(f.record(), META)
--      }
--    }
--    assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
--    assert.equal(lost, action === 'reject' ? 1 : 0)
--  })
--})
--
--test('sign-out hides account immediately, revokes the rotated token, and persists no credentials', async () => {
--  const started = Promise.withResolvers(), ready = Promise.withResolvers()
--  const f = fixture({ initial: expired(), exchange: async () => {
--    started.resolve()
--    await ready.promise
--    return rotation()
--  } })
--  const inFlight = assert.rejects(f.oauth.token(), { code: 'siwc_sign_in_required' })
--  await started.promise
--  const out = f.oauth.signOut()
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--  await assert.rejects(f.oauth.token(), { code: 'siwc_sign_in_required' })
--  ready.resolve()
--  await Promise.all([out, inFlight])
--  assert.deepEqual(f.calls.at(-1), {
--    url: REVOKE, form: { token: 'rotated-refresh', token_type_hint: 'refresh_token', client_id: CLIENT },
--  })
--  assert.deepEqual(f.saves, [META])
--  assert.deepEqual(await f.open().status(), RECONNECT)
--  await assert.rejects(signInAs(f.open(), (auth) => {
--    assert.equal(auth.searchParams.get('client_id'), CLIENT)
--    assert.equal(auth.searchParams.get('ext_agent_host_id'), HOST)
--    assert.equal(auth.searchParams.has('id_token_hint'), false)
--  }, { code: null, error: 'access_denied' }), { code: 'siwc_access_denied' })
--})
--
--test('sign-out aborts reauthorization and does not allow its delayed token response to save', async () => {
--  const started = Promise.withResolvers(), ready = Promise.withResolvers()
--  const f = fixture({ initial: expired(), exchange: async () => {
--    started.resolve()
--    return ready.promise
--  } })
--  let nonce
--  const attempt = assert.rejects(signInAs(f.oauth, (auth) => { nonce = auth.searchParams.get('nonce') }, {}), { code: 'siwc_cancelled' })
--  await started.promise
--  await f.oauth.signOut()
--  ready.resolve(Response.json(tokens(nonce)))
--  await attempt
--  assert.deepEqual(f.saves, [META])
--  assert.equal(f.calls.at(-1).form.token, 'old-refresh')
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--})
--
--test('sign-out waits for an already-started sign-in save and removes the committed tokens', async () => {
--  const saving = Promise.withResolvers(), ready = Promise.withResolvers()
--  let nonce
--  const f = fixture({
--    exchange: () => Response.json(tokens(nonce)),
--    save: async (value) => {
--      if (!value.accessToken) return
--      saving.resolve()
--      await ready.promise
--    },
--  })
--  const attempt = assert.rejects(signInAs(f.oauth, (auth) => { nonce = auth.searchParams.get('nonce') }), { code: 'siwc_cancelled' })
--  await saving.promise
--  const out = f.oauth.signOut()
--  assert.deepEqual(await f.oauth.status(), OUT)
--  ready.resolve()
--  await Promise.all([out, attempt])
--  assert.equal(f.calls.at(-1).form.token, 'mock-refresh')
--  assert.deepEqual(f.record(), META)
--  assert.deepEqual(await f.open().status(), RECONNECT)
--})
--
--test('terminal refresh clears credentials; transient refresh and its secret text do not', async () => {
--  let calls = 0, lost = 0
--  const f = fixture({ initial: expired(), onGrantLost: () => lost++, exchange: () => {
--    if (++calls === 1) throw new Error('mock-private-error: old-refresh')
--    return Response.json({ error: 'refresh_token_reused', error_description: 'mock-private-error' }, { status: 400 })
--  } })
--  await assert.rejects(f.oauth.token(), (cause) => {
--    assert.equal(cause.code, 'siwc_network')
--    assert.doesNotMatch(cause.message, /old-refresh|mock-private-error/)
--    return true
--  })
--  assert.deepEqual(await f.oauth.status(), IN)
--  assert.equal(f.record().refreshToken, 'old-refresh')
--  assert.equal(lost, 0)
--  await assert.rejects(f.oauth.token(), { code: 'siwc_session_expired' })
--  await assert.rejects(f.oauth.token(), { code: 'siwc_sign_in_required' })
--  assert.equal(lost, 1)
--  assert.equal(calls, 2)
--  assert.deepEqual(f.record(), META)
--  await assert.rejects(signInAs(f.open(), (auth) => {
--    assert.equal(auth.searchParams.get('client_id'), CLIENT)
--  }, { code: null, error: 'access_denied' }), { code: 'siwc_access_denied' })
--})
--
--test('terminal refresh with failed local cleanup publishes pending sign-out until explicit retry', async () => {
--  let blocked = true
--  const savingMetadata = Promise.withResolvers(), releaseSave = Promise.withResolvers()
--  const notices = []
--  const f = fixture({
--    initial: expired(),
--    exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }),
--    save: async () => {
--      if (!blocked) return
--      savingMetadata.resolve()
--      await releaseSave.promise
--      throw new Error('mock metadata failure')
--    },
--    onClear: () => { if (blocked) throw new Error('mock clear failure') },
--    onGrantLost: () => notices.push(f.oauth.status()),
--  })
--  const refresh = assert.rejects(f.oauth.token(), { code: 'siwc_sign_out_incomplete' })
--  await savingMetadata.promise
--  const switchAccount = () => f.oauth.signIn({ newAccount: true, notify: () => assert.fail('must not notify') })
--  const queuedSwitch = assert.rejects(switchAccount(), { code: 'siwc_sign_out_incomplete' })
--  releaseSave.resolve()
--  await Promise.all([refresh, queuedSwitch])
--  const pending = { ...RECONNECT, signOutPending: true }
--  assert.deepEqual(await Promise.all(notices), [pending])
--  assert.deepEqual(await f.oauth.status(), pending)
--  assert.equal(f.record().refreshToken, 'old-refresh')
--  await assert.rejects(f.oauth.token(), { code: 'siwc_sign_out_incomplete' })
--  await assert.rejects(switchAccount(), { code: 'siwc_sign_out_incomplete' })
--  blocked = false
--  await f.oauth.signOut()
--  assert.deepEqual(f.record(), META)
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--  assert.deepEqual(f.calls.map(({ url }) => url), [TOKEN])
--})
--
--test('failed metadata save falls back to clear and preserves the revocation outcome', async (t) => {
--  for (const status of [200, 400]) await t.test(String(status), async () => {
--    const f = fixture({
--      initial: expired(),
--      revoke: () => new Response(null, { status }),
--      save: () => { throw new Error('mock metadata failure') },
--    })
--    if (status === 200) await f.oauth.signOut()
--    else await assert.rejects(f.oauth.signOut(), { code: 'siwc_revocation_unconfirmed' })
--    assert.equal(f.record(), null)
--    assert.deepEqual(await f.oauth.status(), RECONNECT)
--    assert.deepEqual(await f.open().status(), OUT)
--  })
--})
--
--test('failed local sign-out is visible and a retry can revoke without re-enabling inference', async () => {
--  let fail = true
--  const f = fixture({
--    initial: expired(),
--    revoke: () => new Response(null, { status: fail ? 400 : 200 }),
--    save: () => { if (fail) throw new Error('mock metadata failure') },
--    onClear: () => { if (fail) throw new Error('mock clear failure') },
--  })
--  await assert.rejects(f.oauth.signOut(), { code: 'siwc_sign_out_incomplete' })
--  assert.deepEqual(await f.oauth.status(), { ...RECONNECT, signOutPending: true })
--  assert.equal(f.record().refreshToken, 'old-refresh')
--  await assert.rejects(f.oauth.token(), { code: 'siwc_sign_out_incomplete' })
--  await assert.rejects(f.oauth.signIn({ notify: () => assert.fail('must not notify') }), { code: 'siwc_sign_out_incomplete' })
--  fail = false
--  await f.oauth.signOut()
--  assert.deepEqual(f.calls.filter(({ url }) => url === REVOKE).map(({ form }) => form.token), ['old-refresh', 'old-refresh'])
--  assert.deepEqual(f.record(), META)
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--  await assert.rejects(f.oauth.token(), { code: 'siwc_sign_in_required' })
--})
--
--test('only explicit sign-out clears an unreadable vault and warns that revocation is unknown', async () => {
--  const initial = expired()
--  const f = fixture({ initial, onLoad: () => { throw new Error('mock vault unreadable') } })
--  await assert.rejects(f.oauth.status(), { code: 'siwc_store_failed' })
--  assert.deepEqual(f.record(), initial)
--  await assert.rejects(f.oauth.signOut(), { code: 'siwc_revocation_unconfirmed' })
--  assert.equal(f.record(), null)
--  assert.deepEqual(f.calls, [])
--  assert.deepEqual(await f.oauth.status(), OUT)
--})
--
--test('failed clearing of an unreadable vault can be retried once it is readable', async () => {
--  let blocked = true
--  const checkVault = () => { if (blocked) throw new Error('mock vault blocked') }
--  const f = fixture({ initial: expired(), onLoad: checkVault, onClear: checkVault })
--  await assert.rejects(f.oauth.signOut(), { code: 'siwc_sign_out_incomplete' })
--  assert.deepEqual(await f.oauth.status(), { ...OUT, signOutPending: true })
--  await assert.rejects(f.oauth.token(), { code: 'siwc_sign_out_incomplete' })
--  blocked = false
--  await f.oauth.signOut()
--  assert.equal(f.calls.at(-1).form.token, 'old-refresh')
--  assert.deepEqual(f.record(), META)
--})
--
--test('unconfirmed revocation still clears tokens and refuses an untrusted discovered endpoint', async () => {
--  const f = fixture({ initial: expired(), discovery: { issuer: ISSUER, revocation_endpoint: 'https://mock.invalid/revoke' } })
--  await assert.rejects(f.oauth.signOut(), { code: 'siwc_revocation_unconfirmed' })
--  assert.deepEqual(f.calls, [{ url: DISCOVERY, form: undefined }])
--  assert.deepEqual(await f.oauth.status(), RECONNECT)
--  assert.deepEqual(f.record(), META)
--})
+   const exchanges = f.calls.map(({ form }) => form)
+   assert.equal(exchanges.length, 2)
+   assert.notEqual(exchanges[0].code_verifier, exchanges[1].code_verifier)
+   assert.deepEqual(exchanges.map((form) => form.client_id), [CLIENT, CLIENT])
++  for (const key of ['state', 'nonce', 'code_challenge']) {
++    assert.notEqual(auths[0].searchParams.get(key), auths[1].searchParams.get(key))
++  }
+   assert.equal(f.saves.length, 0)
+ })
+ 
