@@ -201,6 +201,26 @@ jobs:
           sheet_path.write_text("\n".join(sheet_lines) + "\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_HELPER_NORMALIZED")
           PY
+          python - <<'PY'
+          from pathlib import Path
+          checks = {
+              "upstream/app/assets/engine/auth/siwc/oauth.mjs": (
+                  "manual_prompt_pending",
+                  "automatic_accepted",
+                  "state_mismatch",
+                  "manual_accepted",
+              ),
+              "upstream/app/assets/engine/auth/bridge.mjs": (
+                  "diagnostic: (event) => this.#log",
+              ),
+          }
+          for filename, markers in checks.items():
+              content = Path(filename).read_text(encoding="utf-8")
+              missing = [marker for marker in markers if marker not in content]
+              if missing:
+                  raise SystemExit(f"SIWC diagnostic patch missing from {filename}: {missing}")
+              print(f"SIWC_DIAGNOSTICS_SOURCE_OK {filename}")
+          PY
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
 
       - name: Validate ARB and Android XML resources
@@ -410,6 +430,38 @@ jobs:
           test -s "$apk"
           sha256sum "$apk" | tee app/build/app/outputs/flutter-apk/SHA256SUMS
           ls -lh "$apk"
+
+      - name: Verify SIWC diagnostics inside release APK
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import zipfile
+          apk = "app/build/app/outputs/flutter-apk/app-arm64-release.apk"
+          required = {
+              "assets/flutter_assets/assets/engine/auth/siwc/oauth.mjs": (
+                  b"manual_prompt_pending",
+                  b"automatic_accepted",
+                  b"state_mismatch",
+                  b"manual_accepted",
+              ),
+              "assets/flutter_assets/assets/engine/auth/bridge.mjs": (
+                  b"diagnostic: (event) => this.#log",
+              ),
+          }
+          with zipfile.ZipFile(apk) as archive:
+              names = set(archive.namelist())
+              for name, markers in required.items():
+                  if name not in names:
+                      raise SystemExit(f"SIWC asset missing from APK: {name}")
+                  data = archive.read(name)
+                  missing = [marker.decode() for marker in markers if marker not in data]
+                  if missing:
+                      raise SystemExit(f"SIWC diagnostic markers missing from APK {name}: {missing}")
+                  import hashlib
+                  print(f"SIWC_DIAGNOSTICS_APK_OK {name} sha256={hashlib.sha256(data).hexdigest()}")
+          PY
 
       - name: Upload Russian DSH Go APK
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') }}
