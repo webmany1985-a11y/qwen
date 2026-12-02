@@ -1,0 +1,194 @@
+diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
+--- a/app/assets/engine/auth/siwc/oauth.mjs
++++ b/app/assets/engine/auth/siwc/oauth.mjs
+@@ -79,6 +79,18 @@
+   res.end(text)
+ }
+ 
+-function pastedCallback(value, redirect, selected, state) {
++function pastedCallback(value, redirect, selected, state, report) {
++  const reject = (reason) => {
++    try { report?.('manual_' + reason) } catch {}
++    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
++  }
+   let url
+-  try { url = new URL(value) } catch { throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.') }
+-  if (url.origin !== redirect.origin || url.pathname !== CALLBACK || url.username || url.password || url.hash) {
+-    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
+-  }
++  try { url = new URL(value) } catch { return reject('invalid_url') }
++  if (url.origin !== redirect.origin) return reject('origin_mismatch')
++  if (url.pathname !== CALLBACK) return reject('wrong_path')
++  if (url.username || url.password || url.hash) return reject('unexpected_url_component')
+   const params = url.searchParams
+   const code = params.get('code'), providerError = params.get('error'), client = params.get('client_id')
+-  if (params.getAll('state').length !== 1 || !sameString(params.get('state'), state) ||
+-      params.getAll('code').length > 1 || params.getAll('error').length > 1 || params.getAll('client_id').length > 1 ||
+-      (params.has('error') && (!providerError || params.has('code')))) {
+-    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
+-  }
++  if (params.getAll('state').length !== 1) return reject('state_missing_or_duplicate')
++  if (!sameString(params.get('state'), state)) return reject('state_mismatch')
++  if (params.getAll('code').length > 1 || params.getAll('error').length > 1 || params.getAll('client_id').length > 1 ||
++      (params.has('error') && (!providerError || params.has('code')))) return reject('malformed_parameters')
+   if (providerError) {
++    try { report?.(providerError === 'access_denied' ? 'manual_provider_access_denied' : 'manual_provider_error') } catch {}
+     throw providerError === 'access_denied'
+       ? error('access_denied', 'ChatGPT authorization was declined.')
+       : error('authorization_rejected', 'OpenAI declined the authorization request.')
+   }
+-  if (!nonEmpty(code) || (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client))) {
+-    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
+-  }
++  if (!nonEmpty(code)) return reject('missing_code')
++  if (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client)) return reject('invalid_client')
++  try { report?.('manual_accepted') } catch {}
+   return { code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href }
+ }
+ 
+-async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent }) {
++async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {
++  const report = (event) => {
++    try { diagnostic?.(event) } catch {}
++  }
+@@ -113,16 +125,36 @@
+   // The listener can fail before the browser has been notified.
+   callback.catch(() => {})
+   let redirect, consumed = false
+   const manualController = new AbortController()
+   const server = createServer((req, res) => {
+-    if (req.method !== 'GET' || req.socket.remoteAddress !== LOOPBACK || req.headers.host !== redirect?.host ||
+-        req.url?.split('?', 1)[0] !== CALLBACK || req.url.includes('#')) {
++    if (req.method !== 'GET') {
++      report('wrong_method')
++      reply(res, 404, 'Not found.')
++      return
++    }
++    if (req.socket.remoteAddress !== LOOPBACK) {
++      report('wrong_peer')
++      reply(res, 404, 'Not found.')
++      return
++    }
++    if (req.headers.host !== redirect?.host) {
++      report('wrong_host')
++      reply(res, 404, 'Not found.')
++      return
++    }
++    if (req.url?.split('?', 1)[0] !== CALLBACK || req.url?.includes('#')) {
++      report('wrong_path')
+       reply(res, 404, 'Not found.')
+       return
+     }
+     const params = new URL(req.url, redirect).searchParams
+-    if (attempt.aborted || consumed || params.getAll('state').length !== 1 || !sameString(params.get('state'), state)) {
++    if (attempt.aborted) {
++      report('attempt_aborted')
++      reply(res, 400, 'Invalid authorization callback.')
++      return
++    }
++    if (consumed) {
++      report('duplicate_callback')
++      reply(res, 400, 'Invalid authorization callback.')
++      return
++    }
++    if (params.getAll('state').length !== 1) {
++      report('state_missing_or_duplicate')
++      reply(res, 400, 'Invalid authorization callback.')
++      return
++    }
++    if (!sameString(params.get('state'), state)) {
++      report('state_mismatch')
+       // Unrelated requests cannot consume the pending browser attempt.
+       reply(res, 400, 'Invalid authorization callback.')
+       return
+@@ -132,18 +164,26 @@
+     const providerError = params.get('error')
+     const client = params.get('client_id')
+     if (params.getAll('error').length > 1 || params.getAll('code').length > 1 || params.getAll('client_id').length > 1 ||
+         (params.has('error') && (!providerError || params.has('code')))) {
++      report('malformed_parameters')
+       reply(res, 400, 'Invalid authorization callback.')
+       failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+     } else if (providerError) {
++      report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')
+       reply(res, 400, 'Authorization was not completed. Return to the app.')
+       failed(providerError === 'access_denied'
+         ? error('access_denied', 'ChatGPT authorization was declined.')
+         : error('authorization_rejected', 'OpenAI declined the authorization request.'))
+-    } else if (!nonEmpty(code) || (selected
+-      ? params.has('client_id') && client !== selected.clientId
+-      : !issuedClient(client))) {
++    } else if (!nonEmpty(code)) {
++      report('missing_code')
++      reply(res, 400, 'Invalid authorization callback.')
++      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
++    } else if (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client)) {
++      report('invalid_client')
+       reply(res, 400, 'Invalid authorization callback.')
+       failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+     } else {
++      report('automatic_accepted')
+       reply(res, 200, 'Authorization response received. Return to the app.')
+       received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })
+@@ -151,6 +191,7 @@
+       server.on('error', () => {
+         const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')
++        report('listener_error')
+         reject(cause)
+         failed(cause)
+@@ -169,6 +210,7 @@
+     // Android browsers may complete the hosted login but fail to reach the
+     // app's loopback listener. Keep the listener active first; if it has not
+     // returned after a short grace period, offer a validated manual callback.
++    report('manual_prompt_pending')
+     const manual = (async () => {
+@@ -181,7 +223,7 @@
+         signal: manualController.signal,
+       })
+-      return pastedCallback(value, redirect, selected, state)
++      return pastedCallback(value, redirect, selected, state, report)
+     })()
+@@ -360,7 +402,7 @@
+-  async function authorize(notify, prompt, signal, newAccount) {
++  async function authorize(notify, prompt, diagnostic, signal, newAccount) {
+@@ -376,7 +418,7 @@
+-        hostId, selected, state, nonce, verifier, notify, prompt, signal, reconsent,
++        hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent,
+@@ -534,7 +576,7 @@
+-    async signIn({ notify, prompt, signal, newAccount = false }) {
++    async signIn({ notify, prompt, diagnostic, signal, newAccount = false }) {
+@@ -542,7 +584,7 @@
+-        return await serialize(() => authorize(notify, prompt, combined, newAccount === true))
++        return await serialize(() => authorize(notify, prompt, diagnostic, combined, newAccount === true))
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -598,6 +598,7 @@
+         signal: attempt.controller.signal,
+         notify: (url) => this.#onNotice(attempt, { url }),
+         prompt: (prompt) => this.#onPrompt(attempt, prompt),
++        diagnostic: (event) => this.#log(`openai-siwc: callback ${event}`),
+       })
+diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
+--- a/app/tool/engine_auth/siwc-oauth.test.mjs
++++ b/app/tool/engine_auth/siwc-oauth.test.mjs
+@@ -110,6 +110,7 @@
+   } })
+   assert.deepEqual(await f.oauth.status(), OUT)
++  const diagnostics = []
+   assert.deepEqual(await f.oauth.signIn({ notify: async (url) => {
+     auth = new URL(url)
+@@ -124,6 +125,7 @@
+     assert.notEqual(q.get('state'), q.get('nonce'))
+     assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
++    // Diagnostics expose categories only; callback parameters and secrets stay private.
+     const callback = callbackOf(auth, { client_id: CLIENT, scope: 'openid' })
+@@ -138,7 +140,8 @@
+     assert.equal(reply.headers['referrer-policy'], 'no-referrer')
+     assert.doesNotMatch(reply.text, /mock-code|mock-refresh/)
+-  } }), IN)
++  }, diagnostic: (event) => diagnostics.push(event) }), IN)
++  for (const event of ['wrong_host', 'wrong_method', 'wrong_path', 'state_mismatch', 'state_missing_or_duplicate', 'automatic_accepted']) assert.ok(diagnostics.includes(event), event)
+   assert.deepEqual(await f.open().status(), IN)
+   assert.equal(await f.oauth.token(), 'mock-access')
+   assert.deepEqual(f.record().scopes, SCOPE.split(' '))
