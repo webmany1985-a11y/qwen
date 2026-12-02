@@ -98,3 +98,24 @@
 - `openai-siwc` — отдельный Sign in with ChatGPT adapter; его каталог моделей выключен при `planEnabled === false`, следовательно Free ChatGPT режим этим не реализован.
 - Enum `Subscription` содержит только `openai-codex`, `anthropic`, `openai-siwc`; Qwen consumer OAuth в auth bridge отсутствует. Закреплённый `@earendil-works/pi-ai` версии `1.4.0` включает Qwen Token Plan provider с API-key credential (это не consumer OAuth). У upstream pi есть отдельное закрытое issue #919 по Qwen CLI OAuth: maintainer предложил реализовать его как custom provider extension, а не встроенный core provider. Поэтому исследовать/реализовать официальный Qwen CLI OAuth extension с device-code + PKCE, refresh и Qwen route; не путать его с Qwen Token Plan API-key provider.
 - Следовательно, нельзя считать предыдущую работу выполнением полной задачи: переключение ChatGPT Free/Codex не завершено, раздельные режимы Claude не завершены, Qwen consumer chat не реализован. Дальше работать по матрице выше и отмечать только фактически проверенные пункты.
+
+
+## План работ по просьбе пользователя от 02.12.2026 — этапы
+
+Порядок строго такой: (1) закончить OpenAI / ChatGPT / Codex; (2) только после приёмки OpenAI перейти к Qwen; (3) Claude пока не менять и не исследовать, пользователь отложил его отдельно.
+
+### Важное продуктовое ограничение OpenAI (проверено по официальной документации 02.12.2026)
+- Обычный ChatGPT Free web chat не предоставлен как поддерживаемый API/модельный endpoint для сторонних приложений. Обычная браузерная сессия ChatGPT не должна переноситься в DSH Go через cookies, внутренние backend endpoints или private API.
+- Sign in with ChatGPT разделяет identity sign-in и право использовать ChatGPT plan для AI-запросов. По опубликованным требованиям OpenAI, использование плана в участвующем приложении доступно Go/Plus/Pro/Business; Free-пользователь может войти как identity, но это само по себе не даёт внешнему приложению обычный ChatGPT chat completion.
+- Codex включён в ChatGPT Free и платные планы (с различными лимитами). Это отдельный поддерживаемый Codex route, а не обычный чат ChatGPT. Его можно честно предлагать как бесплатный OpenAI-режим для Free-аккаунта, но нельзя называть «обычный ChatGPT Free чат».
+- Официальный open-source Sign in with ChatGPT route (openai-siwc) предоставляет использование плана только при выданном scope chatgpt.tokens.use.direct + resource.invoke; он не должен отображаться как доступный Free чат при отсутствии plan permission.
+- Оба режима должны быть явно различимы в UI и выборе модели: Codex (лимит Codex; доступен Free и paid) и ChatGPT plan (только если OpenAI выдал право использования плана). Нельзя скрыто переключаться между ними или обещать, что это две независимые квоты: Work/Codex usage может быть общим.
+- Если пользователь настаивает именно на обычном ChatGPT Free chat внутри DSH Go, зафиксировать, что официального поддерживаемого способа нет; не реализовывать это через cookies/private API. Не блокировать при этом реализацию и проверку официального Codex Free route.
+
+### Объём текущего этапа
+- Только OpenAI. Claude исходники, OAuth и UI не трогать. Qwen не начинать до завершения OpenAI.
+- В первую очередь сделать ясный выбор OpenAI режима и корректную маршрутизацию новых чатов между openai-codex и openai-siwc; не менять маршрут уже открытого диалога.
+- Отдельно показывать статус каждого grant и реальную доступность его каталога моделей. Отсутствие SIWC plan permission не должно скрывать или ломать Codex.
+- Free acceptance: войти обычным ChatGPT account через официальный Codex OAuth, увидеть Codex Free catalog, выбрать Codex mode, получить ответ и проверить DSH tool call. Это принимается как Codex Free, не как ChatGPT Free chat.
+- Plan acceptance: пройти Sign in with ChatGPT с явным согласием на plan usage, увидеть SIWC catalog только при выданном scope, выбрать этот режим, получить ответ, проверить DSH tool call и отобразить usage/status. Если permission не выдан, режим явно disabled с причиной.
+- Не выпускать APK до изменения кода; не устанавливать APK без отдельного разрешения. Успешные unit tests/build не заменяют end-to-end проверку на тестовом телефоне.
