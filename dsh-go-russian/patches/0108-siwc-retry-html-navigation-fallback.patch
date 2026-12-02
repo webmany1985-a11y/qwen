@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -108,7 +108,15 @@
+@@ -108,3 +108,11 @@
  function redirectReply(res, url) {
 -  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
 +  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
@@ -14,7 +14,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
 +  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
  }
-@@ -260,7 +268,9 @@
+@@ -260,6 +260,8 @@
          }
          heldResponse = undefined
          report('callback_retry_redirect')
@@ -26,7 +26,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -258,8 +258,12 @@
+@@ -258,9 +258,13 @@
      const first = new URL(url)
      auths.push(first)
      browserFlow = (async () => {
@@ -34,9 +34,9 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -      assert.equal(firstReply.status, 302)
 -      const retry = new URL(firstReply.headers.location)
 +      assert.equal(firstReply.status, 200)
-+      assert.match(firstReply.headers['content-type'], /text\/html/)
++      assert.match(firstReply.headers['content-type'], /text\\/html/)
 +      assert.match(firstReply.text, /http-equiv="refresh"/)
-+      const navigation = firstReply.text.match(/window\.location\.replace\((.+?)\)<\/script>/)
++      const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
 +      assert.ok(navigation, 'retry page must include a script navigation fallback')
 +      const retry = new URL(JSON.parse(navigation[1]))
        auths.push(retry)
