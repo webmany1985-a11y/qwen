@@ -372,6 +372,7 @@ jobs:
           flutter test
           test/l10n
           test/providers/subscription_copy_retry_test.dart
+          test/providers/siwc_retry_browser_lifecycle_test.dart
           test/state/android_features_test.dart
           test/access/access_harmony_test.dart
           test/wallpaper/wallpaper_search_test.dart
