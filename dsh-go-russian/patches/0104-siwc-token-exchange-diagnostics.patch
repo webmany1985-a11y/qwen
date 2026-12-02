@@ -47,14 +47,14 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +        throw cause
 +      }
 +      report('identity_verified')
-@@ -457,2 +479,3 @@
+@@ -457,2 +482,3 @@
        await storage(() => store.save(next))
 +      report('grant_saved')
        grant = next
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -244,10 +244,14 @@
+@@ -244,10 +248,14 @@
  test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
    const auths = []
 +  const diagnostics = []
