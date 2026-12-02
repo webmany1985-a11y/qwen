@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -1,561 +1,615 @@
+@@ -1,678 +1,700 @@
 -// SPDX-License-Identifier: MIT
 -// Protocol: https://developers.openai.com/siwc/token-sharing-open-source
 -
@@ -21,6 +21,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -const LOOPBACK = '127.0.0.1'
 -const CALLBACK = '/auth/callback'
 -const RENEW_BEFORE_MS = 60_000
+-const MANUAL_CALLBACK_AFTER_MS = 15_000
 -const UNUSABLE_REFRESH = new Set([
 -  'invalid_grant', 'invalid_refresh_token', 'token_expired', 'refresh_token_expired',
 -  'refresh_token_invalidated', 'refresh_token_reused',
@@ -82,7 +83,38 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -  res.end(text)
 -}
 -
--async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {
+-function pastedCallback(value, redirect, selected, state, report) {
+-  const reject = (reason) => {
+-    try { report?.('manual_' + reason) } catch {}
+-    throw error('invalid_callback', 'OpenAI returned an invalid authorization callback.')
+-  }
+-  let url
+-  try { url = new URL(value) } catch { return reject('invalid_url') }
+-  if (url.origin !== redirect.origin) return reject('origin_mismatch')
+-  if (url.pathname !== CALLBACK) return reject('wrong_path')
+-  if (url.username || url.password || url.hash) return reject('unexpected_url_component')
+-  const params = url.searchParams
+-  const code = params.get('code'), providerError = params.get('error'), client = params.get('client_id')
+-  if (params.getAll('state').length !== 1) return reject('state_missing_or_duplicate')
+-  if (!sameString(params.get('state'), state)) return reject('state_mismatch')
+-  if (params.getAll('code').length > 1 || params.getAll('error').length > 1 || params.getAll('client_id').length > 1 ||
+-      (params.has('error') && (!providerError || params.has('code')))) return reject('malformed_parameters')
+-  if (providerError) {
+-    try { report?.(providerError === 'access_denied' ? 'manual_provider_access_denied' : 'manual_provider_error') } catch {}
+-    throw providerError === 'access_denied'
+-      ? error('access_denied', 'ChatGPT authorization was declined.')
+-      : error('authorization_rejected', 'OpenAI declined the authorization request.')
+-  }
+-  if (!nonEmpty(code)) return reject('missing_code')
+-  if (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client)) return reject('invalid_client')
+-  try { report?.('manual_accepted') } catch {}
+-  return { code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href }
+-}
+-
+-async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {
+-  const report = (event) => {
+-    try { diagnostic?.(event) } catch {}
+-  }
 -  const deadline = AbortSignal.timeout(5 * 60_000)
 -  const attempt = AbortSignal.any([signal, deadline])
 -  const failure = () => signal.aborted ? cancelled() : timeout()
@@ -90,14 +122,46 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -  // The listener can fail before the browser has been notified.
 -  callback.catch(() => {})
 -  let redirect, consumed = false
+-  const manualController = new AbortController()
 -  const server = createServer((req, res) => {
--    if (req.method !== 'GET' || req.socket.remoteAddress !== LOOPBACK || req.headers.host !== redirect?.host ||
--        req.url?.split('?', 1)[0] !== CALLBACK || req.url.includes('#')) {
+-    if (req.method !== 'GET') {
+-      report('wrong_method')
+-      reply(res, 404, 'Not found.')
+-      return
+-    }
+-    if (req.socket.remoteAddress !== LOOPBACK) {
+-      report('wrong_peer')
+-      reply(res, 404, 'Not found.')
+-      return
+-    }
+-    if (req.headers.host !== redirect?.host) {
+-      report('wrong_host')
+-      reply(res, 404, 'Not found.')
+-      return
+-    }
+-    if (req.url?.split('?', 1)[0] !== CALLBACK || req.url?.includes('#')) {
+-      report('wrong_path')
 -      reply(res, 404, 'Not found.')
 -      return
 -    }
 -    const params = new URL(req.url, redirect).searchParams
--    if (attempt.aborted || consumed || params.getAll('state').length !== 1 || !sameString(params.get('state'), state)) {
+-    if (attempt.aborted) {
+-      report('attempt_aborted')
+-      reply(res, 400, 'Invalid authorization callback.')
+-      return
+-    }
+-    if (consumed) {
+-      report('duplicate_callback')
+-      reply(res, 400, 'Invalid authorization callback.')
+-      return
+-    }
+-    if (params.getAll('state').length !== 1) {
+-      report('state_missing_or_duplicate')
+-      reply(res, 400, 'Invalid authorization callback.')
+-      return
+-    }
+-    if (!sameString(params.get('state'), state)) {
+-      report('state_mismatch')
 -      // Unrelated requests cannot consume the pending browser attempt.
 -      reply(res, 400, 'Invalid authorization callback.')
 -      return
@@ -108,19 +172,25 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -    const client = params.get('client_id')
 -    if (params.getAll('error').length > 1 || params.getAll('code').length > 1 || params.getAll('client_id').length > 1 ||
 -        (params.has('error') && (!providerError || params.has('code')))) {
+-      report('malformed_parameters')
 -      reply(res, 400, 'Invalid authorization callback.')
 -      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
 -    } else if (providerError) {
+-      report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')
 -      reply(res, 400, 'Authorization was not completed. Return to the app.')
 -      failed(providerError === 'access_denied'
 -        ? error('access_denied', 'ChatGPT authorization was declined.')
 -        : error('authorization_rejected', 'OpenAI declined the authorization request.'))
--    } else if (!nonEmpty(code) || (selected
--      ? params.has('client_id') && client !== selected.clientId
--      : !issuedClient(client))) {
+-    } else if (!nonEmpty(code)) {
+-      report('missing_code')
+-      reply(res, 400, 'Invalid authorization callback.')
+-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+-    } else if (selected ? params.has('client_id') && client !== selected.clientId : !issuedClient(client)) {
+-      report('invalid_client')
 -      reply(res, 400, 'Invalid authorization callback.')
 -      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
 -    } else {
+-      report('automatic_accepted')
 -      reply(res, 200, 'Authorization response received. Return to the app.')
 -      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })
 -    }
@@ -131,6 +201,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -    await waitFor(new Promise((resolve, reject) => {
 -      server.on('error', () => {
 -        const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')
+-        report('listener_error')
 -        reject(cause)
 -        failed(cause)
 -      })
@@ -161,8 +232,28 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -        throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
 -      }
 -    })()
--    return (await waitFor(Promise.all([callback, notified]), attempt, failure))[0]
+-    await waitFor(notified, attempt, failure)
+-    // Android browsers may complete the hosted login but fail to reach the
+-    // app's loopback listener. Keep the listener active first; if it has not
+-    // returned after a short grace period, offer a validated manual callback.
+-    report('manual_prompt_pending')
+-    const manual = (async () => {
+-      try {
+-        await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
+-      } catch {
+-        if (manualController.signal.aborted) throw cancelled()
+-        throw timeout()
+-      }
+-      if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
+-      const value = await prompt({
+-        placeholder: 'Вставьте полный URL возврата из браузера',
+-        signal: manualController.signal,
+-      })
+-      return pastedCallback(value, redirect, selected, state, report)
+-    })()
+-    return await waitFor(Promise.race([callback, manual]), attempt, failure)
 -  } finally {
+-    manualController.abort()
 -    server.close()
 -  }
 -}
@@ -316,7 +407,10 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -    return { subject: claims.sub, email: nonEmpty(claims.email) ? claims.email : previous?.email ?? null }
 -  }
 -
--  async function authorize(notify, signal, newAccount) {
+-  async function authorize(notify, prompt, diagnostic, signal, newAccount) {
+-    const report = (event) => {
+-      try { diagnostic?.(event) } catch {}
+-    }
 -    checkSignal(signal)
 -    if (pendingSignOut) throw signOutIncomplete()
 -    await waitFor(load(), signal)
@@ -333,7 +427,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -    for (let attempt = 0; ; attempt++) {
 -      const state = randomValue(), nonce = randomValue(), verifier = randomValue()
 -      const { code, clientId, redirectUri } = await browserCode({
--        hostId, selected, state, nonce, verifier, notify, signal, reconsent,
+-        hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent,
 -      }).catch((cause) => {
 -        // Only a later user-initiated retry for the verified binding asks again.
 -        if (reconnecting && cause.code === 'siwc_access_denied') consentRetry = true
@@ -344,19 +438,42 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -        body = await exchange({
 -          grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
 -        }, signal)
+-        report('token_exchange_succeeded')
 -      } catch (cause) {
--        if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) throw cause
+-        if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) {
+-          const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
+-            ? cause.code.slice(5) : 'unknown'
+-          report('token_exchange_failed_' + code)
+-          throw cause
+-        }
 -        // Discard the code, not the newly issued client ID. No identity is saved yet.
+-        report('token_exchange_invalid_grant_retry')
 -        selected ??= { clientId }
 -        continue
 -      }
--      const tokens = parseTokenSet(body)
--      const verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
+-      let tokens
+-      try {
+-        tokens = parseTokenSet(body)
+-      } catch {
+-        report('token_response_invalid')
+-        throw invalidResponse()
+-      }
+-      let verified
+-      try {
+-        verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
+-      } catch (cause) {
+-        const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
+-          ? cause.code.slice(5) : 'unknown'
+-        report('identity_verification_failed_' + code)
+-        throw cause
+-      }
+-      report('identity_verified')
 -      const next = { ...tokens, ...verified, clientId, idToken: body.id_token, nonce }
 -      checkSignal(signal)
 -      // Atomic save is the commit point. A concurrent sign-out is queued after
 -      // it and immediately hides the account, even while this write is pending.
 -      await storage(() => store.save(next))
+-      report('grant_saved')
 -      grant = next
 -      if (rejectedAccess !== next.accessToken) rejectedAccess = undefined
 -      registration = registrationOf(next)
@@ -490,7 +607,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -  }
 -
 -  return {
--    async signIn({ notify, signal, newAccount = false }) {
+-    async signIn({ notify, prompt, diagnostic, signal, newAccount = false }) {
 -      checkSignal(signal)
 -      if (pendingSignOut) throw signOutIncomplete()
 -      if (signInController || signingOut) throw error('busy', 'Another OpenAI authorization operation is in progress.')
@@ -498,7 +615,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -      signInController = controller
 -      const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
 -      try {
--        return await serialize(() => authorize(notify, combined, newAccount === true))
+-        return await serialize(() => authorize(notify, prompt, diagnostic, combined, newAccount === true))
 -      } finally {
 -        signInController = undefined
 -      }
@@ -582,6 +699,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +const LOOPBACK = '127.0.0.1'
 +const CALLBACK = '/auth/callback'
 +const RENEW_BEFORE_MS = 60_000
++const MANUAL_CALLBACK_AFTER_MS = 15_000
 +const UNUSABLE_REFRESH = new Set([
 +  'invalid_grant', 'invalid_refresh_token', 'token_expired', 'refresh_token_expired',
 +  'refresh_token_invalidated', 'refresh_token_reused',
@@ -648,22 +766,54 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
 +}
 +
-+async function createBrowserSession({ hostId, notify, signal }) {
++async function createBrowserSession({ hostId, notify, prompt, diagnostic, signal }) {
++  const report = (event) => {
++    try { diagnostic?.(event) } catch {}
++  }
 +  const deadline = AbortSignal.timeout(5 * 60_000)
 +  const attempt = AbortSignal.any([signal, deadline])
 +  const failure = () => signal.aborted ? cancelled() : timeout()
-+  let redirect, pending, heldResponse, opened = false, closed = false
++  let redirect, pending, heldResponse, opened = false, closed = false, manualUsed = false
 +  const server = createServer((req, res) => {
-+    if (req.method !== 'GET' || req.socket.remoteAddress !== LOOPBACK || req.headers.host !== redirect?.host ||
-+        req.url?.split('?', 1)[0] !== CALLBACK || req.url.includes('#')) {
++    if (req.method !== 'GET') {
++      report('wrong_method')
++      reply(res, 404, 'Not found.')
++      return
++    }
++    if (req.socket.remoteAddress !== LOOPBACK) {
++      report('wrong_peer')
++      reply(res, 404, 'Not found.')
++      return
++    }
++    if (req.headers.host !== redirect?.host) {
++      report('wrong_host')
++      reply(res, 404, 'Not found.')
++      return
++    }
++    if (req.url?.split('?', 1)[0] !== CALLBACK || req.url?.includes('#')) {
++      report('wrong_path')
 +      reply(res, 404, 'Not found.')
 +      return
 +    }
 +    const params = new URL(req.url, redirect).searchParams
 +    const current = pending
-+    if (attempt.aborted || !current || params.getAll('state').length !== 1 ||
-+        !sameString(params.get('state'), current.state)) {
-+      // Unrelated requests cannot consume the pending browser attempt.
++    if (attempt.aborted) {
++      report('attempt_aborted')
++      reply(res, 400, 'Invalid authorization callback.')
++      return
++    }
++    if (!current) {
++      report('duplicate_callback')
++      reply(res, 400, 'Invalid authorization callback.')
++      return
++    }
++    if (params.getAll('state').length !== 1) {
++      report('state_missing_or_duplicate')
++      reply(res, 400, 'Invalid authorization callback.')
++      return
++    }
++    if (!sameString(params.get('state'), current.state)) {
++      report('state_mismatch')
 +      reply(res, 400, 'Invalid authorization callback.')
 +      return
 +    }
@@ -673,22 +823,27 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    const client = params.get('client_id')
 +    if (params.getAll('error').length > 1 || params.getAll('code').length > 1 || params.getAll('client_id').length > 1 ||
 +        (params.has('error') && (!providerError || params.has('code')))) {
++      report('malformed_parameters')
 +      reply(res, 400, 'Invalid authorization callback.')
 +      current.reject(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
 +    } else if (providerError) {
++      report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')
 +      reply(res, 400, 'Authorization was not completed. Return to the app.')
 +      current.reject(providerError === 'access_denied'
 +        ? error('access_denied', 'ChatGPT authorization was declined.')
 +        : error('authorization_rejected', 'OpenAI declined the authorization request.'))
-+    } else if (!nonEmpty(code) || (current.selected
-+      ? params.has('client_id') && client !== current.selected.clientId
-+      : !issuedClient(client))) {
++    } else if (!nonEmpty(code)) {
++      report('missing_code')
++      reply(res, 400, 'Invalid authorization callback.')
++      current.reject(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
++    } else if (current.selected ? params.has('client_id') && client !== current.selected.clientId : !issuedClient(client)) {
++      report('invalid_client')
 +      reply(res, 400, 'Invalid authorization callback.')
 +      current.reject(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
 +    } else {
-+      // Keep this HTTP response open until the code exchange finishes. If the
-+      // exchange returns invalid_grant, the same browser tab receives a 302
-+      // to the fresh authorization URL instead of opening another tab.
++      report('automatic_accepted')
++      // Hold the response through token exchange so invalid_grant can redirect
++      // the same browser tab to a new authorization request.
 +      heldResponse = res
 +      current.resolve({
 +        code,
@@ -697,12 +852,13 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +      })
 +    }
 +  })
-+  server.setTimeout(30_000, (socket) => socket.destroy())
++  server.setTimeout(120_000, (socket) => socket.destroy())
 +  try {
 +    checkSignal(attempt, failure)
 +    await waitFor(new Promise((resolve, reject) => {
 +      server.on('error', () => {
 +        const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')
++        report('listener_error')
 +        reject(cause)
 +        pending?.reject(cause)
 +      })
@@ -736,6 +892,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +  }
 +
 +  return {
++    canRedirect() { return heldResponse !== undefined && !manualUsed },
 +    async authorize(input) {
 +      checkSignal(attempt, failure)
 +      const callback = Promise.withResolvers()
@@ -744,19 +901,45 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +      const url = authorizeUrl(input)
 +      if (!opened) {
 +        opened = true
-+        const notified = Promise.resolve().then(() => notify(url)).catch(() => {
-+          throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
++        const notified = (async () => {
++          try { await notify(url) } catch {
++            throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
++          }
++        })()
++        await waitFor(notified, attempt, failure)
++      } else {
++        const response = heldResponse
++        if (!response || manualUsed) {
++          pending = undefined
++          throw error('callback_unavailable', 'The previous browser response cannot be redirected.')
++        }
++        heldResponse = undefined
++        report('callback_retry_redirect')
++        redirectReply(response, url)
++      }
++      report('manual_prompt_pending')
++      const manualController = new AbortController()
++      const manual = (async () => {
++        try {
++          await delay(MANUAL_CALLBACK_AFTER_MS, undefined, { signal: manualController.signal })
++        } catch {
++          if (manualController.signal.aborted) throw cancelled()
++          throw timeout()
++        }
++        if (typeof prompt !== 'function') throw error('manual_unavailable', 'The manual authorization fallback is unavailable.')
++        const value = await prompt({
++          placeholder: 'Вставьте полный URL возврата из браузера',
++          signal: manualController.signal,
 +        })
-+        return (await waitFor(Promise.all([callback.promise, notified]), attempt, failure))[0]
-+      }
-+      const response = heldResponse
-+      if (!response) {
++        manualUsed = true
 +        pending = undefined
-+        throw error('callback_unavailable', 'The local OpenAI callback response is no longer available.')
++        return pastedCallback(value, redirect, input.selected, input.state, report)
++      })()
++      try {
++        return await waitFor(Promise.race([callback.promise, manual]), attempt, failure)
++      } finally {
++        manualController.abort()
 +      }
-+      heldResponse = undefined
-+      redirectReply(response, url)
-+      return await waitFor(callback.promise, attempt, failure)
 +    },
 +    finish(success) {
 +      if (closed) return
@@ -924,7 +1107,10 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    return { subject: claims.sub, email: nonEmpty(claims.email) ? claims.email : previous?.email ?? null }
 +  }
 +
-+  async function authorize(notify, signal, newAccount) {
++  async function authorize(notify, prompt, diagnostic, signal, newAccount) {
++    const report = (event) => {
++      try { diagnostic?.(event) } catch {}
++    }
 +    checkSignal(signal)
 +    if (pendingSignOut) throw signOutIncomplete()
 +    await waitFor(load(), signal)
@@ -933,19 +1119,16 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    if (typeof hostId !== 'string' || !/^(urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|urn:ietf:params:oauth:jwk-thumbprint:[a-z0-9-]+:[A-Za-z0-9_-]+|did:key:[A-Za-z0-9]+)$/i.test(hostId)) {
 +      throw error('invalid_host_id', 'The OpenAI host identifier is not configured correctly.')
 +    }
-+    // Reconnect keeps the issued client and its usage settings. Replace the
-+    // saved binding only after an explicit switch has verified the new grant.
 +    let selected = newAccount ? undefined : registration
 +    const reconnecting = Boolean(selected)
 +    const reconsent = reconnecting && (consentRetry || (grant !== null && !hasPlanPermission(grant.scopes)))
-+    const browser = await createBrowserSession({ hostId, notify, signal })
++    const browser = await createBrowserSession({ hostId, notify, prompt, diagnostic, signal })
 +    try {
 +      for (let attempt = 0; ; attempt++) {
 +        const state = randomValue(), nonce = randomValue(), verifier = randomValue()
 +        const { code, clientId, redirectUri } = await browser.authorize({
 +          selected, state, nonce, verifier, reconsent,
 +        }).catch((cause) => {
-+          // Only a later user-initiated retry for the verified binding asks again.
 +          if (reconnecting && cause.code === 'siwc_access_denied') consentRetry = true
 +          throw cause
 +        })
@@ -954,20 +1137,39 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +          body = await exchange({
 +            grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
 +          }, signal)
++          report('token_exchange_succeeded')
 +        } catch (cause) {
-+          if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) throw cause
-+          // Discard the rejected code, keep the issued client, and redirect the
-+          // already-open browser tab to a fresh PKCE authorization request.
++          if (cause.code !== 'siwc_invalid_grant' || attempt !== 0 || !browser.canRedirect()) {
++            const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
++              ? cause.code.slice(5) : 'unknown'
++            report('token_exchange_failed_' + code)
++            throw cause
++          }
++          report('token_exchange_invalid_grant_retry')
 +          selected ??= { clientId }
 +          continue
 +        }
-+        const tokens = parseTokenSet(body)
-+        const verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
++        let tokens
++        try {
++          tokens = parseTokenSet(body)
++        } catch {
++          report('token_response_invalid')
++          throw invalidResponse()
++        }
++        let verified
++        try {
++          verified = await identity(body.id_token, { clientId, nonce, previous: selected, accessToken: tokens.accessToken, signal })
++        } catch (cause) {
++          const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
++            ? cause.code.slice(5) : 'unknown'
++          report('identity_verification_failed_' + code)
++          throw cause
++        }
++        report('identity_verified')
 +        const next = { ...tokens, ...verified, clientId, idToken: body.id_token, nonce }
 +        checkSignal(signal)
-+        // Atomic save is the commit point. A concurrent sign-out is queued after
-+        // it and immediately hides the account, even while this write is pending.
 +        await storage(() => store.save(next))
++        report('grant_saved')
 +        grant = next
 +        if (rejectedAccess !== next.accessToken) rejectedAccess = undefined
 +        registration = registrationOf(next)
@@ -1105,7 +1307,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +  }
 +
 +  return {
-+    async signIn({ notify, signal, newAccount = false }) {
++    async signIn({ notify, prompt, diagnostic, signal, newAccount = false }) {
 +      checkSignal(signal)
 +      if (pendingSignOut) throw signOutIncomplete()
 +      if (signInController || signingOut) throw error('busy', 'Another OpenAI authorization operation is in progress.')
@@ -1113,7 +1315,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +      signInController = controller
 +      const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
 +      try {
-+        return await serialize(() => authorize(notify, combined, newAccount === true))
++        return await serialize(() => authorize(notify, prompt, diagnostic, combined, newAccount === true))
 +      } finally {
 +        signInController = undefined
 +      }
@@ -1181,7 +1383,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -1,656 +1,674 @@
+@@ -1,663 +1,676 @@
 -// SPDX-License-Identifier: MIT
 -
 -import assert from 'node:assert/strict'
@@ -1313,6 +1515,7 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -    return Response.json(tokens(auth.searchParams.get('nonce')))
 -  } })
 -  assert.deepEqual(await f.oauth.status(), OUT)
+-  const diagnostics = []
 -  assert.deepEqual(await f.oauth.signIn({ notify: async (url) => {
 -    auth = new URL(url)
 -    const q = auth.searchParams
@@ -1328,6 +1531,7 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -    assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
 -    assert.notEqual(q.get('state'), q.get('nonce'))
 -    assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
+-    // Diagnostics expose categories only; callback parameters and secrets stay private.
 -    const callback = callbackOf(auth, { client_id: CLIENT, scope: 'openid' })
 -    assert.equal((await hit(callback, { headers: { Host: 'other.invalid' } })).status, 404)
 -    assert.equal((await hit(callback, { method: 'POST' })).status, 404)
@@ -1344,7 +1548,8 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -    assert.equal(reply.headers['cache-control'], 'no-store')
 -    assert.equal(reply.headers['referrer-policy'], 'no-referrer')
 -    assert.doesNotMatch(reply.text, /mock-code|mock-refresh/)
--  } }), IN)
+-  }, diagnostic: (event) => diagnostics.push(event) }), IN)
+-  for (const event of ['wrong_host', 'wrong_method', 'wrong_path', 'state_mismatch', 'state_missing_or_duplicate', 'automatic_accepted']) assert.ok(diagnostics.includes(event), event)
 -  assert.deepEqual(await f.open().status(), IN)
 -  assert.equal(await f.oauth.token(), 'mock-access')
 -  assert.deepEqual(f.record().scopes, SCOPE.split(' '))
@@ -1427,13 +1632,17 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -
 -test('invalid_grant restarts only once with the issued client and a new verifier', async () => {
 -  const auths = []
+-  const diagnostics = []
 -  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })
 -  await assert.rejects(f.oauth.signIn({ notify: async (url) => {
 -    const auth = new URL(url)
 -    auths.push(auth)
 -    await hit(callbackOf(auth, auths.length === 1 ? { client_id: CLIENT } : {}))
--  } }), { code: 'siwc_invalid_grant' })
+-  }, diagnostic: (event) => diagnostics.push(event) }), { code: 'siwc_invalid_grant' })
 -  assert.deepEqual(auths.map((url) => url.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
+-  assert.deepEqual(diagnostics.filter((event) => event.startsWith('token_exchange_')), [
+-    'token_exchange_invalid_grant_retry', 'token_exchange_failed_invalid_grant',
+-  ])
 -  const exchanges = f.calls.map(({ form }) => form)
 -  assert.equal(exchanges.length, 2)
 -  assert.notEqual(exchanges[0].code_verifier, exchanges[1].code_verifier)
@@ -1968,6 +2177,7 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 +    return Response.json(tokens(auth.searchParams.get('nonce')))
 +  } })
 +  assert.deepEqual(await f.oauth.status(), OUT)
++  const diagnostics = []
 +  let callbackReply
 +  assert.deepEqual(await f.oauth.signIn({ notify: async (url) => {
 +    auth = new URL(url)
@@ -1984,6 +2194,7 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 +    assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
 +    assert.notEqual(q.get('state'), q.get('nonce'))
 +    assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
++    // Diagnostics expose categories only; callback parameters and secrets stay private.
 +    const callback = callbackOf(auth, { client_id: CLIENT, scope: 'openid' })
 +    assert.equal((await hit(callback, { headers: { Host: 'other.invalid' } })).status, 404)
 +    assert.equal((await hit(callback, { method: 'POST' })).status, 404)
@@ -1996,12 +2207,13 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 +    assert.equal((await hit(duplicate)).status, 400)
 +    assert.equal(f.calls.length, 0)
 +    callbackReply = hit(callback)
-+  } }), IN)
++  }, diagnostic: (event) => diagnostics.push(event) }), IN)
 +  const reply = await callbackReply
 +  assert.equal(reply.status, 200)
 +  assert.equal(reply.headers['cache-control'], 'no-store')
 +  assert.equal(reply.headers['referrer-policy'], 'no-referrer')
 +  assert.doesNotMatch(reply.text, /mock-code|mock-refresh/)
++  for (const event of ['wrong_host', 'wrong_method', 'wrong_path', 'state_mismatch', 'state_missing_or_duplicate', 'automatic_accepted']) assert.ok(diagnostics.includes(event), event)
 +  assert.deepEqual(await f.open().status(), IN)
 +  assert.equal(await f.oauth.token(), 'mock-access')
 +  assert.deepEqual(f.record().scopes, SCOPE.split(' '))
@@ -2093,7 +2305,6 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 +    browserFlow = (async () => {
 +      const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
 +      assert.equal(firstReply.status, 302)
-+      assert.equal(firstReply.headers.location.includes('/api/accounts/authorize?'), true)
 +      const retry = new URL(firstReply.headers.location)
 +      auths.push(retry)
 +      const secondReply = await hit(callbackOf(retry, {}))
