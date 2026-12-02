@@ -478,7 +478,14 @@ jobs:
                   maven { url = uri("https://maven.aliyun.com/repository/google") }
                   maven { url = uri("https://maven.aliyun.com/repository/central") }
               }
-              settings.dependencyResolutionManagement.repositories {
+          }
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+              }
+              project.repositories {
                   maven { url = uri("https://maven.aliyun.com/repository/google") }
                   maven { url = uri("https://maven.aliyun.com/repository/central") }
               }
@@ -569,3 +576,4 @@ jobs:
             --notes "Russian-localized DSH Go 1.4.1 ARM64 side-by-side test APK (io.github.ccch1mneyyy.dsh_app.test), signed with the persistent integration key. It does not replace the official app. SHA-256 is included in SHA256SUMS."
 # Rebuild trigger after persistent signing key setup
 # Rebuild trigger for SIWC token-exchange diagnostics 0104
+# Rebuild trigger for SIWC retry browser lifecycle 0105 and project buildscript mirrors
