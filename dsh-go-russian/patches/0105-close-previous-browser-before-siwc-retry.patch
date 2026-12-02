@@ -26,7 +26,7 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
  import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
  import 'package:dsh_app/state/subscriptions_state.dart';
  import 'package:dsh_app/ui/providers/subscription_sheet.dart';
-@@ -207,4 +208,42 @@
+@@ -206,4 +207,42 @@
        }
      });
    }
