@@ -1,7 +1,7 @@
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt
-@@ -39,6 +39,15 @@ class MainActivity : FlutterActivity() {
+@@ -39,6 +39,18 @@ class MainActivity : FlutterActivity() {
      private val assistantMain = Handler(Looper.getMainLooper())
      private var assistantYield: MethodChannel.Result? = null
      private val assistantYieldTimeout = Runnable { finishAssistantYield(false) }
@@ -20,13 +20,13 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainA
  
      /** The selection toolbar's text actions, asked of the engine once (see [CachedTextActions]). */
      private var textActions: CachedTextActions? = null
-@@ -112,6 +121,7 @@ class MainActivity : FlutterActivity() {
+@@ -112,4 +124,5 @@ class MainActivity : FlutterActivity() {
          io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.get(applicationContext).restoreKeptChannel()
          inForeground = true
 +        finishBringToFront()
          // Another app may have been changed meanwhile.
          textActions?.forget()
-@@ -247,11 +257,25 @@ class MainActivity : FlutterActivity() {
+@@ -247,8 +260,21 @@ class MainActivity : FlutterActivity() {
                  }
                  "bringToFront" -> {
 -                    startActivity(
@@ -53,7 +53,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainA
 +                        }
 +                    }
                  }
-@@ -270,6 +294,7 @@ class MainActivity : FlutterActivity() {
+@@ -270,5 +296,6 @@ class MainActivity : FlutterActivity() {
      override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
          finishAssistantYield(false)
 +        finishBringToFront()
@@ -63,13 +63,13 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainA
 diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/test/providers/siwc_retry_browser_lifecycle_test.dart
 --- a/app/test/providers/siwc_retry_browser_lifecycle_test.dart
 +++ b/app/test/providers/siwc_retry_browser_lifecycle_test.dart
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +import 'dart:async';
 +
  import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
  import 'package:dsh_app/state/app_foreground.dart';
  import 'package:dsh_app/state/subscriptions_state.dart';
-@@ -29,7 +30,8 @@ void main() {
+@@ -29,6 +31,7 @@ void main() {
        ],
      );
      final browser = FakeBrowser();
@@ -86,7 +86,7 @@ diff --git a/app/test/providers/siwc_retry_browser_lifecycle_test.dart b/app/tes
          ],
        ),
      );
-@@ -54,7 +56,9 @@ void main() {
+@@ -54,7 +57,10 @@ void main() {
      await tester.pump();
      await tester.pump(const Duration(milliseconds: 400));
      expect(foregroundCalls, 1);
