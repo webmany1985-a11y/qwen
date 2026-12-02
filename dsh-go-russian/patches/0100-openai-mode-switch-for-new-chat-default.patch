@@ -1,7 +1,7 @@
 diff --git a/app/lib/ui/providers/new_chat_defaults_card.dart b/app/lib/ui/providers/new_chat_defaults_card.dart
 --- a/app/lib/ui/providers/new_chat_defaults_card.dart
 +++ b/app/lib/ui/providers/new_chat_defaults_card.dart
-@@ -104,6 +104,22 @@
+@@ -104,6 +104,24 @@
      }
      await _save(snapshot, picked!, remember);
    }
@@ -26,7 +26,7 @@ diff --git a/app/lib/ui/providers/new_chat_defaults_card.dart b/app/lib/ui/provi
  
    @override
    Widget build(BuildContext context) {
-@@ -124,6 +140,14 @@
+@@ -124,6 +140,12 @@
      final editable = writable && !_saving;
      final modeEditable = editable && isValidModelSelection(catalog, selection);
      final available = findModel(catalog, selection);
@@ -39,7 +39,7 @@ diff --git a/app/lib/ui/providers/new_chat_defaults_card.dart b/app/lib/ui/provi
      final description = selection == null
          ? l10n.viewModelSelect
          : [
-@@ -164,6 +188,18 @@
+@@ -164,6 +188,21 @@
                      onChanged: !modeEditable || selection == null ? null : (value) => _save(settings, selection, value),
                    ),
                  ),
@@ -61,7 +61,7 @@ diff --git a/app/lib/ui/providers/new_chat_defaults_card.dart b/app/lib/ui/provi
                ListPageRow(
                  icon: AppIcons.model,
                  title: description,
-@@ -201,6 +237,8 @@
+@@ -201,5 +237,7 @@
              ],
            ),
            FeatureNote(l10n.engineNewChatDefaultsHint),
