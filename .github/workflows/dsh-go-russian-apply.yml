@@ -264,6 +264,21 @@ jobs:
         with:
           node-version: 22
 
+      - name: Align upstream OAuth test with the explicit Codex route label
+        working-directory: upstream/app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("tool/engine_auth/bridge.test.mjs")
+          text = path.read_text(encoding="utf-8")
+          old = "settings.user, { providers: { 'openai-codex': { displayName: 'ChatGPT' } } }"
+          new = "settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } }"
+          if text.count(old) != 1:
+              raise SystemExit("Expected exactly one stale Codex display-name assertion")
+          path.write_text(text.replace(old, new), encoding="utf-8")
+          print("CODEX_OAUTH_TEST_EXPECTATION_ALIGNED")
+          PY
+
       - name: Run OAuth bridge and SIWC regression tests
         working-directory: upstream/app
         run: >-
