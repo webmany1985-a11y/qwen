@@ -1,0 +1,25 @@
+diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
+--- a/app/assets/engine/auth/siwc/oauth.mjs
++++ b/app/assets/engine/auth/siwc/oauth.mjs
+@@ -108,7 +108,15 @@
+ function redirectReply(res, url) {
+-  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
++  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
++  const scriptTarget = JSON.stringify(url).replace(/</g, '\\u003c')
++  const page = '<!doctype html><html><head><meta charset="utf-8">' +
++    '<meta name="referrer" content="no-referrer">' +
++    '<meta http-equiv="refresh" content="0;url=' + target + '">' +
++    '<title>Continue ChatGPT authorization</title></head><body>' +
++    '<p>Continuing ChatGPT authorization.</p><p><a href="' + target + '">Continue</a></p>' +
++    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
++  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
+ }
+@@ -260,7 +268,9 @@
+         }
+         heldResponse = undefined
+         report('callback_retry_redirect')
++        response.once('finish', () => report('callback_retry_response_finished'))
+         redirectReply(response, url)
++        report('callback_retry_page_sent')
+       }
+       report('manual_prompt_pending')
