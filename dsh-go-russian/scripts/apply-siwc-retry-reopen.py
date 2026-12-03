@@ -218,6 +218,12 @@ tests.write_text(source, encoding="utf-8")
 bridge = root / "app/assets/engine/auth/bridge.mjs"
 replace_once(
     bridge,
+    """diagnostic: (event) => this.#log(`openai-siwc: callback ${event}`),""",
+    """diagnostic: (event) => this.#log(`openai-siwc: attempt=${attempt.id} event=${event}`),""",
+    "correlate SIWC OAuth diagnostics to the appAuth attempt",
+)
+replace_once(
+    bridge,
     """  async #runSiwc(attempt, siwc, newAccount) {
     try {
       await siwc.oauth.signIn({""",
