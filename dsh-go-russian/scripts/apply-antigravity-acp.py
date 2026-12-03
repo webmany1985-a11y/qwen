@@ -306,6 +306,13 @@ once(client_path,
             if (!child.stdin || !child.stdout)""",
     "instrument subprocess stdio")
 once(client_path,
+    "            const connection = connectTransport(child.stdout, child.stdin, (event) => this.onUpdate?.(event), (request) => this.onPermission?.(request));",
+    """            stage = 'connect_transport';
+            this.lastStage = stage;
+            this.notify('[ACP_DIAG] stage=' + stage);
+            const connection = connectTransport(child.stdout, child.stdin, (event) => this.onUpdate?.(event), (request) => this.onPermission?.(request));""",
+    "instrument ACP transport connection")
+once(client_path,
     "            const init = await this.bounded(connection.agent.request(methods.agent.initialize, {",
     """            stage = 'initialize_request';
             this.lastStage = stage;
