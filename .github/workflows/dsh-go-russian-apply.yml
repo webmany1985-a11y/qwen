@@ -394,6 +394,14 @@ jobs:
           test/settings/chat_suggestions_test.dart
           test/tavern/tavern_session_usage_test.dart
 
+      - name: Integrate official Antigravity ACP Android provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          python localization/dsh-go-russian/scripts/apply-antigravity-acp.py upstream
+          bash -n upstream/runtime/build-runtime.sh
+          python3 -m py_compile upstream/runtime/lib/rtbuild.py
+
       - name: Upload integrated source tree
         uses: actions/upload-artifact@v4
         with:
@@ -413,6 +421,37 @@ jobs:
         working-directory: upstream
         run: runtime/build-runtime.sh arm64-v8a
         timeout-minutes: 60
+
+      - name: Verify Antigravity ACP provider in Android runtime
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, tarfile
+          manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
+          manifest = json.loads(manifest_path.read_text())
+          if manifest.get("antigravityAcp") != "0.3.7":
+              raise SystemExit("Antigravity ACP version is absent from runtime manifest")
+          archive_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz")
+          with tarfile.open(archive_path, "r:xz") as archive:
+              def read(name):
+                  item = archive.extractfile(name)
+                  if item is None:
+                      raise SystemExit(f"missing runtime entry: {name}")
+                  return item.read()
+              package = json.loads(read("opt/dsh/node_modules/dsh-antigravity-acp/package.json"))
+              if package.get("version") != "0.3.7":
+                  raise SystemExit("wrong Antigravity ACP package in rootfs")
+              patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
+              for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default"):
+                  if marker not in patch:
+                      raise SystemExit(f"missing Cordis provider row: {marker}")
+              opener = read("usr/local/bin/xdg-open").decode()
+              if "/system/bin/am start" not in opener:
+                  raise SystemExit("Android browser handoff script is missing")
+          print("ANTIGRAVITY_ACP_ROOTFS_OK version=0.3.7")
+          PY
 
       - name: Install host-architecture DSH for auth smoke
         working-directory: upstream
