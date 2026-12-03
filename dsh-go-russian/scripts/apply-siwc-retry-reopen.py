@@ -49,7 +49,7 @@ replace_once(
 source = tests.read_text(encoding="utf-8")
 dynamic_pattern = r"test\('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async \(\) => \{.*?\n\}\)\s*(?=test\('validated existing client)"
 dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and accepts the loopback callback', async () => {
-  let auth, callbackReply, callbackFlow, callbackError
+  let auth, callbackReply
   const diagnostics = []
   const f = fixture({ exchange: (form) => {
     assert.deepEqual(form, {
@@ -61,16 +61,14 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
     return Response.json(tokens(auth.searchParams.get('nonce')))
   } })
   assert.deepEqual(await f.oauth.status(), OUT)
-  const result = await f.oauth.signIn({ notify: (url) => {
-    auth = new URL(url)
-    callbackFlow = hit(callbackOf(auth, { client_id: CLIENT, scope: 'openid' }))
-      .then((reply) => { callbackReply = reply })
-      .catch((error) => { callbackError = error })
-  }, diagnostic: (event) => diagnostics.push(event) })
-  await callbackFlow
-  assert.equal(callbackError, undefined)
-  const q = auth.searchParams
-  assert.equal(auth.origin + auth.pathname, AUTHORIZE)
+  const signIn = f.oauth.signIn({ notify: async (url) => { auth = url },
+    diagnostic: (event) => diagnostics.push(event) })
+  await new Promise((resolve) => setImmediate(resolve))
+  const parsed = new URL(auth)
+  callbackReply = await hit(callbackOf(parsed, { client_id: CLIENT, scope: 'openid' }))
+  const result = await signIn
+  const q = parsed.searchParams
+  assert.equal(parsed.origin + parsed.pathname, AUTHORIZE)
   assert.equal(q.get('client_id'), 'dynamic_agent_client')
   assert.equal(q.get('agent_name_hint'), 'DSH Go')
   assert.equal(q.get('ext_agent_host_id'), HOST)
