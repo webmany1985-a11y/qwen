@@ -159,6 +159,7 @@ jobs:
             echo "::endgroup::"
           done
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
+          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-retry-reopen.py"
           python - <<'PY'
           from pathlib import Path
 
@@ -215,7 +216,7 @@ jobs:
                   "token_exchange_failed_",
                   "token_endpoint_failure_status_",
                   "token_exchange_invalid_grant_retry",
-                  "callback_retry_redirect",
+                  "callback_retry_reopened",
                   "callback_retry_page_sent",
                   "callback_retry_response_finished",
                   "token_response_invalid",
