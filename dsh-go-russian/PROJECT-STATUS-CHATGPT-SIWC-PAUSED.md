@@ -311,3 +311,17 @@ Workflow run: https://github.com/webmany1985-a11y/qwen/actions/runs/47118107176
 - Android NDK setup and persistent release-signing configuration: passed.
 - Final `tooling/build-apk.sh --no-companion --side` step is still running. No APK hash or release URL exists yet; do not report the APK as complete until the workflow's APK verification and release steps finish.
 - Device-side Google OAuth and actual Antigravity generation have not been tested; no phone installation or device command was run.
+
+
+### Gemini / Antigravity ARM64 APK published — 2026-12-03
+
+- GitHub Actions run 47118107176 completed with `success` (commit `bf13ca2d4e0d9ed3282d118e494ff5611152ad93`).
+- The Antigravity ACP Android runtime build, runtime verification, DSH auth bridge smoke test, Android release signing setup, release APK build, APK existence/hash check, and SIWC diagnostic asset verification all passed.
+- Release tag: `dsh-go-1.4.1-russian-47118107176`.
+- Release page: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47118107176
+- APK: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47118107176/app-arm64-release.apk
+- SHA256SUMS: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47118107176/SHA256SUMS
+- APK SHA-256: `e5c9ac79e928a810f7b8bc174af110ac96c8c290ebcb32e190df9249b39b51a5`.
+- APK size: 230,466,064 bytes (about 220 MiB). Package is the side-by-side test package `io.github.ccch1mneyyy.dsh_app.test`; it does not replace the official DSH app.
+- Release assets were confirmed through the GitHub Releases API.
+- No APK installation, phone command, OAuth login, or device-side generation test has been performed. The binary and build-time checks are complete; actual Antigravity sign-in and a live prompt on Android remain unverified pending user-controlled installation/login.
