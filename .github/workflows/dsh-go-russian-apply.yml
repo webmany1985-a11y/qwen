@@ -222,6 +222,13 @@ jobs:
                   "identity_verification_failed_",
                   "identity_verified",
                   "grant_saved",
+                  "callback_listener_starting",
+                  "callback_listener_ready",
+                  "callback_state_accepted",
+                  "callback_code_accepted",
+                  "browser_callback_received",
+                  "token_exchange_started",
+                  "identity_verification_started",
               ),
               "upstream/app/assets/engine/auth/bridge.mjs": (
                   "diagnostic: (event) => this.#log",
