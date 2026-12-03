@@ -304,7 +304,7 @@ for marker in ('/antigravity-login', 'Войти через Google', 'activeConn
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r16}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
 ):
