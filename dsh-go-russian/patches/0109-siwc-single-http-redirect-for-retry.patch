@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -108,12 +108,7 @@
+@@ -108,11 +108,5 @@
  function redirectReply(res, url) {
 -  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 -  const scriptTarget = JSON.stringify(url).replace(/<\//g, '\\u003c')
@@ -19,7 +19,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -258,13 +258,9 @@
+@@ -258,13 +258,10 @@
      const first = new URL(url)
      auths.push(first)
      browserFlow = (async () => {
@@ -31,7 +31,7 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -      assert.ok(navigation, 'retry page must include a script navigation fallback')
 -      const retry = new URL(JSON.parse(navigation[1]))
 +      assert.equal(firstReply.status, 303)
-      assert.equal(new URL(firstReply.headers.location).origin, 'https://auth.openai.com')
++      assert.equal(new URL(firstReply.headers.location).origin, 'https://auth.openai.com')
 +      const retry = new URL(firstReply.headers.location)
        auths.push(retry)
        const secondReply = await hit(callbackOf(retry, {}))
