@@ -70,7 +70,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
   } })
   assert.deepEqual(await f.oauth.status(), OUT)
   let signInError
-  const signIn = f.oauth.signIn({ notify: async (url) => { auth = url },
+  const signIn = f.oauth.signIn({ notify: async (url) => { auth = new URL(url) },
     diagnostic: (event) => diagnostics.push(event) }).catch((cause) => {
       signInError = new Error(`SIWC test sign-in failed: ${cause?.code ?? 'unknown'}; events=${diagnostics.join(',')}`)
       return null
@@ -80,6 +80,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
   const parsed = new URL(auth)
   callbackReply = await hit(callbackOf(parsed, { client_id: CLIENT, scope: 'openid' }))
   const result = await signIn
+  assert.equal(signInError, undefined, signInError?.message)
   const q = parsed.searchParams
   assert.equal(parsed.origin + parsed.pathname, AUTHORIZE)
   assert.equal(q.get('client_id'), 'dynamic_agent_client')
