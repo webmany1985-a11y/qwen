@@ -145,7 +145,7 @@ replace_once(recipe,
 replace_once(build,
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
-  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'PY'
+  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" <<'PY'
 import pathlib, sys
 adapter = pathlib.Path(sys.argv[1])
 index = pathlib.Path(sys.argv[2])
@@ -205,6 +205,22 @@ if source.count(old) != 1:
     raise SystemExit(f"expected one adapter registration statement, found {source.count(old)}")
 source = source.replace(old, new, 1)
 index.write_text(source, encoding="utf-8")
+client = pathlib.Path(sys.argv[3])
+source = client.read_text(encoding="utf-8")
+old = "            void child.done.then(() => connection.close(), () => connection.close());"
+new = """            void child.done.then((result) => {
+                if (!this.disposed && !this.stopping)
+                    this.notify(`Official ACP subprocess exited (exitCode=${result.exitCode ?? 'unknown'}, signal=${result.signal ?? 'none'}, cancelled=${!!result.cancelled}).`);
+                connection.close();
+            }, (error) => {
+                if (!this.disposed && !this.stopping)
+                    this.notify(`Official ACP subprocess failed (${error instanceof Error ? error.name : 'unknown error'}).`);
+                connection.close();
+            });"""
+if source.count(old) != 1:
+    raise SystemExit(f"expected one ACP child completion hook, found {source.count(old)}")
+source = source.replace(old, new, 1)
+client.write_text(source, encoding="utf-8")
 for path, marker in ((adapter, "async login(signal)"), (index, "antigravity-login"), (index, "llm/adapters-updated")):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP login marker {marker} in {path}")
