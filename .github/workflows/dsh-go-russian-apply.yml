@@ -432,8 +432,8 @@ jobs:
           import json, pathlib, tarfile
           manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
           manifest = json.loads(manifest_path.read_text())
-          if not manifest.get("runtimeVersion", "").startswith("r17-dsh0.2.2-rc.1-"):
-              raise SystemExit("runtime manifest does not identify the Antigravity-enabled r17 recipe")
+          if not manifest.get("runtimeVersion", "").startswith("r18-dsh0.2.2-rc.1-"):
+              raise SystemExit("runtime manifest does not identify the fully instrumented Antigravity-enabled r18 recipe")
           archive_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz")
           with tarfile.open(archive_path, "r:xz") as archive:
               def read(name):
@@ -447,6 +447,20 @@ jobs:
               adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
               if "Gemini — войти через Google" not in adapter:
                   raise SystemExit("visible Gemini sign-in model or lazy model discovery patch is missing")
+              client = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/client.js").decode()
+              installer = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/installer.js").decode()
+              config = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/config.js").decode()
+              index = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js").decode()
+              for marker in ("[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate"):
+                  if marker not in client:
+                      raise SystemExit(f"missing ACP client diagnostic: {marker}")
+              for marker in ("[ACP_DIAG] install_failed stage=", "download_retry", "disk_check freeBytes="):
+                  if marker not in installer:
+                      raise SystemExit(f"missing ACP installer diagnostic: {marker}")
+              if "default(900000)" not in config:
+                  raise SystemExit("extended official server installation timeout is missing")
+              if "antigravity-doctor" not in index:
+                  raise SystemExit("safe antigravity-doctor command is missing")
               patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
               for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default"):
                   if marker not in patch:
