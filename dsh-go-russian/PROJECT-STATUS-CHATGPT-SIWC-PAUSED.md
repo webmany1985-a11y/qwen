@@ -82,29 +82,37 @@ Do not continue or release this experimental SIWC work while the user has asked 
 
 ### Gemini
 
-Official Gemini CLI documentation supports signing in with a personal Google account via browser OAuth. Individual free accounts are included; the published Gemini Code Assist for individuals allowance currently states up to 1,000 model requests per user per day and 60 per minute. This does not require a Gemini API key for the documented Gemini CLI flow.
+The initial Gemini CLI path must NOT be used for DSH Go integration:
+
+- Google disabled consumer Gemini Code Assist accounts for Gemini CLI on 2026-06-18. The personal-account "Login with Google" path documented earlier is no longer available for consumer accounts.
+- Gemini CLI's own current terms say third-party software accessing the Gemini Code Assist service using its OAuth credentials violates the terms and may lead to account suspension.
+- The current free consumer product is Google Antigravity (personal Google account, $0/month, weekly baseline quota). However, Antigravity's terms prohibit using its OAuth credentials directly inside third-party software or repurposing its runtime as a raw model proxy. Its FAQ permits use only through specific supported interfaces with the unmodified harness (for example, supported Agent Client Protocol integration or calling it as a tool/subagent). Another FAQ section warns that wrapping the CLI inside third-party coding agents/apps or automating account rotation is unsupported under consumer plans. We must follow the stricter interpretation unless Google explicitly confirms a supported DSH integration route.
 
 Sources:
-- Authentication: https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.mdx
-- Quotas: https://google-gemini.github.io/gemini-cli/docs/quota-and-pricing.html
+- Gemini CLI consumer account deprecation: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals
+- Gemini CLI OAuth restrictions: https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md
+- Antigravity free plan and quota: https://antigravity.google/pricing
+- Antigravity Terms: https://antigravity.google/terms
+- Antigravity FAQ: https://antigravity.google/docs/faq
+- Antigravity authentication: https://antigravity.google/docs/install
 
-Important implementation distinction: this proves a free Google-account OAuth flow exists for Gemini CLI, not that DSH Go already supports it. The current DSH auth bridge's documented provider list includes ChatGPT/Codex and Claude; Gemini is not currently listed there. Before implementing, inspect the pinned engine's provider/auth interfaces and the Gemini CLI OAuth flow, and confirm the integration is permitted by Google's terms. Do not extract browser cookies or reuse private web-session cookies. Prefer a supported OAuth flow and secure token storage. No API key, paid tier, or billing-enabled project may be required for the chosen individual-account path; if Google requires a project or billing for this exact account/region, stop and report rather than silently switching methods.
+Conclusion: do not implement direct Gemini/Antigravity OAuth in DSH Go and do not copy credentials from the official client. A possible compliant route is to investigate whether DSH Go can act as a UI around the unmodified Antigravity harness through a currently supported ACP/tool interface, with the harness itself retaining and using its own credentials. This would be an agent/tool integration, not a raw Gemini model provider. Verify the exact interface and Google terms before coding. No API key, paid subscription, or billing-enabled Google Cloud project may be introduced.
 
-### Qwen
+## Qwen
 
-The current official Qwen Code documentation says the old free Qwen OAuth allowance was discontinued on 2026-04-15. The currently supported Qwen OAuth browser login requires an active Qwen Plus or Pro subscription. QwenCloud/ModelStudio alternatives require a paid plan or API key. Therefore the official Qwen Code route does not satisfy the user's free-only/no-key requirement as of this checkpoint.
+The current official Qwen Code documentation says the old free Qwen OAuth allowance was discontinued on 2026-04-15. Current Qwen Account OAuth requires an active Qwen Plus or Pro subscription. QwenCloud/ModelStudio alternatives require a paid plan or API key. The Qwen Code source itself now blocks new setups for the legacy free OAuth method.
 
 Sources:
 - Authentication: https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/
 - Qwen Code terms and privacy: https://qwenlm.github.io/qwen-code-docs/en/users/support/tos-privacy/
 - Deprecation note: https://github.com/QwenLM/qwen-code/issues/3316
+- Current source guard: https://github.com/QwenLM/qwen-code/blob/main/packages/cli/src/config/auth.ts
 
-Do not implement the paid Qwen OAuth route. Investigate whether Qwen's consumer chat product offers a documented, free, third-party model-provider OAuth/developer interface. If it does not, explain that a supported integrated Qwen provider cannot be delivered under the user's constraints. Do not disguise a WebView of chat.qwen.ai as an integrated model provider and do not use undocumented private endpoints.
+Conclusion: no official supported free Qwen OAuth route for a new integration was found. Do not implement the paid subscription OAuth route or use undocumented/private endpoints. Investigate whether Qwen's consumer chat product offers a documented free third-party model-provider OAuth/developer interface. If it does not, explain that an integrated Qwen provider cannot be delivered under the user's constraints. Do not disguise a WebView of chat.qwen.ai as an integrated model provider.
 
 ## Recommended next steps
 
 1. Keep ChatGPT SIWC frozen exactly at the state above; do not trigger another ChatGPT APK build.
-2. Start with Gemini: inspect engine provider registration, available subscription adapters, OAuth callback plumbing, token persistence, and Gemini CLI licensing/terms. Establish a small design and tests before editing runtime code.
-3. For Gemini, use only the free personal Google-account browser sign-in route, if officially supported for this app integration. No API key.
-4. For Qwen, confirm the absence/presence of an official free OAuth integration route. Current Qwen Code docs say free OAuth is discontinued; likely report as blocked unless another official consumer-account integration exists.
-5. Keep all credentials and token payloads out of logs and Git. Do not inspect private credential files.
+2. For Gemini, do not implement Gemini CLI OAuth or reuse Antigravity OAuth tokens directly in DSH Go. Investigate only an officially permitted integration around the unmodified Antigravity harness through a supported ACP/tool interface. If no such interface can be integrated cleanly, report Gemini blocked under the no-key/no-paid constraints.
+3. For Qwen, investigate only documented free consumer-account integration. Current official Qwen Code docs say free OAuth is discontinued; if no separate supported free route exists, report Qwen blocked under the user's constraints.
+4. Keep all credentials and token payloads out of logs and Git. Do not inspect private credential files.
