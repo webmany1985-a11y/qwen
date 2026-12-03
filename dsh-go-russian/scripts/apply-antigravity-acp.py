@@ -17,7 +17,7 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
 
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r15}"',
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r16}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"',
     "bump runtime recipe revision")
 
 replace_once(build,
@@ -138,6 +138,168 @@ replace_once(recipe,
     r'''        "LANG=C.UTF-8", "TERM=xterm-256color", "TMPDIR=/tmp",
         "BROWSER=/usr/local/bin/xdg-open",''',
     "expose Android browser opener to runtime processes")
+
+
+# Patch the exact pinned ACP package after npm has installed it in the runtime.
+# This exposes a real human command, not a model prompt or a decorative label.
+replace_once(build,
+    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
+    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'PY'
+import pathlib, sys
+adapter = pathlib.Path(sys.argv[1])
+index = pathlib.Path(sys.argv[2])
+source = adapter.read_text(encoding="utf-8")
+marker = "    async resolveModel("
+login = """    async login(signal) {
+        const release = await this.acquire(signal);
+        const client = this.controlClient;
+        try {
+            if (!client.authentications)
+                await client.login(signal);
+            const session = await client.newSession(signal, false);
+            this.catalog = modelCatalog(session);
+            if (this.config.toolPolicy === 'bridge' &&
+                this.catalog.length &&
+                client.initializeResult?.agentCapabilities?.mcpCapabilities?.http) {
+                this.controlClient = new AcpClient(this.config, this.runtime, this.warn);
+                await this.tools.acceptReadyClient(client);
+            }
+        }
+        catch (error) {
+            await client.reset();
+            throw classify(error);
+        }
+        finally {
+            release();
+        }
+    }
+"""
+if source.count(marker) != 1:
+    raise SystemExit(f"expected one adapter resolveModel marker, found {source.count(marker)}")
+source = source.replace(marker, login + marker, 1)
+adapter.write_text(source, encoding="utf-8")
+source = index.read_text(encoding="utf-8")
+old = "export const inject = ['llm', 'subprocess'];"
+new = "export const inject = ['llm', 'subprocess', 'commands'];"
+if source.count(old) != 1:
+    raise SystemExit(f"expected one adapter inject declaration, found {source.count(old)}")
+source = source.replace(old, new, 1)
+old = "    ctx.llm.registerAdapter([resolved.provider], adapter);"
+new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
+    ctx.effect(() => ctx.commands.register({
+        name: 'antigravity-login',
+        description: 'Sign in to Google for the official Gemini provider',
+        handler: async ({ signal }) => {
+            try {
+                await adapter.login(signal);
+                ctx.emit('llm/adapters-updated');
+                return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
+            }
+            catch (error) {
+                return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
+            }
+        },
+    }), 'antigravity-acp: Google sign-in command');"""
+if source.count(old) != 1:
+    raise SystemExit(f"expected one adapter registration statement, found {source.count(old)}")
+source = source.replace(old, new, 1)
+index.write_text(source, encoding="utf-8")
+for path, marker in ((adapter, "async login(signal)"), (index, "antigravity-login"), (index, "llm/adapters-updated")):
+    if marker not in path.read_text(encoding="utf-8"):
+        raise SystemExit(f"missing ACP login marker {marker} in {path}")
+print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
+PY''',
+    "patch official ACP adapter with real Google login command")
+
+# The model picker calls the command directly through DSH's commands/execute
+# RPC. A new chat gets a blank DSH session first, giving the command an Agent.
+model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
+replace_once(model_sheet,
+    "import '../../state/models_state.dart';\n",
+    "import '../../state/connection_state.dart';\nimport '../../state/models_state.dart';\nimport '../../state/sessions_state.dart';\n",
+    "wire model picker to active DSH session")
+replace_once(model_sheet,
+    "  String? _channel;\n",
+    "  String? _channel;\n  bool _googleLoginBusy = false;\n",
+    "track Google login action state")
+replace_once(model_sheet,
+    "  void _pickModel(ModelInfo model) {\n",
+    r"""  Future<void> _loginWithGoogle() async {
+    if (_googleLoginBusy || !_active) return;
+    final client = ref.read(activeConnectionProvider).value?.client;
+    if (client == null) return;
+    setState(() => _googleLoginBusy = true);
+    try {
+      final existingSession = ref.read(currentSessionProvider);
+      final sessionId = existingSession ?? (await client.createSession()).sessionId;
+      if (sessionId.isEmpty) throw StateError('Не удалось создать чат для входа в Google.');
+      if (existingSession == null) {
+        ref.read(currentSessionProvider.notifier).select(sessionId);
+      }
+      final result = await client.executeCommand(sessionId, '/antigravity-login');
+      if (!mounted) return;
+      if (!result.success) {
+        throw StateError(result.text ?? 'Вход через Google не завершён.');
+      }
+      ref.invalidate(modelCatalogProvider);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(result.text ?? 'Google подключён. Обновляю список Gemini.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text('Не удалось войти через Google: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _googleLoginBusy = false);
+    }
+  }
+
+  void _pickModel(ModelInfo model) {
+""",
+    "add Google login action to model picker")
+replace_once(model_sheet,
+    "        else\n          SheetSectionLabel(shown.name),\n        Padding(\n",
+    r"""        else
+          SheetSectionLabel(shown.name),
+        if (shown.id == 'antigravity-acp' &&
+            shown.models.any((model) =>
+                model.id == 'server-default' && model.name == 'Gemini — войти через Google'))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(inset, 12, inset, 0),
+            child: FilledButton.icon(
+              onPressed: !_active || _googleLoginBusy ? null : _loginWithGoogle,
+              icon: _googleLoginBusy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.login),
+              label: Text(_googleLoginBusy ? 'Открываем Google…' : 'Войти через Google'),
+            ),
+          ),
+        Padding(
+""",
+    "show real Google sign-in button for unauthenticated Gemini")
+
+ast.parse(recipe.read_text(encoding="utf-8"))
+build_text = build.read_text(encoding="utf-8")
+for marker in (
+    'RUNTIME_REVISION:-r17',
+    'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
+    'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
+    'async login(signal)',
+    'antigravity-login',
+):
+    if marker not in build_text:
+        raise SystemExit(f"missing login integration marker: {marker}")
+ui_text = model_sheet.read_text(encoding="utf-8")
+for marker in ('/antigravity-login', 'Войти через Google', 'activeConnectionProvider'):
+    if marker not in ui_text:
+        raise SystemExit(f"missing model-picker login marker: {marker}")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
