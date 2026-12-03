@@ -182,3 +182,14 @@ Conclusion for Qwen Chat: **blocked under current no-key/free-tier/same-chat int
 ### Next safe step
 
 Continue Gemini-first feasibility work only: design and test (on repository/source fixtures, not the user's phone) a standards-compliant ACP client/bridge that can be represented in the existing DSH model selector and maintain one DSH conversation transcript across model switches. First prove session identity/history mapping and host/runtime compatibility. If those cannot be met without violating Antigravity's supported-harness constraints, report Gemini blocked; then keep Qwen Chat blocked unless Qwen provides a documented authorized route.
+
+
+### Additional DSH model/provider architecture evidence (read-only)
+
+Upstream DSH Go `main` source inspected on 2026-12-03:
+- `app/lib/state/models_state.dart`: the chat model catalog comes from `client.listModels()` (host RPC `session/modelCatalog`); the active chat's selected model is managed through the session model-selection path.
+- `app/lib/state/provider_backend.dart`: the configurable provider management surface uses `llm/listProviders`, `llm/listConfigurableProviders`, `saveProvider`, `updateProvider`, `setProviderKey`, and `discoverModels`. It manages provider profiles, routes, model lists, headers, and credential references; it is not an OAuth/ACP client.
+- `app/lib/ui/chat/model_sheet.dart`: the ordinary composer/header picker is driven by the host's model catalog, and selection is a `ModelSelection`.
+- `app/lib/state/hosts_state.dart` and `connection_state.dart`: DSH can connect to local, SSH, and relay hosts. This gives a possible place to host an official Antigravity CLI on a separate supported machine, but does not itself provide an ACP bridge or make ACP sessions identical to DSH sessions.
+
+This makes the integration boundary clearer: simply adding a custom provider profile cannot lawfully point to Qwen Chat's private web endpoints, and it cannot directly call Antigravity as an ordinary raw LLM HTTP endpoint. Gemini needs a first-class ACP client/UI bridge, with careful session/transcript mapping; Qwen Chat currently has no permitted machine interface for the requested use.
