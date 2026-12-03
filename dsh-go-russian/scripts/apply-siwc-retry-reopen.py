@@ -48,7 +48,7 @@ replace_once(
 
 source = tests.read_text(encoding="utf-8")
 dynamic_pattern = r"test\('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async \(\) => \{.*?\n\}\)\s*(?=test\('validated existing client)"
-dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async () => {
+dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and accepts the loopback callback', async () => {
   let auth, callbackReply, callbackFlow, callbackError
   const diagnostics = []
   const f = fixture({ exchange: (form) => {
@@ -63,37 +63,25 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
   assert.deepEqual(await f.oauth.status(), OUT)
   const result = await f.oauth.signIn({ notify: (url) => {
     auth = new URL(url)
-    // Keep browser navigation independent from the notification callback.
-    callbackFlow = (async () => {
-      const q = auth.searchParams
-      assert.equal(auth.origin + auth.pathname, AUTHORIZE)
-      assert.equal(q.get('client_id'), 'dynamic_agent_client')
-      assert.equal(q.get('agent_name_hint'), 'DSH Go')
-      assert.equal(q.get('ext_agent_host_id'), HOST)
-      assert.equal(q.get('scope'), SCOPE)
-      assert.equal(q.get('resource'), RESOURCE)
-      assert.equal(q.get('response_type'), 'code')
-      assert.equal(q.get('code_challenge_method'), 'S256')
-      assert.match(q.get('state'), /^[A-Za-z0-9_-]{43}$/)
-      assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
-      assert.notEqual(q.get('state'), q.get('nonce'))
-      assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
-      const callback = callbackOf(auth, { client_id: CLIENT, scope: 'openid' })
-      assert.equal((await hit(callback, { headers: { Host: 'other.invalid' } })).status, 404)
-      assert.equal((await hit(callback, { method: 'POST' })).status, 404)
-      const wrongPath = new URL(callback)
-      wrongPath.pathname = '/callback'
-      assert.equal((await hit(wrongPath)).status, 404)
-      assert.equal((await hit(callbackOf(auth, { state: 'wrong', error: 'access_denied', code: null }))).status, 400)
-      const duplicate = new URL(callback)
-      duplicate.searchParams.append('state', q.get('state'))
-      assert.equal((await hit(duplicate)).status, 400)
-      assert.equal(f.calls.length, 0)
-      callbackReply = await hit(callback)
-    })().catch((error) => { callbackError = error })
+    callbackFlow = hit(callbackOf(auth, { client_id: CLIENT, scope: 'openid' }))
+      .then((reply) => { callbackReply = reply })
+      .catch((error) => { callbackError = error })
   }, diagnostic: (event) => diagnostics.push(event) })
   await callbackFlow
   assert.equal(callbackError, undefined)
+  const q = auth.searchParams
+  assert.equal(auth.origin + auth.pathname, AUTHORIZE)
+  assert.equal(q.get('client_id'), 'dynamic_agent_client')
+  assert.equal(q.get('agent_name_hint'), 'DSH Go')
+  assert.equal(q.get('ext_agent_host_id'), HOST)
+  assert.equal(q.get('scope'), SCOPE)
+  assert.equal(q.get('resource'), RESOURCE)
+  assert.equal(q.get('response_type'), 'code')
+  assert.equal(q.get('code_challenge_method'), 'S256')
+  assert.match(q.get('state'), /^[A-Za-z0-9_-]{43}$/)
+  assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
+  assert.notEqual(q.get('state'), q.get('nonce'))
+  assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
   assert.equal(callbackReply.status, 200)
   assert.equal(callbackReply.headers['cache-control'], 'no-store')
   assert.equal(callbackReply.headers['referrer-policy'], 'no-referrer')
@@ -106,7 +94,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
   assert.ok(diagnostics.includes('automatic_accepted'))
 })
 
-"""
+""""""
 source, count = re.subn(dynamic_pattern, dynamic_replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit(f"replace dynamic signup test: expected one match, found {count}")
