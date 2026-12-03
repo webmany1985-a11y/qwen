@@ -225,6 +225,7 @@ jobs:
               ),
               "upstream/app/assets/engine/auth/bridge.mjs": (
                   "diagnostic: (event) => this.#log",
+                  "prompt: (prompt) => this.#onPrompt(attempt, prompt)",
               ),
           }
           for filename, markers in checks.items():
