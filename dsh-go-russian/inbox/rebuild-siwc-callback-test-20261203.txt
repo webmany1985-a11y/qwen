@@ -1,0 +1,1 @@
+Re-run full validation and arm64 APK build after fixing SIWC test harness notification/callback deadlock. Require all SIWC tests and APK runtime guards to pass before release.
