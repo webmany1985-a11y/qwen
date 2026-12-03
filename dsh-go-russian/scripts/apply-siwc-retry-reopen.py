@@ -74,7 +74,9 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
   await new Promise((resolve) => setImmediate(resolve))
   const parsed = new URL(auth)
   callbackReply = await hit(callbackOf(parsed, { client_id: CLIENT, scope: 'openid' }))
-  const result = await signIn
+  const result = await signIn.catch((cause) => {
+    throw new Error(`SIWC test sign-in failed: ${cause?.code ?? 'unknown'}; events=${diagnostics.join(',')}`)
+  })
   const q = parsed.searchParams
   assert.equal(parsed.origin + parsed.pathname, AUTHORIZE)
   assert.equal(q.get('client_id'), 'dynamic_agent_client')
