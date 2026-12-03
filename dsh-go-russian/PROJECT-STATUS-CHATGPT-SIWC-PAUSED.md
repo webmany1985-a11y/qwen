@@ -235,3 +235,47 @@ The above app/model architecture was rechecked at the exact upstream commit pinn
 - `app/pubspec.yaml` targets the pinned app version 1.4.1 and does not include an ACP client library for Flutter.
 
 Thus the architecture findings apply to the exact source baseline used by the user's current branch.
+
+
+### GitHub implementation search — Antigravity and ordinary Qwen Chat (2026-12-03)
+
+The search found a directly reusable DSH integration and Android runtime references.
+
+#### Best Antigravity/DSH reference: `dannndouglas/dsh-antigravity-acp`
+
+Repository: https://github.com/dannndouglas/dsh-antigravity-acp
+
+Inspected `README.md`, `package.json`, `src/index.ts`, `src/adapter.ts`, `src/config.ts`, `docs/architecture.md`, `docs/agy-acp-probe.md`, and `cordis.patch.yml`.
+
+- MIT-licensed DSH plugin, current inspected version 0.3.7. It registers a primary LLM adapter using `ctx.llm.registerAdapter`, uses the official Google ACP SDK and a DSH-managed stdio subprocess, discovers the official model catalog, and exposes the models in DSH's ordinary model picker.
+- Uses Google's official Antigravity ACP distribution from the ACP Registry and its advertised `oauth-personal` authentication. No API key, copied credentials, private Google model endpoint, or third-party OAuth implementation is used by this plugin.
+- DSH remains the history authority. Each independent generation reconstructs the prompt from the full DSH conversation history and creates a fresh ACP session. Therefore, after a user switches to another DSH provider and later switches back, the adapter can project the intervening DSH turns into the next Antigravity request. This is a better fit for same-chat continuity than retaining an ACP session that only knows its own provider turns. Only an unfinished tool round-trip retains ACP state.
+- Its MCP bridge sends tool calls back through DSH's existing tool execution and permission flow. It has explicit cancellation, context budgeting, model catalog handling, and process lifecycle logic.
+- Actual official-server verification in its probe document is Windows x64 with server 1.3.0. Fake-server CI covers Windows/Linux/macOS; automatic distribution logic lists x64 and arm64 for those OS families. The README does not claim real Android/PRoot validation.
+- Requires Node >=22.19 and DSH plugin host versions around 0.2.2-rc.5. Compatibility with this project's exact pinned DSH Go runtime must be checked before porting or enabling it.
+
+This should be the primary implementation reference, not a rewrite from scratch. However, importing it unchanged is not yet justified: DSH Go's bundled runtime version, plugin loading surface, subprocess semantics, and Android browser handoff need a compatibility spike.
+
+#### Android/runtime references
+
+- https://github.com/dwicao/antigravity-go — separate Flutter Android harness built around official `agy` and ACP. Its README describes an on-device ARM64 runtime, browser login, persistent conversations, and model switching. Useful architecture/reference code, but it is a separate app, not an embeddable DSH Go provider.
+- https://github.com/bash0816/agy-termux — Termux ARM64 wrapper for Google's official `agy` CLI; README reports testing on Android 12+ with a compatibility shim. It is not itself a DSH ACP adapter and should not be installed as a separate user dependency without approval.
+- https://github.com/SleepinDevil/Mobile-Harness-Qwen-Code — Android harness with Antigravity and a Qwen Code backend. Only its Antigravity runtime/login implementation is relevant; Qwen Code is explicitly out of scope.
+- Google's ACP Registry lists a Google-published `linux-aarch64` Antigravity ACP binary: https://github.com/agentclientprotocol/registry/blob/main/antigravity-acp/agent.json. This is a Linux ARM64 target, not an Android target; running it inside DSH Go's Ubuntu/PRoot runtime is plausible but unverified.
+- A reported ARM64 TCMalloc virtual-address allocation failure exists for `agy_acp_server.par` in a Chromebook Debian environment: https://github.com/agentclientprotocol/registry/issues/570. The issue was closed in favor of a CLI issue, not documented as fixed. This is a concrete risk for the first ARM64 runtime probe.
+
+#### Ordinary Qwen Chat conclusion
+
+The target remains ordinary Qwen Chat at qwen.ai, not Qwen Code. The current Qwen Terms of Service (last updated May 19, 2026) prohibit automated interaction with the service and automated extraction/download of its outputs: https://qwen.ai/termsservice. No official public third-party model-provider/OAuth interface for the ordinary free Chat UI was found. The documented Qwen OAuth/device-flow path surfaced in Qwen Code documentation is a separate coding product and its legacy free OAuth allowance was discontinued on 2026-04-15; the currently documented subscription path requires Plus/Pro. This does not satisfy the user's free ordinary-Qwen-Chat requirement and is not a substitute.
+Therefore do not implement private Qwen Chat web endpoints, browser automation, copied cookies, or a WebView masquerading as a model backend. Keep Qwen Chat marked blocked unless Qwen publishes an authorized free consumer integration interface.
+
+#### Recommended next engineering sequence
+
+1. Use `dsh-antigravity-acp` 0.3.7 as the primary reference and map its peer/runtime requirements to the exact DSH Go runtime pinned in this branch.
+2. Build a minimal Linux ARM64/PRoot compatibility spike around the official Registry `linux-aarch64` server. Verify ELF/libc requirements, required sibling runtime files, subprocess stdio, memory mapping, and the ACP initialize/authenticate/session/model/prompt lifecycle. Do not read or export credentials.
+3. Add a native Android browser handoff for the official OAuth URL if the PRoot process cannot launch the browser itself; keep the actual Google authorization inside the official ACP server and system browser.
+4. Integrate the provider into the existing DSH model catalog/selector, with DSH conversation history as the source of truth on every provider switch. Test A→Gemini→A and Gemini→A→Gemini transcript continuity, including tool calls, compaction, cancellation, and model changes.
+5. Keep Qwen Chat blocked pending an official supported interface. No Qwen Code, paid plan, API key, or separate chat UI.
+6. No APK installation, phone settings changes, or device-side commands are authorized by this checkpoint. Real device validation requires a separate explicit go-ahead.
+
+No provider runtime code or phone state was modified during this research pass.
