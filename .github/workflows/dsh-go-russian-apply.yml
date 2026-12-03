@@ -218,8 +218,6 @@ jobs:
                   "token_endpoint_failure_status_",
                   "token_exchange_invalid_grant_retry",
                   "callback_retry_reopened",
-                  "callback_retry_page_sent",
-                  "callback_retry_response_finished",
                   "token_response_invalid",
                   "identity_verification_failed_",
                   "identity_verified",
