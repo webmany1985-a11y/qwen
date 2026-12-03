@@ -30,7 +30,7 @@ replace_once(build,
     --registry="$NPM_REGISTRY" --cache "$CACHE/npm" \
     --userconfig "$WORK/empty-user-npmrc" --globalconfig "$WORK/empty-global-npmrc" \
     --ignore-scripts --no-audit --no-fund --update-notifier=false --loglevel=warn \
-    --save-exact "dsh-antigravity-acp@0.3.7"
+    --save-exact "git+https://github.com/dannndouglas/dsh-antigravity-acp.git#bfd18e3"
   local acp_got; acp_got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
   [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
@@ -102,7 +102,7 @@ ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r16}"',
-    'dsh-antigravity-acp@0.3.7',
+    'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
 ):
     if marker not in build_text:
