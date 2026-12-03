@@ -444,6 +444,9 @@ jobs:
               package = json.loads(read("opt/dsh/node_modules/dsh-antigravity-acp/package.json"))
               if package.get("version") != "0.3.7":
                   raise SystemExit("wrong Antigravity ACP package in rootfs")
+              adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
+              if "Gemini — войти через Google" not in adapter:
+                  raise SystemExit("visible Gemini sign-in model or lazy model discovery patch is missing")
               patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
               for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default"):
                   if marker not in patch:
