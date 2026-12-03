@@ -206,3 +206,21 @@ Protocol reference:
 - ACP v2 session resume/history replay details: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v2/session-setup.mdx
 
 This is now the primary Gemini feasibility question alongside where the official `agy acp` process can run. No code change or build is justified until both are answered.
+
+
+### Follow-up technical inspection — current runtime and ACP options
+
+Further read-only inspection of upstream `ccch1mneyyy/dsh-Go` main (commit currently indexed as `98ffd708f699a4ab93bac77ec267d5d110b704ed`):
+- The runtime dependency inventory contains `@agentclientprotocol/sdk` 1.4.0, but its only identified runtime use in this tree is transport inventory/testing and package-pruning rules. No Antigravity ACP client/session manager is currently wired into the engine.
+- The installed `@deepseek-ai/dsh-acp` / `@deepseek-ai/dsh-acp-app` is described in the project's plugin fixtures as an **automation-only ACP server** exposing DSH agents to external ACP clients. It is not the reverse direction needed here (DSH as ACP client of `agy acp`).
+- The regular DSH chat model catalog is obtained from the engine's `session/modelCatalog`; the active chat model is selected via `session/selectModel`. The catalog is built by the engine's provider adapters, and the normal custom-provider backend only describes HTTP/API-style routes and credentials.
+- The Android app's SSH host integration can bootstrap or attach to a remote `dsh web` endpoint over an SSH tunnel. The app does not currently provide a general-purpose persistent arbitrary-process/stdio bridge from Flutter to that remote host. Therefore adding an ACP process to the phone app alone would not launch `agy acp` on an SSH machine; the bridge would need to live in the remote DSH engine/runtime or an explicit remote service.
+- The OHOS runtime explicitly virtualizes/restricts child-process execution, but that is a separate platform and not evidence about Android. No Android execution experiment was performed.
+
+### Feasibility conclusion at this checkpoint
+
+A proper implementation is not a one-line provider registration. It requires a first-class ACP client in the DSH engine/runtime, lifecycle ownership for the Antigravity subprocess, a persistent mapping from DSH session ID to ACP session ID, and transcript projection/replay when switching between Gemini and other providers. The app model picker can already display host-provided catalog entries and call the existing per-session selection RPC, so the UI surface is reusable.
+
+There is a possible remote-host architecture: install/run the official Antigravity CLI on a supported Linux/macOS/Windows host that is also running DSH, and let that host's DSH engine own the ACP subprocess. This still needs validation of how the host gets its ACP model catalog into `session/modelCatalog`, how one DSH transcript is projected into ACP without losing tool/event semantics, and how the official human-interactive login flow is initiated. It is not yet a working implementation.
+
+No code was changed in this follow-up. No builds, releases, phone actions, installs, or settings changes were performed.
