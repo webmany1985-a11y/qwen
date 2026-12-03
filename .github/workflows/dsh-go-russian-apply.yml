@@ -544,7 +544,7 @@ jobs:
           chmod 600 app/release-key.p12 key.properties
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
-      - name: Force Maven mirrors for every Gradle build (including Flutter included builds)
+      - name: Configure resilient Maven repositories for every Gradle build
         shell: bash
         run: |
           set -euo pipefail
@@ -553,33 +553,67 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              maven { url = uri("https://repo1.maven.org/maven2") }
+              maven { url = uri("https://dl.google.com/dl/android/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               settings.dependencyResolutionManagement.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              maven { url = uri("https://repo1.maven.org/maven2") }
+              maven { url = uri("https://dl.google.com/dl/android/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              maven { url = uri("https://repo1.maven.org/maven2") }
+              maven { url = uri("https://dl.google.com/dl/android/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+              }
+              project.repositories {
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              maven { url = uri("https://repo1.maven.org/maven2") }
+              maven { url = uri("https://dl.google.com/dl/android/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               project.configurations.configureEach {
                   resolutionStrategy.force("org.bouncycastle:bcutil-jdk15to18:1.81")
               }
           }
           GRADLE
-          echo "GRADLE_MAVEN_MIRRORS_ENFORCED"
+          echo "GRADLE_RESILIENT_MAVEN_REPOSITORIES_CONFIGURED"
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
-      - name: Build release arm64 APK
+      - name: Build release arm64 APK with transient-network retries
         working-directory: upstream
-        run: tooling/build-apk.sh --no-companion --side
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "APK_BUILD_ATTEMPT=$attempt"
+            if tooling/build-apk.sh --no-companion --side; then
+              exit 0
+            fi
+            rc=$?
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 45))
+              echo "APK_BUILD_RETRY exitCode=$rc delaySeconds=$delay"
+              sleep "$delay"
+            else
+              echo "APK_BUILD_FAILED_AFTER_RETRIES exitCode=$rc"
+              exit "$rc"
+            fi
+          done
         timeout-minutes: 60
 
       - name: Verify APK and calculate SHA-256
