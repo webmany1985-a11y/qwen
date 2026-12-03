@@ -4,7 +4,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 @@ -108,11 +108,5 @@
  function redirectReply(res, url) {
 -  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
--  const scriptTarget = JSON.stringify(url).replace(/<\//g, '\\u003c')
+-  const scriptTarget = JSON.stringify(url).replace(/</g, '\\u003c')
 -  const page = '<!doctype html><html><head><meta charset="utf-8">' +
 -    '<meta name="referrer" content="no-referrer">' +
 -    '<meta http-equiv="refresh" content="0;url=' + target + '">' +
@@ -12,20 +12,19 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 -    '<p>Continuing ChatGPT authorization.</p><p><a href="' + target + '">Continue</a></p>' +
 -    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
 -  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
-+  // A single HTTP redirect avoids competing meta-refresh and script navigations
-+  // in Custom Tabs while keeping the retry in the existing browser tab.
++  // Use one HTTP redirect so Custom Tabs performs exactly one navigation.
 +  reply(res, 303, 'Continuing ChatGPT authorization.', { Location: url })
  }
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -258,13 +258,10 @@
+@@ -258,13 +258,9 @@
      const first = new URL(url)
      auths.push(first)
      browserFlow = (async () => {
        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
 -      assert.equal(firstReply.status, 200)
--      assert.match(firstReply.headers['content-type'], /text\/html/)
+-      assert.match(firstReply.headers['content-type'], /text\\/html/)
 -      assert.match(firstReply.text, /http-equiv="refresh"/)
 -      const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
 -      assert.ok(navigation, 'retry page must include a script navigation fallback')
