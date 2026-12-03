@@ -468,8 +468,10 @@ jobs:
                   if marker not in patch:
                       raise SystemExit(f"missing Cordis provider row: {marker}")
               opener = read("usr/local/bin/xdg-open").decode()
-              if "/system/bin/am start" not in opener:
-                  raise SystemExit("Android browser handoff script is missing")
+              if "/system/bin/am start" not in opener or "[ACP_BROWSER] handoff=ok" not in opener or "[ACP_BROWSER] handoff=failed" not in opener:
+                  raise SystemExit("instrumented Android browser handoff script is missing")
+              if "[ACP_BROWSER]" not in client or "browserHandoff:" not in client:
+                  raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
           print("ANTIGRAVITY_ACP_ROOTFS_OK version=0.3.7")
           PY
 
