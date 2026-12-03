@@ -192,7 +192,7 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
         description: 'Sign in to Google for the official Gemini provider',
         handler: async ({ signal }) => {
             try {
-                await adapter.login(signal);
+                await adapter.client.login(signal);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
             }
