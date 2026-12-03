@@ -306,19 +306,12 @@ once(client_path,
             if (!child.stdin || !child.stdout)""",
     "instrument subprocess stdio")
 once(client_path,
-    """            const connection = connectTransport(child.stdout, child.stdin, (event) => this.onUpdate?.(event), (request) => this.onPermission?.(request));
-            this.connection = connection;
-            const init = await this.bounded(connection.agent.request(methods.agent.initialize, {""",
-    """            stage = 'connect_transport';
-            this.lastStage = stage;
-            this.notify('[ACP_DIAG] stage=' + stage);
-            const connection = connectTransport(child.stdout, child.stdin, (event) => this.onUpdate?.(event), (request) => this.onPermission?.(request));
-            this.connection = connection;
-            stage = 'initialize_request';
+    "            const init = await this.bounded(connection.agent.request(methods.agent.initialize, {",
+    """            stage = 'initialize_request';
             this.lastStage = stage;
             this.notify('[ACP_DIAG] stage=' + stage);
             const init = await this.bounded(connection.agent.request(methods.agent.initialize, {""",
-    "instrument ACP transport initialization")
+    "instrument ACP initialize request")
 # The prior login patch added an exit callback. Preserve its exit facts even
 # when failure cleanup has started, but do not report expected clean shutdowns.
 client = client_path.read_text(encoding="utf-8")
