@@ -1,0 +1,1 @@
+Rebuild after correcting the SIWC release APK guard to assert the current retry lifecycle and correlated safe attempt-journal markers. Run all SIWC tests, build ARM64 APK, verify the journal markers inside the APK, calculate SHA-256, and publish only if every check passes.
