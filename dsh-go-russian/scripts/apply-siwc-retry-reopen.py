@@ -27,7 +27,15 @@ new = """      const retrying = opened
         reply(response, 200, 'Return to the app to continue authorization.')
       }
       const notified = (async () => {
-        try { await notify(url) } catch {
+        try {
+          await notify(url)
+          report('notification_delivered')
+        } catch (cause) {
+          const name = typeof cause?.name === 'string' && /^[A-Za-z][A-Za-z0-9]{0,24}$/.test(cause.name)
+            ? cause.name.toLowerCase() : 'unknown'
+          const code = typeof cause?.code === 'string' && /^[a-z0-9_-]{1,32}$/i.test(cause.code)
+            ? cause.code.toLowerCase() : 'none'
+          report('notification_failed_' + name + '_' + code)
           throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
         }
       })()
