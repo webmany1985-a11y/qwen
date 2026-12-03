@@ -277,4 +277,120 @@ replace_once(
       this.#log(`${attempt.provider}: login method "${choice.id}"`)""",
     "log SIWC login method",
 )
+
+# Instrument the primary loopback callback without recording callback parameters.
+replace_once(
+    oauth,
+    "async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {",
+    "async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent, diagnostic }) {\\n  const report = (event) => { try { diagnostic?.(event) } catch {} }\\n  report('callback_listener_starting')",
+    "trace primary callback listener lifecycle",
+)
+replace_once(
+    oauth,
+    """    if (attempt.aborted || consumed || params.getAll('state').length !== 1 || !sameString(params.get('state'), state)) {
+      // Unrelated requests cannot consume the pending browser attempt.""",
+    """    if (attempt.aborted || consumed || params.getAll('state').length !== 1 || !sameString(params.get('state'), state)) {
+      report('callback_rejected_state_duplicate_or_aborted')
+      // Unrelated requests cannot consume the pending browser attempt.""",
+    "trace rejected callback state",
+)
+replace_once(
+    oauth,
+    """    consumed = true
+    const code = params.get('code')""",
+    """    consumed = true
+    report('callback_state_accepted')
+    const code = params.get('code')""",
+    "trace accepted callback state",
+)
+replace_once(
+    oauth,
+    """      reply(res, 400, 'Invalid authorization callback.')
+      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))""",
+    """      report('callback_rejected_malformed')
+      reply(res, 400, 'Invalid authorization callback.')
+      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))""",
+    "trace malformed callback",
+)
+replace_once(
+    oauth,
+    """      reply(res, 400, 'Authorization was not completed. Return to the app.')
+      failed(providerError === 'access_denied'""",
+    """      report(providerError === 'access_denied' ? 'callback_provider_access_denied' : 'callback_provider_rejected')
+      reply(res, 400, 'Authorization was not completed. Return to the app.')
+      failed(providerError === 'access_denied'""",
+    "trace provider callback rejection",
+)
+replace_once(
+    oauth,
+    """      reply(res, 400, 'Invalid authorization callback.')
+      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+    } else {
+      reply(res, 200, 'Authorization response received. Return to the app.')""",
+    """      report('callback_rejected_code_or_client')
+      reply(res, 400, 'Invalid authorization callback.')
+      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
+    } else {
+      report('callback_code_accepted')
+      reply(res, 200, 'Authorization response received. Return to the app.')""",
+    "trace accepted authorization code",
+)
+replace_once(
+    oauth,
+    """        redirect = new URL('http://' + LOOPBACK + ':' + server.address().port + CALLBACK)
+        resolve()""",
+    """        redirect = new URL('http://' + LOOPBACK + ':' + server.address().port + CALLBACK)
+        report('callback_listener_ready')
+        resolve()""",
+    "trace ready callback listener",
+)
+replace_once(
+    oauth,
+    """        server.listen({ host: LOOPBACK, port: 0, signal: attempt }, () => {""",
+    """        server.listen({ host: LOOPBACK, port: 0, signal: attempt }, () => {""",
+    "verify callback listener startup anchor",
+)
+replace_once(
+    oauth,
+    """        server.on('error', () => {
+          const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')""",
+    """        server.on('error', () => {
+          report('callback_listener_failed')
+          const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')""",
+    "trace callback listener failure",
+)
+replace_once(
+    oauth,
+    """        hostId, selected, state, nonce, verifier, notify, signal, reconsent,
+      }).catch((cause) => {""",
+    """        hostId, selected, state, nonce, verifier, notify, signal, reconsent, diagnostic,
+      }).then((result) => {
+        report('browser_callback_received')
+        return result
+      }).catch((cause) => {""",
+    "connect callback diagnostics to authorization attempt",
+)
+replace_once(
+    oauth,
+    """      let body
+      try {
+        body = await exchange({""",
+    """      let body
+      report('token_exchange_started')
+      try {
+        body = await exchange({""",
+    "trace token exchange start",
+)
+replace_once(
+    oauth,
+    """      let verified
+      try {
+        verified = await identity(body.id_token,""",
+    """      let verified
+      report('identity_verification_started')
+      try {
+        verified = await identity(body.id_token,""",
+    "trace identity verification start",
+)
+
 print("SIWC retry and correlated safe diagnostic logging applied.")
