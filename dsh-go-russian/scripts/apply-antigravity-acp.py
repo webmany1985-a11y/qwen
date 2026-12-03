@@ -49,7 +49,7 @@ replace_once(build,
 import pathlib, re, sys
 path = pathlib.Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
-pattern = r"    async listModels\\(provider\\) \\{\\n.*?\\n    \\}\\n    async resolveModel"
+pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n    async resolveModel"
 replacement = """    async listModels(provider) {
         return [{
             id: SERVER_DEFAULT,
