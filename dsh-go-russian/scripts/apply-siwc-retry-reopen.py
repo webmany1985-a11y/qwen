@@ -210,6 +210,12 @@ source, count = re.subn(diag_pattern, diag_replacement, source, count=1, flags=r
 if count != 1:
     raise SystemExit(f"replace token diagnostic regression test: expected one match, found {count}")
 tests.write_text(source, encoding="utf-8")
+actual_test = tests.read_text(encoding="utf-8")
+test_start = actual_test.index("test('dynamic signup sends exact callback/PKCE")
+test_end = actual_test.index("test('validated existing client", test_start)
+print("SIWC_DYNAMIC_TEST_SOURCE_BEGIN")
+print(actual_test[test_start:test_end])
+print("SIWC_DYNAMIC_TEST_SOURCE_END")
 
 # Correlate one SIWC attempt across the browser, callback, token exchange and
 # final grant commit. Only the random attempt ID and safe categorical values
