@@ -848,7 +848,6 @@ for marker in (
     'antigravity-login',
     'ACP_DIAG',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
-    '[ACP_BROWSER] handoff=ok',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
@@ -952,6 +951,7 @@ for marker in (
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
     'BROWSER=/usr/local/bin/xdg-open',
+    '[ACP_BROWSER] handoff=ok',
 ):
     if marker not in recipe_text:
         raise SystemExit(f"missing Android integration marker: {marker}")
