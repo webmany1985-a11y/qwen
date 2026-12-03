@@ -109,6 +109,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
 source, count = re.subn(dynamic_pattern, dynamic_replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit(f"replace dynamic signup test: expected one match, found {count}")
+tests.write_text(source, encoding="utf-8")
 
 source = tests.read_text(encoding="utf-8")
 pattern = r"test\('invalid_grant[^']*', async \(\) => \{.*?\n\}\)\s*(?=test\()"
