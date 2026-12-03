@@ -14,6 +14,7 @@ on:
     paths:
       - 'dsh-go-russian/patches/**'
       - 'dsh-go-russian/inbox/**'
+      - 'dsh-go-russian/scripts/**'
       - '.github/workflows/dsh-go-russian-apply.yml'
 
 permissions:
