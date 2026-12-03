@@ -228,6 +228,466 @@ print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
 PY''',
     "patch official ACP adapter with real Google login command")
 
+ 
+# Instrument the complete official-server install, subprocess and OAuth path.
+# This code is injected into runtime/build-runtime.sh and runs after npm install.
+replace_once(build,
+    'print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")\nPY\n',
+    r'''print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
+PY
+  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/installer.js" "$prefix/node_modules/dsh-antigravity-acp/dist/config.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'PY'
+import pathlib, sys
+
+client_path, installer_path, config_path, index_path = map(pathlib.Path, sys.argv[1:])
+
+def once(path, old, new, label):
+    source = path.read_text(encoding="utf-8")
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: expected exactly one marker in {path}, found {count}")
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+# A diagnostic code is an enum-like code only. Never log exception messages,
+# causes, paths, stderr, OAuth URLs, headers, or environment contents.
+once(client_path,
+    "import { modelOption, selectValues } from '../models.js';\n",
+    """import { modelOption, selectValues } from '../models.js';
+
+function diagnosticCode(error) {
+    for (const value of [error?.code, error?.cause?.code]) {
+        if (typeof value === 'string' && /^[A-Z0-9_]{1,48}$/.test(value))
+            return value;
+    }
+    const name = error?.name;
+    return typeof name === 'string' && /^[A-Za-z][A-Za-z0-9]{0,39}$/.test(name)
+        ? name.toUpperCase()
+        : 'UNKNOWN';
+}
+""",
+    "add safe ACP error classifier")
+once(client_path,
+    "    processStarts = 0;\n",
+    """    processStarts = 0;
+    lastStage = 'idle';
+    lastFailure;
+    lastExit;
+""",
+    "add ACP diagnostic state")
+once(client_path,
+    """        try {
+            const command = await resolveCommand(this.config, this.runtime, signal, this.notify);
+            const cwd = this.cwd ?? (await mkdtemp(join(tmpdir(), 'dsh-antigravity-acp-')));""",
+    """        let stage = 'resolve_command';
+        this.lastStage = stage;
+        this.notify('[ACP_DIAG] stage=' + stage + ' platform=' + process.platform + ' arch=' + process.arch);
+        try {
+            const command = await resolveCommand(this.config, this.runtime, signal, (message) => this.notify(message));
+            stage = 'create_temp_dir';
+            this.lastStage = stage;
+            this.notify('[ACP_DIAG] stage=' + stage);
+            const cwd = this.cwd ?? (await mkdtemp(join(tmpdir(), 'dsh-antigravity-acp-')));""",
+    "instrument executable resolution and temp directory")
+once(client_path,
+    """            this.cwd = cwd;
+            this.child = this.runtime.spawn({""",
+    """            this.cwd = cwd;
+            stage = 'spawn';
+            this.lastStage = stage;
+            this.notify('[ACP_DIAG] stage=' + stage + ' executable=' + String(command).split('/').pop());
+            this.child = this.runtime.spawn({""",
+    "instrument official process spawn")
+once(client_path,
+    """            const child = this.child;
+            if (!child.stdin || !child.stdout)""",
+    """            const child = this.child;
+            stage = 'stdio_check';
+            this.lastStage = stage;
+            this.notify('[ACP_DIAG] stage=' + stage + ' stdin=' + !!child.stdin + ' stdout=' + !!child.stdout + ' stderr=' + !!child.stderr);
+            if (!child.stdin || !child.stdout)""",
+    "instrument subprocess stdio")
+once(client_path,
+    """            const connection = connectTransport(child.stdout, child.stdin, (event) => this.onUpdate?.(event), (request) => this.onPermission?.(request));
+            this.connection = connection;
+            const init = await this.bounded(connection.agent.request(methods.agent.initialize, {""",
+    """            stage = 'connect_transport';
+            this.lastStage = stage;
+            this.notify('[ACP_DIAG] stage=' + stage);
+            const connection = connectTransport(child.stdout, child.stdin, (event) => this.onUpdate?.(event), (request) => this.onPermission?.(request));
+            this.connection = connection;
+            stage = 'initialize_request';
+            this.lastStage = stage;
+            this.notify('[ACP_DIAG] stage=' + stage);
+            const init = await this.bounded(connection.agent.request(methods.agent.initialize, {""",
+    "instrument ACP transport initialization")
+# The prior login patch added an exit callback. Preserve its exit facts even
+# when failure cleanup has started, but do not report expected clean shutdowns.
+client = client_path.read_text(encoding="utf-8")
+old_condition = "if (!this.disposed && !this.stopping)"
+if client.count(old_condition) != 2:
+    raise SystemExit(f"expected two ACP child exit guards, found {client.count(old_condition)}")
+client_path.write_text(client.replace(old_condition, "if (!this.disposed && (!this.stopping || this.lastFailure))"), encoding="utf-8")
+
+once(client_path,
+    """            this.initializeResult = init;
+        }
+        catch (error) {
+            await this.reset();
+            throw signal?.aborted ? aborted() : classify(error);
+        }""",
+    """            this.initializeResult = init;
+            stage = 'ready';
+            this.lastStage = stage;
+            this.lastFailure = undefined;
+            const authAvailable = !!init.authMethods?.some((method) => method.id === this.config.auth);
+            this.notify('[ACP_DIAG] stage=ready protocol=' + init.protocolVersion + ' authMethodAvailable=' + authAvailable + ' mcpHttp=' + !!init.agentCapabilities?.mcpCapabilities?.http);
+        }
+        catch (error) {
+            const reason = diagnosticCode(error);
+            this.lastStage = stage;
+            this.lastFailure = stage + ':' + reason;
+            this.notify('[ACP_DIAG] failure stage=' + stage + ' reason=' + reason);
+            try {
+                await this.reset();
+            }
+            catch (cleanupError) {
+                this.notify('[ACP_DIAG] cleanup_failure reason=' + diagnosticCode(cleanupError));
+            }
+            throw signal?.aborted ? aborted() : classify(error);
+        }""",
+    "preserve original ACP startup failure")
+once(client_path,
+    """    async login(signal) {
+        await this.start(signal);
+        const method = this.initializeResult?.authMethods?.find((m) => m.id === this.config.auth);
+        if (!method || ('type' in method && method.type === 'terminal'))
+            throw acpError('This server does not advertise protocol-driven oauth-personal authentication.', 'ACP_AUTH_UNSUPPORTED');
+        this.notify('Authorize your Google account in the browser opened by the official Antigravity server. DSH will continue automatically.');
+        await this.bounded(this.connection.agent.request(methods.agent.authenticate, { methodId: method.id }), this.config.authTimeoutMs, signal);
+        this.authentications++;
+    }""",
+    """    async login(signal) {
+        try {
+            await this.start(signal);
+            this.lastStage = 'auth_methods';
+            const method = this.initializeResult?.authMethods?.find((m) => m.id === this.config.auth);
+            const available = !!method && !('type' in method && method.type === 'terminal');
+            this.notify('[ACP_DIAG] stage=auth_methods oauthPersonalAvailable=' + available);
+            if (!available)
+                throw acpError('This server does not advertise protocol-driven oauth-personal authentication.', 'ACP_AUTH_UNSUPPORTED');
+            this.lastStage = 'oauth_authenticate';
+            this.notify('[ACP_DIAG] stage=oauth_authenticate method=oauth-personal');
+            await this.bounded(this.connection.agent.request(methods.agent.authenticate, { methodId: method.id }), this.config.authTimeoutMs, signal);
+            this.authentications++;
+            this.lastStage = 'authenticated';
+            this.lastFailure = undefined;
+            this.notify('[ACP_DIAG] stage=authenticated');
+        }
+        catch (error) {
+            const reason = diagnosticCode(error);
+            this.lastFailure = this.lastStage + ':' + reason;
+            this.notify('[ACP_DIAG] login_failed stage=' + this.lastStage + ' reason=' + reason);
+            throw classify(error);
+        }
+    }""",
+    "instrument Google OAuth protocol")
+once(client_path,
+    """    async dispose() {
+        this.disposed = true;""",
+    """    diagnostics() {
+        return {
+            stage: this.lastStage,
+            failure: this.lastFailure ?? null,
+            processExit: this.lastExit ?? null,
+            connected: this.connected,
+            processStarts: this.processStarts,
+            authentications: this.authentications,
+            platform: process.platform,
+            arch: process.arch,
+        };
+    }
+    async dispose() {
+        this.disposed = true;""",
+    "expose safe ACP diagnostic snapshot")
+
+# The official archive is large. Give slow Android links a realistic deadline,
+# retry transient transport errors, and preserve the failed stage/code.
+once(config_path,
+    "installTimeoutMs: z.natural().default(180000),",
+    "installTimeoutMs: z.natural().default(900000),",
+    "extend official server install deadline")
+once(installer_path,
+    "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, unlink, writeFile, } from 'node:fs/promises';",
+    "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, statfs, unlink, writeFile, } from 'node:fs/promises';",
+    "import disk-space inspection")
+once(installer_path,
+    "function safeName(name) {",
+    """function safeFailureCode(error) {
+    for (const value of [error?.code, error?.cause?.code]) {
+        if (typeof value === 'string' && /^[A-Z0-9_]{1,48}$/.test(value))
+            return value;
+    }
+    const name = error?.name;
+    return typeof name === 'string' && /^[A-Za-z][A-Za-z0-9]{0,39}$/.test(name)
+        ? name.toUpperCase()
+        : 'UNKNOWN';
+}
+function safeName(name) {""",
+    "add installer error classifier")
+old_installer = """    let stage;
+    try {
+        signal.throwIfAborted();
+        await mkdir(root, { recursive: true, mode: 0o700 });
+        stage = await mkdtemp(join(root, '.install-'));
+        const archive = join(stage, 'download.zip'), payload = join(stage, 'payload');
+        options.notify?.('Preparing official Antigravity server automatically. The first download may take a few minutes.');
+        const response = await (options.fetch ?? globalThis.fetch)(artifact.url, {
+            signal,
+            redirect: 'error',
+        });
+        if (!response.ok ||
+            !response.body ||
+            Number(response.headers.get('content-length') ?? 0) > 512 * 1024 * 1024)
+            throw Error('download failed');
+        let received = 0;
+        const limit = new Transform({
+            transform(chunk, _encoding, callback) {
+                received += chunk.length;
+                callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);
+            },
+        });
+        await pipeline(Readable.fromWeb(response.body), limit, createWriteStream(archive, { flags: 'wx', mode: 0o600 }), { signal });
+        await mkdir(payload, { mode: 0o700 });
+        const files = await unpack(archive, payload, signal);
+        if (!files.some((file) => file.name === artifact.command && file.size > 0))
+            throw Error('missing server');
+        // The complete archive (including sibling helpers) is retained unmodified.
+        await chmod(join(payload, artifact.command), 0o700);
+        await writeFile(join(payload, '.dsh-ready.json'), JSON.stringify({ version: SERVER_VERSION, files }), { flag: 'wx', mode: 0o600 });
+        signal.throwIfAborted();
+        // Short cross-process publication lock: no installer can quarantine another
+        // installer's freshly completed cache. Interrupted lock owners are detected.
+        const unlock = await publicationLock(__DIR__, signal);
+        try {
+            if (!(await ready(directory, artifact.command))) {
+                try {
+                    await rename(directory, join(stage, 'obsolete'));
+                }
+                catch (error) {
+                    if (error.code !== 'ENOENT')
+                        throw error;
+                }
+                await rename(payload, directory);
+            }
+        }
+        finally {
+            await unlock();
+        }
+        if (!(await ready(directory, artifact.command)))
+            throw Error('invalid cache');
+        options.notify?.('Official Antigravity server is ready.');
+        return join(directory, artifact.command);
+    }
+    catch {
+        if (options.signal?.aborted)
+            throw aborted();
+        throw acpError('Automatic official Antigravity download failed. Check internet access and free disk space, then retry in DSH.', 'ACP_INSTALL_FAILED');
+    }"""
+old_installer = old_installer.replace("__DIR__", chr(96) + chr(36) + "{directory}.lock" + chr(96))
+new_installer = """    let stage;
+    let installStage = 'cache_root';
+    let responseStatus = 0;
+    let downloadedBytes = 0;
+    let fileCount = 0;
+    let expandedBytes = 0;
+    const startedAt = Date.now();
+    try {
+        signal.throwIfAborted();
+        await mkdir(root, { recursive: true, mode: 0o700 });
+        installStage = 'disk_check';
+        try {
+            const space = await statfs(root);
+            const freeBytes = Number(space.bavail) * Number(space.bsize);
+            options.notify?.('[ACP_DIAG] disk_check freeBytes=' + freeBytes);
+            if (Number.isFinite(freeBytes) && freeBytes < 1536 * 1024 * 1024)
+                throw acpError('Not enough free storage for the official ACP server archive and extraction.', 'ACP_DISK_SPACE_LOW');
+        }
+        catch (error) {
+            if (error?.code === 'ACP_DISK_SPACE_LOW')
+                throw error;
+            options.notify?.('[ACP_DIAG] disk_check_unavailable reason=' + safeFailureCode(error));
+        }
+        installStage = 'stage_create';
+        stage = await mkdtemp(join(root, '.install-'));
+        const archive = join(stage, 'download.zip'), payload = join(stage, 'payload');
+        options.notify?.('[ACP_DIAG] install_start platform=' + process.platform + ' arch=' + process.arch + ' timeoutMs=' + (options.timeoutMs ?? 900000));
+        options.notify?.('Preparing official Antigravity server automatically. The first download may take a few minutes.');
+        installStage = 'download';
+        let response;
+        let received = 0;
+        let lastDownloadError;
+        let downloadAttempts = 0;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            downloadAttempts = attempt;
+            await rm(archive, { force: true });
+            responseStatus = 0;
+            try {
+                response = await (options.fetch ?? globalThis.fetch)(artifact.url, {
+                    signal,
+                    redirect: 'error',
+                });
+                responseStatus = response.status;
+                if (!response.ok || !response.body ||
+                    Number(response.headers.get('content-length') ?? 0) > 512 * 1024 * 1024) {
+                    await response.body?.cancel().catch(() => {});
+                    throw acpError('Official ACP download returned HTTP ' + response.status + ' or an invalid body.', 'ACP_DOWNLOAD_HTTP_' + response.status);
+                }
+                received = 0;
+                const limit = new Transform({
+                    transform(chunk, _encoding, callback) {
+                        received += chunk.length;
+                        callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);
+                    },
+                });
+                await pipeline(Readable.fromWeb(response.body), limit, createWriteStream(archive, { flags: 'wx', mode: 0o600 }), { signal });
+                downloadedBytes = received;
+                if (downloadedBytes === 0)
+                    throw Error('empty download');
+                break;
+            }
+            catch (error) {
+                lastDownloadError = error;
+                await rm(archive, { force: true }).catch(() => {});
+                const reason = safeFailureCode(error);
+                const retryable = ['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED',
+                    'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET', 'TYPEERROR', 'FETCHERROR', 'ABORTERROR'].includes(reason) ||
+                    responseStatus === 429 || responseStatus >= 500;
+                if (signal.aborted || !retryable || attempt === 3)
+                    throw error;
+                options.notify?.('[ACP_DIAG] download_retry attempt=' + attempt + ' reason=' + reason);
+                await delay(2000 * attempt, undefined, { signal });
+            }
+        }
+        if (!downloadedBytes)
+            throw lastDownloadError ?? Error('download produced no bytes');
+        options.notify?.('[ACP_DIAG] download_complete http=' + responseStatus + ' bytes=' + downloadedBytes + ' attempts=' + downloadAttempts);
+        installStage = 'unpack';
+        await mkdir(payload, { mode: 0o700 });
+        const files = await unpack(archive, payload, signal);
+        fileCount = files.length;
+        expandedBytes = files.reduce((total, file) => total + file.size, 0);
+        options.notify?.('[ACP_DIAG] unpack_complete files=' + fileCount + ' expandedBytes=' + expandedBytes);
+        installStage = 'validate_archive';
+        if (!files.some((file) => file.name === artifact.command && file.size > 0))
+            throw acpError('The official ACP archive does not contain its server executable.', 'ACP_SERVER_BINARY_MISSING');
+        installStage = 'chmod_binary';
+        await chmod(join(payload, artifact.command), 0o700);
+        installStage = 'write_receipt';
+        await writeFile(join(payload, '.dsh-ready.json'), JSON.stringify({ version: SERVER_VERSION, files }), { flag: 'wx', mode: 0o600 });
+        signal.throwIfAborted();
+        installStage = 'publish_lock';
+        const unlock = await publicationLock(__DIR__, signal);
+        try {
+            installStage = 'publish_cache';
+            if (!(await ready(directory, artifact.command))) {
+                try {
+                    await rename(directory, join(stage, 'obsolete'));
+                }
+                catch (error) {
+                    if (error.code !== 'ENOENT')
+                        throw error;
+                }
+                await rename(payload, directory);
+            }
+        }
+        finally {
+            await unlock();
+        }
+        installStage = 'verify_cache';
+        if (!(await ready(directory, artifact.command)))
+            throw acpError('The published official ACP cache failed its integrity check.', 'ACP_CACHE_INVALID');
+        options.notify?.('[ACP_DIAG] install_complete files=' + fileCount + ' expandedBytes=' + expandedBytes + ' elapsedMs=' + (Date.now() - startedAt));
+        options.notify?.('Official Antigravity server is ready.');
+        return join(directory, artifact.command);
+    }
+    catch (error) {
+        const reason = safeFailureCode(error);
+        options.notify?.('[ACP_DIAG] install_failed stage=' + installStage + ' reason=' + reason + ' http=' + responseStatus + ' downloadedBytes=' + downloadedBytes + ' files=' + fileCount + ' expandedBytes=' + expandedBytes + ' elapsedMs=' + (Date.now() - startedAt));
+        if (options.signal?.aborted)
+            throw aborted();
+        if (signal.aborted)
+            throw acpError('Official ACP installation timed out during ' + installStage + ' (' + reason + ').', 'ACP_INSTALL_TIMEOUT');
+        throw acpError('Automatic official Antigravity installation failed during ' + installStage + ' (' + reason + ', HTTP ' + (responseStatus || 0) + ').', 'ACP_INSTALL_FAILED');
+    }"""
+new_installer = new_installer.replace("__DIR__", chr(96) + chr(36) + "{directory}.lock" + chr(96))
+once(installer_path, old_installer, new_installer, "instrument and retry official ACP installation")
+
+# Make the diagnostics available as a DSH command and log login failures.
+once(index_path,
+    """                await adapter.client.login(signal);
+                ctx.emit('llm/adapters-updated');
+                return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
+            }
+            catch (error) {
+                return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
+            }
+        },
+    }), 'antigravity-acp: Google sign-in command');""",
+    """                await adapter.client.login(signal);
+                ctx.emit('llm/adapters-updated');
+                return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
+            }
+            catch (error) {
+                const state = adapter.diagnostics();
+                ctx.logger.warn('[ACP_DIAG] login_command_failed stage=' + (state.client?.stage ?? 'unknown') + ' reason=' + (state.client?.failure ?? error?.code ?? 'UNKNOWN'));
+                return { kind: 'error', text: error instanceof Error ? error.message : 'Google sign-in failed.' };
+            }
+        },
+    }), 'antigravity-acp: Google sign-in command');
+    ctx.effect(() => ctx.commands.register({
+        name: 'antigravity-doctor',
+        description: 'Show safe diagnostics for the official Google Gemini ACP connection',
+        handler: async () => ({
+            kind: 'success',
+            text: JSON.stringify({
+                ...adapter.diagnostics(),
+                runtime: { platform: process.platform, arch: process.arch },
+                install: {
+                    autoInstall: resolved.autoInstall,
+                    timeoutMs: resolved.installTimeoutMs,
+                    commandConfigured: !!resolved.command,
+                },
+            }, null, 2),
+        }),
+    }), 'antigravity-acp: safe diagnostics command');""",
+    "add safe ACP doctor command")
+
+# The adapter already reports aggregate counters; include the detailed client
+# snapshot without exposing any path, environment value, prompt or credential.
+adapter_path = index_path.parent / "adapter.js"
+once(adapter_path,
+    """            idleToolProcesses: this.tools.idle,
+        };""",
+    """            idleToolProcesses: this.tools.idle,
+            client: this.client.diagnostics(),
+        };""",
+    "expose ACP client diagnostics")
+
+for path, marker in (
+    (client_path, '[ACP_DIAG] failure stage='),
+    (client_path, 'diagnostics()'),
+    (installer_path, '[ACP_DIAG] install_failed stage='),
+    (installer_path, 'download_retry'),
+    (config_path, 'default(900000)'),
+    (index_path, 'antigravity-doctor'),
+    (adapter_path, 'client: this.client.diagnostics()'),
+):
+    if marker not in path.read_text(encoding="utf-8"):
+        raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
+print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
+PY
+''',
+    "add full ACP install, spawn and OAuth diagnostics")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -309,6 +769,8 @@ for marker in (
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'async login(signal)',
     'antigravity-login',
+    'ACP_DIAG',
+    'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
