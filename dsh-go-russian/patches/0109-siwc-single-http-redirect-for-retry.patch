@@ -31,7 +31,7 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
 -      assert.ok(navigation, 'retry page must include a script navigation fallback')
 -      const retry = new URL(JSON.parse(navigation[1]))
 +      assert.equal(firstReply.status, 303)
-+      assert.equal(firstReply.headers.location, auths[0] ? undefined : undefined)
+      assert.equal(new URL(firstReply.headers.location).origin, 'https://auth.openai.com')
 +      const retry = new URL(firstReply.headers.location)
        auths.push(retry)
        const secondReply = await hit(callbackOf(retry, {}))
