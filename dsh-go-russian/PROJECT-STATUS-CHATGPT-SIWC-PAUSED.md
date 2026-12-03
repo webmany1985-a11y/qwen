@@ -193,3 +193,16 @@ Upstream DSH Go `main` source inspected on 2026-12-03:
 - `app/lib/state/hosts_state.dart` and `connection_state.dart`: DSH can connect to local, SSH, and relay hosts. This gives a possible place to host an official Antigravity CLI on a separate supported machine, but does not itself provide an ACP bridge or make ACP sessions identical to DSH sessions.
 
 This makes the integration boundary clearer: simply adding a custom provider profile cannot lawfully point to Qwen Chat's private web endpoints, and it cannot directly call Antigravity as an ordinary raw LLM HTTP endpoint. Gemini needs a first-class ACP client/UI bridge, with careful session/transcript mapping; Qwen Chat currently has no permitted machine interface for the requested use.
+
+
+### ACP transcript semantics checked against the protocol
+
+The ACP v1 session-setup specification says a session is its own conversation with its own context/history; clients create it with `session/new`, then send turns with `session/prompt`, and can restore it with `session/load` when supported. Antigravity's ACP implementation documents session loading/resuming and model choices as session options.
+
+This means a DSH integration can potentially keep an ACP session ID mapped to a DSH conversation ID, but ACP does not automatically merge turns sent to other DSH providers into that ACP session. DSH would need a deliberate, tested transcript/context synchronization design when the user switches away from Gemini and later switches back. Replaying a retained ACP session restores its own context, not arbitrary messages that were exchanged with another provider in the DSH conversation. Do not claim same-context switching is solved until this mapping is demonstrated.
+
+Protocol reference:
+- ACP v1 session setup: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v1/session-setup.mdx
+- ACP v2 session resume/history replay details: https://github.com/agentclientprotocol/agent-client-protocol/blob/main/docs/protocol/v2/session-setup.mdx
+
+This is now the primary Gemini feasibility question alongside where the official `agy acp` process can run. No code change or build is justified until both are answered.
