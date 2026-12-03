@@ -603,8 +603,9 @@ jobs:
             echo "APK_BUILD_ATTEMPT=$attempt"
             if tooling/build-apk.sh --no-companion --side; then
               exit 0
+            else
+              rc=$?
             fi
-            rc=$?
             if [ "$attempt" -lt 3 ]; then
               delay=$((attempt * 45))
               echo "APK_BUILD_RETRY exitCode=$rc delaySeconds=$delay"
