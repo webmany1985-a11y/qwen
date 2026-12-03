@@ -1,7 +1,11 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -227,1 +227,14 @@
+@@ -220,5 +220,18 @@
+       await loading
+     }
+   }
+ 
 -  async function http(url, { form, signal, revocation = false, tokenGrant } = {}) {
 +  function reportTokenEndpointFailure(diagnostic, response, body, fallbackShape) {
 +    if (typeof diagnostic !== 'function') return
@@ -38,11 +42,18 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(oauthError)) throw sessionExpired()
 +    if (tokenGrant === 'authorization_code' && oauthError === 'invalid_grant') {
        throw error('invalid_grant', 'The OpenAI authorization code is no longer valid.')
-@@ -273,2 +286,2 @@
+@@ -273,8 +286,8 @@
+     }
+     throw error('authorization_rejected', 'OpenAI rejected the authorization request.')
+   }
+ 
 -  function exchange(form, signal) {
 -    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type })
 +  function exchange(form, signal, diagnostic) {
 +    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type, diagnostic })
++  }
+ 
+   async function identity(idToken, { clientId, nonce, previous, accessToken, signal }) {
 @@ -432,3 +445,3 @@
          body = await exchange({
            grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
