@@ -49,7 +49,7 @@ replace_once(
 source = tests.read_text(encoding="utf-8")
 dynamic_pattern = r"test\('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async \(\) => \{.*?\n\}\)\s*(?=test\('validated existing client)"
 dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async () => {
-  let auth, callbackReply
+  let auth, callbackReply, callbackFlow
   const diagnostics = []
   const f = fixture({ exchange: (form) => {
     assert.deepEqual(form, {
@@ -63,9 +63,35 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
   assert.deepEqual(await f.oauth.status(), OUT)
   const result = await f.oauth.signIn({ notify: (url) => {
     auth = new URL(url)
-    queueMicrotask(() => {
-      callbackReply = hit(callbackOf(auth, { client_id: CLIENT, scope: 'openid' }))
-    })
+    // Run the browser callback independently: notify must return before signIn
+    // can finish waiting for both notification and the callback response.
+    callbackFlow = (async () => {
+      const q = auth.searchParams
+      assert.equal(auth.origin + auth.pathname, AUTHORIZE)
+      assert.equal(q.get('client_id'), 'dynamic_agent_client')
+      assert.equal(q.get('agent_name_hint'), 'DSH Go')
+      assert.equal(q.get('ext_agent_host_id'), HOST)
+      assert.equal(q.get('scope'), SCOPE)
+      assert.equal(q.get('resource'), RESOURCE)
+      assert.equal(q.get('response_type'), 'code')
+      assert.equal(q.get('code_challenge_method'), 'S256')
+      assert.match(q.get('state'), /^[A-Za-z0-9_-]{43}$/)
+      assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
+      assert.notEqual(q.get('state'), q.get('nonce'))
+      assert.match(q.get('redirect_uri'), /^http:\/\/127\.0\.0\.1:[1-9][0-9]*\/auth\/callback$/)
+      const callback = callbackOf(auth, { client_id: CLIENT, scope: 'openid' })
+      assert.equal((await hit(callback, { headers: { Host: 'other.invalid' } })).status, 404)
+      assert.equal((await hit(callback, { method: 'POST' })).status, 404)
+      const wrongPath = new URL(callback)
+      wrongPath.pathname = '/callback'
+      assert.equal((await hit(wrongPath)).status, 404)
+      assert.equal((await hit(callbackOf(auth, { state: 'wrong', error: 'access_denied', code: null }))).status, 400)
+      const duplicate = new URL(callback)
+      duplicate.searchParams.append('state', q.get('state'))
+      assert.equal((await hit(duplicate)).status, 400)
+      assert.equal(f.calls.length, 0)
+      callbackReply = await hit(callback)
+    })()
   }, diagnostic: (event) => diagnostics.push(event) })
   const q = auth.searchParams
   assert.equal(auth.origin + auth.pathname, AUTHORIZE)
@@ -199,4 +225,59 @@ if count != 1:
     raise SystemExit(f"replace token diagnostic regression test: expected one match, found {count}")
 tests.write_text(source, encoding="utf-8")
 
-print("SIWC retry now requests a fresh browser navigation; regression tests updated.")
+# Correlate one SIWC attempt across the browser, callback, token exchange and
+# final grant commit. Only the random attempt ID and safe categorical values
+# are logged; URLs, callback parameters, codes and tokens are never recorded.
+bridge = root / "app/assets/engine/auth/bridge.mjs"
+replace_once(
+    bridge,
+    """  async #runSiwc(attempt, siwc, newAccount) {
+    try {
+      await siwc.oauth.signIn({""",
+    """  async #runSiwc(attempt, siwc, newAccount) {
+    this.#log(`openai-siwc: attempt_started id=${attempt.id} new_account=${newAccount === true}`)
+    try {
+      await siwc.oauth.signIn({""",
+    "log SIWC attempt start",
+)
+replace_once(
+    bridge,
+    """      })
+      siwc.invalidate()
+      // A returned authorization has already committed. Late cancellation did not undo it.""",
+    """      })
+      this.#log(`openai-siwc: attempt_authorized id=${attempt.id}`)
+      siwc.invalidate()
+      // A returned authorization has already committed. Late cancellation did not undo it.""",
+    "log SIWC authorization completion",
+)
+replace_once(
+    bridge,
+    """    } catch (error) {
+      if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
+      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied""",
+    """    } catch (error) {
+      const safeCode = typeof error?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(error.code)
+        ? error.code.slice(5) : 'unknown'
+      this.#log(`openai-siwc: attempt_failed id=${attempt.id} code=${safeCode} aborted=${attempt.controller.signal.aborted}`)
+      if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
+      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied""",
+    "log SIWC terminal failure",
+)
+replace_once(
+    bridge,
+    """    if (url !== undefined) {
+      this.#log(`${attempt.provider}: authorize page at ${hostOf(url)}${attempt.callbackLikely ? '' : ' (paste only)'}`)""",
+    """    if (url !== undefined) {
+      if (attempt.provider === SIWC_PROVIDER) this.#log(`openai-siwc: browser_authorize_notice id=${attempt.id} host=${hostOf(url)}`)
+      this.#log(`${attempt.provider}: authorize page at ${hostOf(url)}${attempt.callbackLikely ? '' : ' (paste only)'}`)""",
+    "correlate SIWC browser navigation",
+)
+replace_once(
+    bridge,
+    """      this.#log(`${attempt.provider}: login method "${choice.id}"`)""",
+    """      if (attempt.provider === SIWC_PROVIDER) this.#log(`openai-siwc: login_method id=${attempt.id} method=${String(choice.id).replace(/[^a-z0-9_-]/gi, '_').slice(0, 32)}`)
+      this.#log(`${attempt.provider}: login method "${choice.id}"`)""",
+    "log SIWC login method",
+)
+print("SIWC retry and correlated safe diagnostic logging applied.")
