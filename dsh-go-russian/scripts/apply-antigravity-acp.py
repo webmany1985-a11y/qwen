@@ -478,10 +478,6 @@ once(installer_path,
     "callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);",
     "callback(received > 512 * 1024 * 1024 ? acpError('Official ACP download exceeds the size limit.', 'ACP_DOWNLOAD_TOO_LARGE') : null, chunk);",
     "classify oversized ACP download")
-once(installer_path,
-    "throw Error('empty download');",
-    "throw acpError('Official ACP download returned an empty archive.', 'ACP_DOWNLOAD_EMPTY');",
-    "classify empty ACP download")
 
 old_installer = """    let stage;
     try {
@@ -601,7 +597,7 @@ new_installer = """    let stage;
                 await pipeline(Readable.fromWeb(response.body), limit, createWriteStream(archive, { flags: 'wx', mode: 0o600 }), { signal });
                 downloadedBytes = received;
                 if (downloadedBytes === 0)
-                    throw Error('empty download');
+                    throw acpError('Official ACP download returned an empty archive.', 'ACP_DOWNLOAD_EMPTY');
                 break;
             }
             catch (error) {
