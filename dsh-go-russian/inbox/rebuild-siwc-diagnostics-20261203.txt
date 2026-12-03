@@ -1,0 +1,1 @@
+Rebuild trigger for SIWC token endpoint diagnostics transform validation.
