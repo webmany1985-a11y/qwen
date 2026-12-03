@@ -63,21 +63,21 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
   assert.deepEqual(await f.oauth.status(), OUT)
   const result = await f.oauth.signIn({ notify: (url) => {
     auth = new URL(url)
-    const q = auth.searchParams
-    assert.equal(auth.origin + auth.pathname, AUTHORIZE)
-    assert.equal(q.get('client_id'), 'dynamic_agent_client')
-    assert.equal(q.get('agent_name_hint'), 'DSH Go')
-    assert.equal(q.get('ext_agent_host_id'), HOST)
-    assert.equal(q.get('scope'), SCOPE)
-    assert.equal(q.get('resource'), RESOURCE)
-    assert.equal(q.get('response_type'), 'code')
-    assert.equal(q.get('code_challenge_method'), 'S256')
-    assert.match(q.get('state'), /^[A-Za-z0-9_-]{43}$/)
-    assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
-    assert.notEqual(q.get('state'), q.get('nonce'))
-    assert.match(q.get('redirect_uri'), /^http:\\/\\/127\\.0\\.0\\.1:[1-9][0-9]*\\/auth\\/callback$/)
     callbackReply = hit(callbackOf(auth, { client_id: CLIENT, scope: 'openid' }))
   }, diagnostic: (event) => diagnostics.push(event) })
+  const q = auth.searchParams
+  assert.equal(auth.origin + auth.pathname, AUTHORIZE)
+  assert.equal(q.get('client_id'), 'dynamic_agent_client')
+  assert.equal(q.get('agent_name_hint'), 'DSH Go')
+  assert.equal(q.get('ext_agent_host_id'), HOST)
+  assert.equal(q.get('scope'), SCOPE)
+  assert.equal(q.get('resource'), RESOURCE)
+  assert.equal(q.get('response_type'), 'code')
+  assert.equal(q.get('code_challenge_method'), 'S256')
+  assert.match(q.get('state'), /^[A-Za-z0-9_-]{43}$/)
+  assert.match(q.get('nonce'), /^[A-Za-z0-9_-]{43}$/)
+  assert.notEqual(q.get('state'), q.get('nonce'))
+  assert.match(q.get('redirect_uri'), /^http:\\/\\/127\\.0\\.0\\.1:[1-9][0-9]*\\/auth\\/callback$/)
   const reply = await callbackReply
   assert.equal(reply.status, 200)
   assert.equal(reply.headers['cache-control'], 'no-store')
@@ -88,7 +88,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
   assert.equal(await f.oauth.token(), 'mock-access')
   assert.deepEqual(f.record().scopes, SCOPE.split(' '))
   assert.deepEqual(f.calls.map(({ url }) => url), [TOKEN, JWKS])
-  for (const event of ['automatic_accepted']) assert.ok(diagnostics.includes(event), event)
+  assert.ok(diagnostics.includes('automatic_accepted'))
 })
 
 """
