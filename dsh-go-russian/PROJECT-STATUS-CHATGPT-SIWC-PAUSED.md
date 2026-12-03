@@ -78,6 +78,20 @@ Workflow #? / run `47111114623`, job `144269852515`, FAILED. The OAuth regressio
 
 Do not continue or release this experimental SIWC work while the user has asked to pause ChatGPT. When explicitly resumed, first inspect the exact current branch head and workflow state, then repair the regression tests and retry notification lifecycle in isolation. Preserve all existing phone and credential safety constraints.
 
+## Gemini/Qwen integration target clarified by user
+
+The user clarified that Gemini and Qwen must be added as **normal selectable LLM providers in DSH Go's existing model picker**, not as separate chats, standalone webviews, or external app launches.
+
+Required behavior:
+- Select Gemini or Qwen from the existing model selector while inside an already-running conversation.
+- Continue in that same conversation/session, preserving its history/context; switching changes the active model/provider, not the conversation.
+- Integrate with DSH's existing provider/model-selection and per-session model switching architecture. Existing source confirms the conversation overview has a per-conversation model picker (`_pickModel`) and calls the existing `modelSelectionScopeProvider`; the settings design documents the current chat model selector and `session/selectModel` RPC.
+- Free account/tier only; browser/account sign-in only; no API keys, no paid plans, no paid API usage.
+- No separate chat or ordinary WebView masquerading as a model provider.
+- If a provider cannot legally and technically meet those conditions, mark it blocked rather than weakening the requirements.
+
+This is the product acceptance criterion for any Gemini/Qwen work. ACP wrapping of an unmodified official harness may be considered only if it can appear as a normal selectable model backend in the existing chat without violating provider terms; a tool/agent side panel alone does not meet the requirement.
+
 ## Gemini and Qwen — free/no-key research
 
 ### Gemini
