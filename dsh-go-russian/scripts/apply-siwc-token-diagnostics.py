@@ -63,14 +63,14 @@ replace_once(
   }""",
     "pass diagnostic callback to token exchange",
 )
-replace_once(
-    oauth,
-    """          grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
-        }, signal)""",
-    """          grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
-        }, signal, report)""",
-    "connect token exchange diagnostics",
-)
+import re
+source = oauth.read_text()
+pattern = r"(body = await exchange\\(\\{\\s*grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,\\s*\\}, signal)\\s*\\))"
+source, count = re.subn(pattern, lambda m: m.group(1).replace("}, signal)", "}, signal, report)"), source, count=1)
+if count != 1:
+    raise SystemExit(f"connect token exchange diagnostics: expected exactly one call, found {count}")
+oauth.write_text(source)
+
 
 test = """test('token endpoint diagnostics retain only status, error shape, code, and safe request ID', async () => {
   const diagnostics = []
