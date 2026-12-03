@@ -40,6 +40,36 @@ replace_once(build,
     "install pinned Antigravity ACP package")
 
 replace_once(build,
+    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
+    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+  # Do not download/start the Google ACP server while DSH is merely loading
+  # its model catalogue. Expose a clear Gemini sign-in model immediately;
+  # the first actual prompt performs the official download and OAuth handoff.
+  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" <<'PY'
+import pathlib, re, sys
+path = pathlib.Path(sys.argv[1])
+source = path.read_text(encoding="utf-8")
+pattern = r"    async listModels\\(provider\\) \\{\\n.*?\\n    \\}\\n    async resolveModel"
+replacement = """    async listModels(provider) {
+        return [{
+            id: SERVER_DEFAULT,
+            name: 'Gemini — войти через Google',
+            description: 'Отправь первое сообщение: официальный сервер загрузится, откроется вход Google, затем появятся модели Gemini.',
+            provider,
+            inputModalities: ['text'],
+            reasoning: REASONING_META,
+        }];
+    }
+    async resolveModel"""
+source, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
+if count != 1:
+    raise SystemExit(f"expected one listModels method in {path}, replaced {count}")
+path.write_text(source, encoding="utf-8")
+print("ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK")
+PY''',
+    "defer ACP download until first message and expose Gemini sign-in model")
+
+replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"',
     "include ACP package and recipe in runtime identity")
