@@ -461,6 +461,8 @@ jobs:
                   raise SystemExit("extended official server installation timeout is missing")
               if "antigravity-doctor" not in index:
                   raise SystemExit("safe antigravity-doctor command is missing")
+              if "await adapter.login(signal)" not in index:
+                  raise SystemExit("Google login must use the adapter session/catalog lifecycle")
               patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
               for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default"):
                   if marker not in patch:
