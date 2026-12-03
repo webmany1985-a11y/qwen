@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -220,5 +220,18 @@
+@@ -265,5 +265,18 @@
        await loading
      }
    }
@@ -21,13 +21,13 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +  }
 +
 +  async function http(url, { form, signal, revocation = false, tokenGrant, diagnostic } = {}) {
-@@ -249,4 +262,5 @@
+@@ -287,4 +300,5 @@
      }
      if (response.status >= 500) {
 +      if (tokenGrant) reportTokenEndpointFailure(diagnostic, response, undefined, 'server_error')
        void response.body?.cancel().catch(() => {})
        throw error('unavailable', 'OpenAI authorization is temporarily unavailable.')
-@@ -260,9 +273,11 @@
+@@ -298,9 +311,11 @@
      }
      if (response.status === 200) return body
      if (!tokenGrant) void response.body?.cancel().catch(() => {})
