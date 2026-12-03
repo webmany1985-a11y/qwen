@@ -372,7 +372,10 @@ replace_once(
 )
 replace_once(
     oauth,
-    """        hostId, selected, state, nonce, verifier, notify, signal, reconsent,
+    """        hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent,
+      }).then((result) => {
+        report('browser_callback_received')
+        return result
       }).catch((cause) => {""",
     """        hostId, selected, state, nonce, verifier, notify, signal, reconsent, diagnostic,
       }).then((result) => {
