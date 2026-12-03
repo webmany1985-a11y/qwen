@@ -125,9 +125,17 @@ replace_once(recipe,
     # to Android's system activity manager so the real browser can complete OAuth.
     f("usr/local/bin/xdg-open",
       "#!/bin/sh\n"
-      "set -eu\n"
-      "if [ \"$#\" -lt 1 ]; then exit 2; fi\n"
-      "exec /system/bin/am start -a android.intent.action.VIEW -d \"$1\"\n",
+      "set -u\n"
+      "if [ \"$#\" -lt 1 ]; then echo '[ACP_BROWSER] invalid_arguments' >&2; exit 2; fi\n"
+      "case \"$1\" in https://*) ;; *) echo '[ACP_BROWSER] blocked_scheme' >&2; exit 3 ;; esac\n"
+      "if /system/bin/am start -a android.intent.action.VIEW -d \"$1\" >/dev/null 2>&1; then\n"
+      "  echo '[ACP_BROWSER] handoff=ok' >&2\n"
+      "  exit 0\n"
+      "else\n"
+      "  rc=$?\n"
+      "  echo \"[ACP_BROWSER] handoff=failed exitCode=$rc\" >&2\n"
+      "  exit \"$rc\"\n"
+      "fi\n",
       0o755)
     s("usr/local/bin/open", "xdg-open")
     f("etc/apt/apt.conf.d/99dsh-app-proot",''',
@@ -271,8 +279,31 @@ once(client_path,
     lastStage = 'idle';
     lastFailure;
     lastExit;
+    lastBrowserHandoff;
 """,
     "add ACP diagnostic state")
+once(client_path,
+    "            child.stderr?.resume();",
+    """            if (child.stderr) {
+                let browserDiagnosticBuffer = '';
+                child.stderr.setEncoding('utf8');
+                child.stderr.on('data', (chunk) => {
+                    browserDiagnosticBuffer += chunk;
+                    let newline;
+                    while ((newline = browserDiagnosticBuffer.indexOf('\\n')) >= 0) {
+                        const line = browserDiagnosticBuffer.slice(0, newline).trim();
+                        browserDiagnosticBuffer = browserDiagnosticBuffer.slice(newline + 1);
+                        if (line.startsWith('[ACP_BROWSER]')) {
+                            this.lastBrowserHandoff = line.slice(14, 142);
+                            this.notify('[ACP_DIAG] browser_' + this.lastBrowserHandoff);
+                        }
+                    }
+                    if (browserDiagnosticBuffer.length > 512)
+                        browserDiagnosticBuffer = browserDiagnosticBuffer.slice(-512);
+                });
+                child.stderr.resume();
+            }""",
+    "capture only sanitized Android browser handoff markers")
 once(client_path,
     """        try {
             const command = await resolveCommand(this.config, this.runtime, signal, this.notify);
@@ -398,6 +429,7 @@ once(client_path,
             stage: this.lastStage,
             failure: this.lastFailure ?? null,
             processExit: this.lastExit ?? null,
+            browserHandoff: this.lastBrowserHandoff ?? null,
             connected: this.connected,
             processStarts: this.processStarts,
             authentications: this.authentications,
@@ -816,6 +848,7 @@ for marker in (
     'antigravity-login',
     'ACP_DIAG',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
+    '[ACP_BROWSER] handoff=ok',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
