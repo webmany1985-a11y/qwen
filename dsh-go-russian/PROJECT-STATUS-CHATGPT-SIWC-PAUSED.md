@@ -224,3 +224,14 @@ A proper implementation is not a one-line provider registration. It requires a f
 There is a possible remote-host architecture: install/run the official Antigravity CLI on a supported Linux/macOS/Windows host that is also running DSH, and let that host's DSH engine own the ACP subprocess. This still needs validation of how the host gets its ACP model catalog into `session/modelCatalog`, how one DSH transcript is projected into ACP without losing tool/event semantics, and how the official human-interactive login flow is initiated. It is not yet a working implementation.
 
 No code was changed in this follow-up. No builds, releases, phone actions, installs, or settings changes were performed.
+
+
+### Version alignment check against this project's pinned upstream
+
+The above app/model architecture was rechecked at the exact upstream commit pinned by this project branch (`3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`), not just current upstream main. The same key files are present there:
+- `app/lib/state/models_state.dart` loads the host's `session/modelCatalog` and manages model-selection scope.
+- `app/lib/state/provider_backend.dart` manages HTTP/API-style provider routes and API-key credential references.
+- `app/lib/state/hosts_state.dart` defines local, SSH, and relay host kinds.
+- `app/pubspec.yaml` targets the pinned app version 1.4.1 and does not include an ACP client library for Flutter.
+
+Thus the architecture findings apply to the exact source baseline used by the user's current branch.
