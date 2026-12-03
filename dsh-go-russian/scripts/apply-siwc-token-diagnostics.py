@@ -114,7 +114,7 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
 })
 
 """
-needle = "test('string invalid_grant diagnostics classify only an allowlisted safe reason', async () => {
+test += """test('string invalid_grant diagnostics classify only an allowlisted safe reason', async () => {
   const diagnostics = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
     error: 'invalid_grant',
@@ -128,6 +128,7 @@ needle = "test('string invalid_grant diagnostics classify only an allowlisted sa
   assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
 })
 
-test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
-replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression test")
+"""
+needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
+replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression tests")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
