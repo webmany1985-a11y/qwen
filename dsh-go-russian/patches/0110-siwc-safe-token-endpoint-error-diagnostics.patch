@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -227,7 +227,7 @@
+@@ -227,1 +227,14 @@
 -  async function http(url, { form, signal, revocation = false, tokenGrant } = {}) {
 +  function reportTokenEndpointFailure(diagnostic, response, body, fallbackShape) {
 +    if (typeof diagnostic !== 'function') return
@@ -17,13 +17,13 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +  }
 +
 +  async function http(url, { form, signal, revocation = false, tokenGrant, diagnostic } = {}) {
-@@ -249,6 +261,7 @@
+@@ -249,4 +262,5 @@
      }
      if (response.status >= 500) {
 +      if (tokenGrant) reportTokenEndpointFailure(diagnostic, response, undefined, 'server_error')
        void response.body?.cancel().catch(() => {})
        throw error('unavailable', 'OpenAI authorization is temporarily unavailable.')
-@@ -260,10 +273,11 @@
+@@ -260,9 +273,11 @@
      }
      if (response.status === 200) return body
      if (!tokenGrant) void response.body?.cancel().catch(() => {})
@@ -38,12 +38,12 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(oauthError)) throw sessionExpired()
 +    if (tokenGrant === 'authorization_code' && oauthError === 'invalid_grant') {
        throw error('invalid_grant', 'The OpenAI authorization code is no longer valid.')
-@@ -273,8 +287,8 @@
+@@ -273,2 +286,2 @@
 -  function exchange(form, signal) {
 -    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type })
 +  function exchange(form, signal, diagnostic) {
 +    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type, diagnostic })
-@@ -432,7 +446,7 @@
+@@ -432,3 +445,3 @@
          body = await exchange({
            grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
 -        }, signal)
@@ -51,7 +51,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -270,6 +270,34 @@
+@@ -270,1 +270,29 @@
 +test('token endpoint diagnostics retain only status, error shape, code, and safe request ID', async () => {
 +  const diagnostics = []
 +  const auths = []
