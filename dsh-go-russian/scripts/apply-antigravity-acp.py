@@ -867,7 +867,7 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
 ):
