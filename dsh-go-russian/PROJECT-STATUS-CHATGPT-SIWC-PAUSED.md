@@ -1,0 +1,110 @@
+# Project checkpoint — ChatGPT SIWC paused; Gemini/Qwen free sign-in
+
+Checkpoint date: 2026-12-03  
+Repository: https://github.com/webmany1985-a11y/qwen  
+Working branch: `dsh-go-russian-integration`  
+Upstream DSH Go: `ccch1mneyyy/dsh-go`, pinned commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`
+
+## Current user direction
+
+- Pause all ChatGPT / SIWC work. Do not make further ChatGPT OAuth changes, trigger another ChatGPT release build, or publish another APK for that work unless the user explicitly resumes it.
+- Preserve the complete ChatGPT work and its exact stopping point in this file.
+- Investigate and implement Gemini and Qwen sign-in only if each can use an official browser/account sign-in on a genuinely free tier.
+- No API keys, no paid subscriptions, no paid API usage, and no presenting a normal website tab as an integrated model provider.
+- Do not install APKs or alter phone data/settings without separate explicit permission.
+
+## ChatGPT SIWC — work completed
+
+The Russian DSH Go integration branch contains the ordered localization/integration patch series through patch 0109. The ChatGPT SIWC-related work includes:
+
+- `0101-siwc-manual-callback-and-safe-diagnostics.patch`: validated manual callback fallback after the automatic callback wait; safe error reporting; stop the manual prompt after a successful automatic callback.
+- `0084`: open the external authorization URL during the prompt phase while retaining manual fallback.
+- `0102-preserve-siwc-attempt-on-llm-owner-replacement.patch`, commit `78749a7a3947c93caa63cfbebc85cc44453aa7b2`: prevent a temporary LLM owner replacement from withdrawing an appAuth-owned browser OAuth attempt.
+- `0103`: safe SIWC lifecycle diagnostics. Commit `40f587c6c798854040cb2f0f44f5a87b71597e`; workflow integration commit `469dd2e0d222a4e1e81835eacc1e7db6212a630e`.
+- Build #219 / run `46894137410` succeeded; tag `dsh-go-1.4.1-russian-46894137410`. This APK did not contain the later runtime diagnostics patch.
+- Build workflow was corrected to download only the three required Noto CJK font files (Regular, Bold, Light) and pin the Light font source. Upstream font commit: `f8d157532fbfaeda587e826d4cd5b21a49186f7c`.
+- Workflow commit `87ddc329152055135a059d72a9a345afc41cbe75`, build #224 / run `46911667528` succeeded. APK SHA-256: `2ba256a42de0347cb0e4edfde1df7ae2b6916757ae784951a01fecde96f801c0`.
+- `0104-siwc-token-exchange-diagnostics.patch`: safe token-exchange, identity-verification, and grant-save diagnostic markers; retry test for `invalid_grant`. Diagnostic coverage, not a proven token-exchange fix.
+- Workflow commit `79530a158fed50b3d0710f9cef2b4b206cc920cb`; trigger commit `e96f5c6ac9d38195e1bf25a8bf5a7287f337e09`; build #230 / run `46942597639` succeeded. APK SHA-256: `bf0bf5771d7e71e6d0d99ca64f5d102bd8005e7742cc411226efa6b6f7c5febb`.
+- `0105-close-previous-browser-before-siwc-retry.patch`: foreground app before retry to close the previous Custom Tab. Did not resolve the observed retry failure.
+- Build #239 / run `46970444008` succeeded. APK SHA-256: `f8901fd3c7d948c65106dae61b3f753b3fe7a74d55b1621a0a68fca5af9c1b60`.
+- `0106-await-android-foreground-before-siwc-retry.patch`: wait for Android onResume before continuing retry. Not proven as a fix.
+- `0107-siwc-single-tab-retry-redirect.patch`: implement user's selected retry design — one browser tab, retry via loopback callback response, fresh state/nonce/PKCE verifier.
+- Build #251 / run `46979295790` succeeded. APK SHA-256: `794b2b20160d058d7f4120c692ed99592301478dca4144aca5f88dfa89dccd96`.
+- `0108-siwc-retry-html-navigation-fallback.patch`: retry response as HTML 200 with meta-refresh, JS replace, and link fallback; added response lifecycle markers.
+- Build #257 / run `46987665111` succeeded. APK SHA-256: `4021ffac29b8943251f3c9f8d1412b009d2ccc110fae6891edd156854a778d42`.
+- `0109`: changed retry callback response to HTTP 303 with Location to the authorization URL. Initial patch commit `6464f0a9ad34a47df0ae2c6d451627b7d08f655b` had a malformed hunk; corrected patch commit `1813db9bb1b94419c4df34aa8f6214c3efd1cddd`; workflow trigger commit `f59d5123f9e8ebbddd00225fceb5252f2559484`.
+- Build #269 / run `47045649029` succeeded: all 109 patches applied, OAuth and Russian localization tests passed, runtime build/auth smoke passed, diagnostics guard and APK upload passed.
+- Last known published ChatGPT/SIWC APK:
+  - Release tag: `dsh-go-1.4.1-russian-47045649029`
+  - Release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47045649029
+  - APK: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47045649029/app-arm64-release.apk
+  - Size: 229,309,347 bytes
+  - SHA-256: `36969c230ed1e2aab3c641a995d463fd67749ab189222b0857a60b998bde7fc8`
+  - Package: `io.github.ccch1mneyyy.dsh_app.test`
+
+## ChatGPT — phone evidence and exact stopping point
+
+- The user supplied a diagnostics ZIP from the phone; the archive was inspected read-only. Never read `settings.json` or credentials/tokens.
+- Latest inspected ZIP: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261203-154736.zip`, 14,377 bytes, created 2026-12-03 around 15:47 local time.
+- The installed app in that archive was version `1.4.1+12031944` (build #329).
+- The archive showed three fresh SIWC attempts reaching:
+  `callback_listener_starting` → `callback_listener_ready` → `callback_state_accepted` → `callback_code_accepted` → `browser_callback_received` → `token_exchange_started`.
+- Those fresh attempts did not reach `identity_verification_started`, `identity_verified`, or `grant_saved`. Earlier attempts included `invalid_grant`; a separate network failure was also observed.
+- This establishes that the local callback server, state validation, authorization-code receipt, and return to the app worked in those attempts. It does NOT establish the cause of the token endpoint rejection.
+- The user clarified that earlier attempts sometimes opened a second browser authorization after the first error, while the current build did not show a second browser authorization. The earlier browser attempt still did not complete a successful return. Treat this as an additional observation, not as a proven root cause.
+- Source audit compared the code-exchange parameters against the current official OpenAI SIWC specification. The issued client ID, exact loopback redirect URI, PKCE verifier, and resource parameter appeared consistent. No confirmed parameter defect was found. Do not change these parameters without new evidence.
+- Manual callback handler wiring was restored in the bridge transformation; diagnostics were expanded. These changes do not constitute a proven end-to-end sign-in fix.
+
+## ChatGPT — unfinished work in the branch (not released)
+
+The most recent experiment attempted to classify safe token-endpoint error descriptions without logging raw response text, codes, verifiers, or tokens. The scripts involved are:
+
+- `dsh-go-russian/scripts/apply-siwc-token-diagnostics.py`
+- `dsh-go-russian/scripts/apply-siwc-retry-reopen.py`
+- `.github/workflows/dsh-go-russian-apply.yml`
+
+Latest relevant commits:
+- `bd4af2917e6d81534abbf675e1fc2ee97a10d82e` — initial safe reason-classifier change.
+- `c60f0a09b602232d9f5d90209cce0055ceb0fa0b` — initial workflow guard update.
+- `6549654947f439955c890506453af29710b652b4` — repaired test insertion in the diagnostics script.
+- `25b1aa13b69efbcec0238e9833bfe8b708bfe2e7` — aligned the workflow guard with the generated reason marker.
+
+Workflow #? / run `47111114623`, job `144269852515`, FAILED. The OAuth regression step failed (step 15); localization, APK build, and publishing steps were skipped. Specifically:
+- Test 33 did not find the expected safe token diagnostic marker.
+- Test 34's mocked retry notification failed with `siwc_notification_failed`; the test's notification callback does not yet accurately model the retry callback/held response lifecycle.
+- No APK was built or published from this run.
+- The script also currently modifies the dynamic signup test and retry tests. These experimental test changes are not validated.
+
+Do not continue or release this experimental SIWC work while the user has asked to pause ChatGPT. When explicitly resumed, first inspect the exact current branch head and workflow state, then repair the regression tests and retry notification lifecycle in isolation. Preserve all existing phone and credential safety constraints.
+
+## Gemini and Qwen — free/no-key research
+
+### Gemini
+
+Official Gemini CLI documentation supports signing in with a personal Google account via browser OAuth. Individual free accounts are included; the published Gemini Code Assist for individuals allowance currently states up to 1,000 model requests per user per day and 60 per minute. This does not require a Gemini API key for the documented Gemini CLI flow.
+
+Sources:
+- Authentication: https://github.com/google-gemini/gemini-cli/blob/main/docs/get-started/authentication.mdx
+- Quotas: https://google-gemini.github.io/gemini-cli/docs/quota-and-pricing.html
+
+Important implementation distinction: this proves a free Google-account OAuth flow exists for Gemini CLI, not that DSH Go already supports it. The current DSH auth bridge's documented provider list includes ChatGPT/Codex and Claude; Gemini is not currently listed there. Before implementing, inspect the pinned engine's provider/auth interfaces and the Gemini CLI OAuth flow, and confirm the integration is permitted by Google's terms. Do not extract browser cookies or reuse private web-session cookies. Prefer a supported OAuth flow and secure token storage. No API key, paid tier, or billing-enabled project may be required for the chosen individual-account path; if Google requires a project or billing for this exact account/region, stop and report rather than silently switching methods.
+
+### Qwen
+
+The current official Qwen Code documentation says the old free Qwen OAuth allowance was discontinued on 2026-04-15. The currently supported Qwen OAuth browser login requires an active Qwen Plus or Pro subscription. QwenCloud/ModelStudio alternatives require a paid plan or API key. Therefore the official Qwen Code route does not satisfy the user's free-only/no-key requirement as of this checkpoint.
+
+Sources:
+- Authentication: https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/
+- Qwen Code terms and privacy: https://qwenlm.github.io/qwen-code-docs/en/users/support/tos-privacy/
+- Deprecation note: https://github.com/QwenLM/qwen-code/issues/3316
+
+Do not implement the paid Qwen OAuth route. Investigate whether Qwen's consumer chat product offers a documented, free, third-party model-provider OAuth/developer interface. If it does not, explain that a supported integrated Qwen provider cannot be delivered under the user's constraints. Do not disguise a WebView of chat.qwen.ai as an integrated model provider and do not use undocumented private endpoints.
+
+## Recommended next steps
+
+1. Keep ChatGPT SIWC frozen exactly at the state above; do not trigger another ChatGPT APK build.
+2. Start with Gemini: inspect engine provider registration, available subscription adapters, OAuth callback plumbing, token persistence, and Gemini CLI licensing/terms. Establish a small design and tests before editing runtime code.
+3. For Gemini, use only the free personal Google-account browser sign-in route, if officially supported for this app integration. No API key.
+4. For Qwen, confirm the absence/presence of an official free OAuth integration route. Current Qwen Code docs say free OAuth is discontinued; likely report as blocked unless another official consumer-account integration exists.
+5. Keep all credentials and token payloads out of logs and Git. Do not inspect private credential files.
