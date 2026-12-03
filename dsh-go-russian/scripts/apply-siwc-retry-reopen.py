@@ -217,7 +217,7 @@ tests.write_text(source, encoding="utf-8")
 # are logged; URLs, callback parameters, codes and tokens are never recorded.
 bridge = root / "app/assets/engine/auth/bridge.mjs"
 bridge_source = bridge.read_text(encoding="utf-8")
-bridge_pattern = r"(?ms)^  async #runSiwc\\(attempt, siwc, newAccount\\) \\{\\n.*?(?=^  #finishWithdrawn\\()"
+bridge_pattern = r"(?ms)^  async #runSiwc\(attempt, siwc, newAccount\) \{\n.*?(?=^  #finishWithdrawn\()"
 bridge_replacement = """  async #runSiwc(attempt, siwc, newAccount) {
     this.#log(`openai-siwc: attempt_started id=${attempt.id} new_account=${newAccount === true}`)
     try {
