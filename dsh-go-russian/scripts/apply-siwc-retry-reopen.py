@@ -60,7 +60,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
     return Response.json(tokens(auth.searchParams.get('nonce')))
   } })
   assert.deepEqual(await f.oauth.status(), OUT)
-  const result = await f.oauth.signIn({ notify: async (url) => {
+  const result = await f.oauth.signIn({ notify: (url) => {
     auth = new URL(url)
     const q = auth.searchParams
     try {
