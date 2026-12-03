@@ -1,0 +1,1 @@
+Re-run validation after simplifying the dynamic-registration callback regression to avoid racing the held loopback response. Publish APK only after SIWC and full build guards pass.
