@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
 --- a/app/assets/engine/auth/siwc/oauth.mjs
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
-@@ -108,10 +108,4 @@
+@@ -108,11 +108,4 @@
  function redirectReply(res, url) {
 -  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 -  const scriptTarget = JSON.stringify(url).replace(/</g, '\\u003c')
