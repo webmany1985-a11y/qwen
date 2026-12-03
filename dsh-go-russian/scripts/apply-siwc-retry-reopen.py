@@ -104,6 +104,17 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
   assert.deepEqual(f.record().scopes, SCOPE.split(' '))
   assert.deepEqual(f.calls.map(({ url }) => url), [TOKEN, JWKS])
   assert.ok(diagnostics.includes('automatic_accepted'))
+  for (const event of [
+    'callback_listener_starting',
+    'callback_listener_ready',
+    'callback_state_accepted',
+    'callback_code_accepted',
+    'browser_callback_received',
+    'token_exchange_started',
+    'identity_verification_started',
+    'identity_verified',
+    'grant_saved',
+  ]) assert.ok(diagnostics.includes(event), `missing primary-flow diagnostic: ${event}`)
 })
 
 """
