@@ -457,7 +457,7 @@ jobs:
               for marker in ("[ACP_DIAG] install_failed stage=", "download_retry", "disk_check freeBytes="):
                   if marker not in installer:
                       raise SystemExit(f"missing ACP installer diagnostic: {marker}")
-              if "default(900000)" not in config:
+              if "default(3600000)" not in config:
                   raise SystemExit("extended official server installation timeout is missing")
               if "antigravity-doctor" not in index:
                   raise SystemExit("safe antigravity-doctor command is missing")
