@@ -51,6 +51,12 @@ path = pathlib.Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
 pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n    async resolveModel"
 replacement = """    async listModels(provider) {
+        // After explicit Google OAuth, create an ACP session and load the real
+        // Gemini catalogue. Before login, keep discovery lazy and side-effect free.
+        if (!this.catalog.length && this.client.authentications) {
+            const session = await this.client.newSession(this.lifetime.signal, false);
+            this.catalog = modelCatalog(session);
+        }
         const entries = new Map(
             [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))].map((model) => [
                 model.id,
@@ -200,7 +206,8 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
         description: 'Sign in to Google for the official Gemini provider',
         handler: async ({ signal }) => {
             try {
-                await adapter.login(signal);
+                await adapter.client.login(signal);
+                await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
             }
@@ -665,7 +672,8 @@ once(installer_path, old_installer, new_installer, "instrument and retry officia
 
 # Make the diagnostics available as a DSH command and log login failures.
 once(index_path,
-    """                await adapter.login(signal);
+    """                await adapter.client.login(signal);
+                await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
             }
@@ -674,7 +682,8 @@ once(index_path,
             }
         },
     }), 'antigravity-acp: Google sign-in command');""",
-    """                await adapter.login(signal);
+    """                await adapter.client.login(signal);
+                await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
             }
@@ -837,6 +846,8 @@ for marker in (
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'async login(signal)',
+    'adapter.client.login(signal)',
+    'adapter.listModels(resolved.provider)',
     'antigravity-login',
     'ACP_DIAG',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
