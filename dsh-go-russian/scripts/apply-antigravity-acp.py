@@ -688,6 +688,11 @@ PY
 ''',
     "add full ACP install, spawn and OAuth diagnostics")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
+    "bump diagnostic runtime revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
