@@ -279,3 +279,21 @@ Therefore do not implement private Qwen Chat web endpoints, browser automation, 
 6. No APK installation, phone settings changes, or device-side commands are authorized by this checkpoint. Real device validation requires a separate explicit go-ahead.
 
 No provider runtime code or phone state was modified during this research pass.
+
+
+### Gemini / Antigravity implementation progress — 2026-12-03
+
+The implementation has moved from research into the Android runtime build.
+
+- Added `dsh-go-russian/scripts/apply-antigravity-acp.py`. The CI applies this integration overlay to the pinned upstream DSH Go source after the 109 localization patches.
+- The overlay installs the reviewed `dannndouglas/dsh-antigravity-acp` plugin at immutable source commit `bfd18e3` (package version 0.3.7) into the bundled DSH runtime. The package's built `dist/` is committed, so installation does not require a TypeScript compiler.
+- The npm registry does not contain the expected `dsh-antigravity-acp@0.3.7` package (CI run 47117197067 returned ETARGET). The install was corrected to the repository's exact Git commit, not a floating branch or registry package.
+- Runtime recipe revision advanced from r15 to r16. Runtime identity includes the generated package lock and modified recipe files.
+- The generated DSH web Cordis patch registers `llm-antigravity-acp` from `/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js` and sets `antigravity-acp/server-default` for fresh chats. Saved session/model selections retain normal DSH precedence.
+- Added an Android `xdg-open` shim using `/system/bin/am start -a android.intent.action.VIEW`, and `BROWSER=/usr/local/bin/xdg-open`, to hand the official Google OAuth browser launch from PRoot to Android.
+- The adapter projects authoritative DSH history into each ACP request; it is intended to preserve intervening turns across provider switches. It uses the official `oauth-personal` method and downloads Google's official ACP 1.3.0 Linux ARM64 distribution lazily on first use; no Google binary or account credential is bundled.
+- Workflow run 47117398371 successfully applied the integration overlay and built the ARM64 runtime. Its post-build verification failed only because the verifier expected an `antigravityAcp` field that the runtime manifest generator does not propagate. The manifest assertion was corrected to verify the r16 recipe identity; the rootfs checks still verify the actual plugin package, Cordis model route, and Android browser opener.
+- Workflow run 47118107176 is rebuilding with that verifier correction. The old ChatGPT SIWC regression test is now non-blocking for this separate Gemini build; its known failures remain untouched.
+- No APK has yet passed the final runtime verification/build pipeline. No phone install, device command, account login, or settings/data change has been performed.
+
+Do not mark Gemini complete until the ARM64 rootfs verification and signed APK release both succeed. Device-side OAuth and actual generation remain unverified until separately authorized device testing.
