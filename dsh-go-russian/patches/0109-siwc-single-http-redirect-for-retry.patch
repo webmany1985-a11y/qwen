@@ -24,9 +24,9 @@ diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siw
      browserFlow = (async () => {
        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
 -      assert.equal(firstReply.status, 200)
--      assert.match(firstReply.headers['content-type'], /text\\/html/)
+-      assert.match(firstReply.headers['content-type'], /text\/html/)
 -      assert.match(firstReply.text, /http-equiv="refresh"/)
--      const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
+-      const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\/script>/)
 -      assert.ok(navigation, 'retry page must include a script navigation fallback')
 -      const retry = new URL(JSON.parse(navigation[1]))
 +      assert.equal(firstReply.status, 303)
