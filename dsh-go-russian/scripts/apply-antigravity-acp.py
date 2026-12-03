@@ -51,14 +51,25 @@ path = pathlib.Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
 pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n    async resolveModel"
 replacement = """    async listModels(provider) {
-        return [{
+        const entries = new Map(
+            [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))].map((model) => [
+                model.id,
+                { ...model, description: 'Official ACP backend with DSH tools through MCP' },
+            ]),
+        );
+        entries.set(SERVER_DEFAULT, {
             id: SERVER_DEFAULT,
-            name: 'Gemini — войти через Google',
-            description: 'Отправь первое сообщение: официальный сервер загрузится, откроется вход Google, затем появятся модели Gemini.',
+            name: this.catalog.length ? 'Gemini — Server default' : 'Gemini — войти через Google',
+            description: this.catalog.length
+                ? 'Uses the official Antigravity server default model'
+                : 'Отправь первое сообщение: официальный сервер загрузится, откроется вход Google, затем появятся модели Gemini.',
+        });
+        return [...entries.values()].map((model) => ({
+            ...model,
             provider,
             inputModalities: ['text'],
             reasoning: REASONING_META,
-        }];
+        }));
     }
     async resolveModel"""
 source, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
