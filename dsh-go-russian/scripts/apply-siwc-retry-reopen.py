@@ -292,59 +292,16 @@ replace_once(
 # Instrument the primary loopback callback without recording callback parameters.
 replace_once(
     oauth,
-    "async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {",
-    "async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {\\n  const report = (event) => { try { diagnostic?.(event) } catch {} }\\n  report('callback_listener_starting')",
+    """  const report = (event) => {
+    try { diagnostic?.(event) } catch {}
+  }
+  const deadline = AbortSignal.timeout(5 * 60_000)""",
+    """  const report = (event) => {
+    try { diagnostic?.(event) } catch {}
+  }
+  report('callback_listener_starting')
+  const deadline = AbortSignal.timeout(5 * 60_000)""",
     "trace primary callback listener lifecycle",
-)
-replace_once(
-    oauth,
-    """    if (attempt.aborted || consumed || params.getAll('state').length !== 1 || !sameString(params.get('state'), state)) {
-      // Unrelated requests cannot consume the pending browser attempt.""",
-    """    if (attempt.aborted || consumed || params.getAll('state').length !== 1 || !sameString(params.get('state'), state)) {
-      report('callback_rejected_state_duplicate_or_aborted')
-      // Unrelated requests cannot consume the pending browser attempt.""",
-    "trace rejected callback state",
-)
-replace_once(
-    oauth,
-    """    consumed = true
-    const code = params.get('code')""",
-    """    consumed = true
-    report('callback_state_accepted')
-    const code = params.get('code')""",
-    "trace accepted callback state",
-)
-replace_once(
-    oauth,
-    """      reply(res, 400, 'Invalid authorization callback.')
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))""",
-    """      report('callback_rejected_malformed')
-      reply(res, 400, 'Invalid authorization callback.')
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))""",
-    "trace malformed callback",
-)
-replace_once(
-    oauth,
-    """      reply(res, 400, 'Authorization was not completed. Return to the app.')
-      failed(providerError === 'access_denied'""",
-    """      report(providerError === 'access_denied' ? 'callback_provider_access_denied' : 'callback_provider_rejected')
-      reply(res, 400, 'Authorization was not completed. Return to the app.')
-      failed(providerError === 'access_denied'""",
-    "trace provider callback rejection",
-)
-replace_once(
-    oauth,
-    """      reply(res, 400, 'Invalid authorization callback.')
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
-    } else {
-      reply(res, 200, 'Authorization response received. Return to the app.')""",
-    """      report('callback_rejected_code_or_client')
-      reply(res, 400, 'Invalid authorization callback.')
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
-    } else {
-      report('callback_code_accepted')
-      reply(res, 200, 'Authorization response received. Return to the app.')""",
-    "trace accepted authorization code",
 )
 replace_once(
     oauth,
@@ -357,53 +314,89 @@ replace_once(
 )
 replace_once(
     oauth,
-    """        server.listen({ host: LOOPBACK, port: 0, signal: attempt }, () => {""",
-    """        server.listen({ host: LOOPBACK, port: 0, signal: attempt }, () => {""",
-    "verify callback listener startup anchor",
+    """    pending = undefined
+    const code = params.get('code')""",
+    """    pending = undefined
+    report('callback_state_accepted')
+    const code = params.get('code')""",
+    "trace accepted callback state",
 )
 replace_once(
     oauth,
-    """        server.on('error', () => {
-          const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')""",
-    """        server.on('error', () => {
-          report('callback_listener_failed')
-          const cause = error('callback_unavailable', 'The local OpenAI callback listener failed.')""",
+    """    } else {
+      report('automatic_accepted')
+      // Hold the response through token exchange""",
+    """    } else {
+      report('callback_code_accepted')
+      report('automatic_accepted')
+      // Hold the response through token exchange""",
+    "trace accepted authorization code",
+)
+replace_once(
+    oauth,
+    """      report('malformed_parameters')
+      reply(res, 400""",
+    """      report('callback_rejected_malformed')
+      report('malformed_parameters')
+      reply(res, 400""",
+    "trace malformed callback",
+)
+replace_once(
+    oauth,
+    """    } else if (providerError) {
+      report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')""",
+    """    } else if (providerError) {
+      report(providerError === 'access_denied' ? 'callback_provider_access_denied' : 'callback_provider_rejected')
+      report(providerError === 'access_denied' ? 'provider_access_denied' : 'provider_error')""",
+    "trace provider callback rejection",
+)
+replace_once(
+    oauth,
+    """    } else if (!nonEmpty(code)) {
+      report('missing_code')""",
+    """    } else if (!nonEmpty(code)) {
+      report('callback_rejected_code_or_client')
+      report('missing_code')""",
+    "trace callback without code",
+)
+replace_once(
+    oauth,
+    """    } else if (current.selected ? params.has('client_id') && client !== current.selected.clientId : !issuedClient(client)) {
+      report('invalid_client')""",
+    """    } else if (current.selected ? params.has('client_id') && client !== current.selected.clientId : !issuedClient(client)) {
+      report('callback_rejected_code_or_client')
+      report('invalid_client')""",
+    "trace callback client rejection",
+)
+replace_once(
+    oauth,
+    """      server.on('error', () => {
+        const cause = error('callback_unavailable'""",
+    """      server.on('error', () => {
+        report('callback_listener_failed')
+        const cause = error('callback_unavailable'""",
     "trace callback listener failure",
 )
 replace_once(
     oauth,
-    """        hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent,
-      }).then((result) => {
+    """        return await waitFor(Promise.race([callback.promise, manual]), attempt, failure)""",
+    """        const result = await waitFor(Promise.race([callback.promise, manual]), attempt, failure)
         report('browser_callback_received')
-        return result
-      }).catch((cause) => {""",
-    """        hostId, selected, state, nonce, verifier, notify, signal, reconsent, diagnostic,
-      }).then((result) => {
-        report('browser_callback_received')
-        return result
-      }).catch((cause) => {""",
-    "connect callback diagnostics to authorization attempt",
+        return result""",
+    "trace completed browser callback",
 )
 replace_once(
     oauth,
-    """      let body
-      try {
-        body = await exchange({""",
-    """      let body
-      report('token_exchange_started')
-      try {
-        body = await exchange({""",
+    """          body = await exchange({""",
+    """          report('token_exchange_started')
+          body = await exchange({""",
     "trace token exchange start",
 )
 replace_once(
     oauth,
-    """      let verified
-      try {
-        verified = await identity(body.id_token,""",
-    """      let verified
-      report('identity_verification_started')
-      try {
-        verified = await identity(body.id_token,""",
+    """          verified = await identity(body.id_token,""",
+    """          report('identity_verification_started')
+          verified = await identity(body.id_token,""",
     "trace identity verification start",
 )
 
