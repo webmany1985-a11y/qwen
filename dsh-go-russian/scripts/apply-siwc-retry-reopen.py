@@ -63,7 +63,9 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and reje
   assert.deepEqual(await f.oauth.status(), OUT)
   const result = await f.oauth.signIn({ notify: (url) => {
     auth = new URL(url)
-    callbackReply = hit(callbackOf(auth, { client_id: CLIENT, scope: 'openid' }))
+    queueMicrotask(() => {
+      callbackReply = hit(callbackOf(auth, { client_id: CLIENT, scope: 'openid' }))
+    })
   }, diagnostic: (event) => diagnostics.push(event) })
   const q = auth.searchParams
   assert.equal(auth.origin + auth.pathname, AUTHORIZE)
