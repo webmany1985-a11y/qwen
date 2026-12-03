@@ -1,0 +1,1 @@
+Validate latest SIWC fresh-browser retry transform after moving authorization URL assertions out of the notice callback. Build and publish only if all tests and APK guards pass.
