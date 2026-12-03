@@ -65,7 +65,7 @@ replace_once(
 )
 import re
 source = oauth.read_text()
-pattern = r"(body = await exchange\\(\\{\\s*grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,\\s*\\}, signal)\\s*\\))"
+pattern = r"(body = await exchange\(\{\s*grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,\s*\}, signal\)\s*\))"
 source, count = re.subn(pattern, lambda m: m.group(1).replace("}, signal)", "}, signal, report)"), source, count=1)
 if count != 1:
     raise SystemExit(f"connect token exchange diagnostics: expected exactly one call, found {count}")
