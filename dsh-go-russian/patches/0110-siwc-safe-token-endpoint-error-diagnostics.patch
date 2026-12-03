@@ -42,7 +42,7 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +    if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(oauthError)) throw sessionExpired()
 +    if (tokenGrant === 'authorization_code' && oauthError === 'invalid_grant') {
        throw error('invalid_grant', 'The OpenAI authorization code is no longer valid.')
-@@ -273,8 +286,8 @@
+@@ -273,8 +286,9 @@
      }
      throw error('authorization_rejected', 'OpenAI rejected the authorization request.')
    }
