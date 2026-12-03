@@ -413,7 +413,7 @@ once(client_path,
 # retry transient transport errors, and preserve the failed stage/code.
 once(config_path,
     "installTimeoutMs: z.natural().default(180000),",
-    "installTimeoutMs: z.natural().default(900000),",
+    "installTimeoutMs: z.natural().default(3600000),",
     "extend official server install deadline")
 once(installer_path,
     "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, unlink, writeFile, } from 'node:fs/promises';",
@@ -717,7 +717,7 @@ for path, marker in (
     (client_path, 'diagnostics()'),
     (installer_path, '[ACP_DIAG] install_failed stage='),
     (installer_path, 'download_retry'),
-    (config_path, 'default(900000)'),
+    (config_path, 'default(3600000)'),
     (index_path, 'antigravity-doctor'),
     (adapter_path, 'client: this.client.diagnostics()'),
 ):
