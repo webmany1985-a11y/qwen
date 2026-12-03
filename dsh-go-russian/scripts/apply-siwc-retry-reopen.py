@@ -47,7 +47,7 @@ replace_once(
 )
 
 source = tests.read_text(encoding="utf-8")
-pattern = r"test\('invalid_grant retries through a redirect in the same browser tab', async \(\) => \{.*?\n\}\)\n(?=test\('incomplete or denied registration)"
+pattern = r"test\('invalid_grant[^']*', async \(\) => \{.*?\n\}\)\s*(?=test\()"
 replacement = """test('invalid_grant retries with a fresh browser authorization and the issued client', async () => {
   const auths = []
   const browserFlows = []
