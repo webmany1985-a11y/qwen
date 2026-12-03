@@ -292,7 +292,7 @@ replace_once(
 # Instrument the primary loopback callback without recording callback parameters.
 replace_once(
     oauth,
-    "async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent }) {",
+    "async function browserCode({ hostId, selected, state, nonce, verifier, notify, prompt, diagnostic, signal, reconsent }) {",
     "async function browserCode({ hostId, selected, state, nonce, verifier, notify, signal, reconsent, diagnostic }) {\\n  const report = (event) => { try { diagnostic?.(event) } catch {} }\\n  report('callback_listener_starting')",
     "trace primary callback listener lifecycle",
 )
