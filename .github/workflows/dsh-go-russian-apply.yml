@@ -216,7 +216,7 @@ jobs:
                   "token_exchange_succeeded",
                   "token_exchange_failed_",
                   "token_endpoint_failure_status_",
-                  "token_endpoint_failure_reason_",
+                  " + '_reason_' + reason",
                   "token_exchange_invalid_grant_retry",
                   "callback_retry_reopened",
                   "token_response_invalid",
