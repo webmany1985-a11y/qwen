@@ -12,7 +12,7 @@ def replace_once(path, old, new, label):
         raise SystemExit(f"{label}: expected exactly one match, found {count}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
-pattern = r"(?ms)^      if \\(!opened\\) \\{\\n.*?(?=^      report\\('manual_prompt_pending'\\))"
+pattern = r"(?ms)^      if \(!opened\) \{\n.*?(?=^      report\('manual_prompt_pending'\))"
 new = """      const retrying = opened
       if (!opened) {
         opened = true
@@ -39,8 +39,6 @@ source, count = re.subn(pattern, new, source, count=1)
 if count != 1:
     raise SystemExit(f"reopen SIWC retry in a fresh browser tab: expected one match, found {count}")
 oauth.write_text(source, encoding="utf-8")
-replace_once(oauth, old, new, "reopen SIWC retry in a fresh browser tab")
-
 replace_once(
     oauth,
     "if (!selected) url.searchParams.set('agent_name_hint', 'dsh-Go')",
