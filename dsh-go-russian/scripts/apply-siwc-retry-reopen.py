@@ -94,7 +94,7 @@ dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and acce
   assert.ok(diagnostics.includes('automatic_accepted'))
 })
 
-""""""
+"""
 source, count = re.subn(dynamic_pattern, dynamic_replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit(f"replace dynamic signup test: expected one match, found {count}")
