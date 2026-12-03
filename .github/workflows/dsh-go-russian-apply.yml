@@ -32,7 +32,7 @@ jobs:
       NOTO_CJK_VERSION: 1:20230817+repack1-3
       NOTO_CJK_UPSTREAM_COMMIT: f8d157532fbfaeda587e826d4cd5b21a49186f7c
       NOTO_EMOJI_VERSION: v2.051
-      DSH_MAVEN_MIRRORS: "1"
+      DSH_MAVEN_MIRRORS: "0"
     steps:
       - name: Checkout localization package
         uses: actions/checkout@v4
@@ -571,14 +571,6 @@ jobs:
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories {
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://repo1.maven.org/maven2") }
-              maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
-              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-              }
-              project.repositories {
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               maven { url = uri("https://repo1.maven.org/maven2") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
