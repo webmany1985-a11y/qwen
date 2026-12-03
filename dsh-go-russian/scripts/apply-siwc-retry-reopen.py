@@ -12,25 +12,7 @@ def replace_once(path, old, new, label):
         raise SystemExit(f"{label}: expected exactly one match, found {count}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
-old = """      if (!opened) {
-        opened = true
-        const notified = (async () => {
-          try { await notify(url) } catch {
-            throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
-          }
-        })()
-        await waitFor(notified, attempt, failure)
-      } else {
-        const response = heldResponse
-        if (!response || manualUsed) {
-          pending = undefined
-          throw error('callback_unavailable', 'The previous browser response cannot be redirected.')
-        }
-        heldResponse = undefined
-        report('callback_retry_redirect')
-        redirectReply(response, url)
-      }
-"""
+pattern = r"(?ms)^      if \\(!opened\\) \\{\\n.*?(?=^      report\\('manual_prompt_pending'\\))"
 new = """      const retrying = opened
       if (!opened) {
         opened = true
@@ -41,9 +23,7 @@ new = """      const retrying = opened
           throw error('callback_unavailable', 'The previous browser response cannot be completed.')
         }
         heldResponse = undefined
-        // Finish the old loopback response, then ask the app to open a fresh
-        // authorization URL. Custom Tabs may replay a 303 callback instead of
-        // following it reliably; a new tab gives the retry its own navigation.
+        // Complete the old loopback response and request a new browser navigation.
         reply(response, 200, 'Return to the app to continue authorization.')
       }
       const notified = (async () => {
@@ -54,6 +34,11 @@ new = """      const retrying = opened
       await waitFor(notified, attempt, failure)
       if (retrying) report('callback_retry_reopened')
 """
+source = oauth.read_text(encoding="utf-8")
+source, count = re.subn(pattern, new, source, count=1)
+if count != 1:
+    raise SystemExit(f"reopen SIWC retry in a fresh browser tab: expected one match, found {count}")
+oauth.write_text(source, encoding="utf-8")
 replace_once(oauth, old, new, "reopen SIWC retry in a fresh browser tab")
 
 replace_once(
