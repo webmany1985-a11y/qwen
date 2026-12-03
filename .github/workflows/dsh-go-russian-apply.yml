@@ -537,6 +537,11 @@ jobs:
               ),
               "assets/flutter_assets/assets/engine/auth/bridge.mjs": (
                   b"diagnostic: (event) => this.#log",
+                  b"attempt_started id=",
+                  b"attempt_authorized id=",
+                  b"attempt_failed id=",
+                  b"browser_authorize_notice id=",
+                  b"login_method id=",
               ),
           }
           with zipfile.ZipFile(apk) as archive:
