@@ -47,7 +47,7 @@ replace_once(
 )
 
 source = tests.read_text(encoding="utf-8")
-dynamic_pattern = r"test\('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async \(\) => \{.*?\n\}\)\n(?=test\('validated existing client)"
+dynamic_pattern = r"test\('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async \(\) => \{.*?\n\}\)\s*(?=test\('validated existing client)"
 dynamic_replacement = """test('dynamic signup sends exact callback/PKCE and rejects unrelated callbacks', async () => {
   let auth, browserFlow
   const f = fixture({ exchange: (form) => {
