@@ -474,10 +474,6 @@ once(installer_path,
     "throw Error('archive too large');",
     "throw acpError('Official ACP archive expands beyond the supported size limit.', 'ACP_ARCHIVE_TOO_LARGE');",
     "classify oversized ACP archive")
-once(installer_path,
-    "callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);",
-    "callback(received > 512 * 1024 * 1024 ? acpError('Official ACP download exceeds the size limit.', 'ACP_DOWNLOAD_TOO_LARGE') : null, chunk);",
-    "classify oversized ACP download")
 
 old_installer = """    let stage;
     try {
@@ -591,7 +587,7 @@ new_installer = """    let stage;
                 const limit = new Transform({
                     transform(chunk, _encoding, callback) {
                         received += chunk.length;
-                        callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);
+                        callback(received > 512 * 1024 * 1024 ? acpError('Official ACP download exceeds the size limit.', 'ACP_DOWNLOAD_TOO_LARGE') : null, chunk);
                     },
                 });
                 await pipeline(Readable.fromWeb(response.body), limit, createWriteStream(archive, { flags: 'wx', mode: 0o600 }), { signal });
