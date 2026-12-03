@@ -132,3 +132,53 @@ Conclusion: no official supported free Qwen OAuth route for a new integration wa
 2. For Gemini, do not implement Gemini CLI OAuth or reuse Antigravity OAuth tokens directly in DSH Go. Investigate only an officially permitted integration around the unmodified Antigravity harness through a supported ACP/tool interface. If no such interface can be integrated cleanly, report Gemini blocked under the no-key/no-paid constraints.
 3. For Qwen, investigate only documented free consumer-account integration. Current official Qwen Code docs say free OAuth is discontinued; if no separate supported free route exists, report Qwen blocked under the user's constraints.
 4. Keep all credentials and token payloads out of logs and Git. Do not inspect private credential files.
+
+
+## 2026-12-03 follow-up — user reprioritized Gemini first, Qwen Chat second
+
+The user clarified the immediate order: **try Gemini first; if that cannot be integrated under the constraints, investigate ordinary Qwen Chat (not Qwen Code)**. Qwen Code is out of scope for this phase. The original acceptance criteria remain unchanged: free personal account, browser sign-in, no API key or paid usage, and a normal selectable provider inside an existing DSH conversation with the same transcript/context.
+
+### Gemini / Antigravity — updated official-terms finding
+
+The current Antigravity FAQ explicitly reconciles the supported route: direct use of Antigravity OAuth credentials in third-party software and repurposing the harness as a raw model proxy are prohibited, but running the **unmodified Antigravity harness through a supported ACP interface** is permitted. The FAQ names wrapping it with a third-party UI via ACP as an allowed example. Therefore do not treat all ACP integration as prohibited; the supported ACP route is valid in principle, provided the harness remains unmodified and DSH does not extract tokens or turn it into a raw inference proxy.
+
+Official evidence:
+- FAQ, especially “Can I use third-party software…” and “Can I use Antigravity CLI headless mode…”: https://antigravity.google/docs/faq
+- ACP editor integration: https://antigravity.google/docs/ide/extensions/acp
+- Terms: https://antigravity.google/terms
+- Official platform/install list: https://antigravity.google/download
+
+The ACP docs say `agy acp` is a subprocess speaking ACP v1 over stdio; it authenticates through the official Antigravity login flow and retains its own cached credentials. ACP exposes session model options, session resume/load, and prompt streaming. This is a genuine supported UI integration route, not a private API.
+
+However, current DSH Go architecture still presents two unresolved compatibility issues:
+1. The official Antigravity CLI/install targets macOS, Windows, Linux (glibc/glibcxx), and Googlebook; there is no Android CLI distribution. The Android local runtime cannot be assumed to run the official Linux CLI binary. Do not package an unofficial binary or copy credentials.
+2. DSH's ordinary chat model picker currently obtains its model catalog from the DSH host's `session/modelCatalog` and changes a conversation's model through the existing DSH session selection RPC. Antigravity ACP is an agent/session protocol, not an OpenAI-compatible raw LLM provider API. A correct adapter would need to preserve the unmodified Antigravity harness while mapping ACP sessions/messages into DSH's existing chat transcript and model-selection lifecycle. Merely adding an external-agent panel or starting a separate ACP chat would fail the user's acceptance criteria.
+
+DSH supports local, SSH, and relay hosts (source: `app/lib/state/hosts_state.dart` on upstream DSH Go main). A remote computer that already runs the official Antigravity CLI might be a possible host for an ACP client/bridge, but this has not been validated. Do not assume the user has such a machine or silently switch to a separate host/chat. The next technical investigation is whether an ACP-to-DSH adapter can map one DSH session to a resumable ACP session, expose its account-available model choices in the existing model picker, and preserve the DSH transcript when switching back and forth—without using ACP as a raw model proxy. Also establish which supported host would run `agy acp`. No runtime code has been changed yet.
+
+### Qwen Chat (not Qwen Code) — official terms block automated integration
+
+The current Qwen consumer-service Terms of Service at https://qwen.ai/termsservice (last updated May 19, 2026) apply to Qwen Studio and services accessible via qwen.ai. They prohibit automated interaction with, extraction/download of, or scraping of service information and outputs, and prohibit circumventing service authentication/security controls. This means using Qwen Chat's private web endpoints, reverse-engineered browser session, scripted web requests, or copied session cookies as a provider backend is not acceptable. A normal manually operated website/WebView is not an integrated model provider and is explicitly outside the user's requested behavior.
+
+Qwen's public homepage describes Qwen Chat as free to use, but separately advertises an API Platform with an OpenAI-compatible API. The existence of a free consumer chat product does not grant a third-party application permission to automate that chat service; the API platform route would require its own documented entitlement/API credentials and does not meet the no-key requirement established here.
+
+Sources:
+- Qwen Terms of Service: https://qwen.ai/termsservice
+- Qwen homepage distinguishing free chat from API Platform: https://qwen.ai/
+
+Conclusion for Qwen Chat: **blocked under current no-key/free-tier/same-chat integration constraints**, unless Qwen publishes a supported third-party OAuth/model-provider interface that explicitly permits this use. Do not build a WebView substitute, private-endpoint adapter, cookie/token extractor, or browser automation workaround.
+
+### Work performed in this follow-up
+
+- Rechecked current official Antigravity FAQ, terms, ACP documentation, installation/platform support.
+- Rechecked current Qwen Chat Terms and official Qwen homepage.
+- Read-only inspected upstream DSH Go source for `app/lib/state/hosts_state.dart`, `app/lib/state/connection_state.dart`, `app/lib/state/models_state.dart`, `app/lib/runtime/runtime_state.dart`, and app dependencies. This confirmed local/SSH/relay DSH hosts and the existing model catalog being fetched from the connected host.
+- No DSH runtime/provider code was edited.
+- No ChatGPT/SIWC work was resumed.
+- No workflow/build/APK/release was triggered.
+- No phone commands, app installs, or phone data/settings changes were made.
+- No credentials, tokens, `settings.json`, or private credential files were read.
+
+### Next safe step
+
+Continue Gemini-first feasibility work only: design and test (on repository/source fixtures, not the user's phone) a standards-compliant ACP client/bridge that can be represented in the existing DSH model selector and maintain one DSH conversation transcript across model switches. First prove session identity/history mapping and host/runtime compatibility. If those cannot be met without violating Antigravity's supported-harness constraints, report Gemini blocked; then keep Qwen Chat blocked unless Qwen provides a documented authorized route.
