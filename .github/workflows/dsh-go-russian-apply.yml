@@ -17,6 +17,10 @@ on:
       - 'dsh-go-russian/scripts/**'
       - '.github/workflows/dsh-go-russian-apply.yml'
 
+concurrency:
+  group: dsh-go-russian-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
