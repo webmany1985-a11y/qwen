@@ -225,6 +225,7 @@ bridge_replacement = """  async #runSiwc(attempt, siwc, newAccount) {
         newAccount,
         signal: attempt.controller.signal,
         notify: (url) => this.#onNotice(attempt, { url }),
+        prompt: (prompt) => this.#onPrompt(attempt, prompt),
         diagnostic: (event) => this.#log(`openai-siwc: attempt=${attempt.id} event=${event}`),
       })
       this.#log(`openai-siwc: attempt_authorized id=${attempt.id}`)
@@ -247,6 +248,19 @@ bridge_source, bridge_count = re.subn(bridge_pattern, bridge_replacement, bridge
 if bridge_count != 1:
     raise SystemExit(f"replace SIWC bridge runner: expected one match, found {bridge_count}")
 bridge.write_text(bridge_source, encoding="utf-8")
+
+bridge_tests = root / "app/tool/engine_auth/bridge.test.mjs"
+replace_once(
+    bridge_tests,
+    """      signIn: async ({ notify }) => {
+        notify('https://auth.openai.com/authorize?state=private-test-state')""",
+    """      signIn: async ({ notify, prompt }) => {
+        assert.equal(typeof prompt, 'function')
+        assert.equal(await prompt({ kind: 'select', options: [{ id: 'browser' }] }), 'browser')
+        notify('https://auth.openai.com/authorize?state=private-test-state')""",
+    "verify SIWC manual prompt is wired through the auth bridge",
+)
+
 replace_once(
     bridge,
     """    if (url !== undefined) {
