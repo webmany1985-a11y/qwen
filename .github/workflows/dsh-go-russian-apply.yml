@@ -584,4 +584,4 @@ jobs:
 # Rebuild trigger for SIWC single-browser-tab retry redirect 0107
 
 # Rebuild trigger for SIWC single HTTP redirect on same-tab retry 0109 (both unified diff hunk lengths corrected)
-# Rebuild trigger for SIWC safe token endpoint diagnostics 0110 (hunks validated)
+# Rebuild trigger for SIWC safe token endpoint diagnostics 0110 (hunks realigned after 0107 retry refactor)
