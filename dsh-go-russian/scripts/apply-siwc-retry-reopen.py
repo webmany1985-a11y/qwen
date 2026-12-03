@@ -147,13 +147,6 @@ source, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit(f"replace retry regression test: expected one match, found {count}")
 
-replace_once(
-    tests,
-    "assert.equal(q.get('agent_name_hint'), 'dsh-Go')",
-    "assert.equal(q.get('agent_name_hint'), 'DSH Go')",
-    "assert app name matches the registration hint",
-)
-
 old_diag = """      browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
         assert.equal(firstReply.status, 303)
