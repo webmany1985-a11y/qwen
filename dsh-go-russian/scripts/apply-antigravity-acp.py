@@ -433,6 +433,24 @@ once(installer_path,
 }
 function safeName(name) {""",
     "add installer error classifier")
+
+once(installer_path,
+    "throw Error('unsafe archive entry');",
+    "throw acpError('Official ACP archive contains an unsafe entry.', 'ACP_ARCHIVE_UNSAFE');",
+    "classify unsafe ACP archive entries")
+once(installer_path,
+    "throw Error('archive too large');",
+    "throw acpError('Official ACP archive expands beyond the supported size limit.', 'ACP_ARCHIVE_TOO_LARGE');",
+    "classify oversized ACP archive")
+once(installer_path,
+    "callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);",
+    "callback(received > 512 * 1024 * 1024 ? acpError('Official ACP download exceeds the size limit.', 'ACP_DOWNLOAD_TOO_LARGE') : null, chunk);",
+    "classify oversized ACP download")
+once(installer_path,
+    "throw Error('empty download');",
+    "throw acpError('Official ACP download returned an empty archive.', 'ACP_DOWNLOAD_EMPTY');",
+    "classify empty ACP download")
+
 old_installer = """    let stage;
     try {
         signal.throwIfAborted();
@@ -558,8 +576,8 @@ new_installer = """    let stage;
                 lastDownloadError = error;
                 await rm(archive, { force: true }).catch(() => {});
                 const reason = safeFailureCode(error);
-                const retryable = ['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED',
-                    'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET', 'TYPEERROR', 'FETCHERROR', 'ABORTERROR'].includes(reason) ||
+                const retryable = ['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'ECONNABORTED', 'EPIPE', 'ERR_STREAM_PREMATURE_CLOSE',
+                    'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT', 'UND_ERR_SOCKET', 'TYPEERROR', 'FETCHERROR', 'ABORTERROR'].includes(reason) ||
                     responseStatus === 429 || responseStatus >= 500;
                 if (signal.aborted || !retryable || attempt === 3)
                     throw error;
@@ -664,6 +682,28 @@ once(index_path,
 # The adapter already reports aggregate counters; include the detailed client
 # snapshot without exposing any path, environment value, prompt or credential.
 adapter_path = index_path.parent / "adapter.js"
+
+once(adapter_path,
+    """        catch (error) {
+            await client.reset();
+            throw classify(error);
+        }
+        finally {""",
+    """        catch (error) {
+            const reason = typeof error?.code === 'string' && /^[A-Z0-9_]{1,48}$/.test(error.code)
+                ? error.code
+                : (typeof error?.name === 'string' ? error.name.toUpperCase() : 'UNKNOWN');
+            this.warn('[ACP_DIAG] adapter_login_failed stage=' + client.lastStage + ' reason=' + reason);
+            try {
+                await client.reset();
+            }
+            catch (cleanupError) {
+                this.warn('[ACP_DIAG] adapter_login_cleanup_failed reason=' + (typeof cleanupError?.code === 'string' ? cleanupError.code : 'UNKNOWN'));
+            }
+            throw classify(error);
+        }
+        finally {""",
+    "preserve Google login failure across cleanup")
 once(adapter_path,
     """            idleToolProcesses: this.tools.idle,
         };""",
