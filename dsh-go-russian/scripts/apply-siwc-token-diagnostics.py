@@ -1,0 +1,106 @@
+from pathlib import Path
+
+root = Path("upstream")
+oauth = root / "app/assets/engine/auth/siwc/oauth.mjs"
+tests = root / "app/tool/engine_auth/siwc-oauth.test.mjs"
+
+def replace_once(path, old, new, label):
+    source = path.read_text()
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: expected exactly one match, found {count}")
+    path.write_text(source.replace(old, new, 1))
+
+replace_once(
+    oauth,
+    "  async function http(url, { form, signal, revocation = false, tokenGrant } = {}) {",
+    """  function reportTokenEndpointFailure(diagnostic, response, body, fallbackShape) {
+    if (typeof diagnostic !== 'function') return
+    const value = body?.error
+    const shape = fallbackShape ?? (typeof value === 'string' ? 'string' : isObject(value) ? 'object' :
+      isObject(body) && Object.hasOwn(body, 'detail') ? 'detail' : 'unknown')
+    const rawCode = typeof value === 'string' ? value : isObject(value) ? value.code : undefined
+    const code = typeof rawCode === 'string' && /^[a-z0-9_]{1,48}$/i.test(rawCode) ? rawCode.toLowerCase() : 'unknown'
+    const rawRequestId = response.headers.get('openai-request-id') ?? response.headers.get('x-request-id')
+    const requestId = typeof rawRequestId === 'string' && /^[A-Za-z0-9._:-]{1,80}$/.test(rawRequestId)
+      ? '_request_' + rawRequestId : ''
+    try { diagnostic('token_endpoint_failure_status_' + response.status + '_shape_' + shape + '_code_' + code + requestId) } catch {}
+  }
+
+  async function http(url, { form, signal, revocation = false, tokenGrant, diagnostic } = {}) {""",
+    "insert token endpoint diagnostic helper",
+)
+
+replace_once(
+    oauth,
+    "    if (response.status >= 500) {",
+    "    if (response.status >= 500) {\n      if (tokenGrant) reportTokenEndpointFailure(diagnostic, response, undefined, 'server_error')",
+    "diagnose token endpoint server errors",
+)
+replace_once(
+    oauth,
+    """    if (tokenGrant && body?.error === 'invalid_client') {
+      throw error('invalid_client', 'OpenAI rejected the registered client.')
+    }
+    if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(body?.error)) throw sessionExpired()
+    if (tokenGrant === 'authorization_code' && body?.error === 'invalid_grant') {""",
+    """    if (tokenGrant) reportTokenEndpointFailure(diagnostic, response, body)
+    const oauthError = typeof body?.error === 'string' ? body.error : isObject(body?.error) ? body.error.code : undefined
+    if (tokenGrant && oauthError === 'invalid_client') {
+      throw error('invalid_client', 'OpenAI rejected the registered client.')
+    }
+    if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(oauthError)) throw sessionExpired()
+    if (tokenGrant === 'authorization_code' && oauthError === 'invalid_grant') {""",
+    "retain safe token endpoint error code",
+)
+replace_once(
+    oauth,
+    """  function exchange(form, signal) {
+    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type })
+  }""",
+    """  function exchange(form, signal, diagnostic) {
+    return http(TOKEN, { form: { ...form, resource: RESOURCE }, signal, tokenGrant: form.grant_type, diagnostic })
+  }""",
+    "pass diagnostic callback to token exchange",
+)
+replace_once(
+    oauth,
+    """          grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
+        }, signal)""",
+    """          grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri,
+        }, signal, report)""",
+    "connect token exchange diagnostics",
+)
+
+test = """test('token endpoint diagnostics retain only status, error shape, code, and safe request ID', async () => {
+  const diagnostics = []
+  const auths = []
+  const f = fixture({ exchange: () => new Response(JSON.stringify({
+    error: { code: 'invalid_grant', message: 'private response detail must not be logged' },
+  }), { status: 400, headers: { 'x-request-id': 'req_safe-123' } }) })
+  let browserFlow
+  await assert.rejects(f.oauth.signIn({
+    diagnostic: (event) => diagnostics.push(event),
+    notify: async (url) => {
+      const first = new URL(url)
+      auths.push(first)
+      browserFlow = (async () => {
+        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
+        assert.equal(firstReply.status, 303)
+        const retry = new URL(firstReply.headers.location)
+        auths.push(retry)
+        await hit(callbackOf(retry, {}))
+      })()
+    },
+  }), { code: 'siwc_invalid_grant' })
+  await browserFlow
+  assert.equal(auths.length, 2)
+  assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_request_req_safe-123'))
+  assert.doesNotMatch(diagnostics.join(' '), /private response detail|mock-code|code_verifier|access_token/)
+  assert.equal(f.calls.length, 2)
+})
+
+"""
+needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
+replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression test")
+print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
