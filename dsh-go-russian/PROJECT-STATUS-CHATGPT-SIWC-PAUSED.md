@@ -297,3 +297,17 @@ The implementation has moved from research into the Android runtime build.
 - No APK has yet passed the final runtime verification/build pipeline. No phone install, device command, account login, or settings/data change has been performed.
 
 Do not mark Gemini complete until the ARM64 rootfs verification and signed APK release both succeed. Device-side OAuth and actual generation remain unverified until separately authorized device testing.
+
+
+### Latest CI state — 2026-12-03
+
+Workflow run: https://github.com/webmany1985-a11y/qwen/actions/runs/47118107176
+
+- Russian localization tests: passed.
+- Antigravity ACP runtime integration overlay: passed.
+- ARM64 runtime build (r16): passed.
+- Rootfs verification (plugin 0.3.7, Cordis model route, Android xdg-open): passed.
+- Host-architecture DSH auth-bridge smoke test: passed.
+- Android NDK setup and persistent release-signing configuration: passed.
+- Final `tooling/build-apk.sh --no-companion --side` step is still running. No APK hash or release URL exists yet; do not report the APK as complete until the workflow's APK verification and release steps finish.
+- Device-side Google OAuth and actual Antigravity generation have not been tested; no phone installation or device command was run.
