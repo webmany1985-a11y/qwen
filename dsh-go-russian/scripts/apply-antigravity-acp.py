@@ -301,6 +301,86 @@ for marker in ('/antigravity-login', 'Войти через Google', 'activeConn
     if marker not in ui_text:
         raise SystemExit(f"missing model-picker login marker: {marker}")
 
+
+# Add Google / Gemini sign-in to the same official-provider settings card as
+# DeepSeek and ChatGPT. The model-picker and settings entry share one command.
+providers_page = root / "app/lib/ui/providers/providers_page.dart"
+replace_once(providers_page,
+    "import '../../state/settings_state.dart';\n",
+    "import '../../state/settings_state.dart';\nimport '../../state/sessions_state.dart';\n",
+    "wire Google sign-in into official provider settings")
+replace_once(providers_page,
+    "children: [row, if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady)],",
+    "children: [row, const _GeminiAccountRow(), if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady)],",
+    "show Gemini account beside other official sign-ins")
+insert_before = "/// 「订阅」: ChatGPT and Claude, signed in through the engine's bridge."
+gemini_widget = r'''
+/// Google OAuth for the official Gemini ACP provider. This is intentionally
+/// available from Settings as well as the chat model picker; both surfaces
+/// execute the same host command and therefore share the same auth flow.
+class _GeminiAccountRow extends ConsumerStatefulWidget {
+  const _GeminiAccountRow();
+
+  @override
+  ConsumerState<_GeminiAccountRow> createState() => _GeminiAccountRowState();
+}
+
+class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
+  bool _busy = false;
+
+  Future<void> _signIn() async {
+    if (_busy) return;
+    final client = ref.read(activeConnectionProvider).value?.client;
+    if (client == null) return;
+    setState(() => _busy = true);
+    try {
+      final existingSession = ref.read(currentSessionProvider);
+      final sessionId = existingSession ?? (await client.createSession()).sessionId;
+      if (sessionId.isEmpty) throw StateError('Не удалось создать сессию для входа в Google.');
+      if (existingSession == null) {
+        ref.read(currentSessionProvider.notifier).select(sessionId);
+      }
+      final result = await client.executeCommand(sessionId, '/antigravity-login');
+      if (!mounted) return;
+      if (!result.success) {
+        throw StateError(result.text ?? 'Вход через Google не завершён.');
+      }
+      ref.invalidate(modelCatalogProvider);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(result.text ?? 'Google подключён. Модели Gemini обновляются.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text('Не удалось войти через Google: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final connection = ref.watch(activeConnectionProvider).value;
+    if (connection == null || !connection.isLocal) return const SizedBox.shrink();
+    return ListPageRow(
+      leading: const Monogram('Gemini'),
+      title: 'Gemini · Google',
+      subtitle: 'Официальный вход Google для моделей Gemini',
+      trailing: LoginCapsule(
+        onPressed: _busy ? null : _signIn,
+        semanticLabel: 'Войти через Google для Gemini',
+      ),
+      onTap: _busy ? null : _signIn,
+    );
+  }
+}
+
+'''
+replace_once(providers_page, insert_before, gemini_widget + insert_before,
+    "add Gemini Google sign-in row to provider settings")
+
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
