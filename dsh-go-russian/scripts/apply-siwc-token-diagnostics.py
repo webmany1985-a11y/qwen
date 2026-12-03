@@ -21,10 +21,22 @@ replace_once(
       isObject(body) && Object.hasOwn(body, 'detail') ? 'detail' : 'unknown')
     const rawCode = typeof value === 'string' ? value : isObject(value) ? value.code : undefined
     const code = typeof rawCode === 'string' && /^[a-z0-9_]{1,48}$/i.test(rawCode) ? rawCode.toLowerCase() : 'unknown'
+    const rawDescription = typeof body?.error_description === 'string' ? body.error_description
+      : typeof body?.error?.description === 'string' ? body.error.description
+        : typeof body?.error?.message === 'string' ? body.error.message
+          : typeof body?.message === 'string' ? body.message : ''
+    const description = rawDescription.toLowerCase()
+    const reason = /code[_ -]?verifier|pkce|proof.?key/.test(description) ? 'pkce'
+      : /redirect[_ -]?uri|redirect url/.test(description) ? 'redirect_uri'
+        : /client[_ -]?id|client identifier/.test(description) ? 'client_id'
+          : /already[_ -]?used|replay|redeemed/.test(description) ? 'code_reused'
+            : /expired|expiry|expiration/.test(description) ? 'code_expired'
+              : /authorization[_ -]?code|auth code/.test(description) ? 'authorization_code'
+                : 'unclassified'
     const rawRequestId = response.headers.get('openai-request-id') ?? response.headers.get('x-request-id')
     const requestId = typeof rawRequestId === 'string' && /^[A-Za-z0-9._:-]{1,80}$/.test(rawRequestId)
       ? '_request_' + rawRequestId : ''
-    try { diagnostic('token_endpoint_failure_status_' + response.status + '_shape_' + shape + '_code_' + code + requestId) } catch {}
+    try { diagnostic('token_endpoint_failure_status_' + response.status + '_shape_' + shape + '_code_' + code + '_reason_' + reason + requestId) } catch {}
   }
 
   async function http(url, { form, signal, revocation = false, tokenGrant, diagnostic } = {}) {""",
@@ -77,6 +89,7 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
   const auths = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
     error: { code: 'invalid_grant', message: 'private response detail must not be logged' },
+    error_description: 'The code_verifier does not match the authorization request.',
   }), { status: 400, headers: { 'x-request-id': 'req_safe-123' } }) })
   let browserFlow
   await assert.rejects(f.oauth.signIn({
@@ -95,12 +108,26 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
   }), { code: 'siwc_invalid_grant' })
   await browserFlow
   assert.equal(auths.length, 2)
-  assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_request_req_safe-123'))
-  assert.doesNotMatch(diagnostics.join(' '), /private response detail|mock-code|code_verifier|access_token/)
+  assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
+  assert.doesNotMatch(diagnostics.join(' '), /private response detail|does not match|mock-code|code_verifier|access_token/)
   assert.equal(f.calls.length, 2)
 })
 
 """
-needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
+needle = "test('string invalid_grant diagnostics classify only an allowlisted safe reason', async () => {
+  const diagnostics = []
+  const f = fixture({ exchange: () => new Response(JSON.stringify({
+    error: 'invalid_grant',
+    error_description: 'The authorization code has expired.',
+  }), { status: 400, headers: { 'openai-request-id': 'req_safe-456' } }) })
+  await assert.rejects(f.oauth.signIn({
+    diagnostic: (event) => diagnostics.push(event),
+    notify: async (url) => { await hit(callbackOf(new URL(url), { client_id: CLIENT })) },
+  }), { code: 'siwc_invalid_grant' })
+  assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_string_code_invalid_grant_reason_code_expired_request_req_safe-456'))
+  assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
+})
+
+test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
 replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression test")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
