@@ -25,9 +25,12 @@ replace_once(build,
     "$prefix/node_modules/@deepseek-ai/dsh/package.json")"''',
     r'''  # Install the reviewed DSH Antigravity adapter beside the pinned DSH runtime.
   # Its peer dependencies are satisfied by the host DSH 0.2.2-rc.1 packages.
-  local -a acp_flags=(); npm_prefix_flags "$cpu" "$prefix"
   log "npm install dsh-antigravity-acp@0.3.7 (cpu=$cpu)"
-  PATH="$bin:$PATH" npm install "${acp_flags[@]}" --save-exact "dsh-antigravity-acp@0.3.7"
+  PATH="$bin:$PATH" npm install --prefix "$prefix" --cpu="$cpu" --os=linux --libc=glibc \
+    --registry="$NPM_REGISTRY" --cache "$CACHE/npm" \
+    --userconfig "$WORK/empty-user-npmrc" --globalconfig "$WORK/empty-global-npmrc" \
+    --ignore-scripts --no-audit --no-fund --update-notifier=false --loglevel=warn \
+    --save-exact "dsh-antigravity-acp@0.3.7"
   local acp_got; acp_got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
   [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
