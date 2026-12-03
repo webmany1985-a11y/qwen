@@ -216,47 +216,37 @@ tests.write_text(source, encoding="utf-8")
 # final grant commit. Only the random attempt ID and safe categorical values
 # are logged; URLs, callback parameters, codes and tokens are never recorded.
 bridge = root / "app/assets/engine/auth/bridge.mjs"
-replace_once(
-    bridge,
-    """diagnostic: (event) => this.#log(`openai-siwc: callback ${event}`),""",
-    """diagnostic: (event) => this.#log(`openai-siwc: attempt=${attempt.id} event=${event}`),""",
-    "correlate SIWC OAuth diagnostics to the appAuth attempt",
-)
-replace_once(
-    bridge,
-    """  async #runSiwc(attempt, siwc, newAccount) {
-    try {
-      await siwc.oauth.signIn({""",
-    """  async #runSiwc(attempt, siwc, newAccount) {
+bridge_source = bridge.read_text(encoding="utf-8")
+bridge_pattern = r"(?ms)^  async #runSiwc\\(attempt, siwc, newAccount\\) \\{\\n.*?(?=^  #finishWithdrawn\\()"
+bridge_replacement = """  async #runSiwc(attempt, siwc, newAccount) {
     this.#log(`openai-siwc: attempt_started id=${attempt.id} new_account=${newAccount === true}`)
     try {
-      await siwc.oauth.signIn({""",
-    "log SIWC attempt start",
-)
-replace_once(
-    bridge,
-    """      })
-      siwc.invalidate()
-      // A returned authorization has already committed. Late cancellation did not undo it.""",
-    """      })
+      await siwc.oauth.signIn({
+        newAccount,
+        signal: attempt.controller.signal,
+        notify: (url) => this.#onNotice(attempt, { url }),
+        diagnostic: (event) => this.#log(`openai-siwc: attempt=${attempt.id} event=${event}`),
+      })
       this.#log(`openai-siwc: attempt_authorized id=${attempt.id}`)
       siwc.invalidate()
-      // A returned authorization has already committed. Late cancellation did not undo it.""",
-    "log SIWC authorization completion",
-)
-replace_once(
-    bridge,
-    """    } catch (error) {
-      if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
-      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied""",
-    """    } catch (error) {
+      // A returned authorization has already committed. Late cancellation did not undo it.
+      this.#finish(attempt, 'done')
+    } catch (error) {
       const safeCode = typeof error?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(error.code)
         ? error.code.slice(5) : 'unknown'
       this.#log(`openai-siwc: attempt_failed id=${attempt.id} code=${safeCode} aborted=${attempt.controller.signal.aborted}`)
       if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
-      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied""",
-    "log SIWC terminal failure",
-)
+      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
+        : error?.code === 'siwc_network' ? ERRORS.network
+          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
+    }
+  }
+
+"""
+bridge_source, bridge_count = re.subn(bridge_pattern, bridge_replacement, bridge_source, count=1)
+if bridge_count != 1:
+    raise SystemExit(f"replace SIWC bridge runner: expected one match, found {bridge_count}")
+bridge.write_text(bridge_source, encoding="utf-8")
 replace_once(
     bridge,
     """    if (url !== undefined) {
