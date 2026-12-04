@@ -163,13 +163,20 @@ replace_once(recipe,
     r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS, "xdg-open")]''',
     "include ACP browser shims in generated engine paths")
 
-replace_once(engine_upgrade,
-    r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
-)''',
-    r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
+engine_source = engine_upgrade.read_text(encoding="utf-8")
+engine_marker = r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
+)'''
+if engine_marker in engine_source:
+    replace_once(engine_upgrade,
+        engine_marker,
+        r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
     "usr/local/bin/xdg-open",
 )''',
-    "include ACP browser shims in Android engine paths")
+        "include ACP browser shims in Android engine paths")
+elif '"usr/local/bin/xdg-open"' in engine_source:
+    print("Android engine paths already include xdg-open (patch 0111)")
+else:
+    raise SystemExit("Android engine path marker changed unexpectedly")
 
 replace_once(engine_upgrade_test,
     r'''    @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
