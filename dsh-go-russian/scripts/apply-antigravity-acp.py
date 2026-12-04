@@ -426,10 +426,9 @@ once(client_path,
 # The prior login patch added an exit callback. Preserve its exit facts even
 # when failure cleanup has started, but do not report expected clean shutdowns.
 client = client_path.read_text(encoding="utf-8")
-old_condition = "if (!this.disposed && !this.stopping)"
-if client.count(old_condition) != 2:
-    raise SystemExit(f"expected two ACP child exit guards, found {client.count(old_condition)}")
-client_path.write_text(client.replace(old_condition, "if (!this.disposed && (!this.stopping || this.lastFailure))"), encoding="utf-8")
+exit_guard = "if (!this.disposed && (!this.stopping || this.lastFailure))"
+if client.count(exit_guard) != 2:
+    raise SystemExit(f"expected two instrumented ACP child exit guards, found {client.count(exit_guard)}")
 
 once(client_path,
     """            this.initializeResult = init;
