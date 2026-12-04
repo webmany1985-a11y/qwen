@@ -571,6 +571,8 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
+              // Flutter's included Gradle build requests marker plugins from the Plugin Portal.
+              gradlePluginPortal()
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               maven { url = uri("https://repo1.maven.org/maven2") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
