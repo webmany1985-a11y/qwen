@@ -1,0 +1,162 @@
+# DSH Go — контекст для продолжения работы
+Дата фиксации: 2026-12-04
+
+> Это восстановленная сводка доступного контекста последних разговоров и технических действий, а не дословная выгрузка всех сообщений. Секреты, токены, пароли и содержимое settings.json намеренно не включены.
+
+## Цель
+Довести Android-приложение DSH Go до рабочего состояния: разобраться с обновлением runtime R18 → R19, проверить Google Sign-In / Antigravity OAuth через Antigravity ACP и подтвердить результат на телефоне. Пользователь просит продолжать автономно, не задавая повторно вопросы о стандартной диагностике, GitHub и сборках.
+
+## Границы разрешений
+- Не устанавливать APK, не переустанавливать приложение и не менять настройки/данные телефона без отдельного явного разрешения.
+- Все команды в телефонный канал должны быть read-only и содержать menyaet:false.
+- Не читать .credentials.yaml, токены, credential settings, секреты и settings.json.
+- Разрешены анализ исходников, GitHub, CI, сборка APK, публикация артефактов и безопасная read-only диагностика.
+- Не заявлять, что причина точно найдена, пока это не подтверждено данными.
+- Не выполнять root-команды, меняющие состояние телефона.
+
+## Репозитории
+- Основной проект: webmany1985-a11y/qwen
+- Рабочая ветка: dsh-go-russian-integration
+- Телефонный канал: webmany1985-a11y/telefon-kanal, ветка main
+- Upstream DSH Go: ccch1mneyyy/dsh-Go, версия 1.4.1, commit 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442
+- Antigravity ACP upstream: dannndouglas/dsh-antigravity-acp, commit bfd18e3, версия пакета 0.3.7
+- Для GitHub MCP использовать functions.exec и tools.mcp__GitHub__..., не web search.
+
+## Последняя установленная сборка — подтверждено read-only проверкой
+- package: io.github.ccch1mneyyy.dsh_app.test
+- versionCode=12041305
+- versionName=1.4.1
+- lastUpdateTime: 2026-12-04 10:18 (время устройства)
+- SHA-256 APK: 1aedf29c458c6e749dc8cda4c9787b00063a1ab4f43ad7a5a4bfb67fcdf25d87
+- процесс приложения найден.
+- активный runtime по-прежнему R18, хотя новая сборка должна содержать R19.
+Это подтверждает установку новой APK, но не активацию R19. Package ID содержит .test; это может быть отдельное test-приложение рядом с production.
+
+## Runtime R18 → R19
+Ранее пользователь прислал диагностику:
+- phase: error
+- error: install failed: runtime_upgrade_blocked:manifest
+- bundledVersion: r19
+- installedVersion: r18
+- launchSpawned: false
+- tawcEngineActive: false
+- connection: disconnected
+
+### Что выяснено в upstream исходниках
+Найдены файлы:
+- app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeManifest.kt
+- RuntimeUpgradeCompatibility.kt
+- EngineUpgrade.kt
+- RuntimeInstaller.kt
+- тесты RuntimeManifestTest.kt, RuntimeUpgradeCompatibilityTest.kt, RuntimeUpgradeIntegrationTest.kt.
+
+Выводы по найденным фрагментам:
+- RuntimeManifest.fromJson блокирует malformed/unsupported manifest; schema 1 с полем layers тоже блокируется.
+- EngineUpgradeSpec.validate требует baseId из 64 hex-символов, непустой ubuntuVersion и точное соответствие списка paths константе ENGINE_PATHS.
+- RuntimeUpgradeCompatibility сравнивает baseCompatibility из staging с bundled manifest; сверяет ABI и идентичность OS release. Исключения могут превращаться в runtime_upgrade_blocked:manifest или runtime_upgrade_blocked:base.
+- docs/design/runtime-layers.md описывает schema 2 с layers.base и layers.engine. baseId описывает identity базовой среды, архивный SHA — поставляемые байты. baseCompatibility содержит идентификатор базового дистрибутива и SHA Python executable.
+
+Потенциальные причины runtime_upgrade_blocked:manifest:
+1. некорректный/неподдерживаемый JSON/schema в bundled manifest;
+2. несовпадение upgrade.baseId, ubuntuVersion или массива paths;
+3. несовпадение baseCompatibility между manifest APK и staging/etc/dsh-app/runtime.json;
+4. ABI или OS release mismatch;
+5. ошибка формирования/распаковки staging.
+Это гипотезы, не подтверждённая причина.
+
+## Последняя команда телефона по сравнению staging и активного runtime
+- ID: dsh-r19-staging-manifest-20261204-verify
+- путь: ochered/20261204T000000-dsh-r19-staging-manifest-verify.json
+- repo: webmany1985-a11y/telefon-kanal, branch main
+- menyaet:false
+- назначение: безопасно сравнить выбранные поля runtime.json в активном rootfs и каталоге staging, вывести безопасный список файлов staging.
+Последний опрос gotovo/ не нашёл ответа с этим ID. Следующий шаг — повторно опросить gotovo/, искать поле id внутри JSON, не полагаться на имя файла. Если ответ есть — fetch_file и анализ. Если нет — проверить, что команда ещё в ochered/ и не просрочена. Не дублировать без необходимости.
+
+Предыдущая команда dsh-device-r19-readonly-20261204-verify подтвердила установленный APK и активный R18.
+
+## CI / APK
+- workflow run ID: 47215978325
+- URL: https://github.com/webmany1985-a11y/qwen/actions/runs/47215978325
+- commit: f570136ac9473ec354b4323a2f9f3bf827f95785
+- workflow: .github/workflows/dsh-go-russian-apply.yml
+- release tag: dsh-go-1.4.1-russian-47215978325
+- APK: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47215978325/app-arm64-release.apk
+
+Workflow успешно прошёл восстановление и применение 109 патчей, проверки ресурсов, OAuth/SIWC regression tests, интеграцию ACP Android provider, сборку runtime arm64, auth bridge smoke на DSH runtime, сборку release APK и проверку артефакта. Успех CI не доказывает полноценный Google OAuth на телефоне.
+Ранее упоминался SHA APK a3aad6283e5aab4ec1ff98527559224cddcb999be3a4db7b745dcf244027c52b; считать его неподтверждённым, пока он не сверен с конкретным релизным артефактом. Установленный на телефоне APK имеет SHA выше.
+
+## OAuth / Antigravity ACP
+- Пользователь ранее видел ошибку adapter.login is not a function.
+- Исправление в dsh-go-russian/scripts/apply-antigravity-acp.py: вызывать adapter.client.login(signal), а не adapter.login().
+- После OAuth обновляется каталог через adapter.listModels(resolved.provider), затем отправляется ctx.emit('llm/adapters-updated').
+- Добавлено диагностическое логирование ACP_DIAG.
+- CI проверяет интеграцию ACP и auth bridge smoke.
+- На реальном телефоне исправление ещё не подтверждено. Не говорить, что Google OAuth уже работает.
+
+## Дополнительная диагностика
+### Python
+Python уже установлен внутри DSH rootfs:
+- rootfs: /data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs
+- /opt/python/bin/python3 -> python3.12
+- chroot "$R" /usr/local/bin/python3 --version вернул Python 3.12.15
+- есть pip, pip3, pip3.12.
+Ошибка python3: inaccessible or not found относилась к host Android shell, а не к DSH rootfs. Python ставить повторно не нужно.
+
+### OAuth логи
+В безопасно отфильтрованных строках engine.log:
+- OpenAI SIWC: browser_authorize_notice host=auth.openai.com
+- иногда browser_callback_received
+- token_exchange_failed_region_not_supported в нескольких попытках
+- другие попытки: network/timeout
+- DeepSeek endpoints временами возвращали 403/network/timeouts.
+Это не следует автоматически переносить на Google OAuth Antigravity. Не предлагать обходы географических ограничений; можно проверять официальную доступность сервиса и обычное сетевое соединение.
+
+### Browser handoff
+В runtime ранее отсутствовали /usr/bin/xdg-open и /usr/bin/open. В workflow есть patch для /usr/local/bin/xdg-open, использующий /system/bin/am start и логирование [ACP_BROWSER] handoff=ok/failed.
+
+### Диагностический архив
+Пользователь предоставлял /storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261203-235211.zip
+- архив проверен unzip -t, повреждений не было;
+- SHA-256: dfc649d2de8cfae19f9567680a9ae674112a6dfeeb38e88c0784ce502d2aa4d5;
+- внутри summary.json, settings.json, app-evidence.json, engine.log;
+- settings.json не читать;
+- безопасно анализировать только summary/app-evidence/engine.log с фильтрацией секретов.
+Пользователь присылал краткую сводку из dsh-go-diagnostics-unpacked.txt, но не полный текст.
+
+## История установленного состояния
+Read-only проверка от 2026-11-30:
+- package io.github.ccch1mneyyy.dsh_app.test
+- versionCode 11300106
+- versionName 1.4.1
+- APK SHA-256 a6719d2f241250874d92129f258a5b33a153f0dcfbe740c13bbbfbcdc622694d
+- firstInstallTime и lastUpdateTime: 2026-11-29 23:29:16
+- foreground activity была ChatGPT, не DSH.
+Это исторические данные; актуальное состояние — новая сборка от 4 декабря.
+
+## Практические команды GitHub MCP
+Список файлов в телефонном канале:
+const r=await tools.mcp__GitHub__fetch({url:"https://api.github.com/repos/webmany1985-a11y/telefon-kanal/contents/gotovo?ref=main"});
+const xs=JSON.parse(r.result.content);
+text(xs.map(x=>x.name));
+
+Получить файл:
+const r=await tools.mcp__GitHub__fetch_file({repository_full_name:"webmany1985-a11y/telefon-kanal",path:"gotovo/<filename>.json",ref:"main"});
+text(r.result.content);
+
+Создать read-only команду:
+await tools.mcp__GitHub__create_file({repository_full_name:"webmany1985-a11y/telefon-kanal",path:"ochered/<timestamp>-<slug>.json",content:JSON.stringify({id:"<unique-id>",sozdano:new Date().toISOString(),tip:"shell",telo:"<read-only shell script>",menyaet:false,opisanie:"..."},null,2),message:"Queue read-only ...",branch:"main"});
+
+Получить исходник:
+const r=await tools.mcp__GitHub__fetch_file({repository_full_name:"webmany1985-a11y/qwen",path:".github/workflows/dsh-go-russian-apply.yml",ref:"dsh-go-russian-integration"});
+text(r.result.content);
+
+## Следующие действия
+1. Проверить gotovo/ на ответ dsh-r19-staging-manifest-20261204-verify; найти именно JSON с совпадающим id.
+2. Сравнить bundled manifest из установленного APK (если безопасная команда извлечения может прочитать его без изменения состояния) с активным rootfs/etc/dsh-app/runtime.json и staging manifest.
+3. Если staging manifest отсутствует — установить по безопасным логам/файловым признакам, на каком этапе остановился upgrade.
+4. Fetch полного кода RuntimeManifest.kt, RuntimeUpgradeCompatibility.kt, EngineUpgrade.kt, RuntimeInstaller.kt и соответствующих тестов с точного upstream commit/ветки; сопоставить контракт с генератором runtime/lib/rtbuild.py и workflow сборки R19.
+5. Если выявлена ошибка генерации manifest — исправить код/тесты в проекте, собрать новую APK и проверить её на CI. Не устанавливать её на телефон.
+6. Продолжить отдельную проверку Antigravity OAuth после стабилизации runtime, только с read-only диагностикой на телефоне.
+
+## Стиль взаимодействия
+Отвечать по-русски, кратко и естественно. Не повторять просьбы о разрешении на обычную диагностику. Сообщать реальные результаты и различать подтверждённое и предположения. Если команда телефона ожидает ответ — прямо так и говорить. Не обещать, что действие выполнено, пока инструмент не подтвердил успех.
