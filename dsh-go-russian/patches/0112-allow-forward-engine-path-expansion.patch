@@ -1,7 +1,7 @@
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt
-@@ -24,8 +24,15 @@
+@@ -24,6 +24,15 @@
  internal data class EngineUpgradeSpec(val baseId: String, val ubuntuVersion: String, val paths: List<String>) {
 -    fun validate() {
 -        if (!baseId.matches(Regex("[a-f0-9]{64}")) || ubuntuVersion.isBlank() || paths != ENGINE_PATHS) {
@@ -22,14 +22,14 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibility.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibility.kt
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibility.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibility.kt
-@@ -34,7 +34,8 @@
+@@ -34,3 +34,5 @@
      if (previous.has("upgrade")) {
 -        if (parseUpgrade(previous).baseId != next.baseId) throw RuntimeUpgradeBlocked("base")
 +        // The previous runtime may have a shorter engine allowlist than this APK.
 +        // Validate its descriptor structurally, but compare only the immutable base identity.
 +        if (parseUpgrade(previous, expectedPaths = null).baseId != next.baseId) throw RuntimeUpgradeBlocked("base")
      } else {
-@@ -91,7 +92,7 @@
+@@ -91,9 +91,9 @@
 -private fun parseUpgrade(json: JSONObject): EngineUpgradeSpec = try {
 +private fun parseUpgrade(json: JSONObject, expectedPaths: List<String>? = ENGINE_PATHS): EngineUpgradeSpec = try {
      val upgrade = json.getJSONObject("upgrade")
@@ -44,7 +44,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibilityTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibilityTest.kt
 --- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibilityTest.kt
 +++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeUpgradeCompatibilityTest.kt
-@@ -12,8 +12,8 @@
+@@ -12,5 +12,5 @@
  class RuntimeUpgradeCompatibilityTest {
      private val base = Files.createTempDirectory("upgrade-compatibility").toFile()
      private val abi = "arm64-v8a"
@@ -52,7 +52,7 @@ diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -        .put("schema", 1).put("baseId", id).put("ubuntuVersion", "24.04.5").put("paths", JSONArray(ENGINE_PATHS))
 +    private fun descriptor(id: String = "a".repeat(64), paths: List<String> = ENGINE_PATHS) = JSONObject()
 +        .put("schema", 1).put("baseId", id).put("ubuntuVersion", "24.04.5").put("paths", JSONArray(paths))
-@@ -49,6 +49,24 @@
+@@ -49,9 +49,24 @@
      @Test fun sameSystemAllowsIndependentEngineVersions() {
          installed()
          assertEquals("a".repeat(64), check().baseId)
