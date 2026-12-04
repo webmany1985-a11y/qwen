@@ -268,12 +268,20 @@ client = pathlib.Path(sys.argv[3])
 source = client.read_text(encoding="utf-8")
 old = "            void child.done.then(() => connection.close(), () => connection.close());"
 new = """            void child.done.then((result) => {
-                if (!this.disposed && !this.stopping)
-                    this.notify(`Official ACP subprocess exited (exitCode=${result.exitCode ?? 'unknown'}, signal=${result.signal ?? 'none'}, cancelled=${!!result.cancelled}).`);
+                this.lastExit = {
+                    exitCode: Number.isInteger(result?.exitCode) ? result.exitCode : null,
+                    signal: typeof result?.signal === 'string' ? result.signal : null,
+                    cancelled: !!result?.cancelled,
+                };
+                if (!this.disposed && (!this.stopping || this.lastFailure))
+                    this.notify('[ACP_DIAG] process_exit exitCode=' + (this.lastExit.exitCode ?? 'unknown') +
+                        ' signal=' + (this.lastExit.signal ?? 'none') + ' cancelled=' + this.lastExit.cancelled);
                 connection.close();
             }, (error) => {
-                if (!this.disposed && !this.stopping)
-                    this.notify(`Official ACP subprocess failed (${error instanceof Error ? error.name : 'unknown error'}).`);
+                const reason = diagnosticCode(error);
+                this.lastExit = { error: reason };
+                if (!this.disposed && (!this.stopping || this.lastFailure))
+                    this.notify('[ACP_DIAG] process_failure reason=' + reason);
                 connection.close();
             });"""
 if source.count(old) != 1:
@@ -791,6 +799,8 @@ once(adapter_path,
 
 for path, marker in (
     (client_path, '[ACP_DIAG] failure stage='),
+    (client_path, 'this.lastExit = {'),
+    (client_path, '[ACP_DIAG] process_exit'),
     (client_path, 'diagnostics()'),
     (installer_path, '[ACP_DIAG] install_failed stage='),
     (installer_path, 'download_retry'),
@@ -814,6 +824,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r19}"',
     "bump managed ACP browser handoff revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r19}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r20}"',
+    "bump ACP process-exit diagnostics revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
