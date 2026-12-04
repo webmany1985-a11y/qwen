@@ -76,11 +76,11 @@
 - На телефоне активен runtime `r19-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-7fa99918d069`; phase=running, tawcEngineActive=true, launchSpawned=true, error=null, connection=connected.
 - Владелец проекта ранее явно обозначил: не устанавливать новую APK без его разрешения. Это ограничение сохраняется.
 - Следующая работа:
-  1. Проверить, что release asset и CI artifact для run `47270677856` доступны, и что APK соответствует SHA `1aedf29...`.
-  2. Не устанавливать APK без явного согласия пользователя.
-  3. После согласования обновления — через `telefon-kanal` проверить на телефоне versionCode `12041305`, runtime r19 и наличие/исполняемость `usr/local/bin/xdg-open`.
-  4. Затем запустить ACP контролируемо и собрать безопасную диагностику: факт старта процесса, exit code, этап обрыва, browser handoff, stdout/stderr без токенов, OAuth-кодов, cookies и секретов.
-  5. Сравнить реальный результат с CI и исправлять подтверждённую причину в `qwen`, затем повторять CI.
+  1. Считать R18→R19 runtime upgrade восстановленным на телефоне; повторная сборка/установка ради manifest ошибки не требуется.
+  2. Проверить результат штатной read-only команды `/antigravity-doctor`, поставленной в `telefon-kanal` без запуска OAuth.
+  3. Учесть lazy-start из `apply-antigravity-acp.py`: официальный ACP server намеренно не скачивается и не запускается при одном только чтении каталога моделей; он стартует при первом реальном prompt или при явном `/antigravity-login`. Поэтому отсутствие процесса в idle snapshot само по себе не означает поломку.
+  4. Если doctor показывает idle, не инициировать OAuth и не отправлять запрос к модели без явного действия пользователя; после реального запроса собрать `[ACP_DIAG]` этапы, exit code, browser handoff и sanitized stdout/stderr.
+  5. Разобрать отдельные DeepSeek network errors и `Insufficient Balance`, не смешивая их с runtime/ACP.
 - Все команды на телефоне по умолчанию read-only. Не читать `settings.json`, OAuth tokens, cookies, credentials и прочие секреты. Не выполнять установку, удаление данных, очистку, сброс или изменение системных настроек без отдельного разрешения.
 
 ## 6. Правила продолжения работы ассистента
@@ -100,7 +100,7 @@
 - SHA-256 APK вычислен локально после извлечения: `1aedf29c458c6e749dc8cda4c9787b00063a1ab4f43ad7a5a4bfb67fcdf25d87`; он совпадает с `SHA256SUMS`, CI log и digest опубликованного GitHub Release asset.
 - GitHub Release API подтверждает asset `app-arm64-release.apk`, размер 230515692 bytes, state `uploaded`, digest `sha256:1aedf29...`; прямая ссылка: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47270677856/app-arm64-release.apk
 - Значит, готовый APK не просто заявлен CI: бинарник скачан, извлечён и его SHA-256 независимо пересчитан и совпал с опубликованным digest.
-- Это по-прежнему не подтверждает установку или ACP runtime на телефоне. На устройстве остаётся старая версия до отдельного разрешения владельца; не устанавливать автоматически.
+- Этот artifact относится к промежуточному run `47270677856`. Он исторически не был установлен на момент проверки; более новая сборка run `47329348573` теперь подтверждена как установленная по совпадающему APK SHA в разделе 8.
 
 ## 8. Свежая проверка телефона (2026-12-04, снимок 15:39 local / 12:39 UTC)
 
@@ -110,7 +110,7 @@
 - Runtime R19 активен: r19-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-7fa99918d069. Сводка: phase=running, currentExecutionMode=tawcroot, tawcEngineActive=true, launchSpawned=true, launchFailureReason=null, error=null. Phone bridge listening, accessibility service connected, local connection state connected.
 - Исторические строки runtime_upgrade_blocked:manifest остались в engine.log от предыдущих попыток старой сборки. Позже в том же логе новая попытка успешно завершилась: R19 extract/sync/activate, runtime ready in 37s, затем DSH слушает 127.0.0.1:3080. Не трактовать старые строки как текущую ошибку.
 - На активном rootfs присутствует исполняемый /usr/local/bin/xdg-open (397 bytes, executable). Shim принимает только HTTPS и запускает Android VIEW intent; наличие файла подтверждено, фактический browser handoff в этом пассивном снимке не запускали.
-- ACP package paths присутствуют: dsh-antigravity-acp, @deepseek-ai/dsh-acp, @deepseek-ai/dsh-acp-app, CLI shim dsh-antigravity-acp. ACP cache содержит версию 1.3.0 с agy_acp_server.par (930,848,992 bytes) и localharness_external (123,224,968 bytes). Но на момент снимка в ps нет процесса agy_acp_server или pi-ai; видны только DSH node server и phone relay процессы. Из listening TCP портов виден DSH 127.0.0.1:3080; ACP listener не подтверждён. В engine.log нет ACP/Antigravity markers. Следовательно, runtime исправен, пакет/кэш ACP присутствуют, но живой ACP session/end-to-end connection пока не доказаны; не считать local connection=connected подтверждением официального ACP.
+- ACP package version 0.3.7 присутствует: dsh-antigravity-acp, @deepseek-ai/dsh-acp, @deepseek-ai/dsh-acp-app и CLI shim dsh-antigravity-acp. ACP cache содержит версию 1.3.0 с agy_acp_server.par (930,848,992 bytes) и localharness_external (123,224,968 bytes). В idle snapshot в ps нет процесса agy_acp_server или pi-ai; видны только DSH node server и phone relay процессы. Из listening TCP портов виден DSH 127.0.0.1:3080; ACP listener не подтверждён. В engine.log нет ACP/Antigravity markers. Но apply-antigravity-acp.py прямо задаёт lazy-start: сервер не скачивается/не запускается при загрузке каталога; стартует при первом prompt или `/antigravity-login`. Поэтому отсутствие процесса в idle snapshot ожидаемо и само по себе не ошибка. Живой ACP session/end-to-end connection всё ещё не доказан; local connection=connected не считать подтверждением официального ACP.
 - Старые tmp bridge logs: fwd.log содержит повторные ConnectionRefusedError к upstream 127.0.0.1:53692 с текстом «pi-ai не слушает»; watch.log показывает закрытие порта. Это старые следы отдельного локального forwarding-теста, не доказательство текущего состояния официального ACP. Текущий process/port snapshot также не показывает pi-ai.
 - В app-errors.json одна явная последняя ошибка сессии: Insufficient Balance at 2026-12-04T12:38:39.209Z (request id 660a6126-7389-4a38-9d39-d583a208c1f4), без stack. В engine.log этот request id не найден, поэтому провайдера по имеющимся данным не атрибутировать.
 - app-evidence.json содержит 39 generic OtherError session entries с пустыми stack; 8 process exit records имеют status 0; два voice calls завершились code 0 с backend=unknown. Android logcat DSH/crash filter не показал FATAL EXCEPTION/ANR/DSH-specific crash.
@@ -120,6 +120,6 @@
 
 ### Следующие шаги после свежей диагностики
 1. Считать R18→R19 runtime upgrade подтверждённо восстановленным на телефоне; повторно собирать/устанавливать APK ради manifest ошибки не требуется.
-2. Отдельно выяснить, почему ACP provider не запускает cached server: сначала статически проверить launch conditions/entrypoint и runtime logs, не читая credentials и не инициируя OAuth.
+2. Прочитать результат штатной команды `/antigravity-doctor` (read-only, уже поставлена в очередь); она показывает безопасное состояние адаптера без запуска OAuth.
 3. Разобрать Insufficient Balance и DeepSeek network errors отдельно от ACP/runtime.
 4. Для подтверждения ACP end-to-end нужен фактический запуск ACP-запроса и browser handoff; не считать наличие package/cache и локальный порт DSH достаточным доказательством.
