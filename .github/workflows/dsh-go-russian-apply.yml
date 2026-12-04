@@ -439,7 +439,16 @@ jobs:
           if not manifest.get("runtimeVersion", "").startswith("r19-dsh0.2.2-rc.1-"):
               raise SystemExit("runtime manifest does not identify the ACP browser-handoff r19 recipe")
           required_upgrade_paths = {"usr/local/bin/xdg-open", "usr/local/bin/open"}
-          upgrade_paths = set(manifest.get("upgrade", {}).get("paths", []))
+          upgrade_path_list = manifest.get("upgrade", {}).get("paths", [])
+          upgrade_paths = set(upgrade_path_list)
+          expected_engine_suffix = [
+              "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
+              "usr/local/bin/npx", "usr/local/bin/corepack", "usr/local/bin/pnpm",
+              "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
+              "usr/local/bin/xdg-open", "usr/local/bin/open",
+          ]
+          if upgrade_path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
+              raise SystemExit("runtime engine-upgrade path order differs from Android ENGINE_PATHS")
           if not required_upgrade_paths.issubset(upgrade_paths):
               raise SystemExit(f"runtime engine-upgrade manifest omits ACP browser paths: {sorted(required_upgrade_paths - upgrade_paths)}")
           engine_upgrade_source = pathlib.Path("app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
@@ -642,7 +651,16 @@ jobs:
               version = manifest.get("runtimeVersion", "")
               if not version.startswith("r19-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
-              paths = set(manifest.get("upgrade", {}).get("paths", []))
+              path_list = manifest.get("upgrade", {}).get("paths", [])
+              paths = set(path_list)
+              expected_engine_suffix = [
+                  "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
+                  "usr/local/bin/npx", "usr/local/bin/corepack", "usr/local/bin/pnpm",
+                  "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
+                  "usr/local/bin/xdg-open", "usr/local/bin/open",
+              ]
+              if path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
+                  raise SystemExit("packaged engine-upgrade path order differs from Android ENGINE_PATHS")
               if not required.issubset(paths):
                   raise SystemExit(f"packaged upgrade descriptor omits browser paths: {sorted(required - paths)}")
               asset = "assets/runtime/" + manifest["rootfs"]
