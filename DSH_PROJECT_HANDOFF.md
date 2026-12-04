@@ -237,3 +237,15 @@
 - The newest ZIP remains `dsh-go-diagnostics-20261204-170308.zip`; its engine.log grep shows no ACP/Antigravity/agy_acp_server/pi-ai/browser-handoff markers. It does contain intermittent DeepSeek network/no-response and model-list timeout entries.
 - This is consistent with ACP lazy-start while idle. It is not proof of ACP failure and not proof of ACP success. No OAuth, ACP prompt, or browser launch was initiated.
 - Follow-up task queued: `dsh-r21-live-dsh-log-exact-path-acp-scan-202612041413`, using the actual previously confirmed path `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/logs/dsh.log`; read-only, `menyaet=false`. Await its result for accurate live ACP and DeepSeek log counts.
+
+
+## 17. R21 live ACP scan and штатный путь запуска (2026-12-04 17:18 local)
+
+- Повторно проверен актуальный ответ телефонного канала для задания dsh-r21-live-dsh-log-exact-path-acp-scan-202612041413, commit 8aa92deb4fc20b8189a772acf8afed63095450a3, результат ok.
+- Точный live log: /data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/logs/dsh.log, размер 217,183 bytes, mtime 2026-12-04 17:11:55 local. Скан дал ACP_DIAG=0, antigravity=0, agy_acp_server=0, pi-ai=0, ACP_BROWSER=0, handoff=0. Следовательно, после установки R21 реальный ACP login/prompt ещё не был запущен или не оставил диагностических маркеров; это не доказывает ошибку ACP, так как server lazy-start.
+- Тот же live log подтверждает отдельную нестабильность DeepSeek: повторяющиеся errorCode: network и no-response, периодические успешные загрузки списка из двух моделей, тайм-ауты GET https://api.deepseek.com/models после 5 секунд. В логах повторно меняется набор DNS resolver. Не смешивать этот дефект с ACP.
+- Source review dsh-go-russian/scripts/apply-antigravity-acp.py подтвердил штатный UI-путь в R21: кнопка «Войти через Google» в карточке Gemini/официальных провайдеров и в выборе модели. Оба UI-пути используют штатную authenticated DSH session и выполняют /antigravity-login; команда вызывает adapter.client.login(signal), затем обновляет каталог моделей. Для безопасной диагностики предусмотрена команда /antigravity-doctor, которая возвращает allowlisted adapter/runtime/install diagnostics без OAuth.
+- Вызов slash command через текстовую подсказку/обычный prompt не эквивалентен штатному authenticated command RPC. Не обходить 401 guard и не извлекать session token/cookie. Не выполнять login от имени пользователя.
+- GitHub Actions run 411 / 47343137247 повторно проверен: status completed, conclusion success, head d2051d46888f9e7a63f36b4c5f4917ff38859775.
+- Следующий шаг после того, как пользователь сам нажмёт «Войти через Google» в DSH: запросить свежий live log/diagnostics ZIP и проверить ACP_DIAG stages, process_exit/process_failure, ACP_BROWSER handoff, завершение OAuth и успешную загрузку Gemini models. До этого не делать новую APK только из-за нулевых ACP markers.
+- Все проверки телефона read-only; APK и настройки телефона не менять.
