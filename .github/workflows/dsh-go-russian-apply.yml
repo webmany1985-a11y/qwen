@@ -577,31 +577,28 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-              // Flutter's included Gradle build requests marker plugins from the Plugin Portal.
-              gradlePluginPortal()
+              // Resolve Gradle plugin markers from Aliyun before the Plugin Portal can redirect to rate-limited repo1.
+              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://repo1.maven.org/maven2") }
+              gradlePluginPortal()
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
-              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               settings.dependencyResolutionManagement.repositories {
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://repo1.maven.org/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories {
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://repo1.maven.org/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               project.configurations.configureEach {
