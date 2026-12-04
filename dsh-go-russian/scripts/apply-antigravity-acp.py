@@ -153,6 +153,53 @@ replace_once(recipe,
         "BROWSER=/usr/local/bin/xdg-open",''',
     "expose Android browser opener to runtime processes")
 
+# The Android runtime upgrader deliberately moves only app-owned paths. Keep
+# its Kotlin allowlist and the generated manifest descriptor in exact sync;
+# otherwise the APK contains the opener but an upgrade silently leaves it out.
+engine_upgrade = root / "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt"
+engine_upgrade_test = root / "app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgradeTest.kt"
+
+replace_once(recipe,
+    r''' ] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]''',
+    r''' ] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", "xdg-open", "open", *PNPM_BINS)]''',
+    "include ACP browser shims in generated engine paths")
+
+replace_once(engine_upgrade,
+    r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
+)''',
+    r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
+    "usr/local/bin/xdg-open", "usr/local/bin/open",
+)''',
+    "include ACP browser shims in Android engine paths")
+
+replace_once(engine_upgrade_test,
+    r'''    @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
+    r'''    @Test fun browserHandoffShimAndAliasAreIncludedInEngineUpgrade() {
+        installed()
+        val rootfsShim = File(base, "rootfs/usr/local/bin/xdg-open")
+        val stagingShim = File(base, "staging/usr/local/bin/xdg-open")
+        rootfsShim.writeText("old browser shim")
+        stagingShim.writeText("new browser shim")
+
+        val rootfsAlias = File(base, "rootfs/usr/local/bin/open")
+        val stagingAlias = File(base, "staging/usr/local/bin/open")
+        rootfsAlias.delete()
+        stagingAlias.delete()
+        Files.createSymbolicLink(rootfsAlias.toPath(), java.nio.file.Path.of("xdg-open"))
+        Files.createSymbolicLink(stagingAlias.toPath(), java.nio.file.Path.of("xdg-open"))
+
+        EngineUpgrade(base, sync = {}).activate("new", spec)
+
+        assertEquals("new browser shim", rootfsShim.readText())
+        assertTrue(Files.isSymbolicLink(rootfsAlias.toPath()))
+        assertEquals("xdg-open", Files.readSymbolicLink(rootfsAlias.toPath()).toString())
+        assertEquals("new", File(base, "rootfs.version").readText())
+        assertUsers()
+    }
+
+    @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
+    "test browser handoff files survive Android engine upgrades")
+
 
 # Patch the exact pinned ACP package after npm has installed it in the runtime.
 # This exposes a real human command, not a model prompt or a decorative label.
@@ -766,6 +813,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
     "bump diagnostic runtime revision")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r19}"',
+    "bump managed ACP browser handoff revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -842,7 +894,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r18',
+    'RUNTIME_REVISION:-r19',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'async login(signal)',
@@ -953,10 +1005,15 @@ for marker in (
     'llm-antigravity-acp',
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
+    'usr/local/bin/open',
     'BROWSER=/usr/local/bin/xdg-open',
     '[ACP_BROWSER] handoff=ok',
 ):
     if marker not in recipe_text:
         raise SystemExit(f"missing Android integration marker: {marker}")
+engine_upgrade_text = engine_upgrade.read_text(encoding="utf-8")
+for marker in ('usr/local/bin/xdg-open', 'usr/local/bin/open'):
+    if marker not in engine_upgrade_text:
+        raise SystemExit(f"missing Android engine-upgrade marker: {marker}")
 
 print("ANTIGRAVITY_ACP_ANDROID_RUNTIME_PATCH_OK")
