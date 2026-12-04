@@ -433,7 +433,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, pathlib, tarfile
+          import json, pathlib, re, tarfile
           manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
           manifest = json.loads(manifest_path.read_text())
           if not manifest.get("runtimeVersion", "").startswith("r19-dsh0.2.2-rc.1-"):
@@ -452,8 +452,14 @@ jobs:
           if not required_upgrade_paths.issubset(upgrade_paths):
               raise SystemExit(f"runtime engine-upgrade manifest omits ACP browser paths: {sorted(required_upgrade_paths - upgrade_paths)}")
           engine_upgrade_source = pathlib.Path("app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
-          if not required_upgrade_paths.issubset(set(path for path in required_upgrade_paths if path in engine_upgrade_source)):
-              raise SystemExit("Android EngineUpgrade.kt does not manage both ACP browser handoff paths")
+          engine_paths_match = re.search(r"internal val ENGINE_PATHS = listOf\\((.*?)\\n\\)", engine_upgrade_source, re.S)
+          if not engine_paths_match:
+              raise SystemExit("Android ENGINE_PATHS declaration is missing")
+          android_engine_paths = re.findall(r'"([^"]+)"', engine_paths_match.group(1))
+          if upgrade_path_list != android_engine_paths:
+              raise SystemExit("runtime upgrade paths do not exactly match Android ENGINE_PATHS")
+          if not required_upgrade_paths.issubset(set(android_engine_paths)):
+              raise SystemExit("Android ENGINE_PATHS omits the ACP browser handoff path")
           archive_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz")
           with tarfile.open(archive_path, "r:xz") as archive:
               def read(name):
@@ -654,7 +660,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, io, json, lzma, pathlib, tarfile, zipfile
+          import hashlib, io, json, lzma, pathlib, re, tarfile, zipfile
           apk = pathlib.Path("app/build/app/outputs/flutter-apk/app-arm64-release.apk")
           required = {"usr/local/bin/xdg-open"}
           with zipfile.ZipFile(apk) as bundle:
@@ -663,6 +669,13 @@ jobs:
               if not version.startswith("r19-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
               path_list = manifest.get("upgrade", {}).get("paths", [])
+              engine_source = pathlib.Path("app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
+              engine_paths_match = re.search(r"internal val ENGINE_PATHS = listOf\\((.*?)\\n\\)", engine_source, re.S)
+              if not engine_paths_match:
+                  raise SystemExit("packaged APK validation cannot find Android ENGINE_PATHS")
+              android_engine_paths = re.findall(r'"([^"]+)"', engine_paths_match.group(1))
+              if path_list != android_engine_paths:
+                  raise SystemExit("packaged upgrade paths do not exactly match Android ENGINE_PATHS")
               paths = set(path_list)
               expected_engine_suffix = [
                   "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
@@ -680,14 +693,22 @@ jobs:
               if digest != manifest["rootfsSha256"]:
                   raise SystemExit("packaged rootfs SHA-256 does not match manifest")
               found = {}
+              runtime_info_bytes = None
               with tarfile.open(fileobj=lzma.LZMAFile(io.BytesIO(payload)), mode="r|") as archive:
                   for member in archive:
+                      if member.name == "etc/dsh-app/runtime.json":
+                          runtime_info_bytes = archive.extractfile(member).read()
                       if member.name in required:
                           found[member.name] = member
                           if member.name == "usr/local/bin/xdg-open":
                               content = archive.extractfile(member).read().decode("utf-8")
                               if "/system/bin/am start" not in content or "[ACP_BROWSER] handoff=ok" not in content:
                                   raise SystemExit("packaged Android browser opener content is incomplete")
+              if runtime_info_bytes is None:
+                  raise SystemExit("packaged rootfs omits etc/dsh-app/runtime.json")
+              runtime_info = json.loads(runtime_info_bytes)
+              if runtime_info.get("runtimeVersion") != version or runtime_info.get("upgrade") != manifest.get("upgrade"):
+                  raise SystemExit("packaged rootfs runtime.json does not exactly match APK manifest")
               if set(found) != required:
                   raise SystemExit(f"packaged rootfs omits browser handoff entries: {sorted(required - set(found))}")
               if not found["usr/local/bin/xdg-open"].isfile() or found["usr/local/bin/xdg-open"].mode & 0o111 == 0:
