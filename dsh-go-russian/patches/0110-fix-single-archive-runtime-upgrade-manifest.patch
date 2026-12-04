@@ -14,5 +14,5 @@ diff --git a/runtime/tests/test_runtime_layers.py b/runtime/tests/test_runtime_l
          self.assertEqual(updated.pop('baseCompatibility'), report['baseCompatibility'])
 +        self.assertEqual(json.loads(old[runtime_path][3])['upgrade'], old_report['upgrade'])
          self.assertEqual(updated, json.loads(old[runtime_path][3]))
-         self.assertEqual(combined[runtime_path][:3] + old[runtime_path][4:],
+         self.assertEqual(combined[runtime_path][:3] + combined[runtime_path][4:],
                           old[runtime_path][:3] + old[runtime_path][4:])
