@@ -438,14 +438,14 @@ jobs:
           manifest = json.loads(manifest_path.read_text())
           if not manifest.get("runtimeVersion", "").startswith("r19-dsh0.2.2-rc.1-"):
               raise SystemExit("runtime manifest does not identify the ACP browser-handoff r19 recipe")
-          required_upgrade_paths = {"usr/local/bin/xdg-open", "usr/local/bin/open"}
+          required_upgrade_paths = {"usr/local/bin/xdg-open"}
           upgrade_path_list = manifest.get("upgrade", {}).get("paths", [])
           upgrade_paths = set(upgrade_path_list)
           expected_engine_suffix = [
               "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
               "usr/local/bin/npx", "usr/local/bin/corepack", "usr/local/bin/pnpm",
               "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
-              "usr/local/bin/xdg-open", "usr/local/bin/open",
+              "usr/local/bin/xdg-open",
           ]
           if upgrade_path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
               raise SystemExit("runtime engine-upgrade path order differs from Android ENGINE_PATHS")
@@ -492,9 +492,6 @@ jobs:
               opener = read("usr/local/bin/xdg-open").decode()
               if "/system/bin/am start" not in opener or "[ACP_BROWSER] handoff=ok" not in opener or "[ACP_BROWSER] handoff=failed" not in opener:
                   raise SystemExit("instrumented Android browser handoff script is missing")
-              open_alias = archive.getmember("usr/local/bin/open")
-              if not open_alias.issym() or open_alias.linkname != "xdg-open":
-                  raise SystemExit("Android browser opener alias is missing or incorrect")
               if "[ACP_BROWSER]" not in client or "browserHandoff:" not in client:
                   raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
           print("ANTIGRAVITY_ACP_ROOTFS_OK version=0.3.7")
@@ -645,7 +642,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, io, json, lzma, pathlib, tarfile, zipfile
           apk = pathlib.Path("app/build/outputs/flutter-apk/app-arm64-release.apk")
-          required = {"usr/local/bin/xdg-open", "usr/local/bin/open"}
+          required = {"usr/local/bin/xdg-open"}
           with zipfile.ZipFile(apk) as bundle:
               manifest = json.loads(bundle.read("assets/runtime/manifest.json"))
               version = manifest.get("runtimeVersion", "")
@@ -657,7 +654,7 @@ jobs:
                   "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
                   "usr/local/bin/npx", "usr/local/bin/corepack", "usr/local/bin/pnpm",
                   "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
-                  "usr/local/bin/xdg-open", "usr/local/bin/open",
+                  "usr/local/bin/xdg-open",
               ]
               if path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
                   raise SystemExit("packaged engine-upgrade path order differs from Android ENGINE_PATHS")
@@ -681,9 +678,6 @@ jobs:
                   raise SystemExit(f"packaged rootfs omits browser handoff entries: {sorted(required - set(found))}")
               if not found["usr/local/bin/xdg-open"].isfile() or found["usr/local/bin/xdg-open"].mode & 0o111 == 0:
                   raise SystemExit("packaged xdg-open is not an executable regular file")
-              alias = found["usr/local/bin/open"]
-              if not alias.issym() or alias.linkname != "xdg-open":
-                  raise SystemExit("packaged open alias is not a relative symlink to xdg-open")
           print(f"APK_ACP_BROWSER_HANDOFF_OK runtimeVersion={version} rootfsSha256={digest}")
           PY
 
