@@ -143,7 +143,6 @@ replace_once(recipe,
       "  exit \"$rc\"\n"
       "fi\n",
       0o755)
-    s("usr/local/bin/open", "xdg-open")
     f("etc/apt/apt.conf.d/99dsh-app-proot",''',
     "add Android external-browser handoff")
 
@@ -161,44 +160,35 @@ engine_upgrade_test = root / "app/android/app/src/test/kotlin/io/github/ccch1mne
 
 replace_once(recipe,
     r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]''',
-    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS, "xdg-open", "open")]''',
+    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS, "xdg-open")]''',
     "include ACP browser shims in generated engine paths")
 
 replace_once(engine_upgrade,
     r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
 )''',
     r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
-    "usr/local/bin/xdg-open", "usr/local/bin/open",
+    "usr/local/bin/xdg-open",
 )''',
     "include ACP browser shims in Android engine paths")
 
 replace_once(engine_upgrade_test,
     r'''    @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
-    r'''    @Test fun browserHandoffShimAndAliasAreIncludedInEngineUpgrade() {
+    r'''    @Test fun browserHandoffShimIsIncludedInEngineUpgrade() {
         installed()
         val rootfsShim = File(base, "rootfs/usr/local/bin/xdg-open")
         val stagingShim = File(base, "staging/usr/local/bin/xdg-open")
         rootfsShim.writeText("old browser shim")
         stagingShim.writeText("new browser shim")
 
-        val rootfsAlias = File(base, "rootfs/usr/local/bin/open")
-        val stagingAlias = File(base, "staging/usr/local/bin/open")
-        rootfsAlias.delete()
-        stagingAlias.delete()
-        Files.createSymbolicLink(rootfsAlias.toPath(), java.nio.file.Path.of("xdg-open"))
-        Files.createSymbolicLink(stagingAlias.toPath(), java.nio.file.Path.of("xdg-open"))
-
         EngineUpgrade(base, sync = {}).activate("new", spec)
 
         assertEquals("new browser shim", rootfsShim.readText())
-        assertTrue(Files.isSymbolicLink(rootfsAlias.toPath()))
-        assertEquals("xdg-open", Files.readSymbolicLink(rootfsAlias.toPath()).toString())
         assertEquals("new", File(base, "rootfs.version").readText())
         assertUsers()
     }
 
     @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
-    "test browser handoff files survive Android engine upgrades")
+    "test browser handoff shim survives Android engine upgrades")
 
 
 # Patch the exact pinned ACP package after npm has installed it in the runtime.
@@ -1005,14 +995,13 @@ for marker in (
     'llm-antigravity-acp',
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
-    'usr/local/bin/open',
     'BROWSER=/usr/local/bin/xdg-open',
     '[ACP_BROWSER] handoff=ok',
 ):
     if marker not in recipe_text:
         raise SystemExit(f"missing Android integration marker: {marker}")
 engine_upgrade_text = engine_upgrade.read_text(encoding="utf-8")
-for marker in ('usr/local/bin/xdg-open', 'usr/local/bin/open'):
+for marker in ('usr/local/bin/xdg-open',):
     if marker not in engine_upgrade_text:
         raise SystemExit(f"missing Android engine-upgrade marker: {marker}")
 
