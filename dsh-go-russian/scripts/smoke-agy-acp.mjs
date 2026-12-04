@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,28 +8,39 @@ const binary = process.argv[2];
 if (!binary) throw new Error('usage: node smoke-agy-acp.mjs /path/to/agy');
 
 const home = await mkdtemp(join(tmpdir(), 'dsh-agy-acp-smoke-'));
+const fakeBin = join(home, 'bin');
+const browserMarker = join(home, 'xdg-open-called');
+await mkdir(fakeBin);
+const fakeXdgOpen = join(fakeBin, 'xdg-open');
+await writeFile(fakeXdgOpen, '#!/bin/sh\n: > "$DSH_ACP_SMOKE_BROWSER_MARKER"\nexit 0\n');
+await chmod(fakeXdgOpen, 0o755);
+
 const child = spawn(binary, ['acp'], {
   cwd: home,
   env: {
     ...process.env,
     HOME: home,
+    PATH: fakeBin + ':' + (process.env.PATH ?? '/usr/bin:/bin'),
+    DISPLAY: ':0',
     XDG_CONFIG_HOME: join(home, '.config'),
     XDG_DATA_HOME: join(home, '.local', 'share'),
     XDG_CACHE_HOME: join(home, '.cache'),
+    DSH_ACP_SMOKE_BROWSER_MARKER: browserMarker,
     AGY_CLI_DISABLE_AUTO_UPDATE: '1',
-    BROWSER: '/bin/true',
+    // If the CLI starts honoring BROWSER instead of xdg-open, the test must fail.
+    BROWSER: '/bin/false',
     TERM: 'dumb',
     NO_COLOR: '1',
   },
   stdio: ['pipe', 'pipe', 'pipe'],
 });
+
 let buffer = '';
-let responseSeen = false;
-let resolveResponse;
-let rejectResponse;
-const responsePromise = new Promise((resolve, reject) => {
-  resolveResponse = resolve;
-  rejectResponse = reject;
+let resolveInitialize;
+let rejectInitialize;
+const initializePromise = new Promise((resolve, reject) => {
+  resolveInitialize = resolve;
+  rejectInitialize = reject;
 });
 child.stdout.setEncoding('utf8');
 child.stdout.on('data', (chunk) => {
@@ -44,37 +55,33 @@ child.stdout.on('data', (chunk) => {
     try {
       message = JSON.parse(line);
     } catch {
-      rejectResponse(new Error('agy acp emitted non-JSON stdout'));
+      rejectInitialize(new Error('agy acp emitted non-JSON stdout'));
       return;
     }
-    if (message.id === 1) {
-      responseSeen = true;
-      resolveResponse(message);
-      return;
-    }
+    if (message.id === 1) resolveInitialize(message);
   }
 });
 child.stderr.resume();
-child.once('error', (error) => rejectResponse(new Error('agy spawn failed (' + (error.code ?? error.name) + ')')));
+child.once('error', (error) => rejectInitialize(new Error('agy spawn failed (' + (error.code ?? error.name) + ')')));
 child.once('exit', (code, signal) => {
-  if (!responseSeen) rejectResponse(new Error('agy acp exited before initialize (code=' + (code ?? 'null') + ', signal=' + (signal ?? 'none') + ')'));
+  rejectInitialize(new Error('agy acp exited (code=' + (code ?? 'null') + ', signal=' + (signal ?? 'none') + ')'));
 });
 
 let timer;
 try {
-  const request = {
+  child.stdin.write(JSON.stringify({
     jsonrpc: '2.0',
     id: 1,
     method: 'initialize',
     params: {
       protocolVersion: 1,
-      clientInfo: { name: 'dsh-antigravity-acp', version: '0.3.6' },
+      clientInfo: { name: 'dsh-antigravity-acp', version: '0.3.7' },
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
     },
-  };
-  child.stdin.write(JSON.stringify(request) + '\n');
+  }) + '\n');
+
   const message = await Promise.race([
-    responsePromise,
+    initializePromise,
     new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('agy acp initialize timed out')), 45000);
     }),
@@ -87,6 +94,28 @@ try {
     throw new Error('agy acp did not advertise oauth-personal authentication');
   }
   console.log('AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true');
+
+  // Exercise the real ACP authenticate request without completing OAuth or
+  // using an account. A fake xdg-open records only that the official server
+  // attempted the browser handoff; the authorization URL is never retained.
+  child.stdin.write(JSON.stringify({
+    jsonrpc: '2.0',
+    id: 2,
+    method: 'authenticate',
+    params: { methodId: 'oauth-personal' },
+  }) + '\n');
+
+  let opened = false;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try {
+      await access(browserMarker);
+      opened = true;
+      break;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  if (!opened) throw new Error('agy acp OAuth authenticate did not invoke xdg-open with DISPLAY=:0');
+  console.log('AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=xdg-open');
 } finally {
   if (timer) clearTimeout(timer);
   try { child.stdin?.end(); } catch {}
