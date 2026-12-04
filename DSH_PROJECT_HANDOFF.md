@@ -168,4 +168,4 @@
 - Step 21 `Verify Antigravity ACP provider in Android runtime`: success.
 - Step 22 `Install host-architecture DSH for auth smoke`: success.
 - Step 23 `Smoke-test auth bridge against real DSH runtime`: success.
-- Step 24 pinned Android NDK setup was in progress at last poll; APK build/regressions not yet complete.
+- Step 24 pinned Android NDK setup: success. Step 25 persistent release signing key: success. Step 26 resilient Maven repository setup: success. Step 27 release APK build was in progress at last poll; engine-upgrade regression, packaged handoff verification, APK hash and artifact upload remain pending.
