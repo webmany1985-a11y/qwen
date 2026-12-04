@@ -181,3 +181,14 @@
 - Run 411 steps 24 `Install pinned Android NDK`, 25 `Configure persistent Android release signing key`, and 26 `Configure resilient Maven repositories` all succeeded. Step 27 `Build release arm64 APK with transient-network retries` is now running with direct AGP module resolution.
 - Run 411 step 27 `Build release arm64 APK with transient-network retries`: success at `2026-12-04T13:40:03Z`. The direct `com.android.application` → `com.android.tools.build:gradle:9.1.0` mapping resolved the prior plugin marker failure. Step 28 Android runtime engine-upgrade regression tests were in progress; packaged ACP handoff verification, APK SHA, SIWC diagnostics and artifact upload remain pending.
 - Run 411 step 28 `Run Android runtime engine-upgrade regression tests`: success. Step 29 `Verify packaged ACP browser handoff runtime`: success. Step 30 APK SHA verification: success. Step 31 SIWC diagnostics inside release APK: success. Step 32 APK artifact upload was in progress; final artifact link/size/SHA to be captured when complete. Step 33 direct release publish is conditional on `publish_apk` input and may be skipped on push.
+## 14. R21 final APK published (run 411, 2026-12-04)
+
+- GitHub Actions run 411: `47343137247`, conclusion `success`, head `d2051d46888f9e7a63f36b4c5f4917ff38859775`.
+- Release: `https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47343137247`.
+- APK: `https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47343137247/app-arm64-release.apk`.
+- SHA256SUMS: `https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47343137247/SHA256SUMS`.
+- APK SHA-256: `50d20ce6a64af74bc94037c3de1414a45c42cf716bef1c68150b102b5018192f`; size 230,486,835 bytes; versionName 1.4.1; versionCode `12042128`; package `io.github.ccch1mneyyy.dsh_app.test`.
+- Runtime: `r21-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-cb0e962b7b2a`; rootfs SHA-256 `c339b856919b963a51f90d806bc87656d1f8ea48e446370835e09ed94a768880`.
+- CI passed: all 112 patches; ACP integration patch verification; R21 runtime build; packaged ACP provider and browser handoff verification; host DSH auth smoke; Android runtime upgrade regression tests; packaged APK manifest/rootfs/path/x-dg-open checks; APK SHA; SIWC diagnostics; artifact upload and release publish.
+- Important: this is a side-by-side test APK, it does not replace the official app. It has NOT been installed on the user's phone. Phone remains on R19 build `12041959` until the user explicitly authorizes installation. Do not install or change phone without explicit permission.
+- Actual official ACP server launch/session/browser handoff on the device is still unverified. R21 addresses the confirmed R19 subprocess env loss and records process exit telemetry; after user-authorized installation, capture a new diagnostics ZIP and verify `[ACP_DIAG] process_exit`, BROWSER handoff and a real ACP request.
