@@ -161,7 +161,7 @@ engine_upgrade_test = root / "app/android/app/src/test/kotlin/io/github/ccch1mne
 
 replace_once(recipe,
     r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]''',
-    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", "xdg-open", "open", *PNPM_BINS)]''',
+    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS, "xdg-open", "open")]''',
     "include ACP browser shims in generated engine paths")
 
 replace_once(engine_upgrade,
