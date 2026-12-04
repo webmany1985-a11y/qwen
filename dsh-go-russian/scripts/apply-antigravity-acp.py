@@ -86,9 +86,9 @@ replace_once(build,
     arm64:*aarch64*|x64:*x86-64*) ;;
     *) die "official Antigravity CLI has wrong ELF architecture: $agy_cli_file_type" ;;
   esac
-  # Do not download/start the Google ACP server while DSH is merely loading
-  # its model catalogue. Expose a clear Gemini sign-in model immediately;
-  # the first actual prompt performs the official download and OAuth handoff.
+  # The official CLI is bundled in /opt/dsh at build time. Keep process startup lazy:
+  # DSH loads its model catalogue without starting ACP; the explicit sign-in command
+  # starts agy acp and performs native Google OAuth only when the user requests it.
   python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" <<'PY'
 import pathlib, re, sys
 path = pathlib.Path(sys.argv[1])

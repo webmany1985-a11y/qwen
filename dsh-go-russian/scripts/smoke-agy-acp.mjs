@@ -86,7 +86,6 @@ try {
   if (!methods.some((method) => method?.id === 'oauth-personal')) {
     throw new Error('agy acp did not advertise oauth-personal authentication');
   }
-  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} }) + '\n');
   console.log('AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true');
 } finally {
   if (timer) clearTimeout(timer);
