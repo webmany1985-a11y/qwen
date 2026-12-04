@@ -568,8 +568,6 @@ once(client_path,
     "instrument Google OAuth protocol")
 once(client_path,
     """    async dispose() {
-        if (this.browserFallbackTimer)
-            clearTimeout(this.browserFallbackTimer);
         this.disposed = true;""",
     """    diagnostics() {
         return {
@@ -586,6 +584,8 @@ once(client_path,
         };
     }
     async dispose() {
+        if (this.browserFallbackTimer)
+            clearTimeout(this.browserFallbackTimer);
         this.disposed = true;""",
     "expose safe ACP diagnostic snapshot")
 
