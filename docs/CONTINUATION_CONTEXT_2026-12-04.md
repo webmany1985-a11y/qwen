@@ -160,3 +160,39 @@ text(r.result.content);
 
 ## Стиль взаимодействия
 Отвечать по-русски, кратко и естественно. Не повторять просьбы о разрешении на обычную диагностику. Сообщать реальные результаты и различать подтверждённое и предположения. Если команда телефона ожидает ответ — прямо так и говорить. Не обещать, что действие выполнено, пока инструмент не подтвердил успех.
+
+
+## Важное восстановление рабочего канала телефона (04.12.2026)
+Телефон управляется не прямым ADB из облака, а через GitHub-репозиторий `webmany1985-a11y/telefon-kanal`:
+- очередь команд: `ochered/<id>.json`;
+- ответы JARVIS: `gotovo/<имя>.json`;
+- формат shell-команды: `{id, sozdano, tip:"shell", telo, menyaet:false, opisanie}`;
+- ответ сопоставлять по полю `id`, не только по имени файла;
+- перед созданием новой команды проверять `gotovo/`, очередь и последние коммиты по пути `gotovo`;
+- команда старше 10 минут просрочена; после публикации проверять ответ по свежим коммитам `gotovo/`.
+Не говорить, что телефон недоступен: этот GitHub-канал является штатным каналом read-only управления. Не устанавливать APK и не менять телефон без отдельного разрешения.
+
+## Подтверждённая причина R18 → R19 (04.12.2026, 11:38 UTC)
+Свежий архив непосредственно с телефона:
+- `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261204-140111.zip`
+- размер 19,137 байт; SHA-256 `1f4f2ef19f85d12c10a1e375b6c951f5c9f9effda5d44d5b467b05accb17db46`;
+- ZIP integrity OK; состав: summary.json, settings.json, app-evidence.json, engine.log. `settings.json` не читали.
+- summary generatedAt `2026-12-04T11:01:11Z`, app versionCode 12041824, bundled R19 `...7fa99918d069`, installed R18 `...657017490a3e`, ошибка `runtime_upgrade_blocked:manifest`, engine inactive, launchSpawned=false.
+- engine.log: пять неудачных попыток R19 активации; последняя на строках 1600–1607, extract прошёл, затем activation завершилась за 13 ms и отказала manifest.
+
+**Корень проблемы доказан сравнением файлов на телефоне и исходников.**
+- Активный R18 `runtime.json` содержит 15 `upgrade.paths`.
+- Новый R19 APK manifest и staging `runtime.json` содержат 16 путей: те же 15 плюс `usr/local/bin/xdg-open`.
+- Patch 0111 корректно добавил xdg-open в новый Kotlin `ENGINE_PATHS`.
+- Но `RuntimeUpgradeCompatibility.parseUpgrade(previous)` повторно вызывал `EngineUpgradeSpec.validate()`, который требовал точного равенства старого списка путей текущему `ENGINE_PATHS`. Поэтому прежний R18 manifest с 15 путями отвергался как malformed до сравнения baseId. Это объясняет `runtime_upgrade_blocked:manifest`; baseId у старого и нового runtime совпадает.
+- В CI тестах не было сценария, где allowlist расширяется между установленной и новой версиями, поэтому предыдущие тесты проходили.
+
+## Исправление
+- Добавлен `dsh-go-russian/patches/0112-allow-forward-engine-path-expansion.patch`.
+- Для нового APK и staging остаётся строгая проверка exact `ENGINE_PATHS`.
+- Для предыдущего runtime дескриптор проверяется структурно (валидный baseId/ubuntuVersion, непустые уникальные безопасные относительные пути), но старый список не сравнивается с новым allowlist; сравнивается immutable baseId.
+- Добавлены regression tests: старый список без xdg-open должен успешно разрешать upgrade; небезопасные пути в предыдущем descriptor должны по-прежнему блокироваться.
+- Workflow обновлён с 111 до 112 патчей.
+- CI run `47327342525` на commit `29fd34ea6b594d76c3b50309633995eaf3cbd4f8` запущен; пока не считать успешным до завершения Android regression tests, APK build и artifact checks.
+- Не устанавливать APK на телефон. После успешного CI можно опубликовать APK, затем проверить его на телефоне только read-only после отдельного решения пользователя об установке.
+
