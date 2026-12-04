@@ -195,5 +195,6 @@ text(r.result.content);
 - Workflow обновлён с 111 до 112 патчей.
 - Промежуточные CI попытки выявили и исправили только синтаксис unified diff и контекст существующего тестового файла; итоговый patch 0112 успешно применён в CI.
 - Текущий CI run `47327733396` на commit `b3d2e8f4e255d5656dacd949593e3833c8279fa0` проходит: patch application, localization tests, R19 runtime build, ACP provider verification, host DSH auth smoke, NDK и Maven setup завершились успешно; release APK build выполняется. Не считать исправление окончательно проверенным до прохождения Android unit tests, packaged APK checks и публикации артефакта.
+- Read-only сверка текущей установки с телефона (11:49 UTC): versionCode 12041824, lastUpdateTime 2026-12-04 13:59:54 local, APK SHA-256 `6fe54a50c1021c8b421924b2a2af3fcc28a55215c6b50af3f8c33356b2abf94e`; это тот же APK, что в release build 47314810168. Активный runtime всё ещё R18.
 - Не устанавливать APK на телефон. После успешного CI можно опубликовать APK, затем проверить его на телефоне только read-only после отдельного решения пользователя об установке.
 
