@@ -191,8 +191,9 @@ text(r.result.content);
 - Добавлен `dsh-go-russian/patches/0112-allow-forward-engine-path-expansion.patch`.
 - Для нового APK и staging остаётся строгая проверка exact `ENGINE_PATHS`.
 - Для предыдущего runtime дескриптор проверяется структурно (валидный baseId/ubuntuVersion, непустые уникальные безопасные относительные пути), но старый список не сравнивается с новым allowlist; сравнивается immutable baseId.
-- Добавлены regression tests: старый список без xdg-open должен успешно разрешать upgrade; небезопасные пути в предыдущем descriptor должны по-прежнему блокироваться.
+- Добавлен отдельный тестовый класс `RuntimeUpgradeForwardPathsTest`: старый список без xdg-open должен разрешать upgrade; небезопасные пути должны блокироваться; несовпадающий baseId должен по-прежнему блокировать upgrade как `base`.
 - Workflow обновлён с 111 до 112 патчей.
-- CI run `47327342525` на commit `29fd34ea6b594d76c3b50309633995eaf3cbd4f8` запущен; пока не считать успешным до завершения Android regression tests, APK build и artifact checks.
+- Промежуточные CI попытки выявили и исправили только синтаксис unified diff и контекст существующего тестового файла; итоговый patch 0112 успешно применён в CI.
+- Текущий CI run `47327733396` на commit `b3d2e8f4e255d5656dacd949593e3833c8279fa0` проходит: patch application, localization tests, R19 runtime build, ACP provider verification, host DSH auth smoke, NDK и Maven setup завершились успешно; release APK build выполняется. Не считать исправление окончательно проверенным до прохождения Android unit tests, packaged APK checks и публикации артефакта.
 - Не устанавливать APK на телефон. После успешного CI можно опубликовать APK, затем проверить его на телефоне только read-only после отдельного решения пользователя об установке.
 
