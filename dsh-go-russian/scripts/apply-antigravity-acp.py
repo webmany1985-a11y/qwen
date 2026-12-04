@@ -354,6 +354,11 @@ env_new = """                env: {
                         'NODE_EXTRA_CA_CERTS', 'TZ',
                     ].filter((key) => typeof process.env[key] === 'string')
                       .map((key) => [key, process.env[key]])),
+                    // The official ACP OAuth handler refuses headless Linux before
+                    // invoking xdg-open unless DISPLAY is present. This is not an
+                    // X server: our packaged xdg-open forwards HTTPS to Android's
+                    // ACTION_VIEW browser, including the localhost OAuth callback.
+                    DISPLAY: process.env.DISPLAY || ':0',
                     AGY_CLI_DISABLE_AUTO_UPDATE: '1',
                     PYTHONUNBUFFERED: '1',
                 },"""
