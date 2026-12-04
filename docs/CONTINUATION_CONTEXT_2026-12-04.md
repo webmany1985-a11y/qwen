@@ -233,3 +233,14 @@ text(r.result.content);
 
 - Phone-side R19 staging opener check `dsh-staging-xdg-open-readonly-20261204-1210` completed `ok`: staged R19 contains executable `usr/local/bin/xdg-open` (397 bytes, SHA-256 `70f2f6e4bf156196a2a15b7c8216bbaef4f3db5f77a1998be50ff04113c655e1`) whose script launches Android VIEW intent and logs handoff success/failure; active R18 does not contain this path. This independently confirms why the old descriptor has 15 paths and the staged R19 adds exactly the 16th path.
 - Current CI run `47329348573` (commit `f49e86e8`) has completed release APK build successfully; Android runtime engine-upgrade regression test step is now in progress. Still pending packaged APK checks, SHA-256, SIWC markers, artifact and release.
+
+
+## Release candidate built and verified — 2026-12-04 12:16 UTC
+- CI run `47329348573` on commit `f49e86e8a1503cd6b3c43853c79a02c8a65effed` completed `success`; all 33 steps passed.
+- APK build passed after Maven mirror order fix. Android runtime engine-upgrade regression suite passed (includes `RuntimeUpgradeForwardPathsTest`). Packaged ACP browser handoff runtime verification passed. APK integrity/SHA-256 passed. SIWC diagnostics inside release APK passed. Artifact upload and direct release publish passed.
+- Release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47329348573
+- Direct APK: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47329348573/app-arm64-release.apk
+- Artifact id `15838564161`, artifact name `dsh-go-1.4.1-russian-arm64-apk`, APK size 230,515,756 bytes.
+- APK SHA-256 verified independently from downloaded workflow artifact and matches `SHA256SUMS`: `c6ef15463dc2780d3ca02dd54ddbaf0caca8b170fae888d5e667ea493cda2d80`.
+- Independent APK inspection confirms runtimeVersion `r19-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-7fa99918d069`, ABI arm64-v8a, schema 1, exactly 16 upgrade paths including `usr/local/bin/xdg-open`; rootfs SHA-256 matches manifest; packaged rootfs contains executable path and its `etc/dsh-app/runtime.json` exactly matches manifest runtimeVersion and upgrade descriptor.
+- This is a side-by-side/test package build (release script uses `--side`); phone currently has only `io.github.ccch1mneyyy.dsh_app.test` version 1.4.1 / versionCode 12041824 installed. The new APK has not been installed. User previously explicitly prohibited installing APK or modifying phone without permission. Next action must be to ask for explicit permission before installing; no install, app-data clear, DNS/VPN/SIM/network change is allowed without it. After authorized install, use phone channel read-only to confirm versionCode, APK SHA, runtimeVersion R19, rootfs.version, engine active, and no manifest failure.
