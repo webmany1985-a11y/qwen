@@ -250,7 +250,7 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
         description: 'Sign in to Google for the official Gemini provider',
         handler: async ({ signal }) => {
             try {
-                await adapter.client.login(signal);
+                await adapter.login(signal);
                 await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
@@ -737,7 +737,7 @@ once(installer_path, old_installer, new_installer, "instrument and retry officia
 
 # Make the diagnostics available as a DSH command and log login failures.
 once(index_path,
-    """                await adapter.client.login(signal);
+    """                await adapter.login(signal);
                 await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
@@ -747,7 +747,7 @@ once(index_path,
             }
         },
     }), 'antigravity-acp: Google sign-in command');""",
-    """                await adapter.client.login(signal);
+    """                await adapter.login(signal);
                 await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
@@ -1036,6 +1036,7 @@ for marker in (
 recipe_text = recipe.read_text(encoding="utf-8")
 for marker in (
     'llm-antigravity-acp',
+    'await adapter.login(signal)',
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
     'BROWSER=/usr/local/bin/xdg-open',
