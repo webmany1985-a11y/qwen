@@ -577,13 +577,20 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-              // Resolve Gradle plugin markers from Aliyun before the Plugin Portal can redirect to rate-limited repo1.
+              // Resolve plugin artifacts from mirrors before the Plugin Portal can redirect to rate-limited repo1.
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               gradlePluginPortal()
               maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
+              }
+              // AGP's marker POM can be absent or rate-limited even when the real
+              // com.android.tools.build:gradle module is available from Google Maven.
+              settings.pluginManagement.resolutionStrategy.eachPlugin { details ->
+                  if (details.requested.id.id == "com.android.application") {
+                      details.useModule("com.android.tools.build:gradle:${details.requested.version}")
+                  }
               }
               settings.dependencyResolutionManagement.repositories {
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
@@ -607,6 +614,7 @@ jobs:
           }
           GRADLE
           echo "GRADLE_RESILIENT_MAVEN_REPOSITORIES_CONFIGURED"
+          echo "GRADLE_ANDROID_PLUGIN_MARKER_BYPASS_CONFIGURED"
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
       - name: Build release arm64 APK with transient-network retries
