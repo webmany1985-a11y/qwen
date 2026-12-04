@@ -287,6 +287,20 @@ new = """            void child.done.then((result) => {
 if source.count(old) != 1:
     raise SystemExit(f"expected one ACP child completion hook, found {source.count(old)}")
 source = source.replace(old, new, 1)
+env_old = "                env: { PYTHONUNBUFFERED: '1' },"
+env_new = """                env: {
+                    ...Object.fromEntries([
+                        'HOME', 'PATH', 'TMPDIR', 'BROWSER', 'LANG', 'LC_ALL',
+                        'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
+                        'LD_LIBRARY_PATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+                        'NODE_EXTRA_CA_CERTS', 'TZ',
+                    ].filter((key) => typeof process.env[key] === 'string')
+                      .map((key) => [key, process.env[key]])),
+                    PYTHONUNBUFFERED: '1',
+                },"""
+if source.count(env_old) != 1:
+    raise SystemExit(f"expected one ACP subprocess environment block, found {source.count(env_old)}")
+source = source.replace(env_old, env_new, 1)
 client.write_text(source, encoding="utf-8")
 for path, marker in ((adapter, "async login(signal)"), (index, "antigravity-login"), (index, "llm/adapters-updated")):
     if marker not in path.read_text(encoding="utf-8"):
@@ -799,6 +813,9 @@ once(adapter_path,
 
 for path, marker in (
     (client_path, '[ACP_DIAG] failure stage='),
+    (client_path, "'BROWSER'"),
+    (client_path, "'HOME', 'PATH', 'TMPDIR'"),
+    (client_path, "PYTHONUNBUFFERED: '1'"),
     (client_path, 'this.lastExit = {'),
     (client_path, '[ACP_DIAG] process_exit'),
     (client_path, 'diagnostics()'),
@@ -829,6 +846,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r19}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r20}"',
     "bump ACP process-exit diagnostics revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r20}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r21}"',
+    "bump ACP subprocess environment revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -906,7 +928,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r20',
+    'RUNTIME_REVISION:-r21',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'async login(signal)',
@@ -1006,7 +1028,7 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r20}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r21}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
 ):
