@@ -476,6 +476,8 @@ jobs:
               if len(cli_elf) < 20 or cli_elf[:4] != bytes((127, 69, 76, 70)) or cli_elf[4] != 2 or struct.unpack_from("<H", cli_elf, 18)[0] != 183:
                   raise SystemExit("official agy CLI is not an ELF64 AArch64 executable")
               adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
+              if "async login(signal)" not in adapter:
+                  raise SystemExit("Google login method is missing from the packaged Antigravity adapter")
               if "Gemini — войти через Google" not in adapter:
                   raise SystemExit("visible Gemini sign-in model or lazy model discovery patch is missing")
               client = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/client.js").decode()
