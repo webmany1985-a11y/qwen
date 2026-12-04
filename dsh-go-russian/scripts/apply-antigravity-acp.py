@@ -93,7 +93,7 @@ replace_once(build,
 import pathlib, re, sys
 path = pathlib.Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
-pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n    async resolveModel"
+pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:login|resolveModel)\()"
 replacement = """    async listModels(provider) {
         // After explicit Google OAuth, create an ACP session and load the real
         // Gemini catalogue. Before login, keep discovery lazy and side-effect free.
@@ -121,10 +121,12 @@ replacement = """    async listModels(provider) {
             reasoning: REASONING_META,
         }));
     }
-    async resolveModel"""
+"""
 source, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit(f"expected one listModels method in {path}, replaced {count}")
+if "async login(signal)" not in source:
+    raise SystemExit("ACP adapter login method was lost during lazy model patch")
 path.write_text(source, encoding="utf-8")
 print("ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK")
 PY''',
