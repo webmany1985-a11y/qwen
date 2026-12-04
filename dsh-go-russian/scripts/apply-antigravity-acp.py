@@ -42,6 +42,50 @@ replace_once(build,
 replace_once(build,
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+  # The standalone agy_acp_server.par 1.3.x/1.4.x aborts on 39-bit ARM64 VA.
+  # Use Google's first-party Go CLI ACP mode instead (agy acp); pin and verify its release.
+  local agy_cli_version=1.5.24 agy_cli_asset agy_cli_sha256
+  case "$cpu" in
+    arm64)
+      agy_cli_asset=agy_cli_linux_arm64.tar.gz
+      agy_cli_sha256=f52384af98841b81c8ed47748301688a3df011e47da67c5f0592c525a64f2a36
+      ;;
+    x64)
+      agy_cli_asset=agy_cli_linux_x64.tar.gz
+      agy_cli_sha256=65bbc9ed0e0d70e76b1badef20a5c43bb2b4a1f2c5ef3a95b3a5b63b84b3e4d7
+      ;;
+    *) die "unsupported Antigravity CLI cpu=$cpu" ;;
+  esac
+  local agy_cli_archive="$CACHE/agy-cli-${agy_cli_version}-${cpu}.tar.gz"
+  local agy_cli_url="https://github.com/google-antigravity/antigravity-cli/releases/download/${agy_cli_version}/${agy_cli_asset}"
+  mkdir -p "$CACHE"
+  if [[ ! -f "$agy_cli_archive" ]] || [[ "$(sha256sum "$agy_cli_archive" | cut -d' ' -f1)" != "$agy_cli_sha256" ]]; then
+    rm -f "$agy_cli_archive" "$agy_cli_archive.tmp"
+    log "download official Antigravity CLI $agy_cli_version ($cpu)"
+    curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 "$agy_cli_url" -o "$agy_cli_archive.tmp"
+    echo "$agy_cli_sha256  $agy_cli_archive.tmp" | sha256sum -c -
+    mv "$agy_cli_archive.tmp" "$agy_cli_archive"
+  fi
+  echo "$agy_cli_sha256  $agy_cli_archive" | sha256sum -c -
+  local agy_cli_dir="$prefix/antigravity-cli"
+  mkdir -p "$agy_cli_dir"
+  tar -xzf "$agy_cli_archive" -C "$agy_cli_dir" --no-same-owner
+  local agy_cli_bin
+  agy_cli_bin="$(find "$agy_cli_dir" \( -type f -o -type l \) -name agy -print -quit)"
+  [[ -n "$agy_cli_bin" ]] || die "official Antigravity CLI archive has no agy executable"
+  chmod 0755 "$agy_cli_bin"
+  if [[ "$agy_cli_bin" != "$agy_cli_dir/agy" && ! -x "$agy_cli_dir/agy" ]]; then
+    rm -f "$agy_cli_dir/agy"
+    local agy_cli_relative="${agy_cli_bin#"$agy_cli_dir"/}"
+    ln -s "$agy_cli_relative" "$agy_cli_dir/agy"
+  fi
+  [[ -x "$agy_cli_dir/agy" ]] || die "official Antigravity CLI executable is not runnable"
+  local agy_cli_file_type
+  agy_cli_file_type="$(file -b "$agy_cli_dir/agy")"
+  case "$cpu:$agy_cli_file_type" in
+    arm64:*aarch64*|x64:*x86-64*) ;;
+    *) die "official Antigravity CLI has wrong ELF architecture: $agy_cli_file_type" ;;
+  esac
   # Do not download/start the Google ACP server while DSH is merely loading
   # its model catalogue. Expose a clear Gemini sign-in model immediately;
   # the first actual prompt performs the official download and OAuth handoff.
@@ -95,7 +139,7 @@ replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7"}' \
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
     "record ACP provider in runtime metadata")
@@ -117,6 +161,11 @@ replace_once(recipe,
                       "- insert:\n"
                       "    - id: llm-antigravity-acp\n"
                       "      name: /opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js\n"
+                      "      config:\n"
+                      "        command: /opt/dsh/antigravity-cli/agy\n"
+                      "        autoInstall: false\n"
+                      "        args:\n"
+                      "          - acp\n"
                       "- id: agent-default-model\n"
                       "  config:\n"
                       "    provider: antigravity-acp\n"
@@ -124,6 +173,13 @@ replace_once(recipe,
         if with_bridge:
             patch += ("#\n"''',
     "register Antigravity adapter in DSH model catalog")
+
+replace_once(recipe,
+    r'''        "dshGoBridge": {"version": v["dshGoBridge"], "path": DSH_GO_BRIDGE} if v.get("dshGoBridge") else None,''',
+    r'''        "dshGoBridge": {"version": v["dshGoBridge"], "path": DSH_GO_BRIDGE} if v.get("dshGoBridge") else None,
+        "antigravityAcp": v.get("antigravityAcp"),
+        "antigravityCli": v.get("antigravityCli"),''',
+    "record official Antigravity CLI backend in runtime manifest")
 
 replace_once(recipe,
     r'''    f("etc/apt/apt.conf.d/99dsh-app-proot",''',
@@ -296,6 +352,7 @@ env_new = """                env: {
                         'NODE_EXTRA_CA_CERTS', 'TZ',
                     ].filter((key) => typeof process.env[key] === 'string')
                       .map((key) => [key, process.env[key]])),
+                    AGY_CLI_DISABLE_AUTO_UPDATE: '1',
                     PYTHONUNBUFFERED: '1',
                 },"""
 if source.count(env_old) != 1:
@@ -896,6 +953,7 @@ for path, marker in (
     (client_path, "'BROWSER'"),
     (client_path, "'HOME', 'PATH', 'TMPDIR'"),
     (client_path, "PYTHONUNBUFFERED: '1'"),
+    (client_path, "AGY_CLI_DISABLE_AUTO_UPDATE: '1'"),
     (client_path, 'this.lastExit = {'),
     (client_path, '[ACP_DIAG] process_exit'),
     (client_path, 'diagnostics()'),
@@ -931,6 +989,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r20}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r21}"',
     "bump ACP subprocess environment revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r21}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r22}"',
+    "bump official Google CLI ACP backend revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1008,7 +1071,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r21',
+    'RUNTIME_REVISION:-r22',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.login(signal)',
@@ -1110,9 +1173,11 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r21}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r22}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
+    'agy_cli_version=1.5.24',
+    'agy_cli_sha256=',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing runtime integration marker: {marker}")
@@ -1122,6 +1187,9 @@ for marker in (
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
     'BROWSER=/usr/local/bin/xdg-open',
+    '/opt/dsh/antigravity-cli/agy',
+    'autoInstall: false',
+    'antigravityCli',
     '[ACP_BROWSER] handoff=ok',
 ):
     if marker not in recipe_text:

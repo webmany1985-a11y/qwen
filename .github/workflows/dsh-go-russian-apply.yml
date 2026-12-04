@@ -433,12 +433,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, pathlib, re, tarfile
+          import json, pathlib, re, struct, tarfile
           manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
           manifest = json.loads(manifest_path.read_text())
-          if not manifest.get("runtimeVersion", "").startswith("r21-dsh0.2.2-rc.1-"):
-              raise SystemExit("runtime manifest does not identify the ACP subprocess environment r21 recipe")
-          required_upgrade_paths = {"usr/local/bin/xdg-open"}
+          if not manifest.get("runtimeVersion", "").startswith("r22-dsh0.2.2-rc.1-"):
+              raise SystemExit("runtime manifest does not identify the official agy CLI ACP r22 recipe")
+          if manifest.get("antigravityCli") != "1.5.24":
+              raise SystemExit("runtime manifest does not pin official Antigravity CLI 1.5.24")
+          required_upgrade_paths = {"usr/local/bin/xdg-open", "opt/dsh"}
           upgrade_path_list = manifest.get("upgrade", {}).get("paths", [])
           upgrade_paths = set(upgrade_path_list)
           expected_engine_suffix = [
@@ -470,6 +472,9 @@ jobs:
               package = json.loads(read("opt/dsh/node_modules/dsh-antigravity-acp/package.json"))
               if package.get("version") != "0.3.7":
                   raise SystemExit("wrong Antigravity ACP package in rootfs")
+              cli_elf = read("opt/dsh/antigravity-cli/agy")[:64]
+              if len(cli_elf) < 20 or cli_elf[:4] != bytes((127, 69, 76, 70)) or cli_elf[4] != 2 or struct.unpack_from("<H", cli_elf, 18)[0] != 183:
+                  raise SystemExit("official agy CLI is not an ELF64 AArch64 executable")
               adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
               if "Gemini — войти через Google" not in adapter:
                   raise SystemExit("visible Gemini sign-in model or lazy model discovery patch is missing")
@@ -494,7 +499,7 @@ jobs:
               if "await adapter.listModels(resolved.provider)" not in index:
                   raise SystemExit("Google login must refresh the provider model catalog")
               patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
-              for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default"):
+              for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default", "/opt/dsh/antigravity-cli/agy", "autoInstall: false", "- acp"):
                   if marker not in patch:
                       raise SystemExit(f"missing Cordis provider row: {marker}")
               opener = read("usr/local/bin/xdg-open").decode()
@@ -502,8 +507,29 @@ jobs:
                   raise SystemExit("instrumented Android browser handoff script is missing")
               if "[ACP_BROWSER]" not in client or "browserHandoff:" not in client:
                   raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
-          print("ANTIGRAVITY_ACP_ROOTFS_OK version=0.3.7")
+              if "AGY_CLI_DISABLE_AUTO_UPDATE: '1'" not in client:
+                  raise SystemExit("official agy CLI auto-update is not disabled in ACP subprocess env")
+          print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.7 cli=1.5.24")
           PY
+
+      - name: Smoke-test official Antigravity CLI ACP initialization
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=1.5.24
+          archive="$RUNNER_TEMP/agy_cli_linux_x64.tar.gz"
+          sha=65bbc9ed0e0d70e76b1badef20a5c43bb2b4a1f2c5ef3a95b3a5b63b84b3e4d7
+          cli_dir="$RUNNER_TEMP/agy-cli-x64"
+          curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 "https://github.com/google-antigravity/antigravity-cli/releases/download/$version/agy_cli_linux_x64.tar.gz" -o "$archive"
+          echo "$sha  $archive" | sha256sum -c -
+          mkdir -p "$cli_dir"
+          tar -xzf "$archive" -C "$cli_dir" --no-same-owner
+          agy_bin="$(find "$cli_dir" \( -type f -o -type l \) -name agy -print -quit)"
+          test -n "$agy_bin"
+          chmod 0755 "$agy_bin"
+          "$agy_bin" --version | grep -F "$version"
+          AGY_CLI_DISABLE_AUTO_UPDATE=1 node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-agy-acp.mjs" "$agy_bin"
 
       - name: Install host-architecture DSH for auth smoke
         working-directory: upstream
