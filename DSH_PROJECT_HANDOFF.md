@@ -149,3 +149,8 @@
 ### Request correlation result
 - Поиск точного `request_id=660a6126-7389-4a38-9d39-d583a208c1f4` во всех файлах под `/root/.dsh/sessions` не нашёл совпадений. В результате не извлекались session messages. `Insufficient Balance` остаётся без подтверждённой provider/model attribution.
 - Дополнительный no-auth probe с телефона: `https://platform.deepseek.com/auth-api/v0/users/current` вернул HTTP 403 (DNS/TLS прошли); `https://platform.deepseek.com/api/v0/users/get_user_summary` вернул HTTP 200. Поскольку профиль endpoint и без авторизации отвечает 403, один лишь статус 403 не позволяет заключить, что сохранённый grant истёк/неверен. Нужен валидированный account state или response body от авторизованного вызова, которые в текущей диагностике отсутствуют.
+## 12. ACP cache architecture verification (2026-12-04)
+
+- На телефоне проверены реальные файлы в `/root/.dsh/cache/antigravity-acp/1.3.0-linux-arm64/`: `agy_acp_server.par` 930,848,992 bytes, executable; `localharness_external` 123,224,968 bytes, executable; `.dsh-ready.json` version 1.3.0 и размеры совпадают.
+- `file`/`readelf` подтверждают обе программы как ELF64 little-endian ARM64: `agy_acp_server.par` — dynamic shared object, `localharness_external` — static executable. Архив не перепутан с x86_64. Сам бинарник не запускался.
+- Следующая read-only проверка смотрит ELF interpreter/NEEDED libraries и resolver spawn path; это может исключить несовместимость системного loader/shared libraries, но не заменяет реальный ACP handshake.
