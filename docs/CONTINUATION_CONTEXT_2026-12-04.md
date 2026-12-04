@@ -222,3 +222,5 @@ text(r.result.content);
 - DSH-only logcat по PID приложения за последние 2500 записей вернул пустой результат по ключам runtime/engine/T AWC/ACP/OAuth/errors; сторонний общий logcat шум от других приложений не считать DSH ошибками.
 - Попытка безопасно разобрать app-evidence.json через python3 на телефоне не сработала: в shell окружении JARVIS `python3: inaccessible or not found`. ZIP и settings.json не изменялись/не читались; повторить извлечение простыми unzip/sed средствами, если потребуется auth диагностика.
 - В очередь телефона добавлена read-only команда `dsh-app-evidence-grep-safe-20261204-1230` для безопасного grep статусов app-evidence без секретов; ждать ответа по id.
+
+- Read-only transaction-marker check on phone `dsh-runtime-upgrade-transaction-state-readonly-20261204-1206` completed `ok`: `rootfs.old` absent, `home.carry` absent, `rootfs.version` equals active R18 version, active `rootfs` intact, staging R19 present. This rules out the legacy interrupted-upgrade guard as a competing blocker; once manifest compatibility is fixed, there is no stale rootfs.old marker expected to stop the upgrade.
