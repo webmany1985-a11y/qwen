@@ -52,7 +52,7 @@ replace_once(build,
       ;;
     x64)
       agy_cli_asset=agy_cli_linux_x64.tar.gz
-      agy_cli_sha256=65bbc9ed0e0d70e76b1badef20a5c43bb2b4a1f2c5ef3a95b3a5b63b84b3e4d7
+      agy_cli_sha256=65bbc9ed7e880eece4a7ff8a81c16fd7f469010384080708a531cf3f1fe1520e
       ;;
     *) die "unsupported Antigravity CLI cpu=$cpu" ;;
   esac
@@ -71,17 +71,17 @@ replace_once(build,
   mkdir -p "$agy_cli_dir"
   tar -xzf "$agy_cli_archive" -C "$agy_cli_dir" --no-same-owner
   local agy_cli_bin
-  agy_cli_bin="$(find "$agy_cli_dir" \( -type f -o -type l \) -name agy -print -quit)"
-  [[ -n "$agy_cli_bin" ]] || die "official Antigravity CLI archive has no agy executable"
+  agy_cli_bin="$(find "$agy_cli_dir" \( -type f -o -type l \) -name antigravity -print -quit)"
+  [[ -n "$agy_cli_bin" ]] || die "official Antigravity CLI archive has no antigravity executable"
   chmod 0755 "$agy_cli_bin"
-  if [[ "$agy_cli_bin" != "$agy_cli_dir/agy" && ! -x "$agy_cli_dir/agy" ]]; then
-    rm -f "$agy_cli_dir/agy"
+  if [[ "$agy_cli_bin" != "$agy_cli_dir/antigravity" && ! -x "$agy_cli_dir/antigravity" ]]; then
+    rm -f "$agy_cli_dir/antigravity"
     local agy_cli_relative="${agy_cli_bin#"$agy_cli_dir"/}"
-    ln -s "$agy_cli_relative" "$agy_cli_dir/agy"
+    ln -s "$agy_cli_relative" "$agy_cli_dir/antigravity"
   fi
-  [[ -x "$agy_cli_dir/agy" ]] || die "official Antigravity CLI executable is not runnable"
+  [[ -x "$agy_cli_dir/antigravity" ]] || die "official Antigravity CLI executable is not runnable"
   local agy_cli_file_type
-  agy_cli_file_type="$(file -b "$agy_cli_dir/agy")"
+  agy_cli_file_type="$(file -b "$agy_cli_dir/antigravity")"
   case "$cpu:$agy_cli_file_type" in
     arm64:*aarch64*|x64:*x86-64*) ;;
     *) die "official Antigravity CLI has wrong ELF architecture: $agy_cli_file_type" ;;
@@ -162,7 +162,7 @@ replace_once(recipe,
                       "    - id: llm-antigravity-acp\n"
                       "      name: /opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js\n"
                       "      config:\n"
-                      "        command: /opt/dsh/antigravity-cli/agy\n"
+                      "        command: /opt/dsh/antigravity-cli/antigravity\n"
                       "        autoInstall: false\n"
                       "        args:\n"
                       "          - acp\n"
@@ -1188,7 +1188,7 @@ for marker in (
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
     'BROWSER=/usr/local/bin/xdg-open',
-    '/opt/dsh/antigravity-cli/agy',
+    '/opt/dsh/antigravity-cli/antigravity',
     'autoInstall: false',
     'antigravityCli',
     '[ACP_BROWSER] handoff=ok',
