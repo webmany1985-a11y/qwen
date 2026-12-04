@@ -604,13 +604,6 @@ jobs:
           echo "GRADLE_RESILIENT_MAVEN_REPOSITORIES_CONFIGURED"
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
-      - name: Run Android runtime engine-upgrade regression tests
-        working-directory: upstream/app/android
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :app:testArm64ReleaseUnitTest --no-daemon
-
       - name: Build release arm64 APK with transient-network retries
         working-directory: upstream
         shell: bash
@@ -633,6 +626,13 @@ jobs:
             fi
           done
         timeout-minutes: 60
+
+      - name: Run Android runtime engine-upgrade regression tests
+        working-directory: upstream/app/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew :app:testArm64ReleaseUnitTest --no-daemon
 
       - name: Verify packaged ACP browser handoff runtime
         working-directory: upstream
