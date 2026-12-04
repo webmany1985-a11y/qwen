@@ -633,14 +633,14 @@ jobs:
         run: |
           set -euo pipefail
           TASKS="$(./gradlew :app:tasks --all --console=plain)"
-          AVAILABLE="$(printf '%s\\n' "$TASKS" | sed -nE 's/^[[:space:]]*(test[A-Za-z0-9]*UnitTest)[[:space:]]+-.*$/\\1/p')"
-          TASK="$(printf '%s\\n' "$AVAILABLE" | grep '^testArm64' | head -n 1 || true)"
+          AVAILABLE="$(printf '%s\n' "$TASKS" | sed -nE 's/^[[:space:]]*(test[A-Za-z0-9]*UnitTest)[[:space:]]+-.*$/\1/p')"
+          TASK="$(printf '%s\n' "$AVAILABLE" | grep '^testArm64' | head -n 1 || true)"
           if [[ -z "$TASK" ]]; then
-            TASK="$(printf '%s\\n' "$AVAILABLE" | head -n 1 || true)"
+            TASK="$(printf '%s\n' "$AVAILABLE" | head -n 1 || true)"
           fi
           if [[ -z "$TASK" ]]; then
             echo "No Android unit-test task found; available test tasks:"
-            printf '%s\\n' "$TASKS" | grep -i test || true
+            printf '%s\n' "$TASKS" | grep -i test || true
             exit 1
           fi
           echo "Running Android regression suite: :app:$TASK"
