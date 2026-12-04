@@ -477,7 +477,7 @@ jobs:
               installer = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/installer.js").decode()
               config = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/config.js").decode()
               index = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js").decode()
-              for marker in ("[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate"):
+              for marker in ("[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate", "oauth_url_emitted", "browser_fallback_start"):
                   if marker not in client:
                       raise SystemExit(f"missing ACP client diagnostic: {marker}")
               for marker in ("[ACP_DIAG] install_failed stage=", "download_retry", "disk_check freeBytes="):
@@ -485,9 +485,11 @@ jobs:
                       raise SystemExit(f"missing ACP installer diagnostic: {marker}")
               if "default(3600000)" not in config:
                   raise SystemExit("extended official server installation timeout is missing")
+              if "requestTimeoutMs: z.natural().default(120000)" not in config:
+                  raise SystemExit("extended Android ACP startup timeout is missing")
               if "antigravity-doctor" not in index:
                   raise SystemExit("safe antigravity-doctor command is missing")
-              if "await adapter.client.login(signal)" not in index:
+              if "await adapter.login(signal)" not in index:
                   raise SystemExit("Google login must use the ACP client login API")
               if "await adapter.listModels(resolved.provider)" not in index:
                   raise SystemExit("Google login must refresh the provider model catalog")
