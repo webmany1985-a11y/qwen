@@ -695,12 +695,15 @@ jobs:
           python3 - <<'PY'
           import hashlib, io, json, lzma, pathlib, re, tarfile, zipfile
           apk = pathlib.Path("app/build/app/outputs/flutter-apk/app-arm64-release.apk")
-          required = {"usr/local/bin/xdg-open"}
+          required_upgrade_paths = {"usr/local/bin/xdg-open", "opt/dsh"}
+          required_rootfs_files = {"usr/local/bin/xdg-open", "opt/dsh/antigravity-cli/antigravity"}
           with zipfile.ZipFile(apk) as bundle:
               manifest = json.loads(bundle.read("assets/runtime/manifest.json"))
               version = manifest.get("runtimeVersion", "")
-              if not version.startswith("r21-dsh0.2.2-rc.1-"):
+              if not version.startswith("r22-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
+              if manifest.get("antigravityCli") != "1.5.24":
+                  raise SystemExit("packaged runtime manifest omits official Antigravity CLI 1.5.24")
               path_list = manifest.get("upgrade", {}).get("paths", [])
               engine_source = pathlib.Path("app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
               engine_paths_match = re.search(r"internal val ENGINE_PATHS = listOf\((.*?)\n\)", engine_source, re.S)
@@ -718,8 +721,8 @@ jobs:
               ]
               if path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
                   raise SystemExit("packaged engine-upgrade path order differs from Android ENGINE_PATHS")
-              if not required.issubset(paths):
-                  raise SystemExit(f"packaged upgrade descriptor omits browser paths: {sorted(required - paths)}")
+              if not required_upgrade_paths.issubset(paths):
+                  raise SystemExit(f"packaged upgrade descriptor omits ACP runtime paths: {sorted(required_upgrade_paths - paths)}")
               asset = "assets/runtime/" + manifest["rootfs"]
               payload = bundle.read(asset)
               digest = hashlib.sha256(payload).hexdigest()
@@ -731,7 +734,7 @@ jobs:
                   for member in archive:
                       if member.name == "etc/dsh-app/runtime.json":
                           runtime_info_bytes = archive.extractfile(member).read()
-                      if member.name in required:
+                      if member.name in required_rootfs_files:
                           found[member.name] = member
                           if member.name == "usr/local/bin/xdg-open":
                               content = archive.extractfile(member).read().decode("utf-8")
@@ -742,10 +745,13 @@ jobs:
               runtime_info = json.loads(runtime_info_bytes)
               if runtime_info.get("runtimeVersion") != version or runtime_info.get("upgrade") != manifest.get("upgrade"):
                   raise SystemExit("packaged rootfs runtime.json does not exactly match APK manifest")
-              if set(found) != required:
-                  raise SystemExit(f"packaged rootfs omits browser handoff entries: {sorted(required - set(found))}")
+              if set(found) != required_rootfs_files:
+                  raise SystemExit(f"packaged rootfs omits ACP handoff entries: {sorted(required_rootfs_files - set(found))}")
               if not found["usr/local/bin/xdg-open"].isfile() or found["usr/local/bin/xdg-open"].mode & 0o111 == 0:
                   raise SystemExit("packaged xdg-open is not an executable regular file")
+              cli_member = found["opt/dsh/antigravity-cli/antigravity"]
+              if not (cli_member.isfile() or cli_member.issym()) or cli_member.mode & 0o111 == 0:
+                  raise SystemExit("packaged official Antigravity CLI is not executable")
           print(f"APK_ACP_BROWSER_HANDOFF_OK runtimeVersion={version} rootfsSha256={digest}")
           PY
 
