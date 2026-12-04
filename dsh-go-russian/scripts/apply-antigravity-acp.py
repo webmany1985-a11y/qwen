@@ -353,30 +353,101 @@ once(client_path,
     lastFailure;
     lastExit;
     lastBrowserHandoff;
+    lastOauthUrlEmitted = false;
+    browserFallbackTimer;
 """,
     "add ACP diagnostic state")
 once(client_path,
     "            child.stderr?.resume();",
     """            if (child.stderr) {
-                let browserDiagnosticBuffer = '';
+                let stderrBuffer = '';
+                const scheduleBrowserFallback = (url) => {
+                    if (this.browserFallbackTimer)
+                        clearTimeout(this.browserFallbackTimer);
+                    this.browserFallbackTimer = setTimeout(() => {
+                        this.browserFallbackTimer = undefined;
+                        if (this.lastBrowserHandoff || this.disposed || !this.connected)
+                            return;
+                        this.notify('[ACP_DIAG] browser_fallback_start');
+                        try {
+                            const opener = this.runtime.spawn({
+                                argv: ['/usr/local/bin/xdg-open', url],
+                                cwd: this.cwd ?? '/tmp',
+                                stdio: { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' },
+                                graceMs: this.config.disposeGraceMs,
+                                env: Object.fromEntries([
+                                    'HOME', 'PATH', 'TMPDIR', 'BROWSER', 'LANG', 'LC_ALL',
+                                    'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
+                                    'LD_LIBRARY_PATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+                                    'NODE_EXTRA_CA_CERTS', 'TZ',
+                                ].filter((key) => typeof process.env[key] === 'string')
+                                  .map((key) => [key, process.env[key]])),
+                            });
+                            opener.stdin?.end();
+                            opener.stdout?.resume();
+                            let openerBuffer = '';
+                            opener.stderr?.setEncoding('utf8');
+                            opener.stderr?.on('data', (chunk) => {
+                                openerBuffer += chunk;
+                                let openerNewline;
+                                while ((openerNewline = openerBuffer.indexOf('\\n')) >= 0) {
+                                    const openerLine = openerBuffer.slice(0, openerNewline).trim();
+                                    openerBuffer = openerBuffer.slice(openerNewline + 1);
+                                    if (openerLine.startsWith('[ACP_BROWSER]')) {
+                                        this.lastBrowserHandoff = openerLine.slice(14, 142);
+                                        this.notify('[ACP_DIAG] browser_' + this.lastBrowserHandoff);
+                                    }
+                                }
+                            });
+                            opener.stderr?.resume();
+                            void opener.done.then((result) => {
+                                if (!this.lastBrowserHandoff)
+                                    this.notify('[ACP_DIAG] browser_fallback_exit exitCode=' + (Number.isInteger(result?.exitCode) ? result.exitCode : 'unknown'));
+                            }, (error) => this.notify('[ACP_DIAG] browser_fallback_failed reason=' + diagnosticCode(error)));
+                        } catch (error) {
+                            this.notify('[ACP_DIAG] browser_fallback_failed reason=' + diagnosticCode(error));
+                        }
+                    }, 1500);
+                };
                 child.stderr.setEncoding('utf8');
                 child.stderr.on('data', (chunk) => {
-                    browserDiagnosticBuffer += chunk;
+                    stderrBuffer += chunk;
                     let newline;
-                    while ((newline = browserDiagnosticBuffer.indexOf('\\n')) >= 0) {
-                        const line = browserDiagnosticBuffer.slice(0, newline).trim();
-                        browserDiagnosticBuffer = browserDiagnosticBuffer.slice(newline + 1);
+                    while ((newline = stderrBuffer.indexOf('\\n')) >= 0) {
+                        const line = stderrBuffer.slice(0, newline).trim();
+                        stderrBuffer = stderrBuffer.slice(newline + 1);
                         if (line.startsWith('[ACP_BROWSER]')) {
                             this.lastBrowserHandoff = line.slice(14, 142);
+                            if (this.browserFallbackTimer) {
+                                clearTimeout(this.browserFallbackTimer);
+                                this.browserFallbackTimer = undefined;
+                            }
                             this.notify('[ACP_DIAG] browser_' + this.lastBrowserHandoff);
+                        } else if (this.lastStage === 'oauth_authenticate') {
+                            if (/no browser is available/i.test(line))
+                                this.notify('[ACP_DIAG] server_browser_unavailable');
+                            const match = line.match(/https:\\/\\/accounts\\.google\\.com\\/o\\/oauth2\\/[^\\s"'<>]+/);
+                            if (match) {
+                                const rawUrl = match[0].replace(/[),.;]+$/, '');
+                                try {
+                                    const parsedUrl = new URL(rawUrl);
+                                    if (parsedUrl.hostname === 'accounts.google.com' && parsedUrl.pathname.startsWith('/o/oauth2/')) {
+                                        this.lastOauthUrlEmitted = true;
+                                        this.notify('[ACP_DIAG] oauth_url_emitted host=accounts.google.com');
+                                        scheduleBrowserFallback(parsedUrl.href);
+                                    }
+                                } catch {
+                                    this.notify('[ACP_DIAG] oauth_url_parse_failed');
+                                }
+                            }
                         }
                     }
-                    if (browserDiagnosticBuffer.length > 512)
-                        browserDiagnosticBuffer = browserDiagnosticBuffer.slice(-512);
+                    if (stderrBuffer.length > 4096)
+                        stderrBuffer = stderrBuffer.slice(-4096);
                 });
                 child.stderr.resume();
             }""",
-    "capture only sanitized Android browser handoff markers")
+    "open official Google OAuth URL from stderr when server does not invoke browser")
 once(client_path,
     """        try {
             const command = await resolveCommand(this.config, this.runtime, signal, this.notify);
@@ -471,6 +542,8 @@ once(client_path,
     """    async login(signal) {
         try {
             await this.start(signal);
+            this.lastBrowserHandoff = undefined;
+            this.lastOauthUrlEmitted = false;
             this.lastStage = 'auth_methods';
             const method = this.initializeResult?.authMethods?.find((m) => m.id === this.config.auth);
             const available = !!method && !('type' in method && method.type === 'terminal');
@@ -495,6 +568,8 @@ once(client_path,
     "instrument Google OAuth protocol")
 once(client_path,
     """    async dispose() {
+        if (this.browserFallbackTimer)
+            clearTimeout(this.browserFallbackTimer);
         this.disposed = true;""",
     """    diagnostics() {
         return {
@@ -502,6 +577,7 @@ once(client_path,
             failure: this.lastFailure ?? null,
             processExit: this.lastExit ?? null,
             browserHandoff: this.lastBrowserHandoff ?? null,
+            oauthUrlEmitted: this.lastOauthUrlEmitted,
             connected: this.connected,
             processStarts: this.processStarts,
             authentications: this.authentications,
@@ -519,6 +595,11 @@ once(config_path,
     "installTimeoutMs: z.natural().default(180000),",
     "installTimeoutMs: z.natural().default(3600000),",
     "extend official server install deadline")
+
+once(config_path,
+    "requestTimeoutMs: z.natural().default(30000),",
+    "requestTimeoutMs: z.natural().default(120000),",
+    "allow slow Android ACP cold starts")
 once(installer_path,
     "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, unlink, writeFile, } from 'node:fs/promises';",
     "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, statfs, unlink, writeFile, } from 'node:fs/promises';",
@@ -930,6 +1011,8 @@ for marker in (
     'RUNTIME_REVISION:-r21',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
+    'await adapter.login(signal)',
+    'oauth_url_emitted',
     'async login(signal)',
     'adapter.login(signal)',
     'adapter.listModels(resolved.provider)',
@@ -1036,7 +1119,6 @@ for marker in (
 recipe_text = recipe.read_text(encoding="utf-8")
 for marker in (
     'llm-antigravity-acp',
-    'await adapter.login(signal)',
     '/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js',
     'usr/local/bin/xdg-open',
     'BROWSER=/usr/local/bin/xdg-open',
