@@ -227,3 +227,13 @@
 - This passive snapshot does not yet prove an actual ACP server session, OAuth completion, or browser handoff. ACP is lazy-started; no ACP process at idle is not a failure. Do not autonomously trigger OAuth or send a model prompt. A new read-only task `dsh-r21-acp-live-evidence-readonly-202612041412` was queued at 14:12 UTC to inspect only current process/listener and existing ACP markers in live logs/latest ZIP; it must not start any process or change state. Await its result before claiming fresh ACP markers.
 - All phone commands remain `menyaet=false`; do not install/uninstall APK or change device settings without explicit permission.
 - The R21 release CI run 411 remains `success`; run URL: https://github.com/webmany1985-a11y/qwen/actions/runs/47343137247.
+
+
+### R21 idle ACP process snapshot (2026-12-04 14:12 UTC)
+- Phone task `dsh-r21-acp-live-evidence-readonly-202612041412` completed `ok` at 14:12:47Z.
+- Installed package identity remains versionCode `12042128`.
+- Process snapshot shows DSH Node web server (PID 21488) and phone relay only. No `agy_acp_server`, `pi-ai`, or separate Antigravity ACP process. Only listener confirmed is DSH localhost port 3080; no ACP listener is present.
+- The task's attempted live-log paths did not match the actual live log path, so it found no live log file there. Do not interpret that as zero ACP markers in the actual live log.
+- The newest ZIP remains `dsh-go-diagnostics-20261204-170308.zip`; its engine.log grep shows no ACP/Antigravity/agy_acp_server/pi-ai/browser-handoff markers. It does contain intermittent DeepSeek network/no-response and model-list timeout entries.
+- This is consistent with ACP lazy-start while idle. It is not proof of ACP failure and not proof of ACP success. No OAuth, ACP prompt, or browser launch was initiated.
+- Follow-up task queued: `dsh-r21-live-dsh-log-exact-path-acp-scan-202612041413`, using the actual previously confirmed path `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/logs/dsh.log`; read-only, `menyaet=false`. Await its result for accurate live ACP and DeepSeek log counts.
