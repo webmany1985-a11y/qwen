@@ -120,6 +120,13 @@
 
 ### Следующие шаги после свежей диагностики
 1. Считать R18→R19 runtime upgrade подтверждённо восстановленным на телефоне; повторно собирать/устанавливать APK ради manifest ошибки не требуется.
-2. Прочитать результат штатной команды `/antigravity-doctor` (read-only, уже поставлена в очередь); она показывает безопасное состояние адаптера без запуска OAuth.
+2. Найти штатный безопасный путь вызова `/antigravity-doctor` через активную DSH-сессию; не обходить auth guard и не читать токены.
 3. Разобрать Insufficient Balance и DeepSeek network errors отдельно от ACP/runtime.
 4. Для подтверждения ACP end-to-end нужен фактический запуск ACP-запроса и browser handoff; не считать наличие package/cache и локальный порт DSH достаточным доказательством.
+## 9. Уточнение по ACP doctor / локальному API (2026-12-04)
+
+- Исходник `dsh-go-russian/scripts/apply-antigravity-acp.py` содержит регистрацию `/antigravity-doctor` (команда DSH host). Она возвращает JSON из `adapter.diagnostics()`, runtime platform/arch и install config; диагностика не запускает OAuth и не открывает браузер.
+- Попытка отправить инструкцию выполнить slash command через `tip=fraza` не сработала: JARVIS вернул обычный текстовый ответ о поиске команды. Не считать doctor выполненным.
+- Read-only запросы без авторизации к `POST http://127.0.0.1:3080/api/session/list` и `/api/commands/list` ответили `401 Unauthorized` (`x-dsh-go-guard: reject`). Это ожидаемый auth guard. Не извлекать и не использовать токен из `dsh.log`, cookie store, SharedPreferences, credentials или settings.
+- Найдена структура сессий в `/root/.dsh/sessions/--root-workspace--/session-<UUID>`, но содержимое сессий не читалось. Для `commands/execute` требуется authenticated DSH RPC и `agentId`; использовать только штатный клиент/активную сессию, не обходить защиту.
+- В очередь поставлен следующий read-only аудит: поиск новых diagnostic ZIP, текущих provider errors и список активных session dirs по метаданным. До ответа исполнителя не утверждать, что свежий ZIP найден.
