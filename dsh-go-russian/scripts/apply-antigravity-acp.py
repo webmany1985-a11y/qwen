@@ -146,7 +146,7 @@ replace_once(build,
 
 replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s","build":{"inputsSha256_12":"%s"''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","build":{"inputsSha256_12":"%s"''',
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24","build":{"inputsSha256_12":"%s"''',
     "record ACP provider in runtime manifest")
 
 replace_once(recipe,
@@ -1178,6 +1178,7 @@ for marker in (
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.24',
     'agy_cli_sha256=',
+    '"antigravityCli":"1.5.24"',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing runtime integration marker: {marker}")
