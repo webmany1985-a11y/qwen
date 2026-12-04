@@ -161,3 +161,11 @@
 - Из-за изменения runtime source revision поднята до r21; workflow package verifiers обновлены на `r21-dsh0.2.2-rc.1-*`. CI run 409 (ID `47341293282`) был начат до последней правки и может завершиться старой ошибкой проверки guard; run 410 (ID `47341440144`) содержит исправление guard validation и является актуальным кандидатом.
 - В первом r21 attempt run 407 был failure: диагностическая integration patch ожидала переписать два child-exit guard, но initial patch уже добавлял новый guard. В последнем коммите это исправлено: script теперь проверяет наличие двух ожидаемых guards вместо повторного rewrite. Не смешивать это с функциональной ошибкой ACP.
 - Дополнительно подтверждено на самом телефоне: установленный R19 `client.js` содержит ровно `env: { PYTHONUNBUFFERED: '1' }`; установленный `/opt/dsh-go/direct/processes.mjs` выбирает `options.env ?? process.env`, то есть явный env не наследует родительский. Установленный `direct/preload.mjs` вызывает `installCommands()`. Это доказывает, что в R19 ACP subprocess действительно получал урезанное окружение и не видел `BROWSER`, `PATH`, `HOME`, `TMPDIR` и др.
+### R21 CI progress (run 410)
+- Run `47341440144` / `https://github.com/webmany1985-a11y/qwen/actions/runs/47341440144` uses head commit `610991f6a7d8d652da4630a90e2ce56f5f792d5e` (script env allowlist + corrected guard verification).
+- Step 17 `Integrate official Antigravity ACP Android provider`: success.
+- Step 20 `Build arm64 Android runtime`: success.
+- Step 21 `Verify Antigravity ACP provider in Android runtime`: success.
+- Step 22 `Install host-architecture DSH for auth smoke`: success.
+- Step 23 `Smoke-test auth bridge against real DSH runtime`: success.
+- Step 24 pinned Android NDK setup was in progress at last poll; APK build/regressions not yet complete.
