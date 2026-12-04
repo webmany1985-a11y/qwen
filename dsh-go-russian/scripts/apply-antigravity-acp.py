@@ -931,7 +931,7 @@ for marker in (
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'async login(signal)',
-    'adapter.client.login(signal)',
+    'adapter.login(signal)',
     'adapter.listModels(resolved.provider)',
     'antigravity-login',
     'ACP_DIAG',
