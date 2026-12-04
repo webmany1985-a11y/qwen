@@ -71,8 +71,9 @@
 
 ## 5. Текущее состояние и следующий шаг
 
-- Телефон всё ещё на build `12040623` / runtime r18 / SHA `a3aad628...`.
-- Новая сборка build `12041305` / runtime r19 / SHA `1aedf29...` собрана и опубликована, но по имеющимся результатам НЕ установлена.
+- Предыдущее состояние build `12040623` / runtime r18 / SHA `a3aad628...` и последующая промежуточная сборка `12041824` / SHA `6fe54a50...` теперь исторические.
+- По свежей диагностике dsh-go-diagnostics-20261204-153914.zip на телефоне установлен build `12041959`; SHA установленного base.apk `c6ef15463dc2780d3ca02dd54ddbaf0caca8b170fae888d5e667ea493cda2d80` совпадает с опубликованной сборкой run `47329348573`.
+- На телефоне активен runtime `r19-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-7fa99918d069`; phase=running, tawcEngineActive=true, launchSpawned=true, error=null, connection=connected.
 - Владелец проекта ранее явно обозначил: не устанавливать новую APK без его разрешения. Это ограничение сохраняется.
 - Следующая работа:
   1. Проверить, что release asset и CI artifact для run `47270677856` доступны, и что APK соответствует SHA `1aedf29...`.
@@ -100,3 +101,25 @@
 - GitHub Release API подтверждает asset `app-arm64-release.apk`, размер 230515692 bytes, state `uploaded`, digest `sha256:1aedf29...`; прямая ссылка: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47270677856/app-arm64-release.apk
 - Значит, готовый APK не просто заявлен CI: бинарник скачан, извлечён и его SHA-256 независимо пересчитан и совпал с опубликованным digest.
 - Это по-прежнему не подтверждает установку или ACP runtime на телефоне. На устройстве остаётся старая версия до отдельного разрешения владельца; не устанавливать автоматически.
+
+## 8. Свежая проверка телефона (2026-12-04, снимок 15:39 local / 12:39 UTC)
+
+- Найден новый архив: /storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261204-153914.zip, размер 19,697 bytes, SHA-256 6b88c301c217fb662377615d25dd5b70e18e5a4c63359c246dcc6b328f2ae8be. ZIP целый. В нём 5 файлов: summary.json (12,218 bytes), settings.json (297 bytes), app-evidence.json (7,007 bytes), engine.log (211,753 bytes), app-errors.json (184 bytes). settings.json не читали.
+- Устройство Xiaomi Redmi 220333QNY, Android 13 / SDK 33, arm64, RAM 3,643 MB, свободное место 8,816 MB. Performance tier отмечен как low из-за памяти ниже 5 GiB; lowRam=false.
+- APK: versionName 1.4.1, versionCode 12041959, lastUpdateTime 2026-12-04 15:33:22 local. SHA-256 реально установленного base.apk равен c6ef15463dc2780d3ca02dd54ddbaf0caca8b170fae888d5e667ea493cda2d80, совпадает с latest release/run 47329348573.
+- Runtime R19 активен: r19-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-7fa99918d069. Сводка: phase=running, currentExecutionMode=tawcroot, tawcEngineActive=true, launchSpawned=true, launchFailureReason=null, error=null. Phone bridge listening, accessibility service connected, local connection state connected.
+- Исторические строки runtime_upgrade_blocked:manifest остались в engine.log от предыдущих попыток старой сборки. Позже в том же логе новая попытка успешно завершилась: R19 extract/sync/activate, runtime ready in 37s, затем DSH слушает 127.0.0.1:3080. Не трактовать старые строки как текущую ошибку.
+- На активном rootfs присутствует исполняемый /usr/local/bin/xdg-open (397 bytes, executable). Shim принимает только HTTPS и запускает Android VIEW intent; наличие файла подтверждено, фактический browser handoff в этом пассивном снимке не запускали.
+- ACP package paths присутствуют: dsh-antigravity-acp, @deepseek-ai/dsh-acp, @deepseek-ai/dsh-acp-app, CLI shim dsh-antigravity-acp. ACP cache содержит версию 1.3.0 с agy_acp_server.par (930,848,992 bytes) и localharness_external (123,224,968 bytes). Но на момент снимка в ps нет процесса agy_acp_server или pi-ai; видны только DSH node server и phone relay процессы. Из listening TCP портов виден DSH 127.0.0.1:3080; ACP listener не подтверждён. В engine.log нет ACP/Antigravity markers. Следовательно, runtime исправен, пакет/кэш ACP присутствуют, но живой ACP session/end-to-end connection пока не доказаны; не считать local connection=connected подтверждением официального ACP.
+- Старые tmp bridge logs: fwd.log содержит повторные ConnectionRefusedError к upstream 127.0.0.1:53692 с текстом «pi-ai не слушает»; watch.log показывает закрытие порта. Это старые следы отдельного локального forwarding-теста, не доказательство текущего состояния официального ACP. Текущий process/port snapshot также не показывает pi-ai.
+- В app-errors.json одна явная последняя ошибка сессии: Insufficient Balance at 2026-12-04T12:38:39.209Z (request id 660a6126-7389-4a38-9d39-d583a208c1f4), без stack. В engine.log этот request id не найден, поэтому провайдера по имеющимся данным не атрибутировать.
+- app-evidence.json содержит 39 generic OtherError session entries с пустыми stack; 8 process exit records имеют status 0; два voice calls завершились code 0 с backend=unknown. Android logcat DSH/crash filter не показал FATAL EXCEPTION/ANR/DSH-specific crash.
+- После R19 startup в engine.log продолжаются DeepSeek network failures: /auth-api/v0/users/current status 403 / errorCode=network, запросы https://api.deepseek.com/models периодически timeout 5000 ms, иногда каталог загружается с 2 моделями. DNS в runtime многократно переключался между несколькими resolver sets. Это отдельная проблема provider/network, не причина прежнего manifest failure.
+- Исторические OpenAI SIWC попытки в engine.log ранее завершались region_not_supported, network, invalid_grant_retry, state_mismatch, wrong_path, manual_unavailable или timeout. Эти события предшествуют последнему R19 startup; свежий снимок не подтверждает успешную SIWC авторизацию.
+- Все свежие задания на телефон были только read-only (menyaet=false). APK не устанавливался ассистентом, настройки телефона не менялись, settings.json и секреты не читались.
+
+### Следующие шаги после свежей диагностики
+1. Считать R18→R19 runtime upgrade подтверждённо восстановленным на телефоне; повторно собирать/устанавливать APK ради manifest ошибки не требуется.
+2. Отдельно выяснить, почему ACP provider не запускает cached server: сначала статически проверить launch conditions/entrypoint и runtime logs, не читая credentials и не инициируя OAuth.
+3. Разобрать Insufficient Balance и DeepSeek network errors отдельно от ACP/runtime.
+4. Для подтверждения ACP end-to-end нужен фактический запуск ACP-запроса и browser handoff; не считать наличие package/cache и локальный порт DSH достаточным доказательством.
