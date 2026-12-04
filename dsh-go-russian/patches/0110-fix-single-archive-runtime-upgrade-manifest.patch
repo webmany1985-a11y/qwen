@@ -1,0 +1,26 @@
+diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
+index 0000000..0000000 100644
+--- a/runtime/lib/rtbuild.py
++++ b/runtime/lib/rtbuild.py
+@@ -1708,6 +1708,8 @@
+                        baseCompatibility=compatibility, baseCache=cache,
+                        archiveBytes=base_stats["archiveBytes"] + engine_stats["archiveBytes"],
+                        tarBytes=base_stats["tarBytes"] + engine_stats["tarBytes"])
+     else:
++        # The single-archive path must carry the same upgrade descriptor as the APK manifest.
++        entries["etc/dsh-app/runtime.json"].data = (json.dumps(runtime_info, indent=2, sort_keys=True) + "\n").encode()
+         report.update(write_archive(entries, args.out, args))
+     counts = report["counts"]
+     file_bytes = report["uncompressedBytes"]
+diff --git a/runtime/tests/test_runtime_layers.py b/runtime/tests/test_runtime_layers.py
+index 0000000..0000000 100644
+--- a/runtime/tests/test_runtime_layers.py
++++ b/runtime/tests/test_runtime_layers.py
+@@ -198,6 +198,7 @@
+         runtime_path = 'etc/dsh-app/runtime.json'
+         updated = json.loads(combined[runtime_path][3])
+         self.assertEqual(updated.pop('baseCompatibility'), report['baseCompatibility'])
++        self.assertEqual(json.loads(old[runtime_path][3])['upgrade'], old_report['upgrade'])
+         self.assertEqual(updated, json.loads(old[runtime_path][3]))
+         self.assertEqual(combined[runtime_path][:3] + combined[runtime_path][4:],
+                          old[runtime_path][:3] + old[runtime_path][4:])
