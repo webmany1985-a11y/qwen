@@ -1,0 +1,39 @@
+name: DSH Maven mirror preflight
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - '.github/workflows/dsh-maven-preflight.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Probe Gradle Kotlin DSL plugin marker mirrors
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact='org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.4.2/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.4.2.pom'
+          urls=(
+            "https://plugins.gradle.org/m2/$artifact"
+            "https://maven-central.storage-download.googleapis.com/maven2/$artifact"
+            "https://maven.aliyun.com/repository/gradle-plugin/$artifact"
+            "https://maven.aliyun.com/repository/central/$artifact"
+            "https://repo.maven.apache.org/maven2/$artifact"
+          )
+          ok=0
+          for url in "${urls[@]}"; do
+            status="$(curl -L -sS --connect-timeout 10 --max-time 35 -o /dev/null -w '%{http_code}' "$url" || true)"
+            printf '%s %s\n' "$status" "$url"
+            if [[ "$status" == "200" ]]; then ok=1; fi
+          done
+          if [[ "$ok" -ne 1 ]]; then
+            echo "NO_MAVEN_MIRROR_SERVES_GRADLE_KOTLIN_DSL_MARKER"
+            exit 1
+          fi
+          echo "MAVEN_MIRROR_PREFLIGHT_OK"
