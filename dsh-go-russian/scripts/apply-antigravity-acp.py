@@ -160,8 +160,8 @@ engine_upgrade = root / "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/d
 engine_upgrade_test = root / "app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgradeTest.kt"
 
 replace_once(recipe,
-    r''' ] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]''',
-    r''' ] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", "xdg-open", "open", *PNPM_BINS)]''',
+    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]''',
+    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", "xdg-open", "open", *PNPM_BINS)]''',
     "include ACP browser shims in generated engine paths")
 
 replace_once(engine_upgrade,
@@ -994,7 +994,7 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r19}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
 ):
