@@ -407,6 +407,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py
           python localization/dsh-go-russian/scripts/apply-antigravity-acp.py upstream
           bash -n upstream/runtime/build-runtime.sh
           python3 -m py_compile upstream/runtime/lib/rtbuild.py
