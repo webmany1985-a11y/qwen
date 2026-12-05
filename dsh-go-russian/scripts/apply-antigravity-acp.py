@@ -1277,6 +1277,7 @@ for marker in (
     'await adapter.beginLogin(signal)',
     'await adapter.finishLogin(signal)',
     'oauth_url_emitted',
+    'browser_url_received',
     'async login(signal)',
     'async beginLogin(signal)',
     'async waitForBrowserUrl(signal)',
