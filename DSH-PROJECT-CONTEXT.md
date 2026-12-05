@@ -356,3 +356,7 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 - Предыдущие эксперименты CI #47522219315, #47522283970, #47522350560, #47522388884 завершились fail на этапе настройки тестового harness; они не являются неудачными Android builds. Последний run исправил harness и прошёл.
 - PR #3 обновлён, всё ещё draft: https://github.com/webmany1985-a11y/qwen/pull/3. Изменения касаются только ACP integration script и изолированного validation workflow. Основная ветка не менялась.
 - Это подтверждает синтаксическую корректность реально сгенерированных JS файлов, но не полноценную Android APK сборку, Android browser handoff или успешный живой Google OAuth на устройстве. SIWC остаётся замороженным; общий workflow с SIWC patch steps не запускался. APK не собирался/не публиковался/не устанавливался.
+
+
+- Дополнительная проверка 2026-12-05: после исправления heredoc-экранирования workflow расширен на npm ci с pinned lockfile и динамический import patched dist/index.js. Последний run **47522542438** завершился **success**: exact ACP injection blocks применены, Node 24 syntax checks для client.js/index.js прошли, dynamic import вернул ожидаемый plugin identity llm-antigravity-acp, regex source assertion и Google URL extraction прошли. Ссылка: https://github.com/webmany1985-a11y/qwen/actions/runs/47522542438.
+- PR #3 body обновлён, остаётся draft; latest head commit: dbd5acb47939748425264f41565d7f14e6c50b39. Полная APK сборка/реальный Android browser handoff/Google OAuth на телефоне всё ещё не проверены; SIWC frozen, integration branch untouched.
