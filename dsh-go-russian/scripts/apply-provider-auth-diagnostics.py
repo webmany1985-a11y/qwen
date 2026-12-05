@@ -88,7 +88,7 @@ replace_once(
       if (RegExp(r'anthropic|claude(?:-code)?').hasMatch(line)) matched.add('claude');
       if (RegExp(r'antigravity|agy[_ -]?acp|\bacp\b|\[acp_').hasMatch(line)) matched.add('gemini');
       if (RegExp(r'openai[_ -]?siwc|siwc|openai-codex').hasMatch(line)) matched.add('chatgpt');
-      if (RegExp(r'\bqwen\b|dashscope').hasMatch(line)) matched.add('qwen');
+      if (line.contains('qwen') || line.contains('dashscope')) matched.add('qwen');
       if (matched.isEmpty) continue;
 
       String? event;
@@ -132,7 +132,8 @@ replace_once(
           (line.contains('model listing from') && line.contains('loaded')) ||
           line.contains('models loaded') || line.contains('model_catalog_loaded')) {
         event = 'model_catalog_loaded';
-      } else if (line.contains('model listing') && RegExp(r'failed|timeout|timed out|error').hasMatch(line)) {
+      } else if (line.contains('model listing') &&
+          (line.contains('failed') || line.contains('timeout') || line.contains('timed out') || line.contains('error'))) {
         event = 'model_catalog_failed';
       } else if (line.contains('generation_started') || line.contains('request_started')) {
         event = 'generation_started';
