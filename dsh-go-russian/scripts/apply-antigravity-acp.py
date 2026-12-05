@@ -185,24 +185,47 @@ replace_once(recipe,
 
 replace_once(recipe,
     r'''    f("etc/apt/apt.conf.d/99dsh-app-proot",''',
-    r'''    # ACP's official Google login opens a browser URL. In PRoot, hand that URL
-    # to Android's system activity manager so the real browser can complete OAuth.
+    r'''    # Google ACP invokes xdg-open directly and ignores BROWSER. Run Android's
+    # am in the host-backed PRoot namespace with Android's own PATH and runtime env.
+    # The official CLI redirects opener stderr, so persist only safe event codes.
     f("usr/local/bin/xdg-open",
       "#!/bin/sh\n"
       "set -u\n"
-      "if [ \"$#\" -lt 1 ]; then echo '[ACP_BROWSER] invalid_arguments' >&2; exit 2; fi\n"
-      "case \"$1\" in https://*) ;; *) echo '[ACP_BROWSER] blocked_scheme' >&2; exit 3 ;; esac\n"
+      "HOME_DIR=\"$HOME\"\n"
+      "[ -n \"$HOME_DIR\" ] || HOME_DIR=/root\n"
+      "LOG_DIR=\"$HOME_DIR/.gemini/antigravity-cli/log\"\n"
+      "mkdir -p \"$LOG_DIR\" 2>/dev/null || true\n"
+      "LOG_FILE=\"$LOG_DIR/dsh-android-browser-handoff.log\"\n"
+      "log_event() { echo \"[ACP_BROWSER] $1\" >> \"$LOG_FILE\" 2>/dev/null || true; }\n"
+      "log_event event=invoked\n"
+      "if [ \"$#\" -lt 1 ]; then log_event event=invalid_arguments; exit 2; fi\n"
+      "case \"$1\" in https://*) ;; *) log_event event=blocked_scheme; exit 3 ;; esac\n"
+      "export ANDROID_ROOT=/system\n"
+      "export ANDROID_DATA=/data\n"
+      "export ANDROID_STORAGE=/storage\n"
+      "export ANDROID_ASSETS=/system/app\n"
+      "export ANDROID_ART_ROOT=/apex/com.android.art\n"
+      "export ANDROID_I18N_ROOT=/apex/com.android.i18n\n"
+      "export ANDROID_TZDATA_ROOT=/apex/com.android.tzdata\n"
+      "export ANDROID_RUNTIME_ROOT=/apex/com.android.runtime\n"
+      "export EXTERNAL_STORAGE=/sdcard\n"
+      "PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin\n"
+      "export PATH\n"
+      "unset LD_LIBRARY_PATH LD_PRELOAD\n"
+      "if [ ! -x /system/bin/am ]; then log_event event=am_missing; exit 127; fi\n"
       "if /system/bin/am start -a android.intent.action.VIEW -d \"$1\" >/dev/null 2>&1; then\n"
+      "  log_event event=handoff_ok\n"
       "  echo '[ACP_BROWSER] handoff=ok' >&2\n"
       "  exit 0\n"
       "else\n"
       "  rc=$?\n"
+      "  log_event \"event=handoff_failed exitCode=$rc\"\n"
       "  echo \"[ACP_BROWSER] handoff=failed exitCode=$rc\" >&2\n"
       "  exit \"$rc\"\n"
       "fi\n",
       0o755)
     f("etc/apt/apt.conf.d/99dsh-app-proot",''',
-    "add Android external-browser handoff")
+    "fix Android browser handoff environment and add persistent diagnostics")
 
 replace_once(recipe,
     r'''        "LANG=C.UTF-8", "TERM=xterm-256color", "TMPDIR=/tmp",''',
@@ -359,6 +382,16 @@ env_new = """                env: {
                     // X server: our packaged xdg-open forwards HTTPS to Android's
                     // ACTION_VIEW browser, including the localhost OAuth callback.
                     DISPLAY: process.env.DISPLAY || ':0',
+                    // The xdg-open shim launches Android's app_process through am.
+                    ANDROID_ROOT: '/system',
+                    ANDROID_DATA: '/data',
+                    ANDROID_STORAGE: '/storage',
+                    ANDROID_ASSETS: '/system/app',
+                    ANDROID_ART_ROOT: '/apex/com.android.art',
+                    ANDROID_I18N_ROOT: '/apex/com.android.i18n',
+                    ANDROID_TZDATA_ROOT: '/apex/com.android.tzdata',
+                    ANDROID_RUNTIME_ROOT: '/apex/com.android.runtime',
+                    EXTERNAL_STORAGE: '/sdcard',
                     AGY_CLI_DISABLE_AUTO_UPDATE: '1',
                     PYTHONUNBUFFERED: '1',
                 },"""
@@ -1015,6 +1048,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r22}"',
     "bump official Google CLI ACP backend revision")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r22}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r23}"',
+    "bump Android browser handoff environment revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -1212,6 +1250,12 @@ for marker in (
     'autoInstall: false',
     'antigravityCli',
     '[ACP_BROWSER] handoff=ok',
+    'ANDROID_DATA=/data',
+    'PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin',
+    'unset LD_LIBRARY_PATH LD_PRELOAD',
+    'event=invoked',
+    'event=handoff_ok',
+    'event=handoff_failed',
 ):
     if marker not in recipe_text:
         raise SystemExit(f"missing Android integration marker: {marker}")
