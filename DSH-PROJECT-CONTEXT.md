@@ -716,3 +716,13 @@ Further read-only device/runtime findings:
 - Earlier run #489 failed at a stale build assertion that still expected async login(signal) in the adapter after the adapter API had been changed to beginLogin/finishLogin. This was a build self-check mismatch. The current patch checks the actual adapter resolver instead; run #490 (ID 47571473578, head b5ca7f7efdd10380800eb4e86dd76cf4d21f930c) has passed patch application, resource validation, Flutter setup/dependency resolution, ARB generation, OAuth/SIWC tests, and is currently running unified provider diagnostics regression tests. Runtime, smoke tests, APK build, package verification, and release upload are still pending at this checkpoint.
 - Do not call this fixed on-device yet: no new APK is verified and no real Google OAuth has been attempted. The user has not authorized a live OAuth/browser test; continue source/CI work only until they separately approve a device sign-in test.
 - Current source branch: dsh-go-russian-integration. Recheck Actions run #490 and subsequent commits before publishing any artifact.
+
+
+## 2026-12-06 — CI run #490 passed source integration; Android runtime build active
+
+- GitHub Actions run #490, ID 47571473578, head b5ca7f7efdd10380800eb4e86dd76cf4d21f930c: https://github.com/webmany1985-a11y/qwen/actions/runs/47571473578
+- Completed successfully: patch series 0001–0112, resource validation, Flutter dependency resolution, ARB generation, OAuth/SIWC regression tests, unified provider diagnostics tests, Russian localization tests, official Antigravity ACP integration, source artifact upload, and runtime download cache restore.
+- The previous #489 stale adapter-login self-check failure is fixed by checking the real pinned adapter resolver after lazy model patch.
+- Current step is Build arm64 Android runtime; Android runtime verification, browser-shim smoke, official CLI ACP smoke, auth-bridge smoke, release APK build, packaged handoff verification, checksum, and release upload are still pending.
+- No new APK is available or verified at this checkpoint. No browser was opened and no live Google OAuth was attempted.
+- Keep the live Google sign-in/device test separate; do not initiate it without the user's explicit approval.
