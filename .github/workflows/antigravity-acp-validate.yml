@@ -39,7 +39,20 @@ jobs:
           patch_script = pathlib.Path(sys.argv[1])
           package = pathlib.Path(sys.argv[2])
           tree = ast.parse(patch_script.read_text(encoding="utf-8"))
-          matches = []
+          blocks = {}
+          wanted = {
+              "patch official ACP adapter with real Google login command": [
+                  package / "dist/adapter.js",
+                  package / "dist/index.js",
+                  package / "dist/acp/client.js",
+              ],
+              "add full ACP install, spawn and OAuth diagnostics": [
+                  package / "dist/acp/client.js",
+                  package / "dist/acp/installer.js",
+                  package / "dist/config.js",
+                  package / "dist/index.js",
+              ],
+          }
           for node in ast.walk(tree):
               if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "replace_once":
                   continue
@@ -49,24 +62,21 @@ jobs:
                   label = ast.literal_eval(node.args[3])
               except Exception:
                   continue
-              if label == "add full ACP install, spawn and OAuth diagnostics":
-                  matches.append(ast.literal_eval(node.args[2]))
-          if len(matches) != 1:
-              raise SystemExit(f"Expected one full ACP runtime injection block, found {len(matches)}")
-          heredocs = re.findall(r"<<'PY'\n(.*?)\nPY\n", matches[0], re.S)
-          if len(heredocs) != 1:
-              raise SystemExit(f"Expected one ACP injection Python heredoc, found {len(heredocs)}")
-          paths = [
-              package / "dist/acp/client.js",
-              package / "dist/acp/installer.js",
-              package / "dist/config.js",
-              package / "dist/index.js",
-          ]
-          for path in paths:
-              if not path.is_file():
-                  raise SystemExit(f"Missing pinned ACP package file: {path}")
-          subprocess.run([sys.executable, "-c", heredocs[0], *map(str, paths)], check=True)
-          print("EXACT_RUNTIME_ACP_INJECTION_APPLIED")
+              if label in wanted:
+                  blocks[label] = ast.literal_eval(node.args[2])
+          if set(blocks) != set(wanted):
+              raise SystemExit(f"Missing ACP injection blocks: {sorted(set(wanted) - set(blocks))}")
+          for label in wanted:
+              heredocs = re.findall(r"<<'PY'\n(.*?)\nPY\n", blocks[label], re.S)
+              if len(heredocs) != 1:
+                  raise SystemExit(f"{label}: expected one Python heredoc, found {len(heredocs)}")
+              paths = wanted[label]
+              for path in paths:
+                  if not path.is_file():
+                      raise SystemExit(f"Missing pinned ACP package file: {path}")
+              subprocess.run([sys.executable, "-c", heredocs[0], *map(str, paths)], check=True)
+              print(f"APPLIED_ACP_INJECTION_BLOCK: {label}")
+          print("EXACT_RUNTIME_ACP_INJECTIONS_APPLIED")
           PY
           client="$RUNNER_TEMP/acp-source/dist/acp/client.js"
           index="$RUNNER_TEMP/acp-source/dist/index.js"
