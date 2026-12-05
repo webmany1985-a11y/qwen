@@ -2225,20 +2225,47 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
     if (client == null) return;
     setState(() => _busy = true);
     try {
-      final existingSession = ref.read(currentSessionProvider);
-      final sessionId = existingSession ?? (await client.createSession()).sessionId;
-      if (sessionId.isEmpty) throw StateError('Не удалось создать сессию для входа в Google.');
-      if (existingSession == null) {
-        ref.read(currentSessionProvider.notifier).select(sessionId);
-      }
+      final sessionId = (await client.createSession()).sessionId;
+      if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
       final result = await client.executeCommand(sessionId, '/antigravity-login');
-      if (!mounted) return;
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
       }
+      final commandText = result.text ?? '';
+      const urlMarker = 'DSH_BROWSER_URL:';
+      final markerIndex = commandText.indexOf(urlMarker);
+      if (markerIndex >= 0) {
+        final rawUrl = commandText.substring(markerIndex + urlMarker.length).trim();
+        final uri = Uri.tryParse(rawUrl);
+        if (uri == null ||
+            uri.scheme != 'https' ||
+            uri.host != 'accounts.google.com' ||
+            uri.userInfo.isNotEmpty) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          throw StateError('Сервер Google вернул недопустимую ссылку входа.');
+        }
+        bool opened = false;
+        try {
+          opened = await ref.read(urlOpenerProvider)(uri);
+        } catch (_) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          rethrow;
+        }
+        if (!opened) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          throw StateError('Не удалось открыть страницу входа Google.');
+        }
+        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish');
+        if (!finish.success) {
+          throw StateError(finish.text ?? 'Google не завершил авторизацию.');
+        }
+      } else if (!commandText.toLowerCase().contains('already complete')) {
+        throw StateError(commandText.isEmpty ? 'Google не вернул ссылку для входа.' : commandText);
+      }
+      if (!mounted) return;
       ref.invalidate(modelCatalogProvider);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(result.text ?? 'Google подключён. Модели Gemini обновляются.')),
+        SnackBar(content: Text('Google подключён. Модели Gemini обновлены.')),
       );
     } catch (error) {
       if (mounted) {
