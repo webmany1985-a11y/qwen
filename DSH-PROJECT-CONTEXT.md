@@ -313,3 +313,20 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
   https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47513987460
 - На странице релиза пользователь может открыть раздел **Assets** и выбрать APK. Не утверждать, что скачивание гарантированно работает; если и страница релиза не открывается, отдельно разбираться с доступом GitHub/браузером.
 - Ссылка на страницу релиза — основной пользовательский URL для этой и последующих публикаций, пока пользователь не попросит иначе.
+
+
+## 2026-12-05 — повторная ошибка входа Google / свежая диагностика
+
+- Пользователь показал экран Models с ошибкой: `Не удалось войти через Google: Bad state: Вход через Google не завершён.`
+- Свежий ZIP на телефоне: `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261205-154154.zip`, размер 22,587 bytes, создан 2026-12-05 15:41:54 +0300. `unzip -t` прошёл успешно; entries: summary.json, settings.json, app-evidence.json, engine.log. settings.json намеренно не читался.
+- ZIP подтвердил установленную версию **1.4.1+12051927** (versionCode 12051927), Android 13 / ARM64, runtime r22 `0e4b6a91dd6a`, phase running, current execution `tawcroot`, local connection connected, runtime error null.
+- `app-evidence.json` содержит только накопленные записи `source=session`, `errorType=OtherError`, пустые stack; эти записи не раскрывают Google OAuth причину.
+- Самое важное: свежий `engine.log` содержит строку около 1965: `llm-antigravity-acp .../dist/index.js: failed to import: SyntaxError: Invalid or unexpected token`.
+- Read-only проверка установленного runtime-файла показала, что в `.../dsh-antigravity-acp/dist/acp/client.js` строка 202 действительно содержит malformed JS regex:
+  `/https:\\\\/\\\\/accounts\\\\.google\\\\.com\\\\/o\\\\/oauth2\\\\/[^\\\\s"'<>]+/`
+  Причина найдена в `dsh-go-russian/scripts/apply-antigravity-acp.py`, строка 493: Python raw triple-quoted injected JS сохранил двойные обратные слеши, из-за чего regex literal некорректен и ACP plugin не импортируется.
+- Дополнительная узкая выборка логов не нашла в engine.log явных строк Google/Gemini OAuth callback; в основном там network ошибки DeepSeek и перезапуски runtime. Не утверждать, что Bad state отдельно полностью диагностирован: найденная ошибка загрузки ACP — конкретный блокер, который нужно исправить первым.
+- Подтверждено локально через Node, что исправленный regex `/https:\\/\\/accounts\\.google\\.com\\/o\\/oauth2\\/[^\\s"'<>]+/` парсится и находит OAuth URL.
+- Подготовлен минимальный fix на отдельной ветке **`fix/antigravity-acp-js-syntax-20261205`**, commit `2d75f3e5672f1571fa065004fbd47542d009ad1d`: исправлена строка regex; в runtime build injection добавлены `node --check` для `dist/acp/client.js` и `dist/index.js`, чтобы ошибка синтаксиса останавливала сборку.
+- Ветка `dsh-go-russian-integration` пока НЕ изменена этим исправлением, APK не собран и на телефон ничего не устанавливалось. Отдельная ветка не запускает настроенный push workflow, который срабатывает только для `dsh-go-russian-integration`. Не переносить fix на integration и не запускать сборку без учёта заморозки SIWC.
+- Следующий шаг: получить независимую проверку generated runtime JS (после сборки/CI в разрешённом процессе), затем согласовать перенос на integration и APK build. Реальный Google login/browser callback после исправления должен быть проверен на устройстве.
