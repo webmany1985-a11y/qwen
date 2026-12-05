@@ -504,7 +504,7 @@ jobs:
                   raise SystemExit("extended official server installation timeout is missing")
               if "requestTimeoutMs: z.natural().default(120000)" not in config:
                   raise SystemExit("extended Android ACP startup timeout is missing")
-                            if "await adapter.beginLogin(signal)" not in index or "await adapter.finishLogin(signal)" not in index:
+              if "await adapter.beginLogin(signal)" not in index or "await adapter.finishLogin(signal)" not in index:
                   raise SystemExit("Google login must use the app-mediated ACP browser handoff")
               if "await adapter.listModels(resolved.provider)" not in index:
                   raise SystemExit("Google login must refresh the provider model catalog")
