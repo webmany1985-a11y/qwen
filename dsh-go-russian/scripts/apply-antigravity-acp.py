@@ -125,8 +125,8 @@ replacement = """    async listModels(provider) {
 source, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit(f"expected one listModels method in {path}, replaced {count}")
-if "async login(signal)" not in source:
-    raise SystemExit("ACP adapter login method was lost during lazy model patch")
+if "async resolveModel(" not in source:
+    raise SystemExit("ACP adapter model resolver was lost during lazy model patch")
 path.write_text(source, encoding="utf-8")
 print("ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK")
 PY''',
