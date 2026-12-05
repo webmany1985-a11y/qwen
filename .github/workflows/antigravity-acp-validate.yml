@@ -30,6 +30,7 @@ jobs:
           python -m py_compile dsh-go-russian/scripts/apply-antigravity-acp.py
           python - <<'PY'
           from pathlib import Path
+          import os
           source = Path("dsh-go-russian/scripts/apply-antigravity-acp.py").read_text()
           matches = [line.strip() for line in source.splitlines() if "const match = line.match(" in line]
           if len(matches) != 1:
@@ -47,7 +48,7 @@ jobs:
           console.log('GOOGLE_OAUTH_REGEX_SYNTAX_OK');
           console.log('GOOGLE_OAUTH_URL_MATCH_OK');
           """
-          Path("$RUNNER_TEMP/oauth-regex-check.js").write_text(js)
+          Path(os.environ["RUNNER_TEMP"], "oauth-regex-check.js").write_text(js)
           print("GOOGLE_OAUTH_REGEX_SOURCE_OK")
           PY
           node --check "$RUNNER_TEMP/oauth-regex-check.js"
