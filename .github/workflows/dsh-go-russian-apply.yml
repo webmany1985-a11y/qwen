@@ -777,8 +777,9 @@ jobs:
                           found[member.name] = member
                           if member.name == "usr/local/bin/xdg-open":
                               content = archive.extractfile(member).read().decode("utf-8")
-                              if "/system/bin/am start" not in content or "[ACP_BROWSER] handoff=ok" not in content:
-                                  raise SystemExit("packaged Android browser opener content is incomplete")
+                              for marker in ("DSH_ACP_BROWSER_URL_FILE", "umask 077", "https://accounts.google.com/*", "event=url_queued"):
+                                  if marker not in content:
+                                      raise SystemExit("packaged private Google URL handoff is missing: " + marker)
               if runtime_info_bytes is None:
                   raise SystemExit("packaged rootfs omits etc/dsh-app/runtime.json")
               runtime_info = json.loads(runtime_info_bytes)
