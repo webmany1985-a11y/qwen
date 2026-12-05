@@ -766,3 +766,12 @@ Further read-only device/runtime findings:
 - После каждого ответа пользователю вносить запись о текущем состоянии: что проверено/изменено, точные commit/run/job IDs, результаты и статусы, нерешённые проблемы, следующий конкретный шаг.
 - Записывать только подтверждённые факты; отдельно помечать предположения и незавершённые операции. Не заявлять об успешной сборке или публикации APK без проверенного артефакта.
 - После каждого обновления проверять успешный ответ GitHub и фиксировать commit SHA в ответе. Если запись не удалась, явно сообщить об этом.
+
+
+## Продолжение CI #492 и исправление (2026-12-06)
+- CI run #492: `47576948773`, job `145852341375`. Шаг 21 `Build arm64 Android runtime` завершился успешно; шаг 22 `Verify Antigravity ACP provider in Android runtime` завершился ошибкой. APK build и все последующие release steps были skipped.
+- Подтверждённая причина: после внедрения методов `beginLogin(signal)` / `finishLogin(signal)` в `adapter.js`, следующий патч ленивого `listModels` использовал regex lookahead только для `async login` или `async resolveModel`. Из-за этого regex захватывал и удалял вставленные двухфазные методы авторизации.
+- Исправлен `dsh-go-russian/scripts/apply-antigravity-acp.py`: regex теперь останавливается также перед `async beginLogin`; добавлена явная postcondition-проверка сохранности `beginLogin` и `finishLogin` после патча lazy discovery. Тест не ослаблялся.
+- Fix commit: `4739f58c146e25e4414698adb46791db270ca3d6`, message: `Preserve Google login methods in lazy Gemini discovery patch`.
+- Новый CI push run: `47577588217`, workflow `DSH Go — применение русской локализации`, на момент записи статус `queued`.
+- Следующий шаг: следить за run `47577588217`; подтвердить шаги проверки адаптера, затем продолжить browser shim / ACP init / auth bridge smoke / signing / APK build. Не считать APK готовым, пока release artifact не проверен.
