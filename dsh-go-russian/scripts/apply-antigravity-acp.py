@@ -985,7 +985,8 @@ for path, marker in (
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
 print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
 PY
-find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+  node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
 ''',
     "add full ACP install, spawn and OAuth diagnostics")
 
