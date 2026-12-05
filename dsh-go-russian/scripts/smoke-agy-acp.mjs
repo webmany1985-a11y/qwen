@@ -99,8 +99,9 @@ try {
   console.log('AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true');
 
   // Exercise the real ACP authenticate request without completing OAuth or
-  // using an account. A fake xdg-open records only that the official server
-  // attempted the browser handoff; the authorization URL is never retained.
+  // using an account. A fake xdg-open stores the generated URL only in a private
+  // temporary file so the test can validate its host; it is never logged and the
+  // entire temporary directory is deleted in the finally block.
   child.stdin.write(JSON.stringify({
     jsonrpc: '2.0',
     id: 2,
