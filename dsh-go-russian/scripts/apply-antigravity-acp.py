@@ -714,7 +714,7 @@ once(client_path,
     async waitForBrowserUrl(signal) {
         if (!this.browserUrlFile)
             throw acpError('The private Google browser handoff file is unavailable.', 'ACP_BROWSER_URL_MISSING');
-        const deadline = Date.now() + 15000;
+        const deadline = Date.now() + 30000;
         while (Date.now() < deadline) {
             if (signal?.aborted) throw aborted();
             try {
