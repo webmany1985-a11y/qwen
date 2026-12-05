@@ -1,0 +1,129 @@
+name: Antigravity ACP syntax validation
+
+on:
+  pull_request:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
+      - '.github/workflows/antigravity-acp-validate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-acp-injection:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply the exact runtime ACP injection to pinned package source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/dannndouglas/dsh-antigravity-acp.git "$RUNNER_TEMP/acp-source"
+          git -C "$RUNNER_TEMP/acp-source" checkout --quiet bfd18e3
+          npm ci --prefix "$RUNNER_TEMP/acp-source" --ignore-scripts --no-audit --no-fund
+          python - "$GITHUB_WORKSPACE/dsh-go-russian/scripts/apply-antigravity-acp.py" "$RUNNER_TEMP/acp-source" <<'PY'
+          import ast
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          patch_script = pathlib.Path(sys.argv[1])
+          package = pathlib.Path(sys.argv[2])
+          tree = ast.parse(patch_script.read_text(encoding="utf-8"))
+          blocks = {}
+          wanted = {
+              "patch official ACP adapter with real Google login command": [
+                  package / "dist/adapter.js",
+                  package / "dist/index.js",
+                  package / "dist/acp/client.js",
+              ],
+              "add full ACP install, spawn and OAuth diagnostics": [
+                  package / "dist/acp/client.js",
+                  package / "dist/acp/installer.js",
+                  package / "dist/config.js",
+                  package / "dist/index.js",
+              ],
+          }
+          for node in ast.walk(tree):
+              if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "replace_once":
+                  continue
+              if len(node.args) < 4:
+                  continue
+              try:
+                  label = ast.literal_eval(node.args[3])
+              except Exception:
+                  continue
+              if label in wanted:
+                  blocks[label] = ast.literal_eval(node.args[2])
+          if set(blocks) != set(wanted):
+              raise SystemExit(f"Missing ACP injection blocks: {sorted(set(wanted) - set(blocks))}")
+          for label in wanted:
+              heredocs = re.findall(r"<<'PY'\n(.*?)\nPY(?:\n|$)", blocks[label], re.S)
+              if len(heredocs) != 1:
+                  raise SystemExit(f"{label}: expected one Python heredoc, found {len(heredocs)}")
+              paths = wanted[label]
+              for path in paths:
+                  if not path.is_file():
+                      raise SystemExit(f"Missing pinned ACP package file: {path}")
+              subprocess.run([sys.executable, "-c", heredocs[0], *map(str, paths)], check=True)
+              print(f"APPLIED_ACP_INJECTION_BLOCK: {label}")
+          print("EXACT_RUNTIME_ACP_INJECTIONS_APPLIED")
+          PY
+          client="$RUNNER_TEMP/acp-source/dist/acp/client.js"
+          index="$RUNNER_TEMP/acp-source/dist/index.js"
+          node --check "$client"
+          node --check "$index"
+          (cd "$RUNNER_TEMP/acp-source" && node --input-type=module -e "const m = await import('./dist/index.js'); if (m.name !== 'llm-antigravity-acp') throw new Error('ACP plugin identity mismatch'); console.log('PATCHED_ACP_MODULE_IMPORT_OK');")
+          python - "$client" <<'PY'
+          from pathlib import Path
+          import sys
+          lines = [line.strip() for line in Path(sys.argv[1]).read_text().splitlines() if "const match = line.match(" in line]
+          if len(lines) != 1:
+              raise SystemExit(f"Expected one generated Google OAuth parser, found {len(lines)}")
+          expected = r'''const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);'''
+          if lines[0] != expected:
+              raise SystemExit(f"Generated OAuth parser differs from fixed source: {lines[0]!r}")
+          print("GENERATED_ACP_GOOGLE_OAUTH_PARSER_OK")
+          PY
+          echo "PINNED_ACP_CLIENT_JS_SYNTAX_OK"
+          echo "PINNED_ACP_INDEX_JS_SYNTAX_OK"
+      - name: Validate patch script and exact injected OAuth parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile dsh-go-russian/scripts/apply-antigravity-acp.py
+          python - <<'PY'
+          from pathlib import Path
+          import os
+          source = Path("dsh-go-russian/scripts/apply-antigravity-acp.py").read_text()
+          matches = [line.strip() for line in source.splitlines() if "const match = line.match(" in line]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one injected Google URL parser, found {len(matches)}")
+          parser = matches[0]
+          expected = r'''const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);'''
+          if parser != expected:
+              raise SystemExit(f"Unexpected OAuth URL parser source: {parser!r}")
+          regex = parser.split("line.match(", 1)[1].rsplit(");", 1)[0]
+          js = f"""const match = line => line.match({regex});
+          const sample = 'Open https://accounts.google.com/o/oauth2/v2/auth?client_id=test&state=abc now';
+          if (match(sample)?.[0] !== 'https://accounts.google.com/o/oauth2/v2/auth?client_id=test&state=abc') {{
+            throw new Error('Google OAuth URL was not extracted');
+          }}
+          console.log('GOOGLE_OAUTH_REGEX_SYNTAX_OK');
+          console.log('GOOGLE_OAUTH_URL_MATCH_OK');
+          """
+          Path(os.environ["RUNNER_TEMP"], "oauth-regex-check.js").write_text(js)
+          print("GOOGLE_OAUTH_REGEX_SOURCE_OK")
+          PY
+          node --check "$RUNNER_TEMP/oauth-regex-check.js"
+          node "$RUNNER_TEMP/oauth-regex-check.js"
