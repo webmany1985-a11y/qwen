@@ -557,3 +557,29 @@ This occurs during DSH startup/plugin activation, before OAuth/browser handoff. 
 - Phone channel read-only inspection of /storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261205-212650.zip completed 2026-12-05 19:38Z and again 19:46Z. ZIP integrity passed. It contains only summary.json, settings.json, app-evidence.json, engine.log; no providers.json. This archive was generated 2026-12-05 18:26:50Z, before build #437 started at 18:41:36Z, so it is pre-#437 evidence and cannot verify the new provider report. The phone must run the #437 APK before exporting a new diagnostics ZIP.
 - Pre-#437 phone log facts: current runtime was 1.4.1+12060136, DSH 0.2.2-rc.1, Node 24.22.1, execution mode tawcroot, runtime phase running, no runtime launch error. Claude attempt logged sign-in started, browser login method, authorize page at claude.ai, then generic failure; the log does not establish whether Android actually opened the browser or why it failed. ChatGPT SIWC received/accepted callback state and code, then failed at token exchange with region_not_supported. Earlier and adjacent DeepSeek-account model-listing activity must not be mistaken for Qwen Chat. The old archive has no separate ACP log file; before #437 there is no provider report. No successful provider session/grant/generation was established by this archive.
 - Current next step: do not create another build merely for diagnostics. After explicit user approval to install/update the test APK, install #437, reproduce each available provider sign-in once, export a fresh diagnostics ZIP, and read providers.json. Qwen is a diagnostic category only at this stage; it is not evidence that a compliant free Qwen Chat provider has been implemented. Never install or modify the phone without explicit approval.
+
+
+## 2026-12-05 — one-shot provider-auth diagnosis from the phone
+
+Latest confirmed phone archive:
+- `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261205-212650.zip`
+- Archive integrity passed; contents are `summary.json`, `settings.json`, `app-evidence.json`, and `engine.log`. Do not read `settings.json`.
+- Installed runtime is still the #429 build: `r22-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-24f4df2a42db`. It is not the #437 runtime (`8989c29a65e6`). The phone has not yet installed the provider-report APK.
+- The first ZIP inventory command used `unzip -Z1`, which this Android unzip does not support. A follow-up using `unzip -l` succeeded and verified the four-file inventory. Use `unzip -l` on this device.
+
+Observed provider stages in the latest archive:
+- ChatGPT SIWC: callback listener started and became ready; browser notification delivered; manual prompt pending; callback state and code accepted; browser callback received; token exchange started; token exchange failed with safe code `region_not_supported`; no grant save. This is a token-endpoint failure after a successful callback, not a browser callback failure.
+- Claude: sign-in started; browser login method selected; authorization page host `claude.ai` announced; attempt then failed. No callback-accepted or grant-saved marker is present in this archive.
+- Gemini/Antigravity: the earlier #429 archive recorded ACP module import `SyntaxError: Invalid or unexpected token`, before OAuth. #437 added a transitive ESM import smoke test and passed it in CI, but that APK has not been installed on the phone.
+- Qwen Chat has no integration or login events. Do not treat `deepseek-account` model-list logs as Qwen; DeepSeek is a separate provider. DeepSeek in this archive had model-list successes plus HTTP 403/network/timeouts on account/model requests.
+
+Unified diagnostics and CI hardening:
+- Run #437 (commit `2e26040f3fa8d6204a6f8376238e4c2055f81c42`) contains the first `providers.json` report for Claude, Gemini, ChatGPT and Qwen, with safe event counters and ACP server counters. Build succeeded, but its Node SIWC test step had two failures and was incorrectly allowed to continue.
+- Fixed SIWC diagnostics test harness to model the browser callback asynchronously during retry; fixed PKCE reason fixture; corrected the token endpoint diagnostic callback forwarding from `report` to the actual `diagnostic` callback. The missing forwarding was a real diagnostics bug: token endpoint failure events were not reaching the report.
+- Removed `continue-on-error: true` from the OAuth/SIWC regression step. A failing auth regression now blocks APK publication.
+- Run #445 / run ID `47561316430` / commit `33fa493da4e24ca7686ad8f947b11896e1f2b840`: OAuth bridge/SIWC tests passed; unified provider diagnostics regression tests passed; Russian localization tests passed; official ACP integration step passed. ARM64 runtime/APK packaging steps were still running at last update. Check this run before treating the APK as published.
+
+One-shot device verification boundary:
+- Do not ask for repeated isolated log exports. After the final APK with the unified report is published and the user explicitly authorizes installation, do one consolidated provider pass and export one fresh ZIP.
+- The report must be interpreted by stage: browser notice/launch, callback, token exchange, identity validation, grant save, model catalog, and (where attempted) generation. No raw credentials, OAuth codes, tokens, cookies, URLs, response bodies, or settings are to be exported.
+- Qwen Chat remains not integrated under the current free-consumer requirements; keep it distinct from DeepSeek and from Qwen API/paid OAuth routes.
