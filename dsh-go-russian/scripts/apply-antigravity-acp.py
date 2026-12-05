@@ -185,47 +185,32 @@ replace_once(recipe,
 
 replace_once(recipe,
     r'''    f("etc/apt/apt.conf.d/99dsh-app-proot",''',
-    r'''    # Google ACP invokes xdg-open directly and ignores BROWSER. Run Android's
-    # am in the host-backed PRoot namespace with Android's own PATH and runtime env.
-    # The official CLI redirects opener stderr, so persist only safe event codes.
+    r'''    # Google ACP invokes xdg-open directly and ignores BROWSER. It runs inside
+    # PRoot, so hand the OAuth URL back to the DSH host app through a private file.
+    # Flutter then opens the URL with Android's supported Custom Tab/browser API.
+    # Never log or persist the URL outside the short-lived ACP working directory.
     f("usr/local/bin/xdg-open",
       "#!/bin/sh\n"
-      "set -u\n"
       "HOME_DIR=\"$HOME\"\n"
       "[ -n \"$HOME_DIR\" ] || HOME_DIR=/root\n"
       "LOG_DIR=\"$HOME_DIR/.gemini/antigravity-cli/log\"\n"
       "mkdir -p \"$LOG_DIR\" 2>/dev/null || true\n"
       "LOG_FILE=\"$LOG_DIR/dsh-android-browser-handoff.log\"\n"
       "log_event() { echo \"[ACP_BROWSER] $1\" >> \"$LOG_FILE\" 2>/dev/null || true; }\n"
-      "log_event event=invoked\n"
       "if [ \"$#\" -lt 1 ]; then log_event event=invalid_arguments; exit 2; fi\n"
-      "case \"$1\" in https://*) ;; *) log_event event=blocked_scheme; exit 3 ;; esac\n"
-      "export ANDROID_ROOT=/system\n"
-      "export ANDROID_DATA=/data\n"
-      "export ANDROID_STORAGE=/storage\n"
-      "export ANDROID_ASSETS=/system/app\n"
-      "export ANDROID_ART_ROOT=/apex/com.android.art\n"
-      "export ANDROID_I18N_ROOT=/apex/com.android.i18n\n"
-      "export ANDROID_TZDATA_ROOT=/apex/com.android.tzdata\n"
-      "export ANDROID_RUNTIME_ROOT=/apex/com.android.runtime\n"
-      "export EXTERNAL_STORAGE=/sdcard\n"
-      "PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin\n"
-      "export PATH\n"
-      "unset LD_LIBRARY_PATH LD_PRELOAD\n"
-      "if [ ! -x /system/bin/am ]; then log_event event=am_missing; exit 127; fi\n"
-      "if /system/bin/am start -a android.intent.action.VIEW -d \"$1\" >/dev/null 2>&1; then\n"
-      "  log_event event=handoff_ok\n"
-      "  echo '[ACP_BROWSER] handoff=ok' >&2\n"
+      "case \"$1\" in https://accounts.google.com/*) ;; *) log_event event=blocked_host; exit 3 ;; esac\n"
+      "if [ -z \"$DSH_ACP_BROWSER_URL_FILE\" ]; then log_event event=missing_target; exit 127; fi\n"
+      "umask 077\n"
+      "if printf '%s' \"$1\" > \"$DSH_ACP_BROWSER_URL_FILE\"; then\n"
+      "  log_event event=url_queued\n"
       "  exit 0\n"
       "else\n"
-      "  rc=$?\n"
-      "  log_event \"event=handoff_failed exitCode=$rc\"\n"
-      "  echo \"[ACP_BROWSER] handoff=failed exitCode=$rc\" >&2\n"
-      "  exit \"$rc\"\n"
+      "  log_event event=write_failed\n"
+      "  exit 1\n"
       "fi\n",
       0o755)
     f("etc/apt/apt.conf.d/99dsh-app-proot",''',
-    "fix Android browser handoff environment and add persistent diagnostics")
+    "hand Google OAuth URL from ACP to Flutter without guest Binder access")
 
 replace_once(recipe,
     r'''        "LANG=C.UTF-8", "TERM=xterm-256color", "TMPDIR=/tmp",''',
@@ -1156,6 +1141,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r23}"',
     "bump Android browser handoff environment revision")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r23}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r24}"',
+    "bump app-mediated Google browser handoff revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -1352,13 +1342,13 @@ for marker in (
     '/opt/dsh/antigravity-cli/antigravity',
     'autoInstall: false',
     'antigravityCli',
-    '[ACP_BROWSER] handoff=ok',
-    'ANDROID_DATA=/data',
-    'PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin',
-    'unset LD_LIBRARY_PATH LD_PRELOAD',
-    'event=invoked',
-    'event=handoff_ok',
-    'event=handoff_failed',
+    'DSH_ACP_BROWSER_URL_FILE',
+    'umask 077',
+    'accounts.google.com/*',
+    'dsh-android-browser-handoff.log',
+    'event=url_queued',
+    'event=missing_target',
+    'event=write_failed',
 ):
     if marker not in recipe_text:
         raise SystemExit(f"missing Android integration marker: {marker}")
@@ -2222,7 +2212,7 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r23}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r24}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.24',
