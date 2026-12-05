@@ -877,3 +877,12 @@ Further read-only device/runtime findings:
 - Изучен upstream `tooling/build-apk.sh` из `ccch1mneyyy/dsh-go` на закреплённом commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` (blob SHA `73dfb89351b9fb7382b7420efc95f873806305c1`). Скрипт перед Flutter build проверяет runtime bundle, toolchain и native `tawcroot/build.py`; затем выполняет `flutter build apk --release --flavor arm64 --target-platform android-arm64`, проверяет APK/JNI. CI вызывает его с `--no-companion --side`, поэтому companion pack не нужен. Сам скрипт может быть занят native tawcroot compilation или Flutter/Gradle dependency/build; без job logs определить точный этап нельзя.
 - Workflow step timeout = 60 minutes, retries = 3 (45/90 sec waits). Run пока не показывает timeout/failure, поэтому не отменять его и не делать дублирующий push без результата.
 - APK всё ещё не опубликован и не проверен; артефакт только source ZIP. Следующий шаг — повторно проверить job state/logs/artifacts; при timeout/failure извлечь причину, внести адресное исправление и запустить новый push-run.
+
+
+## Продолжение мониторинга CI #495 (2026-12-06, повторная проверка)
+- Перед обновлением контекст перечитан; исходный blob SHA: 6fccc696a064b03474a9abc107b14f64f91f7518.
+- Run 47578248572 / job 145856502188 всё ещё in_progress. Шаг 30 `Build release arm64 APK with transient-network retries` остаётся in_progress; завершено 28 шагов, failures нет. Шаги 31–36 по-прежнему pending.
+- Повторная проверка artifacts: доступен только source ZIP `dsh-go-russian-upstream-integrated`, artifact ID 15956993201, 457047803 bytes, SHA-256 `9f16bee4838711c4f262393529507053cc65afd537cbba8bfe70ba3635a96175`. APK artifact/release asset пока отсутствует.
+- `fetch_workflow_job_steps` подтвердил полный список шагов и активный шаг 30. Повторный `fetch_workflow_job_logs` завершился GitHub `BlobNotFound` 404 (timestamp 2026-12-05T23:01:21Z), поэтому внутренняя стадия сборки недоступна.
+- Никаких изменений кода, отмены или перезапуска workflow не выполнялось. APK не собран/не подтверждён; live OAuth и установка на телефон не выполнялись.
+- Следующий шаг: повторно проверить завершение шага 30 и дальнейшие проверки/публикацию; при failure извлечь конкретную причину до исправления.
