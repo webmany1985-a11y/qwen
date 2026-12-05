@@ -1,0 +1,296 @@
+# DSH — единый контекст проекта для продолжения работы
+
+Последнее обновление: 2026-12-05 (Europe/Moscow, UTC+3)
+Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
+
+## 1. Что это за проект и конечная цель
+
+Проект — DSH Go (Android, ARM64), русская интеграция и провайдеры моделей, с проверкой реальной работы на телефоне. Рабочая ветка GitHub: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`. Базовый upstream: `https://github.com/ccch1mneyyy/dsh-go`, pinned commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`, DSH Go 1.4.1.
+
+Главная цель — довести проект до реально работающего собранного ARM64 APK, а не просто успешного CI. Пользователь ожидает автономной последовательной работы: изучать репозитории и диагностические архивы, находить причину, проверять исправления, собирать APK и сообщать только подтверждённые результаты. Не спрашивать каждый раз «продолжать ли». Не объявлять функцию исправной только по сборке или smoke test: нужна проверка на реальном устройстве и фактическая работа сценария.
+
+Пользователь предпочитает русский язык и краткие, прямые сообщения. Не просить повторно сведения, которые уже записаны здесь.
+
+## 2. Главные репозитории и ветки
+
+**Основной код / сборка**
+- Repo: `https://github.com/webmany1985-a11y/qwen`
+- Branch: `dsh-go-russian-integration`
+- Основные файлы интеграции: `dsh-go-russian/scripts/`, `dsh-go-russian/patches/`, `.github/workflows/dsh-go-russian-apply.yml`
+- Основной статус/история SIWC: `dsh-go-russian/PROJECT-STATUS-CHATGPT-SIWC-PAUSED.md`
+- Этот master context: `DSH-PROJECT-CONTEXT.md`
+
+**Телефонный канал**
+- Repo: `https://github.com/webmany1985-a11y/telefon-kanal`
+- Branch: `main`
+- README канала: `README.md`
+- Очередь команд: `ochered/`
+- Ответы телефона: `gotovo/`
+- Приложенные/переданные файлы и диагностические выгрузки: `fajly/`
+- APK, размещённые в канале: `apk/`
+
+Не смешивать код основного проекта с телефонным каналом: телефонный репозиторий — почтовый ящик для команд/ответов и файлов, не рабочая копия DSH.
+
+## 3. Доступ к телефону через GitHub Phone Channel — обязательный порядок
+
+Телефонный агент JARVIS периодически читает GitHub-репозиторий и выполняет команды из `ochered/`, затем записывает JSON-ответ в `gotovo/`. Работать через GitHub API/tools, не просить пользователя вручную копировать команды.
+
+### Формат команды
+
+Создавать один JSON-файл на команду, например:
+`ochered/dsh-example-readonly-20261205-1800.json`
+
+Формат:
+```json
+{
+  "id": "dsh-example-readonly-20261205-1800",
+  "sozdano": "2026-12-05T15:00:00Z",
+  "tip": "shell",
+  "telo": "команда оболочки",
+  "menyaet": false,
+  "opisanie": "Краткое понятное описание"
+}
+```
+
+- `tip`: обычно `shell`; допустимые типы также описаны в README канала.
+- Для read-only диагностики ставить `menyaet:false`.
+- Для любых действий, меняющих состояние телефона/файлы/настройки/приложения, требуется явное согласие пользователя; не маскировать такие действия под read-only.
+- У команды есть ограничение по возрасту: старше примерно 10 минут телефон может вернуть `prosrocheno`. Поэтому после отправки быстро проверять результат.
+- Не отправлять дубликат, пока не проверены очередь, ответы и последние коммиты.
+- Команды оболочки писать совместимо с Android Toybox и реальной средой телефона. Не использовать GNU-only опции вроде `find -printf`; на Toybox они могут завершиться ошибкой или дать ложный пустой результат. Использовать `find ... -print`, `stat -c`, простые POSIX конструкции. Сложные вложенные циклы предварительно проверить; ранее одна команда завершилась syntax error из-за лишнего `done`.
+- Для длинных команд не делать чрезмерно сложные shell-однострочники; лучше простые блоки с явными проверками и понятными заголовками вывода.
+- Не выводить секреты, OAuth URLs, коды, токены, email, cookies или содержимое credential-файлов. В логах применять redaction до возврата в GitHub.
+
+### Как получать ответ — важнейшее правило
+
+Главный ключ сопоставления — поле `id` внутри JSON-ответа, а не имя файла. Фактическое имя результата может отличаться от имени файла команды.
+
+1. После создания команды сохранить точное значение `id` и commit SHA.
+2. Сначала искать `gotovo/<id>.json`.
+3. Если 404 — не считать задачу проваленной и не отправлять дубликат. Получить Git tree `https://api.github.com/repos/webmany1985-a11y/telefon-kanal/git/trees/main?recursive=1`, отфильтровать все пути `gotovo/`, затем просмотреть последние commits:
+   `https://api.github.com/repos/webmany1985-a11y/telefon-kanal/commits?per_page=...`
+4. Если имя файла ответа отличается, открыть соответствующий файл в `gotovo/` или diff коммита.
+5. Считать задачу выполненной только после чтения JSON и проверки полей `id`, `vypolneno`, `itog`, `vyvod`.
+6. Возможные итоги: `ok`, `otkloneno`, `prosrocheno`, `oshibka`.
+7. Отсутствие команды в очереди само по себе не доказывает выполнение.
+
+Канал README: `https://github.com/webmany1985-a11y/telefon-kanal/blob/main/README.md`.
+
+## 4. Где на телефоне искать DSH ZIP и логи — не ограничиваться Download
+
+**Подтверждённое основное место диагностических ZIP DSH Go:**
+`/data/media/0/Download/DSH-Go/`
+
+Это то же пользовательское хранилище, что обычно отображается как:
+`/storage/emulated/0/Download/DSH-Go/`
+или `/sdcard/Download/DSH-Go/`.
+
+Искать файлы по маске:
+`dsh-go-diagnostics-*.zip`
+
+Последний подтверждённый full-device inventory от 2026-12-05 обнаружил свежие архивы:
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261205-140048.zip` — 21,858 bytes, 2026-12-05 14:00:49 +0300. Самый новый найденный архив на момент аудита.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261205-003422.zip` — 21,684 bytes, 2026-12-05 00:34:23 +0300.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261204-233208.zip` — 21,327 bytes.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261204-211332.zip` — 20,804 bytes.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261204-172258.zip` — 19,851 bytes.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261204-170308.zip` — 19,769 bytes.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261204-170307.zip` — 19,769 bytes.
+- `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261204-153914.zip` — 19,697 bytes.
+- Более ранние ZIP от 2026-12-04 и 2026-12-03 также перечислены в ответе команды `dsh-phone-full-storage-recursive-zip-audit-readonly-20261205-1650`.
+
+**Не ограничивать поиск этой папкой.** Полный поиск ZIP уже выполнялся по следующим доступным корням:
+- `/storage` — включает внутреннюю память и съёмный том (в том числе обнаруженный SD volume `357E-1DEF`);
+- `/mnt/media_rw` — прямые mount points внешнего накопителя;
+- `/sdcard`;
+- `/data/media/0`;
+- `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files`;
+- `/data/data/io.github.ccch1mneyyy.dsh_app.test/files`;
+- `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/cache`;
+- `/data/user_de/0/io.github.ccch1mneyyy.dsh_app.test/cache`;
+- `/data/user/0/com.jarvis.assistant/files`;
+- `/data/data/com.jarvis.assistant/files`;
+- `/data/user/0/com.jarvis.assistant/cache`;
+- `/data/user_de/0/com.jarvis.assistant/cache`.
+
+На full scan часть `user_de/.../files` оказалась недоступна/отсутствовала — это нужно отмечать как ограничение доступа, а не считать пустой каталог проверенным.
+
+**Другие подтверждённые места с ZIP внутри DSH app rootfs:**
+- `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/tmp/ci-logs.zip`
+- `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/tmp/gh-cli-cache/run-log-*.zip`
+- `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/root/workspace/` — там могут находиться архивы исходников/проектов, не обязательно диагностические.
+- `/data/media/0/Download/jarvis-src/`, `/data/media/0/Download/`, `/storage/357E-1DEF/`, `/mnt/media_rw/357E-1DEF/` — другие найденные ZIP; не считать их автоматически DSH-диагностикой.
+
+**Журналы Antigravity ACP (очень важный путь):**
+`/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/root/.gemini/antigravity-cli/log/acp-server-*.log`
+
+**Журнал DSH runtime:**
+`/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/logs/dsh.log`
+
+При чтении ACP логов использовать только релевантные строки, редактировать URL и token-like values. Не публиковать raw logs.
+
+### Как правильно проверять ZIP
+
+- Сначала полный inventory по всем корням, сортировка по mtime newest-first, вывод даты/размера/полного пути.
+- Учитывать, что `/sdcard`, `/storage/emulated/0` и `/data/media/0` могут быть aliases одного и того же файла. Удалять дубликаты по canonical path/inode или хотя бы нормализовать пути.
+- Отбирать диагностические ZIP по имени и времени, но не исключать неизвестные имена: в архиве могут быть diagnostics под произвольным названием.
+- Проверять целостность через `unzip -t`; состав через `unzip -Z1` или `unzip -l`.
+- Содержимое читать прямо из архива через `unzip -p`, не распаковывать на диск, если это не нужно.
+- Сначала читать `summary.json`, `app-evidence.json`, `app-errors.json`, `engine.log`, `dsh.log`, ACP logs и другие текстовые/JSON файлы. Делать поиск по `antigravity|acp|oauth|browser|callback|cancel|abort|error|exception|model|session|provider|generation|network|timeout`.
+- Redact секреты до записи результата в GitHub. Никогда не читать `settings.json`, credentials, auth caches, token stores или приватные ключи.
+- Не утверждать, что архив проверен, если проверен только его список файлов. В отчёте отдельно указать: inventory, ZIP integrity, entry listing, содержимое, redaction.
+- Последний полный аудит нашёл 105 ZIP-файлов на доступных путях. Среди них были повторы alias путей; это не означает 105 уникальных архивов.
+- Команда `dsh-phone-full-storage-recursive-zip-audit-readonly-20261205-1650` выполнилась успешно и нашла все перечисленные DSH diagnostics ZIP. Следующая простая инвентаризация `dsh-phone-zip-inventory-simple-readonly-20261205-1710` также подтвердила 105 файлов.
+- Самый свежий архив `dsh-go-diagnostics-20261205-140048.zip` поставлен на адресную проверку командой `dsh-latest-diagnostics-zip-inspect-readonly-20261205-1800`; на момент этого checkpoint ответ ещё не проверен.
+
+## 5. Текущее состояние DSH APK / Antigravity ACP
+
+### Основная интеграция
+
+В `dsh-go-russian/scripts/apply-antigravity-acp.py` устанавливается reviewed plugin:
+- upstream reference: `https://github.com/dannndouglas/dsh-antigravity-acp`
+- pinned plugin commit: `bfd18e3`
+- version: 0.3.7
+- official Google Antigravity CLI/ACP, OAuth method `oauth-personal`
+- Android handoff shim: `/usr/local/bin/xdg-open`, запускающий Android ACTION_VIEW через `/system/bin/am`
+- main ACP child environment содержит `DISPLAY: process.env.DISPLAY || ':0'`
+- adapter передаёт DSH history в ACP prompt; задуманное поведение — DSH остаётся источником истории при переключении провайдера.
+
+Официальный Antigravity CLI в установленном Android rootfs:
+`/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/opt/dsh/antigravity-cli/antigravity`
+
+Он является ARM64 ELF и работает через rootfs loader/glibc. Запуск из Android host namespace ошибочно выдавал `No such file or directory`; корректная проверка — через rootfs/chroot. Версия в установленном runtime: 1.5.24. `antigravity acp --help` и ACP v1 `initialize` smoke прошли. Это подтверждает бинарник, loader, stdio и ACP initialize, но НЕ подтверждает OAuth и генерацию.
+
+### Последний CI / APK (важное обновление 2026-12-05)
+
+Непреднамеренно запущенный push workflow #427 завершился успешно:
+- Run ID: `47513987460`
+- Run: `https://github.com/webmany1985-a11y/qwen/actions/runs/47513987460`
+- Commit: `51578c31879c0486dac79024c6a8e44a3b911c4a`
+- Все шаги job `apply-russian-patches` завершились success, включая ACP runtime, rootfs verification, ACP initialize smoke, auth bridge smoke, Android release build, packaged browser-handoff verification и APK hash check.
+- Было применено 112 patches.
+- Release tag: `dsh-go-1.4.1-russian-47513987460`
+- Release: `https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47513987460`
+- APK: `https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47513987460/app-arm64-release.apk`
+- APK size: 306,910,234 bytes.
+- SHA-256 (из GitHub asset digest): `11a970cd714ce7dc9978f8b837abda344bd797011fbaf3baf35b6f029c2bcb4a`
+- Это опубликованный APK, но НЕ доказательство успешного реального Google OAuth на телефоне.
+
+Триггер workflow был непреднамеренным относительно заморозки SIWC: source commit исправлял parser ACP, но push запускает весь workflow. Сейчас run #427 уже завершился success и release опубликован. Не запускать новые builds/release без необходимости и без понимания, что полный workflow включает frozen SIWC diagnostics/tests. Не устанавливать APK на телефон без отдельного явного разрешения.
+
+Установленная на телефоне версия, проверенная до run #427: `1.4.1+12050442`. Новый APK #427 на телефон НЕ установлен; не говорить, что телефон уже обновлён.
+
+### Точная текущая проблема Antigravity login/browser
+
+Пользователь прямо уточнил: **браузер на телефоне вообще не открывается**. Не путать это с ранней ошибочной гипотезой «браузер открылся, но завис». Это последнее прямое наблюдение пользователя.
+
+В source `dsh-go-russian/scripts/apply-antigravity-acp.py` найден parser defect: injected ACP stderr parser искал literal backslash+n вместо реального newline, из-за чего не мог разделить stderr на строки и извлечь OAuth URL для Android browser fallback. Исправление обоих occurrences:
+- commit: `51578c31879c0486dac79024c6a8e44a3b911c4a`
+- CI #427 подтвердил packaged ACP browser-handoff runtime verification success.
+- Но live device browser launch после установки нового APK ещё не проверен. Не объявлять проблему окончательно решённой.
+
+Последние ACP server logs (с устройства, local +0300):
+- `2026-12-05 13:55:10`
+- `2026-12-05 13:57:11`
+- `2026-12-05 13:57:46`
+- `2026-12-05 14:00:40`
+
+В каждом: initialize, authenticate oauth-personal, локальный language server, строка CLI `Opening browser for ACP sign-in`, затем `Sign-in was cancelled` (-32800) через ~34–89 секунд. В логах есть повторные `You are not logged into Antigravity`. Эта строка `Opening browser` — сообщение официального CLI о попытке открыть браузер, не доказательство, что Android реально показал браузер. Пользователь сообщает, что не показал. Нет доказательства успешного callback, авторизации или генерации.
+
+ACP cancellation может быть инициирован как отменой пользователя, так и AbortSignal/lifetime disposal в DSH adapter. Source adapter передаёт DSH AbortSignal в ACP authenticate; timeout по умолчанию 600 секунд, а observed cancel происходил раньше. Причина host abort пока не установлена. Не патчить cancellation/timeout вслепую.
+
+DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/browser markers, хотя installed client.js имеет markers; текущая diagnostic callback, вероятно, не попадает в этот log sink. Требуется разобраться с logger wiring/cancellation lifecycle только после просмотра свежего ZIP и подтверждения browser handoff.
+
+### PRoot и Android Activity Manager
+
+- `/system/bin/am` присутствует и исполняемый в Android host namespace.
+- В физическом каталоге rootfs `<rootfs>/system/bin/am` файла нет, но это не дефект: PRoot показывает bind-mounted host `/system`.
+- Pinned DSH source launch manifest содержит `-b /system` и `-b /apex`; активный PRoot process подтверждал `system_bind=present`.
+- Не менять PRoot binds на основании отсутствия файла в физическом rootfs.
+- Реальный `am start` в рамках read-only диагностики не запускался. Нужна проверка после разрешённого пользователем обновления/тестирования.
+
+## 6. ChatGPT SIWC — ЗАМОРОЖЕН
+
+Прямое указание пользователя от 2026-12-03: остановить работу по ChatGPT SIWC. Разрешены только read-only диагностика и аудит исходников. Не менять SIWC code, не запускать отдельные SIWC builds, не публиковать APK для SIWC, пока пользователь явно не возобновит работу.
+
+Ветка содержит patch series и длинную историю экспериментов, полный stopping point описан в:
+`dsh-go-russian/PROJECT-STATUS-CHATGPT-SIWC-PAUSED.md`
+
+Ключевые факты:
+- ранее SIWC проходил callback listener/state/code acceptance и token exchange start, но не доходил до identity verification/grant save;
+- наблюдались `invalid_grant`, network/timeout failures; региональные сообщения пользователь считает случайными совпадениями и включает VPN — не считать регион первопричиной;
+- точный root cause не доказан;
+- тесты/patches, которые не доказали исправление, не выдавать за fix;
+- не читать settings.json, credentials или token files;
+- run #427 был непреднамеренным full workflow после ACP parser commit и завершился success. Это не является разрешением возобновить SIWC. Дальше SIWC остаётся frozen.
+
+## 7. Gemini / Antigravity и Qwen — продуктовые ограничения
+
+Пользовательский критерий:
+- Gemini и Qwen должны быть обычными выбираемыми провайдерами в существующем DSH model picker, внутри текущего диалога, с историей/контекстом DSH.
+- Не отдельный чат, не простой WebView, не открытие стороннего приложения как подмена интеграции.
+- Бесплатная личная учётная запись, официальный browser sign-in, без API keys, без платных тарифов/API.
+- Если нельзя соблюсти официальные правила и технические ограничения, честно пометить интеграцию blocked.
+
+**Gemini / Antigravity**
+- Google Antigravity поддерживает официальный ACP интерфейс; допустимая архитектура — unmodified official harness через ACP, не извлечение OAuth tokens и не raw model proxy.
+- Primary reference plugin: `dannndouglas/dsh-antigravity-acp` 0.3.7, commit `bfd18e3`.
+- Android ARM64/PRoot compatibility теперь подтверждена build-time/runtime smoke на устройстве для CLI 1.5.24; live browser handoff, auth and generation ещё не подтверждены.
+- DSH conversation history должен оставаться source of truth; ACP prompt adapter строит контекст из DSH history. Проверять continuity across provider switches.
+- Не копировать Antigravity credentials, не реализовывать private OAuth, не превращать официальный harness в raw proxy.
+
+**Qwen Chat**
+- Цель — обычный Qwen Chat, не Qwen Code.
+- На момент исследования не найден документированный бесплатный third-party model-provider OAuth/API для обычного Qwen Chat.
+- Условия Qwen запрещают автоматизированное взаимодействие с consumer chat. Не использовать private endpoints, cookies, browser automation или WebView под видом model backend.
+- Считать Qwen Chat blocked, пока Qwen не предоставит официальный разрешённый бесплатный интерфейс.
+
+Источники и более подробные архитектурные заметки находятся в `dsh-go-russian/PROJECT-STATUS-CHATGPT-SIWC-PAUSED.md`.
+
+## 8. Безопасность и правила работы
+
+- Не устанавливать APK, не запускать OAuth/browser flows, не менять телефонные настройки/данные без явного согласия пользователя.
+- Read-only diagnostics допустимы через телефонный канал; не использовать их для скрытого изменения состояния.
+- Не читать приватные credential files, `settings.json`, токены, cookies, auth caches, private keys.
+- Не помещать секреты в GitHub, issue, build log или пользовательский ответ.
+- Не запускать новые build/release, если задача может быть решена source audit/read-only; помнить, что push в branch автоматически запускает workflow.
+- Перед source patch: доказать причину, найти точный кодовый путь, сделать минимальное изменение, добавить проверку parser/runtime behavior, проверить generated output. Не делать blind patches.
+- Сначала прочитать свежие device logs/diagnostic ZIP, затем формулировать root cause.
+- Разделять в отчётах: source-level fact, CI/build fact, installed-device fact, user-reported fact, hypothesis.
+- Не считать `localhost` в логах доказательством запуска браузера или получения callback.
+- Не считать `Opening browser` доказательством фактического Android intent success.
+- Не считать `Sign-in was cancelled` доказательством, что пользователь нажал Cancel: это также может быть propagated AbortSignal.
+- Не считать успешный build доказательством, что новый APK установлен или что OAuth/generation работает.
+
+## 9. Последние phone-channel задачи и их статус
+
+- `dsh-phone-full-storage-recursive-zip-audit-readonly-20261205-1635` — первая попытка, завершилась shell syntax error (лишний done), не дала inventory.
+- `dsh-phone-full-storage-recursive-zip-audit-readonly-20261205-1650` — успешный full scan, выполнен 2026-12-05 14:24:26 local. Нашёл свежие DSH diagnostic ZIP по полному storage и app roots.
+- `dsh-phone-zip-inventory-simple-readonly-20261205-1710` — успешная простая inventory, 105 ZIP files (с alias duplicates).
+- `dsh-antigravity-latest-acp-log-extract-readonly-20261205-1605` — успешный redacted extract четырёх ACP logs. Содержит CLI browser-open intent line, затем cancellations; не доказывает реальный browser launch/callback.
+- `dsh-latest-diagnostics-zip-inspect-readonly-20261205-1800` — отправлена команда для целевой проверки самого свежего ZIP `dsh-go-diagnostics-20261205-140048.zip`; ответ требуется проверить в `gotovo/` по ID.
+
+## 10. Что делать дальше (продолжать без повторного опроса)
+
+1. Проверить ответ телефона для `dsh-latest-diagnostics-zip-inspect-readonly-20261205-1800`. Найти файл в `gotovo/` по JSON id, не предполагать имя. Разобрать свежий ZIP, сравнить с предыдущими и извлечь только redacted релевантные ошибки/события.
+2. По свежему архиву определить точное состояние установленного APK, runtime, browser fallback parser, ACP process/cancellation. Не читать секреты.
+3. Сверить текущий branch head и release #427. APK #427 опубликован, но не установлен на телефоне. Не устанавливать без явного разрешения.
+4. После пользовательского разрешения на установку/тестирование проверить реальный Android browser handoff. Важно разделить: parser обнаружил URL → shim вызван → Android am start вернул успех → browser действительно показан → пользователь завершил OAuth → ACP authenticate завершился success → модель сделала generation.
+5. Если браузер всё ещё не открывается, добавить безопасные stage diagnostics на стороне shim/host, убедившись, что logger sink реально сохраняет их. Не печатать OAuth URL целиком и не хранить state/code.
+6. Исследовать DSH AbortSignal/disposal lifecycle только по свежим correlated logs; не менять timeout без доказательств.
+7. SIWC держать frozen. Qwen Chat держать blocked до официального интерфейса.
+8. После каждой существенной проверки обновлять этот файл (и при необходимости подробный SIWC status file) новым commit, чтобы следующий чат начинал с актуального состояния.
+
+---
+
+## 11. Короткий индекс ключевых URL
+
+- Основной repo: https://github.com/webmany1985-a11y/qwen
+- Рабочая ветка: https://github.com/webmany1985-a11y/qwen/tree/dsh-go-russian-integration
+- Master context: https://github.com/webmany1985-a11y/qwen/blob/dsh-go-russian-integration/DSH-PROJECT-CONTEXT.md
+- Подробный SIWC status: https://github.com/webmany1985-a11y/qwen/blob/dsh-go-russian-integration/dsh-go-russian/PROJECT-STATUS-CHATGPT-SIWC-PAUSED.md
+- Phone channel: https://github.com/webmany1985-a11y/telefon-kanal
+- Phone channel README: https://github.com/webmany1985-a11y/telefon-kanal/blob/main/README.md
+- Последний build run #427: https://github.com/webmany1985-a11y/qwen/actions/runs/47513987460
+- Последний APK release #427: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47513987460
+- Antigravity ACP plugin reference: https://github.com/dannndouglas/dsh-antigravity-acp
