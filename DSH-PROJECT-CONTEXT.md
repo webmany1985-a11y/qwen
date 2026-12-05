@@ -827,3 +827,10 @@ Further read-only device/runtime findings:
 - Intermediate source artifact dsh-go-russian-upstream-integrated is present (artifact ID 15956993201, 457047803 bytes). This is only source tree, not an APK.
 - Step 21 Build arm64 Android runtime is currently in_progress; no failure reported. Subsequent ACP runtime verification, browser shim, ACP CLI/auth smoke, NDK/signing, release APK build, engine regression, packaged handoff, SHA-256 and release upload remain pending.
 - Job logs endpoint intermittently returns BlobNotFound/404 while job is active; use workflow job steps and artifact listing for progress. Do not treat source artifact as APK.
+
+## Возобновление мониторинга CI #495 (2026-12-06, 01:44 Europe/Moscow)
+- После возобновления чата перечитан актуальный DSH-PROJECT-CONTEXT.md; исходный blob SHA перед записью: 76c7314b6c2a89e6070480548f04f8fef3ca78dd.
+- Повторная проверка run 47578248572 / job 145856502188 подтверждает: job всё ещё in_progress, шаг 21 Build arm64 Android runtime остаётся in_progress; 19 шагов завершены успешно, failures отсутствуют.
+- Шаги 22–36 (проверка ACP в Android runtime, browser shim, ACP initialize/auth smoke, NDK/signing, release APK build, engine regression, packaged handoff, APK/SHA verification, SIWC verification, upload и direct download) пока pending.
+- Артефакты run #495: присутствует только промежуточный source ZIP dsh-go-russian-upstream-integrated, ID 15956993201, 457047803 bytes, digest SHA-256 9f16bee4838711c4f262393529507053cc65afd537cbba8bfe70ba3635a96175. Это не APK.
+- На этом checkpoint никаких новых изменений исходников не вносилось; runtime build ещё выполняется. Следующий шаг — повторно проверить job steps и продолжить до фактической проверки APK. Live Google OAuth/device browser test и установка APK на телефон не выполнялись.
