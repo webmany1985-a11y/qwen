@@ -16,18 +16,18 @@ try {
   const fakeAmSource = [
     '#!/bin/sh',
     '{',
-    "  printf 'ANDROID_DATA=%s\\\\n' \"\${ANDROID_DATA-unset}\"",
-    "  printf 'ANDROID_ROOT=%s\\\\n' \"\${ANDROID_ROOT-unset}\"",
-    "  printf 'ANDROID_STORAGE=%s\\\\n' \"\${ANDROID_STORAGE-unset}\"",
-    "  printf 'PATH=%s\\\\n' \"$PATH\"",
-    "  printf 'LD_LIBRARY_PATH=%s\\\\n' \"\${LD_LIBRARY_PATH-unset}\"",
-    "  printf 'LD_PRELOAD=%s\\\\n' \"\${LD_PRELOAD-unset}\"",
+    "  printf 'ANDROID_DATA=%s\\n' \"\${ANDROID_DATA-unset}\"",
+    "  printf 'ANDROID_ROOT=%s\\n' \"\${ANDROID_ROOT-unset}\"",
+    "  printf 'ANDROID_STORAGE=%s\\n' \"\${ANDROID_STORAGE-unset}\"",
+    "  printf 'PATH=%s\\n' \"$PATH\"",
+    "  printf 'LD_LIBRARY_PATH=%s\\n' \"\${LD_LIBRARY_PATH-unset}\"",
+    "  printf 'LD_PRELOAD=%s\\n' \"\${LD_PRELOAD-unset}\"",
     '} > "$DSH_AM_SMOKE_MARKER"',
     '[ "$#" -eq 5 ] || exit 90',
     '[ "$1" = start ] && [ "$2" = -a ] && [ "$3" = android.intent.action.VIEW ] && [ "$4" = -d ] || exit 91',
     "[ \"$5\" = 'https://example.invalid/oauth?state=DO_NOT_LOG' ] || exit 92",
     'exit "${DSH_AM_SMOKE_EXIT:-0}"',
-  ].join('\\n');
+  ].join('\n');
   await writeFile(fakeAm, fakeAmSource);
   await chmod(fakeAm, 0o755);
   const rewritten = original.replaceAll('/system/bin/am', fakeAm);
