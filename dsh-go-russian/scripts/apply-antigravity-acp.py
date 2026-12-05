@@ -1022,13 +1022,13 @@ once(installer_path, old_installer, new_installer, "instrument and retry officia
 # snapshot without exposing any path, environment value, prompt or credential.
 adapter_path = index_path.parent / "adapter.js"
 
-once(adapter_path,
-    """        catch (error) {
+adapter_source = adapter_path.read_text(encoding="utf-8")
+adapter_catch = """        catch (error) {
             await client.reset();
             throw classify(error);
         }
-        finally {""",
-    """        catch (error) {
+        finally {"""
+adapter_catch_replacement = """        catch (error) {
             const reason = typeof error?.code === 'string' && /^[A-Z0-9_]{1,48}$/.test(error.code)
                 ? error.code
                 : (typeof error?.name === 'string' ? error.name.toUpperCase() : 'UNKNOWN');
@@ -1041,8 +1041,10 @@ once(adapter_path,
             }
             throw classify(error);
         }
-        finally {""",
-    "preserve Google login failure across cleanup")
+        finally {"""
+if adapter_source.count(adapter_catch) != 2:
+    raise SystemExit(f"preserve Google login failure across cleanup: expected two login catch blocks, found {adapter_source.count(adapter_catch)}")
+adapter_path.write_text(adapter_source.replace(adapter_catch, adapter_catch_replacement), encoding="utf-8")
 once(adapter_path,
     """            idleToolProcesses: this.tools.idle,
         };""",
