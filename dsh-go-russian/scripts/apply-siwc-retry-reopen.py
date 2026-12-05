@@ -189,6 +189,7 @@ diag_replacement = """test('token endpoint diagnostics retain safe error metadat
   const auths = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
     error: { code: 'invalid_grant', message: 'private response detail must not be logged' },
+    error_description: 'The code_verifier does not match the authorization request.',
   }), { status: 400, headers: { 'x-request-id': 'req_safe-123' } }) })
   const browserFlows = []
   await assert.rejects(f.oauth.signIn({
