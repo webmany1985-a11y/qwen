@@ -439,13 +439,21 @@ once(client_path,
                                 cwd: this.cwd ?? '/tmp',
                                 stdio: { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' },
                                 graceMs: this.config.disposeGraceMs,
-                                env: Object.fromEntries([
-                                    'HOME', 'PATH', 'TMPDIR', 'BROWSER', 'LANG', 'LC_ALL',
-                                    'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
-                                    'LD_LIBRARY_PATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
-                                    'NODE_EXTRA_CA_CERTS', 'TZ',
-                                ].filter((key) => typeof process.env[key] === 'string')
-                                  .map((key) => [key, process.env[key]])),
+                                env: {
+                                    ...Object.fromEntries([
+                                        'HOME', 'PATH', 'TMPDIR', 'BROWSER', 'LANG', 'LC_ALL',
+                                        'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
+                                        'LD_LIBRARY_PATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+                                        'NODE_EXTRA_CA_CERTS', 'TZ',
+                                    ].filter((key) => typeof process.env[key] === 'string')
+                                      .map((key) => [key, process.env[key]])),
+                                    // The opener runs inside the Android-backed PRoot namespace.
+                                    // Preserve the Android shell environment needed by /system/bin/am.
+                                    DISPLAY: process.env.DISPLAY || ':0',
+                                    ANDROID_ROOT: process.env.ANDROID_ROOT || '/system',
+                                    ANDROID_DATA: process.env.ANDROID_DATA || '/data',
+                                    ANDROID_STORAGE: process.env.ANDROID_STORAGE || '/storage',
+                                },
                             });
                             opener.stdin?.end();
                             opener.stdout?.resume();
@@ -959,6 +967,9 @@ for path, marker in (
     (client_path, '[ACP_DIAG] failure stage='),
     (client_path, "'BROWSER'"),
     (client_path, "'HOME', 'PATH', 'TMPDIR'"),
+    (client_path, "DISPLAY: process.env.DISPLAY || ':0'"),
+    (client_path, "ANDROID_ROOT: process.env.ANDROID_ROOT || '/system'"),
+    (client_path, "ANDROID_DATA: process.env.ANDROID_DATA || '/data'"),
     (client_path, "PYTHONUNBUFFERED: '1'"),
     (client_path, "AGY_CLI_DISABLE_AUTO_UPDATE: '1'"),
     (client_path, 'this.lastExit = {'),
