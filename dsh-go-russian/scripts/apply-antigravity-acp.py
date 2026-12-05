@@ -427,25 +427,12 @@ env_new = """                env: {
                     ...Object.fromEntries([
                         'HOME', 'PATH', 'TMPDIR', 'BROWSER', 'LANG', 'LC_ALL',
                         'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
-                        'LD_LIBRARY_PATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
-                        'NODE_EXTRA_CA_CERTS', 'TZ',
+                        'SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_EXTRA_CA_CERTS', 'TZ',
                     ].filter((key) => typeof process.env[key] === 'string')
                       .map((key) => [key, process.env[key]])),
-                    // The official ACP OAuth handler refuses headless Linux before
-                    // invoking xdg-open unless DISPLAY is present. This is not an
-                    // X server: our packaged xdg-open forwards HTTPS to Android's
-                    // ACTION_VIEW browser, including the localhost OAuth callback.
+                    // ACP hands the Google URL to the private temp file; Flutter opens it.
                     DISPLAY: process.env.DISPLAY || ':0',
-                    // The xdg-open shim launches Android's app_process through am.
-                    ANDROID_ROOT: '/system',
-                    ANDROID_DATA: '/data',
-                    ANDROID_STORAGE: '/storage',
-                    ANDROID_ASSETS: '/system/app',
-                    ANDROID_ART_ROOT: '/apex/com.android.art',
-                    ANDROID_I18N_ROOT: '/apex/com.android.i18n',
-                    ANDROID_TZDATA_ROOT: '/apex/com.android.tzdata',
-                    ANDROID_RUNTIME_ROOT: '/apex/com.android.runtime',
-                    EXTERNAL_STORAGE: '/sdcard',
+                    DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile,
                     AGY_CLI_DISABLE_AUTO_UPDATE: '1',
                     PYTHONUNBUFFERED: '1',
                 },"""
@@ -453,7 +440,7 @@ if source.count(env_old) != 1:
     raise SystemExit(f"expected one ACP subprocess environment block, found {source.count(env_old)}")
 source = source.replace(env_old, env_new, 1)
 client.write_text(source, encoding="utf-8")
-for path, marker in ((adapter, "async login(signal)"), (index, "antigravity-login"), (index, "llm/adapters-updated")):
+for path, marker in ((adapter, "async beginLogin(signal)"), (index, "antigravity-login-finish"), (index, "llm/adapters-updated")):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP login marker {marker} in {path}")
 print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
@@ -479,6 +466,19 @@ def once(path, old, new, label):
         raise SystemExit(f"{label}: expected exactly one marker in {path}, found {count}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
+once(client_path,
+    "import { mkdtemp, rm } from 'node:fs/promises';\\n",
+    "import { mkdtemp, readFile, rm, unlink } from 'node:fs/promises';\\n",
+    "add private OAuth URL file reader")
+once(client_path,
+    "      this.cwd = cwd;\\n",
+    "      this.cwd = cwd;\\n      this.browserUrlFile = join(this.cwd, 'browser-url.txt');\\n      await unlink(this.browserUrlFile).catch(() => {});\\n",
+    "create private Google browser URL handoff file")
+once(client_path,
+    "  async reset() {\\n    if (this.stopping) return this.stopping;\\n",
+    "  async reset() {\\n    if (this.stopping) return this.stopping;\\n    this.loginController?.abort();\\n    this.loginController = undefined;\\n    this.pendingAuthentication = undefined;\\n    if (this.browserUrlFile) await unlink(this.browserUrlFile).catch(() => {});\\n",
+    "abort and clean pending ACP login")
+
 # A diagnostic code is an enum-like code only. Never log exception messages,
 # causes, paths, stderr, OAuth URLs, headers, or environment contents.
 once(client_path,
@@ -500,6 +500,9 @@ function diagnosticCode(error) {
 once(client_path,
     "    processStarts = 0;\n",
     """    processStarts = 0;
+    browserUrlFile;
+    pendingAuthentication;
+    loginController;
     lastStage = 'idle';
     lastFailure;
     lastExit;
@@ -698,31 +701,70 @@ once(client_path,
         await this.bounded(this.connection.agent.request(methods.agent.authenticate, { methodId: method.id }), this.config.authTimeoutMs, signal);
         this.authentications++;
     }""",
-    """    async login(signal) {
+    """    async beginLogin(signal) {
+        await this.start(signal);
+        if (this.pendingAuthentication)
+            throw acpError('A Google sign-in is already pending.', 'ACP_AUTH_IN_PROGRESS');
+        const method = this.initializeResult?.authMethods?.find((m) => m.id === this.config.auth);
+        if (!method || ('type' in method && method.type === 'terminal'))
+            throw acpError('This server does not advertise protocol-driven Google OAuth.', 'ACP_AUTH_UNSUPPORTED');
+        this.loginController = new AbortController();
+        const authentication = this.bounded(
+            this.connection.agent.request(methods.agent.authenticate, { methodId: method.id }),
+            this.config.authTimeoutMs,
+            this.loginController.signal,
+        ).then(() => { this.authentications++; });
+        this.pendingAuthentication = authentication;
+        authentication.catch(() => {});
+        this.lastStage = 'oauth_authenticate';
+        this.notify('[ACP_DIAG] stage=oauth_authenticate method=oauth-personal');
         try {
-            await this.start(signal);
-            this.lastBrowserHandoff = undefined;
-            this.lastOauthUrlEmitted = false;
-            this.lastStage = 'auth_methods';
-            const method = this.initializeResult?.authMethods?.find((m) => m.id === this.config.auth);
-            const available = !!method && !('type' in method && method.type === 'terminal');
-            this.notify('[ACP_DIAG] stage=auth_methods oauthPersonalAvailable=' + available);
-            if (!available)
-                throw acpError('This server does not advertise protocol-driven oauth-personal authentication.', 'ACP_AUTH_UNSUPPORTED');
-            this.lastStage = 'oauth_authenticate';
-            this.notify('[ACP_DIAG] stage=oauth_authenticate method=oauth-personal');
-            await this.bounded(this.connection.agent.request(methods.agent.authenticate, { methodId: method.id }), this.config.authTimeoutMs, signal);
-            this.authentications++;
-            this.lastStage = 'authenticated';
-            this.lastFailure = undefined;
-            this.notify('[ACP_DIAG] stage=authenticated');
+            return await this.waitForBrowserUrl(signal);
         }
         catch (error) {
-            const reason = diagnosticCode(error);
-            this.lastFailure = this.lastStage + ':' + reason;
-            this.notify('[ACP_DIAG] login_failed stage=' + this.lastStage + ' reason=' + reason);
+            await this.cancelLogin();
             throw classify(error);
         }
+    }
+    async waitForBrowserUrl(signal) {
+        if (!this.browserUrlFile)
+            throw acpError('The private Google browser handoff file is unavailable.', 'ACP_BROWSER_URL_MISSING');
+        const deadline = Date.now() + 15000;
+        while (Date.now() < deadline) {
+            if (signal?.aborted) throw aborted();
+            try {
+                const raw = (await readFile(this.browserUrlFile, 'utf8')).trim();
+                await unlink(this.browserUrlFile).catch(() => {});
+                if (!raw || raw.length > 8192)
+                    throw acpError('The Google authorization URL is invalid.', 'ACP_BROWSER_URL_INVALID');
+                const url = new URL(raw);
+                if (url.protocol !== 'https:' || url.hostname !== 'accounts.google.com' || url.username || url.password)
+                    throw acpError('The Google authorization URL host is not allowed.', 'ACP_BROWSER_URL_INVALID');
+                return url.toString();
+            }
+            catch (error) {
+                if (error?.code !== 'ENOENT') throw error;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        throw acpError('The official ACP server did not hand off a Google authorization URL.', 'ACP_BROWSER_URL_MISSING');
+    }
+    async finishLogin(signal) {
+        if (!this.pendingAuthentication)
+            throw acpError('There is no pending Google sign-in.', 'ACP_AUTH_NOT_STARTED');
+        await this.bounded(this.pendingAuthentication, this.config.authTimeoutMs, signal);
+        this.pendingAuthentication = undefined;
+        this.loginController = undefined;
+        this.lastStage = 'authenticated';
+        this.lastFailure = undefined;
+        this.notify('[ACP_DIAG] stage=authenticated');
+    }
+    async cancelLogin() {
+        this.loginController?.abort();
+        await this.reset();
+    }
+    async login(signal) {
+        throw acpError('Start Google sign-in from DSH Settings or the model picker.', 'ACP_AUTH_REQUIRED');
     }""",
     "instrument Google OAuth protocol")
 once(client_path,
