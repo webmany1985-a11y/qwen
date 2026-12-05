@@ -491,3 +491,37 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 - APK asset: app-arm64-release.apk; size 306,866,999 bytes; GitHub release digest SHA-256 `db6fe69418dbecaa564daef68713b94df94f4318d32eb4de7c58d0a434c16e51`.
 - SHA256SUMS asset also published. Workflow artifact `dsh-go-1.4.1-russian-arm64-apk` exists and is not expired (305,630,410 bytes).
 - This confirms successful build, packaged handoff verification, and release publication. It does NOT prove that ACP actually launches Chrome or completes Google OAuth on the user's device. Do not mark login fixed until a separately authorized live device test succeeds. APK has not been installed by this build step; device mutation still requires explicit user consent.
+
+
+## 2026-12-05 — unified provider diagnostics and confirmed Gemini startup failure
+
+Latest verified device ZIP:
+- /storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261205-212650.zip
+- Generated at 2026-12-05T18:26:50Z, 22,682 bytes; unzip -t passed.
+- App 1.4.1, versionCode 12060136; runtime r22-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-24f4df2a42db, running, no runtime-level error.
+- This is the runtime built for release #429.
+
+**Confirmed Gemini/Antigravity blocker:** engine.log contains twice:
+llm-antigravity-acp ... failed to import: SyntaxError: Invalid or unexpected token
+This occurs during DSH startup/plugin activation, before OAuth/browser handoff. Therefore the #429 browser fallback patch did not resolve Gemini; ACP adapter module is not being loaded. Do not retry OAuth until the import syntax failure is fixed.
+- Previous CI checked syntax only for dist/acp/client.js and dist/index.js, not every imported JavaScript dependency.
+- Updated apply-antigravity-acp.py to run node --check over every *.js file in the installed ACP package, so CI can identify the exact invalid module.
+- This check is in the new build run #436 and has not yet been confirmed successful.
+
+**DeepSeek observation (not Qwen):**
+- Requests to /auth-api/v0/users/current return HTTP 403 while the model catalogue still loads 2 models.
+- Runtime log shows multiple resolver updates from different network sources. Do not assume DNS is the cause; the observed 403 is an upstream response and its app error is labelled network.
+- Qwen Chat has not been integrated or tested. Do not equate DeepSeek account/provider with Qwen.
+
+**Unified diagnostics changes now in source:**
+- New dsh-go-russian/scripts/apply-provider-auth-diagnostics.py is invoked by the build workflow.
+- Diagnostics ZIP now gains providers.json with separate Claude, Gemini/Antigravity, ChatGPT SIWC and Qwen event summaries. It records only allowlisted event categories/counts and coarse last state; it never includes raw log lines, URLs, response bodies, account identifiers or credentials.
+- Android DiagnosticsPlugin.engineLog additionally reads the six newest ACP server log tails and emits only safe event counters (browser-open request, OAuth URL emitted, sign-in cancelled, not authenticated, authenticated/session/initialize). No raw ACP server log content is exported.
+- Regression tests cover all four provider buckets, Gemini import failures, browser/OAuth stages, ChatGPT token/grant stages, Qwen model-list failures and secret exclusion.
+- CI run #436, run ID 47554600703, head commit 15625bb76c6f5a4b5b4fac1521f0c09eec5664c1: OAuth bridge/SIWC tests passed; unified provider diagnostics regression test passed. Remaining localization, ACP syntax/runtime, APK build and packaged checks were still running at last inspection.
+- Earlier diagnostic test run #434 failed one Qwen classification assertion; it was corrected by matching Qwen labels and timeout categories directly. Run #434 is obsolete and must not be treated as final status.
+
+**One-shot verification boundary:**
+- Exporting a ZIP is read-only and does not initiate OAuth, refresh tokens, or send model prompts.
+- The provider report can establish which stages actually occurred and where they stopped; it cannot prove successful live sign-in or generation unless those events were performed and logged.
+- After the new APK is built, install/update and live provider tests still require explicit user approval. Test each supported provider once, then export one ZIP and diagnose all results together.
