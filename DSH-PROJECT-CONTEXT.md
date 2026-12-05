@@ -674,3 +674,13 @@ Further read-only device/runtime findings:
 - Runtime recipe revision bumped to r24 to force the patched rootfs to be installed. The app still has #445 installed; no new APK is available yet.
 - Current branch head at this checkpoint: d74fb74e3c7e4c96715046d0c836c1a65f5b1f1e. GitHub Actions run #466 (ID 47567786094) is in progress: https://github.com/webmany1985-a11y/qwen/actions/runs/47567786094. Wait for its source patch, runtime, Flutter, and APK checks before publishing.
 - Do not run live OAuth or open the browser from the device without separate explicit approval. The URL handoff and CLI behavior can be fully tested in CI with a fake opener; live Google authorization remains a separate device test.
+
+
+## 2026-12-06 — исправление CI-патча ACP doctor
+
+- CI run #485 (run ID 47570206212) дошёл до сборки Android runtime и остановился на self-check: патч пытался зарегистрировать команду antigravity-doctor в dist/index.js по маркеру, которого нет в pinned официальном ACP-модуле dannndouglas/dsh-antigravity-acp commit bfd18e3.
+- Проверка upstream dist/index.js подтвердила, что это короткий entrypoint, который только экспортирует apply() и регистрирует adapter; командный API внедряется отдельным runtime patch. Поэтому добавление doctor-команды этим способом было ошибочным.
+- Удалён неверный doctor insertion и его ложный self-check, не отключая остальные проверки безопасности и сборки.
+- Исправление commit 33c31f4930539b5b86612de1e641b48d79054942.
+- Новый CI run #487 (ID 47570641732) запущен на этом commit. На момент записи checkout/Flutter setup прошли; идут регрессионные проверки до runtime и APK. APK ещё не собран.
+- OAuth/browser handoff smoke tests используют fake xdg-open, проверяют только host Google и private file permissions; реальный вход/браузер на телефоне не запускался.
