@@ -844,3 +844,11 @@ Further read-only device/runtime findings:
 - Job logs endpoint пока возвращает BlobNotFound 404 во время выполнения; статусы шагов и artifacts доступны.
 - Разрешение пользователя относится к продолжению автономной работы; live Google OAuth и фактическая установка/запуск на телефоне будут выполняться только если соответствующий телефонный канал доступен и действия безопасно отделимы от публикации APK. Не утверждать успешный live OAuth без результата с устройства.
 - Следующий шаг: дождаться release build, затем engine-upgrade regression, packaged handoff, APK signature/ABI/hash, SIWC verification, upload и direct download. После выпуска — проверить артефакт и при наличии безопасного канала продолжить устройство.
+
+
+## Дополнительная проверка release build CI #495 (2026-12-06)
+- Повторные запросы GitHub Actions подтверждают: run 47578248572 / job 145856502188 остаётся in_progress; шаг 30 Build release arm64 APK with transient-network retries продолжает выполняться.
+- Шаги 21–29 завершены успешно, включая ARM64 runtime, ACP provider/browser shim/CLI initialize/auth bridge smoke, NDK, signing configuration и resilient Maven setup. Failure steps отсутствуют.
+- Шаги 31–36 (engine-upgrade regression, packaged ACP browser handoff, APK metadata/SHA verification, SIWC-in-APK, artifact upload, direct download publication) пока pending.
+- Артефакты run #495 по-прежнему содержат только промежуточный source ZIP; APK ещё не доступен. Job logs endpoint возвращает BlobNotFound 404 во время выполнения, поэтому прогресс подтверждается по job step statuses.
+- Следующий шаг без запроса дополнительного подтверждения: продолжить наблюдение за шагами 30–36 и после появления APK проверить asset, ARM64 ABI, подпись, SHA-256 и ссылку скачивания. Затем проверить доступный телефонный канал для установки/проверки с учётом того, что smoke test не доказывает live Google OAuth.
