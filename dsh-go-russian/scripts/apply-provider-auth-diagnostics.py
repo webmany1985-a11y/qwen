@@ -92,7 +92,23 @@ replace_once(
       if (matched.isEmpty) continue;
 
       String? event;
-      if (line.contains('handoff=ok') || line.contains('browser_handoff_ok')) {
+      final attemptFailure = RegExp(r'attempt_failed.*code=([a-z0-9_]+)').firstMatch(line);
+      if (line.contains('failed to import') || line.contains('syntaxerror')) {
+        event = 'provider_module_import_failed';
+      } else if (attemptFailure != null) {
+        final code = attemptFailure.group(1)!;
+        const safeCodes = {'region_not_supported', 'network', 'invalid_grant', 'invalid_client',
+          'callback_unavailable', 'notification_failed', 'timeout', 'cancelled', 'authorization_rejected'};
+        event = safeCodes.contains(code) ? 'authentication_failed_$code' : 'authentication_attempt_failed';
+      } else if (line.contains('sign-in started') || line.contains('attempt_started id=')) {
+        event = 'authentication_attempt_started';
+      } else if (line.contains('login method')) {
+        event = 'login_method_selected';
+      } else if (line.contains('authorize page at') || line.contains('browser_authorize_notice')) {
+        event = 'browser_authorize_notice';
+      } else if (line.contains('failed (') || line.contains('sign-in failed')) {
+        event = 'authentication_attempt_failed';
+      } else if (line.contains('handoff=ok') || line.contains('browser_handoff_ok')) {
         event = 'browser_handoff_succeeded';
       } else if (line.contains('handoff=failed') || line.contains('browser_handoff_failed') ||
           line.contains('browser_fallback_failed')) {
@@ -122,6 +138,12 @@ replace_once(
         event = 'token_exchange_started';
       } else if (line.contains('token_exchange_succeeded')) {
         event = 'token_exchange_succeeded';
+      } else if (line.contains('token_exchange_failed_region_not_supported')) {
+        event = 'token_exchange_failed_region_not_supported';
+      } else if (line.contains('token_exchange_failed_invalid_grant')) {
+        event = 'token_exchange_failed_invalid_grant';
+      } else if (line.contains('token_exchange_failed_network')) {
+        event = 'token_exchange_failed_network';
       } else if (line.contains('token_exchange_failed') || line.contains('token_endpoint_failure')) {
         event = 'token_exchange_failed';
       } else if (line.contains('identity_verified')) {
@@ -140,8 +162,6 @@ replace_once(
       } else if (line.contains('generation_succeeded') || line.contains('turn finished') ||
           line.contains('response completed')) {
         event = 'generation_succeeded';
-      } else if (line.contains('failed to import') || line.contains('syntaxerror')) {
-        event = 'provider_module_import_failed';
       } else if (RegExp(r'econn|enotfound|eai_again|etimedout|network|fetch failed|timeout').hasMatch(line)) {
         event = 'network_error';
       } else if (RegExp(r'http.?403|status.?403|errorcode: .?403').hasMatch(line)) {
@@ -160,7 +180,7 @@ replace_once(
         final events = providers[provider]!['events']! as Map<String, int>;
         events[event] = (events[event] ?? 0) + 1;
         last[provider] = event;
-        if (event.endsWith('_failed') || event == 'network_error' || event.startsWith('http_')) {
+        if (event.contains('_failed') || event == 'network_error' || event.startsWith('http_')) {
           errors[provider] = event;
         }
       }
@@ -227,7 +247,11 @@ replace_once(
         status: _status(crashed: false),
         settings: const AppSettings(loaded: true),
         engineLog: [
+          'anthropic: sign-in started (synthetic-attempt)',
+          'anthropic: login method "browser"',
+          'anthropic: authorize page at claude.ai',
           'anthropic: Opening browser for sign-in',
+          'anthropic: failed (synthetic-attempt)',
           'anthropic: sign-in failed (network)',
           '[ACP_DIAG] protocol_initialize_observed',
           '[ACP_DIAG] server_sign_in_cancelled count=2',
@@ -236,7 +260,8 @@ replace_once(
           'llm-antigravity-acp: failed to import: SyntaxError: Invalid or unexpected token',
           '[ACP_BROWSER] handoff=failed exitCode=1',
           'openai-siwc: callback automatic_accepted',
-          'openai-siwc: token_exchange_failed_invalid_grant',
+          'openai-siwc: token_exchange_failed_region_not_supported',
+          'openai-siwc: attempt_failed id=synthetic-attempt code=region_not_supported aborted=false',
           'openai-siwc: identity_verified',
           'openai-siwc: grant_saved',
           '[qwen] model listing request timed out after 5000 ms',
@@ -247,6 +272,9 @@ replace_once(
       final report = files['providers.json']!;
       final json = jsonDecode(report) as Map<String, dynamic>;
       final providers = json['providers'] as Map<String, dynamic>;
+      expect((providers['claude'] as Map)['events'], containsPair('authentication_attempt_started', 1));
+      expect((providers['claude'] as Map)['events'], containsPair('login_method_selected', 1));
+      expect((providers['claude'] as Map)['events'], containsPair('browser_authorize_notice', 1));
       expect((providers['claude'] as Map)['events'], containsPair('browser_open_requested', 1));
       expect((providers['claude'] as Map)['lastFailureCategory'], 'network_error');
       expect((providers['gemini'] as Map)['events'], containsPair('browser_handoff_failed', 1));
@@ -254,8 +282,10 @@ replace_once(
       expect((providers['gemini'] as Map)['events'], containsPair('oauth_cancelled', 1));
       expect((providers['gemini'] as Map)['events'], containsPair('provider_not_authenticated', 1));
       expect((providers['gemini'] as Map)['events'], containsPair('oauth_url_emitted', 1));
+      expect((providers['chatgpt'] as Map)['events'], containsPair('token_exchange_failed_region_not_supported', 1));
+      expect((providers['chatgpt'] as Map)['events'], containsPair('authentication_failed_region_not_supported', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('grant_saved', 1));
-      expect((providers['chatgpt'] as Map)['state'], 'grant_saved_observed');
+      expect((providers['chatgpt'] as Map)['state'], 'generation_observed');
       expect((providers['qwen'] as Map)['events'], containsPair('model_catalog_failed', 1));
       expect(report, isNot(contains('synthetic-secret-value')));
       expect(report, isNot(contains('Opening browser')));
