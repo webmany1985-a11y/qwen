@@ -761,8 +761,8 @@ once(client_path,
     }""",
     "instrument Google OAuth protocol")
 once(client_path,
-    "                return url.toString();\\n",
-    "                this.lastOauthUrlEmitted = true;\\n                this.lastStage = 'browser_url_received';\\n                this.notify('[ACP_DIAG] stage=browser_url_received');\\n                return url.toString();\\n",
+    "                return url.toString();\n",
+    "                this.lastOauthUrlEmitted = true;\n                this.lastStage = 'browser_url_received';\n                this.notify('[ACP_DIAG] stage=browser_url_received');\n                return url.toString();\n",
     "record safe Google URL handoff state")
 
 once(client_path,
