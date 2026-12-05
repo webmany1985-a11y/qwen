@@ -2,6 +2,7 @@ from pathlib import Path
 
 bundle = Path("upstream/app/lib/diagnostics/diagnostics_bundle.dart")
 tests = Path("upstream/app/test/diagnostics/diagnostics_bundle_test.dart")
+plugin = Path("upstream/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/diagnostics/DiagnosticsPlugin.kt")
 
 def replace_once(path, old, new, label):
     source = path.read_text(encoding="utf-8")
@@ -9,6 +10,61 @@ def replace_once(path, old, new, label):
     if count != 1:
         raise SystemExit(f"{label}: expected exactly one anchor in {path}, found {count}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+replace_once(
+    plugin,
+    """    private fun engineLog(maxBytes: Int): List<String> {
+        val dir = File(context.filesDir, "runtime/logs")
+        val current = File(dir, "dsh.log")
+        val rotated = File(dir, "dsh.log.1")
+        val fromCurrent = tail(current, maxBytes)
+        val room = maxBytes - fromCurrent.sumOf { it.toByteArray(Charsets.UTF_8).size + 1 }
+        val fromRotated = if (room > 1024) tail(rotated, room) else emptyList()
+        return fromRotated + fromCurrent
+    }""",
+    """    private fun engineLog(maxBytes: Int): List<String> {
+        val dir = File(context.filesDir, "runtime/logs")
+        val current = File(dir, "dsh.log")
+        val rotated = File(dir, "dsh.log.1")
+        val fromCurrent = tail(current, maxBytes)
+        val room = maxBytes - fromCurrent.sumOf { it.toByteArray(Charsets.UTF_8).size + 1 }
+        val fromRotated = if (room > 1024) tail(rotated, room) else emptyList()
+        return fromRotated + fromCurrent + acpDiagnosticEvents()
+    }
+
+    /**
+     * ACP keeps its own server logs outside dsh.log. Export only allowlisted
+     * event counters, never raw lines, URLs, paths, prompts, or credentials.
+     */
+    private fun acpDiagnosticEvents(): List<String> {
+        val dir = File(context.filesDir, "runtime/rootfs/root/.gemini/antigravity-cli/log")
+        val files = dir.listFiles()
+            ?.filter { it.isFile && it.name.matches(Regex("acp-server-[A-Za-z0-9._-]+\\\\.log")) }
+            ?.sortedBy { it.lastModified() }
+            ?.takeLast(6)
+            ?: return emptyList()
+        val counts = linkedMapOf<String, Int>()
+        for (file in files) {
+            val lines = runCatching { tail(file, 64 * 1024) }.getOrDefault(emptyList())
+            for (raw in lines) {
+                val line = raw.lowercase()
+                val event = when {
+                    line.contains("opening browser for acp sign-in") -> "server_browser_open_requested"
+                    line.contains("sign-in was cancelled") -> "server_sign_in_cancelled"
+                    line.contains("you are not logged into antigravity") -> "server_not_authenticated"
+                    line.contains("accounts.google.com/o/oauth2/") -> "server_oauth_url_emitted"
+                    line.contains("authentication successful") || line.contains("signed in successfully") -> "server_authenticated"
+                    line.contains("session created") -> "server_session_created"
+                    line.contains("initialize") -> "server_initialize_observed"
+                    else -> null
+                }
+                if (event != null) counts[event] = (counts[event] ?: 0) + 1
+            }
+        }
+        return counts.map { (event, count) -> "[ACP_DIAG] $event count=$count" }
+    }""",
+    "include safe Antigravity ACP server-log event counters in diagnostics",
+)
 
 replace_once(
     bundle,
@@ -41,9 +97,21 @@ replace_once(
       } else if (line.contains('handoff=failed') || line.contains('browser_handoff_failed') ||
           line.contains('browser_fallback_failed')) {
         event = 'browser_handoff_failed';
-      } else if (line.contains('opening browser') || line.contains('browser_fallback_start') ||
-          line.contains('browser_open_requested')) {
+      } else if (line.contains('server_browser_open_requested') || line.contains('opening browser') ||
+          line.contains('browser_fallback_start') || line.contains('browser_open_requested')) {
         event = 'browser_open_requested';
+      } else if (line.contains('server_sign_in_cancelled')) {
+        event = 'oauth_cancelled';
+      } else if (line.contains('server_not_authenticated')) {
+        event = 'provider_not_authenticated';
+      } else if (line.contains('server_oauth_url_emitted')) {
+        event = 'oauth_url_emitted';
+      } else if (line.contains('server_authenticated')) {
+        event = 'authentication_succeeded';
+      } else if (line.contains('server_session_created')) {
+        event = 'session_created';
+      } else if (line.contains('server_initialize_observed')) {
+        event = 'protocol_initialize_observed';
       } else if (line.contains('callback_state_accepted') || line.contains('callback_code_accepted') ||
           line.contains('automatic_accepted') || line.contains('manual_accepted') ||
           line.contains('browser_callback_received')) {
@@ -161,6 +229,9 @@ replace_once(
           'anthropic: Opening browser for sign-in',
           'anthropic: sign-in failed (network)',
           '[ACP_DIAG] protocol_initialize_observed',
+          '[ACP_DIAG] server_sign_in_cancelled count=2',
+          '[ACP_DIAG] server_not_authenticated count=1',
+          '[ACP_DIAG] server_oauth_url_emitted count=1',
           'llm-antigravity-acp: failed to import: SyntaxError: Invalid or unexpected token',
           '[ACP_BROWSER] handoff=failed exitCode=1',
           'openai-siwc: callback automatic_accepted',
@@ -179,6 +250,9 @@ replace_once(
       expect((providers['claude'] as Map)['lastFailureCategory'], 'network_error');
       expect((providers['gemini'] as Map)['events'], containsPair('browser_handoff_failed', 1));
       expect((providers['gemini'] as Map)['events'], containsPair('provider_module_import_failed', 1));
+      expect((providers['gemini'] as Map)['events'], containsPair('oauth_cancelled', 1));
+      expect((providers['gemini'] as Map)['events'], containsPair('provider_not_authenticated', 1));
+      expect((providers['gemini'] as Map)['events'], containsPair('oauth_url_emitted', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('grant_saved', 1));
       expect((providers['chatgpt'] as Map)['state'], 'grant_saved_observed');
       expect((providers['qwen'] as Map)['events'], containsPair('model_catalog_failed', 1));
