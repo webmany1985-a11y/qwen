@@ -290,12 +290,26 @@ adapter = pathlib.Path(sys.argv[1])
 index = pathlib.Path(sys.argv[2])
 source = adapter.read_text(encoding="utf-8")
 marker = "    async resolveModel("
-login = """    async login(signal) {
+login = """    async beginLogin(signal) {
         const release = await this.acquire(signal);
         const client = this.controlClient;
         try {
-            if (!client.authentications)
-                await client.login(signal);
+            if (client.authentications > 0) return undefined;
+            return await client.beginLogin(signal);
+        }
+        catch (error) {
+            await client.reset();
+            throw classify(error);
+        }
+        finally {
+            release();
+        }
+    }
+    async finishLogin(signal) {
+        const release = await this.acquire(signal);
+        const client = this.controlClient;
+        try {
+            await client.finishLogin(signal);
             const session = await client.newSession(signal, false);
             this.catalog = modelCatalog(session);
             if (this.config.toolPolicy === 'bridge' &&
@@ -308,6 +322,15 @@ login = """    async login(signal) {
         catch (error) {
             await client.reset();
             throw classify(error);
+        }
+        finally {
+            release();
+        }
+    }
+    async cancelLogin() {
+        const release = await this.acquire(this.lifetime.signal);
+        try {
+            await this.controlClient.cancelLogin();
         }
         finally {
             release();
@@ -328,10 +351,28 @@ old = "    ctx.llm.registerAdapter([resolved.provider], adapter);"
 new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
     ctx.effect(() => ctx.commands.register({
         name: 'antigravity-login',
-        description: 'Sign in to Google for the official Gemini provider',
+        description: 'Start Google sign-in for the official Gemini provider',
         handler: async ({ signal }) => {
             try {
-                await adapter.login(signal);
+                const url = await adapter.beginLogin(signal);
+                if (!url) {
+                    await adapter.listModels(resolved.provider);
+                    ctx.emit('llm/adapters-updated');
+                    return { kind: 'success', text: 'Google sign-in is already complete.' };
+                }
+                return { kind: 'success', text: 'DSH_BROWSER_URL:' + url };
+            }
+            catch (error) {
+                return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
+            }
+        },
+    }), 'antigravity-acp: Google sign-in URL command');
+    ctx.effect(() => ctx.commands.register({
+        name: 'antigravity-login-finish',
+        description: 'Finish Google sign-in after the browser callback',
+        handler: async ({ signal }) => {
+            try {
+                await adapter.finishLogin(signal);
                 await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
                 return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
@@ -340,7 +381,20 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
                 return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
             }
         },
-    }), 'antigravity-acp: Google sign-in command');"""
+    }), 'antigravity-acp: Google sign-in completion command');
+    ctx.effect(() => ctx.commands.register({
+        name: 'antigravity-login-cancel',
+        description: 'Cancel a pending Google sign-in',
+        handler: async () => {
+            try {
+                await adapter.cancelLogin();
+                return { kind: 'success', text: 'Google sign-in cancelled.' };
+            }
+            catch (error) {
+                return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
+            }
+        },
+    }), 'antigravity-acp: Google sign-in cancellation command');"""
 if source.count(old) != 1:
     raise SystemExit(f"expected one adapter registration statement, found {source.count(old)}")
 source = source.replace(old, new, 1)
