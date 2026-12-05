@@ -1254,21 +1254,30 @@ ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
     'RUNTIME_REVISION:-r22',
+    'RUNTIME_REVISION:-r24',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.login(signal)',
+    'await adapter.beginLogin(signal)',
+    'await adapter.finishLogin(signal)',
     'oauth_url_emitted',
     'async login(signal)',
+    'async beginLogin(signal)',
+    'async waitForBrowserUrl(signal)',
+    'async finishLogin(signal)',
+    'DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile',
     'adapter.login(signal)',
     'adapter.listModels(resolved.provider)',
     'antigravity-login',
+    'antigravity-login-finish',
+    'antigravity-login-cancel',
     'ACP_DIAG',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
 ui_text = model_sheet.read_text(encoding="utf-8")
-for marker in ('/antigravity-login', 'Войти через Google', 'activeConnectionProvider'):
+for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Войти через Google', 'activeConnectionProvider'):
     if marker not in ui_text:
         raise SystemExit(f"missing model-picker login marker: {marker}")
 
