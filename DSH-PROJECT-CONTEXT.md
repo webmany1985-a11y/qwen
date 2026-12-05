@@ -453,3 +453,14 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 7. Для анализа временной динамики отделять события после текущего `unpacking runtime` от старых накопленных строк `engine.log`. Сначала определить runtime hash/version из `summary.json`, затем анализировать только соответствующий сегмент журнала.
 
 Путь и последний известный файл подтверждены диагностикой 2026-12-05. При каждом новом архиве обновлять здесь имя последнего подтверждённого ZIP, не заменяя постоянный каталог.
+
+
+## Chrome / Android browser handoff control test — 2026-12-05
+
+Пользователь явно разрешил контрольный запуск Chrome без входа и ввода данных.
+
+- Проверка через `/usr/local/bin/xdg-open https://accounts.google.com/` завершилась `exit 127`: в shell-контексте телефонного канала `command -v xdg-open` ничего не вернул, а `/usr/local/bin/xdg-open` отсутствует/inaccessible. Это расходится с прежней проверкой наличия shim из другого контекста; считать прежнее наличие shim доказанным для ACP shell нельзя.
+- Android package resolver корректно определяет default HTTPS handler: `com.android.chrome/com.google.android.apps.chrome.IntentDispatcher`.
+- Контрольный прямой запуск `/system/bin/am start -W -a android.intent.action.VIEW -d https://accounts.google.com/` успешен: `Status: ok`, `AM_START_EXIT=0`, Activity Chrome `ChromeTabbedActivity`, `ActivityTaskManager: Displayed com.android.chrome/...Main`, Chrome стал visible/resumed/focused.
+- Вход не выполнялся, credentials не вводились. Запуск Chrome подтверждён.
+- Следующий source-level шаг: выяснить расхождение shell/runtime окружений и путь, по которому ACP child process пытается вызвать browser opener; не предполагать, что `/usr/local/bin/xdg-open` существует внутри ACP/runtime. Проверить создание/установку shim внутри фактического runtime root, права и PATH/BROWSER для процесса official CLI. Затем подготовить корректную доставку intent через доступный Android host bridge либо реальный абсолютный путь к shim. Live OAuth/login без отдельного согласия не выполнять.
