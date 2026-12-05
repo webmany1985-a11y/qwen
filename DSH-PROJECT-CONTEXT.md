@@ -651,3 +651,26 @@ Fresh device evidence read through the phone channel:
 - The pinned plugin source dannndouglas/dsh-antigravity-acp@bfd18e3 confirms clientCapabilities.terminal: false, and AcpClient.login() rejects any advertised auth method with type === terminal; it only sends protocol-driven authenticate for agent-type methods.
 - Next implementation path: first consume the queued read-only runtime audit; verify PATH ordering, existence/precedence of /usr/bin/xdg-open vs /usr/local/bin/xdg-open, exact rootfs shim and PRoot visibility of /system/bin/am. Then modify the shim to write redacted diagnostics to a rootfs log file (not stderr, which upstream suppresses), explicitly propagate Android env needed by the host command, and add tests for exact executable resolution + shim exit reporting. Do not invoke the browser or start OAuth without separate user authorization.
 - Separately inspect the DSH context-compaction failure path. Do not disable compaction globally or silently discard conversation history; determine whether a provider switch can preserve the previous model/history and allow switching without a paid request from the old provider.
+
+
+## 2026-12-05 — Gemini OAuth handoff redesigned to use the Android host app
+
+Further read-only device/runtime findings:
+- The installed #445 runtime's ACP child environment is a Linux guest environment distinct from the Android host process environment. The guest PATH is /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin and lacks /system/bin; ANDROID_DATA and ANDROID_ROOT are also absent. The Android host process has those variables, but PRoot guest env is independently constructed.
+- The installed /usr/local/bin/xdg-open is first on guest PATH; no /usr/bin/xdg-open or /bin/xdg-open is present. The official CLI's xdg-open resolution therefore reaches the DSH shim; this is not a PATH precedence failure.
+- The tawcroot dev-view contains only the approved safe device nodes and does NOT expose /dev/binder, /dev/vndbinder, or /dev/hwbinder. Do not expose Binder to the full Linux guest just to open a browser; that expands the guest's Android system capability surface.
+- The rootfs Node syntax audit completed with no syntax error for installed dist/index.js and dist/acp/client.js. The ACP server log showed initialize followed by repeated Opening browser / Sign-in was cancelled attempts; this still does not establish an Android browser Activity.
+- The previous Android host direct am control test succeeded, but it does not prove am can work from inside tawcroot. The Binder limitation makes a direct am call from the guest an unsafe/incomplete solution.
+
+### Current source implementation — app-mediated browser handoff
+- Replaced the attempted guest-side am invocation with a private file handoff. The ACP child receives DSH_ACP_BROWSER_URL_FILE pointing to browser-url.txt inside its private temporary working directory. The packaged xdg-open shim accepts only HTTPS URLs on accounts.google.com, writes the URL with umask 077 (0600), logs only event codes, and returns success to the official CLI. It never logs the URL and does not invoke am or require Binder.
+- The patched ACP client starts authenticate in a retained promise, waits up to 30 seconds for the private URL file, validates scheme/host/no userinfo, reads it once, and unlinks it. A separate finish command waits for the OAuth callback and refreshes the model catalog; cancel aborts the pending request and resets the client.
+- DSH exposes /antigravity-login, /antigravity-login-finish, and /antigravity-login-cancel commands. The provider Settings row and model picker use the existing Flutter urlOpenerProvider, which opens an Android Custom Tab/external browser (not a WebView), then await ACP completion. This uses the Android host's supported URL-launch mechanism rather than exposing Binder to PRoot.
+- Automatic ACP login from a generation request now returns ACP_AUTH_REQUIRED with instructions to use the explicit Settings/model-picker sign-in action. This prevents a background generation from hanging on a URL that only the host UI can open.
+- Added regression coverage:
+  - smoke-android-browser-shim.mjs tests Google-host-only acceptance, private 0600 URL file, blocked host, missing target, redacted event log; no browser is launched.
+  - smoke-agy-acp.mjs drives the real official CLI ACP authenticate request with a fake xdg-open, validates only the generated URL host and file mode, and deletes the temporary directory; it does not complete OAuth or use an account.
+  - Runtime upgrade allowlist and EngineUpgradeTest retain the xdg-open shim across runtime updates.
+- Runtime recipe revision bumped to r24 to force the patched rootfs to be installed. The app still has #445 installed; no new APK is available yet.
+- Current branch head at this checkpoint: d74fb74e3c7e4c96715046d0c836c1a65f5b1f1e. GitHub Actions run #466 (ID 47567786094) is in progress: https://github.com/webmany1985-a11y/qwen/actions/runs/47567786094. Wait for its source patch, runtime, Flutter, and APK checks before publishing.
+- Do not run live OAuth or open the browser from the device without separate explicit approval. The URL handoff and CLI behavior can be fully tested in CI with a fake opener; live Google authorization remains a separate device test.
