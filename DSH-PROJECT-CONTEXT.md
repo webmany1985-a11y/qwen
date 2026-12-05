@@ -699,3 +699,10 @@ Further read-only device/runtime findings:
 - CI run #488 (ID 47570907590) прошёл все регрессионные проверки, integration script и загрузил промежуточный source artifact, затем остановился при патчинге runtime ACP adapter: в pinned adapter.js два одинаковых catch-блока (beginLogin и finishLogin), а скрипт ожидал ровно один.
 - Патч диагностики теперь проверяет ровно два ожидаемых login catch-блока и добавляет redacted stage/reason logging к обоим; любые иные количества приводят к явной ошибке. Очистка ACP клиента сохраняется.
 - Исправление commit 39e248c1a57babc131914c55f7f10945dfc14e92. Новый CI run запускается на этом commit; APK пока не собран.
+
+
+## 2026-12-06 — уточнение self-check lazy discovery ACP
+
+- CI run #489 (ID 47571201244) прошёл исходные регрессионные тесты, интеграцию ACP, загрузку source artifact, установку ACP/CLI, полную ACP диагностику и Node module import. Затем остановился на self-check lazy model patch: он искал async login(signal) в adapter.js, хотя в pinned upstream адаптере этого метода нет; явный login теперь добавлен как beginLogin/finishLogin, а ACP login() guard находится в client.js.
+- Self-check заменён на проверку реально существующего async resolveModel(), сохраняя проверку границы патча списка моделей.
+- Исправление commit b5ca7f7efdd10380800eb4e86dd76cf4d21f930c. CI run #490 должен повторить полный workflow; APK ещё не собран, браузер и live OAuth на устройстве не запускались.
