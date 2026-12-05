@@ -1163,7 +1163,7 @@ replace_once(build,
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
 replace_once(model_sheet,
     "import '../../state/models_state.dart';\n",
-    "import '../../state/hosts_state.dart';\nimport '../../state/models_state.dart';\nimport '../../state/sessions_state.dart';\n",
+    "import '../../state/connection_state.dart';\nimport '../../state/hosts_state.dart';\nimport '../../state/models_state.dart';\n",
     "wire model picker to active DSH session and Google URL opener")
 replace_once(model_sheet,
     "  String? _channel;\n",
