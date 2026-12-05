@@ -325,3 +325,23 @@ Workflow run: https://github.com/webmany1985-a11y/qwen/actions/runs/47118107176
 - APK size: 230,466,064 bytes (about 220 MiB). Package is the side-by-side test package `io.github.ccch1mneyyy.dsh_app.test`; it does not replace the official DSH app.
 - Release assets were confirmed through the GitHub Releases API.
 - No APK installation, phone command, OAuth login, or device-side generation test has been performed. The binary and build-time checks are complete; actual Antigravity sign-in and a live prompt on Android remain unverified pending user-controlled installation/login.
+
+
+### Android Antigravity runtime verification — 2026-12-05
+
+Read-only phone-channel diagnostics against installed package `io.github.ccch1mneyyy.dsh_app.test` (version `1.4.1+12050442`):
+
+- The official Antigravity CLI exists at `/opt/dsh/antigravity-cli/antigravity` inside the app's Ubuntu rootfs. It is an executable ARM64 ELF, SHA-256 `0c313e59b08766591c8a4d08d5559a138091df92d129950c51e3bdfd55464701`, with interpreter `/lib/ld-linux-aarch64.so.1`; the corresponding loader and glibc are present in rootfs.
+- The earlier CLI smoke test attempted to execute the rootfs binary from the Android host namespace and returned `No such file or directory`. This was a test-context error, not a missing binary. Executing it through `chroot <rootfs>` succeeds: `--version` returns `1.5.24`, and `acp --help` returns the official ACP v1 command help.
+- A no-auth stdio JSON-RPC `initialize` probe through the same rootfs returned a valid ACP v1 response from `Antigravity ACP Server` 1.5.24 and advertised `oauth-personal`. This proves the binary, loader, process startup, stdio transport, and initialize handshake work in the installed rootfs. It does not prove Google authentication or generation.
+- The pre-fix log at 2026-12-04 23:31 local contains `No browser is available`. Two later attempts at 2026-12-05 00:32 and 00:33 local instead ended with ACP `Sign-in was cancelled` (`-32800`); the old no-browser error did not recur in those logs. Treat this as progress past the previous headless-browser failure, not proof of successful sign-in.
+- Installed plugin source confirms its ACP child receives `DISPLAY: process.env.DISPLAY || ':0'` and launches `/usr/local/bin/xdg-open`; the shim forwards HTTPS URLs to Android `am start`. The plugin drains child stderr without retaining diagnostics, so the shim's `[ACP_BROWSER]` success/failure marker is not present in ACP logs. A separate read-only check of Android Activity Manager visibility from the runtime is pending.
+- No OAuth attempt was initiated by these diagnostics. No credentials, token files, or settings were read. No APK was installed, no phone settings/data were changed, and no new APK build/release was triggered.
+- Current next step: finish the read-only visibility check for `/system/bin/am` in the PRoot environment. If the runtime path is available, the remaining sign-in test must be user-controlled; do not infer successful authentication from the cancellation logs.
+
+### SIWC read-only findings — 2026-12-05
+
+- The safe event timeline diagnostic could not recover timestamps (`timestamp_unavailable` for all markers), so it cannot establish exact retry ordering.
+- It confirms a token-endpoint `HTTP 400 invalid_grant` marker, repeated invalid-grant retry markers, and separate network/timeout failures.
+- Per the user's clarification, `region_not_supported` events are excluded from the defect hypothesis.
+- ChatGPT SIWC remains paused. Do not edit its OAuth code, trigger a SIWC build, or publish a SIWC APK without explicit resumption.
