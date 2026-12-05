@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { access, chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -10,9 +10,11 @@ if (!binary) throw new Error('usage: node smoke-agy-acp.mjs /path/to/agy');
 const home = await mkdtemp(join(tmpdir(), 'dsh-agy-acp-smoke-'));
 const fakeBin = join(home, 'bin');
 const browserMarker = join(home, 'xdg-open-called');
+const browserUrlFile = join(home, 'private', 'browser-url.txt');
+await mkdir(join(home, 'private'), { mode: 0o700 });
 await mkdir(fakeBin);
 const fakeXdgOpen = join(fakeBin, 'xdg-open');
-await writeFile(fakeXdgOpen, '#!/bin/sh\n: > "$DSH_ACP_SMOKE_BROWSER_MARKER"\nexit 0\n');
+await writeFile(fakeXdgOpen, '#!/bin/sh\n: > "$DSH_ACP_SMOKE_BROWSER_MARKER"\numask 077\nprintf \'%s\' "$1" > "$DSH_ACP_BROWSER_URL_FILE"\nexit 0\n');
 await chmod(fakeXdgOpen, 0o755);
 
 const child = spawn(binary, ['acp'], {
@@ -26,6 +28,7 @@ const child = spawn(binary, ['acp'], {
     XDG_DATA_HOME: join(home, '.local', 'share'),
     XDG_CACHE_HOME: join(home, '.cache'),
     DSH_ACP_SMOKE_BROWSER_MARKER: browserMarker,
+    DSH_ACP_BROWSER_URL_FILE: browserUrlFile,
     AGY_CLI_DISABLE_AUTO_UPDATE: '1',
     // If the CLI starts honoring BROWSER instead of xdg-open, the test must fail.
     BROWSER: '/bin/false',
@@ -115,7 +118,15 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   if (!opened) throw new Error('agy acp OAuth authenticate did not invoke xdg-open with DISPLAY=:0');
-  console.log('AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=xdg-open');
+  const rawUrl = (await readFile(browserUrlFile, 'utf8')).trim();
+  const authUrl = new URL(rawUrl);
+  if (authUrl.protocol !== 'https:' || authUrl.hostname !== 'accounts.google.com' || authUrl.username || authUrl.password) {
+    throw new Error('agy acp did not hand off an approved Google authorization URL');
+  }
+  if (((await stat(browserUrlFile)).mode & 0o777) !== 0o600) {
+    throw new Error('OAuth URL handoff file is not private');
+  }
+  console.log('AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=private-url-file host=accounts.google.com url=redacted');
 } finally {
   if (timer) clearTimeout(timer);
   try { child.stdin?.end(); } catch {}
