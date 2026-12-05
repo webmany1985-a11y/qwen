@@ -583,3 +583,16 @@ One-shot device verification boundary:
 - Do not ask for repeated isolated log exports. After the final APK with the unified report is published and the user explicitly authorizes installation, do one consolidated provider pass and export one fresh ZIP.
 - The report must be interpreted by stage: browser notice/launch, callback, token exchange, identity validation, grant save, model catalog, and (where attempted) generation. No raw credentials, OAuth codes, tokens, cookies, URLs, response bodies, or settings are to be exported.
 - Qwen Chat remains not integrated under the current free-consumer requirements; keep it distinct from DeepSeek and from Qwen API/paid OAuth routes.
+
+## 2026-12-05 — Run #445 and current phone build confirmation
+
+- Run #445 / Actions run ID 47561316430 / job 145803010092 completed successfully. OAuth bridge/SIWC tests, unified provider diagnostics tests, Russian localization, Antigravity ACP integration, ARM64 runtime, packaged ACP browser-handoff checks, APK integrity and release publication all succeeded.
+- Release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47561316430
+- APK asset SHA-256: ce7ff7154f020c4a0f4abf7a17af2eadf6acee5774e9ea6646dd0ab4a5df6455; size 306,945,231 bytes.
+- Run #445 runtime version is r22-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-8989c29a65e6, rootfs SHA-256 8e3a16fdcda70e293b446cf8a87401aefe1f83c1bcfa40ae6873b26a0091fffc. CI logs explicitly confirm these values.
+- User supplied phone runtime 1.4.1+12060248, ABI arm64-v8a, same bundled/installed runtime suffix 8989c29a65e6, phase running, tawcroot active, no runtime launch failure. This matches the #445 runtime; engine health is confirmed, provider authentication is not.
+- Run #445's provider-auth diagnostics code adds providers.json to the ZIP and safe ACP server event counters to the engine log. The provider report covers Claude, Gemini/Antigravity, ChatGPT SIWC and a Qwen diagnostic bucket. Qwen bucket is diagnostics only: Qwen Chat integration is still not implemented and must not be inferred from DeepSeek logs.
+- Run #445 corrected the SIWC diagnostic callback path and hardened the test harness; all SIWC and unified provider diagnostics tests passed. This improves visibility but does not itself fix OpenAI's observed region_not_supported token endpoint rejection.
+- Phone channel: diagnostic ZIP found by the successful check command is /storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261205-212650.zip, generated before #437/#445 and therefore lacks providers.json. The newly queued one-shot read-only command on main uses unzip -l (not unsupported unzip -Z1) and will inspect the newest ZIP plus redacted Android logcat. Its result has not yet appeared in gotovo/ at the time of this note.
+- Important operational correction: GitHub create_file writes made without explicit branch: main produced commits not reachable from the phone channel's main branch. New phone commands must always specify branch: main and verify the file appears under ochered/ before expecting device execution.
+- Do not claim any provider login fixed until a fresh post-#445 phone report proves callback, token exchange, identity/grant save, model catalogue and a successful generation where applicable. Do not trigger login or modify device state without explicit user action/approval.
