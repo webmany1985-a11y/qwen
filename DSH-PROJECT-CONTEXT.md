@@ -784,3 +784,11 @@ Further read-only device/runtime findings:
 - Fix commit: `ed31cb537479df757094e74ee07e2b5f112b2e9b`, message: `Fix malformed lazy Gemini discovery regex`.
 - Повторный запуск прежнего failed job был запрошен через GitHub Actions API; он может использовать исходный SHA run #493, поэтому обязательно проверить checkout/head SHA прежде чем считать исправление проверенным. Новый run для commit `ed31cb5` пока не обнаружен через commit-runs lookup.
 - Следующий шаг: получить подтверждённый новый CI run на commit `ed31cb5` (либо корректно запустить workflow); убедиться, что шаг применения patch проходит, затем build runtime и последующие проверки. APK не собран.
+
+
+## Повторный запуск CI после исправления regex (2026-12-06)
+- После commit `ed31cb537479df757094e74ee07e2b5f112b2e9b` повторно запущен failed job run #493 через GitHub Actions.
+- Новый attempt job ID: `145855584085` (run `47577588217`); на момент записи job `in_progress`.
+- Подтверждено в повторном запуске: checkout localization package, checkout pinned DSH source, restore patches 0001–0009, verify/apply all 112 patches и validate ARB/Android XML — успешно. Идёт установка Flutter stable.
+- Важно: это retry существующего run, а не новый run с новым head SHA; но localization package был checkout повторно. Требуется дождаться шага применения ACP patch и проверить, что исправленная строка regex прошла синтаксический разбор. Не считать retry доказательством исправления до прохождения runtime build.
+- APK по-прежнему не собран; дальнейшие release steps ещё не достигнуты.
