@@ -488,9 +488,17 @@ jobs:
               installer = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/installer.js").decode()
               config = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/config.js").decode()
               index = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js").decode()
-              for marker in ("[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate", "oauth_url_emitted", "browser_fallback_start"):
+              for marker in (
+                  "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
+                  "oauth_url_emitted", "browser_fallback_start",
+                  "ANDROID_ROOT: '/system'", "ANDROID_DATA: '/data'",
+                  "ANDROID_STORAGE: '/storage'", "ANDROID_ART_ROOT: '/apex/com.android.art'",
+                  "ANDROID_I18N_ROOT: '/apex/com.android.i18n'",
+                  "ANDROID_TZDATA_ROOT: '/apex/com.android.tzdata'",
+                  "ANDROID_RUNTIME_ROOT: '/apex/com.android.runtime'",
+              ):
                   if marker not in client:
-                      raise SystemExit(f"missing ACP client diagnostic: {marker}")
+                      raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
               for marker in ("[ACP_DIAG] install_failed stage=", "download_retry", "disk_check freeBytes="):
                   if marker not in installer:
                       raise SystemExit(f"missing ACP installer diagnostic: {marker}")
@@ -532,6 +540,23 @@ jobs:
                   raise SystemExit("official agy CLI auto-update is not disabled in ACP subprocess env")
           print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.7 cli=1.5.24")
           PY
+
+      - name: Smoke-test Android browser shim without launching a browser
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/xdg-open-android-smoke" <<'PY'
+          import pathlib, sys, tarfile
+          archive = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz")
+          with tarfile.open(archive, "r:xz") as rootfs:
+              item = rootfs.extractfile("usr/local/bin/xdg-open")
+              if item is None:
+                  raise SystemExit("packaged Android xdg-open shim is missing")
+              pathlib.Path(sys.argv[1]).write_bytes(item.read())
+          print("ANDROID_BROWSER_SHIM_EXTRACTED")
+          PY
+          node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-android-browser-shim.mjs" "$RUNNER_TEMP/xdg-open-android-smoke"
 
       - name: Smoke-test official Antigravity CLI ACP initialization
         working-directory: upstream
