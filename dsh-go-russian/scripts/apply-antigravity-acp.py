@@ -93,7 +93,7 @@ replace_once(build,
 import pathlib, re, sys
 path = pathlib.Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
-pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:beginLogin|login|resolveModel)\()
+pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:beginLogin|login|resolveModel)\()"
 replacement = """    async listModels(provider) {
         // After explicit Google OAuth, create an ACP session and load the real
         // Gemini catalogue. Before login, keep discovery lazy and side-effect free.
