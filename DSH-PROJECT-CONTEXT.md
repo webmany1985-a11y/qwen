@@ -726,3 +726,10 @@ Further read-only device/runtime findings:
 - Current step is Build arm64 Android runtime; Android runtime verification, browser-shim smoke, official CLI ACP smoke, auth-bridge smoke, release APK build, packaged handoff verification, checksum, and release upload are still pending.
 - No new APK is available or verified at this checkpoint. No browser was opened and no live Google OAuth was attempted.
 - Keep the live Google sign-in/device test separate; do not initiate it without the user's explicit approval.
+
+
+## 2026-12-06 — выравнивание packaged rootfs self-check
+
+- CI run #490 (ID 47571473578) прошёл все тесты, интеграцию исходников и сборку arm64 Android runtime. Следующий rootfs verification остановился на устаревших проверках: он требовал async login(signal) в adapter.js и удалённую команду antigravity-doctor.
+- Проверка адаптера обновлена на async beginLogin(signal) и async finishLogin(signal); проверка несуществующей doctor-команды удалена. Остальные проверки package version, AArch64 CLI ELF, runtime ACP client diagnostics, private browser URL handoff, installer/config и provider patch остаются.
+- Исправление commit 6c764d160c0e71a11b6d18f702422a0dea5e72c4. Новый CI run #491 повторит этапы на закэшированном runtime. Реальный OAuth/browser login на устройстве не запускался; APK пока не выпущен.
