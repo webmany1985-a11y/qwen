@@ -1164,8 +1164,10 @@ replace_once(model_sheet,
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return;
     setState(() => _googleLoginBusy = true);
+    String? loginSessionId;
     try {
       final sessionId = (await client.createSession()).sessionId;
+      loginSessionId = sessionId;
       if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
       final result = await client.executeCommand(sessionId, '/antigravity-login');
       if (!result.success) {
@@ -1214,6 +1216,11 @@ replace_once(model_sheet,
         );
       }
     } finally {
+      if (loginSessionId != null) {
+        try {
+          await client.archiveSession(loginSessionId, stopActivity: true);
+        } catch (_) {}
+      }
       if (mounted) setState(() => _googleLoginBusy = false);
     }
   }
@@ -1309,8 +1316,10 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return;
     setState(() => _busy = true);
+    String? loginSessionId;
     try {
       final sessionId = (await client.createSession()).sessionId;
+      loginSessionId = sessionId;
       if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
       final result = await client.executeCommand(sessionId, '/antigravity-login');
       if (!result.success) {
@@ -1359,6 +1368,11 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
         );
       }
     } finally {
+      if (loginSessionId != null) {
+        try {
+          await client.archiveSession(loginSessionId, stopActivity: true);
+        } catch (_) {}
+      }
       if (mounted) setState(() => _busy = false);
     }
   }
