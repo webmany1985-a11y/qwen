@@ -617,3 +617,17 @@ One-shot device verification boundary:
 - The Android ActivityTaskManager excerpt shows ChatGPT app activity and HOME transitions, but does not establish Chrome callback delivery. No inference about the VPN state is possible from that old logcat.
 - New verified phone command committed to `telefon-kanal/main`: `ochered/20261205T202500-dsh-read-newest-post445-provider-auth-diagnostics.json`, ID `dsh-read-newest-post445-provider-auth-diagnostics-20261205-2025`, commit `a58b29ed286676e62043ca2062e6ab85cd3cc8dc`. It selects the newest diagnostics ZIP, validates/list contents, extracts summary/app-evidence/app-errors/providers.json, and redacts auth/network/ACP logcat events. It explicitly never reads `settings.json`. File presence in `ochered/` was verified; execution/result in `gotovo/` is still pending.
 - Do not start a build based on the stale 194649 evidence alone. Read the newest ZIP first; compare installed runtime/build identity and provider stages. Then patch only demonstrated defects, run regression tests and build one APK.
+
+
+## 2026-12-05 — пользовательское подтверждение Gemini browser handoff
+
+Пользователь прямо подтвердил: браузер для Gemini/Antigravity за всё время ни разу не открывался. Это первичное пользовательское наблюдение, оно supersedes любые мои формулировки, будто браузер открывался. Строки ACP `Opening browser for ACP sign-in` означают только внутреннюю попытку ACP инициировать handoff и НЕ подтверждают запуск Android Activity.
+
+Сопоставление с уже имеющейся диагностикой:
+- В проверенном окне authenticate в ActivityTaskManager не было `ACTION_VIEW`/browser START; Chrome не запускался.
+- Отдельный разрешённый контрольный запуск Android `/system/bin/am start ... ACTION_VIEW` успешно открыл Chrome. Значит, Android resolver/Chrome работоспособны; проблема находится на пути вызова opener из ACP/PRoot.
+- В runtime recipe shim `/usr/local/bin/xdg-open` устанавливается в rootfs, а `BROWSER` прокидывается в environment. Но наличие файла и переменной не доказывает, что ACP действительно вызывает shim и что вызов доходит до Android host namespace.
+- Отсутствие физического файла `rootfs/system/bin/am` НЕ является само по себе дефектом: `/system` подключён в PRoot bind mount. Не копировать host `am` внутрь rootfs и не менять bind без доказательств.
+- Ошибка диагностической shell-команды при запуске rootfs `/usr/bin/env` из host namespace также не доказывает, что env отсутствует в корректном PRoot runtime.
+- Следующий source-level этап: проследить в pinned upstream ACP CLI фактический выбор opener (DISPLAY/headless guard, BROWSER vs xdg-open/open), способ spawn и cwd/env; проверить фактический путь shim внутри именно того PRoot процесса, который запускает ACP; проверить stdout/stderr и exit code вызова без OAuth. Отдельно проверить, что вызов Android host `am` возможен из ACP subprocess с PRoot bind. Не запускать OAuth/browser login без отдельного согласия пользователя.
+- Не делать вывод, что пользователь отменил вход: наблюдавшийся `Sign-in was cancelled` может быть следствием того, что браузерный handoff не произошёл или host отменил запрос.
