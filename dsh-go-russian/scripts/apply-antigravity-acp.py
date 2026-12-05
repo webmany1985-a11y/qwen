@@ -279,7 +279,6 @@ login = """    async beginLogin(signal) {
         const release = await this.acquire(signal);
         const client = this.controlClient;
         try {
-            if (client.authentications > 0) return undefined;
             try {
                 const session = await client.newSession(signal, false);
                 this.catalog = modelCatalog(session);
