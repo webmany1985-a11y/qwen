@@ -419,7 +419,7 @@ env_new = """                env: {
                     ...Object.fromEntries([
                         'HOME', 'PATH', 'TMPDIR', 'BROWSER', 'LANG', 'LC_ALL',
                         'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
-                        'SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_EXTRA_CA_CERTS', 'TZ',
+                        'LD_LIBRARY_PATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_EXTRA_CA_CERTS', 'TZ',
                     ].filter((key) => typeof process.env[key] === 'string')
                       .map((key) => [key, process.env[key]])),
                     // ACP hands the Google URL to the private temp file; Flutter opens it.
