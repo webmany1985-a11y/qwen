@@ -209,20 +209,20 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 - Не менять PRoot binds на основании отсутствия файла в физическом rootfs.
 - Реальный `am start` в рамках read-only диагностики не запускался. Нужна проверка после разрешённого пользователем обновления/тестирования.
 
-## 6. ChatGPT SIWC — ЗАМОРОЖЕН
+## 6. ChatGPT SIWC — изменения в source/build разрешены
 
-Прямое указание пользователя от 2026-12-03: остановить работу по ChatGPT SIWC. Разрешены только read-only диагностика и аудит исходников. Не менять SIWC code, не запускать отдельные SIWC builds, не публиковать APK для SIWC, пока пользователь явно не возобновит работу.
+Указание пользователя от 2026-12-05 supersedes прежнюю заморозку от 2026-12-03: пользователь явно разрешил включать изменения SIWC в сборку, даже если для этого требуется менять SIWC; к исправлению самого входа планируется вернуться отдельно. Поэтому source-level исправления и включение SIWC в общий build разрешены. Это **не** означает, что SIWC уже исправлен или что можно запускать live OAuth/browser flow на телефоне без отдельного согласия.
 
-Ветка содержит patch series и длинную историю экспериментов, полный stopping point описан в:
+Ветка содержит patch series и историю экспериментов; stopping point и детали реализации остаются в:
 `dsh-go-russian/PROJECT-STATUS-CHATGPT-SIWC-PAUSED.md`
 
 Ключевые факты:
 - ранее SIWC проходил callback listener/state/code acceptance и token exchange start, но не доходил до identity verification/grant save;
-- наблюдались `invalid_grant`, network/timeout failures; региональные сообщения пользователь считает случайными совпадениями и включает VPN — не считать регион первопричиной;
-- точный root cause не доказан;
+- наблюдались `invalid_grant`, network/timeout failures и `region_not_supported`; точную первопричину не считать доказанной;
 - тесты/patches, которые не доказали исправление, не выдавать за fix;
 - не читать settings.json, credentials или token files;
-- run #427 был непреднамеренным full workflow после ACP parser commit и завершился success. Это не является разрешением возобновить SIWC. Дальше SIWC остаётся frozen.
+- CI/build-проверки SIWC diagnostics не доказывают реальную авторизацию на устройстве;
+- изменения SIWC допустимы в source и общем APK build по явному разрешению от 2026-12-05; live OAuth на телефоне по-прежнему требует отдельного согласия.
 
 ## 7. Gemini / Antigravity и Qwen — продуктовые ограничения
 
@@ -395,3 +395,42 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 - В безопасной выборке `engine.log` видны две отмены Anthropic auth, сетевые/протокольные ошибки и timeout обновления DeepSeek model listing. В выбранных строках нет ACP/Antigravity/browser callback diagnostics. Это не доказывает, что ACP не запускался: архив ограничен и относится к старой версии.
 - `settings.json` не читался.
 - Новый APK #428 пока не установлен. Для причинного теста исправленного ACP parser и Android browser handoff сначала требуется установка/запуск на устройстве с явным разрешением пользователя. До такого разрешения — только анализ исходников, CI и read-only данных.
+
+
+## 2026-12-05 — checkpoint после установки и проверки APK #428
+
+Этот checkpoint supersedes прежние строки ниже о том, что APK #428 ещё не установлен. Сверять с ним при следующем продолжении.
+
+### APK / runtime на телефоне
+- Полная сборка #428: run ID `47523230203`, commit `22b8ad8bd3c71d1368b35a10ee5028fba308414d`, Release `https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47523230203`.
+- APK SHA256: `83d469481c97d70e47323580921e0286cafef699faf0f9a5d98f4423b7545a1d`.
+- APK #428 теперь **установлен**: package `io.github.ccch1mneyyy.dsh_app.test`, version `1.4.1+12052112`, versionCode `12052112`, lastUpdateTime `2026-12-05 19:43:39 +0300`.
+- Runtime running, ARM64, DSH 0.2.2-rc.1, Node 24.22.1, r22 hash `cf705452f012`; bundledVersion и installedVersion совпадают. `tawcroot` active, launchSpawned true, launchFailureReason null, runtime error null. Phone bridge listening, local connection connected, accessibility enabled/service connected, safeState off, strikes 0.
+- Performance tier `low` объясняется примерно 3.64 GB RAM; lightweight defaults активны. Это адаптация, не runtime error.
+
+### Проверка диагностических ZIP
+- Самый свежий архив после установки: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261205-194649.zip`, время 2026-12-05 19:46:50 +0300, 22,662 bytes. `unzip -t` passed, no compressed-data errors.
+- Архив содержит только `summary.json`, `settings.json`, `app-evidence.json`, `engine.log`. `settings.json` намеренно не читался. `app-errors.json` в архив не включён; appErrors доступны в summary/evidence.
+- Сравнены предыдущие архивы:
+  - `191638.zip`: versionCode 12051927, runtime r22 hash `0e4b6a91dd6a`, ZIP целый;
+  - `154154.zip`: та же версия/runtime, ZIP целый;
+  - `140048.zip`: versionCode 12050442, runtime r22 hash `774f7f6ee588`, ZIP целый.
+- В старых runtime `0e4b6a91dd6a` есть ACP `SyntaxError: Invalid or unexpected token` (2 события в архиве 191638, 1 в 154154). В новом runtime `cf705452f012` после его установки таких ошибок нет. Значит старый import SyntaxError не воспроизводится в текущем runtime; не путать старые строки накопленного engine.log с актуальными.
+- На текущем runtime-сегменте latest ZIP: ACP-событий SyntaxError нет; DeepSeek: 3 ошибки запроса `/auth-api/v0/users/current` с HTTP 403 и `errorCode: network`, при этом model listing один раз успешно загрузил 2 модели. После старта runtime `cf705452f012` DNS writes = 0, начальная запись resolv.conf осталась unchanged.
+- Исторические totals в полном накопленном engine.log: 68 `errorCode: network`, 133 DNS writes; это суммарные события предыдущих сессий/runtime, не текущая частота. Не описывать DNS как продолжающуюся проблему после #428 без нового подтверждения.
+- Последняя запись appErrors в summary — 2026-12-04T12:38:39.222Z, source session / OtherError без stack; это старое событие, не после установки #428. Свежего stacktrace/crash evidence в этом ZIP нет.
+- Исторические `runtime_upgrade_blocked:manifest` относятся к предыдущим попыткам; текущий runtime r22 `cf705452f012` успешно распакован, проверен и активирован.
+
+### Antigravity ACP — текущее состояние после #428
+- На устройстве установлен ACP adapter 0.3.7 и исполняемый `/usr/local/bin/xdg-open` (mode 755); shim передаёт HTTPS через `/system/bin/am start -a android.intent.action.VIEW`.
+- В Node process env присутствуют `BROWSER=/usr/local/bin/xdg-open` и PATH с `/usr/local/bin`; ACP client code добавляет `DISPLAY=:0` в environment дочернего official CLI. `/system/bin/am`, `cmd`, `sh` доступны.
+- Свежие ACP server logs после установки #428 показывают успешный ACP `initialize` примерно за 151–175 ms. Это подтверждает запуск официального сервера и протокол, но не login.
+- В трёх новых authenticate попытках 2026-12-05 19:45–19:48 +0300 сервер пишет `Opening browser for ACP sign-in`, затем `Sign-in was cancelled` (-32800); token отсутствует, сообщения `You are not logged into Antigravity`. Успешного callback/auth/generation нет.
+- Read-only ActivityTaskManager выборка за 19:45–19:49 не показывает ни одного `ACTION_VIEW`/browser START; HTTPS default handler разрешается в Chrome. DSH стал invisible, затем foreground перешёл к ChatGPT. Это подтверждает, что фактическое открытие браузера в проверенном окне не зафиксировано, хотя shim/env присутствуют.
+- `[ACP_DIAG]` markers не попали в persistent `dsh.log`; диагностический callback пока не даёт надёжной долговременной трассировки. Не считать `Opening browser` доказательством запуска Android intent.
+- Не запускать повторный browser/OAuth flow на устройстве без отдельного явного согласия. Следующий безопасный шаг — source-level разбор handoff/diagnostic logging; для live проверки самого shim нужен отдельный разрешённый запуск браузера.
+
+### SIWC / DeepSeek после установки
+- В latest ZIP исторические SIWC записи относятся к предыдущим сессиям: callback state/code принимались, token exchange завершался `region_not_supported` либо `network`; identity verification/grant save не подтверждены.
+- В текущем runtime-сегменте после установки #428 SIWC событий нет. Не утверждать, что SIWC исправлен/сломался именно в #428 без нового live теста.
+- Пользователь разрешил SIWC source/build изменения 2026-12-05, см. обновлённый раздел 6. Live OAuth тест на телефоне по-прежнему требует отдельного согласия.
