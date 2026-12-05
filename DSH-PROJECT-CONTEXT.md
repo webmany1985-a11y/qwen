@@ -869,3 +869,11 @@ Further read-only device/runtime findings:
 - Попытка получить полные job logs повторно вернула GitHub BlobNotFound 404. Статус шага подтверждён через job steps; точная внутренняя стадия Gradle/сеть по-прежнему неизвестна.
 - Никаких изменений кода/повторного запуска не делалось: пока шаг ещё in_progress, преждевременный rerun не нужен. Следующий шаг — проверить, завершился ли 60-минутный шаг; если failure/timeout, извлечь logs при доступности и исправить конкретную причину перед новым актуальным push-run.
 - APK не собран/не подтверждён; live OAuth и установка на телефон не выполнялись.
+
+
+## Продолжение мониторинга CI #495 (2026-12-06)
+- Повторная проверка run 47578248572 / job 145856502188: статус остаётся in_progress; step 30 APK build in_progress; steps 31–36 pending; failures нет. Workflow run lookup по commit cf88bd48fc05b15ea0f88a56db7cf8fbcfa7f501 показывает только этот один push run.
+- Повторный download job logs снова вернул BlobNotFound 404 (GitHub timestamp 2026-12-05T22:59:58Z). Не удалось получить внутренний Gradle stdout/stderr.
+- Изучен upstream `tooling/build-apk.sh` из `ccch1mneyyy/dsh-go` на закреплённом commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` (blob SHA `73dfb89351b9fb7382b7420efc95f873806305c1`). Скрипт перед Flutter build проверяет runtime bundle, toolchain и native `tawcroot/build.py`; затем выполняет `flutter build apk --release --flavor arm64 --target-platform android-arm64`, проверяет APK/JNI. CI вызывает его с `--no-companion --side`, поэтому companion pack не нужен. Сам скрипт может быть занят native tawcroot compilation или Flutter/Gradle dependency/build; без job logs определить точный этап нельзя.
+- Workflow step timeout = 60 minutes, retries = 3 (45/90 sec waits). Run пока не показывает timeout/failure, поэтому не отменять его и не делать дублирующий push без результата.
+- APK всё ещё не опубликован и не проверен; артефакт только source ZIP. Следующий шаг — повторно проверить job state/logs/artifacts; при timeout/failure извлечь причину, внести адресное исправление и запустить новый push-run.
