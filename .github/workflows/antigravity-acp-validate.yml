@@ -23,35 +23,66 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Reproduce and verify the fix against pinned ACP package source
+      - name: Apply the exact runtime ACP injection to pinned package source
         shell: bash
         run: |
           set -euo pipefail
           git clone --quiet https://github.com/dannndouglas/dsh-antigravity-acp.git "$RUNNER_TEMP/acp-source"
           git -C "$RUNNER_TEMP/acp-source" checkout --quiet bfd18e3
+          python - "$GITHUB_WORKSPACE/dsh-go-russian/scripts/apply-antigravity-acp.py" "$RUNNER_TEMP/acp-source" <<'PY'
+          import ast
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          patch_script = pathlib.Path(sys.argv[1])
+          package = pathlib.Path(sys.argv[2])
+          tree = ast.parse(patch_script.read_text(encoding="utf-8"))
+          matches = []
+          for node in ast.walk(tree):
+              if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "replace_once":
+                  continue
+              if len(node.args) < 4:
+                  continue
+              try:
+                  label = ast.literal_eval(node.args[3])
+              except Exception:
+                  continue
+              if label == "add full ACP install, spawn and OAuth diagnostics":
+                  matches.append(ast.literal_eval(node.args[2]))
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one full ACP runtime injection block, found {len(matches)}")
+          heredocs = re.findall(r"<<'PY'\n(.*?)\nPY\n", matches[0], re.S)
+          if len(heredocs) != 1:
+              raise SystemExit(f"Expected one ACP injection Python heredoc, found {len(heredocs)}")
+          paths = [
+              package / "dist/acp/client.js",
+              package / "dist/acp/installer.js",
+              package / "dist/config.js",
+              package / "dist/index.js",
+          ]
+          for path in paths:
+              if not path.is_file():
+                  raise SystemExit(f"Missing pinned ACP package file: {path}")
+          subprocess.run([sys.executable, "-c", heredocs[0], *map(str, paths)], check=True)
+          print("EXACT_RUNTIME_ACP_INJECTION_APPLIED")
+          PY
           client="$RUNNER_TEMP/acp-source/dist/acp/client.js"
           index="$RUNNER_TEMP/acp-source/dist/index.js"
-          test -s "$client"
-          test -s "$index"
-          if node --check "$client" >"$RUNNER_TEMP/baseline-check.log" 2>&1; then
-            echo "::error::Pinned baseline unexpectedly passed syntax check; diagnostic no longer reproduces"
-            exit 1
-          fi
-          echo "ACP_BASELINE_SYNTAX_FAILURE_REPRODUCED"
+          node --check "$client"
+          node --check "$index"
           python - "$client" <<'PY'
           from pathlib import Path
           import sys
-          path = Path(sys.argv[1])
-          source = path.read_text()
-          old = r'''const match = line.match(/https:\\\\/\\\\/accounts\\\\.google\\\\.com\\\\/o\\\\/oauth2\\\\/[^\\\\s"'<>]+/);'''
-          new = r'''const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);'''
-          if source.count(old) != 1:
-              raise SystemExit(f"Expected exactly one malformed OAuth parser in pinned ACP source, found {source.count(old)}")
-          path.write_text(source.replace(old, new, 1))
-          print("PINNED_ACP_OAUTH_PARSER_PATCHED")
+          lines = [line.strip() for line in Path(sys.argv[1]).read_text().splitlines() if "const match = line.match(" in line]
+          if len(lines) != 1:
+              raise SystemExit(f"Expected one generated Google OAuth parser, found {len(lines)}")
+          expected = r'''const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);'''
+          if lines[0] != expected:
+              raise SystemExit(f"Generated OAuth parser differs from fixed source: {lines[0]!r}")
+          print("GENERATED_ACP_GOOGLE_OAUTH_PARSER_OK")
           PY
-          node --check "$client"
-          node --check "$index"
           echo "PINNED_ACP_CLIENT_JS_SYNTAX_OK"
           echo "PINNED_ACP_INDEX_JS_SYNTAX_OK"
       - name: Validate patch script and exact injected OAuth parser
