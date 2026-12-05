@@ -692,3 +692,10 @@ Further read-only device/runtime findings:
 - Удалены только два устаревших self-check маркера; source-level auth guard, beginLogin/finishLogin/cancelLogin, browser URL validation, private handoff и UI проверки сохранены.
 - Исправление commit 2a30a8234166044d0aac39914322e30f63162e55.
 - CI run #488 (ID 47570907590) выполняется на этом commit. До результата сборки APK нет; реальный Google OAuth/browser flow на устройстве не запускался.
+
+
+## 2026-12-06 — точечная обработка двух ACP login catch-блоков
+
+- CI run #488 (ID 47570907590) прошёл все регрессионные проверки, integration script и загрузил промежуточный source artifact, затем остановился при патчинге runtime ACP adapter: в pinned adapter.js два одинаковых catch-блока (beginLogin и finishLogin), а скрипт ожидал ровно один.
+- Патч диагностики теперь проверяет ровно два ожидаемых login catch-блока и добавляет redacted stage/reason logging к обоим; любые иные количества приводят к явной ошибке. Очистка ACP клиента сохраняется.
+- Исправление commit 39e248c1a57babc131914c55f7f10945dfc14e92. Новый CI run запускается на этом commit; APK пока не собран.
