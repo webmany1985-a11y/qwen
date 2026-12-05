@@ -294,3 +294,13 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 - Последний build run #427: https://github.com/webmany1985-a11y/qwen/actions/runs/47513987460
 - Последний APK release #427: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47513987460
 - Antigravity ACP plugin reference: https://github.com/dannndouglas/dsh-antigravity-acp
+
+
+### Уточнение после проверки самого свежего ZIP (2026-12-05)
+
+- Команда `dsh-latest-diagnostics-zip-inspect-readonly-20261205-1800` завершилась `ok`.
+- Архив `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261205-140048.zip` существует, размер 21,858 bytes, timestamp 2026-12-05 14:00:49 +0300.
+- `unzip -t` подтвердил целостность: `summary.json`, `settings.json`, `app-evidence.json`, `engine.log` читаются из корректного ZIP; ошибок compressed data нет.
+- `settings.json` намеренно НЕ открывался и НЕ должен открываться: он может содержать приватные настройки/секреты.
+- Выборка безопасных строк из остальных трёх файлов отдельной командой поставлена в очередь: `dsh-latest-diagnostics-zip-json-log-readonly-20261205-1815`. Ответ нужно получить по JSON id из `gotovo/`. До этого содержимое summary/evidence/engine не считать изученным.
+- Команда проверки `unzip -Z1` на устройстве не вернула список entry names, хотя `unzip -t` успешно перечислил четыре файла. Поэтому для содержимого использовать прямой `unzip -p "$ZIP" summary.json` и т.п., а не полагаться на `unzip -Z1` в данной сборке утилиты.
