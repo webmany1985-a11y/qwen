@@ -533,5 +533,5 @@ This occurs during DSH startup/plugin activation, before OAuth/browser handoff. 
 - Source commit `2e26040f3fa8d6204a6f8376238e4c2055f81c42` (run #437, run ID `47555211680`) now performs:
   - `node --check` for every `.js` and `.mjs` under the ACP package dist directory;
   - a real ESM dynamic import of the packaged ACP `dist/index.js`, which loads its transitive modules and catches failures that syntax-only checks miss.
-- This is specifically to isolate the device-reported `SyntaxError: Invalid or unexpected token` during DSH plugin import. At last inspection run #437 was still building the ARM64 runtime; dynamic-import result not yet known.
+- This is specifically to isolate the device-reported `SyntaxError: Invalid or unexpected token` during DSH plugin import. Run #437 completed the ARM64 runtime build successfully, including the actual ESM dynamic import (`ANTIGRAVITY_ACP_MODULE_IMPORT_OK`), rootfs verification and official CLI ACP initialize smoke. This proves the pinned ACP module and its transitive imports load in the CI runtime environment; it does not yet prove the installed Android rootfs loads the same bytes.
 - Do not install the older #429 APK or any interim candidate as a claimed fix. Only use the build that passes the dynamic import and all packaged checks.
