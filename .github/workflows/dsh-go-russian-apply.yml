@@ -490,7 +490,7 @@ jobs:
               index = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js").decode()
               for marker in (
                   "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
-                  "oauth_url_emitted", "browser_fallback_start",
+                  "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
                   "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
                   "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
                   "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
