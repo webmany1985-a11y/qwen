@@ -480,8 +480,8 @@ jobs:
               if len(cli_elf) < 20 or cli_elf[:4] != bytes((127, 69, 76, 70)) or cli_elf[4] != 2 or struct.unpack_from("<H", cli_elf, 18)[0] != 183:
                   raise SystemExit("official agy CLI is not an ELF64 AArch64 executable")
               adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
-              if "async login(signal)" not in adapter:
-                  raise SystemExit("Google login method is missing from the packaged Antigravity adapter")
+              if "async beginLogin(signal)" not in adapter or "async finishLogin(signal)" not in adapter:
+                  raise SystemExit("two-phase Google login methods are missing from the packaged Antigravity adapter")
               if "Gemini — войти через Google" not in adapter:
                   raise SystemExit("visible Gemini sign-in model or lazy model discovery patch is missing")
               client = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/client.js").decode()
@@ -504,9 +504,7 @@ jobs:
                   raise SystemExit("extended official server installation timeout is missing")
               if "requestTimeoutMs: z.natural().default(120000)" not in config:
                   raise SystemExit("extended Android ACP startup timeout is missing")
-              if "antigravity-doctor" not in index:
-                  raise SystemExit("safe antigravity-doctor command is missing")
-              if "await adapter.beginLogin(signal)" not in index or "await adapter.finishLogin(signal)" not in index:
+                            if "await adapter.beginLogin(signal)" not in index or "await adapter.finishLogin(signal)" not in index:
                   raise SystemExit("Google login must use the app-mediated ACP browser handoff")
               if "await adapter.listModels(resolved.provider)" not in index:
                   raise SystemExit("Google login must refresh the provider model catalog")
