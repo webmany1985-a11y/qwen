@@ -1018,30 +1018,10 @@ new_installer = """    let stage;
 new_installer = new_installer.replace("__DIR__", chr(96) + chr(36) + "{directory}.lock" + chr(96))
 once(installer_path, old_installer, new_installer, "instrument and retry official ACP installation")
 
-# Make the diagnostics available as a DSH command and log login failures.
+# Add safe diagnostics after the two-phase Google sign-in commands.
 once(index_path,
-    """                await adapter.login(signal);
-                await adapter.listModels(resolved.provider);
-                ctx.emit('llm/adapters-updated');
-                return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
-            }
-            catch (error) {
-                return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
-            }
-        },
-    }), 'antigravity-acp: Google sign-in command');""",
-    """                await adapter.login(signal);
-                await adapter.listModels(resolved.provider);
-                ctx.emit('llm/adapters-updated');
-                return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
-            }
-            catch (error) {
-                const state = adapter.diagnostics();
-                ctx.logger.warn('[ACP_DIAG] login_command_failed stage=' + (state.client?.stage ?? 'unknown') + ' reason=' + (state.client?.failure ?? error?.code ?? 'UNKNOWN'));
-                return { kind: 'error', text: error instanceof Error ? error.message : 'Google sign-in failed.' };
-            }
-        },
-    }), 'antigravity-acp: Google sign-in command');
+    """    }), 'antigravity-acp: Google sign-in cancellation command');""",
+    """    }), 'antigravity-acp: Google sign-in cancellation command');
     ctx.effect(() => ctx.commands.register({
         name: 'antigravity-doctor',
         description: 'Show safe diagnostics for the official Google Gemini ACP connection',
