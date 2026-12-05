@@ -775,3 +775,12 @@ Further read-only device/runtime findings:
 - Fix commit: `4739f58c146e25e4414698adb46791db270ca3d6`, message: `Preserve Google login methods in lazy Gemini discovery patch`.
 - Новый CI push run: `47577588217`, workflow `DSH Go — применение русской локализации`, на момент записи статус `queued`.
 - Следующий шаг: следить за run `47577588217`; подтвердить шаги проверки адаптера, затем продолжить browser shim / ACP init / auth bridge smoke / signing / APK build. Не считать APK готовым, пока release artifact не проверен.
+
+
+## Продолжение после CI #493: исправление синтаксиса патча (2026-12-06)
+- CI run #493 `47577588217`, job `145854365409`: исходные проверки и интеграция прошли; runtime build остановился до компиляции runtime из-за SyntaxError в inline Python патча lazy Gemini discovery.
+- Подтверждённая причина: при редактировании regex для сохранения `beginLogin` была пропущена завершающая кавычка, поэтому строка `pattern` в генерируемом Python-блоке стала незавершённой. Это синтаксическая ошибка самого build patch, не ошибка Android runtime.
+- Исправлено в `dsh-go-russian/scripts/apply-antigravity-acp.py`: восстановлена корректная строка regex с завершающей кавычкой и lookahead для `beginLogin|login|resolveModel`.
+- Fix commit: `ed31cb537479df757094e74ee07e2b5f112b2e9b`, message: `Fix malformed lazy Gemini discovery regex`.
+- Повторный запуск прежнего failed job был запрошен через GitHub Actions API; он может использовать исходный SHA run #493, поэтому обязательно проверить checkout/head SHA прежде чем считать исправление проверенным. Новый run для commit `ed31cb5` пока не обнаружен через commit-runs lookup.
+- Следующий шаг: получить подтверждённый новый CI run на commit `ed31cb5` (либо корректно запустить workflow); убедиться, что шаг применения patch проходит, затем build runtime и последующие проверки. APK не собран.
