@@ -1018,28 +1018,6 @@ new_installer = """    let stage;
 new_installer = new_installer.replace("__DIR__", chr(96) + chr(36) + "{directory}.lock" + chr(96))
 once(installer_path, old_installer, new_installer, "instrument and retry official ACP installation")
 
-# Add safe diagnostics after the two-phase Google sign-in commands.
-once(index_path,
-    """    }), 'antigravity-acp: Google sign-in cancellation command');""",
-    """    }), 'antigravity-acp: Google sign-in cancellation command');
-    ctx.effect(() => ctx.commands.register({
-        name: 'antigravity-doctor',
-        description: 'Show safe diagnostics for the official Google Gemini ACP connection',
-        handler: async () => ({
-            kind: 'success',
-            text: JSON.stringify({
-                ...adapter.diagnostics(),
-                runtime: { platform: process.platform, arch: process.arch },
-                install: {
-                    autoInstall: resolved.autoInstall,
-                    timeoutMs: resolved.installTimeoutMs,
-                    commandConfigured: !!resolved.command,
-                },
-            }, null, 2),
-        }),
-    }), 'antigravity-acp: safe diagnostics command');""",
-    "add safe ACP doctor command")
-
 # The adapter already reports aggregate counters; include the detailed client
 # snapshot without exposing any path, environment value, prompt or credential.
 adapter_path = index_path.parent / "adapter.js"
@@ -1091,7 +1069,6 @@ for path, marker in (
     (installer_path, '[ACP_DIAG] install_failed stage='),
     (installer_path, 'download_retry'),
     (config_path, 'default(3600000)'),
-    (index_path, 'antigravity-doctor'),
     (adapter_path, 'client: this.client.diagnostics()'),
 ):
     if marker not in path.read_text(encoding="utf-8"):
