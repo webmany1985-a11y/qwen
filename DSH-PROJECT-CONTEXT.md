@@ -371,3 +371,17 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 - Workflow применяет все 112 патчей, включая Claude OAuth patches 0081–0099, SIWC patches 0101–0109, оба SIWC scripts apply-siwc-token-diagnostics.py и apply-siwc-retry-reopen.py, затем ACP integration fix. Он запускает Node OAuth/SIWC tests (этот отдельный шаг помечен continue-on-error), Flutter localization/regression tests (включая SIWC retry browser lifecycle test), собирает ARM64 runtime/APK, проверяет packaged ACP browser handoff и SIWC diagnostic markers, рассчитывает SHA-256 и при push публикует GitHub Release.
 - На момент запуска никакие команды на телефоне не выполнялись; установка APK на телефон не разрешена и не производится.
 - Важно: continue-on-error: true остаётся у Node OAuth/SIWC regression step, поэтому его возможный fail не блокирует APK. Flutter regression test step остаётся обязательным. При итоговом отчёте отдельно показать outcome каждого шага и не трактовать APK success как доказательство живого Claude/Google OAuth на Android.
+
+
+## 2026-12-05 — полная APK сборка #428 опубликована
+
+- Run **47523230203** (#428) завершился `success` на commit `22b8ad8bd3c71e1368b35a10ee5028fba308414d`: https://github.com/webmany1985-a11y/qwen/actions/runs/47523230203
+- Все 39 шагов job `apply-russian-patches` завершились без failure. Подтверждены: применение всех 112 patches; localization validation; OAuth bridge/SIWC regression step — success; Russian localization regression — success; ARM64 runtime build; ACP provider verification; official ACP CLI initialize smoke; host DSH auth bridge smoke; NDK/signing/Maven setup; Gradle release APK build; Android runtime engine-upgrade regression; packaged ACP browser handoff runtime verification; APK integrity/hash verification; SIWC diagnostics inside release APK; upload и публикация Release.
+- Новый Release: **DSH Go 1.4.1 Russian ARM64**, tag `dsh-go-1.4.1-russian-47523230203`: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47523230203
+- Asset: `app-arm64-release.apk`, размер **306,919,116 bytes**, GitHub asset digest **SHA-256 `83d469481c97d70e47323580921e0286cafef699faf0f9a5d98f4423b7545a1d`**. Также опубликован `SHA256SUMS`.
+- Workflow artifact `dsh-go-1.4.1-russian-arm64-apk`, artifact ID `15935042518`, size 305,681,918 bytes, expires 2027-01-04. Release asset — предпочтительная ссылка для пользователя.
+- Release body указывает package `io.github.ccch1mneyyy.dsh_app.test`: это side-by-side test APK, подписанный persistent integration key; он не заменяет официальное приложение.
+- Не путать с предыдущим APK #427 (run 47513987460). Новый APK #428 опубликован и проверен CI, но **не установлен на телефон**. Не устанавливать без явного согласия.
+- CI smoke/packaged browser handoff проверки не подтверждают фактическое открытие браузера Android, успешное завершение OAuth пользователем, реальную авторизацию Claude/Google или generation на устройстве. Эти шаги остаются отдельной задачей после разрешения пользователя на тест устройства.
+- Node OAuth/SIWC regression step в workflow имеет `continue-on-error`; в этом run он фактически завершился success, но параметр workflow сохраняется. SIWC diagnostics внутри APK проверены отдельным обязательным шагом.
+- Следующий этап проекта: сохранить run/release факт, затем продолжить разбор свежей диагностики и подготовку безопасной проверки реального Android browser handoff/Claude login. Никаких изменяющих команд на телефон без явного согласия.
