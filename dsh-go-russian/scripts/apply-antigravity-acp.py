@@ -1165,12 +1165,8 @@ replace_once(model_sheet,
     if (client == null) return;
     setState(() => _googleLoginBusy = true);
     try {
-      final existingSession = ref.read(currentSessionProvider);
-      final sessionId = existingSession ?? (await client.createSession()).sessionId;
-      if (sessionId.isEmpty) throw StateError('Не удалось создать чат для входа в Google.');
-      if (existingSession == null) {
-        ref.read(currentSessionProvider.notifier).select(sessionId);
-      }
+      final sessionId = (await client.createSession()).sessionId;
+      if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
       final result = await client.executeCommand(sessionId, '/antigravity-login');
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
@@ -1314,12 +1310,8 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
     if (client == null) return;
     setState(() => _busy = true);
     try {
-      final existingSession = ref.read(currentSessionProvider);
-      final sessionId = existingSession ?? (await client.createSession()).sessionId;
-      if (sessionId.isEmpty) throw StateError('Не удалось создать сессию для входа в Google.');
-      if (existingSession == null) {
-        ref.read(currentSessionProvider.notifier).select(sessionId);
-      }
+      final sessionId = (await client.createSession()).sessionId;
+      if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
       final result = await client.executeCommand(sessionId, '/antigravity-login');
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
