@@ -834,3 +834,13 @@ Further read-only device/runtime findings:
 - Шаги 22–36 (проверка ACP в Android runtime, browser shim, ACP initialize/auth smoke, NDK/signing, release APK build, engine regression, packaged handoff, APK/SHA verification, SIWC verification, upload и direct download) пока pending.
 - Артефакты run #495: присутствует только промежуточный source ZIP dsh-go-russian-upstream-integrated, ID 15956993201, 457047803 bytes, digest SHA-256 9f16bee4838711c4f262393529507053cc65afd537cbba8bfe70ba3635a96175. Это не APK.
 - На этом checkpoint никаких новых изменений исходников не вносилось; runtime build ещё выполняется. Следующий шаг — повторно проверить job steps и продолжить до фактической проверки APK. Live Google OAuth/device browser test и установка APK на телефон не выполнялись.
+
+
+## Продолжение после разрешения пользователя на автономную работу (2026-12-06)
+- Пользователь подтвердил, что дальнейшую работу следует продолжать автономно без повторных запросов разрешения на каждом этапе.
+- CI #495 run 47578248572 / job 145856502188 продвинулся: шаг 21 Build arm64 Android runtime — success; 22 Verify Antigravity ACP provider in Android runtime — success; 23 Smoke-test Android browser shim without launching a browser — success; 24 Smoke-test official Antigravity CLI ACP initialization — success; 25 Install host-architecture DSH for auth smoke — success; 26 Smoke-test auth bridge against real DSH runtime — success; 27 Install pinned Android NDK — success; 28 Configure persistent Android release signing key — success; 29 Configure resilient Maven repositories — success.
+- Шаг 30 Build release arm64 APK with transient-network retries сейчас in_progress. Run/job пока без failures.
+- Повторная проверка artifacts показывает пока только source ZIP dsh-go-russian-upstream-integrated (ID 15956993201, 457047803 bytes); APK artifact ещё не опубликован.
+- Job logs endpoint пока возвращает BlobNotFound 404 во время выполнения; статусы шагов и artifacts доступны.
+- Разрешение пользователя относится к продолжению автономной работы; live Google OAuth и фактическая установка/запуск на телефоне будут выполняться только если соответствующий телефонный канал доступен и действия безопасно отделимы от публикации APK. Не утверждать успешный live OAuth без результата с устройства.
+- Следующий шаг: дождаться release build, затем engine-upgrade regression, packaged handoff, APK signature/ABI/hash, SIWC verification, upload и direct download. После выпуска — проверить артефакт и при наличии безопасного канала продолжить устройство.
