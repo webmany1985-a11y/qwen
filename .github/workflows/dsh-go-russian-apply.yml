@@ -440,8 +440,8 @@ jobs:
           import json, pathlib, re, struct, tarfile
           manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
           manifest = json.loads(manifest_path.read_text())
-          if not manifest.get("runtimeVersion", "").startswith("r22-dsh0.2.2-rc.1-"):
-              raise SystemExit("runtime manifest does not identify the official agy CLI ACP r22 recipe")
+          if not manifest.get("runtimeVersion", "").startswith("r23-dsh0.2.2-rc.1-"):
+              raise SystemExit("runtime manifest does not identify the official agy CLI ACP r23 recipe")
           if manifest.get("antigravityCli") != "1.5.24":
               raise SystemExit("runtime manifest does not pin official Antigravity CLI 1.5.24")
           required_upgrade_paths = {"usr/local/bin/xdg-open", "opt/dsh"}
@@ -509,8 +509,23 @@ jobs:
                   if marker not in patch:
                       raise SystemExit(f"missing Cordis provider row: {marker}")
               opener = read("usr/local/bin/xdg-open").decode()
-              if "/system/bin/am start" not in opener or "[ACP_BROWSER] handoff=ok" not in opener or "[ACP_BROWSER] handoff=failed" not in opener:
-                  raise SystemExit("instrumented Android browser handoff script is missing")
+              required_opener_markers = (
+                  "/system/bin/am start",
+                  "[ACP_BROWSER] handoff=ok",
+                  "[ACP_BROWSER] handoff=failed",
+                  "ANDROID_DATA=/data",
+                  "ANDROID_ROOT=/system",
+                  "ANDROID_STORAGE=/storage",
+                  "PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin",
+                  "unset LD_LIBRARY_PATH LD_PRELOAD",
+                  "dsh-android-browser-handoff.log",
+                  "event=invoked",
+                  "event=handoff_ok",
+                  "event=handoff_failed",
+              )
+              missing_opener_markers = [marker for marker in required_opener_markers if marker not in opener]
+              if missing_opener_markers:
+                  raise SystemExit(f"Android browser handoff environment/diagnostics missing: {missing_opener_markers}")
               if "[ACP_BROWSER]" not in client or "browserHandoff:" not in client:
                   raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
               if "AGY_CLI_DISABLE_AUTO_UPDATE: '1'" not in client:
@@ -706,7 +721,7 @@ jobs:
           with zipfile.ZipFile(apk) as bundle:
               manifest = json.loads(bundle.read("assets/runtime/manifest.json"))
               version = manifest.get("runtimeVersion", "")
-              if not version.startswith("r22-dsh0.2.2-rc.1-"):
+              if not version.startswith("r23-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
               if manifest.get("antigravityCli") != "1.5.24":
                   raise SystemExit("packaged runtime manifest omits official Antigravity CLI 1.5.24")
