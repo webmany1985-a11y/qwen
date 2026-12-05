@@ -684,3 +684,11 @@ Further read-only device/runtime findings:
 - Исправление commit 33c31f4930539b5b86612de1e641b48d79054942.
 - Новый CI run #487 (ID 47570641732) запущен на этом commit. На момент записи checkout/Flutter setup прошли; идут регрессионные проверки до runtime и APK. APK ещё не собран.
 - OAuth/browser handoff smoke tests используют fake xdg-open, проверяют только host Google и private file permissions; реальный вход/браузер на телефоне не запускался.
+
+
+## 2026-12-06 — обновление проверки ACP login и CI run #488
+
+- CI run #487 (ID 47570641732) прошёл все предыдущие тесты, включая 131 localization tests, но остановился на self-check перед runtime: он требовал устаревшие строки await adapter.login(signal) и adapter.login(signal), хотя текущий flow намеренно заменяет автоматический login на beginLogin/finishLogin и делает обычный login явным ACP_AUTH_REQUIRED.
+- Удалены только два устаревших self-check маркера; source-level auth guard, beginLogin/finishLogin/cancelLogin, browser URL validation, private handoff и UI проверки сохранены.
+- Исправление commit 2a30a8234166044d0aac39914322e30f63162e55.
+- CI run #488 (ID 47570907590) выполняется на этом commit. До результата сборки APK нет; реальный Google OAuth/browser flow на устройстве не запускался.
