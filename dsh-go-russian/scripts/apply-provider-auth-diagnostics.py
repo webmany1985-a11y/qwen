@@ -106,7 +106,8 @@ replace_once(
         event = 'login_method_selected';
       } else if (line.contains('authorize page at') || line.contains('browser_authorize_notice')) {
         event = 'browser_authorize_notice';
-      } else if (line.contains('failed (') || line.contains('sign-in failed')) {
+      } else if ((line.contains('failed (') || line.contains('sign-in failed')) &&
+          !RegExp(r'network|timeout|econn|enotfound|eai_again').hasMatch(line)) {
         event = 'authentication_attempt_failed';
       } else if (line.contains('handoff=ok') || line.contains('browser_handoff_ok')) {
         event = 'browser_handoff_succeeded';
@@ -285,7 +286,7 @@ replace_once(
       expect((providers['chatgpt'] as Map)['events'], containsPair('token_exchange_failed_region_not_supported', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('authentication_failed_region_not_supported', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('grant_saved', 1));
-      expect((providers['chatgpt'] as Map)['state'], 'generation_observed');
+      expect((providers['chatgpt'] as Map)['state'], 'grant_saved_observed');
       expect((providers['qwen'] as Map)['events'], containsPair('model_catalog_failed', 1));
       expect(report, isNot(contains('synthetic-secret-value')));
       expect(report, isNot(contains('Opening browser')));
