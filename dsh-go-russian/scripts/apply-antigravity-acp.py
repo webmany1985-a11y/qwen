@@ -1151,8 +1151,8 @@ replace_once(build,
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
 replace_once(model_sheet,
     "import '../../state/models_state.dart';\n",
-    "import '../../state/connection_state.dart';\nimport '../../state/models_state.dart';\nimport '../../state/sessions_state.dart';\n",
-    "wire model picker to active DSH session")
+    "import '../../state/connection_state.dart';\nimport '../../state/hosts_state.dart';\nimport '../../state/models_state.dart';\nimport '../../state/sessions_state.dart';\n",
+    "wire model picker to active DSH session and Google URL opener")
 replace_once(model_sheet,
     "  String? _channel;\n",
     "  String? _channel;\n  bool _googleLoginBusy = false;\n",
@@ -1172,13 +1172,44 @@ replace_once(model_sheet,
         ref.read(currentSessionProvider.notifier).select(sessionId);
       }
       final result = await client.executeCommand(sessionId, '/antigravity-login');
-      if (!mounted) return;
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
       }
+      final commandText = result.text ?? '';
+      const urlMarker = 'DSH_BROWSER_URL:';
+      final markerIndex = commandText.indexOf(urlMarker);
+      if (markerIndex >= 0) {
+        final rawUrl = commandText.substring(markerIndex + urlMarker.length).trim();
+        final uri = Uri.tryParse(rawUrl);
+        if (uri == null ||
+            uri.scheme != 'https' ||
+            uri.host != 'accounts.google.com' ||
+            uri.userInfo.isNotEmpty) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          throw StateError('Сервер Google вернул недопустимую ссылку входа.');
+        }
+        bool opened = false;
+        try {
+          opened = await ref.read(urlOpenerProvider)(uri);
+        } catch (_) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          rethrow;
+        }
+        if (!opened) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          throw StateError('Не удалось открыть страницу входа Google.');
+        }
+        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish');
+        if (!finish.success) {
+          throw StateError(finish.text ?? 'Google не завершил авторизацию.');
+        }
+      } else if (!commandText.toLowerCase().contains('already complete')) {
+        throw StateError(commandText.isEmpty ? 'Google не вернул ссылку для входа.' : commandText);
+      }
+      if (!mounted) return;
       ref.invalidate(modelCatalogProvider);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(result.text ?? 'Google подключён. Обновляю список Gemini.')),
+        SnackBar(content: Text('Google подключён. Модели Gemini обновлены.')),
       );
     } catch (error) {
       if (mounted) {
@@ -1247,8 +1278,8 @@ for marker in ('/antigravity-login', 'Войти через Google', 'activeConn
 providers_page = root / "app/lib/ui/providers/providers_page.dart"
 replace_once(providers_page,
     "import '../../state/settings_state.dart';\n",
-    "import '../../state/settings_state.dart';\nimport '../../state/sessions_state.dart';\n",
-    "wire Google sign-in into official provider settings")
+    "import '../../state/hosts_state.dart';\nimport '../../state/settings_state.dart';\nimport '../../state/sessions_state.dart';\n",
+    "wire Google sign-in into official provider settings and URL opener")
 replace_once(providers_page,
     "children: [row, if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady)],",
     "children: [row, const _GeminiAccountRow(), if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady)],",
@@ -1281,13 +1312,44 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
         ref.read(currentSessionProvider.notifier).select(sessionId);
       }
       final result = await client.executeCommand(sessionId, '/antigravity-login');
-      if (!mounted) return;
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
       }
+      final commandText = result.text ?? '';
+      const urlMarker = 'DSH_BROWSER_URL:';
+      final markerIndex = commandText.indexOf(urlMarker);
+      if (markerIndex >= 0) {
+        final rawUrl = commandText.substring(markerIndex + urlMarker.length).trim();
+        final uri = Uri.tryParse(rawUrl);
+        if (uri == null ||
+            uri.scheme != 'https' ||
+            uri.host != 'accounts.google.com' ||
+            uri.userInfo.isNotEmpty) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          throw StateError('Сервер Google вернул недопустимую ссылку входа.');
+        }
+        bool opened = false;
+        try {
+          opened = await ref.read(urlOpenerProvider)(uri);
+        } catch (_) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          rethrow;
+        }
+        if (!opened) {
+          await client.executeCommand(sessionId, '/antigravity-login-cancel');
+          throw StateError('Не удалось открыть страницу входа Google.');
+        }
+        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish');
+        if (!finish.success) {
+          throw StateError(finish.text ?? 'Google не завершил авторизацию.');
+        }
+      } else if (!commandText.toLowerCase().contains('already complete')) {
+        throw StateError(commandText.isEmpty ? 'Google не вернул ссылку для входа.' : commandText);
+      }
+      if (!mounted) return;
       ref.invalidate(modelCatalogProvider);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(result.text ?? 'Google подключён. Модели Gemini обновляются.')),
+        SnackBar(content: Text('Google подключён. Модели Gemini обновлены.')),
       );
     } catch (error) {
       if (mounted) {
