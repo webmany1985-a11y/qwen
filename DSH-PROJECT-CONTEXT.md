@@ -815,3 +815,9 @@ Further read-only device/runtime findings:
 - Job ID 145856502188. На последней проверке успешно прошли checkout актуального source, восстановление patches 0001–0009, проверка и применение всех 112 патчей, ARB/Android XML validation; устанавливается Flutter stable.
 - Предыдущий retry #493 47577588217 окончательно остановился на runtime build из-за старого checkout SHA 4739f58; исправление ed31cb5 в этом retry не использовалось. Не считать его ошибкой текущего HEAD.
 - Следить за #495, особенно за новым py_compile preflight, ACP integration, ARM64 runtime build и всеми release steps. APK пока не собран.
+
+## CI #495 progress update (2026-12-06)
+- Run 47578248572 / job 145856502188 продвинулся: все 112 patches, ARB/XML validation, Flutter setup/dependencies, OAuth bridge + SIWC tests, unified provider diagnostics, Russian localization regression tests — success.
+- Step 18 Integrate official Antigravity ACP Android provider завершился success на актуальной ветке; добавленный py_compile preflight не остановил workflow.
+- На последней проверке выполнялся step 19 Upload integrated source tree; runtime build (step 21) и subsequent packaged checks/release ещё pending. Failures в #495 пока не зарегистрированы.
+- Logs endpoint для job вернул 404 BlobNotFound при попытке чтения во время выполнения; статусы шагов доступны через GitHub job steps. APK пока не собран/не подтверждён.
