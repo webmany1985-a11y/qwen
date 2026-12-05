@@ -800,3 +800,12 @@ Further read-only device/runtime findings:
 - На последней проверке шаг 17 `Run Russian localization regression tests` находился в `in_progress`. Следующий шаг после него — интеграция official Antigravity ACP Android provider, затем runtime build и packaged checks.
 - Исправленный source commit `ed31cb537479df757094e74ee07e2b5f112b2e9b` ещё не подтверждён прохождением ACP integration/runtime build в этом retry; дождаться соответствующих шагов.
 - APK пока не собран/не опубликован. Не запускать live Google OAuth и не устанавливать APK на телефон без отдельного разрешения.
+
+
+## CI #493 retry: повторное выявление stale SHA и защита preflight (2026-12-06)
+- Retry job 145855584085 в run 47577588217 прошёл все source checks: 131 Flutter tests, 112 patches, localization, OAuth/SIWC/provider diagnostics и ACP integration script initial checks.
+- Runtime build остановился на прежнем SyntaxError: unterminated string literal в regex pattern внутри apply-antigravity-acp.py. Логи доказали, что retry checkout использовал SHA 4739f58c146e25e4414698adb46791db270ca3d6, то есть старый commit без исправления ed31cb5; retry существующего run не подтянул новый HEAD. Это не новая ошибка regex в актуальной ветке.
+- Проверена актуальная версия dsh-go-russian/scripts/apply-antigravity-acp.py в branch HEAD: строка regex корректно закрыта кавычкой, content SHA 2dc717355bd77504fafb9ce43873e751a0fb1a77.
+- Чтобы следующий push-run использовал актуальный branch HEAD и не тратил runtime build на синтаксическую ошибку, в .github/workflows/dsh-go-russian-apply.yml добавлен обязательный python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py перед применением ACP интеграции. Commit cf88bd48fc05b15ea0f88a56db7cf8fbcfa7f501 (Preflight compile Antigravity ACP integration script). На момент записи commit-runs lookup ещё не показал новый push run; требуется проверить Actions и дождаться запуска.
+- Retry #493 завершился failure на runtime build, поэтому Android runtime verification, browser shim, ACP/auth smoke, NDK/signing, release APK build, checksum и upload были skipped. Загружен только промежуточный upstream source artifact dsh-go-russian-upstream-integrated (ID 15957491757, 457047801 bytes, ZIP SHA256 f71271a37696f226329b08eb7a42c7fee61e90bbfe7f8a3a8f8a5ecd5a8bbe38); это НЕ APK.
+- APK не собран и не опубликован. Live Google OAuth/device browser test не запускался и не разрешён. Следующий шаг: проверить новый push workflow на commit cf88bd4, затем довести runtime/package verification и release.
