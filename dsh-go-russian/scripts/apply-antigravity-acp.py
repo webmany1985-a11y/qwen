@@ -490,7 +490,7 @@ once(client_path,
                         } else if (this.lastStage === 'oauth_authenticate') {
                             if (/no browser is available/i.test(line))
                                 this.notify('[ACP_DIAG] server_browser_unavailable');
-                            const match = line.match(/https:\\/\\/accounts\\.google\\.com\\/o\\/oauth2\\/[^\\s"'<>]+/);
+                            const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);
                             if (match) {
                                 const rawUrl = match[0].replace(/[),.;]+$/, '');
                                 try {
@@ -974,6 +974,8 @@ for path, marker in (
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
 print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
 PY
+node --check "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
+node --check "$prefix/node_modules/dsh-antigravity-acp/dist/index.js"
 ''',
     "add full ACP install, spawn and OAuth diagnostics")
 
