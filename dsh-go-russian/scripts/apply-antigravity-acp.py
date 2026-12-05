@@ -1283,7 +1283,7 @@ for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_U
 providers_page = root / "app/lib/ui/providers/providers_page.dart"
 replace_once(providers_page,
     "import '../../state/settings_state.dart';\n",
-    "import '../../state/hosts_state.dart';\nimport '../../state/settings_state.dart';\nimport '../../state/sessions_state.dart';\n",
+    "import '../../state/hosts_state.dart';\nimport '../../state/settings_state.dart';\n",
     "wire Google sign-in into official provider settings and URL opener")
 replace_once(providers_page,
     "children: [row, if (openAi case final status?) _SubscriptionRow(status: status, ready: openAiReady)],",
