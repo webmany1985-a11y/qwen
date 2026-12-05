@@ -467,16 +467,16 @@ def once(path, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 once(client_path,
-    "import { mkdtemp, rm } from 'node:fs/promises';\\n",
-    "import { mkdtemp, readFile, rm, unlink } from 'node:fs/promises';\\n",
+    "import { mkdtemp, rm } from 'node:fs/promises';\n",
+    "import { mkdtemp, readFile, rm, unlink } from 'node:fs/promises';\n",
     "add private OAuth URL file reader")
 once(client_path,
-    "      this.cwd = cwd;\\n",
-    "      this.cwd = cwd;\\n      this.browserUrlFile = join(this.cwd, 'browser-url.txt');\\n      await unlink(this.browserUrlFile).catch(() => {});\\n",
+    "      this.cwd = cwd;\n",
+    "      this.cwd = cwd;\n      this.browserUrlFile = join(this.cwd, 'browser-url.txt');\n      await unlink(this.browserUrlFile).catch(() => {});\n",
     "create private Google browser URL handoff file")
 once(client_path,
-    "  async reset() {\\n    if (this.stopping) return this.stopping;\\n",
-    "  async reset() {\\n    if (this.stopping) return this.stopping;\\n    this.loginController?.abort();\\n    this.loginController = undefined;\\n    this.pendingAuthentication = undefined;\\n    if (this.browserUrlFile) await unlink(this.browserUrlFile).catch(() => {});\\n",
+    "  async reset() {\n    if (this.stopping) return this.stopping;\n",
+    "  async reset() {\n    if (this.stopping) return this.stopping;\n    this.loginController?.abort();\n    this.loginController = undefined;\n    this.pendingAuthentication = undefined;\n    if (this.browserUrlFile) await unlink(this.browserUrlFile).catch(() => {});\n",
     "abort and clean pending ACP login")
 
 # A diagnostic code is an enum-like code only. Never log exception messages,
