@@ -535,3 +535,14 @@ This occurs during DSH startup/plugin activation, before OAuth/browser handoff. 
   - a real ESM dynamic import of the packaged ACP `dist/index.js`, which loads its transitive modules and catches failures that syntax-only checks miss.
 - This is specifically to isolate the device-reported `SyntaxError: Invalid or unexpected token` during DSH plugin import. Run #437 completed the ARM64 runtime build successfully, including the actual ESM dynamic import (`ANTIGRAVITY_ACP_MODULE_IMPORT_OK`), rootfs verification and official CLI ACP initialize smoke. This proves the pinned ACP module and its transitive imports load in the CI runtime environment; it does not yet prove the installed Android rootfs loads the same bytes.
 - Do not install the older #429 APK or any interim candidate as a claimed fix. Only use the build that passes the dynamic import and all packaged checks.
+
+
+### Run #437 — APK published, awaiting authorized device validation
+
+- Run #437 / run ID `47555211680`, commit `2e26040f3fa8d6204a6f8376238e4c2055f81c42`, completed with conclusion `success`.
+- Release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47555211680
+- APK: `app-arm64-release.apk`, 306,944,158 bytes. SHA-256: `cf4eb8e1ed019f28c1068365e84f2bb1bcdcdc9e00746015f7d05767a433e004` (printed by the build's `sha256sum` step; `SHA256SUMS` is attached to the release).
+- Workflow steps 25–35 all succeeded: DSH auth bridge smoke, NDK/signing, Gradle build, runtime-upgrade regression, packaged ACP browser-handoff verification, APK integrity/SHA-256, SIWC diagnostics packaging, artifact upload and direct release publication.
+- Runtime in the APK: `r22-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-8989c29a65e6`; packaged rootfs SHA-256 `8e3a16fdcda70e293b446cf8a87401aefe1f83c1bcfa40ae6873b26a0091fffc`.
+- The build verifies CI packaging and module import, not actual Gemini/Claude/ChatGPT/Qwen login on the user's phone. The next step is explicit user authorization to install this APK; then export one fresh diagnostic ZIP and inspect `providers.json` plus safe ACP counters. Do not start provider OAuth flows without explicit authorization.
+- Keep Qwen distinct from DeepSeek; do not report Qwen as integrated until verified.
