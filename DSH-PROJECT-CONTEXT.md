@@ -821,3 +821,9 @@ Further read-only device/runtime findings:
 - Step 18 Integrate official Antigravity ACP Android provider завершился success на актуальной ветке; добавленный py_compile preflight не остановил workflow.
 - На последней проверке выполнялся step 19 Upload integrated source tree; runtime build (step 21) и subsequent packaged checks/release ещё pending. Failures в #495 пока не зарегистрированы.
 - Logs endpoint для job вернул 404 BlobNotFound при попытке чтения во время выполнения; статусы шагов доступны через GitHub job steps. APK пока не собран/не подтверждён.
+
+## CI #495 runtime build in progress (2026-12-06)
+- Run 47578248572 / job 145856502188: integrated source tree upload completed successfully; runtime cache restore completed successfully.
+- Intermediate source artifact dsh-go-russian-upstream-integrated is present (artifact ID 15956993201, 457047803 bytes). This is only source tree, not an APK.
+- Step 21 Build arm64 Android runtime is currently in_progress; no failure reported. Subsequent ACP runtime verification, browser shim, ACP CLI/auth smoke, NDK/signing, release APK build, engine regression, packaged handoff, SHA-256 and release upload remain pending.
+- Job logs endpoint intermittently returns BlobNotFound/404 while job is active; use workflow job steps and artifact listing for progress. Do not treat source artifact as APK.
