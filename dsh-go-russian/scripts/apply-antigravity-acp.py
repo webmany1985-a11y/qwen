@@ -618,8 +618,12 @@ once(client_path,
     "instrument executable resolution and temp directory")
 once(client_path,
     """            this.cwd = cwd;
+      this.browserUrlFile = join(this.cwd, 'browser-url.txt');
+      await unlink(this.browserUrlFile).catch(() => {});
             this.child = this.runtime.spawn({""",
     """            this.cwd = cwd;
+      this.browserUrlFile = join(this.cwd, 'browser-url.txt');
+      await unlink(this.browserUrlFile).catch(() => {});
             stage = 'spawn';
             this.lastStage = stage;
             this.notify('[ACP_DIAG] stage=' + stage + ' executable=' + String(command).split('/').pop());
