@@ -360,3 +360,14 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 
 - Дополнительная проверка 2026-12-05: после исправления heredoc-экранирования workflow расширен на npm ci с pinned lockfile и динамический import patched dist/index.js. Последний run **47522542438** завершился **success**: exact ACP injection blocks применены, Node 24 syntax checks для client.js/index.js прошли, dynamic import вернул ожидаемый plugin identity llm-antigravity-acp, regex source assertion и Google URL extraction прошли. Ссылка: https://github.com/webmany1985-a11y/qwen/actions/runs/47522542438.
 - PR #3 body обновлён, остаётся draft; latest head commit: dbd5acb47939748425264f41565d7f14e6c50b39. Полная APK сборка/реальный Android browser handoff/Google OAuth на телефоне всё ещё не проверены; SIWC frozen, integration branch untouched.
+
+
+## 2026-12-05 — пользователь разрешил включить SIWC в полную APK сборку
+
+- Пользователь прямо уточнил: даже если для достижения APK требуются изменения SIWC, их нужно включать сейчас; к проблемам SIWC вернёмся позже, одновременно с дальнейшей работой над входом Claude. Прежняя заморозка SIWC для этой сборочной работы снята.
+- PR #3 Fix Antigravity ACP Google OAuth URL parser переведён из draft в ready, описание обновлено (удалены устаревшие формулировки о запрете SIWC), затем PR успешно объединён squash merge.
+- Merge commit: 22b8ad8bd3c71e1368b35a10ee5028fba308414d. PR: https://github.com/webmany1985-a11y/qwen/pull/3.
+- Merge push автоматически запустил полный workflow .github/workflows/dsh-go-russian-apply.yml: run 47523230203, статус при записи — in_progress: https://github.com/webmany1985-a11y/qwen/actions/runs/47523230203.
+- Workflow применяет все 112 патчей, включая Claude OAuth patches 0081–0099, SIWC patches 0101–0109, оба SIWC scripts apply-siwc-token-diagnostics.py и apply-siwc-retry-reopen.py, затем ACP integration fix. Он запускает Node OAuth/SIWC tests (этот отдельный шаг помечен continue-on-error), Flutter localization/regression tests (включая SIWC retry browser lifecycle test), собирает ARM64 runtime/APK, проверяет packaged ACP browser handoff и SIWC diagnostic markers, рассчитывает SHA-256 и при push публикует GitHub Release.
+- На момент запуска никакие команды на телефоне не выполнялись; установка APK на телефон не разрешена и не производится.
+- Важно: continue-on-error: true остаётся у Node OAuth/SIWC regression step, поэтому его возможный fail не блокирует APK. Flutter regression test step остаётся обязательным. При итоговом отчёте отдельно показать outcome каждого шага и не трактовать APK success как доказательство живого Claude/Google OAuth на Android.
