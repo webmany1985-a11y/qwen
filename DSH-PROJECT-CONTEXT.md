@@ -792,3 +792,11 @@ Further read-only device/runtime findings:
 - Подтверждено в повторном запуске: checkout localization package, checkout pinned DSH source, restore patches 0001–0009, verify/apply all 112 patches и validate ARB/Android XML — успешно. Идёт установка Flutter stable.
 - Важно: это retry существующего run, а не новый run с новым head SHA; но localization package был checkout повторно. Требуется дождаться шага применения ACP patch и проверить, что исправленная строка regex прошла синтаксический разбор. Не считать retry доказательством исправления до прохождения runtime build.
 - APK по-прежнему не собран; дальнейшие release steps ещё не достигнуты.
+
+
+## Продолжение retry CI #493 (2026-12-06, checkpoint)
+- Повторный запуск run #493 (`47577588217`), job `145855584085`: после предыдущего checkpoint успешно завершились установка Flutter stable, разрешение Flutter dependencies, подготовка Noto CJK fonts, генерация L10n, OAuth bridge/SIWC regression tests и unified provider diagnostics regression tests.
+- Проверка всех 112 патчей и ARB/Android XML также остаётся успешной.
+- На последней проверке шаг 17 `Run Russian localization regression tests` находился в `in_progress`. Следующий шаг после него — интеграция official Antigravity ACP Android provider, затем runtime build и packaged checks.
+- Исправленный source commit `ed31cb537479df757094e74ee07e2b5f112b2e9b` ещё не подтверждён прохождением ACP integration/runtime build в этом retry; дождаться соответствующих шагов.
+- APK пока не собран/не опубликован. Не запускать live Google OAuth и не устанавливать APK на телефон без отдельного разрешения.
