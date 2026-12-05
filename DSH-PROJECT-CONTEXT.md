@@ -343,3 +343,16 @@ DSH main `dsh.log` не содержит ожидаемых ACP_DIAG/AbortError/
 
 
 - CI result update 2026-12-05: isolated workflow run **47521846689** completed with conclusion **success**. All steps passed: checkout, Python 3.12 setup, Node 24 setup, Python compile, exact source-regex assertion, JavaScript `node --check`, and sample Google OAuth URL extraction. This validates the parser source and test snippet only; it does not yet execute the complete runtime injection, build the Android APK, or prove live Google login.
+
+
+## 2026-12-05 — уточнение фактической причины ACP SyntaxError и проверка исправления
+
+- Корректировка предыдущей гипотезы: в чистом upstream dsh-antigravity-acp@bfd18e3 regex для Google URL отсутствует — его добавляет наш apply-antigravity-acp.py. Поэтому проверка «чистый пакет node --check» сама по себе проходила; ошибку создаёт именно наш runtime injection.
+- CI, который применяет diagnostics injection к чистому upstream пакету, воспроизвёл реальную ошибку: dist/acp/client.js:164, строка openerBuffer.indexOf(' с физическим переводом строки внутри JS-строки, затем SyntaxError: Invalid or unexpected token.
+- Точная причина: embedded Python heredoc содержал два обычных Python triple-quoted JS strings с indexOf('\n'). Python превращал \n в физический перевод строки внутри JS single-quoted string. Исправлены обе точки (opener stderr и child stderr) на indexOf('\\n') в Python исходнике, чтобы после Python interpolation в JS оставался валидный escape \n.
+- Ранее обнаруженная проблема regex также исправлена: generated parser сохраняет корректные экранирования slash/dot/whitespace и извлекает Google OAuth URL.
+- Изолированный workflow .github/workflows/antigravity-acp-validate.yml теперь на чистом checkout upstream dannndouglas/dsh-antigravity-acp@bfd18e3 извлекает и выполняет два точных Python injection heredoc из apply-antigravity-acp.py в реальном порядке: сначала patch official ACP adapter with real Google login command, затем add full ACP install, spawn and OAuth diagnostics. После применения выполняет Node 24 --check на сгенерированных dist/acp/client.js и dist/index.js, а также проверяет точную regex строку.
+- Последний CI run 47522453133 завершился success: https://github.com/webmany1985-a11y/qwen/actions/runs/47522453133. Обе injection-стадии, обе Node syntax checks, source parser assertion и OAuth URL match test прошли.
+- Предыдущие эксперименты CI #47522219315, #47522283970, #47522350560, #47522388884 завершились fail на этапе настройки тестового harness; они не являются неудачными Android builds. Последний run исправил harness и прошёл.
+- PR #3 обновлён, всё ещё draft: https://github.com/webmany1985-a11y/qwen/pull/3. Изменения касаются только ACP integration script и изолированного validation workflow. Основная ветка не менялась.
+- Это подтверждает синтаксическую корректность реально сгенерированных JS файлов, но не полноценную Android APK сборку, Android browser handoff или успешный живой Google OAuth на устройстве. SIWC остаётся замороженным; общий workflow с SIWC patch steps не запускался. APK не собирался/не публиковался/не устанавливался.
