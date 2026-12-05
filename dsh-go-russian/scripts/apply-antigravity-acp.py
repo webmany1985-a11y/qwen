@@ -280,6 +280,14 @@ login = """    async beginLogin(signal) {
         const client = this.controlClient;
         try {
             if (client.authentications > 0) return undefined;
+            try {
+                const session = await client.newSession(signal, false);
+                this.catalog = modelCatalog(session);
+                return undefined;
+            }
+            catch (error) {
+                if (error?.code !== 'ACP_AUTH_REQUIRED') throw error;
+            }
             return await client.beginLogin(signal);
         }
         catch (error) {
