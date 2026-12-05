@@ -60,8 +60,9 @@ replace_once(
         event = 'identity_verified';
       } else if (line.contains('grant_saved')) {
         event = 'grant_saved';
-      } else if (line.contains('model listing loaded') || line.contains('models loaded') ||
-          line.contains('model_catalog_loaded')) {
+      } else if (line.contains('model listing loaded') ||
+          (line.contains('model listing from') && line.contains('loaded')) ||
+          line.contains('models loaded') || line.contains('model_catalog_loaded')) {
         event = 'model_catalog_loaded';
       } else if (line.contains('model listing') && RegExp(r'failed|timeout|timed out|error').hasMatch(line)) {
         event = 'model_catalog_failed';
@@ -70,6 +71,8 @@ replace_once(
       } else if (line.contains('generation_succeeded') || line.contains('turn finished') ||
           line.contains('response completed')) {
         event = 'generation_succeeded';
+      } else if (line.contains('failed to import') || line.contains('syntaxerror')) {
+        event = 'provider_module_import_failed';
       } else if (RegExp(r'econn|enotfound|eai_again|etimedout|network|fetch failed|timeout').hasMatch(line)) {
         event = 'network_error';
       } else if (RegExp(r'http.?403|status.?403|errorcode: .?403').hasMatch(line)) {
@@ -158,6 +161,7 @@ replace_once(
           'anthropic: Opening browser for sign-in',
           'anthropic: sign-in failed (network)',
           '[ACP_DIAG] protocol_initialize_observed',
+          'llm-antigravity-acp: failed to import: SyntaxError: Invalid or unexpected token',
           '[ACP_BROWSER] handoff=failed exitCode=1',
           'openai-siwc: callback automatic_accepted',
           'openai-siwc: token_exchange_failed_invalid_grant',
@@ -174,6 +178,7 @@ replace_once(
       expect((providers['claude'] as Map)['events'], containsPair('browser_open_requested', 1));
       expect((providers['claude'] as Map)['lastFailureCategory'], 'network_error');
       expect((providers['gemini'] as Map)['events'], containsPair('browser_handoff_failed', 1));
+      expect((providers['gemini'] as Map)['events'], containsPair('provider_module_import_failed', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('grant_saved', 1));
       expect((providers['chatgpt'] as Map)['state'], 'grant_saved_observed');
       expect((providers['qwen'] as Map)['events'], containsPair('model_catalog_failed', 1));
