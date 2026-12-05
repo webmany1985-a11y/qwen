@@ -116,15 +116,28 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
 """
 test += """test('string invalid_grant diagnostics classify only an allowlisted safe reason', async () => {
   const diagnostics = []
+  const auths = []
+  const browserFlows = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
     error: 'invalid_grant',
     error_description: 'The authorization code has expired.',
   }), { status: 400, headers: { 'openai-request-id': 'req_safe-456' } }) })
   await assert.rejects(f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
-    notify: async (url) => { await hit(callbackOf(new URL(url), { client_id: CLIENT })) },
+    notify: async (url) => {
+      const auth = new URL(url)
+      auths.push(auth)
+      browserFlows.push((async () => {
+        const fields = auths.length === 1 ? { client_id: CLIENT } : {}
+        const response = await hit(callbackOf(auth, fields))
+        assert.equal(response.status, 200)
+      })())
+    },
   }), { code: 'siwc_invalid_grant' })
+  await Promise.all(browserFlows)
+  assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_string_code_invalid_grant_reason_code_expired_request_req_safe-456'))
+  assert.ok(diagnostics.includes('callback_retry_reopened'))
   assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
 })
 
