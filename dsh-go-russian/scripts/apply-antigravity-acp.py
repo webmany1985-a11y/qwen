@@ -2230,13 +2230,13 @@ for marker in (
     '/opt/dsh/antigravity-cli/antigravity',
     'autoInstall: false',
     'antigravityCli',
-    '[ACP_BROWSER] handoff=ok',
-    'ANDROID_DATA=/data',
-    'PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin',
-    'unset LD_LIBRARY_PATH LD_PRELOAD',
-    'event=invoked',
-    'event=handoff_ok',
-    'event=handoff_failed',
+    'DSH_ACP_BROWSER_URL_FILE',
+    'umask 077',
+    'accounts.google.com/*',
+    'dsh-android-browser-handoff.log',
+    'event=url_queued',
+    'event=missing_target',
+    'event=write_failed',
 ):
     if marker not in recipe_text:
         raise SystemExit(f"missing Android integration marker: {marker}")
