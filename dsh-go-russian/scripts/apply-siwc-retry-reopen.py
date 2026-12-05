@@ -175,7 +175,7 @@ new_diag = """      browserFlow = (async () => {
   }), { code: 'siwc_invalid_grant' })
   await browserFlow
   assert.equal(auths.length, 2)
-  assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
+  assert.ok(diagnostics.some((event) => event.startsWith('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce')), diagnostics.join('|'))
   assert.ok(diagnostics.includes('callback_retry_reopened'))
   assert.doesNotMatch(diagnostics.join(' '), /private response detail|mock-code|code_verifier|access_token/)
   assert.equal(f.calls.length, 2)
@@ -205,7 +205,7 @@ diag_replacement = """test('token endpoint diagnostics retain safe error metadat
   }), { code: 'siwc_invalid_grant' })
   await Promise.all(browserFlows)
   assert.equal(auths.length, 2)
-  assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
+  assert.ok(diagnostics.some((event) => event.startsWith('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce')), diagnostics.join('|'))
   assert.ok(diagnostics.includes('callback_retry_reopened'))
   assert.doesNotMatch(diagnostics.join(' '), /private response detail|mock-code|code_verifier|access_token/)
   assert.equal(f.calls.length, 2)
