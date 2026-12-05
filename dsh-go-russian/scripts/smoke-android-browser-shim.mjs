@@ -1,81 +1,63 @@
 import { spawnSync } from 'node:child_process';
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const source = process.argv[2];
 if (!source) throw new Error('usage: node smoke-android-browser-shim.mjs /path/to/xdg-open');
 const original = await readFile(source, 'utf8');
-if (!original.includes('/system/bin/am start')) throw new Error('Android am invocation is missing');
+for (const marker of ['DSH_ACP_BROWSER_URL_FILE', 'umask 077', 'accounts.google.com/*']) {
+  if (!original.includes(marker)) throw new Error('Android browser shim missing: ' + marker);
+}
+if (original.includes('/system/bin/am')) throw new Error('Android browser shim must not access Binder through am');
 
 const home = await mkdtemp(join(tmpdir(), 'dsh-android-browser-shim-'));
 try {
-  const fakeAm = join(home, 'fake-am');
+  const privateDir = join(home, 'acp-private');
+  await mkdir(privateDir, { recursive: true, mode: 0o700 });
+  const urlFile = join(privateDir, 'browser-url.txt');
   const shim = join(home, 'xdg-open');
-  const marker = join(home, 'am-environment.txt');
-  const fakeAmSource = [
-    '#!/bin/sh',
-    '{',
-    "  printf 'ANDROID_DATA=%s\\n' \"\${ANDROID_DATA-unset}\"",
-    "  printf 'ANDROID_ROOT=%s\\n' \"\${ANDROID_ROOT-unset}\"",
-    "  printf 'ANDROID_STORAGE=%s\\n' \"\${ANDROID_STORAGE-unset}\"",
-    "  printf 'PATH=%s\\n' \"$PATH\"",
-    "  printf 'LD_LIBRARY_PATH=%s\\n' \"\${LD_LIBRARY_PATH-unset}\"",
-    "  printf 'LD_PRELOAD=%s\\n' \"\${LD_PRELOAD-unset}\"",
-    '} > "$DSH_AM_SMOKE_MARKER"',
-    '[ "$#" -eq 5 ] || exit 90',
-    '[ "$1" = start ] && [ "$2" = -a ] && [ "$3" = android.intent.action.VIEW ] && [ "$4" = -d ] || exit 91',
-    "[ \"$5\" = 'https://example.invalid/oauth?state=DO_NOT_LOG' ] || exit 92",
-    'exit "${DSH_AM_SMOKE_EXIT:-0}"',
-  ].join('\n');
-  await writeFile(fakeAm, fakeAmSource);
-  await chmod(fakeAm, 0o755);
-  const rewritten = original.replaceAll('/system/bin/am', fakeAm);
-  if (rewritten === original) throw new Error('could not substitute fake Android am');
-  await writeFile(shim, rewritten);
+  await writeFile(shim, original);
   await chmod(shim, 0o755);
 
-  const run = (exitCode) => spawnSync('/bin/sh', [shim, 'https://example.invalid/oauth?state=DO_NOT_LOG'], {
+  const run = (url, target) => spawnSync('/bin/sh', [shim, url], {
     encoding: 'utf8',
     env: {
       PATH: process.env.PATH ?? '/usr/bin:/bin',
       HOME: home,
-      DSH_AM_SMOKE_MARKER: marker,
-      DSH_AM_SMOKE_EXIT: String(exitCode),
-      LD_LIBRARY_PATH: '/rootfs/lib',
-      LD_PRELOAD: '/rootfs/lib/preload.so',
+      ...(target ? { DSH_ACP_BROWSER_URL_FILE: target } : {}),
     },
   });
 
-  const success = run(0);
-  if (success.error || success.status !== 0) throw new Error('successful Android am handoff did not return zero');
-  const env = await readFile(marker, 'utf8');
-  for (const required of [
-    'ANDROID_DATA=/data',
-    'ANDROID_ROOT=/system',
-    'ANDROID_STORAGE=/storage',
-    'PATH=/system/bin:/system/xbin:/usr/local/bin:/usr/bin:/bin',
-    'LD_LIBRARY_PATH=unset',
-    'LD_PRELOAD=unset',
-  ]) {
-    if (!env.includes(required)) throw new Error('Android shim environment missing: ' + required);
-  }
+  const testUrl = 'https://accounts.google.com/o/oauth2/v2/auth?state=DO_NOT_LOG';
+  const success = run(testUrl, urlFile);
+  if (success.error || success.status !== 0) throw new Error('Google URL was not queued for the host app');
+  const queued = await readFile(urlFile, 'utf8');
+  if (queued !== testUrl) throw new Error('private OAuth URL handoff was altered');
+  const permissions = (await stat(urlFile)).mode & 0o777;
+  if (permissions !== 0o600) throw new Error('OAuth URL file permissions are not private: ' + permissions.toString(8));
+
   const log = join(home, '.gemini', 'antigravity-cli', 'log', 'dsh-android-browser-handoff.log');
   const firstLog = await readFile(log, 'utf8');
-  if (!firstLog.includes('event=invoked') || !firstLog.includes('event=handoff_ok')) {
-    throw new Error('successful handoff events were not persisted');
-  }
-  if (firstLog.includes('DO_NOT_LOG') || firstLog.includes('example.invalid')) {
-    throw new Error('browser URL leaked into the diagnostic log');
+  if (!firstLog.includes('event=url_queued')) throw new Error('URL handoff event was not persisted');
+  if (firstLog.includes('DO_NOT_LOG') || firstLog.includes('accounts.google.com')) {
+    throw new Error('OAuth URL leaked into the diagnostic log');
   }
 
-  const failure = run(23);
-  if (failure.error || failure.status !== 23) throw new Error('Android am failure exit status was not preserved');
+  const blocked = run('https://evil.example/path?secret=DO_NOT_LOG', urlFile);
+  if (blocked.error || blocked.status !== 3) throw new Error('non-Google URL was not rejected');
+  const afterBlocked = await readFile(urlFile, 'utf8');
+  if (afterBlocked !== testUrl) throw new Error('blocked URL overwrote the pending Google URL');
+
+  const missingTarget = run(testUrl, undefined);
+  if (missingTarget.error || missingTarget.status !== 127) throw new Error('missing host handoff target was not reported');
   const fullLog = await readFile(log, 'utf8');
-  if (!fullLog.includes('event=handoff_failed exitCode=23')) {
-    throw new Error('failed handoff status was not persisted');
+  if (!fullLog.includes('event=missing_target')) throw new Error('missing target diagnostic was not persisted');
+  if (fullLog.includes('DO_NOT_LOG') || fullLog.includes('accounts.google.com')) {
+    throw new Error('OAuth URL leaked into the diagnostic log');
   }
-  console.log('ANDROID_BROWSER_SHIM_SMOKE_OK env=complete path=android-system-bin exit=preserved url=redacted');
+
+  console.log('ANDROID_BROWSER_SHIM_SMOKE_OK private_file=0600 google_host_only=url_redacted binder=not_exposed');
 } finally {
   await rm(home, { recursive: true, force: true });
 }
