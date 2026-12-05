@@ -23,6 +23,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Reproduce and verify the fix against pinned ACP package source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/dannndouglas/dsh-antigravity-acp.git "$RUNNER_TEMP/acp-source"
+          git -C "$RUNNER_TEMP/acp-source" checkout --quiet bfd18e3
+          client="$RUNNER_TEMP/acp-source/dist/acp/client.js"
+          index="$RUNNER_TEMP/acp-source/dist/index.js"
+          test -s "$client"
+          test -s "$index"
+          if node --check "$client" >"$RUNNER_TEMP/baseline-check.log" 2>&1; then
+            echo "::error::Pinned baseline unexpectedly passed syntax check; diagnostic no longer reproduces"
+            exit 1
+          fi
+          echo "ACP_BASELINE_SYNTAX_FAILURE_REPRODUCED"
+          python - "$client" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          old = r'''const match = line.match(/https:\\\\/\\\\/accounts\\\\.google\\\\.com\\\\/o\\\\/oauth2\\\\/[^\\\\s"'<>]+/);'''
+          new = r'''const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);'''
+          if source.count(old) != 1:
+              raise SystemExit(f"Expected exactly one malformed OAuth parser in pinned ACP source, found {source.count(old)}")
+          path.write_text(source.replace(old, new, 1))
+          print("PINNED_ACP_OAUTH_PARSER_PATCHED")
+          PY
+          node --check "$client"
+          node --check "$index"
+          echo "PINNED_ACP_CLIENT_JS_SYNTAX_OK"
+          echo "PINNED_ACP_INDEX_JS_SYNTAX_OK"
       - name: Validate patch script and exact injected OAuth parser
         shell: bash
         run: |
