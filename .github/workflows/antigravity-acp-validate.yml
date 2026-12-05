@@ -67,7 +67,7 @@ jobs:
           if set(blocks) != set(wanted):
               raise SystemExit(f"Missing ACP injection blocks: {sorted(set(wanted) - set(blocks))}")
           for label in wanted:
-              heredocs = re.findall(r"<<'PY'\n(.*?)\nPY\n", blocks[label], re.S)
+              heredocs = re.findall(r"<<'PY'\n(.*?)\nPY(?:\n|$)", blocks[label], re.S)
               if len(heredocs) != 1:
                   raise SystemExit(f"{label}: expected one Python heredoc, found {len(heredocs)}")
               paths = wanted[label]
