@@ -454,7 +454,7 @@ once(client_path,
                             opener.stderr?.on('data', (chunk) => {
                                 openerBuffer += chunk;
                                 let openerNewline;
-                                while ((openerNewline = openerBuffer.indexOf('\\n')) >= 0) {
+                                while ((openerNewline = openerBuffer.indexOf('\n')) >= 0) {
                                     const openerLine = openerBuffer.slice(0, openerNewline).trim();
                                     openerBuffer = openerBuffer.slice(openerNewline + 1);
                                     if (openerLine.startsWith('[ACP_BROWSER]')) {
@@ -477,7 +477,7 @@ once(client_path,
                 child.stderr.on('data', (chunk) => {
                     stderrBuffer += chunk;
                     let newline;
-                    while ((newline = stderrBuffer.indexOf('\\n')) >= 0) {
+                    while ((newline = stderrBuffer.indexOf('\n')) >= 0) {
                         const line = stderrBuffer.slice(0, newline).trim();
                         stderrBuffer = stderrBuffer.slice(newline + 1);
                         if (line.startsWith('[ACP_BROWSER]')) {
