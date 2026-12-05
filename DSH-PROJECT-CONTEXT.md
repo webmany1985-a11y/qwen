@@ -525,3 +525,13 @@ This occurs during DSH startup/plugin activation, before OAuth/browser handoff. 
 - Exporting a ZIP is read-only and does not initiate OAuth, refresh tokens, or send model prompts.
 - The provider report can establish which stages actually occurred and where they stopped; it cannot prove successful live sign-in or generation unless those events were performed and logged.
 - After the new APK is built, install/update and live provider tests still require explicit user approval. Test each supported provider once, then export one ZIP and diagnose all results together.
+
+
+### Follow-up CI hardening — actual ACP module import smoke
+
+- Run #436 reached successful runtime build, rootfs verification, official CLI ACP initialize smoke, and DSH auth-bridge smoke, but was intentionally superseded before APK build/release to add one missing test.
+- Source commit `2e26040f3fa8d6204a6f8376238e4c2055f81c42` (run #437, run ID `47555211680`) now performs:
+  - `node --check` for every `.js` and `.mjs` under the ACP package dist directory;
+  - a real ESM dynamic import of the packaged ACP `dist/index.js`, which loads its transitive modules and catches failures that syntax-only checks miss.
+- This is specifically to isolate the device-reported `SyntaxError: Invalid or unexpected token` during DSH plugin import. At last inspection run #437 was still building the ARM64 runtime; dynamic-import result not yet known.
+- Do not install the older #429 APK or any interim candidate as a claimed fix. Only use the build that passes the dynamic import and all packaged checks.
