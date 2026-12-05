@@ -1,0 +1,50 @@
+name: Antigravity ACP syntax validation
+
+on:
+  pull_request:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
+      - '.github/workflows/antigravity-acp-validate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-acp-injection:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate patch script and generated OAuth parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile dsh-go-russian/scripts/apply-antigravity-acp.py
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("dsh-go-russian/scripts/apply-antigravity-acp.py").read_text()
+          expected = r'''const match = line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);'''
+          matches = [line.strip() for line in source.splitlines() if "const match = line.match" in line]
+          if matches != [expected]:
+              raise SystemExit(f"Unexpected OAuth URL parser source: {matches!r}")
+          print("GOOGLE_OAUTH_REGEX_SOURCE_OK")
+          PY
+          cat > "$RUNNER_TEMP/oauth-regex-check.js" <<'JS'
+          const match = line => line.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/[^\s"'<>]+/);
+          const sample = 'Open https://accounts.google.com/o/oauth2/v2/auth?client_id=test&state=abc now';
+          if (match(sample)?.[0] !== 'https://accounts.google.com/o/oauth2/v2/auth?client_id=test&state=abc') {
+            throw new Error('Google OAuth URL was not extracted');
+          }
+          console.log('GOOGLE_OAUTH_REGEX_SYNTAX_OK');
+          console.log('GOOGLE_OAUTH_URL_MATCH_OK');
+          JS
+          node --check "$RUNNER_TEMP/oauth-regex-check.js"
+          node "$RUNNER_TEMP/oauth-regex-check.js"
