@@ -83,6 +83,60 @@ if count != 1:
     raise SystemExit(f"connect token exchange diagnostics: expected exactly one call, found {count}")
 oauth.write_text(source)
 
+replace_once(
+    oauth,
+    "const registrationOf = ({ clientId, subject, email }) => ({ clientId, subject, email })",
+    "const registrationOf = ({ clientId, subject, email, idToken }) => ({ clientId, subject, email, ...(nonEmpty(idToken) && { idToken }) })",
+    "retain verified ID token for reauthorization hints",
+)
+replace_once(
+    oauth,
+    "    if (!selected) url.searchParams.set('agent_name_hint', 'dsh-Go')\n    if (reconsent) url.searchParams.set('prompt', 'consent')",
+    """    if (!selected) {
+      url.searchParams.set('agent_name_hint', 'dsh-Go')
+    } else {
+      if (nonEmpty(selected.idToken)) url.searchParams.set('id_token_hint', selected.idToken)
+      if (nonEmpty(selected.email)) url.searchParams.set('login_hint', selected.email)
+    }
+    if (reconsent) url.searchParams.set('prompt', 'consent')""",
+    "send retained identity hints on reauthorization",
+)
+replace_once(
+    oauth,
+    """      if (registration) {
+        try {
+          // Atomically drop every token but preserve the verified client binding.
+          await storage(() => store.save({ ...registration, scopes: [] }))
+          return""",
+    """      if (registration) {
+        try {
+          // A normal reconnect keeps the ID token as an account hint; explicit sign-out removes it.
+          if (signedOut) registration = registrationOf({ ...registration, idToken: undefined })
+          await storage(() => store.save({ ...registration, scopes: [] }))
+          return""",
+    "clear retained ID token on explicit sign-out",
+)
+replace_once(
+    oauth,
+    """function redirectReply(res, url) {
+  reply(res, 303, 'Continuing sign-in in this browser tab.', { Location: url })
+}""",
+    """function redirectReply(res, url) {
+  const target = url.replace(/[&"<>]/g, (character) => ({
+    '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;',
+  })[character])
+  const html = '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' +
+    target + '"><title>Continue sign-in</title><p>Continuing sign-in…</p>'
+  reply(res, 303, html, { 'Content-Type': 'text/html; charset=utf-8', Location: url })
+}""",
+    "provide HTML fallback for same-tab OAuth retry",
+)
+replace_once(
+    oauth,
+    "      report('callback_retry_page_sent')\n      report('callback_retry_response_finished')",
+    "      report('callback_retry_page_sent')\n      report('callback_retry_html_fallback_sent')\n      report('callback_retry_response_finished')",
+    "trace HTML fallback retry response",
+)
 
 test = """test('token endpoint diagnostics retain only status, error shape, code, and safe request ID', async () => {
   const diagnostics = []
@@ -100,6 +154,8 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
       browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
         assert.equal(firstReply.status, 303)
+        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))
+        assert.ok(firstReply.text.includes('http-equiv=\"refresh\"'))
         const retry = new URL(firstReply.headers.location)
         auths.push(retry)
         await hit(callbackOf(retry, {}))
@@ -110,6 +166,7 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
   assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
   assert.ok(diagnostics.includes('callback_retry_redirect'))
+  assert.ok(diagnostics.includes('callback_retry_html_fallback_sent'))
   assert.doesNotMatch(diagnostics.join(' '), /private response detail|does not match|mock-code|code_verifier|access_token/)
   assert.equal(f.calls.length, 2)
 })
@@ -131,6 +188,8 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
       browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
         assert.equal(firstReply.status, 303)
+        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))
+        assert.ok(firstReply.text.includes('http-equiv=\"refresh\"'))
         const retry = new URL(firstReply.headers.location)
         auths.push(retry)
         const secondReply = await hit(callbackOf(retry, {}))
@@ -142,6 +201,7 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
   assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_string_code_invalid_grant_reason_code_expired_request_req_safe-456'))
   assert.ok(diagnostics.includes('callback_retry_redirect'))
+  assert.ok(diagnostics.includes('callback_retry_html_fallback_sent'))
   assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
 })
 
@@ -149,4 +209,71 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
 
 needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
 replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression tests")
+
+replace_once(
+    tests,
+    """const expired = () => ({
+  ...ACCOUNT, clientId: CLIENT, accessToken: 'old-access', refreshToken: 'old-refresh',
+  idToken: tokens('old-nonce').id_token, nonce: 'old-nonce', scopes: SCOPE.split(' '), expiresAt: Date.now() - 1,
+})""",
+    """const OLD_ID_TOKEN = tokens('old-nonce').id_token
+const META_WITH_ID_TOKEN = { ...META, idToken: OLD_ID_TOKEN }
+const expired = () => ({
+  ...ACCOUNT, clientId: CLIENT, accessToken: 'old-access', refreshToken: 'old-refresh',
+  idToken: OLD_ID_TOKEN, nonce: 'old-nonce', scopes: SCOPE.split(' '), expiresAt: Date.now() - 1,
+})""",
+    "retain ID token in reconnect test fixture",
+)
+replace_once(
+    tests,
+    """await assert.rejects(f.oauth.token(), { code: 'siwc_session_expired' })
+  assert.deepEqual(f.record(), META)
+})
+
+test('one refresh for concurrent readers; one cancellation does not cancel rotation', async () => {""",
+    """await assert.rejects(f.oauth.token(), { code: 'siwc_session_expired' })
+  assert.deepEqual(f.record(), META_WITH_ID_TOKEN)
+})
+
+test('one refresh for concurrent readers; one cancellation does not cancel rotation', async () => {""",
+    "expect ID-token hint metadata after terminal refresh",
+)
+replace_once(
+    tests,
+    """      } else {
+        await assert.rejects(restarted.token(), { code: 'siwc_invalid_identity' })
+        assert.deepEqual(f.record(), META)
+      }""",
+    """      } else {
+        await assert.rejects(restarted.token(), { code: 'siwc_invalid_identity' })
+        assert.deepEqual(f.record(), META_WITH_ID_TOKEN)
+      }""",
+    "expect ID-token hint metadata after identity rejection",
+)
+replace_once(
+    tests,
+    """  assert.equal(lost, 1)
+  assert.equal(calls, 2)
+  assert.deepEqual(f.record(), META)""",
+    """  assert.equal(lost, 1)
+  assert.equal(calls, 2)
+  assert.deepEqual(f.record(), META_WITH_ID_TOKEN)""",
+    "expect ID-token hint metadata after terminal refresh",
+)
+
+source = tests.read_text()
+old_hint = "    assert.equal(auth.searchParams.has('id_token_hint'), false)"
+if source.count(old_hint) != 2:
+    raise SystemExit(f"reauthorization ID-token hint test: expected 2 anchors, found {source.count(old_hint)}")
+source = source.replace(
+    old_hint,
+    "    assert.equal(auth.searchParams.get('id_token_hint'), f.record().idToken)\n"+
+    "    assert.equal(auth.searchParams.get('login_hint'), ACCOUNT.email)",
+    1,
+)
+tests.write_text(source)
+
+for marker in ("id_token_hint", "login_hint", "callback_retry_html_fallback_sent"):
+    if marker not in oauth.read_text():
+        raise SystemExit(f"missing SIWC reauthorization/retry marker: {marker}")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
