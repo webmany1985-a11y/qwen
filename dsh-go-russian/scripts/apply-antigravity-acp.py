@@ -5,6 +5,17 @@ import ast
 import sys
 
 root = Path(sys.argv[1]).resolve()
+project_root = Path(__file__).resolve().parents[1]
+test_root = project_root / "tests"
+runtime_patcher = root / "runtime/lib/compaction_switch_route.py"
+runtime_smoke = root / "runtime/tests/smoke-compaction-switch-routing.mjs"
+runtime_patcher.parent.mkdir(parents=True, exist_ok=True)
+runtime_smoke.parent.mkdir(parents=True, exist_ok=True)
+for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
+                            (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke)):
+    if not source.is_file():
+        raise SystemExit(f"missing tested compaction routing source: {source}")
+    destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
 build = root / "runtime/build-runtime.sh"
 recipe = root / "runtime/lib/rtbuild.py"
 
@@ -126,12 +137,10 @@ replace_once(recipe,
                       "      config:\n"
                       "        command: /opt/dsh/antigravity-cli/antigravity\n"
                       "        autoInstall: false\n"
-                      # Antigravity ACP already caps each prompt at 180 KB and drops older
-                      # history itself. DSH otherwise compacts at ~44K tokens (110K
-                      # context minus its 65,536-token headroom), using the previous
-                      # model during a provider switch. Delay DSH compaction so the
-                      # ACP adapter's bounded prompt projection handles normal switches.
-                      "        contextWindow: 175000\n"
+                      # Keep the adapter's pinned 110K default. The runtime patch below
+                      # routes switch summaries through the destination Gemini model;
+                      # if that auxiliary call fails, ACP's 180KB projection is fallback.
+                      # Never inflate this value: ACP drops old rounds at its byte cap.
                       "        args:\n"
                       "          - acp\n"
                       "- id: agent-default-model\n"
