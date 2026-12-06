@@ -1950,3 +1950,5 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 ### Follow-up on Android browser shim CI test
 - First run of newly added workflow step #18 failed in the test harness before exercising product code: the embedded Python recipe snippet was parsed without removing its indentation (`IndentationError`). This was a CI-test extraction bug, not an OAuth/runtime failure.
 - Fixed extraction with `textwrap.dedent` in workflow commit `38da9749baecad8338b7cf78789c94559758df56`. New workflow run #19 (ID `47694825449`) is running; its final result is still pending. Do not report the shim test as passed until the job finishes.
+
+- Third attempt at the expanded ACP CI is running against workflow commit `f46ba8c77c64448b8b34bc4b5a8ffc46d7c74fbd`, run #20 / ID `47694902908`. Its current step is applying the exact pinned ACP injections; browser-shim smoke step has not run yet. The extractor was simplified to regex-match the exact generated shell string, avoiding parsing the intentionally partial Python replacement fragment. Await final job status.
