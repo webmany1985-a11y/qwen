@@ -1,4 +1,4 @@
-name: DSH compaction package inspection (no APK)
+name: DSH destination-aware compaction tests (no APK)
 
 on:
   push:
@@ -6,49 +6,71 @@ on:
       - dsh-context-switch-compaction-test
     paths:
       - '.github/workflows/dsh-context-switch-compaction-test.yml'
+      - 'dsh-go-russian/scripts/apply-context-compaction-source.py'
+      - 'dsh-go-russian/scripts/patch-context-compaction-runtime.py'
 
 permissions:
   contents: read
 
 jobs:
-  inspect-pinned-compaction:
+  test-destination-aware-compaction:
     runs-on: ubuntu-24.04
     steps:
-      - name: Set up Node
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+        with:
+          path: project
+
+      - name: Check out exact DSH 0.2.2-rc.1 source
+        uses: actions/checkout@v4
+        with:
+          repository: deepseek-ai/deepseek-harness
+          ref: 2f97f60455605e915b8176d9170cae337bfedcc6
+          path: upstream
+
+      - name: Set up Node and pnpm
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Download the exact runtime package
+        env:
+          PNPM_HOME: ~/.local/share/pnpm
+      - name: Set up pinned pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+
+      - name: Patch exact upstream source and regression tests
         shell: bash
         run: |
           set -euo pipefail
+          python3 project/dsh-go-russian/scripts/apply-context-compaction-source.py upstream
+          cd upstream
+          pnpm install --frozen-lockfile --filter @deepseek-ai/dsh-compaction-basic... --include-workspace-root
+          pnpm exec vitest run packages/compaction/compaction-basic/tests/compaction-basic.spec.ts
+
+      - name: Patch the exact compiled npm package used by the Android runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p compiled
+          cd compiled
           npm pack @deepseek-ai/dsh-compaction-basic@0.2.2-rc.1 --silent
           archive=$(find . -maxdepth 1 -name '*.tgz' -print -quit)
           test -n "$archive"
           mkdir package
           tar -xzf "$archive" -C package
+          python3 ../project/dsh-go-russian/scripts/patch-context-compaction-runtime.py package/package/lib/index.js
           node --check package/package/lib/index.js
-      - name: Print compiled model-switch and summary routing code
-        shell: bash
-        run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs'
-          const file = 'package/package/lib/index.js'
-          const source = fs.readFileSync(file, 'utf8')
-          const needles = [
-            'async compactPressure(',
-            'async compactRegion(',
-            'regionDependencies()',
-            'async summarize(',
-          ]
-          for (const needle of needles) {
-            const index = source.indexOf(needle)
-            if (index < 0) {
-              console.log('NOT_FOUND', needle)
-              continue
-            }
-            console.log('---', needle, '---')
-            console.log(source.slice(index, Math.min(source.length, index + 6500)))
+          const source = fs.readFileSync('package/package/lib/index.js', 'utf8')
+          for (const marker of [
+            'compactRegionWithTarget',
+            'regionDependencies(summaryTarget)',
+            'summaryTarget ?? conversationTarget(agent)',
+            'requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : undefined',
+          ]) {
+            if (!source.includes(marker)) throw new Error('missing compiled patch marker: ' + marker)
           }
-          console.log('PACKAGE_SOURCE_INSPECTION_OK')
+          console.log('COMPILED_DESTINATION_AWARE_PATCH_OK')
           JS
