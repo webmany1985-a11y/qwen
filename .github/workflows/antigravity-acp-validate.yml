@@ -6,6 +6,7 @@ on:
       - dsh-go-russian-integration
     paths:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
+      - 'dsh-go-russian/scripts/smoke-agy-login-routing.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
@@ -103,6 +104,11 @@ jobs:
           PY
           echo "PINNED_ACP_CLIENT_JS_SYNTAX_OK"
           echo "PINNED_ACP_INDEX_JS_SYNTAX_OK"
+      - name: Ensure Gemini login cannot be skipped by an unauthenticated model catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          node dsh-go-russian/scripts/smoke-agy-login-routing.mjs "$RUNNER_TEMP/acp-source/dist/adapter.js"
       - name: Validate patch script and exact injected OAuth parser
         shell: bash
         run: |
