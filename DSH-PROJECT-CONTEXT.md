@@ -1010,3 +1010,13 @@ Further read-only device/runtime findings:
 - После commit `a9b843c623b616e80fd1ce315cb3a50a4dcb5ba4` создан run #500 (`47623091797`), URL https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797.
 - Повторный poll подтвердил run status `in_progress`; job `apply-russian-patches` ID `145998403290` тоже `in_progress`. На момент проверки workflow ещё выполнял checkout upstream source; последующие build/test gates pending. Пока нельзя утверждать, что исправленный verifier прошёл.
 - Контекст перечитан непосредственно перед этой записью; предыдущий blob SHA: 5c6ab08b40159c4ba1da7424c25ac09e6924e840.
+
+
+## CI #500 — продвижение после исправления SIWC verifier — 2026-12-06
+- Повторно проверен актуальный GitHub Actions run #500: ID `47623091797`, commit `a9b843c623b616e80fd1ce315cb3a50a4dcb5ba4`, job `145998403290`. Run и job остаются `in_progress`.
+- Успешно завершились шаги 1–16: checkout обоих репозиториев, применение всех 112 патчей, ARB/XML validation, Flutter dependency setup, OAuth bridge + SIWC regression tests, unified provider diagnostics regression tests. Шаг 17 Russian localization regression tests также завершился success.
+- Шаг 18 Integrate official Antigravity ACP Android provider завершился success.
+- На последнем poll выполняется шаг 19 Upload integrated source tree; шаги 20–36 пока pending, включая Android runtime build, ACP runtime/browser handoff smoke, APK build, engine regression, packaged handoff, APK signature/SHA-256, SIWC diagnostics verifier, APK upload и Release publication.
+- На момент последней проверки у run #500 нет опубликованных artifacts; APK и GitHub Release не подтверждены. Не выдавать старую ссылку #427 за результат новой сборки и не просить устанавливать ничего до проверки нового релиза.
+- Ссылка мониторинга: https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797.
+- Контекст перечитан непосредственно перед этой записью; предыдущий blob SHA: 834c10448d4080ceb43a52450df16ff9620215f5.
