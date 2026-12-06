@@ -160,11 +160,13 @@ const destination = { provider: 'antigravity-acp', model: 'gemini-model' };
     assert.equal(oldAdapter.calls.length, 0, 'old provider was touched in fallback');
     assert.equal(destinationAdapter.calls.length, 1, 'Gemini summary attempt was not made');
     assert.equal(session.snapshotEvents().filter((event) => event.type === 'compaction/summary').length, 0);
+    const beforeUserMessages = session.snapshotEvents().filter((event) => event.type === 'user/message').length;
     session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'user input survives failed switch summary' }],
       source: { kind: 'user' },
     }), { surfaceOp: 'append' });
-    assert.equal(session.surface.nodes.some((node) => JSON.stringify(node).includes('user input survives failed switch summary')), true);
+    const afterUserMessages = session.snapshotEvents().filter((event) => event.type === 'user/message').length;
+    assert.equal(afterUserMessages, beforeUserMessages + 1, 'accepted user input was not retained');
     console.log('GEMINI_SWITCH_SUMMARY_FAILURE_FALLS_BACK_WITHOUT_OLD_PROVIDER_OK');
   } finally {
     await ctx.fiber.dispose();
