@@ -1209,3 +1209,10 @@ Further read-only device/runtime findings:
 - The run then failed only at step 22, `Verify Antigravity ACP provider in Android runtime`, because the workflow verifier still required the removed legacy placeholder `Gemini — войти через Google`. The new runtime correctly exposes `Gemini — проверить доступ` and no longer calls `this.client.newSession(this.lifetime.signal, false)` during model listing.
 - Workflow verifier correction commit `4db35ba54a1afb19b25cd914259cd979977592f4` now requires `Gemini — проверить доступ`, `serviceAccessVerified`, `pendingCatalog`, the resolver fallback to `SERVER_DEFAULT`, and absence of eager session creation. Runtime remains r28; this is a verifier-only correction.
 - CI #520 run `47650333843` is queued for commit `4db35ba5...`. No APK was published from #519 because packaging steps were skipped after verifier failure. Wait for #520 to complete all runtime, browser handoff, Android build, packaged tests, hash/signature, and release steps.
+
+## r28 packaged runtime verifier update — 2026-12-06
+
+- CI #519 run 47649655705 completed the r28 ARM64 runtime build successfully. The runtime manifest reported r28-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-cd9c81791b29; the rootfs archive was 222.5 MiB, 25,772 files, 836 ELF objects, wrong-arch=0, warnings=0.
+- CI #519 failed only in the packaged runtime verifier because it still expected the old placeholder label 'Gemini — войти через Google'. The actual new adapter correctly uses 'Gemini — проверить доступ'. The runtime was built; the stale verifier marker prevented downstream APK packaging.
+- Commit 4db35ba54a1afb19b25cd914259cd979977592f4 updates .github/workflows/dsh-go-russian-apply.yml to assert the new placeholder and the actual service-access gate markers (serviceAccessVerified false/true, pendingCatalog, server-default selection, and absence of eager newSession during listModels).
+- CI #520 run 47650333843 is building that verifier update. If it passes, continue through packaged ACP/browser verifier, Android unit/build, SIWC diagnostics markers, APK hash/signature, and Release publication.
