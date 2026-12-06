@@ -6,7 +6,6 @@ on:
       - dsh-go-russian-integration
     paths:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
-      - 'dsh-go-russian/scripts/smoke-agy-login-routing.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
@@ -108,7 +107,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node dsh-go-russian/scripts/smoke-agy-login-routing.mjs "$RUNNER_TEMP/acp-source/dist/adapter.js"
+          node --input-type=module - "$RUNNER_TEMP/acp-source/dist/adapter.js" <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const source = await readFile(process.argv[2], 'utf8');
+          const start = source.indexOf('    async beginLogin(signal) {');
+          const end = source.indexOf('    async finishLogin(signal) {', start);
+          if (start < 0 || end <= start) throw new Error('patched ACP adapter has no complete beginLogin method');
+          const body = source.slice(start, end);
+          const authCall = body.indexOf('client.beginLogin(signal)');
+          if (authCall < 0) throw new Error('beginLogin does not invoke official ACP oauth-personal authentication');
+          const preAuth = body.slice(0, authCall);
+          if (/client\\.newSession\\(signal, false\\)/.test(preAuth) ||
+              /discovered\\.length\\s*>\\s*0\\s*\\)\\s*return undefined/.test(preAuth)) {
+            throw new Error('beginLogin can incorrectly skip OAuth when an unauthenticated model catalogue exists');
+          }
+          if (!body.includes('this.bindCatalogUpdates(client)')) throw new Error('ACP catalogue update handling is missing');
+          console.log('ANTIGRAVITY_ACP_LOGIN_ALWAYS_AUTHENTICATES_OK');
+          NODE
       - name: Validate patch script and exact injected OAuth parser
         shell: bash
         run: |
