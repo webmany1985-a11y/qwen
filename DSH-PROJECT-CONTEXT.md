@@ -61,6 +61,26 @@
 
 **Следующие действия:** оценить официальный Claude Code CLI/Agent SDK как отдельный provider без установки на телефон и без новой APK: проверить поддерживаемую ARM64 сборку, минимальный runtime footprint, безопасный chat-only режим, session mapping и stream-json протокол; только затем решить, имеет ли смысл включать его в единую финальную сборку. Не менять Codex. Не устанавливать CLI или APK на телефон без отдельного согласия.
 
+
+## ОФИЦИАЛЬНЫЕ ВАРИАНТЫ GEMINI И CHATGPT FREE — 2026-12-06
+
+**Gemini API как официальный альтернативный route:**
+- В установленном DSH runtime уже есть `@google/genai` и `llm-pi-ai`; встроенный provider ID `google` использует `GEMINI_API_KEY` и официальный endpoint `https://generativelanguage.googleapis.com/v1beta`. Протокол Custom Model API — `google-generative-ai`. Это можно настроить в существующем UI профиля, без нового APK и без Antigravity ACP.
+- Google AI Studio/Gemini Developer API имеет бесплатный уровень с ограниченным списком моделей и квотами; Google указывает, что AI Studio usage бесплатен в доступных регионах. Но официальный список доступных регионов не включает Беларусь, а свежий phone/backend diagnostic Antigravity уже возвращал `location not eligible` с классификацией `BY`. Поэтому Gemini API free tier не является подтверждённым рабочим обходным маршрутом при текущей региональной классификации. Не использовать VPN для обхода; если страна/сеть ошибочно определена, обращаться в Google через официальный region/IP review.
+- README самого `dsh-antigravity-acp` предупреждает о риске блокировки Google account при неразрешённом использовании Google subscription через third-party tool и прямо говорит, что публичная документация Google не подтверждает разрешение DSH-интеграции. Не считать Antigravity subscription path официально одобренным. Официальный API key path — отдельный от Google AI subscription.
+
+**OpenAI / ChatGPT Free — уточнение по официальному cookbook (2026-09-28):**
+- Sign in with ChatGPT разделяет identity и ChatGPT plan usage. Для локальных open-source apps plan usage описан для eligible Plus/Pro users; Free может завершить identity sign-in, но не получает `chatgpt.tokens.use.direct` право на inference через свой Free plan. Телефонный лог `openai-siwc` подтверждал browser callback, но не подтверждал разрешение plan usage.
+- API key — отдельная API billing. Не подключать Codex и не подменять ChatGPT Free через Codex OAuth или SIWC identity-only.
+
+**Claude / Claude Code — официальная граница:**
+- Anthropic Help Center (актуально 2026-12-06) говорит, что subscription usage предназначено для native Anthropic apps, включая Claude Code; для third-party apps/tools предпочтительны Claude Console API key или supported cloud provider/linked billing. Anthropic может разрешить отдельным third-party tools использовать subscription credits по своему усмотрению, но запрещает маскировку identity и маршрутизацию third-party traffic против subscription limits. DSH не подтверждён как разрешённый third-party subscription app.
+- Поэтому не использовать `llm-pi-ai/anthropic` subscription OAuth как будто это официальный DSH путь и не обходить ограничения. Официальный Claude Code CLI/Agent SDK технически доступен для Linux ARM64, но его в runtime lock сейчас нет; сторонний ACP wrapper также не доказывает разрешение subscription usage в DSH. API key/Console — отдельная тарификация.
+- Встроенный официальный `claude-agent-acp` 0.115.0 существует, имеет standalone Linux ARM64 binary (~226 MB compressed) и использует Claude Agent SDK; однако его auth flow advertises terminal auth, а DSH ACP client сейчас не имеет найденной реализации terminal-auth capability. Кроме того, Anthropic policy для DSH subscription usage остаётся неподтверждённой. Не внедрять subscription auth в DSH без явного подтверждения Anthropic; Console API key route допустим как отдельный платный вариант.
+- Phone command `command -v claude` выполнялся в Android host shell, не внутри DSH rootfs, поэтому не доказывает наличие/отсутствие CLI в runtime. Текущий runtime lock, однако, не содержит `@anthropic-ai/claude-code` или `@anthropic-ai/claude-agent-sdk`; официального CLI/Agent SDK в текущей сборке нет.
+
+**Статус:** не менять код/собирать APK для неподдерживаемых subscription OAuth маршрутов. Сначала выбрать только те provider paths, которые поддерживаются официальными условиями и доступны в текущем регионе. Все проверки продолжать без дополнительных APK.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
