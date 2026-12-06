@@ -284,12 +284,18 @@ login = """    async beginLogin(signal) {
             try {
                 const session = await client.newSession(signal, false);
                 this.catalog = modelCatalog(session);
-                return undefined;
+                if (this.catalog.length > 0) return undefined;
             }
             catch (error) {
                 if (error?.code !== 'ACP_AUTH_REQUIRED') throw error;
             }
-            return await client.beginLogin(signal);
+            const url = await client.beginLogin(signal);
+            if (!url) {
+                await client.finishLogin(signal);
+                const session = await client.newSession(signal, false);
+                this.catalog = modelCatalog(session);
+            }
+            return url;
         }
         catch (error) {
             await client.reset();
@@ -352,7 +358,7 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
                 if (!url) {
                     await adapter.listModels(resolved.provider);
                     ctx.emit('llm/adapters-updated');
-                    return { kind: 'success', text: 'Google sign-in is already complete.' };
+                    return { kind: 'success', text: 'Google account session found; Gemini service access is not yet verified.' };
                 }
                 return { kind: 'success', text: 'DSH_BROWSER_URL:' + url };
             }
@@ -369,7 +375,7 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
                 await adapter.finishLogin(signal);
                 await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
-                return { kind: 'success', text: 'Google sign-in complete. Gemini models are now available.' };
+                return { kind: 'success', text: 'Google OAuth completed. Gemini service access will be verified on first request.' };
             }
             catch (error) {
                 return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
@@ -743,7 +749,20 @@ once(client_path,
             catch (error) {
                 if (error?.code !== 'ENOENT') throw error;
             }
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            const pending = this.pendingAuthentication;
+            if (pending) {
+                const authenticated = await Promise.race([
+                    pending.then(() => true),
+                    new Promise((resolve) => setTimeout(() => resolve(false), 100)),
+                ]);
+                if (authenticated) {
+                    this.lastStage = 'authenticated_without_browser';
+                    this.notify('[ACP_DIAG] stage=authenticated_without_browser');
+                    return undefined;
+                }
+            } else {
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
         }
         throw acpError('The official ACP server did not hand off a Google authorization URL.', 'ACP_BROWSER_URL_MISSING');
     }
@@ -1074,6 +1093,12 @@ for path, marker in (
     (installer_path, 'download_retry'),
     (config_path, 'default(3600000)'),
     (adapter_path, 'client: this.client.diagnostics()'),
+    (adapter_path, 'if (this.catalog.length > 0) return undefined;'),
+    (client_path, 'authenticated_without_browser'),
+    (index_path, 'Google account session found; Gemini service access is not yet verified.'),
+    (index_path, 'Google OAuth completed. Gemini service access will be verified on first request.'),
+    (model_sheet, 'Доступ к Gemini ещё не проверен.'),
+    (providers_page, 'Доступ к Gemini ещё не проверен.'),
 ):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
@@ -1118,6 +1143,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r23}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r24}"',
     "bump app-mediated Google browser handoff revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r24}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r25}"',
+    "bump cached Google authentication handling revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1174,13 +1204,19 @@ replace_once(model_sheet,
         if (!finish.success) {
           throw StateError(finish.text ?? 'Google не завершил авторизацию.');
         }
-      } else if (!commandText.toLowerCase().contains('already complete')) {
+      } else if (!commandText.toLowerCase().contains('account session found')) {
         throw StateError(commandText.isEmpty ? 'Google не вернул ссылку для входа.' : commandText);
       }
       if (!mounted) return;
       ref.invalidate(modelCatalogProvider);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('Google подключён. Модели Gemini обновлены.')),
+        SnackBar(
+          content: Text(
+            commandText.toLowerCase().contains('account session found')
+                ? 'Найдена сохранённая учётная запись Google. Доступ к Gemini ещё не проверен.'
+                : 'Google-вход завершён. Доступ к Gemini проверится при первом запросе.',
+          ),
+        ),
       );
     } catch (error) {
       if (mounted) {
