@@ -18,41 +18,40 @@ if "const switchSummaryTargets = new WeakMap();" in source:
     for marker in (
         "const switchSummaryFailures = new WeakSet();",
         "continuing with bounded ACP prompt projection",
-        "modelSelection?.provider === \"antigravity-acp\"",
+        'modelSelection?.provider === "antigravity-acp"',
     ):
         if marker not in source:
             raise SystemExit(f"partially applied compaction routing patch: missing {marker}")
     print("COMPACTION_SWITCH_ROUTING_ALREADY_PATCHED")
     raise SystemExit(0)
 
-def replace_once(old: str, new: str, label: str) -> None:
+def replace_pattern(pattern: str, replacement: str, label: str) -> None:
     global source
-    count = source.count(old)
+    updated, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
     if count != 1:
-        raise SystemExit(f"{label}: expected exactly one marker, found {count}")
-    source = source.replace(old, new, 1)
+        raise SystemExit(f"{label}: expected exactly one compiled source block, found {count}")
+    source = updated
 
-replace_once(
-    "async function summarizeWithLlm(ctx, config, input, agent, signal) {",
+replace_pattern(
+    r"async function summarizeWithLlm\(ctx, config, input, agent, signal\) \{",
     "const switchSummaryTargets = new WeakMap();\nconst switchSummaryFailures = new WeakSet();\n\nasync function summarizeWithLlm(ctx, config, input, agent, signal) {",
     "add scoped model-switch summarization state",
 )
 
-pre_step = '''ctx.on("agent/pre-step", async ({ agent, signal }, next) => {
-            if (!signal.aborted) try {
-                const result = await this.compactIfNeeded(agent, "pressure", signal);
-                if (result !== null) logResult(result, "step pressure");
-            } catch (error) {
-                if (error instanceof TargetPressureConfigError) {
-                    if (this.warnedPressureConfigTargets.has(error.targetKey)) return next();
-                    this.warnedPressureConfigTargets.add(error.targetKey);
-                }
-                const message = error instanceof Error ? error.message : String(error);
-                ctx.logger.warn(`step compaction failed: ${message}; continuing the turn`);
-            }
-            return next();
-        });'''
-pre_step_new = '''ctx.on("agent/pre-step", async ({ agent, signal, modelSelection }, next) => {
+replace_pattern(
+    r'ctx\.on\("agent/pre-step", async \(\{ agent, signal \}, next\) => \{\s*'
+    r'if \(!signal\.aborted\) try \{\s*'
+    r'const result = await this\.compactIfNeeded\(agent, "pressure", signal\);\s*'
+    r'if \(result !== null\) logResult\(result, "step pressure"\);\s*'
+    r'\} catch \(error\) \{\s*'
+    r'if \(error instanceof TargetPressureConfigError\) \{\s*'
+    r'if \(this\.warnedPressureConfigTargets\.has\(error\.targetKey\)\) return next\(\);\s*'
+    r'this\.warnedPressureConfigTargets\.add\(error\.targetKey\);\s*'
+    r'\}\s*'
+    r'const message = error instanceof Error \? error\.message : String\(error\);\s*'
+    r'ctx\.logger\.warn\(.*?\);\s*'
+    r'\}\s*return next\(\);\s*\}\);',
+    '''ctx.on("agent/pre-step", async ({ agent, signal, modelSelection }, next) => {
             if (!signal.aborted) try {
                 const previous = agent.session.requestHeader();
                 const switchingToAntigravity = previous !== void 0 &&
@@ -69,18 +68,19 @@ pre_step_new = '''ctx.on("agent/pre-step", async ({ agent, signal, modelSelectio
                     this.warnedPressureConfigTargets.add(error.targetKey);
                 }
                 const message = error instanceof Error ? error.message : String(error);
-                ctx.logger.warn(`step compaction failed: ${message}; continuing the turn`);
+                ctx.logger.warn("step compaction failed: " + message + "; continuing the turn");
             }
             return next();
-        });'''
-replace_once(pre_step, pre_step_new, "skip old-provider pressure compaction before Gemini switch")
+        });''',
+    "skip old-provider pressure compaction before Gemini switch",
+)
 
-summarize_method = '''async summarize(input, agent, signal) {
-        const target = conversationTarget(agent);
-        const config = target === void 0 ? this.config : resolveTargetPolicy(this.config, target);
-        return summarizeWithLlm(this.ctx, config, input, agent, signal);
-    }'''
-summarize_method_new = '''async summarize(input, agent, signal) {
+replace_pattern(
+    r'async summarize\(input, agent, signal\) \{\s*'
+    r'const target = conversationTarget\(agent\);\s*'
+    r'const config = target === void 0 \? this\.config : resolveTargetPolicy\(this\.config, target\);\s*'
+    r'return summarizeWithLlm\(this\.ctx, config, input, agent, signal\);\s*\}',
+    '''async summarize(input, agent, signal) {
         const switchTarget = switchSummaryTargets.get(agent);
         const target = switchTarget ?? conversationTarget(agent);
         const resolved = target === void 0 ? this.config : resolveTargetPolicy(this.config, target);
@@ -97,22 +97,21 @@ summarize_method_new = '''async summarize(input, agent, signal) {
             }
             throw error;
         }
-    }'''
-replace_once(summarize_method, summarize_method_new, "route switch summary to destination unless explicitly configured")
+    }''',
+    "route switch summary to destination unless explicitly configured",
+)
 
-switch_listener = '''try {
-                const header = {
-                    ...previous,
-                    config
-                };
-                const result = await this.compactPressure(agent, header, signal, true);
-                if (result !== null) logResult(result, "model switch");
-            } catch (error) {
-                signal.throwIfAborted();
-                const message = error instanceof Error ? error.message : String(error);
-                throw new LlmError(`Cannot switch to ${config.provider}/${config.model}: context compaction failed: ${message}. The previous request model is preserved; retry or select a model with a larger context window.`, "MODEL_SWITCH_COMPACTION_FAILED", { cause: error });
-            }'''
-switch_listener_new = '''const previousSummaryTarget = switchSummaryTargets.get(agent);
+replace_pattern(
+    r'try \{\s*'
+    r'const header = \{\s*\.\.\.previous,\s*config\s*\};\s*'
+    r'const result = await this\.compactPressure\(agent, header, signal, true\);\s*'
+    r'if \(result !== null\) logResult\(result, "model switch"\);\s*'
+    r'\} catch \(error\) \{\s*'
+    r'signal\.throwIfAborted\(\);\s*'
+    r'const message = error instanceof Error \? error\.message : String\(error\);\s*'
+    r'throw new LlmError\(.*?\);\s*'
+    r'\}',
+    '''const previousSummaryTarget = switchSummaryTargets.get(agent);
             switchSummaryTargets.set(agent, config);
             try {
                 const header = {
@@ -125,22 +124,23 @@ switch_listener_new = '''const previousSummaryTarget = switchSummaryTargets.get(
                 signal.throwIfAborted();
                 const message = error instanceof Error ? error.message : String(error);
                 if (config.provider === "antigravity-acp" && switchSummaryFailures.has(error)) {
-                    ctx.logger.warn(`model-switch summary failed for ${config.provider}/${config.model}: ${message}; continuing with bounded ACP prompt projection`);
+                    ctx.logger.warn("model-switch summary failed for " + config.provider + "/" + config.model + ": " + message + "; continuing with bounded ACP prompt projection");
                     return config;
                 }
-                throw new LlmError(`Cannot switch to ${config.provider}/${config.model}: context compaction failed: ${message}. The previous request model is preserved; retry or select a model with a larger context window.`, "MODEL_SWITCH_COMPACTION_FAILED", { cause: error });
+                throw new LlmError("Cannot switch to " + config.provider + "/" + config.model + ": context compaction failed: " + message + ". The previous request model is preserved; retry or select a model with a larger context window.", "MODEL_SWITCH_COMPACTION_FAILED", { cause: error });
             } finally {
                 if (previousSummaryTarget === void 0) switchSummaryTargets.delete(agent);
                 else switchSummaryTargets.set(agent, previousSummaryTarget);
-            }'''
-replace_once(switch_listener, switch_listener_new, "preserve Gemini switch on auxiliary summary provider failure")
+            }''',
+    "preserve Gemini switch on auxiliary summary provider failure",
+)
 
-if "dshGoRecall.denyAuxiliary(ctx, agent.session)" not in source:
+if required_recall_guard not in source:
     raise SystemExit("companion recall guard was unexpectedly removed")
 for marker in (
     "const switchSummaryTargets = new WeakMap();",
     "const switchSummaryFailures = new WeakSet();",
-    "modelSelection?.provider === \"antigravity-acp\"",
+    'modelSelection?.provider === "antigravity-acp"',
     "summarizationProvider: switchTarget.provider",
     "continuing with bounded ACP prompt projection",
 ):
