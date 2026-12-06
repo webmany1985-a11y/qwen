@@ -1,0 +1,62 @@
+name: DSH pinned compaction package inspection
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'dsh-go-russian/tests/compaction-inspect.trigger'
+      - '.github/workflows/compaction-package-inspect.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-pinned-compaction:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout pinned DSH Go runtime source
+        uses: actions/checkout@v4
+        with:
+          repository: ccch1mneyyy/dsh-go
+          ref: 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442
+          path: upstream
+          fetch-depth: 1
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install exact pinned DSH runtime package tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/dsh-prefix"
+          mkdir -p "$prefix"
+          cp upstream/runtime/locks/dsh-0.2.2-rc.1/package.json "$prefix/"
+          cp upstream/runtime/locks/dsh-0.2.2-rc.1/package-lock.json "$prefix/"
+          npm ci --prefix "$prefix" --ignore-scripts --no-audit --no-fund
+          node -e "const p=require(process.argv[1]); if(p.version!=='0.2.2-rc.1') process.exit(1); console.log('PINNED_DSH_RUNTIME_OK',p.version)" "$prefix/node_modules/@deepseek-ai/dsh/package.json"
+
+      - name: Inspect exact compiled compaction listener and summarizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - "$RUNNER_TEMP/dsh-prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js" <<'NODE'
+          const fs = await import('node:fs');
+          const source = fs.readFileSync(process.argv[2], 'utf8');
+          for (const marker of [
+            'async function summarizeWithLlm',
+            'ctx.on("agent/pre-step"',
+            'ctx.on("agent/request"',
+            'async summarize(input, agent, signal)',
+            'compactPressure(agent, header, signal, true)',
+          ]) {
+            const index = source.indexOf(marker);
+            if (index < 0) throw new Error('Missing compiled source marker: ' + marker);
+            console.log('\n===== ' + marker + ' @' + index + ' =====\n');
+            console.log(source.slice(Math.max(0, index - 500), Math.min(source.length, index + 1900)));
+          }
+          console.log('\nPINNED_COMPACTION_DIST_INSPECTION_OK');
+          NODE
