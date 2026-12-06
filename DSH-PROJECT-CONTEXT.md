@@ -1168,3 +1168,10 @@ Further read-only device/runtime findings:
 - Commit ccf7b0aa206b5252610643bb1befd6c24db50089 moves the adapter syntax/import and Gemini access-gating smoke test to run after ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK, i.e. after the final adapter replacement. This prevents the smoke test from exercising the pre-patch listModels implementation. The moved test checks that no real ACP process is spawned, that unverified models remain hidden, stale selections resolve to server-default, provisional config_option_update stays hidden, and the catalogue appears only after service verification.
 - CI #517 run 47649012735 is building commit ccf7b0aa...; at the last poll it had completed checkout, patch application, and resource validation and was still setting up Flutter. Do not offer/install an APK until #517 and all downstream runtime, Android packaging, APK integrity/signature, and Release steps pass.
 - The only current user-installed APK remains 1.4.1+12061535 / runtime r24. The user has not installed r26/r27/r28 candidates. No phone installation or state-changing action was performed.
+
+
+## r28 post-patch smoke ordering — 2026-12-06
+
+- Commit `ccf7b0aa206b5252610643bb1befd6c24db50089` moves the JavaScript syntax/import checks and Gemini access-gating smoke test to run immediately after `ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK`, i.e. after the final ACP adapter patch block. This ensures the test inspects the final `adapter.js`, not an intermediate version.
+- CI #516 (`47648913249`) was cancelled when this additional code commit triggered CI #517; it is not a test failure. CI #517 run `47649012735` is active on commit `ccf7b0aa...`.
+- The r28 final-stage patch now imports `re`, re-applies the gated `listModels` after adapter diagnostics/stream modifications, asserts the eager session-start call is absent, and emits `ANTIGRAVITY_GEMINI_ACCESS_GATE_OK`. The post-patch Node smoke verifies no process spawn during model refresh and hides provisional options/stale model IDs until service verification.
