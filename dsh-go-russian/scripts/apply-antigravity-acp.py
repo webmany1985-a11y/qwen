@@ -1519,7 +1519,7 @@ for path in (model_sheet, providers_page):
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r25}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r26}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.24',
