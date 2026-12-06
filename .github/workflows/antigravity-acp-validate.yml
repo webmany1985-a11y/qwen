@@ -117,8 +117,8 @@ jobs:
           const authCall = body.indexOf('client.beginLogin(signal)');
           if (authCall < 0) throw new Error('beginLogin does not invoke official ACP oauth-personal authentication');
           const preAuth = body.slice(0, authCall);
-          if (/client\\.newSession\\(signal, false\\)/.test(preAuth) ||
-              /discovered\\.length\\s*>\\s*0\\s*\\)\\s*return undefined/.test(preAuth)) {
+          if (preAuth.includes('client.newSession(signal, false)') ||
+              preAuth.includes('return undefined')) {
             throw new Error('beginLogin can incorrectly skip OAuth when an unauthenticated model catalogue exists');
           }
           if (!body.includes('this.bindCatalogUpdates(client)')) throw new Error('ACP catalogue update handling is missing');
