@@ -3,6 +3,26 @@
 Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:58; CI #538 ARM64 runtime build)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
+## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
+
+Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
+
+**Порядок продукта:** 1) Gemini; 2) обычный ChatGPT на бесплатном тарифе; 3) Claude Code. Пользователь прямо уточнил: **Codex не трогать**. Не возвращаться к Codex OAuth, Codex CLI, Codex лимитам или SIWC как подмене обычного ChatGPT Free. Не использовать Codex для контекстной компрессии в качестве обходного решения.
+
+**Критерий:** Gemini/ChatGPT/Claude должны быть нормальными чат-моделями в существующем DSH conversation UI; сохранять тот же диалог и его историю при переключении провайдера; подтверждать реальную отправку prompt и получение ответа на телефоне. Одной авторизации, открытия браузера, ACP initialize или успешного CI недостаточно.
+
+**ChatGPT Free — официальный статус:** свежая документация OpenAI (Help Center, обновлено 2026-12-01) говорит, что обычный Free аккаунт может выполнить Sign in with ChatGPT, но использование ChatGPT plan для AI-запросов в сторонних коммерческих приложениях доступно только Go, Plus, Pro и Business. SIWC может дать только sign-in без model entitlement; OpenAI API billing отдельно от ChatGPT plan. Поэтому на данный момент официальный поддерживаемый способ подключить именно обычный ChatGPT Free как LLM backend в DSH не подтверждён. Не выдавать API key, SIWC/Codex OAuth или веб-вкладку за ChatGPT Free. Не менять код ChatGPT, пока не найден официально разрешённый путь для Free.
+
+**Gemini / телефон — свежая проверка:** задача телефонного канала `dsh-gemini-acp-vpn-state-20261206t1621z`, ответ `gotovo/dsh-gemini-acp-vpn-state-20261206t1621z.json`, commit `1b6c5056f7da931c364c7562342cbb8740636ee1`, итог `ok`. Последний Antigravity ACP log на телефоне: `acp-server-20261206_165331-6690.log`. Google backend продолжает возвращать HTTP 403 `PERMISSION_DENIED`, location not eligible, detected `BY` (в журнале несколько повторов). Это серверный региональный отказ, не подтверждение ошибки локального OAuth кода и не работающий Gemini chat. Не менять региональные настройки или VPN; пользователь управляет VPN самостоятельно. Не обходить региональные ограничения.
+
+**Диагностика ZIP:** свежий архив `/data/media/0/Download/DSH-Go/dsh-go-diagnostics-20261206-165630.zip`, размер 24,106 bytes, `unzip -t` завершился без ошибок. Установленная версия телефона в ZIP: `1.4.1+12062049`, runtime r28. В `app-errors.json` сохранена историческая ошибка переключения на Antigravity из-за context compaction через прежний Codex с сообщением о usage limit. Codex не трогать; если переключение блокирует общая логика compaction, исследовать только provider-neutral путь в DSH, не вызывая Codex и не меняя его интеграцию.
+
+**Claude — свежие телефонные данные:** последняя адресная проверка `dsh-zip-claude-focused-20261206t1604z` подтвердила повторяющиеся `anthropic: sign-in started`, browser method, authorize host `claude.ai`, затем generic `failed`. В выбранном logcat-фрагменте нет убедительного Android VIEW/CustomTabs launch marker. Это не доказывает, что браузер действительно открылся. Claude остаётся третьей фазой; не смешивать его auth log с Antigravity ACP.
+
+**CI / release:** GitHub Actions #538, run `47669910946`, attempt 2, завершился `success`; все шаги, включая ARM64 runtime, APK build, packaged ACP browser-handoff verification, SHA, upload и Release, завершились успешно. Опубликованный Release: `https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47669910946`. APK SHA-256: `93d28d02d715bd6687ded54d7619083de02b435d3dae1eb9ead315aa336c4763`. Это diagnostics build, а не доказательство работающего Gemini/ChatGPT/Claude чата. Телефон остаётся на `1.4.1+12062049`; новый APK не установлен. Установка и live OAuth на телефоне — только после отдельного явного разрешения.
+
+**Последние действия:** read-only команда телефона `dsh-gemini-acp-vpn-state-20261206t1621z` создана commit `ca74b2f525d22edaf5d3af4683526d9a6617cb6b`, ответ проверен commit `1b6c5056f7da931c364c7562342cbb8740636ee1`. ZIP целостность и состав проверены ранее. Не повторять эти проверки без новой причины.
+
 ## 1. Что это за проект и конечная цель
 
 Проект — DSH Go (Android, ARM64), русская интеграция и провайдеры моделей, с проверкой реальной работы на телефоне. Рабочая ветка GitHub: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`. Базовый upstream: `https://github.com/ccch1mneyyy/dsh-go`, pinned commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`, DSH Go 1.4.1.
