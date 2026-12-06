@@ -1780,3 +1780,14 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Claude Code — фаза 3; предыдущая диагностика browser launch остаётся inconclusive, не переключаться на неё до завершения Gemini и ChatGPT Free.
 - Не выпускать массовые APK. Максимум одна объединённая итоговая сборка после проверок; сейчас использовать только уже запущенный #545. Не создавать дополнительные сборки ради диагностики.
 - Цель неизменна: три полноценных провайдера в существующем DSH chat UI с авторизацией, выбором модели, отправкой и получением ответа, общей историей/контекстом. Отдельный WebView/браузер/tool-only ACP не удовлетворяет цели.
+
+
+## ПОСЛЕДУЮЩАЯ ПРОВЕРКА CI — 2026-12-06 (после workflow #545)
+
+- Workflow #545 / run `47676110579` завершился failure на шаге 22 `Verify Antigravity ACP provider in Android runtime`. Шаг 21 `Build arm64 Android runtime` завершился успешно: собран runtime r29, версия `r29-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-bd64212ffe62`. В логах подтверждены `COMPACTION_SWITCH_ROUTING_REGRESSION_OK` и четыре отдельных regression markers.
+- Точная причина шага 22: workflow verifier по ошибке продолжал требовать префикс runtime `r28-dsh0.2.2-rc.1-`, хотя runtime recipe намеренно повышен до r29. Поэтому verifier остановился с сообщением `runtime manifest does not identify the official agy CLI ACP r28 recipe`. Это несогласованная проверка версии, а не ошибка runtime/ACP.
+- Из-за раннего fail шаги 23–36 были skipped: Android browser shim smoke, official CLI ACP init, real DSH auth smoke, NDK/signing/Gradle, APK build, Android regressions, packaged runtime, SHA-256, upload/publish. APK в #545 не создавался.
+- Исправлен `.github/workflows/dsh-go-russian-apply.yml` в commit `0ac7d1f16bae2501ebabcc91883fc455da345380`: обе проверки runtime version (собранного runtime и packaged APK) теперь ожидают r29, а обе проверки дополнительно требуют `compactionSwitchRoute=gemini-destination-v1`. Проверка official CLI 1.5.24 сохранена.
+- Preflight изменения: найдено и заменено ровно два устаревших r28 version assertion; симуляция manifest-контракта r29 с `compactionSwitchRoute=gemini-destination-v1` и `antigravityCli=1.5.24` прошла.
+- Push commit автоматически запустил единственный следующий workflow #546, run ID `47676830128`, job ID `146168457176`. На момент записи job `in_progress`, шаг 2 (Checkout localization package); остальные шаги pending. Это запуск после установленной причины и исправления verifier, не слепой повтор.
+- Дальше отслеживать только run #546; не запускать дополнительные workflow. Если он падает, сначала анализировать точный failing step/log. Не устанавливать APK без отдельного разрешения. Если #546 проходит, отдельно проверить artifact/release и SHA-256, и только после этого сообщать, что APK доступен.
