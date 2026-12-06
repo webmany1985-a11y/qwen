@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:54; Claude browser diagnostics CI #537)
+Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:56; CI #538 queued with diagnostics timeout)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1473,3 +1473,14 @@ Further read-only device/runtime findings:
 - Clean CI run #537 was automatically started by the cleanup commit: run ID 47669721577, head f4c6c3b39e4c403615e68ea99bacd1bc7370336c, URL https://github.com/webmany1985-a11y/qwen/actions/runs/47669721577. At checkpoint it is in progress at checkout of pinned upstream source. Verify every remaining step through packaged-runtime verification, APK SHA-256, upload, and GitHub Release publication before sharing any APK.
 - The installed phone remains confirmed at release #521 / versionCode 12062049; no new APK was installed, no OAuth attempt was initiated, and no phone state was modified. Do not install without separate explicit approval. Once a new release is verified and approved for install, ask the user to initiate one Claude sign-in, then collect the new [dsh-app auth] launch markers to distinguish sheet/phase delivery from Android browser launch failure.
 - SIWC remains paused; Antigravity Google OAuth succeeds but service entitlement/location denial remains a separate backend restriction. Do not conflate either with Claude browser launch diagnostics.
+
+
+## Checkpoint 2026-12-06 18:56 Europe/Moscow — diagnostics CI timeout and clean rerun #538
+
+- Re-read the complete current DSH-PROJECT-CONTEXT.md and rechecked branch head, workflow definition, and recent Actions runs before continuing.
+- Clean run #537 (47669721577, head f4c6c3b39e4c403615e68ea99bacd1bc7370336c) passed checkout, pinned source, all 112 ordered patches, Claude diagnostics transform, validation, Flutter setup/dependencies, and OAuth/SIWC tests. It then remained in Run unified provider diagnostics regression tests since 2026-12-06T15:55:08Z with no completion after roughly three hours. No later steps ran; no APK/release was produced. This is a stalled CI step, not a reported test assertion failure.
+- Added timeout-minutes: 15 to that exact Flutter test step in .github/workflows/dsh-go-russian-apply.yml, commit eeeadde5e98291ae5ff6eb0cddad3690c5fdaa3c. This prevents an indefinitely stuck test step from blocking the ARM64 build. GitHub Actions run #538, ID 47669910946, was confirmed via commit-workflow-runs for push event and is pending on this commit. Because workflow concurrency is cancel-in-progress=true, #538 should supersede stale #537 once a runner starts; verify explicitly.
+- Active Claude instrumentation remains dsh-go-russian/scripts/apply-claude-browser-diagnostics.py: logs phase and handoff request, then each url_launcher mode start/result and exception type; it omits OAuth URL, query, code, tokens, and raw exception text. This is diagnostic only; no OAuth behavior was altered.
+- Run #536 (47666858948) had earlier passed all 112 patches, focused tests, ARM64 runtime build, Android APK build, and Android runtime engine-upgrade regression tests, but was cancelled before packaged-runtime verification, APK SHA-256, artifact upload, and Release publication. Therefore #536 produced no verified distributable APK. Current latest published release remains #521 (tag dsh-go-1.4.1-russian-47650776962), already installed on phone; do not treat it as containing Claude launch telemetry.
+- No phone task was issued in this checkpoint; no OAuth attempt, APK installation, or device modification occurred. SIWC remains paused; Antigravity backend entitlement/location denial remains a separate issue.
+- Next: verify #537 cancellation and #538 execution, follow through the 15-minute test step and every remaining build/verification/release step. If diagnostics test fails or times out, inspect actual logs and fix the cause rather than removing the test. Only share the GitHub Release page once the APK is fully verified. Request separate user approval before installing it; then ask for one user-initiated Claude sign-in and collect fresh launch telemetry.
