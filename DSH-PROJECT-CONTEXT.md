@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:27; Claude browser diagnostics CI #536)
+Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:54; Claude browser diagnostics CI #537)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1462,3 +1462,14 @@ Further read-only device/runtime findings:
 - Commit a8df3617b5b6ba99e2dc0cddd149dec1434951b5 removes that unrelated legacy suite from the focused workflow test list; existing subscription_copy_retry_test.dart remains included. Do not re-add subscriptions_test.dart wholesale without fixing its unrelated failures.
 - Current run #536 (47666858948), head a8df3617b5b6ba99e2dc0cddd149dec1434951b5, is active. Verified success: 112 patches, ARB/XML validation, Flutter dependency setup, OAuth bridge/SIWC tests, unified provider diagnostics tests, focused Russian/localization regression suite, and Antigravity ACP integration. Integrated source upload and runtime-download cache completed. The ARM64 runtime build is currently in progress; Android APK build and release verification have not yet started.
 - Phone remains unchanged on APK #521; no new OAuth attempt or install was started. Once run #536 finishes, verify the Android APK build, package checks, release page and digest. Then ask explicit install approval before any device update, and only afterwards collect fresh Claude launch telemetry from a user-initiated sign-in.
+
+
+## Checkpoint 2026-12-06 18:54 Europe/Moscow — diagnostics transform retained; clean CI rerun #537
+
+- Rechecked run #536 (47666858948, head a8df3617b5b6ba99e2dc0cddd149dec1434951b5). Verified all ordered 112 patches and the deterministic Claude browser diagnostics transform applied successfully; ARB/XML validation, Flutter setup/dependencies, OAuth bridge/SIWC tests, provider diagnostics tests, focused Russian regression suite, Antigravity ACP integration, ARM64 runtime build, Android APK build, and Android runtime engine-upgrade regression tests all passed.
+- Run #536 was cancelled after the Android runtime engine-upgrade tests and before the packaged-runtime verification / APK checksum / upload / release steps. The cancellation followed a repository cleanup push; it is not an APK verification failure. No APK was published from #536.
+- The previous hand-authored dsh-go-russian/patches/0113-trace-claude-browser-launch.patch was redundant after adopting the deterministic transform. It has now been deleted (cleanup commit f4c6c3b39e4c403615e68ea99bacd1bc7370336c). The workflow remains at exactly 112 ordered patches; no 0113 patch is applied.
+- Active diagnostics source is dsh-go-russian/scripts/apply-claude-browser-diagnostics.py. It adds redacted markers for subscription login phase, browser handoff request, Custom Tab/external launch mode start/result, and exception type. It deliberately omits URLs, query strings, OAuth codes/tokens, and raw exception text. The workflow compiles and executes the transform after applying the existing patch series.
+- Clean CI run #537 was automatically started by the cleanup commit: run ID 47669721577, head f4c6c3b39e4c403615e68ea99bacd1bc7370336c, URL https://github.com/webmany1985-a11y/qwen/actions/runs/47669721577. At checkpoint it is in progress at checkout of pinned upstream source. Verify every remaining step through packaged-runtime verification, APK SHA-256, upload, and GitHub Release publication before sharing any APK.
+- The installed phone remains confirmed at release #521 / versionCode 12062049; no new APK was installed, no OAuth attempt was initiated, and no phone state was modified. Do not install without separate explicit approval. Once a new release is verified and approved for install, ask the user to initiate one Claude sign-in, then collect the new [dsh-app auth] launch markers to distinguish sheet/phase delivery from Android browser launch failure.
+- SIWC remains paused; Antigravity Google OAuth succeeds but service entitlement/location denial remains a separate backend restriction. Do not conflate either with Claude browser launch diagnostics.
