@@ -995,3 +995,12 @@ Further read-only device/runtime findings:
 - Единственный доступный artifact пока dsh-go-russian-upstream-integrated (457,047,558 bytes; sha256 d0bfc5ba4f6f4fd42fd864b6eea778f04a4ead7e7d5382b3a9c7eac33a7cd883) — это source/runtime archive, не APK.
 - Повторный fetch job steps подтвердил, что engine-upgrade regression всё ещё in_progress; run metadata показывает updated_at без изменений. Запрос job logs снова вернул GitHub BlobNotFound/404; это ограничение получения логов, не признак провала job.
 - APK и GitHub Release пока не опубликованы. Продолжить polling, затем проверить успешность всех оставшихся шагов, точный release page, APK asset, подпись и SHA-256. Телефон не обновлять без отдельного разрешения.
+
+
+## CI #499 failure diagnosis and verifier fix — 2026-12-06 07:30Z
+- Run #499 (47621187916) завершился failure только на шаге `Verify SIWC diagnostics inside release APK`; до него все шаги прошли: APK build, runtime engine-upgrade regression, packaged ACP browser handoff и APK signature/SHA-256 verification.
+- Получены полные job logs (повторная попытка download уже сработала). Точная ошибка Python verifier: `TypeError: a bytes-like object is required, not 'str'` на строке проверки маркеров. В tuple `required` восемь новых callback lifecycle markers были записаны как обычные Python str, тогда как `archive.read()` возвращает bytes и последующий код вызывает `marker.decode()`.
+- Исправлено в workflow `.github/workflows/dsh-go-russian-apply.yml`: все восемь маркеров `callback_retry_page_sent`, `callback_listener_starting`, `callback_listener_ready`, `callback_state_accepted`, `callback_code_accepted`, `browser_callback_received`, `token_exchange_started`, `identity_verification_started` приведены к bytes literals (`b"..."`). Код APK/OAuth не менялся; исправлена только ошибка типа в release gate.
+- Fix commit: `a9b843c623b616e80fd1ce315cb3a50a4dcb5ba4`; новый CI run #500 ID `47623091797`, workflow push event, на момент записи status `queued`. Run page: https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797.
+- Из run #499 APK upload и GitHub Release были пропущены из-за fail gate. Наличие успешно собранного APK и успешной подписи/hash в CI не означает, что он опубликован; не давать ссылку на него. Ожидать run #500 и подтвердить повторный проход SIWC marker verifier, upload artifact и release page.
+- Перед этой записью контекст заново перечитан; предыдущий blob SHA: 8d41cf4094004f0d12458ea5c11480d3b4eb3a75.
