@@ -5,7 +5,7 @@ on:
     branches:
       - dsh-go-russian-integration
     paths:
-      - 'dsh-go-russian/tests/compaction-inspect.trigger'
+      - 'dsh-go-russian/tests/**'
       - '.github/workflows/compaction-package-inspect.yml'
 
 permissions:
@@ -15,6 +15,11 @@ jobs:
   inspect-pinned-compaction:
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout DSH project regression tests
+        uses: actions/checkout@v4
+        with:
+          path: localization
+
       - name: Checkout pinned DSH Go runtime source
         uses: actions/checkout@v4
         with:
@@ -38,6 +43,23 @@ jobs:
           cp upstream/runtime/locks/dsh-0.2.2-rc.1/package-lock.json "$prefix/"
           npm ci --prefix "$prefix" --ignore-scripts --no-audit --no-fund
           node -e "const p=require(process.argv[1]); if(p.version!=='0.2.2-rc.1') process.exit(1); console.log('PINNED_DSH_RUNTIME_OK',p.version)" "$prefix/node_modules/@deepseek-ai/dsh/package.json"
+
+      - name: Apply pinned DSH-Go patches and test Gemini compaction routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/dsh-prefix"
+          python3 -I upstream/runtime/lib/rtbuild.py patch-dsh \
+            --prefix "$prefix" \
+            --dsh-version 0.2.2-rc.1 \
+            --target android \
+            --patches upstream/runtime/patches \
+            --out "$RUNNER_TEMP/dsh-patches.json" \
+            --target-report "$RUNNER_TEMP/dsh-patch-target.json"
+          python3 -m py_compile localization/dsh-go-russian/tests/patch-compaction-switch-routing.py
+          python3 -I localization/dsh-go-russian/tests/patch-compaction-switch-routing.py "$prefix"
+          node --check "$prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js"
+          node localization/dsh-go-russian/tests/smoke-compaction-switch-routing.mjs "$prefix"
 
       - name: Inspect exact compiled compaction listener and summarizer
         shell: bash
