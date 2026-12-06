@@ -269,7 +269,7 @@ replace_once(build,
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
   python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" <<'PY'
-import pathlib, sys
+import pathlib, re, sys
 adapter = pathlib.Path(sys.argv[1])
 index = pathlib.Path(sys.argv[2])
 source = adapter.read_text(encoding="utf-8")
