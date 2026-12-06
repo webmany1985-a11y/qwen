@@ -48,5 +48,21 @@ replace_once(
     "prefer destination target for model-switch summaries",
 )
 
+replace_once(
+    "return summarizeWithLlm(this.ctx, config, input, agent, signal);",
+    "return summarizeWithLlm(this.ctx, config, input, agent, signal, summaryTarget);",
+    "forward destination target into bundled summarizer",
+)
+replace_once(
+    "async function summarizeWithLlm(ctx, config, input, agent, signal) {",
+    "async function summarizeWithLlm(ctx, config, input, agent, signal, targetOverride) {",
+    "accept destination target in bundled summarizer",
+)
+replace_once(
+    "const target = configured ?? latest ?? agentTarget;",
+    "const target = configured ?? targetOverride ?? latest ?? agentTarget;",
+    "prefer destination target over previous request header",
+)
+
 target.write_text(source, encoding="utf-8")
 print("COMPACTION_DESTINATION_TARGET_PATCH_OK")
