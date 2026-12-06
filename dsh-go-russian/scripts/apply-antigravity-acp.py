@@ -122,6 +122,16 @@ replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24","compactionSwitchRoute":"gemini-destination-v1","build":{"inputsSha256_12":"%s"''',
     "record ACP provider in runtime manifest")
 
+replace_once(build,
+    r'''  "${PY[@]}" patch-dsh --prefix "$prefix" --dsh-version "$DSH_VERSION" --target android --patches "$HERE/patches" \
+    --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2''',
+    r'''  "${PY[@]}" patch-dsh --prefix "$prefix" --dsh-version "$DSH_VERSION" --target android --patches "$HERE/patches" \
+    --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2
+  log "patching destination-aware Gemini compaction routing"
+  python3 -I "$HERE/lib/compaction_switch_route.py" "$prefix"
+  node --check "$prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js"
+  node "$HERE/tests/smoke-compaction-switch-routing.mjs" "$prefix"''',
+    "apply destination-aware Gemini compaction after the pinned DSH-Go patch chain")
 replace_once(recipe,
     r'''        if with_bridge:
             patch += ("#\n"''',
