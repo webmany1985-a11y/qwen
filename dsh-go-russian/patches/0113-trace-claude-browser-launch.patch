@@ -35,7 +35,7 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
 +import 'package:flutter/foundation.dart' show debugPrint;
  import 'package:flutter/services.dart';
  import 'package:flutter_riverpod/flutter_riverpod.dart';
-@@ -61,3 +62,4 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
+@@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
    /// The URL already handed to the browser for this attempt.
    String? _opened;
    bool _browserFailed = false;
