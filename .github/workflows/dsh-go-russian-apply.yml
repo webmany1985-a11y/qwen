@@ -396,6 +396,7 @@ jobs:
           tool/engine_auth/usage.test.mjs
 
       - name: Run unified provider diagnostics regression tests
+        timeout-minutes: 15
         working-directory: upstream/app
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
 
