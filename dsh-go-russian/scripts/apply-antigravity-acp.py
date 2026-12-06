@@ -444,7 +444,8 @@ list_models_replacement = """    async listModels(provider) {
             inputModalities: ['text'],
             reasoning: REASONING_META,
         }));
-    }"""
+    }
+"""
 list_models_pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:beginLogin|login|resolveModel)\()"
 source, list_models_count = re.subn(list_models_pattern, list_models_replacement, source, count=1, flags=re.S)
 if list_models_count != 1:
@@ -560,7 +561,7 @@ if source.count(env_old) != 1:
     raise SystemExit(f"expected one ACP subprocess environment block, found {source.count(env_old)}")
 source = source.replace(env_old, env_new, 1)
 client.write_text(source, encoding="utf-8")
-for path, marker in ((adapter, "async beginLogin(signal)"), (index, "antigravity-login-finish"), (index, "llm/adapters-updated")):
+for path, marker in ((adapter, "async beginLogin(signal)"), (adapter, "async finishLogin(signal)"), (index, "antigravity-login-finish"), (index, "llm/adapters-updated")):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP login marker {marker} in {path}")
 print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
@@ -1236,6 +1237,10 @@ const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[
 let updates = 0;
 const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
 const adapter = new AntigravityAcpAdapter(config, { spawn() { throw new Error('unexpected ACP process spawn'); } }, () => {}, () => { updates++; });
+if (typeof adapter.beginLogin !== 'function' || typeof adapter.finishLogin !== 'function') {
+  throw new Error('two-phase Google login methods are missing after final model gate patch');
+}
+console.log('ANTIGRAVITY_TWO_PHASE_LOGIN_METHODS_OK');
 const beforeVerification = await adapter.listModels(config.provider);
 if (beforeVerification.length !== 1 ||
     beforeVerification[0].id !== 'server-default' ||
