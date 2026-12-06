@@ -1242,7 +1242,7 @@ for path, marker in (
     (installer_path, 'download_retry'),
     (config_path, 'default(3600000)'),
     (adapter_path, 'client: this.client.diagnostics()'),
-    (adapter_path, 'if (discovered.length > 0) return undefined;'),
+    (adapter_path, 'const url = await client.beginLogin(signal);'),
     (client_path, 'authenticated_without_browser'),
     (index_path, 'Google account session found; no new browser sign-in was performed. Gemini service access is not verified; models remain hidden until a successful response.'),
     (index_path, 'Google OAuth completed. Gemini service access is still unverified; models remain hidden until a successful response.'),
