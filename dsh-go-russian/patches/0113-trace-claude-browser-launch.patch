@@ -52,12 +52,3 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
 +      debugPrint('[dsh-app auth] subscription_browser_handoff_requested provider=${widget.subscription.name} phase=${step.phase.name}');
        unawaited(_open(step.url!));
      }
-@@ -116,5 +123,8 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
-   Future<void> _open(String url) async {
-     _opened = url;
-+    final uri = Uri.tryParse(url);
-+    debugPrint('[dsh-app auth] subscription_browser_open_requested provider=${widget.subscription.name} scheme=${uri?.scheme ?? 'invalid'} host=${uri?.host ?? 'invalid'}');
-     final ok = await ref.read(accountBrowserProvider).open(Uri.parse(url));
-+    debugPrint('[dsh-app auth] subscription_browser_open_result provider=${widget.subscription.name} launched=$ok mounted=$mounted');
-     if (mounted) setState(() => _browserFailed = !ok);
-   }
