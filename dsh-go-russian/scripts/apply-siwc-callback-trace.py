@@ -111,12 +111,10 @@ replace_once(
 replace_once(
     oauth,
     """        await waitFor(notified, attempt, failure)
-      }
-      report('manual_prompt_pending')""",
+      } else {""",
     """        await waitFor(notified, attempt, failure)
         report('notification_delivered')
-      }
-      report('manual_prompt_pending')""",
+      } else {""",
     "trace browser notification delivery",
 )
 replace_once(
