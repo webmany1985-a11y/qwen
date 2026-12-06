@@ -1473,7 +1473,7 @@ for marker in (
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
 ui_text = model_sheet.read_text(encoding="utf-8")
-for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Войти через Google', 'activeConnectionProvider'):
+for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Проверить Google', 'activeConnectionProvider'):
     if marker not in ui_text:
         raise SystemExit(f"missing model-picker login marker: {marker}")
 
