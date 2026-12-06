@@ -90,6 +90,14 @@
 - CI прошёл unified provider diagnostics, Android tests, runtime/ACP packaging checks; smoke подтвердил `AGY_ACP_INITIALIZE_OK`, `AGY_ACP_OAUTH_XDG_OPEN_OK`, ACP browser handoff package verification и SIWC asset verification. Это доказывает ACP initialization, app-mediated browser handoff и корректность упаковки, но **не** реальный Gemini model request/response roundtrip и не устранение регионального 403.
 - APK размером около 293 MB. Не устанавливать без отдельного согласия пользователя. Не считать финальной функциональной сборкой; больше APK не собирать, пока не решены официальная доступность провайдеров, context compaction и реальный chat roundtrip.
 
+
+## ACP CLIENT COMPATIBILITY FOR CLAUDE AGENT ACP — 2026-12-06
+
+- DSH Antigravity ACP client source `dannndouglas/dsh-antigravity-acp@bfd18e3` sends `clientCapabilities.terminal: false` in ACP initialize. Its `login()` explicitly rejects an auth method whose type is `terminal` with `ACP_AUTH_UNSUPPORTED`.
+- Official `agentclientprotocol/claude-agent-acp@0.115.0` advertises Claude subscription and Console login as terminal-auth methods (command args such as `--cli auth login --claudeai`); its ACP `authenticate` handler is only for gateway auth. Therefore it cannot be dropped into the current DSH ACP client and expected to sign in. A proper adapter would need a secure terminal-auth bridge/PTY and UI integration, or a pre-existing Console API key.
+- Its Linux ARM64 standalone release asset is ~226 MB compressed. The phone shell reports ~3.5 GB visible RAM; official Claude Code minimum is 4 GB+. This is a borderline/heavy on-device option, not something to install blindly.
+- If the user chooses Console API billing, current DSH `llm-pi-ai/anthropic` API-key route already exists; the 226 MB ACP agent is unnecessary for ordinary text chat. Do not add it unless the user explicitly chooses Claude Code CLI/ACP and the policy/billing path is confirmed.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
