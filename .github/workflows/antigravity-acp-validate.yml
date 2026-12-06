@@ -157,3 +157,48 @@ jobs:
           PY
           node --check "$RUNNER_TEMP/oauth-regex-check.js"
           node "$RUNNER_TEMP/oauth-regex-check.js"
+
+      - name: Exercise the exact Android Google URL handoff shim
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import ast
+          import os
+          from pathlib import Path
+
+          source = Path("dsh-go-russian/scripts/apply-antigravity-acp.py").read_text(encoding="utf-8")
+          tree = ast.parse(source)
+          recipe_patch = None
+          for node in ast.walk(tree):
+              if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "replace_once" or len(node.args) < 4:
+                  continue
+              try:
+                  label = ast.literal_eval(node.args[3])
+              except Exception:
+                  continue
+              if label == "hand Google OAuth URL from ACP to Flutter without guest Binder access":
+                  recipe_patch = ast.literal_eval(node.args[2])
+                  break
+          if recipe_patch is None:
+              raise SystemExit("Exact Android browser shim injection block was not found")
+          nested = ast.parse(recipe_patch)
+          shim = None
+          for node in ast.walk(nested):
+              if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "f" or len(node.args) < 2:
+                  continue
+              try:
+                  path = ast.literal_eval(node.args[0])
+              except Exception:
+                  continue
+              if path == "usr/local/bin/xdg-open":
+                  shim = ast.literal_eval(node.args[1])
+                  break
+          if not shim:
+              raise SystemExit("Generated xdg-open shim source was not found")
+          target = Path(os.environ["RUNNER_TEMP"]) / "dsh-android-xdg-open"
+          target.write_text(shim, encoding="utf-8")
+          target.chmod(0o755)
+          print("EXACT_ANDROID_BROWSER_SHIM_EXTRACTED")
+          PY
+          node dsh-go-russian/scripts/smoke-android-browser-shim.mjs "$RUNNER_TEMP/dsh-android-xdg-open"
