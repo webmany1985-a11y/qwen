@@ -84,7 +84,29 @@ source = replace_once(
     "  private regionDependencies(\n    summaryTarget?: Pick<EpochHeader['config'], 'provider' | 'model'>,\n  ): Parameters<typeof compactSurfaceRegion>[0] {\n    return {\n      meter: this.ctx.tokenMeter,\n      summarize: (input, owner, abort) => this.summarize(input, owner, abort, summaryTarget),",
     "pass destination target through region dependencies",
 )
+source = replace_once(
+    source_path, source,
+    "    return summarizeWithLlm(this.ctx, config, input, agent, signal)",
+    "    return summarizeWithLlm(this.ctx, config, input, agent, signal, summaryTarget)",
+    "forward explicit target into summarizer",
+)
 source_path.write_text(source, encoding="utf-8")
+
+summarizer_path = root / "packages/compaction/compaction-basic/src/summarizer.ts"
+summarizer = summarizer_path.read_text(encoding="utf-8")
+summarizer = replace_once(
+    summarizer_path, summarizer,
+    "  signal?: AbortSignal,\n): Promise<SummaryResult> {",
+    "  signal?: AbortSignal,\n  targetOverride?: Pick<GenerateOptions, 'provider' | 'model'>,\n): Promise<SummaryResult> {",
+    "accept explicit summary target in LLM summarizer",
+)
+summarizer = replace_once(
+    summarizer_path, summarizer,
+    "  const target = configured ?? latest ?? agentTarget",
+    "  const target = configured ?? targetOverride ?? latest ?? agentTarget",
+    "prefer destination target over previous conversation route",
+)
+summarizer_path.write_text(summarizer, encoding="utf-8")
 
 tests = test_path.read_text(encoding="utf-8")
 old_context_adapter = """class ContextAdapter extends LlmAdapter {
