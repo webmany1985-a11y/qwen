@@ -1,0 +1,45 @@
+diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
+--- a/app/lib/state/account_state.dart
++++ b/app/lib/state/account_state.dart
+@@ -14,7 +14,8 @@
+ import 'dart:async';
+ import 'dart:io' show Platform;
+ import 'dart:ui' show Brightness;
+ 
++import 'package:flutter/foundation.dart' show debugPrint;
+ import 'package:dsh_client/dsh_client.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:url_launcher/url_launcher.dart';
+@@ -62,8 +63,12 @@ class SystemAccountBrowser implements AccountBrowser {
+         : const [LaunchMode.inAppBrowserView, LaunchMode.externalApplication];
+     for (final mode in modes) {
+       try {
+-        if (await launchUrl(url, mode: mode)) return true;
+-      } catch (_) {
++        debugPrint('[dsh-app auth] account_browser_launch_started mode=${mode.name}');
++        final launched = await launchUrl(url, mode: mode);
++        debugPrint('[dsh-app auth] account_browser_launch_result mode=${mode.name} launched=$launched');
++        if (launched) return true;
++      } catch (error) {
++        debugPrint('[dsh-app auth] account_browser_launch_error mode=${mode.name} type=${error.runtimeType}');
+         // No Custom Tabs provider: try the next mode.
+       }
+     }
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -5,5 +5,6 @@
+ import 'dart:async';
+ 
+ import 'package:flutter/material.dart';
++import 'package:flutter/foundation.dart' show debugPrint;
+ import 'package:flutter/services.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+@@ -94,6 +96,7 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
+   void _onStep() {
+     if (!mounted) return;
+     final step = _session!.step;
+     if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
++      debugPrint('[dsh-app auth] subscription_browser_handoff_requested provider=${widget.subscription.name} phase=${step.phase.name}');
+       unawaited(_open(step.url!));
+     }
