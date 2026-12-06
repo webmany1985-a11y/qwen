@@ -491,8 +491,18 @@ jobs:
               adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
               if "async beginLogin(signal)" not in adapter or "async finishLogin(signal)" not in adapter:
                   raise SystemExit("two-phase Google login methods are missing from the packaged Antigravity adapter")
-              if "Gemini — войти через Google" not in adapter:
-                  raise SystemExit("visible Gemini sign-in model or lazy model discovery patch is missing")
+              if "Gemini — проверить доступ" not in adapter:
+                  raise SystemExit("Gemini service-access verification placeholder is missing")
+              for marker in (
+                  "this.serviceAccessVerified = false",
+                  "this.serviceAccessVerified = true",
+                  "this.pendingCatalog = []",
+                  "const resolvedModel = this.serviceAccessVerified ? model : SERVER_DEFAULT",
+              ):
+                  if marker not in adapter:
+                      raise SystemExit(f"missing Gemini service-access gate marker: {marker}")
+              if "this.client.newSession(this.lifetime.signal, false)" in adapter:
+                  raise SystemExit("eager ACP session start during model discovery is still present")
               client = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/client.js").decode()
               installer = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/installer.js").decode()
               config = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/config.js").decode()
