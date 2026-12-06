@@ -1945,3 +1945,8 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Found a CI coverage gap: `dsh-go-russian/scripts/smoke-android-browser-shim.mjs` existed but was not invoked by `antigravity-acp-validate.yml`. Added a workflow step that extracts the exact generated `usr/local/bin/xdg-open` script from the patcher AST and runs the existing smoke test against it. This tests Google-host allowlist, private file mode 0600, URL redaction, blocked-host handling, and missing handoff target.
 - Workflow update commit: `0bbe057c3269b4d3d4493294247eefaa8a765541`. GitHub branch head confirms this commit. No new run for this exact commit was visible at the time of recording; prior run #17 success does not include this newly added smoke step. Must not claim this new test passed until an Actions run executes it.
 - No APK build, install, OAuth attempt, or credential changes. User has not yet been asked to test a new APK. Continue to verify the CI run and then check source-level Flutter UI syntax/integration as far as available. Do not claim real-device browser success without a user-run test.
+
+
+### Follow-up on Android browser shim CI test
+- First run of newly added workflow step #18 failed in the test harness before exercising product code: the embedded Python recipe snippet was parsed without removing its indentation (`IndentationError`). This was a CI-test extraction bug, not an OAuth/runtime failure.
+- Fixed extraction with `textwrap.dedent` in workflow commit `38da9749baecad8338b7cf78789c94559758df56`. New workflow run #19 (ID `47694825449`) is running; its final result is still pending. Do not report the shim test as passed until the job finishes.
