@@ -24,18 +24,18 @@ def replace_once(old: str, new: str, label: str) -> None:
         raise SystemExit(f"{label}: expected exactly one marker in {target}, found {count}")
     source = source.replace(old, new, 1)
 
-if "compactRegionWithTarget(" in source:
+if "requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : void 0" in source:
     raise SystemExit(f"destination-aware compaction patch already present in {target}")
 
 replace_once(
     "result = await this.compactRegion(range.start, range.end, agent, signal);",
-    "result = await this.compactRegionWithTarget(range.start, range.end, agent, signal, requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : undefined);",
+    "result = await this.compactRegion(range.start, range.end, agent, signal, requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : void 0);",
     "route model-switch compaction through destination target",
 )
 replace_once(
     "async compactRegion(start, end, agent, signal) {\n\t\treturn compactSurfaceRegion(this.regionDependencies(), agent.session, start, end, agent, {",
-    "async compactRegion(start, end, agent, signal) {\n\t\treturn this.compactRegionWithTarget(start, end, agent, signal);\n\t}\n\tasync compactRegionWithTarget(start, end, agent, signal, summaryTarget) {\n\t\treturn compactSurfaceRegion(this.regionDependencies(summaryTarget), agent.session, start, end, agent, {",
-    "add destination-aware region helper",
+    "async compactRegion(start, end, agent, signal, summaryTarget) {\n\t\treturn compactSurfaceRegion(this.regionDependencies(summaryTarget), agent.session, start, end, agent, {",
+    "pass destination target into compactRegion",
 )
 replace_once(
     "regionDependencies() {\n\t\treturn {\n\t\t\tmeter: this.ctx.tokenMeter,\n\t\t\tsummarize: (input, owner, abort) => this.summarize(input, owner, abort),",
