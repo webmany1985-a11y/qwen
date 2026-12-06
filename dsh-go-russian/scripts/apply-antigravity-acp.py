@@ -328,8 +328,9 @@ source = source.replace(marker, login + marker, 1)
 login_start = source.index("    async beginLogin(signal) {")
 login_end = source.index("    async finishLogin(signal) {", login_start)
 login_body = source[login_start:login_end]
-if "client.beginLogin(signal)" not in login_body or "newSession(signal, false)" in login_body:
-    raise SystemExit("Google login must invoke official oauth-personal without a model-catalogue shortcut")
+auth_call = login_body.find("client.beginLogin(signal)")
+if auth_call < 0 or "newSession(signal, false)" in login_body[:auth_call]:
+    raise SystemExit("Google login must invoke official oauth-personal before creating any ACP session")
 print("ANTIGRAVITY_ACP_LOGIN_ALWAYS_AUTHENTICATES_OK")
 
 resolve_old = """        if (signal?.aborted)
