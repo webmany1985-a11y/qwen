@@ -105,21 +105,21 @@ replace_once(build,
 
 replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"',
+    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"',
     "include ACP package and recipe in runtime identity")
 
 replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24"}' \
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24","compactionSwitchRoute":"gemini-destination-v1"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
     "record ACP provider in runtime metadata")
 
 replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s","build":{"inputsSha256_12":"%s"''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24","build":{"inputsSha256_12":"%s"''',
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24","compactionSwitchRoute":"gemini-destination-v1","build":{"inputsSha256_12":"%s"''',
     "record ACP provider in runtime manifest")
 
 replace_once(recipe,
@@ -155,7 +155,8 @@ replace_once(recipe,
     r'''        "dshGoBridge": {"version": v["dshGoBridge"], "path": DSH_GO_BRIDGE} if v.get("dshGoBridge") else None,''',
     r'''        "dshGoBridge": {"version": v["dshGoBridge"], "path": DSH_GO_BRIDGE} if v.get("dshGoBridge") else None,
         "antigravityAcp": v.get("antigravityAcp"),
-        "antigravityCli": v.get("antigravityCli"),''',
+        "antigravityCli": v.get("antigravityCli"),
+        "compactionSwitchRoute": v.get("compactionSwitchRoute"),''',
     "record official Antigravity CLI backend in runtime manifest")
 
 replace_once(recipe,
@@ -1250,7 +1251,10 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
 let updates = 0;
-const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only', contextWindow: 175000 });
+const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
+if (config.contextWindow !== 110000) {
+  throw new Error('Antigravity default context window drifted from the reviewed 110K prompt budget');
+}
 const adapter = new AntigravityAcpAdapter(config, { spawn() { throw new Error('unexpected ACP process spawn'); } }, () => {}, () => { updates++; });
 if (typeof adapter.beginLogin !== 'function' || typeof adapter.finishLogin !== 'function') {
   throw new Error('two-phase Google login methods are missing after final model gate patch');
@@ -1263,8 +1267,8 @@ if (beforeVerification.length !== 1 ||
   throw new Error('unverified ACP model options were exposed to DSH');
 }
 const unresolved = await adapter.resolveModel(config.provider, 'gemini-4-hydrogen-high');
-if (unresolved.context?.contextWindow !== 175000) {
-  throw new Error('Antigravity context budget override was not propagated to DSH');
+if (unresolved.context?.contextWindow !== 110000) {
+  throw new Error('Antigravity default context budget was not propagated to DSH');
 }
 if (unresolved.id !== 'server-default') {
   throw new Error('persisted Gemini model selection bypassed service verification');
@@ -1362,6 +1366,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r27}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
     "bump final Gemini listModels patch revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r29}"',
+    "bump destination-aware Gemini compaction routing revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1479,7 +1488,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r28',
+    'RUNTIME_REVISION:-r29',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
@@ -1500,6 +1509,12 @@ for marker in (
     'ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK',
     'ANTIGRAVITY_GEMINI_ACCESS_GATE_OK',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
+    'compaction_switch_route.py',
+    'smoke-compaction-switch-routing.mjs',
+    'GEMINI_SWITCH_SUMMARY_USES_DESTINATION_OK',
+    'GEMINI_SWITCH_SUMMARY_FAILURE_FALLS_BACK_WITHOUT_OLD_PROVIDER_OK',
+    'EXPLICIT_SUMMARY_TARGET_REMAINS_AUTHORITATIVE_OK',
+    'NORMAL_GEMINI_PRESSURE_COMPACTION_UNCHANGED_OK',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
