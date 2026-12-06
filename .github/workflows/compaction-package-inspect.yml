@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           node - "$RUNNER_TEMP/dsh-prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js" <<'NODE'
-          const fs = await import('node:fs');
+          const fs = require('node:fs');
           const source = fs.readFileSync(process.argv[2], 'utf8');
           for (const marker of [
             'async function summarizeWithLlm',
