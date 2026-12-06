@@ -89,46 +89,7 @@ replace_once(build,
   # The official CLI is bundled in /opt/dsh at build time. Keep process startup lazy:
   # DSH loads its model catalogue without starting ACP; the explicit sign-in command
   # starts agy acp and performs native Google OAuth only when the user requests it.
-  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" <<'PY'
-import pathlib, re, sys
-path = pathlib.Path(sys.argv[1])
-source = path.read_text(encoding="utf-8")
-pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:beginLogin|login|resolveModel)\()"
-replacement = """    async listModels(provider) {
-        // ACP model options can arrive before Gemini service access is granted.
-        // Do not expose them as available until a real prompt completes successfully.
-        const visible = this.serviceAccessVerified
-            ? [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))]
-            : [];
-        const entries = new Map(visible.map((model) => [
-            model.id,
-            { ...model, description: 'Official ACP backend with DSH tools through MCP' },
-        ]));
-        entries.set(SERVER_DEFAULT, {
-            id: SERVER_DEFAULT,
-            name: this.serviceAccessVerified ? 'Gemini — Server default' : 'Gemini — проверить доступ',
-            description: this.serviceAccessVerified
-                ? 'Uses the official Antigravity server default model'
-                : 'Первый запрос проверит сохранённую сессию Google и доступ к Gemini. Модели появятся только после успешного ответа сервиса.',
-        });
-        return [...entries.values()].map((model) => ({
-            ...model,
-            provider,
-            inputModalities: ['text'],
-            reasoning: REASONING_META,
-        }));
-    }
-"""
-source, count = re.subn(pattern, replacement, source, count=1, flags=re.S)
-if count != 1:
-    raise SystemExit(f"expected one listModels method in {path}, replaced {count}")
-if "async resolveModel(" not in source:
-    raise SystemExit("ACP adapter model resolver was lost during lazy model patch")
-if "async beginLogin(signal)" not in source or "async finishLogin(signal)" not in source:
-    raise SystemExit("two-phase Google login methods were lost during lazy model patch")
-path.write_text(source, encoding="utf-8")
-print("ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK")
-PY''',
+  ''',
     "defer ACP download until first message and expose Gemini sign-in model")
 
 replace_once(build,
@@ -1265,8 +1226,8 @@ PY
     "add full ACP install, spawn and OAuth diagnostics")
 
 replace_once(build,
-    'print("ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK")\nPY\n',
-    r'''print("ANTIGRAVITY_LAZY_DISCOVERY_AND_VISIBLE_LOGIN_OK")
+    'print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")\nPY\n',
+    r'''print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
 PY
 find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
   node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
