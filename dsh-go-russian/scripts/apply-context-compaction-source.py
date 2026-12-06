@@ -20,7 +20,7 @@ source = source_path.read_text(encoding="utf-8")
 source = replace_once(
     source_path, source,
     "result = await this.compactRegion(range.start, range.end, agent, signal)",
-    """result = await this.compactRegionWithTarget(
+    """result = await this.compactRegion(
         range.start,
         range.end,
         agent,
@@ -50,15 +50,6 @@ new_region = """  override async compactRegion(
     end: SessionSeq,
     agent: Agent,
     signal?: AbortSignal,
-  ): Promise<CompactionResult> {
-    return this.compactRegionWithTarget(start, end, agent, signal)
-  }
-
-  private async compactRegionWithTarget(
-    start: SessionSeq,
-    end: SessionSeq,
-    agent: Agent,
-    signal?: AbortSignal,
     summaryTarget?: Pick<EpochHeader['config'], 'provider' | 'model'>,
   ): Promise<CompactionResult> {
     return compactSurfaceRegion(
@@ -71,7 +62,7 @@ new_region = """  override async compactRegion(
       signal,
     )
   }"""
-source = replace_once(source_path, source, old_region, new_region, "add target-aware compaction helper")
+source = replace_once(source_path, source, old_region, new_region, "pass switch target through compactRegion")
 source = replace_once(
     source_path, source,
     "  protected async summarize(\n    input: SummarizationInput,\n    agent: Agent,\n    signal?: AbortSignal,\n  ): Promise<SummaryResult> {\n    const target = conversationTarget(agent)",
