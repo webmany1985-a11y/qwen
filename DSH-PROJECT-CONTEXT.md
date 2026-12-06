@@ -1152,3 +1152,10 @@ Further read-only device/runtime findings:
 - Correction commit `8d37f0d03baead5e28e1ffc5505b2b99d6c6dc10` reapplies the gated `listModels` replacement at the end of the final adapter patch block, checks that the eager `client.newSession(this.lifetime.signal, false)` call is absent, and prints `ANTIGRAVITY_GEMINI_ACCESS_GATE_OK`. Runtime revision and workflow verifier are bumped to r28.
 - CI #515 run `47648561942` is queued for commit `8d37f0d0...`. Wait for the final model-catalogue smoke, runtime verification, Android build, packaged tests, APK hash/signature, and Release publication before calling the r28 APK ready.
 - No APK from CI #514 was produced or published. The user's phone remains on `1.4.1+12061535` / runtime r24; no installation or device mutation was performed.
+
+
+## r28 final patcher import correction — 2026-12-06
+
+- CI #515 run `47648561942` failed in `runtime/build-runtime.sh` after installing the pinned ACP package: the new final-stage listModels patch called `re.subn` but the second embedded Python heredoc imported only `pathlib, sys`, causing `NameError: re is not defined`. The final-stage patch had not yet run; no APK was produced.
+- Follow-up commit `1e9353b775ae3710018da0b51e84389f46b4c341` adds `re` to that exact heredoc import. Runtime revision remains r28 because the previous build stopped before generating/publishing the rootfs/APK.
+- CI #516 run `47648913249` is queued for commit `1e9353b7...`. Expected next markers are `ANTIGRAVITY_GEMINI_ACCESS_GATE_OK` from the final adapter patch and `ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK` from the no-spawn model-gating smoke test. Do not mark the r28 APK ready until these and the full Android packaging/signature checks pass.
