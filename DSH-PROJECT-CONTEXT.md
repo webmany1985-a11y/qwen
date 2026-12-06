@@ -1028,3 +1028,13 @@ Further read-only device/runtime findings:
 - Artifact list содержит только `dsh-go-russian-upstream-integrated` source/runtime archive (457,047,558 bytes; digest sha256:840c586d2cd1fa94c086b28b7d721576df9a87535ebb48faf4b17fc61ffa0ad7), это не APK. Job logs endpoint в текущий момент ответил BlobNotFound/404; не считать это ошибкой build.
 - GitHub Actions run page: https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797. APK и Release ещё не подтверждены.
 - Контекст перечитан непосредственно перед записью; предыдущий blob SHA: 5d9092e14059b8c6c8b599c6dd19e116fdd0b857.
+
+
+## CI #500 — Gradle APK build завершён, runtime regression выполняется — 2026-12-06 07:50Z
+- Повторно перечитан актуальный master context перед обновлением; текущий blob SHA: edafdb1dec0e883be627352dde072ba65d262ef6.
+- GitHub Actions run #500 (47623091797), commit a9b843c623b616e80fd1ce315cb3a50a4dcb5ba4, job 145998403290 остаётся in_progress.
+- Шаг 30 `Build release arm64 APK with transient-network retries` теперь completed/success. Это подтверждает, что Gradle сформировал ARM64 release APK.
+- Шаг 31 `Run Android runtime engine-upgrade regression tests` сейчас in_progress. Workflow сначала определяет доступную Gradle unit-test задачу через `:app:tasks --all`, затем запускает найденный ARM64 test task (или первый доступный test task). Следующие шаги 32–36 pending: packaged ACP browser handoff verification, APK SHA-256/signature verification, SIWC diagnostics verifier, APK upload и Release publication.
+- Artifact list пока содержит только source/runtime archive `dsh-go-russian-upstream-integrated` (457,047,558 bytes; sha256:840c586d2cd1fa94c086b28b7d721576df9a87535ebb48faf4b17fc61ffa0ad7), не APK.
+- Повторные запросы job logs возвращают GitHub BlobNotFound/404; это не является доказательством ошибки теста. Jobs/steps API доступен и подтверждает активный step 31.
+- Не публиковать ссылку на старый релиз #427, не устанавливать APK на телефон и не считать OAuth/Gemini подтверждёнными. Продолжить polling CI #500 до полного прохождения всех release gates.
