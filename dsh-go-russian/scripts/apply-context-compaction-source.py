@@ -133,6 +133,7 @@ new_context_adapter = """class ContextAdapter extends LlmAdapter {
   constructor(
     private readonly contextWindow: number,
     private readonly finish: Extract<StreamChunk, { type: 'finish' }>['reason'] = { kind: 'stop' },
+    private readonly text?: string,
   ) {
     super()
   }
@@ -148,9 +149,11 @@ new_context_adapter = """class ContextAdapter extends LlmAdapter {
 
   override async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     this.lastOptions = options
-    yield { type: 'block-start', index: 0, blockType: 'text' }
-    yield { type: 'text-delta', index: 0, text: 'checkpoint' }
-    yield { type: 'block-end', index: 0, block: { type: 'text', text: 'checkpoint' } }
+    if (this.text !== undefined) {
+      yield { type: 'block-start', index: 0, blockType: 'text' }
+      yield { type: 'text-delta', index: 0, text: this.text }
+      yield { type: 'block-end', index: 0, block: { type: 'text', text: this.text } }
+    }
     yield { type: 'finish', reason: this.finish }
   }
 }"""
@@ -163,7 +166,7 @@ old_harness = """    const adapter = new ScriptedAdapter([{ type: 'text', text: 
     })
     return { ctx, adapter, compact }"""
 new_harness = """    const adapter = new ScriptedAdapter([{ type: 'text', text: 'checkpoint' }])
-    const smallAdapter = new ContextAdapter(1_000, finish)
+    const smallAdapter = new ContextAdapter(1_000, finish, 'checkpoint')
     ctx.llm.registerAdapter(['small'], smallAdapter)
     ctx.llm.registerAdapter([MODEL], adapter)
     const compact = new BasicCompactionEngine(ctx, {
@@ -193,7 +196,7 @@ tests = replace_once(
 tests = replace_once(
     test_path, tests,
     "    expect(adapter.lastOptions).toBeDefined()\n    expect(ctx.tokenMeter.measure(session).totalTokens).toBeLessThan(300)",
-    "    expect(smallAdapter.lastOptions).toBeDefined()\n    expect(adapter.lastOptions).toBeUndefined()\n    expect(ctx.tokenMeter.measure(session, { config: selected }).totalTokens).toBeLessThan(300)",
+    "    expect(smallAdapter.lastOptions).toBeDefined()\n    expect(adapter.lastOptions).toBeUndefined()\n    expect(ctx.tokenMeter.measure(session).totalTokens).toBeLessThan(300)",
     "assert destination adapter receives output-reservation summary",
 )
 tests = replace_once(
