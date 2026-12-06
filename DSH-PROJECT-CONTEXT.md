@@ -43,6 +43,24 @@
 
 **CI #540 (run 47672763860):** на последней проверке ARM64 runtime, проверка ACP provider, Android browser shim, официальный CLI ACP initialization и auth bridge smoke прошли; затем началась сборка APK. Это уже запущенный workflow, не запускать параллельные сборки. Даже успешный APK build не подтверждает реальный Gemini chat roundtrip. APK на телефон не устанавливать без отдельного согласия.
 
+
+## CLAUDE AUTH И ОФИЦИАЛЬНЫЙ CLI — ПРОВЕРКА 2026-12-06
+
+**Проверка телефона (read-only):**
+- Android API 33; HTTPS resolver выбирает Chrome; установлены Chrome и Yandex, найдено 5 Custom Tabs services. В task stack DSH-приложения присутствует Chrome `CustomTabActivity`. Это подтверждает, что на устройстве есть рабочий browser/Custom Tabs путь; однако найденный task stack сам по себе не связывает запуск с конкретной Anthropic попыткой.
+- Auth log Anthropic: `sign-in started` → `login method "browser"` → `authorize page at claude.ai` → `failed`. В выбранном логе нет детальной строки `sign-in failed:`. AuthBridge `ATTEMPT_TTL_MS=10 min`; при timeout `#finishWithdrawn` ставит failed, а обычная отмена — cancelled. Поэтому timeout ожидания callback — вероятная гипотеза, но причина callback failure пока не доказана.
+- Важная UI-дыра: AuthBridge держит paste prompt и `answer()` принимает redirect URL даже в фазе `open`, но Flutter `subscription_sheet.dart` показывает `_PromptBody` только в фазе `prompt`. В фазе `open` видны только Reopen и Copy Link. Если loopback callback не дошёл, пользователь не может вставить redirect URL из текущего UI. Это можно исправить UI fallback только для Claude, не меняя Codex flow, если этот auth path будет оставлен.
+- В runtime lock закреплён `@earendil-works/pi-ai@1.5.0`. Upstream исправление fallback с порта Anthropic 53692 на свободный loopback port внесено 2026-10-07, то есть до выпуска pi-ai 1.5.0 (2026-11-02); занятой фиксированный порт не выглядит основной гипотезой.
+- Текущий DSH runtime lock содержит `@anthropic-ai/sdk`, но не содержит официальный `claude-code` CLI или `claude-agent-sdk`. Нынешний DSH `anthropic` route — pi-ai OAuth provider, это не интеграция официального Claude Code CLI.
+
+**Политика Anthropic и допустимый маршрут:**
+- Официальная статья Anthropic Help Center (актуальная на 2026-12-06) говорит, что подписочные планы предназначены для native Anthropic apps, включая Claude Code; для third-party apps предпочтительны API key через Claude Console или supported cloud provider / linked billing. Использование third-party tools, которые маскируют идентичность или направляют сторонний трафик в subscription limits, запрещено и может повлечь enforcement. Поэтому не считать текущий pi-ai subscription OAuth путь официально поддержанным для DSH и не пытаться обходить ограничения.
+- Официальный Claude Code CLI — допустимый вариант для Claude Code subscription. CLI умеет print/headless режим, `--input-format stream-json`, `--output-format stream-json`, `--session-id` и `--tools ""` (отключить встроенные инструменты), то есть технически можно сделать chat-only bridge с потоковым ответом и отдельной сессией на DSH conversation.
+- Официальные требования Claude Code: Linux ARM64 поддерживается, Ubuntu 20.04+, 4 GB+ RAM; требуется платный Claude plan (Pro/Max/Ultra/Team/Enterprise) или Console billing. Текущий DSH runtime — Ubuntu 24.04 ARM64/Node 24, но read-only shell телефона показал около 3.5 GB видимой RAM и сильное давление на память; CLI на телефоне может быть на границе требований. Не устанавливать его на телефон до проверки расхода памяти и совместимости.
+- Не путать `claude.ai` consumer chat с Claude Code. API key/Console — отдельная тарификация. Не использовать OAuth токены подписки из стороннего клиента как обход официального CLI.
+
+**Следующие действия:** оценить официальный Claude Code CLI/Agent SDK как отдельный provider без установки на телефон и без новой APK: проверить поддерживаемую ARM64 сборку, минимальный runtime footprint, безопасный chat-only режим, session mapping и stream-json протокол; только затем решить, имеет ли смысл включать его в единую финальную сборку. Не менять Codex. Не устанавливать CLI или APK на телефон без отдельного согласия.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
