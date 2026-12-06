@@ -95,26 +95,21 @@ path = pathlib.Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
 pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:beginLogin|login|resolveModel)\()"
 replacement = """    async listModels(provider) {
-        // After explicit Google OAuth, create an ACP session and load the real
-        // Gemini catalogue. Before login, keep discovery lazy and side-effect free.
-        this.bindCatalogUpdates(this.client);
-        if (!this.catalog.length && this.client.authentications) {
-            const session = await this.client.newSession(this.lifetime.signal, false);
-            const discovered = modelCatalog(session);
-            if (discovered.length > 0) this.catalog = discovered;
-        }
-        const entries = new Map(
-            [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))].map((model) => [
-                model.id,
-                { ...model, description: 'Official ACP backend with DSH tools through MCP' },
-            ]),
-        );
+        // ACP model options can arrive before Gemini service access is granted.
+        // Do not expose them as available until a real prompt completes successfully.
+        const visible = this.serviceAccessVerified
+            ? [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))]
+            : [];
+        const entries = new Map(visible.map((model) => [
+            model.id,
+            { ...model, description: 'Official ACP backend with DSH tools through MCP' },
+        ]));
         entries.set(SERVER_DEFAULT, {
             id: SERVER_DEFAULT,
-            name: this.catalog.length ? 'Gemini — Server default' : 'Gemini — войти через Google',
-            description: this.catalog.length
+            name: this.serviceAccessVerified ? 'Gemini — Server default' : 'Gemini — проверить доступ',
+            description: this.serviceAccessVerified
                 ? 'Uses the official Antigravity server default model'
-                : 'Отправь первое сообщение: официальный сервер загрузится, откроется вход Google, затем появятся модели Gemini.',
+                : 'Первый запрос проверит сохранённую сессию Google и доступ к Gemini. Модели появятся только после успешного ответа сервиса.',
         });
         return [...entries.values()].map((model) => ({
             ...model,
@@ -287,8 +282,8 @@ login = """    async beginLogin(signal) {
                 this.bindCatalogUpdates(client);
                 const session = await client.newSession(signal, false);
                 const discovered = modelCatalog(session);
-                if (discovered.length > 0) this.catalog = discovered;
-                if (this.catalog.length > 0) return undefined;
+                if (discovered.length > 0) this.pendingCatalog = discovered;
+                if (discovered.length > 0) return undefined;
             }
             catch (error) {
                 if (error?.code !== 'ACP_AUTH_REQUIRED') throw error;
@@ -299,7 +294,7 @@ login = """    async beginLogin(signal) {
                 this.bindCatalogUpdates(client);
                 const session = await client.newSession(signal, false);
                 const discovered = modelCatalog(session);
-                if (discovered.length > 0) this.catalog = discovered;
+                if (discovered.length > 0) this.pendingCatalog = discovered;
             }
             return url;
         }
@@ -317,9 +312,10 @@ login = """    async beginLogin(signal) {
         try {
             await client.finishLogin(signal);
             const session = await client.newSession(signal, false);
-            this.catalog = modelCatalog(session);
+            const discovered = modelCatalog(session);
+            if (discovered.length > 0) this.pendingCatalog = discovered;
             if (this.config.toolPolicy === 'bridge' &&
-                this.catalog.length &&
+                discovered.length &&
                 client.initializeResult?.agentCapabilities?.mcpCapabilities?.http) {
                 this.controlClient = new AcpClient(this.config, this.runtime, this.warn);
                 this.bindCatalogUpdates(this.controlClient);
@@ -348,6 +344,29 @@ if source.count(marker) != 1:
     raise SystemExit(f"expected one adapter resolveModel marker, found {source.count(marker)}")
 source = source.replace(marker, login + marker, 1)
 
+resolve_old = """        if (signal?.aborted)
+            throw aborted();
+        const target = model === SERVER_DEFAULT ? this.config.defaultModel : model;
+        return {
+            provider,
+            id: model,
+            name: model === SERVER_DEFAULT
+                ? 'Server default'
+                : (this.catalog.find((m) => m.id === model)?.name ?? model),"""
+resolve_new = """        if (signal?.aborted)
+            throw aborted();
+        const resolvedModel = this.serviceAccessVerified ? model : SERVER_DEFAULT;
+        const target = resolvedModel === SERVER_DEFAULT ? this.config.defaultModel : resolvedModel;
+        return {
+            provider,
+            id: resolvedModel,
+            name: resolvedModel === SERVER_DEFAULT
+                ? (this.serviceAccessVerified ? 'Server default' : 'Gemini — проверить доступ')
+                : (this.catalog.find((m) => m.id === resolvedModel)?.name ?? resolvedModel),"""
+if source.count(resolve_old) != 1:
+    raise SystemExit(f"expected one ACP model resolver, found {source.count(resolve_old)}")
+source = source.replace(resolve_old, resolve_new, 1)
+
 constructor_old = """    constructor(config, runtime, warn = () => { }) {
         super();
         this.config = config;
@@ -362,6 +381,8 @@ constructor_new = """    constructor(config, runtime, warn = () => { }, onCatalo
         this.runtime = runtime;
         this.warn = warn;
         this.onCatalogUpdated = onCatalogUpdated;
+        this.serviceAccessVerified = false;
+        this.pendingCatalog = [];
         this.controlClient = new AcpClient(config, runtime, warn);
         this.bindCatalogUpdates(this.controlClient);
         this.tools = new ToolSessions(config, runtime, warn);
@@ -375,7 +396,13 @@ catalog_methods = """    bindCatalogUpdates(client) {
     }
     handleCatalogUpdate(event) {
         if (event?.update?.sessionUpdate !== 'config_option_update') return false;
-        this.catalog = modelCatalog({ configOptions: event.update.configOptions });
+        const discovered = modelCatalog({ configOptions: event.update.configOptions });
+        if (!discovered.length) return true;
+        if (!this.serviceAccessVerified) {
+            this.pendingCatalog = discovered;
+            return true;
+        }
+        this.catalog = discovered;
         this.onCatalogUpdated?.();
         return true;
     }
@@ -405,6 +432,34 @@ finally_new = """            this.bindCatalogUpdates(client);
 if source.count(finally_old) != 1:
     raise SystemExit(f"expected one ACP update cleanup in {adapter}, found {source.count(finally_old)}")
 source = source.replace(finally_old, finally_new, 1)
+stream_old = """            const session = client.takeUnusedSession() ?? (await client.newSession(options.signal));
+            sessionId = session.sessionId;
+            this.catalog = modelCatalog(session);
+            await client.selectModel(session, options.model, options.signal);"""
+stream_new = """            const session = client.takeUnusedSession() ?? (await client.newSession(options.signal));
+            const sessionCatalog = modelCatalog(session);
+            sessionId = session.sessionId;
+            const selectedModel = this.serviceAccessVerified ? options.model : SERVER_DEFAULT;
+            await client.selectModel(session, selectedModel, options.signal);"""
+if source.count(stream_old) != 1:
+    raise SystemExit(f"expected one ACP stream session selection in {adapter}, found {source.count(stream_old)}")
+source = source.replace(stream_old, stream_new, 1)
+success_old = """            yield* mapper.end();
+            // ACP usage_update reports current context occupancy, not per-call token billing.
+            completed = stop === 'end_turn';"""
+success_new = """            yield* mapper.end();
+            if (stop === 'end_turn') {
+                this.serviceAccessVerified = true;
+                if (sessionCatalog.length) this.catalog = sessionCatalog;
+                else if (this.pendingCatalog.length) this.catalog = this.pendingCatalog;
+                this.pendingCatalog = [];
+                this.onCatalogUpdated?.();
+            }
+            // ACP usage_update reports current context occupancy, not per-call token billing.
+            completed = stop === 'end_turn';"""
+if source.count(success_old) != 1:
+    raise SystemExit(f"expected one ACP successful prompt boundary in {adapter}, found {source.count(success_old)}")
+source = source.replace(success_old, success_new, 1)
 adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
@@ -429,7 +484,7 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
                 if (!url) {
                     await adapter.listModels(resolved.provider);
                     ctx.emit('llm/adapters-updated');
-                    return { kind: 'success', text: 'Google account session found; Gemini service access is not yet verified.' };
+                    return { kind: 'success', text: 'Google account session found; no new browser sign-in was performed. Gemini service access is not verified; models remain hidden until a successful response.' };
                 }
                 return { kind: 'success', text: 'DSH_BROWSER_URL:' + url };
             }
@@ -446,7 +501,7 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
                 await adapter.finishLogin(signal);
                 await adapter.listModels(resolved.provider);
                 ctx.emit('llm/adapters-updated');
-                return { kind: 'success', text: 'Google OAuth completed. Gemini service access will be verified on first request.' };
+                return { kind: 'success', text: 'Google OAuth completed. Gemini service access is still unverified; models remain hidden until a successful response.' };
             }
             catch (error) {
                 return { kind: 'error', text: error instanceof Error ? error.message : String(error) };
@@ -1164,10 +1219,10 @@ for path, marker in (
     (installer_path, 'download_retry'),
     (config_path, 'default(3600000)'),
     (adapter_path, 'client: this.client.diagnostics()'),
-    (adapter_path, 'if (this.catalog.length > 0) return undefined;'),
+    (adapter_path, 'if (discovered.length > 0) return undefined;'),
     (client_path, 'authenticated_without_browser'),
-    (index_path, 'Google account session found; Gemini service access is not yet verified.'),
-    (index_path, 'Google OAuth completed. Gemini service access will be verified on first request.'),
+    (index_path, 'Google account session found; no new browser sign-in was performed. Gemini service access is not verified; models remain hidden until a successful response.'),
+    (index_path, 'Google OAuth completed. Gemini service access is still unverified; models remain hidden until a successful response.'),
 ):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
@@ -1180,6 +1235,33 @@ const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[
 let updates = 0;
 const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
 const adapter = new AntigravityAcpAdapter(config, { spawn() { throw new Error('unexpected ACP process spawn'); } }, () => {}, () => { updates++; });
+const beforeVerification = await adapter.listModels(config.provider);
+if (beforeVerification.length !== 1 ||
+    beforeVerification[0].id !== 'server-default' ||
+    beforeVerification[0].name !== 'Gemini — проверить доступ') {
+  throw new Error('unverified ACP model options were exposed to DSH');
+}
+const unresolved = await adapter.resolveModel(config.provider, 'gemini-4-hydrogen-high');
+if (unresolved.id !== 'server-default') {
+  throw new Error('persisted Gemini model selection bypassed service verification');
+}
+adapter.client.onUpdate({
+  sessionId: 'test-session',
+  update: {
+    sessionUpdate: 'config_option_update',
+    configOptions: [{
+      id: 'model',
+      category: 'model',
+      type: 'select',
+      options: [{ value: 'gemini-4-hydrogen-high', name: 'Gemini 4 Hydrogen High' }],
+    }],
+  },
+});
+const stillUnverified = await adapter.listModels(config.provider);
+if (updates !== 0 || stillUnverified.some((model) => model.id === 'gemini-4-hydrogen-high')) {
+  throw new Error('provisional config_option_update became visible before a successful prompt');
+}
+adapter.serviceAccessVerified = true;
 adapter.client.onUpdate({
   sessionId: 'test-session',
   update: {
@@ -1194,7 +1276,7 @@ adapter.client.onUpdate({
 });
 const models = await adapter.listModels(config.provider);
 if (updates !== 1 || !models.some((model) => model.id === 'gemini-4-hydrogen-high')) {
-  throw new Error('ACP config_option_update did not reach DSH model catalogue');
+  throw new Error('verified ACP config_option_update did not reach DSH model catalogue');
 }
 console.log('ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK');
 NODE
@@ -1245,6 +1327,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r25}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r26}"',
     "bump ACP config option model update revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r26}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r27}"',
+    "bump Gemini service-access verification revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1310,7 +1397,7 @@ replace_once(model_sheet,
         SnackBar(
           content: Text(
             commandText.toLowerCase().contains('account session found')
-                ? 'Найдена сохранённая учётная запись Google. Доступ к Gemini ещё не проверен.'
+                ? 'Сохранённая сессия Google найдена. Новый браузерный вход не выполнялся; доступ к Gemini не подтверждён.'
                 : 'Google-вход завершён. Доступ к Gemini проверится при первом запросе.',
           ),
         ),
@@ -1340,7 +1427,7 @@ replace_once(model_sheet,
           SheetSectionLabel(shown.name),
         if (shown.id == 'antigravity-acp' &&
             shown.models.any((model) =>
-                model.id == 'server-default' && model.name == 'Gemini — войти через Google'))
+                model.id == 'server-default' && (model.name == 'Gemini — проверить доступ' || model.name == 'Gemini — войти через Google')))
           Padding(
             padding: const EdgeInsets.fromLTRB(inset, 12, inset, 0),
             child: FilledButton.icon(
@@ -1352,7 +1439,7 @@ replace_once(model_sheet,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.login),
-              label: Text(_googleLoginBusy ? 'Открываем Google…' : 'Войти через Google'),
+              label: Text(_googleLoginBusy ? 'Проверяем Google…' : 'Проверить Google'),
             ),
           ),
         Padding(
@@ -1362,7 +1449,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r26',
+    'RUNTIME_REVISION:-r27',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
@@ -1468,7 +1555,7 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
         SnackBar(
           content: Text(
             commandText.toLowerCase().contains('account session found')
-                ? 'Найдена сохранённая учётная запись Google. Доступ к Gemini ещё не проверен.'
+                ? 'Сохранённая сессия Google найдена. Новый браузерный вход не выполнялся; доступ к Gemini не подтверждён.'
                 : 'Google-вход завершён. Доступ к Gemini проверится при первом запросе.',
           ),
         ),
@@ -1512,14 +1599,14 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 
 for path in (model_sheet, providers_page):
     ui_text = path.read_text(encoding="utf-8")
-    for marker in ("account session found", "Доступ к Gemini ещё не проверен."):
+    for marker in ("account session found", "Доступ к Gemini не подтверждён."):
         if marker not in ui_text:
             raise SystemExit(f"missing Gemini login status marker {marker} in {path}")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r26}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r27}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.24',
