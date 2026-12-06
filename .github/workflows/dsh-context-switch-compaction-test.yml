@@ -83,10 +83,10 @@ jobs:
           import fs from 'node:fs'
           const index = fs.readFileSync('compiled/package/package/lib/index.js', 'utf8')
           for (const marker of [
-            'compactRegionWithTarget',
+            'async compactRegion(start, end, agent, signal, summaryTarget)',
             'regionDependencies(summaryTarget)',
             'summaryTarget ?? conversationTarget(agent)',
-            'requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : undefined',
+            'requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : void 0',
             'configured ?? targetOverride ?? latest ?? agentTarget',
           ]) {
             if (!index.includes(marker)) throw new Error('missing compiled patch marker: ' + marker)
