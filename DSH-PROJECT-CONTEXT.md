@@ -1201,3 +1201,11 @@ Further read-only device/runtime findings:
 - The final `list_models_replacement` triple-quoted string lacked a newline before its closing delimiter. The correction preserves the method boundary after `listModels`; the ACP patcher also explicitly checks both `async beginLogin(signal)` and `async finishLogin(signal)`.
 - The post-final-patch Node smoke now checks both methods exist and emits `ANTIGRAVITY_TWO_PHASE_LOGIN_METHODS_OK`, then tests the no-spawn model-list gate. This is in addition to `ANTIGRAVITY_GEMINI_ACCESS_GATE_OK` and `ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK`.
 - CI #519 run `47649655705` is queued for commit `b8666ecd...`; runtime remains r28. No APK has yet been produced from the r28 work.
+
+
+## r28 runtime build success / packaged verifier update — 2026-12-06
+
+- CI #519 run `47649655705` successfully built the Android arm64 runtime r28. The final-stage patcher and Node smoke completed, including the two-phase Google login method check and Gemini service-access catalogue gate.
+- The run then failed only at step 22, `Verify Antigravity ACP provider in Android runtime`, because the workflow verifier still required the removed legacy placeholder `Gemini — войти через Google`. The new runtime correctly exposes `Gemini — проверить доступ` and no longer calls `this.client.newSession(this.lifetime.signal, false)` during model listing.
+- Workflow verifier correction commit `4db35ba54a1afb19b25cd914259cd979977592f4` now requires `Gemini — проверить доступ`, `serviceAccessVerified`, `pendingCatalog`, the resolver fallback to `SERVER_DEFAULT`, and absence of eager session creation. Runtime remains r28; this is a verifier-only correction.
+- CI #520 run `47650333843` is queued for commit `4db35ba5...`. No APK was published from #519 because packaging steps were skipped after verifier failure. Wait for #520 to complete all runtime, browser handoff, Android build, packaged tests, hash/signature, and release steps.
