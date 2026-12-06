@@ -97,9 +97,11 @@ pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:be
 replacement = """    async listModels(provider) {
         // After explicit Google OAuth, create an ACP session and load the real
         // Gemini catalogue. Before login, keep discovery lazy and side-effect free.
+        this.bindCatalogUpdates(this.client);
         if (!this.catalog.length && this.client.authentications) {
             const session = await this.client.newSession(this.lifetime.signal, false);
-            this.catalog = modelCatalog(session);
+            const discovered = modelCatalog(session);
+            if (discovered.length > 0) this.catalog = discovered;
         }
         const entries = new Map(
             [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))].map((model) => [
@@ -282,8 +284,10 @@ login = """    async beginLogin(signal) {
         const client = this.controlClient;
         try {
             try {
+                this.bindCatalogUpdates(client);
                 const session = await client.newSession(signal, false);
-                this.catalog = modelCatalog(session);
+                const discovered = modelCatalog(session);
+                if (discovered.length > 0) this.catalog = discovered;
                 if (this.catalog.length > 0) return undefined;
             }
             catch (error) {
@@ -292,8 +296,10 @@ login = """    async beginLogin(signal) {
             const url = await client.beginLogin(signal);
             if (!url) {
                 await client.finishLogin(signal);
+                this.bindCatalogUpdates(client);
                 const session = await client.newSession(signal, false);
-                this.catalog = modelCatalog(session);
+                const discovered = modelCatalog(session);
+                if (discovered.length > 0) this.catalog = discovered;
             }
             return url;
         }
@@ -316,6 +322,7 @@ login = """    async beginLogin(signal) {
                 this.catalog.length &&
                 client.initializeResult?.agentCapabilities?.mcpCapabilities?.http) {
                 this.controlClient = new AcpClient(this.config, this.runtime, this.warn);
+                this.bindCatalogUpdates(this.controlClient);
                 await this.tools.acceptReadyClient(client);
             }
         }
@@ -340,8 +347,72 @@ login = """    async beginLogin(signal) {
 if source.count(marker) != 1:
     raise SystemExit(f"expected one adapter resolveModel marker, found {source.count(marker)}")
 source = source.replace(marker, login + marker, 1)
+
+constructor_old = """    constructor(config, runtime, warn = () => { }) {
+        super();
+        this.config = config;
+        this.runtime = runtime;
+        this.warn = warn;
+        this.controlClient = new AcpClient(config, runtime, warn);
+        this.tools = new ToolSessions(config, runtime, warn);
+    }"""
+constructor_new = """    constructor(config, runtime, warn = () => { }, onCatalogUpdated = () => { }) {
+        super();
+        this.config = config;
+        this.runtime = runtime;
+        this.warn = warn;
+        this.onCatalogUpdated = onCatalogUpdated;
+        this.controlClient = new AcpClient(config, runtime, warn);
+        this.bindCatalogUpdates(this.controlClient);
+        this.tools = new ToolSessions(config, runtime, warn);
+    }"""
+if source.count(constructor_old) != 1:
+    raise SystemExit(f"expected one adapter constructor in {adapter}, found {source.count(constructor_old)}")
+source = source.replace(constructor_old, constructor_new, 1)
+method_marker = "    providerInfo(provider) {"
+catalog_methods = """    bindCatalogUpdates(client) {
+        client.onUpdate = (event) => this.handleCatalogUpdate(event);
+    }
+    handleCatalogUpdate(event) {
+        if (event?.update?.sessionUpdate !== 'config_option_update') return false;
+        this.catalog = modelCatalog({ configOptions: event.update.configOptions });
+        this.onCatalogUpdated?.();
+        return true;
+    }
+"""
+if source.count(method_marker) != 1:
+    raise SystemExit(f"expected one providerInfo marker in {adapter}, found {source.count(method_marker)}")
+source = source.replace(method_marker, catalog_methods + method_marker, 1)
+update_old = """            client.onUpdate = (event) => {
+                if (event.sessionId !== sessionId || done)
+                    return;
+                if (event.update.sessionUpdate === 'tool_call' ||"""
+update_new = """            client.onUpdate = (event) => {
+                if (event.sessionId !== sessionId)
+                    return;
+                if (this.handleCatalogUpdate(event))
+                    return;
+                if (done)
+                    return;
+                if (event.update.sessionUpdate === 'tool_call' ||"""
+if source.count(update_old) != 1:
+    raise SystemExit(f"expected one run update handler in {adapter}, found {source.count(update_old)}")
+source = source.replace(update_old, update_new, 1)
+finally_old = """            client.onUpdate = undefined;
+            client.onPermission = undefined;"""
+finally_new = """            this.bindCatalogUpdates(client);
+            client.onPermission = undefined;"""
+if source.count(finally_old) != 1:
+    raise SystemExit(f"expected one ACP update cleanup in {adapter}, found {source.count(finally_old)}")
+source = source.replace(finally_old, finally_new, 1)
+adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
+old = "const adapter = new AntigravityAcpAdapter(resolved, ctx.subprocess, (message) => ctx.logger.warn(message));"
+new = "const adapter = new AntigravityAcpAdapter(resolved, ctx.subprocess, (message) => ctx.logger.warn(message), () => ctx.emit('llm/adapters-updated'));"
+if source.count(old) != 1:
+    raise SystemExit(f"expected one Antigravity adapter construction in {index}, found {source.count(old)}")
+source = source.replace(old, new, 1)
 old = "export const inject = ['llm', 'subprocess'];"
 new = "export const inject = ['llm', 'subprocess', 'commands'];"
 if source.count(old) != 1:
@@ -1104,6 +1175,29 @@ print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
 PY
 find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
   node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
+  node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
+const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
+let updates = 0;
+const config = Config.parse({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
+const adapter = new AntigravityAcpAdapter(config, { spawn() { throw new Error('unexpected ACP process spawn'); } }, () => {}, () => { updates++; });
+adapter.client.onUpdate({
+  sessionId: 'test-session',
+  update: {
+    sessionUpdate: 'config_option_update',
+    configOptions: [{
+      id: 'model',
+      category: 'model',
+      type: 'select',
+      options: [{ value: 'gemini-4-hydrogen-high', name: 'Gemini 4 Hydrogen High' }],
+    }],
+  },
+});
+const models = await adapter.listModels(config.provider);
+if (updates !== 1 || !models.some((model) => model.id === 'gemini-4-hydrogen-high')) {
+  throw new Error('ACP config_option_update did not reach DSH model catalogue');
+}
+console.log('ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK');
+NODE
 ''',
     "add full ACP install, spawn and OAuth diagnostics")
 
@@ -1146,6 +1240,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r24}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r25}"',
     "bump cached Google authentication handling revision")
+
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r25}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r26}"',
+    "bump ACP config option model update revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1263,7 +1362,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r25',
+    'RUNTIME_REVISION:-r26',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
@@ -1280,6 +1379,8 @@ for marker in (
     'antigravity-login-finish',
     'antigravity-login-cancel',
     'ACP_DIAG',
+    'config_option_update',
+    'ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
 ):
     if marker not in build_text:
