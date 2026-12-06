@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 17:19)
+Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 17:20)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1343,3 +1343,12 @@ Further read-only device/runtime findings:
 - Создана ещё одна read-only команда ID `dsh-provider-claude-evidence-20261206t141922z`, файл `ochered/20261206T141922Z-dsh-provider-claude-evidence-20261206t141922z.json`, `sozdano=2026-12-06T14:19:22.197Z`, `menyaet=false`, commit `043a19a7f8ef355deedeb1d72fc356d3671a4cd2`. Она извлекает безопасный provider snapshot, контекст Anthropic auth и короткую сводку Antigravity license errors. Ответ пока не найден; проверить по JSON ID, не ждать вслепую.
 - Source review SIWC patches 0107–0109: повторный flow держит loopback response и отдаёт HTTP 303 на новую authorize URL; телефон логирует отправку/finish ответа, но не второй callback. Manual prompt тоже запускается параллельно. Это даёт точное наблюдаемое место, но пока не доказано, что 303 не последован браузером или что prompt UI скрыт. В upstream bridge `#onPrompt` хранит pending prompt/placeholder и выставляет phase `open` при `callbackLikely=true`; view продолжает отдавать placeholder. Нельзя менять phase/UI, пока не проверено, как Flutter UI отображает placeholder при phase=open.
 - Не делать слепой OAuth повтор. Следующий шаг: получить короткий ответ provider/Claude; проверить клиентский UI отображения pending prompt; затем согласовать/выполнить адресный SIWC fix с регрессионным тестом. По Antigravity не обходить #3501 и не извлекать credentials; сначала проверить свежий результат после token refresh/официальную доступность consumer entitlement. На телефоне никаких настроек/данных не менялось.
+
+
+## Provider snapshot и отдельная проверка Claude — 2026-12-06 17:19 Europe/Moscow
+
+- Получен ответ по ID `dsh-provider-claude-evidence-20261206t141922z`: `gotovo/dsh-provider-claude-evidence-20261206t141922z.json`, `vypolneno=2026-12-06T14:19:42.994854Z`, `itog=ok`. JSON ID проверен.
+- Provider snapshot из ZIP (только event markers, без credentials): Claude/Anthropic — 15 starts, 15 browser login selections, 15 authorize notices, 6 failed attempts; последнее событие — failure. Gemini/Antigravity — 2 provider module import failures, 1 ACP initialize, 1 not-authenticated, 1 browser-open request, 1 OAuth cancelled. OpenAI SIWC — многочисленные исторические ошибки (region/network/timeout); актуальные две попытки из engine.log — `invalid_grant` + retry timeout. Qwen не наблюдался в экспортированных событиях (это не доказывает недоступность продукта).
+- Повторная сверка Antigravity ACP подтвердила OAuth consumer success, затем `PERMISSION_DENIED #3501` no valid license. Позже token expiry обновлён, но нет доказанного успешного backend/quota вызова после refresh.
+- Claude snapshot подтверждает, что вход много раз запускался в браузерном режиме, но не показывает callback или точную причину отказа. DSH engine log фиксирует только общий `anthropic: failed (attempt id)`; требуется scan других runtime logs по Anthropic attempt ID, не повторять OAuth.
+- Следующее действие: одна короткая read-only команда поиска контекста Anthropic attempt ID в runtime logs, с ограниченным выводом и редактированием секретов. По Antigravity — не пытаться обходить entitlement #3501; считать сервисный доступ неподтверждённым, несмотря на OAuth success.
