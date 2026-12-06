@@ -98,6 +98,19 @@
 - Its Linux ARM64 standalone release asset is ~226 MB compressed. The phone shell reports ~3.5 GB visible RAM; official Claude Code minimum is 4 GB+. This is a borderline/heavy on-device option, not something to install blindly.
 - If the user chooses Console API billing, current DSH `llm-pi-ai/anthropic` API-key route already exists; the 226 MB ACP agent is unnecessary for ordinary text chat. Do not add it unless the user explicitly chooses Claude Code CLI/ACP and the policy/billing path is confirmed.
 
+
+## GEMINI OPENAI-COMPATIBLE CUSTOM ROUTE — БЕЗ НОВОГО APK
+
+- Проверено по Android UI source: `ProviderFormPage` уже поддерживает протокол `OpenAI Completions`, Base URL, API key и ручное добавление model IDs, если endpoint не отдаёт список моделей.
+- Поэтому официальный Gemini Developer API можно подключить как custom provider без изменения кода/APK:
+  - Protocol: `OpenAI Completions`
+  - Base URL: `https://generativelanguage.googleapis.com/v1beta/openai/`
+  - API key: Gemini API key из Google AI Studio (Bearer auth используется OpenAI-compatible endpoint)
+  - Model IDs добавляются вручную из доступных в AI Studio.
+- Официальная Google OpenAI compatibility документация подтверждает этот endpoint, Bearer API key, streaming и image inputs. Это Gemini Developer API key, не Google AI subscription.
+- Google pricing page показывает free tier для ограниченного набора моделей; например `gemini-4-hydrogen` указан с бесплатными input/output tokens, в то время как некоторые модели Gemini 4 (Carbon/Neon) Free tier не поддерживают. Конкретную модель/квоту сверять в AI Studio перед добавлением.
+- Этот маршрут не требует новой APK. Однако текущая серверная классификация `BY` + `location not eligible` означает, что бесплатный API вызов сейчас не подтверждён; не обходить это VPN. Если Google ошибочно классифицирует реальную поддерживаемую страну, нужен официальный region/IP review.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
