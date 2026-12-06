@@ -1020,3 +1020,11 @@ Further read-only device/runtime findings:
 - На момент последней проверки у run #500 нет опубликованных artifacts; APK и GitHub Release не подтверждены. Не выдавать старую ссылку #427 за результат новой сборки и не просить устанавливать ничего до проверки нового релиза.
 - Ссылка мониторинга: https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797.
 - Контекст перечитан непосредственно перед этой записью; предыдущий blob SHA: 834c10448d4080ceb43a52450df16ff9620215f5.
+
+
+## CI #500 — ARM64 runtime готов, APK build выполняется — 2026-12-06
+- Повторная проверка job `145998403290` показала, что шаги 20–29 завершились success: runtime download cache, Android ARM64 runtime build, проверка Antigravity ACP в Android runtime, Android browser shim smoke, официальный Antigravity CLI ACP initialization, auth bridge smoke на реальном DSH runtime, установка pinned NDK, persistent release signing key и resilient Maven repositories.
+- Текущий шаг 30 `Build release arm64 APK with transient-network retries` остаётся `in_progress`. Последующие шаги 31–36 ещё pending: runtime engine-upgrade regression, packaged ACP browser handoff, APK signature/SHA-256, SIWC diagnostics verifier, APK upload, release publication.
+- Artifact list содержит только `dsh-go-russian-upstream-integrated` source/runtime archive (457,047,558 bytes; digest sha256:840c586d2cd1fa94c086b28b7d721576df9a87535ebb48faf4b17fc61ffa0ad7), это не APK. Job logs endpoint в текущий момент ответил BlobNotFound/404; не считать это ошибкой build.
+- GitHub Actions run page: https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797. APK и Release ещё не подтверждены.
+- Контекст перечитан непосредственно перед записью; предыдущий blob SHA: 5d9092e14059b8c6c8b599c6dd19e116fdd0b857.
