@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:05; Claude launch diagnostics refined)
+Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:18; fresh Claude log request queued)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1418,3 +1418,9 @@ Further read-only device/runtime findings:
 - New narrower read-only phone task queued: ID dsh-claude-launch-targeted-logcat-20261206t1505z, path ochered/20261206T150520Z-dsh-claude-launch-targeted-logcat-20261206t1505z.json, sozdano=2026-12-06T15:05:20Z, menyaet=false, queue commit 86cc9a7e4110b62741c207854537ef2ce3b3529b. It searches only known auth-log candidates and precise Android URL-dispatch/CustomTabs/VIEW Activity log patterns, with bounded output. At this checkpoint the response is pending; check by JSON id, not filename alone. Do not send a duplicate before checking.
 - If the targeted response remains inconclusive, the next justified source change is diagnostic-only: add redacted Flutter-side events around _onStep and SystemAccountBrowser.open (open requested, Custom Tab success/failure, external fallback success/failure, final result), with no URL/query/code logging, plus tests. Do not change auth method or callback behavior until launch telemetry localizes the failure.
 - No source code was modified, no build/release created, no OAuth started, and no phone state changed. Existing installed APK remains #521 until a separate user-approved install.
+
+## Checkpoint 2026-12-06 18:18 Europe/Moscow — targeted Claude log request renewed
+
+- The prior targeted phone task dsh-claude-launch-targeted-logcat-20261206t1505z returned itog=prosrocheno, vypolneno=2026-12-06T15:17:33.741781Z; verified JSON id. It did not execute and provides no diagnostic evidence.
+- A fresh read-only task was created: ID dsh-claude-launch-targeted-readonly-20261206t151753z, queue path ochered/20261206T151753Z-dsh-claude-launch-targeted-readonly-20261206t151753z.json, sozdano=2026-12-06T15:17:53.533Z, menyaet=false, commit aab719891791487fcc980c16a464790fcf80b679. It requests a short bounded filter of dsh.log Anthropic/browser markers and Android url_launcher/CustomTabs/VIEW Activity markers. Poll immediately by JSON id; do not allow it to age past the phone channel's ~10-minute limit.
+- No source patch or APK build was made. Do not start OAuth or modify phone state.
