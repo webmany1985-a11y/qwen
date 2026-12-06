@@ -119,7 +119,8 @@ replace_once(
 replace_once(
     oauth,
     """function redirectReply(res, url) {
-  reply(res, 303, 'Continuing sign-in in this browser tab.', { Location: url })
+  // Use one HTTP redirect so Custom Tabs performs exactly one navigation.
+  reply(res, 303, 'Continuing ChatGPT authorization.', { Location: url })
 }""",
     """function redirectReply(res, url) {
   const target = url.replace(/[&"<>]/g, (character) => ({
@@ -130,12 +131,6 @@ replace_once(
   reply(res, 303, html, { 'Content-Type': 'text/html; charset=utf-8', Location: url })
 }""",
     "provide HTML fallback for same-tab OAuth retry",
-)
-replace_once(
-    oauth,
-    "      report('callback_retry_page_sent')\n      report('callback_retry_response_finished')",
-    "      report('callback_retry_page_sent')\n      report('callback_retry_html_fallback_sent')\n      report('callback_retry_response_finished')",
-    "trace HTML fallback retry response",
 )
 
 test = """test('token endpoint diagnostics retain only status, error shape, code, and safe request ID', async () => {
@@ -166,7 +161,6 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
   assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
   assert.ok(diagnostics.includes('callback_retry_redirect'))
-  assert.ok(diagnostics.includes('callback_retry_html_fallback_sent'))
   assert.doesNotMatch(diagnostics.join(' '), /private response detail|does not match|mock-code|code_verifier|access_token/)
   assert.equal(f.calls.length, 2)
 })
@@ -201,7 +195,6 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
   assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_string_code_invalid_grant_reason_code_expired_request_req_safe-456'))
   assert.ok(diagnostics.includes('callback_retry_redirect'))
-  assert.ok(diagnostics.includes('callback_retry_html_fallback_sent'))
   assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
 })
 
@@ -273,7 +266,7 @@ source = source.replace(
 )
 tests.write_text(source)
 
-for marker in ("id_token_hint", "login_hint", "callback_retry_html_fallback_sent"):
+for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"'):
     if marker not in oauth.read_text():
         raise SystemExit(f"missing SIWC reauthorization/retry marker: {marker}")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
