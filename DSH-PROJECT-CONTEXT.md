@@ -1291,3 +1291,11 @@ Further read-only device/runtime findings:
 - Assistant explicitly corrected the prior mistaken statement: the old snapshot predates installation, so it cannot establish that the newly installed APK is old. Do not make that claim again.
 - The unified read-only phone diagnostic remains queued as ID `dsh-auth-one-shot-full-diagnostic-20261206t1358`, queue commit `158b83433ed3731ca21249a44c6f8a2eb8ed3c2d`; the latest phone-channel commits still show no response by the last check. Its result should establish the current package version/hash and provide auth/browser/ACP/log/ZIP evidence.
 - New repository inspection found commit `98a976cb57a76c47f14695a0af9585767dfeb123` titled “Add unified provider auth diagnostics to DSH ZIP”; associated push workflow run `47554159148` completed with conclusion `failure`. Do not assume that commit's diagnostic additions are present in the user's installed APK unless the APK source/build provenance is established. This is separate from the currently installed app JSON and the phone diagnostic task.
+
+
+## Проверка при возобновлении диалога — 2026-12-06
+
+- По запросу пользователя «Так ты работаешь или нет понять не могу» повторно прочитан целиком `DSH-PROJECT-CONTEXT.md` из ветки `dsh-go-russian-integration` (исходный blob SHA `3b8328a6b02fa9c4bbd24879f5e91e1b05b23a84`).
+- Проверены последние 10 commits `webmany1985-a11y/telefon-kanal` по `committer-date` desc. Самый свежий commit — постановка read-only команды `dsh-auth-one-shot-full-diagnostic-20261206t1358` (`158b83433ed3731ca21249a44c6f8a2eb8ed3c2d`, 2026-12-06T13:58:11Z). В выборке нет commit с ответом на эту команду; следовательно, ответ по точному JSON ID пока не подтверждён. Не считать задачу выполненной и не дублировать её автоматически.
+- Пользователю прямо объяснено: работа выполняется только во время активных ходов, фонового выполнения между сообщениями нет; в этом ходе выполнена реальная проверка GitHub, но причина OAuth ещё не установлена. Никаких изменений на телефоне не выполнялось.
+- Следующий шаг: повторно проверить очередь/ответ по точному ID; если задача уже просрочена, создать одну новую read-only диагностику с актуальным UTC временем. После получения JSON проверить `id`, `vypolneno`, `itog`, `vyvod`, затем перейти к точечному исправлению и CI. APK выдавать только ссылкой на страницу GitHub Release.
