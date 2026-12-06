@@ -1,8 +1,8 @@
 diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
-index 0000000..0000000 100644
 --- a/app/lib/state/account_state.dart
 +++ b/app/lib/state/account_state.dart
-@@ -14,6 +14,7 @@ import 'dart:async';
+@@ -14,7 +14,8 @@
+ import 'dart:async';
  import 'dart:io' show Platform;
  import 'dart:ui' show Brightness;
  
@@ -10,7 +10,7 @@ index 0000000..0000000 100644
  import 'package:dsh_client/dsh_client.dart';
  import 'package:flutter_riverpod/flutter_riverpod.dart';
  import 'package:url_launcher/url_launcher.dart';
-@@ -62,8 +63,12 @@ class SystemAccountBrowser implements AccountBrowser {
+@@ -62,7 +63,11 @@ class SystemAccountBrowser implements AccountBrowser {
          : const [LaunchMode.inAppBrowserView, LaunchMode.externalApplication];
      for (final mode in modes) {
        try {
@@ -26,23 +26,20 @@ index 0000000..0000000 100644
        }
      }
 diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
-index 0000000..0000000 100644
 --- a/app/lib/ui/providers/subscription_sheet.dart
 +++ b/app/lib/ui/providers/subscription_sheet.dart
-@@ -5,4 +5,5 @@ import 'dart:async';
+@@ -5,5 +5,6 @@
+ import 'dart:async';
  
  import 'package:flutter/material.dart';
 +import 'package:flutter/foundation.dart' show debugPrint;
  import 'package:flutter/services.dart';
  import 'package:flutter_riverpod/flutter_riverpod.dart';
-@@ -53,6 +54,7 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
+@@ -61,3 +62,4 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
    /// The URL already handed to the browser for this attempt.
    String? _opened;
    bool _browserFailed = false;
 +  LoginPhase? _lastLoggedPhase;
- 
-   /// Which button just copied (its label reads 「已复制」 for a moment).
-   String? _copied;
 @@ -94,6 +96,11 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
    void _onStep() {
      if (!mounted) return;
@@ -55,8 +52,7 @@ index 0000000..0000000 100644
 +      debugPrint('[dsh-app auth] subscription_browser_handoff_requested provider=${widget.subscription.name} phase=${step.phase.name}');
        unawaited(_open(step.url!));
      }
-@@ -116,6 +126,9 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
- 
+@@ -116,5 +123,8 @@ class _SubscriptionLoginSheetState extends ConsumerState<SubscriptionLoginSheet> {
    Future<void> _open(String url) async {
      _opened = url;
 +    final uri = Uri.tryParse(url);
