@@ -1228,3 +1228,9 @@ Further read-only device/runtime findings:
 - CI #520 run 47650333843 passed pre-runtime integration, SIWC/OAuth, provider diagnostics, and localization; it was cancelled during runtime build when a follow-up commit superseded it.
 - Commit 1d722480c917f1f44b332b30f56c72783dbcff89 adds await adapter.dispose() after the Gemini model-gating smoke test to release ACP adapter listeners/resources cleanly. This changes test cleanup only; no provider/runtime behavior.
 - CI #521 run 47650776962 is queued for commit 1d722480... . Continue monitoring it. No APK from #520 was produced or published.
+
+## CI #521 current build state — 2026-12-06
+
+- CI #521 run 47650776962 / job 146086453829 has passed the r28 ARM64 runtime build and packaged Antigravity provider verifier. It also passed the Android browser-shim smoke test, official Antigravity CLI ACP initialization smoke test, host DSH install, and auth bridge smoke test against the real DSH runtime.
+- Android NDK and persistent release signing key setup passed. Step 30, 'Build release arm64 APK with transient-network retries', is still in progress. No APK artifact, hash, signature verification, or Release exists from #521 yet. Do not offer an older release as the current build.
+- Device remains unchanged at 1.4.1+12061535 / runtime r24. The user has not installed any candidate APK.
