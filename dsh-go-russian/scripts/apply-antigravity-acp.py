@@ -1534,6 +1534,25 @@ for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_U
         raise SystemExit(f"missing model-picker login marker: {marker}")
 
 
+# On Android, inAppBrowserView may return false without throwing when
+# Custom Tabs cannot be resolved. Treat false as a signal to try the external
+# browser too; otherwise Google OAuth silently never opens.
+hosts_state = root / "app/lib/state/hosts_state.dart"
+replace_once(hosts_state,
+    """    try {
+      return await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+    } catch (_) {
+      return launchUrl(url, mode: LaunchMode.externalApplication);
+    }""",
+    """    try {
+      final opened = await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+      if (opened) return true;
+    } catch (_) {
+      // Fall through to the external browser if Custom Tabs cannot open.
+    }
+    return launchUrl(url, mode: LaunchMode.externalApplication);""",
+    "fall back to external browser when Custom Tabs returns false")
+
 # Add Google / Gemini sign-in to the same official-provider settings card as
 # DeepSeek and ChatGPT. The model-picker and settings entry share one command.
 providers_page = root / "app/lib/ui/providers/providers_page.dart"
@@ -1658,6 +1677,9 @@ for path in (model_sheet, providers_page):
     for marker in ("account session found", "Доступ к Gemini не подтверждён."):
         if marker not in ui_text:
             raise SystemExit(f"missing Gemini login status marker {marker} in {path}")
+hosts_text = hosts_state.read_text(encoding="utf-8")
+if "if (opened) return true;" not in hosts_text or "LaunchMode.externalApplication" not in hosts_text:
+    raise SystemExit("Google browser opener must fall back when Custom Tabs returns false")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
