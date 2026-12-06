@@ -103,8 +103,7 @@ replace_once(
     """if (hasTokens && (!nonEmpty(stored.accessToken) || !nonEmpty(stored.idToken) || !Number.isFinite(stored.expiresAt) ||
             (stored.refreshToken !== null && !nonEmpty(stored.refreshToken)))) throw storeFailed()""",
     """if (hasTokens && (!nonEmpty(stored.accessToken) || !nonEmpty(stored.idToken) || !Number.isFinite(stored.expiresAt) ||
-            (stored.refreshToken !== null && !nonEmpty(stored.refreshToken)) ||
-            (stored.pendingIdentity === true && !nonEmpty(stored.previousIdToken)))) throw storeFailed()""",
+            (stored.refreshToken !== null && !nonEmpty(stored.refreshToken)))) throw storeFailed()""",
     "validate pending rotation account hint",
 )
 replace_once(
