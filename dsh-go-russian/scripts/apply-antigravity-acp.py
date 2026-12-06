@@ -1097,8 +1097,6 @@ for path, marker in (
     (client_path, 'authenticated_without_browser'),
     (index_path, 'Google account session found; Gemini service access is not yet verified.'),
     (index_path, 'Google OAuth completed. Gemini service access will be verified on first request.'),
-    (model_sheet, 'Доступ к Gemini ещё не проверен.'),
-    (providers_page, 'Доступ к Gemini ещё не проверен.'),
 ):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
@@ -1263,6 +1261,11 @@ replace_once(model_sheet,
     "show real Google sign-in button for unauthenticated Gemini")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
+for path in (model_sheet, providers_page):
+    ui_text = path.read_text(encoding="utf-8")
+    for marker in ("account session found", "Доступ к Gemini ещё не проверен."):
+        if marker not in ui_text:
+            raise SystemExit(f"missing Gemini login status marker {marker} in {path}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
     'RUNTIME_REVISION:-r25',
