@@ -265,16 +265,11 @@ login = """    async beginLogin(signal) {
         const release = await this.acquire(signal);
         const client = this.controlClient;
         try {
-            try {
-                this.bindCatalogUpdates(client);
-                const session = await client.newSession(signal, false);
-                const discovered = modelCatalog(session);
-                if (discovered.length > 0) this.pendingCatalog = discovered;
-                if (discovered.length > 0) return undefined;
-            }
-            catch (error) {
-                if (error?.code !== 'ACP_AUTH_REQUIRED') throw error;
-            }
+            // Never infer authentication from an ACP model catalogue. Some
+            // unauthenticated Antigravity sessions still expose configOptions.
+            // Always ask the official oauth-personal flow; it either opens the
+            // browser or completes immediately when Google already has a session.
+            this.bindCatalogUpdates(client);
             const url = await client.beginLogin(signal);
             if (!url) {
                 await client.finishLogin(signal);
@@ -330,6 +325,12 @@ login = """    async beginLogin(signal) {
 if source.count(marker) != 1:
     raise SystemExit(f"expected one adapter resolveModel marker, found {source.count(marker)}")
 source = source.replace(marker, login + marker, 1)
+login_start = source.index("    async beginLogin(signal) {")
+login_end = source.index("    async finishLogin(signal) {", login_start)
+login_body = source[login_start:login_end]
+if "client.beginLogin(signal)" not in login_body or "newSession(signal, false)" in login_body:
+    raise SystemExit("Google login must invoke official oauth-personal without a model-catalogue shortcut")
+print("ANTIGRAVITY_ACP_LOGIN_ALWAYS_AUTHENTICATES_OK")
 
 resolve_old = """        if (signal?.aborted)
             throw aborted();
@@ -1503,6 +1504,7 @@ for marker in (
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
     'await adapter.finishLogin(signal)',
+    'ANTIGRAVITY_ACP_LOGIN_ALWAYS_AUTHENTICATES_OK',
     'oauth_url_emitted',
     'browser_url_received',
     'async login(signal)',
