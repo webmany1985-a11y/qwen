@@ -111,6 +111,15 @@
 - Google pricing page показывает free tier для ограниченного набора моделей; например `gemini-4-hydrogen` указан с бесплатными input/output tokens, в то время как некоторые модели Gemini 4 (Carbon/Neon) Free tier не поддерживают. Конкретную модель/квоту сверять в AI Studio перед добавлением.
 - Этот маршрут не требует новой APK. Однако текущая серверная классификация `BY` + `location not eligible` означает, что бесплатный API вызов сейчас не подтверждён; не обходить это VPN. Если Google ошибочно классифицирует реальную поддерживаемую страну, нужен официальный region/IP review.
 
+
+## ТОЧНАЯ ПРИЧИНА ВЫЗОВА ПРЕДЫДУЩЕЙ МОДЕЛИ ПРИ SWITCH — 2026-12-06
+
+- Найден и проверен точный исходник pinned runtime package `@deepseek-ai/dsh-compaction-basic@0.2.2-rc.1`, source commit `2f97f60455605e915b8176d9170cae337bfedcc6`; это не предположение по более новой версии.
+- При model switch `compactPressure(agent, header, signal, true)` действительно считает threshold по новому `header.config`, но вызывает обычный `compactRegion()`. Далее `summarizeWithLlm` выбирает target в порядке `configured ?? latest ?? agentTarget`, где `latest` — предыдущий durable `session.requestHeader()`. Поэтому switch-check использует окно новой модели, а сам summary отправляет предыдущей модели (в том числе Codex), что и объясняет прежнюю ошибку.
+- Исправление подготовлено в отдельной ветке `dsh-context-switch-compaction-test`, не в основной и без APK: при model-switch compaction передавать destination target через `compactRegionWithTarget` → `regionDependencies` → `summarize` → `summarizeWithLlm`. Приоритет target: явная global summarization config > destination model > latest previous route > agent options. Обычная pressure compaction остаётся на последней отвечавшей модели.
+- Добавлены regression tests: destination route принимает summary при switch; повторные summary остаются на destination; ошибки не коммитят новую модель; explicit summary target сохраняет приоритет; обычная pressure compaction остаётся на предыдущем routed model.
+- Test-only GitHub workflow `DSH destination-aware compaction tests (no APK)` скачивает точный npm пакет и запускает upstream Vitest. Первый запуск после прокидывания target override прошёл 121/123 теста; два оставшихся отказа оказались ошибками тестового адаптера (его default stream изменился) и тестовой строки с несуществующим `selected`. Оба исправлены в work branch; текущий прогон `47676467438` ожидает итог. Пока не объявлять исправление проверенным, не мержить и не запускать APK build до полного зелёного теста.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
