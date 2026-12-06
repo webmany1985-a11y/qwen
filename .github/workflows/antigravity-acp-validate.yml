@@ -183,12 +183,14 @@ jobs:
                   break
           if recipe_patch is None:
               raise SystemExit("Exact Android browser shim injection block was not found")
-          import re
           block = textwrap.dedent(recipe_patch)
-          match = re.search(r'f\\("usr/local/bin/xdg-open",\\s*(.*?)\\n\\s*0o755\\)', block, re.S)
-          if not match:
+          marker = 'f("usr/local/bin/xdg-open",'
+          start = block.find(marker)
+          end = block.find(', 0o755)', start)
+          if start < 0 or end < 0:
               raise SystemExit("Generated xdg-open shim source was not found")
-          shim = ast.literal_eval(ast.parse(match.group(1), mode="eval").body)
+          expression = block[start + len(marker):end]
+          shim = ast.literal_eval(ast.parse("(" + expression + ")", mode="eval").body)
           if not shim:
               raise SystemExit("Generated xdg-open shim source was not found")
           target = Path(os.environ["RUNNER_TEMP"]) / "dsh-android-xdg-open"
