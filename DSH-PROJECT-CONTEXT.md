@@ -1216,3 +1216,9 @@ Further read-only device/runtime findings:
 - CI #519 failed only in the packaged runtime verifier because it still expected the old placeholder label 'Gemini — войти через Google'. The actual new adapter correctly uses 'Gemini — проверить доступ'. The runtime was built; the stale verifier marker prevented downstream APK packaging.
 - Commit 4db35ba54a1afb19b25cd914259cd979977592f4 updates .github/workflows/dsh-go-russian-apply.yml to assert the new placeholder and the actual service-access gate markers (serviceAccessVerified false/true, pendingCatalog, server-default selection, and absence of eager newSession during listModels).
 - CI #520 run 47650333843 is building that verifier update. If it passes, continue through packaged ACP/browser verifier, Android unit/build, SIWC diagnostics markers, APK hash/signature, and Release publication.
+
+
+## r28 smoke cleanup — 2026-12-06
+
+- While CI #520 (`47650333843`) remained in the runtime-build step, follow-up commit `1d722480c917f1f44b332b30f56c72783dbcff89` added `await adapter.dispose()` at the end of the ACP model-gating Node smoke. This ensures the test closes client/tool resources deterministically after checking login methods and catalogue gating.
+- CI #521 run `47650776962` is queued for commit `1d722480...`. The runtime revision remains r28; no runtime source behavior changed in this cleanup commit.
