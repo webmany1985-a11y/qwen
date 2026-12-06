@@ -1,4 +1,4 @@
-# Project checkpoint — ChatGPT SIWC paused; Gemini/Qwen free sign-in
+# Project checkpoint — ChatGPT SIWC resumed; invalid_grant is top priority
 
 Checkpoint date: 2026-12-03  
 Repository: https://github.com/webmany1985-a11y/qwen  
@@ -7,9 +7,10 @@ Upstream DSH Go: `ccch1mneyyy/dsh-go`, pinned commit `3b9fbbbb5953ad1afc383ddec1
 
 ## Current user direction
 
-- Pause all ChatGPT / SIWC work. Do not make further ChatGPT OAuth changes, trigger another ChatGPT release build, or publish another APK for that work unless the user explicitly resumes it.
-- Preserve the complete ChatGPT work and its exact stopping point in this file.
-- Investigate and implement Gemini and Qwen sign-in only if each can use an official browser/account sign-in on a genuinely free tier.
+- The earlier pause of ChatGPT/SIWC work is superseded by the user's explicit instruction on 2026-12-06: resume SIWC and make HTTP 400 invalid_grant the highest-priority task.
+- Do not switch to Gemini/Qwen work until the invalid_grant path has been investigated and either fixed or conclusively shown to be externally blocked.
+- Do not trigger an APK release build until the token-exchange and retry-flow fixes have regression coverage; then use at most one consolidated final APK build.
+- Preserve the complete prior work and exact stopping point below; do not touch Codex.
 - No API keys, no paid subscriptions, no paid API usage, and no presenting a normal website tab as an integrated model provider.
 - Do not install APKs or alter phone data/settings without separate explicit permission.
 
@@ -377,3 +378,8 @@ Read-only phone-channel diagnostics against installed package `io.github.ccch1mn
 - Fixed both injected parser occurrences in commit 51578c31879c0486dac79024c6a8e44a3b911c4a. Re-read the source and confirmed both now contain exactly one backslash before n in the generated JavaScript string literal, i.e. `indexOf('\\n')` JS syntax that evaluates to an actual newline. No APK has been built or installed yet; no OAuth/browser was launched during diagnosis.
 - Next: validate the generated client.js parser in the actual runtime build path, run relevant checks, build a new non-SIWC APK only after validation, and then verify the Android intent handoff through a read-only/controlled test. Keep SIWC paused and unchanged.
 - Build safety note: commit 51578c31879c0486dac79024c6a8e44a3b911c4a touched `dsh-go-russian/scripts/**`, which automatically triggered existing push workflow run #427 (ID 47513987460). The workflow includes a full APK release build and the frozen SIWC diagnostics packaging checks. This trigger was unintended relative to the SIWC pause; the available GitHub tools expose no workflow-cancel action. Run #427 was observed `in_progress` at 2026-12-05T11:20Z. Do not trigger any further build or publish action; monitor the existing run and report its outcome transparently. No APK has been installed on the phone.
+
+## 2026-12-06 — SIWC resumed by explicit user instruction
+
+The prior pause is superseded. Current phone ZIP `dsh-go-diagnostics-20261206-204246.zip` on app `1.4.1+12070111`, runtime r29, confirms the runtime is running. Fresh SIWC attempts repeatedly pass state validation and callback-code receipt, then receive HTTP 400 `invalid_grant` at token exchange. Safe diagnostic reason remains `unclassified`; the log does not prove whether the underlying cause is PKCE, expired/reused code, redirect URI, or another token-endpoint validation. The app does start its retry, but retry often ends in timeout: redirect/page-sent/response-finished events appear without a subsequent accepted callback. Thus two items require separate diagnosis: (1) why the first code exchange is rejected; (2) why the retry authorization does not complete. Do not label retry mechanics as the root cause of invalid_grant.
+
