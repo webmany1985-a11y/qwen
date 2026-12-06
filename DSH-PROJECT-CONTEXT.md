@@ -1004,3 +1004,9 @@ Further read-only device/runtime findings:
 - Fix commit: `a9b843c623b616e80fd1ce315cb3a50a4dcb5ba4`; новый CI run #500 ID `47623091797`, workflow push event, на момент записи status `queued`. Run page: https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797.
 - Из run #499 APK upload и GitHub Release были пропущены из-за fail gate. Наличие успешно собранного APK и успешной подписи/hash в CI не означает, что он опубликован; не давать ссылку на него. Ожидать run #500 и подтвердить повторный проход SIWC marker verifier, upload artifact и release page.
 - Перед этой записью контекст заново перечитан; предыдущий blob SHA: 8d41cf4094004f0d12458ea5c11480d3b4eb3a75.
+
+
+## CI #500 после исправления verifier — 2026-12-06 07:30Z
+- После commit `a9b843c623b616e80fd1ce315cb3a50a4dcb5ba4` создан run #500 (`47623091797`), URL https://github.com/webmany1985-a11y/qwen/actions/runs/47623091797.
+- Повторный poll подтвердил run status `in_progress`; job `apply-russian-patches` ID `145998403290` тоже `in_progress`. На момент проверки workflow ещё выполнял checkout upstream source; последующие build/test gates pending. Пока нельзя утверждать, что исправленный verifier прошёл.
+- Контекст перечитан непосредственно перед этой записью; предыдущий blob SHA: 5c6ab08b40159c4ba1da7424c25ac09e6924e840.
