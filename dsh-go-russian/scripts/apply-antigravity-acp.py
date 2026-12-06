@@ -1284,6 +1284,7 @@ const models = await adapter.listModels(config.provider);
 if (updates !== 1 || !models.some((model) => model.id === 'gemini-4-hydrogen-high')) {
   throw new Error('verified ACP config_option_update did not reach DSH model catalogue');
 }
+await adapter.dispose();
 console.log('ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK');
 NODE
 ''',
