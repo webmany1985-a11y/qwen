@@ -1,6 +1,12 @@
 name: Antigravity ACP syntax validation
 
 on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
+      - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
       - dsh-go-russian-integration
