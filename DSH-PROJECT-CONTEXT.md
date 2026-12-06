@@ -120,6 +120,15 @@
 - Добавлены regression tests: destination route принимает summary при switch; повторные summary остаются на destination; ошибки не коммитят новую модель; explicit summary target сохраняет приоритет; обычная pressure compaction остаётся на предыдущем routed model.
 - Test-only GitHub workflow `DSH destination-aware compaction tests (no APK)` скачивает точный npm пакет и запускает upstream Vitest. Первый запуск после прокидывания target override прошёл 121/123 теста; два оставшихся отказа оказались ошибками тестового адаптера (его default stream изменился) и тестовой строки с несуществующим `selected`. Оба исправлены в work branch; текущий прогон `47676467438` ожидает итог. Пока не объявлять исправление проверенным, не мержить и не запускать APK build до полного зелёного теста.
 
+
+## DESTINATION-AWARE COMPACTION PATCH — SOURCE И COMPILED PACKAGE ПРОШЛИ
+
+- Отдельная ветка `dsh-context-switch-compaction-test`, commit `635b937927938947ddaf2d6f87f9ec5c7bc8398b`, test-only workflow run `47676686755` завершился success; APK workflow не запускался.
+- Точный upstream source package `dsh-compaction-basic@0.2.2-rc.1`: 123/123 Vitest tests passed. Реальный npm compiled package того же version также пропатчен тестовым скриптом, `node --check` passed, compiled marker assertions passed.
+- Patch now preserves the existing `compactRegion()` extension point (optional fifth `summaryTarget` argument) instead of bypassing it; a regression test caught and prevented the bypass in the earlier draft.
+- Summary target precedence is explicit configured summary provider > destination provider/model on model switch > latest previous request header > agent target. Normal pressure compaction stays on the previous/current answered route. No Codex code changed.
+- A TypeScript project-reference build check (`tsc --build packages/compaction/compaction-basic/tsconfig.json`) has just been added to the no-APK workflow; its result is still pending. Do not merge this branch or start APK build until typecheck and all checks are green.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
