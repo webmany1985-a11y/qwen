@@ -1193,3 +1193,11 @@ Further read-only device/runtime findings:
 - Commit b8666ecd709678038504b98f20ce6200dd9e12bd adds a trailing newline to the authoritative final listModels replacement, explicitly checks both beginLogin(signal) and finishLogin(signal) in the login patch stage, and adds a runtime smoke assertion that both adapter methods exist. It also emits ANTIGRAVITY_TWO_PHASE_LOGIN_METHODS_OK.
 - CI #519 run 47649655705 is queued for commit b8666ecd... . Monitor through the final adapter smoke, runtime package, Android tests/build, packaged SIWC/ACP verifiers, APK integrity/signature, and Release publication. No intermediate APK should be offered.
 - The only installed phone build remains 1.4.1+12061535 / runtime r24. The device has not been changed by these actions.
+
+
+## r28 newline and two-phase login safeguard — 2026-12-06
+
+- CI #518 run `47649341963` was cancelled by follow-up commit `b8666ecd709678038504b98f20ce6200dd9e12bd` before completion; it is not a test failure.
+- The final `list_models_replacement` triple-quoted string lacked a newline before its closing delimiter. The correction preserves the method boundary after `listModels`; the ACP patcher also explicitly checks both `async beginLogin(signal)` and `async finishLogin(signal)`.
+- The post-final-patch Node smoke now checks both methods exist and emits `ANTIGRAVITY_TWO_PHASE_LOGIN_METHODS_OK`, then tests the no-spawn model-list gate. This is in addition to `ANTIGRAVITY_GEMINI_ACCESS_GATE_OK` and `ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK`.
+- CI #519 run `47649655705` is queued for commit `b8666ecd...`; runtime remains r28. No APK has yet been produced from the r28 work.
