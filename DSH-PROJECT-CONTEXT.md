@@ -1705,3 +1705,27 @@ Further read-only device/runtime findings:
 - Экспериментальная настройка 175000 при O=0 переносит DSH threshold на 109464 токена (min(140000,109464)). Это сильно выше 180 KB prompt cap: ACP adapter начнёт выбрасывать старые rounds из отдельных запросов задолго до DSH compaction. Значит, 175000 не является безопасным решением и маскирует/откладывает compaction, теряя старый контекст из model prompt без durable summary. Не использовать эту сборку как подтверждённое исправление; до следующей сборки выбрать корректный механизм.
 
 **CI #540 release:** все основные шаги 31–36 завершились success, APK и SHA256SUMS загружены; release опубликован: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47672763860. APK asset SHA-256 из GitHub release metadata: `990db5c7e4f7dae26c6ef461652e39ed76dc541f5941ebec948eac90378cb990`; artifact zip digest отдельно: `b267e03d9b8e51596dc5ec75d8822e309adea77ebf3ec9ca7944ade71cfaead1`. Run status при проверке ещё `in_progress` из-за post-job cleanup, но publish step success и release уже виден. В APK не устанавливать: эта версия содержит неподтверждённый 175000 prompt-budget mismatch и не доказывает Gemini chat round-trip.
+
+
+## GEMINI DESTINATION-AWARE COMPACTION PATCH — TESTED 2026-12-06
+
+**Patch design implemented and tested against exact DSH 0.2.2-rc.1 runtime bundle after all 112 DSH-Go Android patches:**
+1. During `agent/pre-step`, if the selected route is `antigravity-acp` and differs from the committed request header, skip pressure compaction on the previous provider. This prevents a quota-limited Codex/old route from being called before the model switch.
+2. During the actual `agent/request` model-switch hook, temporarily bind the proposed destination config as the summary target. The summarizer uses the destination model's resolved per-model policy and defaults to the destination provider/model only when no explicit global or per-model summarization target is configured.
+3. If the Gemini auxiliary summary call fails, continue the Gemini request using Antigravity's bounded ACP prompt projection. This fallback applies only to errors raised by the summary call for a Gemini switch. Errors with `COMPANION_RECALL_*` codes are explicitly excluded so the DSH-Go recall safety gate is not bypassed. Target-pressure/configuration errors remain fatal.
+4. The temporary destination override is cleared in `finally`; normal same-provider compaction and explicit summary-provider configuration remain unchanged.
+
+**Regression suite passed in GitHub Actions test-only workflow #7, without an APK build:**
+- `GEMINI_SWITCH_SUMMARY_USES_DESTINATION_OK`
+- `GEMINI_SWITCH_SUMMARY_FAILURE_FALLS_BACK_WITHOUT_OLD_PROVIDER_OK`
+- `EXPLICIT_SUMMARY_TARGET_REMAINS_AUTHORITATIVE_OK`
+- `NORMAL_GEMINI_PRESSURE_COMPACTION_UNCHANGED_OK`
+- `COMPACTION_SWITCH_ROUTING_REGRESSION_OK`
+
+The full build-patch preflight also passed: `apply-antigravity-acp.py` applied to the exact pinned DSH-Go source, shell syntax validated, Python modules compiled, copied runtime patcher was idempotent, and the copied runtime smoke suite passed again. No APK was built by this preflight.
+
+**Final runtime recipe:** default Antigravity contextWindow restored to 110000 (no 175000 override); runtime revision r29; runtime identity hashes include the compaction patcher and regression smoke script; runtime manifest records `compactionSwitchRoute=gemini-destination-v1`. Build script applies the patch only after the pinned 112-patch DSH-Go chain and runs the smoke test before packaging.
+
+**Single final build currently queued/running:** apply workflow #545, run ID `47676110579`, head `3e9daa205a8c42447268768da20bd46240a5fd73`. Earlier runs #541–#544 were cancelled before the Android runtime/APK build steps; only #545 is intended to produce the final APK. Do not start another build unless #545 fails. Do not install the APK without explicit user permission.
+
+**Still unverified:** real Gemini chat request/response. The phone's latest diagnostics still show Google backend HTTP 403 `PERMISSION_DENIED`, location `BY`. The patch fixes the local DSH compaction/model-switch routing, not Google's regional/product entitlement refusal. No claim of working Gemini chat until an eligible service response is observed.
