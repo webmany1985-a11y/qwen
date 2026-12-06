@@ -70,6 +70,7 @@ jobs:
           python3 project/dsh-go-russian/scripts/apply-context-compaction-source.py upstream
           cd upstream
           pnpm install --frozen-lockfile --filter @deepseek-ai/dsh-compaction-basic... --include-workspace-root
+          pnpm exec tsc --build packages/compaction/compaction-basic/tsconfig.json --pretty false
           pnpm exec vitest run packages/compaction/compaction-basic/tests/compaction-basic.spec.ts
 
       - name: Patch the exact compiled npm package used by the Android runtime
