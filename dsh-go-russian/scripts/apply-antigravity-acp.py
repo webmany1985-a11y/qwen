@@ -1397,7 +1397,7 @@ replace_once(model_sheet,
         SnackBar(
           content: Text(
             commandText.toLowerCase().contains('account session found')
-                ? 'Сохранённая сессия Google найдена. Новый браузерный вход не выполнялся; доступ к Gemini не подтверждён.'
+                ? 'Сохранённая сессия Google найдена. Новый браузерный вход не выполнялся. Доступ к Gemini не подтверждён.'
                 : 'Google-вход завершён. Доступ к Gemini проверится при первом запросе.',
           ),
         ),
@@ -1555,7 +1555,7 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
         SnackBar(
           content: Text(
             commandText.toLowerCase().contains('account session found')
-                ? 'Сохранённая сессия Google найдена. Новый браузерный вход не выполнялся; доступ к Gemini не подтверждён.'
+                ? 'Сохранённая сессия Google найдена. Новый браузерный вход не выполнялся. Доступ к Gemini не подтверждён.'
                 : 'Google-вход завершён. Доступ к Gemini проверится при первом запросе.',
           ),
         ),
