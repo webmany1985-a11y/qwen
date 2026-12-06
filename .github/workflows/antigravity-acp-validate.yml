@@ -165,6 +165,7 @@ jobs:
           python - <<'PY'
           import ast
           import os
+          import textwrap
           from pathlib import Path
 
           source = Path("dsh-go-russian/scripts/apply-antigravity-acp.py").read_text(encoding="utf-8")
@@ -182,7 +183,7 @@ jobs:
                   break
           if recipe_patch is None:
               raise SystemExit("Exact Android browser shim injection block was not found")
-          nested = ast.parse(recipe_patch)
+          nested = ast.parse(textwrap.dedent(recipe_patch))
           shim = None
           for node in ast.walk(nested):
               if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name) or node.func.id != "f" or len(node.args) < 2:
