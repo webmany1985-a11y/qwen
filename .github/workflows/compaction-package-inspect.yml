@@ -61,6 +61,18 @@ jobs:
           node --check "$prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js"
           node localization/dsh-go-russian/tests/smoke-compaction-switch-routing.mjs "$prefix"
 
+      - name: Preflight the complete ACP build patch without building an APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py
+          python3 -I localization/dsh-go-russian/scripts/apply-antigravity-acp.py "$GITHUB_WORKSPACE/upstream"
+          bash -n upstream/runtime/build-runtime.sh
+          python3 -m py_compile upstream/runtime/lib/rtbuild.py upstream/runtime/lib/compaction_switch_route.py
+          node --check upstream/runtime/tests/smoke-compaction-switch-routing.mjs
+          python3 -I upstream/runtime/lib/compaction_switch_route.py "$RUNNER_TEMP/dsh-prefix"
+          node upstream/runtime/tests/smoke-compaction-switch-routing.mjs "$RUNNER_TEMP/dsh-prefix"
+
       - name: Inspect exact compiled compaction listener and summarizer
         shell: bash
         run: |
