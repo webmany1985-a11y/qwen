@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:58; CI #538 ARM64 runtime build)
+Последнее обновление: 2026-12-06 (Europe/Moscow; текущий активный workflow #546 собирает runtime r29; актуальный статус — в последнем checkpoint файла)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 
@@ -16,7 +16,7 @@
 
 До выполнения этих условий не запускать новые сборки APK и не устанавливать промежуточные APK. Если сборка уже идёт, не запускать параллельную. Не считать успешную сборку доказательством работающего чата.
 
-Текущая правка Antigravity ACP `contextWindow=175000` — экспериментальная гипотеза, не подтверждённое исправление. До дальнейшей сборки проверить механизм context compaction/model switching в DSH и поведение ACP при длинной истории; убедиться, что увеличение окна не создаёт проблем с ограничениями контекста/памяти. Не менять Codex и не вызывать его для compaction.
+Эксперимент Antigravity ACP `contextWindow=175000` отменён: он поднимал порог DSH compaction выше 180 KB ACP prompt budget и мог терять старую историю без durable summary. Текущий целевой default восстановлен на `110000`. Не возвращать 175000. Gemini destination-aware compaction patch уже есть в основной ветке и прошёл отдельный no-APK regression workflow; см. последние checkpoints ниже. Не менять Codex и не вызывать его для compaction.
 
 Перед каждым изменением сначала определить, можно ли проверить его без APK. Предпочитать локальные/CI тесты и анализ исходников. Любой новый APK — только как итоговая интеграция после полного набора проверок, не как диагностический инструмент.
 
@@ -124,6 +124,9 @@
 ## DESTINATION-AWARE COMPACTION PATCH — SOURCE И COMPILED PACKAGE ПРОШЛИ
 
 - Отдельная ветка `dsh-context-switch-compaction-test`, commit `635b937927938947ddaf2d6f87f9ec5c7bc8398b`, test-only workflow run `47676686755` завершился success; APK workflow не запускался.
+
+- **Production correction:** после сверки всей истории основной ветки выяснилось, что main уже содержит более узкий Gemini-only patch `dsh-go-russian/tests/patch-compaction-switch-routing.py` + `smoke-compaction-switch-routing.mjs`, прошедший отдельный no-APK workflow #7. Он дополнительно пропускает старую provider pressure compaction в `agent/pre-step`, направляет switch summary в destination Gemini и при ошибке только вспомогательной Gemini summary продолжает сам Gemini request через bounded ACP prompt projection (кроме `COMPANION_RECALL_*` safety errors). Поэтому экспериментальную generic patch ветку `dsh-context-switch-compaction-test` **не мержить и не включать в APK**: она дублирует и потенциально конфликтует с уже проверенной Gemini-specific реализацией. Её 123/123 upstream tests и compiled-package smoke — дополнительная исследовательская проверка, не production change.
+
 - Точный upstream source package `dsh-compaction-basic@0.2.2-rc.1`: 123/123 Vitest tests passed. Реальный npm compiled package того же version также пропатчен тестовым скриптом, `node --check` passed, compiled marker assertions passed.
 - Patch now preserves the existing `compactRegion()` extension point (optional fifth `summaryTarget` argument) instead of bypassing it; a regression test caught and prevented the bypass in the earlier draft.
 - Summary target precedence is explicit configured summary provider > destination provider/model on model switch > latest previous request header > agent target. Normal pressure compaction stays on the previous/current answered route. No Codex code changed.
