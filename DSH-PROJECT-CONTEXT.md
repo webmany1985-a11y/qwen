@@ -81,6 +81,15 @@
 
 **Статус:** не менять код/собирать APK для неподдерживаемых subscription OAuth маршрутов. Сначала выбрать только те provider paths, которые поддерживаются официальными условиями и доступны в текущем регионе. Все проверки продолжать без дополнительных APK.
 
+
+## CI #540 — РЕЗУЛЬТАТ ЕДИНОЙ СБОРКИ 2026-12-06
+
+- Workflow run `47672763860` завершился success на commit `f8a9c77cd6195e6e16893770b66ffe45bc824e7e`. Выпущен один side-by-side test APK (package `io.github.ccch1mneyyy.dsh_app.test`), release tag `dsh-go-1.4.1-russian-47672763860`.
+- APK SHA-256: `990db5c7e4f7dae26c6ef461652e39ed76dc541f5941ebec948eac90378cb990`.
+- Rootfs SHA-256: `760d334f898dd97ddad6fd774997c9f897f137dbe39797957772b3e8f4abc7e9`.
+- CI прошёл unified provider diagnostics, Android tests, runtime/ACP packaging checks; smoke подтвердил `AGY_ACP_INITIALIZE_OK`, `AGY_ACP_OAUTH_XDG_OPEN_OK`, ACP browser handoff package verification и SIWC asset verification. Это доказывает ACP initialization, app-mediated browser handoff и корректность упаковки, но **не** реальный Gemini model request/response roundtrip и не устранение регионального 403.
+- APK размером около 293 MB. Не устанавливать без отдельного согласия пользователя. Не считать финальной функциональной сборкой; больше APK не собирать, пока не решены официальная доступность провайдеров, context compaction и реальный chat roundtrip.
+
 ## АКТУАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ ЦЕЛИ — 2026-12-06 19:22 Europe/Moscow
 
 Этот блок имеет приоритет над более старыми противоречивыми записями ниже.
