@@ -977,3 +977,11 @@ Further read-only device/runtime findings:
 - CI #499 (run `47621187916`, job `145992404787`, head `3860aabac85ba3b0966251d1ba2e3dd8d27ad2c6`) продолжает выполняться. Все шаги до и включая сборку arm64 runtime прошли; шаг `Build release arm64 APK with transient-network retries` находится `in_progress`; последующие engine regression, packaged ACP browser handoff, APK hash/SIWC verification и release upload ещё pending. APK/release пока не подтверждены.
 - Попытка получить job logs через GitHub MCP вернула NOT_FOUND/BlobNotFound, хотя job status доступен; не считать это падением CI. Повторный jobs poll подтвердил, что Gradle release APK build ещё выполняется.
 - Следующий шаг: повторно опросить job/run до завершения; после success проверить последующие шаги, APK hash и страницу GitHub Release. Не устанавливать сборку на телефон без разрешения. Для OpenAI после установки новой сборки и фактического входа с VPN, включённым самим пользователем, проверять новые attempt IDs и безопасные параметры token exchange; текущие данные недостаточны, чтобы назвать причину invalid_grant.
+
+
+## Повторный контроль CI #499 — 2026-12-06
+- Повторно перечитан актуальный контекст перед записью; blob SHA на момент записи: 614d8545eb5d165853c31c41ad29dbd41ae49fa6.
+- GitHub Actions run #499 (`47621187916`) всё ещё имеет status `in_progress`, conclusion отсутствует; job `apply-russian-patches` (`145992404787`) также выполняется.
+- Все шаги до сборки release APK завершились успешно, включая Android runtime build, ACP runtime verification, browser shim smoke, ACP initialize и auth bridge smoke. Шаг `Build release arm64 APK with transient-network retries` остаётся `in_progress`; последующие engine regression, packaged browser handoff, APK signature/SHA-256, SIWC diagnostics и публикация Release ещё не стартовали.
+- Source artifact `dsh-go-russian-upstream-integrated` загружен (457,047,558 bytes; digest `sha256:d0bfc5ba4f6f4fd42fd864b6eea778f04a4ead7e7d5382b3a9c7eac33a7cd883`). Это архив исходников/runtime, не APK.
+- APK artifact и GitHub Release пока отсутствуют. Пользователю сообщено ждать новой сборки и пока не запускать Gemini-проверку на старой версии. После завершения CI проверить все post-build gates, подпись/hash и точную страницу Release; только затем переходить к установке и VPN-тесту.
