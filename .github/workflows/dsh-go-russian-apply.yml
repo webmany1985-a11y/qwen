@@ -164,7 +164,7 @@ jobs:
             echo "::endgroup::"
           done
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
-          echo "SIWC retry uses ordered single-tab HTTP 303 patch 0109; no browser-reopen rewrite."
+          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-callback-trace.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
           python - <<'PY'
           from pathlib import Path
@@ -223,7 +223,15 @@ jobs:
                   "token_endpoint_failure_status_",
                   " + '_reason_' + reason",
                   "token_exchange_invalid_grant_retry",
-                  "callback_retry_reopened",
+                  "callback_retry_redirect",
+                  "callback_retry_page_sent",
+                  "callback_listener_starting",
+                  "callback_listener_ready",
+                  "callback_state_accepted",
+                  "callback_code_accepted",
+                  "browser_callback_received",
+                  "token_exchange_started",
+                  "identity_verification_started",
                   "token_response_invalid",
                   "identity_verification_failed_",
                   "identity_verified",
@@ -823,7 +831,15 @@ jobs:
                   b"token_endpoint_failure_status_",
                   b"token_exchange_invalid_grant_retry",
               b"notification_delivered",
-              b"callback_retry_reopened",
+              b"callback_retry_redirect",
+                  "callback_retry_page_sent",
+                  "callback_listener_starting",
+                  "callback_listener_ready",
+                  "callback_state_accepted",
+                  "callback_code_accepted",
+                  "browser_callback_received",
+                  "token_exchange_started",
+                  "identity_verification_started",
                   b"token_response_invalid",
                   b"identity_verification_failed_",
                   b"identity_verified",

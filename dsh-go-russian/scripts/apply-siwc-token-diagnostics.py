@@ -109,39 +109,44 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
   await browserFlow
   assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
+  assert.ok(diagnostics.includes('callback_retry_redirect'))
   assert.doesNotMatch(diagnostics.join(' '), /private response detail|does not match|mock-code|code_verifier|access_token/)
   assert.equal(f.calls.length, 2)
 })
 
 """
-test += """test('string invalid_grant diagnostics classify only an allowlisted safe reason', async () => {
+test += """test('string invalid_grant diagnostics verify the same-tab retry redirect', async () => {
   const diagnostics = []
   const auths = []
-  const browserFlows = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
     error: 'invalid_grant',
     error_description: 'The authorization code has expired.',
   }), { status: 400, headers: { 'openai-request-id': 'req_safe-456' } }) })
+  let browserFlow
   await assert.rejects(f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
     notify: async (url) => {
-      const auth = new URL(url)
-      auths.push(auth)
-      browserFlows.push((async () => {
-        const fields = auths.length === 1 ? { client_id: CLIENT } : {}
-        const response = await hit(callbackOf(auth, fields))
-        assert.equal(response.status, 200)
-      })())
+      const first = new URL(url)
+      auths.push(first)
+      browserFlow = (async () => {
+        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
+        assert.equal(firstReply.status, 303)
+        const retry = new URL(firstReply.headers.location)
+        auths.push(retry)
+        const secondReply = await hit(callbackOf(retry, {}))
+        assert.equal(secondReply.status, 200)
+      })()
     },
   }), { code: 'siwc_invalid_grant' })
-  await Promise.all(browserFlows)
+  await browserFlow
   assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_string_code_invalid_grant_reason_code_expired_request_req_safe-456'))
-  assert.ok(diagnostics.includes('callback_retry_reopened'))
+  assert.ok(diagnostics.includes('callback_retry_redirect'))
   assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
 })
 
 """
+
 needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
 replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression tests")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
