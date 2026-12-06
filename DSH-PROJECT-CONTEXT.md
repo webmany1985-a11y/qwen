@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-05 (Europe/Moscow, UTC+3)
+Последнее обновление: 2026-12-06 (Europe/Moscow, UTC+3)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1234,3 +1234,14 @@ Further read-only device/runtime findings:
 - CI #521 run 47650776962 / job 146086453829 has passed the r28 ARM64 runtime build and packaged Antigravity provider verifier. It also passed the Android browser-shim smoke test, official Antigravity CLI ACP initialization smoke test, host DSH install, and auth bridge smoke test against the real DSH runtime.
 - Android NDK and persistent release signing key setup passed. Step 30, 'Build release arm64 APK with transient-network retries', is still in progress. No APK artifact, hash, signature verification, or Release exists from #521 yet. Do not offer an older release as the current build.
 - Device remains unchanged at 1.4.1+12061535 / runtime r24. The user has not installed any candidate APK.
+
+
+## Conversation checkpoint — 2026-12-06 16:40 (Europe/Moscow)
+
+- В этой беседе подтверждено обязательное правило: после каждой беседы дополнять этот master context новым checkpoint с фактами, проверками, результатами и незакрытыми задачами. Следующая беседа должна сначала прочитать файл целиком, затем сверить GitHub/CI и последние ответы телефона.
+- Проверено задание телефонного канала `dsh-installed-apk-version-readonly-20261206t`. Последний commit канала: `371b35ce5dfa923d4600a7110d505b5a97cb0219` (2026-12-06T13:38:18Z), message `выполнено dsh-installed-apk-version-readonly-20261206t`; перед ним commit `af49c5d38b1e9fcb53b4c0cc3ef199fa5ca44075`, message `ответ ...: prosrocheno`.
+- Прочитан фактический ответ `gotovo/dsh-installed-apk-version-readonly-20261206t.json`: `id` совпадает, `vypolneno=2026-12-06T13:38:08.612166Z`, `itog=prosrocheno`, `vyvod=Команда просрочена и не выполнена`. Версия установленного APK, versionCode, lastUpdateTime и SHA-256 с телефона НЕ получены. Нельзя утверждать, что телефон проверен или что на нём стоит #521.
+- Команда была добавлена commit `3430a8dff37e9492ec475a611c266a7f45ecedee`, но ответ просрочен. Учесть ограничение телефонного канала: команда старше примерно 10 минут отклоняется; создавать команду с актуальным UTC `sozdano`, filename формата `<timestamp>-<id>.json`, сразу искать ответ по JSON id, filename, свежим commits и git tree; не путать отсутствие файла по точному пути с отсутствием ответа.
+- В README телефонного канала подтверждено: команда должна называться `ochered/<timestamp>-<id>.json`; сопоставление по полю `id` обязательно. Последний успешный пример — `dsh-loader-addon-resolution-20261206t121318`, ответ `ok` в commit `32f32b99...`, затем commit выполнения `93373115...`.
+- Повторная сверка основного master context показала, что его последняя запись о CI #521 говорит: runtime r28 и проверки прошли, но шаг Build release arm64 APK ещё выполнялся; на телефоне указана версия `1.4.1+12061535` / runtime r24. Это расходится с прежним сообщением в чате о готовом APK #521 (commit `1d722480`, SHA `05c07a980fddf656b5184c1990416396a2853918892a21d2844f719306e735d8`). До повторной проверки GitHub Actions run/release считать опубликование #521 НЕ подтверждённым.
+- Следующий шаг: отправить новую read-only команду проверки установленного пакета `io.github.ccch1mneyyy.dsh_app.test` с актуальным timestamp, получить versionName/versionCode/lastUpdateTime/codePath/base.apk SHA-256 и сравнить с подтверждённым APK #521 только после проверки release. Затем обновить этот master context снова в конце беседы.
