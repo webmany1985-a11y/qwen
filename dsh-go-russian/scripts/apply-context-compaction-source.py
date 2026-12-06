@@ -170,7 +170,7 @@ tests = replace_once(
 )
 tests = replace_once(
     test_path, tests,
-    "    expect(adapter.lastOptions).toBeDefined()\n    expect(ctx.tokenMeter.measure(session, { config: selected }).totalTokens).toBeLessThan(300)",
+    "    expect(adapter.lastOptions).toBeDefined()\n    expect(ctx.tokenMeter.measure(session).totalTokens).toBeLessThan(300)",
     "    expect(smallAdapter.lastOptions).toBeDefined()\n    expect(adapter.lastOptions).toBeUndefined()\n    expect(ctx.tokenMeter.measure(session, { config: selected }).totalTokens).toBeLessThan(300)",
     "assert destination adapter receives output-reservation summary",
 )
