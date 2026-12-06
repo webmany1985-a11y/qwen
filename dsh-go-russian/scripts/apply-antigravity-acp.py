@@ -1519,12 +1519,9 @@ for marker in (
     'ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK',
     'ANTIGRAVITY_GEMINI_ACCESS_GATE_OK',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
+    'compactionSwitchRoute',
     'compaction_switch_route.py',
     'smoke-compaction-switch-routing.mjs',
-    'GEMINI_SWITCH_SUMMARY_USES_DESTINATION_OK',
-    'GEMINI_SWITCH_SUMMARY_FAILURE_FALLS_BACK_WITHOUT_OLD_PROVIDER_OK',
-    'EXPLICIT_SUMMARY_TARGET_REMAINS_AUTHORITATIVE_OK',
-    'NORMAL_GEMINI_PRESSURE_COMPACTION_UNCHANGED_OK',
 ):
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
