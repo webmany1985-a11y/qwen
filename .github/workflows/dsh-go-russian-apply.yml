@@ -26,6 +26,8 @@ permissions:
 
 jobs:
   apply-russian-patches:
+    # APK builds are manual-only. Source/test commits must never trigger a build.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
