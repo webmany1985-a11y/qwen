@@ -164,7 +164,7 @@ jobs:
             echo "::endgroup::"
           done
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
-          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-retry-reopen.py"
+          echo "SIWC retry uses ordered single-tab HTTP 303 patch 0109; no browser-reopen rewrite."
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
           python - <<'PY'
           from pathlib import Path
