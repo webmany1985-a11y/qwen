@@ -1803,3 +1803,14 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Preflight изменения: найдено и заменено ровно два устаревших r28 version assertion; симуляция manifest-контракта r29 с `compactionSwitchRoute=gemini-destination-v1` и `antigravityCli=1.5.24` прошла.
 - Push commit автоматически запустил единственный следующий workflow #546, run ID `47676830128`, job ID `146168457176`. На момент записи job `in_progress`, шаг 2 (Checkout localization package); остальные шаги pending. Это запуск после установленной причины и исправления verifier, не слепой повтор.
 - Дальше отслеживать только run #546; не запускать дополнительные workflow. Если он падает, сначала анализировать точный failing step/log. Не устанавливать APK без отдельного разрешения. Если #546 проходит, отдельно проверить artifact/release и SHA-256, и только после этого сообщать, что APK доступен.
+
+
+## ПРОДОЛЖЕНИЕ CI #546 — 2026-12-06 (runtime и APK)
+
+- Run #546 (47676830128), job 146168457176, head commit 0ac7d1f16bae2501ebabcc91883fc455da345380 остаётся единственным активным финальным workflow.
+- По последним GitHub Actions step summaries шаг 21 Build arm64 Android runtime завершился success; шаг 22 Verify Antigravity ACP provider in Android runtime — success; шаг 23 Smoke-test Android browser shim without launching a browser — success.
+- Также success: шаг 26 Smoke-test auth bridge against real DSH runtime, шаг 27 NDK, шаг 28 release signing key setup, шаг 29 resilient Maven repositories.
+- Шаг 24 Smoke-test official Antigravity CLI ACP initialization и шаг 30 Build release arm64 APK with transient-network retries на последнем опросе одновременно отражались как in_progress; шаги 31–36 пока pending. Состояние необычно для последовательного job, поэтому не интерпретировать его как завершение ACP smoke или APK build; перепроверять свежие job/steps summaries.
+- fetch_workflow_job_logs повторно вернул Azure Blob BlobNotFound 404 (17:15:18Z). Это недоступность архива логов, не заключение workflow.
+- Workflow source подтверждает: CLI smoke скачивает официальный Antigravity CLI 1.5.24, проверяет SHA-256, версию и запускает smoke-agy-acp.mjs; APK build имеет до трёх сетевых попыток и timeout 60 минут. Пока нельзя утверждать, что любой из этих двух шагов прошёл.
+- На данный момент APK не подтверждён как собранный, не опубликован и не установлен. Не устанавливать без явного разрешения. После окончания #546 проверить шаги 31–36, artifacts/release, manifest и SHA-256. Не запускать новый workflow без анализа причины завершения текущего.
