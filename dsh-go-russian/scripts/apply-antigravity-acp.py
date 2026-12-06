@@ -1178,7 +1178,7 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
 let updates = 0;
-const config = Config.parse({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
+const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
 const adapter = new AntigravityAcpAdapter(config, { spawn() { throw new Error('unexpected ACP process spawn'); } }, () => {}, () => { updates++; });
 adapter.client.onUpdate({
   sessionId: 'test-session',
