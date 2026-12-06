@@ -460,6 +460,39 @@ success_new = """            yield* mapper.end();
 if source.count(success_old) != 1:
     raise SystemExit(f"expected one ACP successful prompt boundary in {adapter}, found {source.count(success_old)}")
 source = source.replace(success_old, success_new, 1)
+list_models_replacement = """    async listModels(provider) {
+        // ACP model options can arrive before Gemini service access is granted.
+        // Do not expose them as available until a real prompt completes successfully.
+        const visible = this.serviceAccessVerified
+            ? [...this.catalog, ...this.config.models.map((id) => ({ id, name: id }))]
+            : [];
+        const entries = new Map(visible.map((model) => [
+            model.id,
+            { ...model, description: 'Official ACP backend with DSH tools through MCP' },
+        ]));
+        entries.set(SERVER_DEFAULT, {
+            id: SERVER_DEFAULT,
+            name: this.serviceAccessVerified ? 'Gemini — Server default' : 'Gemini — проверить доступ',
+            description: this.serviceAccessVerified
+                ? 'Uses the official Antigravity server default model'
+                : 'Первый запрос проверит сохранённую сессию Google и доступ к Gemini. Модели появятся только после успешного ответа сервиса.',
+        });
+        return [...entries.values()].map((model) => ({
+            ...model,
+            provider,
+            inputModalities: ['text'],
+            reasoning: REASONING_META,
+        }));
+    }"""
+list_models_pattern = r"    async listModels\(provider\) \{\n.*?\n    \}\n(?=    async (?:beginLogin|login|resolveModel)\()"
+source, list_models_count = re.subn(list_models_pattern, list_models_replacement, source, count=1, flags=re.S)
+if list_models_count != 1:
+    raise SystemExit(f"expected one final listModels replacement in {adapter}, found {list_models_count}")
+if "client.newSession(this.lifetime.signal, false)" in source:
+    raise SystemExit("Gemini listModels still starts ACP during catalogue refresh")
+if "this.serviceAccessVerified" not in source or "Gemini — проверить доступ" not in source:
+    raise SystemExit("Gemini service access gate missing from final adapter")
+print("ANTIGRAVITY_GEMINI_ACCESS_GATE_OK")
 adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
@@ -1333,6 +1366,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r27}"',
     "bump Gemini service-access verification revision")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r27}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
+    "bump final Gemini listModels patch revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -1449,7 +1487,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r27',
+    'RUNTIME_REVISION:-r28',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
@@ -1468,6 +1506,7 @@ for marker in (
     'ACP_DIAG',
     'config_option_update',
     'ANTIGRAVITY_CONFIG_OPTION_UPDATE_OK',
+    'ANTIGRAVITY_GEMINI_ACCESS_GATE_OK',
     'ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK',
 ):
     if marker not in build_text:
@@ -1606,7 +1645,7 @@ for path in (model_sheet, providers_page):
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r27}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.24',
