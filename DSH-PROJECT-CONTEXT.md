@@ -1503,3 +1503,12 @@ Further read-only device/runtime findings:
 - The active Claude diagnostic transform is `dsh-go-russian/scripts/apply-claude-browser-diagnostics.py`. It logs subscription phase/handoff request and each Android browser launch mode/result/error type, without URLs, codes, tokens or exception messages. It is diagnostics-only; no OAuth behavior was changed.
 - Latest confirmed phone installation remains APK #521 / versionCode `12062049` with SHA-256 `05c07a980fddf656b5184c1990416396a2853918892a21d2844f719306e735d8`. No phone task, OAuth attempt, APK installation, or device modification occurred in this continuation. Do not install any new APK without separate explicit approval. SIWC remains paused; Antigravity entitlement/location restrictions are separate from Claude.
 - Next: monitor run #538 through the 15-minute diagnostics test and all remaining build/verification/release steps. Only share the GitHub Release page once the APK is fully verified. Then request explicit approval before installation, followed by one user-initiated Claude sign-in and collection of fresh redacted browser-launch markers.
+
+
+## Checkpoint 2026-12-06 19:00 Europe/Moscow — #538 passed tests, ARM64 runtime build running
+
+- Run #538 (`47669910946`, attempt 2) has completed successfully: ordered 112-patch apply, ARB/XML validation, OAuth/SIWC regression tests, unified provider diagnostics regression tests, Russian localization regression tests, official Antigravity ACP integration, and integrated source artifact upload.
+- The 15-minute timeout did not trigger; the unified diagnostics regression tests completed with success. Russian localization tests also passed.
+- Runtime download cache step succeeded. `Build arm64 Android runtime` started at `2026-12-06T15:59:32Z` UTC and is currently in progress. No APK artifact or new release exists yet. Latest release remains #521.
+- User was told plainly the work is aimed at Claude browser-launch diagnostics and that no new APK is available until the remaining runtime, Android smoke, signing, APK, checksum, and release steps finish.
+- Next: monitor this same run only (avoid overlapping workflow triggers); verify runtime, browser shim and ACP smoke tests, Android signing/build, packaged browser-handoff check, SHA-256, artifact upload and Release publication. Do not install on phone or trigger OAuth without separate user approval.
