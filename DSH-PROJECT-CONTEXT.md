@@ -1738,3 +1738,45 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 **Single final build currently queued/running:** apply workflow #545, run ID `47676110579`, head `3e9daa205a8c42447268768da20bd46240a5fd73`. Earlier runs #541–#544 were cancelled before the Android runtime/APK build steps; only #545 is intended to produce the final APK. Do not start another build unless #545 fails. Do not install the APK without explicit user permission.
 
 **Still unverified:** real Gemini chat request/response. The phone's latest diagnostics still show Google backend HTTP 403 `PERMISSION_DENIED`, location `BY`. The patch fixes the local DSH compaction/model-switch routing, not Google's regional/product entitlement refusal. No claim of working Gemini chat until an eligible service response is observed.
+
+
+## ПРОДОЛЖЕНИЕ РАБОТЫ И ТЕКУЩЕЕ СОСТОЯНИЕ — 2026-12-06 (сессия после compaction routing)
+
+### Сделано в этой сессии
+- Проверены результаты CI тестового workflow #7: все четыре регрессионных сценария destination-aware compaction прошли:
+  - `GEMINI_SWITCH_SUMMARY_USES_DESTINATION_OK`
+  - `GEMINI_SWITCH_SUMMARY_FAILURE_FALLS_BACK_WITHOUT_OLD_PROVIDER_OK`
+  - `EXPLICIT_SUMMARY_TARGET_REMAINS_AUTHORITATIVE_OK`
+  - `NORMAL_GEMINI_PRESSURE_COMPACTION_UNCHANGED_OK`
+  - Итоговый маркер `COMPACTION_SWITCH_ROUTING_REGRESSION_OK`.
+- Проверен полный preflight без APK: скрипт `apply-antigravity-acp.py` применён к точному pinned DSH-Go исходнику; shell syntax, Python compile, Node syntax проверены; runtime patcher применён к копии runtime; smoke suite повторно прошла.
+- Исправлен `dsh-go-russian/scripts/apply-antigravity-acp.py`: убран экспериментальный `contextWindow: 175000`, восстановлен pinned default 110000; добавлен шаг копирования проверенного patcher и smoke test в runtime; runtime build script запускает patcher после всей цепочки DSH-Go patches и перед упаковкой; добавлена проверка Node syntax и smoke regression.
+- Добавлена runtime идентификация `compactionSwitchRoute=gemini-destination-v1`; runtime revision повышен до r29; runtime identity hash включает patcher и smoke script.
+- В workflow `.github/workflows/compaction-package-inspect.yml` добавлен preflight полного ACP patch script до сборки APK, а trigger включает изменения `dsh-go-russian/scripts/apply-antigravity-acp.py`.
+- Обновлён этот проектный контекст с точным описанием логики, тестов, ограничений и текущего CI.
+
+### Смысл исправления
+- При смене модели на Gemini предыдущий маршрут не должен вызываться для pressure-compaction перед переключением.
+- Во время model-switch summary временно направляется в destination Gemini; явно заданный глобальный или per-model summarization target остаётся приоритетным.
+- Если вспомогательная summary-вызовка Gemini падает, Gemini request может продолжиться через ограниченную 180KB ACP prompt projection; коды `COMPANION_RECALL_*` исключены из fallback, safety gate DSH-Go не обходится. Ошибки target pressure/config остаются фатальными.
+- Временный override очищается через finally. Обычная compaction на том же Gemini маршруте остаётся прежней.
+- Это локальная логика DSH model-switch/compaction, не устранение Google entitlement/region 403.
+
+### Последний CI / APK
+- Единственный актуальный финальный apply workflow: #545, run ID `47676110579`, head `3e9daa205a8c42447268768da20bd46240a5fd73`.
+- Последняя проверка GitHub Actions: run ещё `in_progress`; job `146166228326` (apply-russian-patches) активен на шаге 21 `Build arm64 Android runtime`. До этого все шаги 1–20 завершились успешно, включая 112 патчей, ARB/XML, Flutter deps, OAuth bridge/SIWC tests, provider diagnostics, Russian localization, Antigravity ACP integration и source upload/cache.
+- Pending после шага 21: ACP runtime verification, browser shim smoke без запуска браузера, official CLI ACP initialize, auth bridge against real DSH runtime, NDK/signing/Gradle setup, release APK build, Android runtime regression tests, packaged ACP browser handoff verification, APK SHA-256, SIWC diagnostics, upload и publish.
+- GitHub workflow job logs через текущий GitHub tool иногда возвращают BlobNotFound/404; используйте workflow run jobs/steps и run metadata как источник статуса, не принимайте 404 логов за провал сборки.
+- Ранее workflow #541–#544 были остановлены до Android runtime/APK build steps. Не запускать новый workflow, пока #545 не завершится и причина не будет изучена.
+- Ни один новый APK не установлен на телефон. Не устанавливать без явного разрешения пользователя.
+- Не говорить, что APK готов/выпущен, пока #545 не завершён успешно и артефакт/release, checksum и manifest не проверены.
+
+### Нерешённые внешние блокеры и цели
+- На телефоне Google backend ранее вернул HTTP 403 `PERMISSION_DENIED`, location `BY`. Это серверное региональное/продуктовое ограничение. Не обходить, не менять VPN или регион; пользователь управляет VPN сам.
+- Даже успешная сборка и ACP initialize не подтверждают рабочий Gemini чат. Требуется реальный request/response round-trip, когда Google service доступен.
+- Приоритет остаётся Gemini → ChatGPT Free → Claude Code.
+- Codex не трогать. Не использовать Codex для compaction/summary, не менять его интеграцию или OAuth.
+- ChatGPT Free: официальная интеграция third-party app через SIWC не предоставляет Free model entitlement; OpenAI API key — отдельная API billing. Не подменять Codex/SIWC/API key.
+- Claude Code — фаза 3; предыдущая диагностика browser launch остаётся inconclusive, не переключаться на неё до завершения Gemini и ChatGPT Free.
+- Не выпускать массовые APK. Максимум одна объединённая итоговая сборка после проверок; сейчас использовать только уже запущенный #545. Не создавать дополнительные сборки ради диагностики.
+- Цель неизменна: три полноценных провайдера в существующем DSH chat UI с авторизацией, выбором модели, отправкой и получением ответа, общей историей/контекстом. Отдельный WebView/браузер/tool-only ACP не удовлетворяет цели.
