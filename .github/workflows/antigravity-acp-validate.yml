@@ -6,12 +6,14 @@ on:
       - dsh-go-russian-integration
     paths:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
+      - 'dsh-go-russian/scripts/smoke-android-browser-shim.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
       - dsh-go-russian-integration
     paths:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
+      - 'dsh-go-russian/scripts/smoke-android-browser-shim.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   workflow_dispatch:
 
@@ -183,16 +185,23 @@ jobs:
                   break
           if recipe_patch is None:
               raise SystemExit("Exact Android browser shim injection block was not found")
-          block = textwrap.dedent(recipe_patch)
-          marker = 'f("usr/local/bin/xdg-open",'
-          start = block.find(marker)
-          end = block.find(', 0o755)', start)
-          if start < 0 or end < 0:
-              raise SystemExit("Generated xdg-open shim source was not found")
-          expression = block[start + len(marker):end]
-          shim = ast.literal_eval(ast.parse("(" + expression + ")", mode="eval").body)
-          if not shim:
-              raise SystemExit("Generated xdg-open shim source was not found")
+          # replace_once anchors at the start of the next recipe call. Complete
+          # that trailing stub so Python can parse the fragment without running it.
+          anchor = 'f("etc/apt/apt.conf.d/99dsh-app-proot",'
+          block = textwrap.dedent(recipe_patch).rstrip()
+          if not block.endswith(anchor):
+              raise SystemExit("Unexpected end of the Android browser recipe fragment")
+          recipe = ast.parse(block + ' None)')
+          calls = [stmt.value for stmt in recipe.body
+                   if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
+                   and isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == 'f'
+                   and stmt.value.args and isinstance(stmt.value.args[0], ast.Constant)
+                   and stmt.value.args[0].value == 'usr/local/bin/xdg-open']
+          if len(calls) != 1 or len(calls[0].args) != 3 or calls[0].keywords:
+              raise SystemExit("Expected one generated xdg-open recipe call with three arguments")
+          shim, mode = map(ast.literal_eval, calls[0].args[1:])
+          if not isinstance(shim, str) or not shim or mode != 0o755:
+              raise SystemExit("Generated xdg-open shim must be nonempty and executable")
           target = Path(os.environ["RUNNER_TEMP"]) / "dsh-android-xdg-open"
           target.write_text(shim, encoding="utf-8")
           target.chmod(0o755)
