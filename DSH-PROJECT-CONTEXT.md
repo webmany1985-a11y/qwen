@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 17:20)
+Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 17:22; prompt hypothesis corrected)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1352,3 +1352,12 @@ Further read-only device/runtime findings:
 - Повторная сверка Antigravity ACP подтвердила OAuth consumer success, затем `PERMISSION_DENIED #3501` no valid license. Позже token expiry обновлён, но нет доказанного успешного backend/quota вызова после refresh.
 - Claude snapshot подтверждает, что вход много раз запускался в браузерном режиме, но не показывает callback или точную причину отказа. DSH engine log фиксирует только общий `anthropic: failed (attempt id)`; требуется scan других runtime logs по Anthropic attempt ID, не повторять OAuth.
 - Следующее действие: одна короткая read-only команда поиска контекста Anthropic attempt ID в runtime logs, с ограниченным выводом и редактированием секретов. По Antigravity — не пытаться обходить entitlement #3501; считать сервисный доступ неподтверждённым, несмотря на OAuth success.
+
+
+## Уточнение по гипотезе ручного prompt и продолжающаяся диагностика Claude — 2026-12-06 17:22 Europe/Moscow
+
+- Исправить предыдущую предварительную гипотезу: исходный upstream bridge действительно оставляет phase=open, когда callbackLikely=true и возникает текстовый prompt, а Flutter SubscriptionLoginSheet показывает поле вставки только при LoginPhase.prompt. Однако workflow commit установленного APK #521 `1d722480c917f1f44b332b30f56c72783dbcff89` содержит inline source transformation, которая заменяет эту ветку на безусловный `attempt.set('prompt', ...)` (с отдельным текстом Claude code#state). Поэтому в APK #521 эта проблема уже исправлена. Не предлагать её как новый root cause и не добавлять дубликат фикса.
+- В ZIP есть `manual_prompt_pending`, но нет события ответа/answer; текущий workflow гарантирует phase=prompt для собранного APK. Значит поле должно быть показано по штатному Flutter flow, однако факт отображения/нажатия и отправки значения не залогирован. Следующий реальный диагностический шаг — добавить безопасные lifecycle markers `prompt_presented`/`prompt_answer_received` или проверить клиентский poll/answer, не писать содержимое URL/code.
+- Получен provider snapshot по ID `dsh-provider-claude-evidence-20261206t141922z` (itog=ok): Anthropic 15 попыток входа, 15 browser method, 15 authorize notices, 6 failures; точная причина отсутствует. Gemini ACP snapshot: 2 module import failures, initialize observed, not-authenticated, browser open requested, OAuth cancelled. Отдельный Antigravity ACP log подтверждает consumer OAuth success, затем entitlement #3501.
+- Создана read-only команда ID `dsh-claude-log-correlation-20261206t142031z`, файл `ochered/20261206T142031Z-dsh-claude-log-correlation-20261206t142031z.json`, `sozdano=2026-12-06T14:20:31.177Z`, `menyaet=false`, commit `1a60b073e8674251313464b5e4ba06790672dddd`. Она ищет Anthropic attempt ID `20060e86-12b0-4104-ba7d-9df03d844642` в runtime logs. На последней проверке ответ по точному ID отсутствовал; задача ещё в очереди. Не путать отсутствие ответа с выполнением.
+- Важное: пользователь сказал «Продолжай», поэтому считать диагностику возобновлённой, но не устанавливать APK на телефон без отдельного разрешения. Не запускать повторные OAuth attempts без необходимости.
