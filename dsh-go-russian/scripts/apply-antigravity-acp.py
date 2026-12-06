@@ -126,6 +126,12 @@ replace_once(recipe,
                       "      config:\n"
                       "        command: /opt/dsh/antigravity-cli/antigravity\n"
                       "        autoInstall: false\n"
+                      # Antigravity ACP already caps each prompt at 180 KB and drops older
+                      # history itself. DSH otherwise compacts at ~44K tokens (110K
+                      # context minus its 65,536-token headroom), using the previous
+                      # model during a provider switch. Delay DSH compaction so the
+                      # ACP adapter's bounded prompt projection handles normal switches.
+                      "        contextWindow: 175000\n"
                       "        args:\n"
                       "          - acp\n"
                       "- id: agent-default-model\n"
@@ -1235,7 +1241,7 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
 let updates = 0;
-const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only' });
+const config = Config({ command: '/bin/true', autoInstall: false, toolPolicy: 'text-only', contextWindow: 175000 });
 const adapter = new AntigravityAcpAdapter(config, { spawn() { throw new Error('unexpected ACP process spawn'); } }, () => {}, () => { updates++; });
 if (typeof adapter.beginLogin !== 'function' || typeof adapter.finishLogin !== 'function') {
   throw new Error('two-phase Google login methods are missing after final model gate patch');
@@ -1248,6 +1254,9 @@ if (beforeVerification.length !== 1 ||
   throw new Error('unverified ACP model options were exposed to DSH');
 }
 const unresolved = await adapter.resolveModel(config.provider, 'gemini-4-hydrogen-high');
+if (unresolved.context?.contextWindow !== 175000) {
+  throw new Error('Antigravity context budget override was not propagated to DSH');
+}
 if (unresolved.id !== 'server-default') {
   throw new Error('persisted Gemini model selection bypassed service verification');
 }
