@@ -1222,3 +1222,9 @@ Further read-only device/runtime findings:
 
 - While CI #520 (`47650333843`) remained in the runtime-build step, follow-up commit `1d722480c917f1f44b332b30f56c72783dbcff89` added `await adapter.dispose()` at the end of the ACP model-gating Node smoke. This ensures the test closes client/tool resources deterministically after checking login methods and catalogue gating.
 - CI #521 run `47650776962` is queued for commit `1d722480...`. The runtime revision remains r28; no runtime source behavior changed in this cleanup commit.
+
+## CI #521 smoke-test cleanup — 2026-12-06
+
+- CI #520 run 47650333843 passed pre-runtime integration, SIWC/OAuth, provider diagnostics, and localization; it was cancelled during runtime build when a follow-up commit superseded it.
+- Commit 1d722480c917f1f44b332b30f56c72783dbcff89 adds await adapter.dispose() after the Gemini model-gating smoke test to release ACP adapter listeners/resources cleanly. This changes test cleanup only; no provider/runtime behavior.
+- CI #521 run 47650776962 is queued for commit 1d722480... . Continue monitoring it. No APK from #520 was produced or published.
