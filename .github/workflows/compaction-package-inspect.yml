@@ -6,6 +6,7 @@ on:
       - dsh-go-russian-integration
     paths:
       - 'dsh-go-russian/tests/**'
+      - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
       - '.github/workflows/compaction-package-inspect.yml'
 
 permissions:
