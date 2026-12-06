@@ -1261,11 +1261,6 @@ replace_once(model_sheet,
     "show real Google sign-in button for unauthenticated Gemini")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
-for path in (model_sheet, providers_page):
-    ui_text = path.read_text(encoding="utf-8")
-    for marker in ("account session found", "Доступ к Gemini ещё не проверен."):
-        if marker not in ui_text:
-            raise SystemExit(f"missing Gemini login status marker {marker} in {path}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
     'RUNTIME_REVISION:-r25',
@@ -1363,13 +1358,19 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
         if (!finish.success) {
           throw StateError(finish.text ?? 'Google не завершил авторизацию.');
         }
-      } else if (!commandText.toLowerCase().contains('already complete')) {
+      } else if (!commandText.toLowerCase().contains('account session found')) {
         throw StateError(commandText.isEmpty ? 'Google не вернул ссылку для входа.' : commandText);
       }
       if (!mounted) return;
       ref.invalidate(modelCatalogProvider);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('Google подключён. Модели Gemini обновлены.')),
+        SnackBar(
+          content: Text(
+            commandText.toLowerCase().contains('account session found')
+                ? 'Найдена сохранённая учётная запись Google. Доступ к Gemini ещё не проверен.'
+                : 'Google-вход завершён. Доступ к Gemini проверится при первом запросе.',
+          ),
+        ),
       );
     } catch (error) {
       if (mounted) {
@@ -1407,6 +1408,12 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
 '''
 replace_once(providers_page, insert_before, gemini_widget + insert_before,
     "add Gemini Google sign-in row to provider settings")
+
+for path in (model_sheet, providers_page):
+    ui_text = path.read_text(encoding="utf-8")
+    for marker in ("account session found", "Доступ к Gemini ещё не проверен."):
+        if marker not in ui_text:
+            raise SystemExit(f"missing Gemini login status marker {marker} in {path}")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
