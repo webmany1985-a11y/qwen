@@ -54,11 +54,13 @@ jobs:
           node --check package/package/lib/index.js
           node --input-type=module <<'JS'
           import fs from 'node:fs'
-          const file = 'package/package/lib/summarizer.js'
+          const file = 'package/package/lib/index.js'
           const source = fs.readFileSync(file, 'utf8')
-          const index = source.indexOf('summarizeWithLlm')
-          console.log('--- compiled summarizer ---')
-          console.log(source.slice(Math.max(0, index - 200), index + 2600))
+          for (const needle of ['summarizeWithLlm', 'const latest = agent.session.requestHeader', 'const target = configured']) {
+            const index = source.indexOf(needle)
+            console.log('--- compiled summarizer marker:', needle, '---')
+            console.log(index < 0 ? 'NOT_FOUND' : source.slice(Math.max(0, index - 300), index + 2400))
+          }
           JS
 
       - name: Patch exact upstream source and regression tests
@@ -76,21 +78,18 @@ jobs:
           set -euo pipefail
           python3 project/dsh-go-russian/scripts/patch-context-compaction-runtime.py compiled/package/package/lib/index.js
           node --check compiled/package/package/lib/index.js
-          node --check compiled/package/package/lib/summarizer.js
+          node --check compiled/package/package/lib/index.js
           node --input-type=module <<'JS'
           import fs from 'node:fs'
           const index = fs.readFileSync('compiled/package/package/lib/index.js', 'utf8')
-          const summarizer = fs.readFileSync('compiled/package/package/lib/summarizer.js', 'utf8')
           for (const marker of [
             'compactRegionWithTarget',
             'regionDependencies(summaryTarget)',
             'summaryTarget ?? conversationTarget(agent)',
             'requireBelowThreshold ? { provider: header.config.provider, model: header.config.model } : undefined',
+            'configured ?? targetOverride ?? latest ?? agentTarget',
           ]) {
-            if (!index.includes(marker)) throw new Error('missing compiled index patch marker: ' + marker)
-          }
-          if (!summarizer.includes('configured ?? targetOverride ?? latest ?? agentTarget')) {
-            throw new Error('missing compiled summarizer target override')
+            if (!index.includes(marker)) throw new Error('missing compiled patch marker: ' + marker)
           }
           console.log('COMPILED_DESTINATION_AWARE_PATCH_OK')
           JS
