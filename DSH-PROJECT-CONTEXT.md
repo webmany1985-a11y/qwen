@@ -985,3 +985,13 @@ Further read-only device/runtime findings:
 - Все шаги до сборки release APK завершились успешно, включая Android runtime build, ACP runtime verification, browser shim smoke, ACP initialize и auth bridge smoke. Шаг `Build release arm64 APK with transient-network retries` остаётся `in_progress`; последующие engine regression, packaged browser handoff, APK signature/SHA-256, SIWC diagnostics и публикация Release ещё не стартовали.
 - Source artifact `dsh-go-russian-upstream-integrated` загружен (457,047,558 bytes; digest `sha256:d0bfc5ba4f6f4fd42fd864b6eea778f04a4ead7e7d5382b3a9c7eac33a7cd883`). Это архив исходников/runtime, не APK.
 - APK artifact и GitHub Release пока отсутствуют. Пользователю сообщено ждать новой сборки и пока не запускать Gemini-проверку на старой версии. После завершения CI проверить все post-build gates, подпись/hash и точную страницу Release; только затем переходить к установке и VPN-тесту.
+
+
+## Продолжение контроля CI #499 — 2026-12-06 07:24Z
+- Повторно перечитан актуальный файл перед записью; текущий blob SHA: eb100ead0581bb2582dc4e1a1d513800f5dc955e.
+- GitHub Actions run #499 (47621187916), commit 3860aabac85ba3b0966251d1ba2e3dd8d27ad2c6, остаётся in_progress.
+- Шаг Build release arm64 APK with transient-network retries завершился success. Это подтверждает, что Gradle сформировал release APK, но не завершает проверку/публикацию.
+- Сейчас выполняется шаг Run Android runtime engine-upgrade regression tests (step 31). Следующие шаги пока pending: packaged ACP browser handoff runtime, APK signature/SHA-256, SIWC diagnostics inside APK, upload APK, publish direct APK download.
+- Единственный доступный artifact пока dsh-go-russian-upstream-integrated (457,047,558 bytes; sha256 d0bfc5ba4f6f4fd42fd864b6eea778f04a4ead7e7d5382b3a9c7eac33a7cd883) — это source/runtime archive, не APK.
+- Повторный fetch job steps подтвердил, что engine-upgrade regression всё ещё in_progress; run metadata показывает updated_at без изменений. Запрос job logs снова вернул GitHub BlobNotFound/404; это ограничение получения логов, не признак провала job.
+- APK и GitHub Release пока не опубликованы. Продолжить polling, затем проверить успешность всех оставшихся шагов, точный release page, APK asset, подпись и SHA-256. Телефон не обновлять без отдельного разрешения.
