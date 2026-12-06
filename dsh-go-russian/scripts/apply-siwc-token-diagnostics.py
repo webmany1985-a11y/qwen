@@ -86,8 +86,38 @@ oauth.write_text(source)
 replace_once(
     oauth,
     "const registrationOf = ({ clientId, subject, email }) => ({ clientId, subject, email })",
-    "const registrationOf = ({ clientId, subject, email, idToken }) => ({ clientId, subject, email, ...(nonEmpty(idToken) && { idToken }) })",
-    "retain verified ID token for reauthorization hints",
+    """const registrationOf = ({ clientId, subject, email, idToken, pendingIdentity, previousIdToken }) => {
+  const hint = pendingIdentity ? previousIdToken : idToken
+  return { clientId, subject, email, ...(nonEmpty(hint) && { idToken: hint }) }
+}""",
+    "retain only verified ID token for reauthorization hints",
+)
+replace_once(
+    oauth,
+    "const hasTokens = stored.accessToken !== undefined || stored.refreshToken !== undefined || stored.idToken !== undefined",
+    "const hasTokens = stored.accessToken !== undefined || stored.refreshToken !== undefined || stored.expiresAt !== undefined || stored.pendingIdentity === true || stored.previousIdToken !== undefined",
+    "allow metadata-only ID-token account hints",
+)
+replace_once(
+    oauth,
+    """if (hasTokens && (!nonEmpty(stored.accessToken) || !nonEmpty(stored.idToken) || !Number.isFinite(stored.expiresAt) ||
+            (stored.refreshToken !== null && !nonEmpty(stored.refreshToken)))) throw storeFailed()""",
+    """if (hasTokens && (!nonEmpty(stored.accessToken) || !nonEmpty(stored.idToken) || !Number.isFinite(stored.expiresAt) ||
+            (stored.refreshToken !== null && !nonEmpty(stored.refreshToken)) ||
+            (stored.pendingIdentity === true && !nonEmpty(stored.previousIdToken)))) throw storeFailed()""",
+    "validate pending rotation account hint",
+)
+replace_once(
+    oauth,
+    "grant = { ...previous, ...next, idToken: body.id_token ?? previous.idToken, ...(body.id_token && { pendingIdentity: true }) }",
+    "grant = { ...previous, ...next, idToken: body.id_token ?? previous.idToken, ...(body.id_token && { pendingIdentity: true, previousIdToken: previous.idToken }) }",
+    "preserve previous verified ID token during rotation",
+)
+replace_once(
+    oauth,
+    "const { pendingIdentity, ...verifiedGrant } = grant",
+    "const { pendingIdentity, previousIdToken, ...verifiedGrant } = grant",
+    "discard previous ID token after successful verification",
 )
 replace_once(
     oauth,
