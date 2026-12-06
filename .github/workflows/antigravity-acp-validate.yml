@@ -133,6 +133,9 @@ jobs:
           from pathlib import Path
           import os
           source = Path("dsh-go-russian/scripts/apply-antigravity-acp.py").read_text()
+          if "if (opened) return true;" not in source or "return launchUrl(url, mode: LaunchMode.externalApplication);" not in source:
+              raise SystemExit("Google OAuth opener must fall back to external browser when Custom Tabs returns false")
+          print("GOOGLE_OAUTH_BROWSER_FALSE_FALLBACK_SOURCE_OK")
           matches = [line.strip() for line in source.splitlines() if "const match = line.match(" in line]
           if len(matches) != 1:
               raise SystemExit(f"Expected one injected Google URL parser, found {len(matches)}")
