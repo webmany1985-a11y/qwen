@@ -51,7 +51,7 @@ index 0000000..0000000 100644
 +      _lastLoggedPhase = step.phase;
 +      debugPrint('[dsh-app auth] subscription_login_step provider=${widget.subscription.name} phase=${step.phase.name} has_url=${step.url != null}');
 +    }
-     if (step.phase == LoginPhase.open && step.url != null && step.url != _opened) {
+     if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
 +      debugPrint('[dsh-app auth] subscription_browser_handoff_requested provider=${widget.subscription.name} phase=${step.phase.name}');
        unawaited(_open(step.url!));
      }
