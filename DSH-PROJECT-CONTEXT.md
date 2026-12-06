@@ -1644,3 +1644,14 @@ Further read-only device/runtime findings:
 **CI #540 обновление:** runtime engine-upgrade regression tests завершились успешно. Сейчас выполняется шаг 32 `Verify packaged ACP browser handoff runtime`; SHA/APK verification, SIWC diagnostics и upload/release ещё pending. APK не опубликован и не установлен. Это всё ещё не проверка Gemini message/response round-trip.
 
 **Следующий технический шаг:** не менять код до анализа фактической runtime конфигурации Antigravity ACP (contextWindow/defaultMaxTokens), destination request header maxTokens и session preset/recall status. Затем написать isolated regression tests для: A→Gemini switch при недоступном A; normal same-provider compaction; overflow recovery; recall-protected session guard. После этого выбрать узкую безопасную правку и включить её в одну итоговую сборку. Codex не трогать.
+
+
+## ПРОВЕРКА РЕАЛЬНОГО ACP PROMPT BUDGET — 2026-12-06
+
+Проверен exact adapter source `dannndouglas/dsh-antigravity-acp@bfd18e3`: `src/config.ts`, `src/prompt.ts`, `src/adapter.ts`.
+- `maxPromptBytes` default = 180000 bytes; комментарий адаптера указывает, что Antigravity обрезает ACP request около 192000 bytes.
+- `planPrompt()` сначала исключает старые conversation rounds до попадания в лимит, затем обрезает крупные text fields (head/tail). Это локальная проекция одного запроса; DSH session transcript остаётся без durable summary.
+- `resolveModel()` объявляет DSH contextWindow из config, но не задаёт `defaultMaxTokens`. Исходный adapter default contextWindow=110000 специально согласован с compaction headroom: при O=0 DSH порог 44464 токена (~178 KB по 4 chars/token), чуть ниже 180000-byte ACP budget.
+- Экспериментальная настройка 175000 при O=0 переносит DSH threshold на 109464 токена (min(140000,109464)). Это сильно выше 180 KB prompt cap: ACP adapter начнёт выбрасывать старые rounds из отдельных запросов задолго до DSH compaction. Значит, 175000 не является безопасным решением и маскирует/откладывает compaction, теряя старый контекст из model prompt без durable summary. Не использовать эту сборку как подтверждённое исправление; до следующей сборки выбрать корректный механизм.
+
+**CI #540 release:** все основные шаги 31–36 завершились success, APK и SHA256SUMS загружены; release опубликован: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47672763860. APK asset SHA-256 из GitHub release metadata: `990db5c7e4f7dae26c6ef461652e39ed76dc541f5941ebec948eac90378cb990`; artifact zip digest отдельно: `b267e03d9b8e51596dc5ec75d8822e309adea77ebf3ec9ca7944ade71cfaead1`. Run status при проверке ещё `in_progress` из-за post-job cleanup, но publish step success и release уже виден. В APK не устанавливать: эта версия содержит неподтверждённый 175000 prompt-budget mismatch и не доказывает Gemini chat round-trip.
