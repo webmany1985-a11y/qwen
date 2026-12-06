@@ -1,6 +1,6 @@
 # DSH — единый контекст проекта для продолжения работы
 
-Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:57; CI #538 running)
+Последнее обновление: 2026-12-06 (Europe/Moscow; checkpoint 18:58; CI #538 ARM64 runtime build)
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 ## 1. Что это за проект и конечная цель
@@ -1512,3 +1512,11 @@ Further read-only device/runtime findings:
 - Runtime download cache step succeeded. `Build arm64 Android runtime` started at `2026-12-06T15:59:32Z` UTC and is currently in progress. No APK artifact or new release exists yet. Latest release remains #521.
 - User was told plainly the work is aimed at Claude browser-launch diagnostics and that no new APK is available until the remaining runtime, Android smoke, signing, APK, checksum, and release steps finish.
 - Next: monitor this same run only (avoid overlapping workflow triggers); verify runtime, browser shim and ACP smoke tests, Android signing/build, packaged browser-handoff check, SHA-256, artifact upload and Release publication. Do not install on phone or trigger OAuth without separate user approval.
+
+## Checkpoint 2026-12-06 18:58 Europe/Moscow — #538 passed tests; ARM64 runtime build active
+
+- Re-read the current context after a concurrent documentation update and reconciled with Actions API. Run #538 (`47669910946`) on `eeeadde5e98291ae5ff6eb0cddad3690c5fdaa3c` remains in progress: `https://github.com/webmany1985-a11y/qwen/actions/runs/47669910946`.
+- Confirmed successes: all 112 patches and Claude browser diagnostics transform, ARB/XML validation, Flutter setup/dependencies, OAuth bridge/SIWC tests, unified provider diagnostics regression test, Russian localization regression tests, official Antigravity ACP integration, integrated-source artifact upload, and runtime download cache.
+- Current step is `Build arm64 Android runtime` (in progress). The ARM64 runtime build has a 60-minute step timeout. Following it are packaged ACP checks, browser shim and ACP initialize smoke tests, auth bridge smoke, NDK/signing/Gradle setup, Android APK build, runtime engine-upgrade tests, packaged handoff verification, APK SHA-256, SIWC diagnostics verification, upload and Release publication.
+- No new APK or Release is confirmed yet. Earlier run #536 built an APK but was cancelled before final packaged-runtime verification, checksum, upload and Release. Do not share its intermediate APK or claim a verified release.
+- Phone remains unchanged on release #521 / versionCode `12062049`. No phone command, OAuth attempt, or installation was performed. Keep SIWC paused; no install without explicit approval. Once #538 finishes, verify Release page and checksum; then request approval before installing and ask for one user-initiated Claude sign-in to collect new redacted launch markers.
