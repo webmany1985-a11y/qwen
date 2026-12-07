@@ -120,9 +120,9 @@ replace_once(
 )
 replace_once(
     oauth,
-    "    if (!selected) url.searchParams.set('agent_name_hint', 'dsh-Go')\n    if (reconsent) url.searchParams.set('prompt', 'consent')",
+    "    if (!selected) url.searchParams.set('agent_name_hint', 'DSH Go')\n    if (reconsent) url.searchParams.set('prompt', 'consent')",
     """    if (!selected) {
-      url.searchParams.set('agent_name_hint', 'dsh-Go')
+      url.searchParams.set('agent_name_hint', 'DSH Go')
     } else {
       if (nonEmpty(selected.idToken)) url.searchParams.set('id_token_hint', selected.idToken)
       if (nonEmpty(selected.email)) url.searchParams.set('login_hint', selected.email)
@@ -459,7 +459,7 @@ test('explicit sign-out clears pending registration and the next attempt starts 
   unavailable = false
   assert.deepEqual(await signInAs(f.open(), (auth) => {
     assert.equal(auth.searchParams.get('client_id'), 'dynamic_agent_client')
-    assert.equal(auth.searchParams.get('agent_name_hint'), 'dsh-Go')
+    assert.equal(auth.searchParams.get('agent_name_hint'), 'DSH Go')
     inspect(auth)
   }), IN)
 })
