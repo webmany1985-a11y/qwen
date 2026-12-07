@@ -125,3 +125,14 @@ App: DSH Go Android, version 1.4.1; ChatGPT account plan: Free; flow: Sign in wi
 Итог: пользовательский Free plan не документирован как eligible для inference в DSH текущим plan-sharing flow. Наиболее вероятное объяснение первичного invalid_grant — отказ eligibility на стороне OpenAI, что согласуется с точным аналогом Pi #10300 (Free → Plus и успешный вход). Но invalid_grant сам по себе не доказывает эту причину; для окончательной атрибуции нужны серверные логи OpenAI по приватным request IDs.
 
 Код не менялся: менять OAuth scopes или автоматически переходить на identity-only после invalid_grant нельзя. Это не даст Free plan inference и нарушит семантику recovery. Identity-only sign-in можно рассматривать только как отдельную функцию без inference.
+
+
+## Independent DSH plugin real-service observation — 2026-12-07
+
+Checked a second independent implementation: https://github.com/HackForJoy/dsh-openai-siwc. Its README says SIWC plan usage is for eligible Plus/Pro users and reports that Free is rejected during authorization-code exchange with HTTP 400 invalid_grant. Its protocol research note §16.1 documents a real-service test: Free was rejected at code exchange with no error_description; after the account became eligible, code exchange succeeded with the same issued client ID. Its real eligible-account verification was performed on DSH 0.2.1-rc.3. This is stronger corroboration than a forum report, but still the plugin author's observation, not OpenAI server telemetry.
+
+Compared its src/oauth.ts and tests/integration/flow.test.ts with our pinned DSH Go SIWC code. Both use the same documented authorization/token endpoints, dynamic_agent_client only for registration, issued client ID for exchange, PKCE S256, loopback 127.0.0.1, resource=https://api.openai.com/v1, and scope set openid profile email offline_access resource.invoke chatgpt.tokens.use.direct. Both preserve the issued client ID and start a fresh authorization with a new code/state/nonce/verifier after invalid_grant. No meaningful request-parameter difference was found that explains our Free account failure.
+
+Current assessment: Free eligibility is now the leading explanation for this user's initial invalid_grant. Do not keep changing PKCE, callback, redirect URI, host ID, resource, or scopes absent new evidence. A client-side change cannot grant plan entitlement the server does not provide. Do not claim that every invalid_grant means Free ineligible; the code is ambiguous. A separate identity-only sign-in mode would not provide model inference and must not be used as an automatic fallback.
+
+No source or test changes, no APK build/install, no device login.
