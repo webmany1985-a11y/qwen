@@ -177,3 +177,29 @@ Before any source edit, prepare regression tests for:
 This is a product/architecture path for account identity, not a way to make ChatGPT Free allowance power DSH model inference. The current primary HTTP 400 `invalid_grant` remains unresolved and ambiguous; no evidence here proves that changing scopes will make that same flow succeed. Do not alter the current OAuth request or auto-downgrade after the server error.
 
 No source or test files changed; no APK built or installed; no device login attempted.
+
+
+## Official OpenAI DevKit source cross-check — 2026-12-07
+
+Inspected the official repository `openai/sign-in-with-chatgpt-devkit`, specifically `packages/local/src/oauth.ts`, `packages/local/src/index.ts`, and `packages/local/src/types.ts`.
+
+Its `tokenFields()` explicitly supports a successful identity-only token response:
+- It always requires the returned `scope` string.
+- If `access_token` exists, it validates Bearer token type and expiry and requires a refresh token when `offline_access` is granted.
+- If `access_token` is absent, it rejects only when `offline_access` or `chatgpt.tokens.use.direct` was granted/requested in the returned scopes; otherwise it returns a connection with scopes and no credentials.
+- `authorize()` still requires and verifies `id_token`, checks account identity, and returns a connected profile. The profile's `credentials` property is optional in the stored type.
+- `safeSession()` reports `sharing=false` unless the profile is connected, has credentials, and has `chatgpt.tokens.use.direct`. Request execution independently rejects missing sharing scope or credentials before inference.
+- `revokeConnection()` returns without attempting remote revocation when there are no credentials.
+- The DevKit currently sends its complete scope set in `authorize()`; this is an implementation capable of retaining an identity-only result, not proof that its UI explicitly requests only identity scopes.
+
+This is direct official OpenAI-authored OSS reference code for the exact dynamic/local application architecture. It confirms the intended data model: connected identity and plan-sharing credentials are separable. DSH's current `parseTokenSet()` and `load()` do not yet model that separation.
+
+Test caveat: the inspected DevKit `authorization.test.mjs` covers an ID token with an access/refresh token response lacking the plan-sharing scope, but does not contain a dedicated fixture with only `id_token` and no `access_token`. The source's `tokenFields()` branch explicitly permits that shape, but its pure ID-token-only branch was not independently demonstrated by that test file.
+
+Official reference sources:
+- https://github.com/openai/sign-in-with-chatgpt-devkit/blob/main/packages/local/src/oauth.ts
+- https://github.com/openai/sign-in-with-chatgpt-devkit/blob/main/packages/local/src/index.ts
+- https://github.com/openai/sign-in-with-chatgpt-devkit/blob/main/packages/local/src/types.ts
+- https://github.com/openai/sign-in-with-chatgpt-devkit/blob/main/packages/local/test/authorization.test.mjs
+
+No DSH source or tests changed. No APK/device action.
