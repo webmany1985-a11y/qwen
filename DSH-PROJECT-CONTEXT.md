@@ -2252,3 +2252,17 @@ No source files or tests changed; no APK built or installed; no device login att
 Следующий разумный инженерный шаг: не трогая OAuth request contract, улучшить точность пользовательской диагностики именно для ambiguous authorization-code `invalid_grant`: сообщать, что обмен отклонён сервером; plan eligibility — одна из возможных причин для Free в plan-sharing flow, но не подтверждённая причина; не утверждать, что аккаунт Free точно и единственно виноват, и не требовать upgrade. Перед правкой проверить DSH error-to-UI path и тесты. Альтернатива для доказательства — приватная корреляция request IDs через OpenAI Support. Не запускать повторный вход.
 
 Источник: https://github.com/earendil-works/pi/issues/10300 (прочитан полностью 2026-12-07); официальный eligibility/flow contract: https://developers.openai.com/siwc/quickstart и https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
+
+
+## Уточнение актуального eligibility wording OpenAI Help Center vs SIWC Developer Quickstart — 2026-12-07
+
+Повторно открыт актуальный SIWC Quickstart (проверен 2026-12-07). Формулировки в нём однозначнее:
+- Quickstart §1 прямо говорит, что eligible ChatGPT Plus и Pro users могут использовать ChatGPT plan для AI requests в participating apps.
+- В строке про open-source app он отдельно уточняет: eligible ChatGPT Plus и Pro users могут использовать план в open-source product.
+- §3 разделяет identity-only scopes и дополнительные Responses API scopes для клиентов, использующих ChatGPT plan; access token для inference появляется, если пользователь grants эти scopes.
+
+Help Center article от 5 дней назад одновременно говорит, что любой пользователь может войти в participating apps, а поддерживаемые open-source tools доступны всем пользователям ChatGPT. Это не следует читать как разрешение Free-плану на plan-backed inference: developer Quickstart отдельно и явно ограничивает open-source plan usage eligible Plus/Pro. Таким образом, identity sign-in может быть шире, чем entitlement на inference.
+
+Это усиливает вывод: DSH сейчас — именно open-source ChatGPT plan-usage client, не identity-only login. У пользователя Free нет документированной eligibility для inference через этот DSH flow. Поэтому Free eligibility теперь является наиболее вероятной причиной его отказа в текущем кейсе, особенно с учётом Pi #10300, где Free → Plus совпал с успешным authorization-code exchange. Но технически ответ `invalid_grant` не является однозначным plan error; окончательную причину по конкретным request IDs может подтвердить только OpenAI.
+
+Источники: https://developers.openai.com/siwc/quickstart §§1–3 (особенно строки 959–982); https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites (updated five days ago; distinction sign-in vs plan usage).
