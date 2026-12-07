@@ -231,3 +231,21 @@ jobs:
           fi
           chmod 0755 "$agy_bin"
           node dsh-go-russian/scripts/smoke-agy-acp.mjs "$agy_bin"
+
+      - name: Validate patched DSH Flutter source without building an APK
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+      - name: Apply Gemini patch to pinned DSH source and analyze changed Dart files
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/dsh-go-source"
+          git clone --quiet https://github.com/ccch1mneyyy/dsh-Go.git "$source_dir"
+          git -C "$source_dir" checkout --quiet 6c668d481b67aa5cd25198d48c6a6695013c77a4
+          python dsh-go-russian/scripts/apply-antigravity-acp.py "$source_dir"
+          cd "$source_dir/app"
+          flutter pub get --enforce-lockfile
+          dart format --output=none lib/ui/chat/model_sheet.dart lib/ui/providers/providers_page.dart lib/state/hosts_state.dart
+          dart analyze lib/ui/chat/model_sheet.dart lib/ui/providers/providers_page.dart lib/state/hosts_state.dart
