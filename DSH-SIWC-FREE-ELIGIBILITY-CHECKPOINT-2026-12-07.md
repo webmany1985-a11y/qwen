@@ -274,3 +274,17 @@ Rechecked the live official pages (current page snapshots on 2026-12-07):
 Interpretation: there is wording breadth in the Help Center (“supported open-source tools remain available to all users”), but the SIWC developer-specific docs and cookbook are more precise about plan-backed inference: eligible Plus/Pro. This does not mean a Free account cannot sign in for identity in every SIWC product; it means DSH's OSS plan-sharing flow is not documented as offering Free plan-backed inference. Do not convert this into a universal claim that every Free SIWC code exchange must return invalid_grant. The Free→Plus report in Pi and independent DSH implementation remain strong observed correlations, not server-side proof.
 
 No change to the working diagnosis: Free plan eligibility remains the leading explanation for this user's first code-exchange HTTP 400, but not confirmed. No OAuth code/scopes changed, no identity-only fallback added (unsupported for OSS at present), no login attempted, no APK built, and Codex left untouched.
+
+
+### 2026-12-07 SIWC redirect URI / host registration conformance re-audit
+
+Rechecked the current OpenAI OSS registration guide, including its explicit callback requirements (live page snapshot 2026-12-07): https://developers.openai.com/siwc/token-sharing-open-source/sign-in . Lines 958-963 require the first registration's actual app-name hint and a stable host ID; lines 976-987 define required host ID, callback URI, scope, resource, state, nonce, and PKCE; lines 980-981 specifically require an HTTP loopback URI on 127.0.0.1 with /auth/callback and the exact same URI in authorization and token exchange.
+
+Audited the pinned DSH upstream implementation at ccch1mneyyy/dsh-Go commit 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442:
+- oauth.mjs binds its callback server to 127.0.0.1 on an ephemeral port and uses /auth/callback; the generated exact redirectUri is used in both authorization and authorization_code exchange.
+- It starts first registration with dynamic_agent_client, includes ext_agent_host_id, agent_name_hint, PKCE S256, state, nonce, resource, and the complete scope set; it exchanges using the callback-issued oaiapp_... client ID, not dynamic_agent_client.
+- store.mjs reads the persistent Android UUID and prefixes urn:uuid:; SiwcStoreBridge.kt persists that UUID atomically in noBackupFilesDir. This matches the documented host ID form and stable-host requirement.
+- The invalid_grant path discards the code, retains the issued client ID in the in-memory attempt, and starts one fresh authorization with fresh state/nonce/verifier, matching the documented recovery rule.
+- agent_name_hint is currently dsh-Go. OpenAI says this is display metadata and should be the app's actual name consistently; verify the exact product casing/spacing separately if needed, but this is not evidence for the token-exchange invalid_grant and must not be changed as a speculative fix.
+
+Conclusion: the newly rechecked loopback URI, callback path, PKCE/code exchange binding, issued client ID, stable host ID, and one-retry behavior all conform to the current OSS guide in the pinned source. This eliminates a possible URI-format explanation; it does not explain the server's unclassified invalid_grant. Free plan eligibility remains the leading but unconfirmed explanation. No source changes, tests, login attempts, APK build, or Codex changes were made.
