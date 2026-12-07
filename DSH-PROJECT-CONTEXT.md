@@ -2859,3 +2859,32 @@ The phone audit completed for installed plugin `dsh-antigravity-acp@0.3.7`: `dis
 Applied a minimal, backed-up edit to `/root/.dsh/profiles/web/cordis.patch.yml`: appended the exact Cordis `insert` entry used by the build recipe for `llm-antigravity-acp`, pointing to `/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js`, command `/opt/dsh/antigravity-cli/antigravity`, `autoInstall: false`, args `acp`. Existing default-model configuration was preserved (no forced switch to Gemini). Backup: `cordis.patch.yml.dsh-backup-20261207j`. Post-write checks confirmed one plugin ID, exact plugin/CLI paths, backup creation, and preservation of existing Claude default. Config SHA-256: `6b976c79650a3c348d26174c963844aed30db52a7a96beac6d6aff68400bfe6a`. An initial attempt to validate YAML via host `node` aborted before editing because host shell has no Node; no change occurred in that attempt. The successful edit used the known-good patch syntax from the runtime build recipe and textual post-write checks.
 
 Activation is not yet proven: the running Cordis host likely needs the DSH app/runtime to restart to reload the profile. Do not claim provider loaded or OAuth fixed until after restart and fresh read-only checks of plugin activation/command availability. No Google login was triggered and no external OAuth request was made.
+
+## 2026-12-07 — Antigravity Cordis restart and profile log audit
+
+### Перезапуск после добавления провайдера
+- После записи llm-antigravity-acp в активный web profile пользователь закрыл и заново открыл DSH.
+- Read-only команда verify-antigravity-restart-20261207k завершилась itog: ok (2026-12-07T20:51:46Z). Подтверждены:
+  - /root/.dsh/profiles/web/cordis.patch.yml содержит Cordis insert для llm-antigravity-acp;
+  - plugin entry /opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js присутствует (2888 bytes);
+  - CLI /opt/dsh/antigravity-cli/antigravity присутствует и исполняемый (269898728 bytes).
+- Проверка подтверждает наличие конфигурации и бинарников после перезапуска, но не подтверждает, что Cordis действительно загрузил adapter в работающий runtime или что Gemini появился в model picker. Не заявлять, что провайдер уже активен.
+
+### Где искали runtime-журналы
+- Read-only discovery antigravity-runtime-log-discovery-20261207l завершилась успешно. Найдены каталоги профилей, web profile, .plugin-manager/logs, .dsh/sessions/.dsh-go-lifecycle и session storage.
+- Поиск свежих логов за 48 часов не дал однозначного свежего журнала загрузки Cordis/Antigravity, который подтверждал бы plugin loaded, регистрацию adapter в live host или появление модели. Поэтому активация остаётся недоказанной.
+- В последующей проверке списка файлов через find -printf не было надёжного результата: используемая Android shell-реализация может не поддерживать GNU -printf. Пустой вывод этой команды нельзя трактовать как отсутствие файлов.
+- Старый browser handoff log и исторические события не считать доказательством нового входа после перезапуска. Не запускать OAuth самостоятельно.
+
+### Существенная находка: ошибка pnpm ENOSPC
+- В реально найденном логе менеджера плагинов /root/.dsh/profiles/web/.plugin-manager/logs/operation-walU3L/pnpm.log есть завершившаяся ошибкой операция pnpm install/update. После разрешения 110 пакетов pnpm не смог атомарно создать временный lockfile:
+  ENOSPC: no space left on device, open '/root/.dsh/profiles/web/.pnpm-lock.yaml...tmp'.
+- Стек указывает на writeWantedLockfileAtomic / writeLockfile. Это доказывает, что конкретная операция менеджера плагинов прервалась на записи lockfile из-за ENOSPC. Пока не доказано, что именно эта ошибка помешала загрузке Antigravity: плагин и его CLI уже присутствуют, а журнал не связывает ошибку напрямую с Cordis activation.
+- Отдельная read-only проверка df -h показала для общего Android block device 102G total, 95G used, 7.1G available (94% usage); inode usage 87%. Это не выглядит как абсолютное заполнение общего filesystem на момент проверки, поэтому причина ENOSPC может быть связана с quota/ограничением конкретного app storage, временным состоянием или другим лимитом. Не утверждать, что свободного места на всём устройстве сейчас нет.
+- Команда анализа du/сортировки не дала результата из-за несовместимого sort -h в Android shell. Ничего не удалялось, место не освобождалось, файлы и настройки не менялись.
+
+### Текущая доказательная граница и следующий шаг
+- Доказано: Cordis patch записан в активный web profile; backup сохранён; Claude default не менялся; plugin/CLI существуют; пользователь перезапустил DSH; после перезапуска конфигурация и файлы всё ещё на месте.
+- Не доказано: фактическая загрузка Antigravity adapter в живом Cordis host, регистрация модели в listModels/model picker, успешная инициализация ACP или Google OAuth/browser flow.
+- Новая важная гипотеза для проверки — неудачная операция pnpm из-за ENOSPC. Сначала read-only выяснить состояние package manager/profile lockfiles и причину ограничения записи, не переустанавливая пакеты и не удаляя кэш. Сопоставить время operation-walU3L с изменением профиля. Затем проверить безопасным способом фактический runtime provider/model registry и Cordis loader logs.
+- Не менять VPN, timezone, Google account, credentials или default Claude model; не инициировать OAuth и не отправлять запросы Google/OpenAI без явного согласия. Не собирать APK, пока не найден конкретный дефект и не пройдены source/CI проверки. Backup cordis.patch.yml.dsh-backup-20261207j не удалять.
