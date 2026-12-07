@@ -2908,3 +2908,9 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Установленный package patch имеет другой SHA256 `105b52898bdc1a133c3fa92490282cb454bcd16832225b7a720d4cbae417123f`; он содержит дополнительную запись agent-default-model на Antigravity, поэтому его нельзя подменять активным patch целиком.
 - В аудите grep по dist/index.js не нашёл текстовых совпадений `antigravity-cli`, `agy_acp_server`, `localharness_external`, `command:`. Это не доказывает отсутствие запуска: command передаётся конфигурацией Cordis и может использоваться через обёртку/SDK. Не делать вывод о runtime invocation только по этому grep.
 - Запущена новая read-only проверка `antigravity-lifecycle-targeted-20261207t`: точечный осмотр `.dsh-go-lifecycle` и `.plugin-manager/logs` на события регистрации/ошибки Cordis/Antigravity. На момент записи команда ещё ожидает результат в `gotovo/`; не дублировать.
+
+
+### Lifecycle log audit — 2026-12-07 21:01 UTC
+- Команда antigravity-lifecycle-targeted-20261207t завершилась ok. В `/root/.dsh/sessions/.dsh-go-lifecycle` обнаружены многочисленные каталоги с `session.lock`, но ни одного файла-журнала; grep по ним не дал маркеров регистрации провайдера/плагина. Это означает только отсутствие логов в этом конкретном lifecycle-хранилище, а не отсутствие регистрации в Cordis.
+- В `.plugin-manager/logs` найден только `operation-walU3L/pnpm.log`, каталог и файл имеют mtime 2026-11-30; новых manager logs нет.
+- Следующая read-only команда `antigravity-runtime-log-index-20261207u` отправлена в телефонный канал для инвентаризации `.dsh`, `.gemini` и `/opt/dsh` log/jsonl файлов и свежих журналов за 48 часов. На момент записи команда ожидает исполнения; не дублировать.
