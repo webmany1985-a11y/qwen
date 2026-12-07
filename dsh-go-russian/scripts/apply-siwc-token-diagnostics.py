@@ -299,3 +299,103 @@ for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"'):
     if marker not in oauth.read_text():
         raise SystemExit(f"missing SIWC reauthorization/retry marker: {marker}")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
+
+
+# Persist the issued dynamic client binding before exchanging the first code.
+# This is a separate, non-authenticated state: it must never look like an account.
+replace_once(
+    oauth,
+    "  let grant, registration, loading, pendingSave = false, pendingPlanLoss = false",
+    "  let grant, registration, pendingRegistration, loading, pendingSave = false, pendingPlanLoss = false",
+    "track pending dynamic client registration separately",
+)
+replace_once(
+    oauth,
+    """        if (stored === null) {
+          grant = null
+          return
+        }
+        if (!isObject(stored) || !issuedClient(stored.clientId) || !nonEmpty(stored.subject) ||
+            (stored.email !== null && !nonEmpty(stored.email)) || !Array.isArray(stored.scopes)) throw storeFailed()""",
+    """        if (stored === null) {
+          grant = null
+          registration = undefined
+          pendingRegistration = undefined
+          return
+        }
+        if (isObject(stored) && stored.pendingRegistration === true) {
+          if (Object.keys(stored).length !== 2 || !issuedClient(stored.clientId)) throw storeFailed()
+          grant = null
+          registration = undefined
+          pendingRegistration = { clientId: stored.clientId }
+          return
+        }
+        if (!isObject(stored) || !issuedClient(stored.clientId) || !nonEmpty(stored.subject) ||
+            (stored.email !== null && !nonEmpty(stored.email)) || !Array.isArray(stored.scopes)) throw storeFailed()""",
+    "load minimal pending registration without elevating it to an account",
+)
+replace_once(
+    oauth,
+    """        registration = registrationOf(stored)
+        grant = hasTokens ? stored : null""",
+    """        registration = registrationOf(stored)
+        pendingRegistration = undefined
+        grant = hasTokens ? stored : null""",
+    "separate verified registration from pending registration on load",
+)
+replace_once(
+    oauth,
+    """    if (newAccount && grant) throw error('sign_out_required', 'Sign out before connecting another ChatGPT account.')
+    const hostId = await waitFor(storage(getHostId), signal)""",
+    """    if (newAccount && grant) throw error('sign_out_required', 'Sign out before connecting another ChatGPT account.')
+    if (newAccount && pendingRegistration) {
+      await storage(() => store.clear())
+      pendingRegistration = undefined
+    }
+    const hostId = await waitFor(storage(getHostId), signal)""",
+    "clear an abandoned pending binding before explicit account switch",
+)
+replace_once(
+    oauth,
+    "    let selected = newAccount ? undefined : registration",
+    "    let selected = newAccount ? undefined : (registration ?? pendingRegistration)",
+    "resume an interrupted first registration with its issued client ID",
+)
+replace_once(
+    oauth,
+    """      let body
+      try {
+        body = await exchange({""",
+    """      if (!selected) {
+        const pending = { clientId, pendingRegistration: true }
+        await storage(() => store.save(pending))
+        pendingRegistration = { clientId }
+        // An explicit account switch replaces old reconnect metadata only after
+        // the new issued client binding has been durably recorded.
+        registration = undefined
+      }
+      let body
+      try {
+        body = await exchange({""",
+    "persist issued client ID before the first token exchange",
+)
+replace_once(
+    oauth,
+    """      registration = registrationOf(next)
+      consentRetry = pendingSave = pendingPlanLoss = false""",
+    """      registration = registrationOf(next)
+      pendingRegistration = undefined
+      consentRetry = pendingSave = pendingPlanLoss = false""",
+    "promote pending registration only after verified identity is saved",
+)
+replace_once(
+    oauth,
+    """    grant = null
+    rejectedAccess = undefined
+    pendingSave = pendingPlanLoss = false""",
+    """    grant = null
+    pendingRegistration = undefined
+    rejectedAccess = undefined
+    pendingSave = pendingPlanLoss = false""",
+    "clear pending registration during sign-out",
+)
