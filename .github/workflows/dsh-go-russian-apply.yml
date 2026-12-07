@@ -276,7 +276,7 @@ jobs:
           bridge = Path("upstream/app/assets/engine/auth/bridge.mjs").read_text(encoding="utf-8")
           tests = Path("upstream/app/tool/engine_auth/bridge.test.mjs").read_text(encoding="utf-8")
           start = bridge.find("async #runSiwc(")
-          end = bridge.find("#finishWithdrawn(", start)
+          end = bridge.find("\\n  #finishWithdrawn(", start)
           if start < 0 or end < 0:
               raise SystemExit("SIWC runner boundaries not found after transforms")
           runner = bridge[start:end]
