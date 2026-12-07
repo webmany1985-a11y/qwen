@@ -2822,3 +2822,20 @@ A read-only comparison against the public pinned DeepSeek Harness source (deepse
 This source audit narrows the remaining uncertainty; it does NOT prove that the installed Android client actually loaded the browser UI half, that the live plugin registration is visible in the selected agent's command catalogue, or that a user command was submitted. Those runtime facts still require the pending read-only Android rootfs audit. In particular, do not claim the dispatch defect is fixed or that a new APK is needed.
 
 A fresh phone command dsh-ui-dispatch-and-region-fresh-20261207b was queued read-only to inspect the installed UI package implementation, Host registry bundle, and recent Google region/OAuth markers directly from the discovered Android rootfs. As of this context update its response has not yet appeared in gotovo/; check by exact command ID before creating another replacement. No OAuth/browser flow was started, no settings changed, and no credentials were read.
+
+## 2026-12-07 — Correction: Google sign-in UI path is direct RPC, not slash autocomplete
+
+Further source inspection of dsh-go-russian/scripts/apply-antigravity-acp.py corrects the earlier generic slash-autocomplete discussion. The Android Flutter UI does not depend on the chat input's command suggestion catalogue for this login flow:
+
+- The model picker and provider settings create a temporary DSH session with client.createSession().
+- They call client.executeCommand(sessionId, '/antigravity-login', timeout: 12 minutes) directly.
+- The command handler returns a DSH_BROWSER_URL marker plus the Google URL; Flutter validates HTTPS + accounts.google.com and opens it via urlOpenerProvider.
+- After launchUrl succeeds, Flutter calls /antigravity-login-finish on the same temporary session; on browser-open failure it calls /antigravity-login-cancel. The temporary session is archived afterward.
+- The plugin patch adds commands to Cordis via ctx.commands.register() and declares commands in inject. A previous mock Cordis activation confirmed registration of antigravity-login, antigravity-login-finish, antigravity-login-cancel.
+- The ACP child receives DSH_ACP_BROWSER_URL_FILE; its xdg-open shim only accepts accounts.google.com and writes the URL to a private file. The adapter polls that file for up to 30 seconds, validates the URL, and returns it to Flutter.
+
+Thus the actual diagnostic chain is: Flutter action -> createSession -> Host commands/execute -> registered plugin handler -> agy acp OAuth authenticate -> xdg-open shim -> private URL file -> Flutter URL opener -> finishLogin. Do not diagnose this as a missing slash-autocomplete entry.
+
+Phone audit dsh-region-and-ui-hostfs-audit-20261207 completed but its broad recursive grep matched the large binary antigravity CLI executable repeatedly and the shell command was killed at 240 seconds before useful UI/log results. A narrower follow-up command dsh-ui-dispatch-and-region-fresh-20261207b was queued at 2026-12-07T20:21:59Z; its response was still pending at last check. Poll exact ID. Do not reuse the broad recursive grep. No OAuth flow was initiated and no phone settings or credentials were changed.
+
+Region remains unresolved: no fresh Google server response after Berlin was recovered from the failed broad audit; prior 6 Dec response still explicitly said Detected location: BY. Absence of new markers is not evidence that the region changed.
