@@ -2101,3 +2101,16 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
   https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
   https://developers.openai.com/siwc/quickstart
   https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+
+
+## Сверка SIWC с независимой DSH-реализацией — 2026-12-07
+
+Проверен публичный DSH plugin `linrf/dsh-llm-siwc` как независимая reference implementation (не копировать его без необходимости):
+- Его OAuth code использует тот же официальный `dynamic_agent_client` first registration, выданный `oaiapp_...` client ID в token exchange, S256 PKCE, loopback `127.0.0.1/.../auth/callback`, form-urlencoded token POST и `resource=https://api.openai.com/v1`.
+- Он заранее сохраняет стабильный `ext_agent_host_id` и повторно использует его; DSH Android store также выдаёт стабильный host ID через native secure store.
+- Он отправляет `id_token_hint` / `login_hint` при reauthorization. Эти hints уже добавлены в DSH post-patch transform `apply-siwc-token-diagnostics.py`; обычный first registration их не требует.
+- Его тест явно покрывает identity-only successful token response без `chatgpt.tokens.use.direct`: identity сохраняется, а plan inference отключается. DSH patched source имеет аналогичное разделение `signedIn` / `planEnabled` и не должен требовать plan scope для identity сохранения.
+- Это подтверждает, что DSH реализация по основным полям запроса не расходится с ещё одной DSH SIWC реализацией; однако независимый plugin не объясняет текущий серверный `invalid_grant` и не является доказательством работы на данном аккаунте.
+- У DSH есть безопасные request IDs из двух предыдущих token endpoint 400: `620091df-49b4-4f08-9c78-74de6447ecb8`, `d8d4724d-6f20-411a-82a5-2bec803b145d`. Ответы имели `shape=string`, `code=invalid_grant`, `reason=unclassified`; тело не содержало классифицируемого описания. Эти ID сохранять только как support correlation metadata, не как доказательство конкретной причины.
+- Вывод: источник ошибки остаётся на стороне token endpoint validation либо в незафиксированном контексте OAuth grant. Дальнейшие локальные изменения протокольных параметров без нового доказательства запрещены. Не повторять login ради диагностики, не собирать APK и не менять VPN/Codex.
+- Reference: https://github.com/linrf/dsh-llm-siwc (MIT, source: `src/oauth.ts`, `src/host-id.ts`, `src/authorization.ts`, `test/plugin.test.ts`).
