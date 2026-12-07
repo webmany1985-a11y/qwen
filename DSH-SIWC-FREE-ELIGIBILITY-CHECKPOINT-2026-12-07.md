@@ -500,3 +500,18 @@ Rechecked current official OpenAI SIWC Registration and sign-in documentation:
 Eligibility remains nuanced: the Help Center says supported open-source tools remain available to all ChatGPT users, while the Cookbook/Quickstart describes plan-backed inference for eligible Plus/Pro users. This is not sufficient to diagnose a Free account's first token-exchange HTTP 400 as an eligibility denial. DSH receives `invalid_grant` during code exchange, before it can inspect granted scopes. Free eligibility is therefore not a proven cause.
 
 No device login requested, no support request submitted, no APK built. Initial server-side `invalid_grant` remains unresolved.
+
+
+## SIWC official callback/host identity re-audit — 2026-12-07
+
+Re-read the current official OpenAI OSS Registration and sign-in guide (lines 957–1005) and compared it directly with the pinned upstream DSH Go source at `ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+
+Newly explicit official callback rule: during reauthorization, OpenAI may omit `client_id` from the callback. The client must retain the exact issued client ID selected for that pending request; if the callback does include a different client ID, reject it. This is not a suspected DSH defect: the pinned `browserCode()` already implements exactly this behavior. When `selected` exists, absent callback `client_id` is accepted and the selected ID is returned; a supplied mismatching value is rejected. For first dynamic registration, it still requires a valid issued client ID in the callback. This distinction applies to later reauthorization/retry, not to the user's first-ever dynamic-registration exchange that failed with HTTP 400.
+
+Host ID was also traced end-to-end. Pinned `store.mjs` obtains it from the Android secure-store bridge; `SiwcStoreBridge.kt` persists a UUID in `context.noBackupFilesDir/openai-siwc.host-id` using `AtomicFile`, and returns it as `urn:uuid:<uuid>`. It survives normal process restarts and app updates while app data remains, and is distinct per installation/host. The OAuth flow sends this same value on each authorization attempt. The host ID is not included in the pending-registration record because it is maintained separately by the native vault.
+
+No new mismatch found in callback client binding or host ID persistence. The existing SIWC transform's pending registration, callback disconnect and sign-out race work remains tests-only validated by CI #586 (84 SIWC tests: 83 passed, 1 skipped; 23 provider diagnostics; 131 localization; runtime/APK steps skipped). No source changes, no APK, no device login, and no support case.
+
+Official source: https://developers.openai.com/siwc/token-sharing-open-source/sign-in (especially lines 957–1005). Local pinned source: `app/assets/engine/auth/siwc/oauth.mjs`, `app/assets/engine/auth/siwc/store.mjs`, and `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/SiwcStoreBridge.kt`.
+
+Current root-cause conclusion unchanged: the primary first authorization-code `invalid_grant` is not explained by this callback/host audit. Free plan eligibility remains a leading but unproven server-side explanation; no client-side protocol defect has been established.
