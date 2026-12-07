@@ -2777,3 +2777,33 @@ APK — DSH Go 1.4.1 Russian ARM64 side-by-side test build, package `io.github.c
 - Continue read-only inspection of the live DSH command registry/UI to determine how the registered Antigravity login commands are exposed and why the user-visible login attempts produced only `server_not_authenticated` without browser-open/OAuth-url diagnostics.
 - Do not initiate another OAuth/browser sign-in or ask the user to retry without explicit approval. Do not change VPN, account, region, SIM, timezone, or credentials. Do not send anything to Google/OpenAI or support without explicit approval.
 - No code patch or APK build is justified yet. Current r29 plugin import is good; next likely investigation is login-command dispatch/UI exposure, not a syntax patch.
+
+## 2026-12-07 — Antigravity ACP package/UI version differential
+
+### Установленный пакет против опубликованного upstream source
+- На телефоне в текущем runtime r29 установлен пакет `dsh-antigravity-acp@0.3.7`.
+- Для опубликованного upstream commit `dannndouglas/dsh-antigravity-acp@bfd18e3` просмотренный `src/index.ts` соответствует версии 0.3.6 и содержит только регистрацию LLM adapter через `ctx.llm.registerAdapter(...)` и cleanup через `ctx.effect(...)`. В этом файле нет регистрации slash-команд.
+- При этом фактический установленный на телефоне пакет 0.3.7 при mock Cordis activation с выполнением `ctx.effect` зарегистрировал три команды: `antigravity-login`, `antigravity-login-finish`, `antigravity-login-cancel`, а также LLM adapter.
+- Это подтверждённое расхождение между проверенным upstream source 0.3.6 и фактическим установленным bundle 0.3.7. Оно ещё не доказывает ошибку пакета: версии различаются, и пока не установлено, какие именно изменения вошли в 0.3.7, кто добавил команды и каким способом DSH UI должен их показывать/вызывать.
+- Предыдущий smoke test доказывает, что команды добавляются в mock Cordis registry. Он не доказывает, что реальный DSH command UI получает этот registry, отображает эти команды и корректно вызывает их handlers.
+- Ранее полученные журналы показывают server initialization и `server_not_authenticated`, но не содержат маркеров `server_browser_open_requested` или `server_oauth_url_emitted`. Это согласуется с гипотезой, что login flow не был вызван/диспетчеризирован ожидаемым способом, но само по себе не доказывает её: логи могли быть неполными или относиться к другой стадии.
+- Исторические `SyntaxError: Invalid or unexpected token` относятся к старому runtime r22. В r29 все JS-файлы `dist` проходят `node --check`, а модуль успешно импортируется. Не возвращаться к гипотезе текущей синтаксической ошибки без новых доказательств.
+
+### Состояние выяснения DSH command UI
+- Следующая задача — сопоставить API Cordis command registration в установленном DSH runtime с пакетами/модулями command UI и фактическим dispatch path. Проверить, поддерживает ли UI команды, зарегистрированные плагином, и не требуется ли отдельная регистрация/экспорт/команда через native command bridge.
+- Нужно получить и изучить результаты телефонных read-only проверок, поставленных в очередь: `dsh-command-ui-package-inspect-20261207`, `dsh-command-ui-dispatch-search-20261207`, `dsh-antigravity-runtime-index-and-ui-sources-20261207`, `dsh-antigravity-command-registration-smoke2-20261207`. Сначала проверить точный `id` ответа в `gotovo/` и не создавать повторную команду, если исходная ещё выполняется.
+- Сверить полный установленный `dist/index.js` версии 0.3.7 с package metadata, lockfile, source map/исходниками и upstream tag именно 0.3.7, если он доступен. Зафиксировать происхождение команд и их handlers.
+- Не делать вывод, что пользователь ошибочно нажимал вход: пока не установлено, где именно теряется команда/dispatch.
+
+### Геолокация Antigravity — текущая доказательная граница
+- Google ACP ранее действительно ответил `403 PERMISSION_DENIED` с текстом `Detected location: BY` и кодом 1008. Это серверная классификация Google, а не вычисление DSH.
+- В проверенном VPN состоянии IPv4 default route идёт через `tun0`; DSH UID 10406 и Google Play Services UID 10133 входят в VPN UID ranges. IPv4 egress тест из DSH shell определил страну DE. IPv6 default route через VPN недоступен. Эти проверки уменьшают вероятность обычного обхода VPN, но не устанавливают точный egress IP/геосигнал, увиденный конкретным Antigravity backend.
+- Android location-time-zone provider предлагал `Europe/Minsk`; системная временная зона во время отдельного теста была временно `Europe/Berlin`, затем штатно восстановлена (`auto_time_zone=1`, `persist.sys.timezone=Europe/Minsk`). Android timezone suggestion не доказывает, что Antigravity использует системную timezone.
+- ZIP от 7 декабря не содержит свежего ответа Google с `Detected location`; поэтому нельзя утверждать, что Berlin timezone experiment изменил или не изменил серверную геоклассификацию. В ZIP также нет доказательства, что после изменения timezone был выполнен новый browser OAuth flow.
+- Не менять VPN, регион, SIM, системную timezone или аккаунт. Не инициировать новый OAuth flow без явного согласия пользователя. Следующие действия — только read-only исследование UI/dispatch и источника регионального сигнала.
+
+### Решение по изменениям
+- На текущем этапе нет доказанного дефекта, который оправдывает patch или новую APK-сборку.
+- Не исправлять наугад синтаксис ACP, так как r29 import уже проходит. Не менять auth protocol и не трогать Codex.
+- Сначала завершить сопоставление установленного 0.3.7 command registration с DSH UI dispatch. После подтверждения конкретной причины подготовить единый минимальный patch и regression tests; APK — только по ранее установленному правилу итоговой сборки после полного CI.
+
