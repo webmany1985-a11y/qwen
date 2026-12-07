@@ -31,9 +31,9 @@ permissions:
 
 jobs:
   apply-russian-patches:
-    # One explicit final-integration commit may trigger the single release build.
-    # All ordinary source/test pushes remain skipped; manual dispatch stays supported.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]'))) }}
+    # Explicit markers separate regression-only, diagnostic-artifact, and public-release builds.
+    # Diagnostic APKs are uploaded as workflow artifacts and do not create GitHub Releases.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -958,7 +958,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && contains(github.event.head_commit.message, '[final-apk]')) ) }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}
