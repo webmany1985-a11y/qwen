@@ -1988,3 +1988,12 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - To close the remaining source-level gap without building an APK, extended `.github/workflows/antigravity-acp-validate.yml` to clone the exact upstream DSH-Go source commit `6c668d481b67aa5cd25198d48c6a6695013c77a4`, apply `dsh-go-russian/scripts/apply-antigravity-acp.py`, install Flutter 3.47.7 dependencies using the existing lockfile, and run `dart format --output=none` plus `dart analyze` on the three modified Dart files (`model_sheet.dart`, `providers_page.dart`, `hosts_state.dart`).
 - Workflow change commit: `127b42ad145902afa2fc6a72cac14adcebef0774`; run #47782943920. At the time of this note, all ACP/CLI/Android shim checks passed, and the Flutter setup/source-patch/analyzer stage was still in progress. Recheck this run before claiming success.
 - No APK build, install, user OAuth, or credential changes. Continue Gemini-only validation; Codex untouched; ChatGPT Free and Claude remain later phases.
+
+
+## 2026-12-07 — Gemini primary OAuth source validation checkpoint
+
+- User clarified the actual objective: fix the initial Google/Gemini sign-in failure, not tune repeated browser reopening or ask the user to authenticate repeatedly. Keep the work scoped to the first-login failure.
+- Confirmed latest ACP validation workflow run #47782943920 (run ID `47782943920`, job `146506069831`) completed with conclusion `success`. All 11 substantive steps passed, including mandatory OAuth-before-session regression guard, parser/import checks, Android Google URL handoff shim smoke, official Antigravity CLI 1.5.24 OAuth launch smoke, pinned DSH Flutter patch application, Dart formatting check, and `dart analyze` for the modified Dart files.
+- This establishes that the source-level fix for the initial-login short-circuit is syntactically and statically validated and that the official ACP requests oauth-personal and emits the approved Google browser URL through the shim. It does NOT prove that Android actually opens the browser or that a real Google OAuth flow completes on-device.
+- No APK has been built or installed; no Google sign-in or credential access has occurred. Do not frame the work as a repeated-login/reopen fix. Remaining device-level validation is the single initial-login path after one final APK is explicitly authorized by the user, once all source-level review is complete. Do not build now or install without separate permission.
+- Continue Gemini only. Codex remains untouched; do not move to ChatGPT Free or Claude.
