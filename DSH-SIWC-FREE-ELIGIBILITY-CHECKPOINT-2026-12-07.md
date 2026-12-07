@@ -436,3 +436,8 @@ Before APK consideration, add a deterministic client-disconnect regression, inva
 ### 2026-12-07 Browser disconnect retry hardening queued for tests
 
 Implemented a focused source-transform change on commit `668dfe0dbe651a444cebf0d62c32dc873fde638c`: the held loopback callback response is invalidated on premature `close`, emits only the safe diagnostic `callback_response_disconnected`, and `canRedirect()` now requires a live, writable response. Added a regression that disconnects the browser socket while the mocked token exchange is pending, then returns `invalid_grant`; expected behavior is no second authorization attempt and a clean `siwc_invalid_grant` failure. This change is not yet validated. The next commit triggers the tests-only workflow; no APK build is authorized or enabled.
+
+
+### Run #580 — held callback disconnect regression is green
+
+Tests-only run `47829258824` succeeded. The held browser callback response is invalidated on premature socket close, and same-tab retry is permitted only while the response remains live. The regression test disconnects the browser while token exchange is pending, then supplies `invalid_grant`; it confirms no retry redirect is attempted and the flow returns `siwc_invalid_grant`. Exact totals: OAuth/SIWC 83 tests (82 passed, 0 failed, 1 skipped); diagnostics 23 passed; Flutter/localization 131 passed. All build/release steps skipped. No APK was produced. This is a retry-path robustness fix, not a root-cause fix for the initial OpenAI token-endpoint `invalid_grant`.
