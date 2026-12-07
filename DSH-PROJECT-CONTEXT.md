@@ -2394,3 +2394,13 @@ Rechecked current OpenAI Help Center and SIWC OSS error/recovery documentation o
 Impact on DSH diagnosis: this is a material clarification. Free-plan ineligibility may explain why plan-backed inference is unavailable, but the official documented path for a declined/missing plan permission is a successful exchange followed by identity-only/no-inference state—not an authorization_code invalid_grant. Therefore Free eligibility alone is NOT an adequate proven explanation for DSH's first token-exchange HTTP 400. The exact server-side reason remains unknown/unclassified and requires OpenAI Support correlation of the two private request IDs. Do not remove scopes, switch to an unsupported identity-only OSS registration mode, or claim a code fix based on this documentation. Preserve current OAuth request and recovery behavior until the server response is explained.
 
 No user login was attempted, no source code or OAuth scopes were changed, no APK was built, and Codex was not modified.
+
+
+### 2026-12-07 New conformance discrepancy: agent_name_hint display name
+
+A fresh source-level comparison found one small, concrete mismatch not covered in the earlier callback/PKCE audit:
+- OpenAI's current OSS registration guide says `agent_name_hint` must be the app's actual name and used consistently across installations; it is display metadata, not identity: https://developers.openai.com/siwc/token-sharing-open-source/sign-in .
+- Pinned DSH source at `ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` sends `agent_name_hint=dsh-Go` on first registration.
+- The same pinned Android build configuration sets the actual application label to `DSH Go` (or `DSH Go 测试` for side builds), not `dsh-Go`.
+
+This is a confirmed metadata consistency mismatch and should be corrected to the canonical production app name `DSH Go` in the OAuth registration hint before a future first-registration test. It is not established as the cause of the token endpoint's `invalid_grant`: the browser registration already returned an issued client ID and code, and OpenAI describes this hint as display metadata. Do not claim this fixes the primary failure; keep it as a low-risk conformance correction to include with the next properly justified source patch and regression tests. No code change, login attempt, or APK build was made in this audit.
