@@ -427,6 +427,19 @@ jobs:
           tool/engine_auth/siwc-oauth.test.mjs
           tool/engine_auth/usage.test.mjs
 
+      - name: Set up Node 24.22.1 for Android runtime parity
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+
+      - name: Run OAuth bridge and SIWC regression tests on runtime Node
+        working-directory: upstream/app
+        run: >-
+          node --test
+          tool/engine_auth/bridge.test.mjs
+          tool/engine_auth/siwc-oauth.test.mjs
+          tool/engine_auth/usage.test.mjs
+
       - name: Run unified provider diagnostics regression tests
         timeout-minutes: 14
         working-directory: upstream/app
