@@ -473,6 +473,30 @@ test('pending registration storage failure aborts before token exchange', async 
   assert.deepEqual(await f.oauth.status(), OUT)
 })
 
+test('sign-out racing pending registration persistence clears it before any token exchange', async () => {
+  let beginSave, finishSave
+  const saveStarted = new Promise((resolve) => { beginSave = resolve })
+  const saveGate = new Promise((resolve) => { finishSave = resolve })
+  const f = fixture({
+    save: async (value) => {
+      if (value.pendingRegistration === true) {
+        beginSave()
+        await saveGate
+      }
+    },
+    exchange: () => { throw new Error('token exchange must not run after sign-out') },
+  })
+  const flow = signInAs(f.oauth, () => {})
+  await saveStarted
+  const signingOut = f.oauth.signOut()
+  finishSave()
+  await assert.rejects(flow, { code: 'siwc_cancelled' })
+  await signingOut
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.record(), null)
+  assert.deepEqual(await f.oauth.status(), OUT)
+})
+
 test('malformed pending registration fails closed', async () => {
   const f = fixture({ initial: { clientId: CLIENT, pendingRegistration: true, subject: ACCOUNT.subject } })
   await assert.rejects(f.oauth.status(), { code: 'siwc_store_failed' })
@@ -524,7 +548,7 @@ test('missing plan scope retains the identity but never supplies an inference to
 
 # SIWC regression-only validation: explicit account switches retain the prior verified binding.
 
-# [siwc-tests] Browser-disconnect retry hardening and deterministic regression.
+# [siwc-tests] Browser-disconnect and pending-store sign-out race regressions.
 replace_once(
     oauth,
     """      heldResponse = res
