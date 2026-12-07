@@ -2008,3 +2008,14 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Latest ACP validation run #29 (ID `47784705196`, job `146511920014`) passed ACP injection/login guard/parser/Android shim/official CLI smoke and Flutter setup; the final patched DSH source/Dart analysis step was still running at this checkpoint. Recheck before claiming success.
 - Build workflow still checks out DSH source commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`, whereas the no-APK validation workflow currently checks out `6c668d481b67aa5cd25198d48c6a6695013c77a4`. Before the one final APK build, run the no-APK patch/analyzer checks against the exact build source commit too.
 - No APK build/install, Google OAuth, or credential access. Do not start a build until both no-APK validations pass; the user's latest instruction is to proceed independently and only return at the APK stage. Codex remains untouched; Gemini remains the only active provider.
+
+
+## 2026-12-07 — Gemini primary-login preflight passed against exact APK source
+
+- Fixed two CI guard-order/name issues in the validation harness; neither was a Gemini product-code failure. The provider-settings guard now runs after the provider row is actually injected.
+- Final no-APK ACP validation run #32 (ID `47785326028`, job `146514028063`) completed SUCCESS against the exact DSH source commit used by the APK workflow: `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+- All 11 substantive steps passed: ACP patch/injection, mandatory OAuth-before-session regression guard, parser/import checks, Android Google URL handoff smoke, official Antigravity CLI 1.5.24 OAuth launch smoke, Flutter setup, exact DSH patch application, and Dart format/analyzer execution for `model_sheet.dart`, `providers_page.dart`, `hosts_state.dart`, and `packages/dsh_client/lib/src/session_api.dart`. Dart analyzer reported `No issues found!`.
+- Formatter reported two changed files (`model_sheet.dart`, `providers_page.dart`) in check-only mode; the code compiles and analyzer reports no issues. Do not treat this as an auth/runtime failure. Existing build workflow still performs the full app test suite and release build.
+- OAuth command RPC deadline hardening is included: login-start and login-finish commands receive 12 minutes, exceeding pinned ACP's 10-minute official auth deadline; all ordinary command defaults remain unchanged.
+- The APK workflow push event caused by source commits continues to be skipped because the job remains manual-only. No APK has yet been built or installed, and no Google account has been used.
+- Preflight is now complete against the exact APK source revision. The user's latest instruction authorizes proceeding independently until the single final APK build; do not ask them for intermediate approval or initiate any other build. Codex remains untouched; Gemini remains the only active provider.
