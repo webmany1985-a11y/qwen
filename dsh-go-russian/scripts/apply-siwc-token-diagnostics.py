@@ -473,6 +473,12 @@ test('authorization code is preserved byte-for-byte through callback parsing and
     resource: RESOURCE,
   }).toString());
   assert.match(wireBody, /code=opaque%2Bslash%2Fequals%3Dpercent%25amp%26tail/);
+  const nativeRequest = new Request(TOKEN, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ code: opaqueCode }),
+  });
+  assert.equal(await nativeRequest.text(), 'code=opaque%2Bslash%2Fequals%3Dpercent%25amp%26tail');
 });
 
 test('first registration is durably journaled before token exchange', async () => {
