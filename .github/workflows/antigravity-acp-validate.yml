@@ -189,7 +189,9 @@ jobs:
           # that trailing stub so Python can parse the fragment without running it.
           anchor = 'f("etc/apt/apt.conf.d/99dsh-app-proot",'
           block = textwrap.dedent(recipe_patch).rstrip()
-          if not block.endswith(anchor):
+          # The replacement fragment preserves indentation on its final anchor.
+          # Compare the stripped final source line instead of assuming column zero.
+          if not block.splitlines() or block.rstrip().splitlines()[-1].strip() != anchor:
               raise SystemExit("Unexpected end of the Android browser recipe fragment")
           recipe = ast.parse(block + ' None)')
           calls = [stmt.value for stmt in recipe.body
