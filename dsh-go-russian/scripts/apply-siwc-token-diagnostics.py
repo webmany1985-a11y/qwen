@@ -120,7 +120,7 @@ replace_once(
 )
 replace_once(
     oauth,
-    "    if (!selected) url.searchParams.set('agent_name_hint', 'DSH Go')\n    if (reconsent) url.searchParams.set('prompt', 'consent')",
+    "    if (!selected) url.searchParams.set('agent_name_hint', 'dsh-Go')\n    if (reconsent) url.searchParams.set('prompt', 'consent')",
     """    if (!selected) {
       url.searchParams.set('agent_name_hint', 'DSH Go')
     } else {
