@@ -2085,3 +2085,19 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - The observed DSH failure remains HTTP 400 `invalid_grant` at the first authorization-code → token exchange. Given the Free account confirmation and the source audit finding no proven client_id/redirect_uri/PKCE/form mismatch, plan eligibility is now the leading explanation, but the exact server-side reason remains unconfirmed because the response did not expose a specific eligibility error.
 - Do not ask the user to repeat login or perform a paid-plan test. Do not build or install an APK to test this hypothesis. Do not alter OAuth protocol parameters, use Codex/API keys as substitutes, or attempt to bypass plan restrictions.
 - Product conclusion: do not promise that a ChatGPT Free account can use ChatGPT plan entitlement inside DSH through SIWC. Keep identity authentication conceptually separate from plan-backed model access. If the project needs a supported Free-tier path, investigate only an officially documented integration/entitlement route; otherwise report the limitation plainly.
+
+
+## УТОЧНЕНИЕ SIWC FREE И INVALID_GRANT — 2026-12-07
+
+Проверены актуальные официальные документы OpenAI (Help Center обновлён 6 дней назад; SIWC Developer Docs):
+- Любой аутентифицированный ChatGPT-пользователь, включая Free, может использовать Sign in with ChatGPT для identity sign-in.
+- OpenAI отдельно указывает, что доступ к ChatGPT plan usage в participating apps требует Go, Plus, Pro или Business; open-source tools остаются доступны всем ChatGPT users.
+- SIWC errors-and-recovery предписывает: если OAuth exchange успешен, но в результате нет scope `chatgpt.tokens.use.direct`, сохранить identity sign-in, пометить plan usage disabled и не выполнять inference по этому пути. Значит, отсутствие plan entitlement не должно автоматически трактоваться как причина HTTP 400 `invalid_grant` на первом code→token exchange.
+- Предыдущая гипотеза «Free plan сам по себе объясняет invalid_grant» была слишком сильной и неподтверждённой. Free объясняет отсутствие права на ChatGPT plan inference, но не объясняет сбой token exchange.
+- Ведущий дефект снова следует искать в первой token exchange transaction / серверной OAuth grant validation: точное значение ошибки пока неизвестно. Уже проверенные DSH PKCE, client_id, redirect_uri, state и form-поля повторно наугад не менять.
+- Следующий безопасный шаг — аудит диагностик/patches DSH и сравнение с актуальными официальными требованиями, особенно обработку successful identity-only token response и отсутствующего `chatgpt.tokens.use.direct`. Не запрашивать повторный login и не собирать APK ради проверки; не просить пользователя покупать платный план.
+- Источники:
+  https://help.openai.com/en/articles/20001410-sign-in-with-chatgpt
+  https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+  https://developers.openai.com/siwc/quickstart
+  https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
