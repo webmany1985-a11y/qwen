@@ -2573,3 +2573,24 @@ Run #584 / GitHub Actions `47834898791` completed successfully on transform comm
 Results: OAuth bridge + SIWC suite — 84 tests, 83 passed, 0 failed, 1 skipped; provider diagnostics — 23 passed; Russian localization/Flutter regression — 131 passed. Patch application and transform validation passed. All Antigravity integration, runtime build, APK build, verification, upload and release steps were skipped. No APK was built or published.
 
 The metadata correction is now validated in the effective patched source. It is only protocol metadata consistency; the initial server-side authorization-code `invalid_grant` remains unexplained. No device login was attempted. Official contract: https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
+
+
+## SIWC progress — run #586 and current official contract review (2026-12-07)
+
+**Tests-only run #586:** workflow run `47835594504`, commit `88b01b0a7184db381ff997f4f3e44041e61203a0`, SUCCESS.
+- All 113 patches applied; SIWC transformed-source guard passed.
+- OAuth bridge + SIWC: 84 tests, 83 passed, 0 failed, 1 skipped.
+- Unified provider diagnostics: 23 passed.
+- Flutter/localization: 131 passed.
+- The run included SIWC callback trace and log-redaction assertions. The bridge test deliberately supplies private `state`, `id_token_hint`, and `login_hint` values and verifies they do not appear in logs.
+- All runtime integration, Android runtime build, APK build, verification, upload and release steps were skipped. No APK.
+
+**Canonical SIWC metadata and reauthorization contract — official docs rechecked 2026-12-07:**
+- OpenAI's current Registration and sign-in guide says the first dynamic registration must send the app's actual name in `agent_name_hint`, consistently; use `dynamic_agent_client` only for first registration; save and reuse the issued client ID; preserve the same `ext_agent_host_id`.
+- For returning sign-in, send the retained ID token as `id_token_hint` and optionally the validated account email as `login_hint`. The ID-token hint may be expired; it identifies the account and is not an authenticated session. Omit it after explicit sign-out.
+- The DSH transform now emits `agent_name_hint=DSH Go`, reuses the issued client ID, and retains/sends verified identity hints on reauthorization. Explicit sign-out removes the retained ID-token hint. The bridge's safe logging test confirms the hints are not written to diagnostic logs.
+- The exact source-match anchor remains upstream's old literal `dsh-Go`; the generated patched runtime value and test expectation are `DSH Go`. Do not change the anchor without changing upstream source too.
+
+**Plan eligibility nuance:** the current OpenAI Help Center (updated 2026-12-01) says supported open-source tools remain available to all ChatGPT users, while the OpenAI Cookbook and SIWC Quickstart describe ChatGPT plan usage for eligible Plus/Pro users. These statements describe different scopes/availability and should not be collapsed into a claim that Free categorically causes `invalid_grant`. In any case, the observed failure happens at authorization-code exchange before DSH can inspect granted scopes. Therefore plan tier remains an unproven possible admission factor, not a demonstrated cause of the first HTTP 400 `invalid_grant`.
+
+**Current conclusion:** local protocol metadata, callback handling, token-exchange request shape, and persistence/lifecycle regression checks are passing in CI. The original server-side `invalid_grant` still has no proven client-side root cause. No device retry requested; no support case submitted; no APK built.
