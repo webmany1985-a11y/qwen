@@ -203,3 +203,23 @@ Official reference sources:
 - https://github.com/openai/sign-in-with-chatgpt-devkit/blob/main/packages/local/test/authorization.test.mjs
 
 No DSH source or tests changed. No APK/device action.
+
+
+## Critical scope-availability correction — 2026-12-07
+
+The previous section's suggestion that DSH can simply offer a separate pure identity-only authorization mode in its OSS dynamic-registration flow was too broad and is corrected here.
+
+OpenAI's current Quickstart gives a generic identity-only scope recipe (`openid profile email`), but OpenAI's dated OSS cookbook (Sep 28, 2026; author identified as OpenAI) explicitly states the availability boundary:
+- ChatGPT plan usage is available to open-source projects and local personal projects.
+- Identity-only integration is currently offered only to a select group of commercial partners.
+Source: https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt (lines 956–960).
+
+The supported OSS case is different: request the full OSS permission set, let the user choose whether to grant ChatGPT plan usage, then inspect the scopes actually granted. OpenAI's OSS Errors and recovery says that **after a successful OAuth exchange**, if the result contains a valid ID token but lacks `chatgpt.tokens.use.direct`, retain the sign-in and mark plan usage disabled; do not proceed to inference. Source: https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery (lines 962–967). The OSS registration guide separately defines the identity and plan scopes and says a valid ID token alone does not authorize plan usage: https://developers.openai.com/siwc/token-sharing-open-source/sign-in (lines 985–1007).
+
+Implications for DSH:
+1. Do NOT implement or advertise a user-selectable OSS flow that requests only `openid profile email` unless OpenAI explicitly confirms that DSH's OSS dynamic-client registration is allowed to use that identity-only product path. Current public availability documentation says it is not generally available to OSS projects.
+2. It remains correct and necessary for DSH to handle the **successful-exchange / reduced-grant** case: valid ID token, returned scopes without plan permission, and potentially no access/refresh credentials. The official OpenAI DevKit's `tokenFields()` explicitly allows the no-access-token branch only when returned scopes omit `offline_access` and `chatgpt.tokens.use.direct`; it retains identity without inference credentials. The DSH parser currently requires an access token and cannot model that state.
+3. This reduced-grant handling is not an automatic fallback after HTTP 400 `invalid_grant`. OpenAI's OSS recovery instruction applies only after a successful exchange. The user's observed first code-exchange HTTP 400 remains a separate unresolved server-side failure.
+4. The most useful DSH engineering task, if pursued, is not a second OAuth scope mode. It is to support the official OSS result state after successful exchange: verified identity retained, no plan access, no fabricated credentials, inference blocked. Add tests for both (a) valid identity-only result after successful exchange with returned scopes excluding plan scopes, and (b) full plan grant. Keep current authorization request contract and invalid_grant retry unchanged.
+
+This correction supersedes the earlier "separate explicit identity-only mode" recommendation in this checkpoint. No DSH source or tests changed; no APK built or installed; no device login attempted.
