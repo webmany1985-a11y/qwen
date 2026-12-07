@@ -2131,3 +2131,24 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 ## Последний технический вывод — 2026-12-07
 
 Проверен Android SIWC secure-store bridge: host ID генерируется UUIDv4 один раз, сохраняется в AtomicFile внутри Android noBackupFilesDir, проверяется при чтении и не генерируется заново при каждом запуске. OAuth grant отдельно шифруется AES-GCM ключом Android Keystore. Это исключает гипотезу о случайной смене host ID между попытками при сохранённом приложении/данных. Новый socket address/secret при каждом запуске — только локальный IPC endpoint, не OAuth host ID. Протокольные параметры не менять.
+
+
+## Дополнительный аудит повторного SIWC grant и диагностики — 2026-12-07
+
+Проверены фактические patch-файлы репозитория и post-patch transform, а не только upstream-версия: patches/0101–0104, scripts/apply-siwc-token-diagnostics.py, scripts/apply-siwc-callback-trace.py и точка передачи diagnostic в bridge.mjs.
+
+Patch 0104 подтверждает поведение цикла authorize(): после первого siwc_invalid_grant код отбрасывается, selected ??= { clientId } сохраняет выданный oaiapp_... ID в памяти текущего вызова, затем выполняется ровно одна новая авторизация с этим ID. Для новой попытки создаются новые state/nonce/PKCE verifier. Вторая ошибка завершает вызов.
+
+В retry-блоке нет сохранения registration/clientId в store. Grant записывается только после успешного token exchange, разбора token set и проверки identity (store.save(next)). Следовательно, если обе попытки завершаются ошибкой, выданный client ID теряется после завершения вызова/процесса; следующая независимая авторизация может снова начать с dynamic_agent_client. Это подтверждённый недостаток долговременного сохранения регистрации относительно требования спецификации сохранять issued client ID для последующих авторизаций.
+
+Важно: это НЕ объясняет первый HTTP 400. Внутренний retry в том же вызове уже использует выданный ID, поэтому отсутствие долговременного сохранения не может быть причиной самого первого code→token отказа. Оно может приводить к потере client binding между отдельными неуспешными сессиями и осложнять последующие попытки. Не исправлять без отдельного безопасного дизайна хранения registration-only metadata и regression tests.
+
+Диагностический transform безопасно классифицирует форму OAuth error (string/object), ограниченный error code, несколько типов причины только по error_description и request ID из openai-request-id/x-request-id. Сам текст описания не логируется; сырой code/verifier/token/cookie не логируются.
+
+В уже имеющихся фактических отказах ответ имел shape=string, code=invalid_grant, reason=unclassified; это означает, что сервер вернул строковую ошибку без пригодного описания причины. Диагностический transform не скрывает известное описание: в ответе его не было. Request IDs остаются единственной полезной server-side корреляцией: 620091df-49b4-4f08-9c78-74de6447ecb8, d8d4724d-6f20-411a-82a5-2bec803b145d.
+
+Patch 0101/0103/0104 диагностируют callback, token exchange, identity verification и сохранение grant отдельными безопасными событиями. По сохранённым логам первичный callback был принят, отказ был на token endpoint; оснований переносить причину на callback parsing или Android browser handoff нет.
+
+Нового доказанного дефекта, объясняющего именно первый invalid_grant, не найдено. Долговременное сохранение issued client ID — отдельная подтверждённая зона улучшения, но не первопричина текущего первого отказа. Не менять PKCE/redirect/client_id/resource наугад.
+
+Действия: APK не собирался, устройство не трогалось, повторный вход не запрашивался, VPN и Codex не менялись. Следующий шаг — сверить фактический журнал попыток по событиям token_exchange_invalid_grant_retry и token_exchange_failed_invalid_grant (без секретов), затем отдельно спроектировать durable registration metadata, если это не затрагивает сохранённые токены/identity. Для причины первого отказа всё ещё требуется OpenAI-side объяснение по request ID или новая серверная диагностика.
