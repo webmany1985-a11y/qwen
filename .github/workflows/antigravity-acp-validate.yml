@@ -7,6 +7,7 @@ on:
     paths:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
       - 'dsh-go-russian/scripts/smoke-android-browser-shim.mjs'
+      - 'dsh-go-russian/scripts/smoke-agy-acp.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
@@ -210,3 +211,23 @@ jobs:
           print("EXACT_ANDROID_BROWSER_SHIM_EXTRACTED")
           PY
           node dsh-go-russian/scripts/smoke-android-browser-shim.mjs "$RUNNER_TEMP/dsh-android-xdg-open"
+
+      - name: Exercise official Antigravity ACP OAuth browser launch without an account
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=1.5.24
+          archive="$RUNNER_TEMP/agy-cli-$version.tar.gz"
+          url="https://github.com/google-antigravity/antigravity-cli/releases/download/$version/agy_cli_linux_x64.tar.gz"
+          expected_sha256=65bbc9ed7e880eece4a7ff8a81c16fd7f469010384080708a531cf3f1fe1520e
+          curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 600 "$url" -o "$archive"
+          echo "$expected_sha256  $archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/agy-cli"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/agy-cli" --no-same-owner
+          agy_bin="$(find "$RUNNER_TEMP/agy-cli" \\( -type f -o -type l \\) -name antigravity -print -quit)"
+          if [[ -z "$agy_bin" ]]; then
+            echo "Official Antigravity CLI archive has no antigravity executable" >&2
+            exit 1
+          fi
+          chmod 0755 "$agy_bin"
+          node dsh-go-russian/scripts/smoke-agy-acp.mjs "$agy_bin"
