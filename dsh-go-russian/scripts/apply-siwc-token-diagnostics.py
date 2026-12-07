@@ -405,7 +405,38 @@ replace_once(
 )
 
 
-pending_tests = r"""test('first registration is durably journaled before token exchange', async () => {
+replace_once(
+    tests,
+    "    calls.push({ url, form })",
+    "    calls.push({ url, form, body: options.body?.toString() })",
+    "capture exact serialized OAuth request body for byte-preservation regression",
+)
+
+pending_tests = r"""
+test('authorization code is preserved byte-for-byte through callback parsing and form serialization', async () => {
+  const opaqueCode = 'opaque+slash/equals=percent%amp&tail';
+  let nonce;
+  const f = fixture({ exchange: (form) => {
+    assert.equal(form.code, opaqueCode);
+    return Response.json(tokens(nonce));
+  } });
+  assert.deepEqual(await signInAs(f.oauth, (auth) => {
+    nonce = auth.searchParams.get('nonce');
+  }, { client_id: CLIENT, code: opaqueCode }), IN);
+  const tokenCall = f.calls.find(({ url }) => url === TOKEN);
+  assert.equal(tokenCall.form.code, opaqueCode);
+  assert.equal(tokenCall.body, new URLSearchParams({
+    grant_type: 'authorization_code',
+    client_id: CLIENT,
+    code: opaqueCode,
+    code_verifier: tokenCall.form.code_verifier,
+    redirect_uri: tokenCall.form.redirect_uri,
+    resource: RESOURCE,
+  }).toString());
+  assert.match(tokenCall.body, /code=opaque%2Bslash%2Fequals%3Dpercent%25amp%26tail/);
+});
+
+test('first registration is durably journaled before token exchange', async () => {
   let nonce
   const pending = { clientId: CLIENT, pendingRegistration: true }
   const f = fixture({ exchange: () => {
