@@ -103,3 +103,16 @@ App: DSH Go Android, version 1.4.1; ChatGPT account plan: Free; flow: Sign in wi
 Источники: https://github.com/openai/sign-in-with-chatgpt-devkit/issues/5; https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions (документированный refresh contract).
 
 Никаких изменений исходников, тестов, APK или действий на устройстве не делалось.
+
+
+## Сильное совпадение: Pi #10300 — Free account, authorization-code invalid_grant — 2026-12-07
+
+Полностью прочитан https://github.com/earendil-works/pi/issues/10300. Это прямой аналог по стадии: callback завершён, затем первый `grant_type=authorization_code` token exchange возвращает HTTP 400 `invalid_grant`; отказ возникает до ID-token verification и credential storage. Это не refresh issue.
+
+Автор первоначального отчёта сообщил, что аккаунт был Free; после upgrade до Plus и повторного входа авторизация сработала. Позже другой участник написал, что у него тоже не работает на Free. Однако maintainer Pi справедливо отметил: `invalid_grant` сам по себе не доказывает plan eligibility и не позволяет локально объявлять любой Free account причиной; сервер может отвергать grant и по другим причинам. Сторонний upgrade-result — сильная корреляция, не универсальная серверная гарантия.
+
+Это самое точное публичное совпадение с DSH на данный момент и делает Free eligibility наиболее вероятной гипотезой для нашего конкретного случая. Официальный SIWC Quickstart указывает Plus/Pro eligibility для open-source plan-backed usage; DSH запрашивает полный plan-sharing scope set, а не только generic identity scopes. Free identity-only sign-in и ChatGPT plan-sharing inference — разные функции. Не делать silent scope downgrade после invalid_grant.
+
+Рекомендованная следующая работа в DSH — проверить и улучшить error-to-UI diagnostics для authorization-code invalid_grant: объяснить, что token endpoint отклонил обмен; для Free в plan-sharing flow eligibility является возможной причиной, но не подтверждённой; не утверждать категорично, что upgrade обязателен. Перед изменением проверить исходный error mapping и тесты. Альтернативное серверное доказательство — приватная корреляция уже сохранённых request IDs в OpenAI Support. Никаких повторных входов.
+
+Источник: https://github.com/earendil-works/pi/issues/10300 (полный issue, включая комментарии 2–15); официальный контракт: https://developers.openai.com/siwc/quickstart и https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
