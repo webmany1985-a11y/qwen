@@ -421,3 +421,6 @@ Tests-only run #573 / `47827421169` is currently in progress. The patch applicat
 Tests-only run #573 / `47827421169` completed successfully on `17625f0234d0fd677fe0c4ceb86bf8579ecf2f51`. Patch application, ARB/XML validation, OAuth bridge + SIWC regression suite, unified provider diagnostics tests, and Russian localization tests all passed. The added secure-store failure case is now verified: if persisting the pending-registration record fails, the flow aborts before a TOKEN request, writes no partial record, and remains signed out. All runtime/APK build, verification, upload, and release steps were skipped; no APK was produced.
 
 Together with #572, this gives two consecutive green tests-only validations of the pending-registration hardening. It is not proof that the OpenAI server-side first-exchange `invalid_grant` is fixed and is not a real-device login test. Continue auditing persistence lifecycle edges before any APK build; do not ask for another sign-in attempt yet.
+
+
+Detailed run #573 totals from the job log: OAuth bridge + SIWC suite — 82 tests, 81 passed, 0 failed, 1 skipped; provider diagnostics — 23 passed; Russian localization and remaining Flutter regression command — 131 passed. The job's build/runtime/release steps were all skipped.
