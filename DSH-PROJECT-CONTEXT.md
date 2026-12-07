@@ -2723,3 +2723,30 @@ No source code or OAuth scopes changed in this review. No APK built. No sign-in 
 ## 2026-12-07 — official DevKit differential audit
 
 Completed a field-by-field comparison of pinned DSH Go SIWC with OpenAI's official local DevKit. The core first-exchange fields match: authorize/token endpoints (also confirmed against current public OpenID discovery), dynamic then issued client ID, exact scope/resource, S256 PKCE, loopback callback and same redirect URI, stable host ID, and URL-encoded authorization-code form. Two baseline gaps were already fixed by the effective transform and tested: durable pending client-ID persistence before exchange and canonical `agent_name_hint='DSH Go'`. Reauthorization hints (`id_token_hint`/`login_hint`) are also in the current transform for previously verified accounts. The remaining code-level delta is hardcoded authorize/token/JWKS endpoints vs official discovery-based endpoint resolution; current discovery returns exactly the same endpoints, so this is not a demonstrated cause of the 400. CI #591 passed 85 tests with 0 failures and 1 skip on Node 22, and the Node 24.22.1 suite, 23 provider diagnostics tests, and 131 localization tests also passed. No APK built and no live OAuth attempt or support request was made. Full audit: DSH-SIWC-OAUTH-DIFFERENTIAL-AUDIT-2026-12-07.md.
+
+
+## 2026-12-07 — успешная итоговая ARM64 APK-сборка и GitHub Release #596
+
+Сборка и публикация завершены успешно. Workflow run #596, ID `47884037350`, commit `c16233d962e1dc43d8b396d731296f6c0c87a0c7`; job `146856148841`. Все 40 основных шагов завершились success:
+- все 113 патчей применены; SIWC transformed-source guard прошёл;
+- OAuth/bridge и SIWC regression tests прошли под Node 22 и Node 24.22.1;
+- provider diagnostics и русская локализация прошли;
+- Android runtime собран, ACP/browser/auth smoke checks прошли;
+- AGP mirror probe и Gradle release build прошли;
+- Android runtime engine-upgrade regression и packaged ACP browser handoff проверки прошли;
+- APK integrity/SHA-256 и проверка SIWC diagnostic markers внутри APK прошли;
+- artifact upload и GitHub Release publication прошли.
+
+Опубликованный Release:
+https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47884037350
+
+Прямая загрузка APK:
+https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47884037350/app-arm64-release.apk
+
+SHA256SUMS:
+https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47884037350/SHA256SUMS
+
+GitHub release asset metadata подтверждает APK размером 306,909,370 bytes, SHA-256:
+`c6dd523ba262e97020ef6e15d1e549e1407b26479cec1f6b75239a06973052dc`.
+
+APK — DSH Go 1.4.1 Russian ARM64 side-by-side test build, package `io.github.ccch1mneyyy.dsh_app.test`, подписан persistent integration key и не заменяет официальное приложение. Это проверенный build/release, но успешная упаковка не доказывает, что первоначальный OpenAI SIWC token exchange `invalid_grant` устранён: причина серверного HTTP 400 остаётся неизвестной. Не заявлять, что OAuth sign-in исправлен. Пользователь теперь может установить этот APK и выполнить целевую проверку первичного входа, если решит продолжить. Никаких запросов в OpenAI не отправляли; Support не контактировали.
