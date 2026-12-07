@@ -86,3 +86,20 @@ Do not present the issue thread as proof that upgrading resolves DSH. The Free-p
 
 ## Support-ready incident facts (not submitted)
 App: DSH Go Android, version 1.4.1; ChatGPT account plan: Free; flow: Sign in with ChatGPT / open-source SIWC; stage: first authorization-code exchange after a successful browser callback and accepted state; endpoint: POST https://auth.openai.com/api/accounts/oauth/token; response: HTTP 400, error code invalid_grant, response body is string-shaped and contains no useful error_description; no token or verified identity is saved. The local diagnostic trace includes two request IDs, retained privately by the user. Ask Support to correlate those request IDs and clarify whether the rejection is caused by account/plan entitlement, dynamic client registration, authorization-code validation, or another server-side policy. Explicitly note that the app follows the published issued-client-ID retry rule and that the request IDs should be provided privately in the support case, never in a public issue.
+
+
+## Проверка официального OpenAI SIWC DevKit: отдельная массовая ошибка refresh — 2026-12-07
+
+Найден и прочитан открытый issue в официальном репозитории OpenAI DevKit: https://github.com/openai/sign-in-with-chatgpt-devkit/issues/5 (создан 2026-10-04, последнее обновление 2026-10-19).
+
+В нём несколько независимых клиентов (официальный `@siwc/local` DevKit, Codegraff, T3 Code, pi) сообщают HTTP 400 `invalid_grant` на `grant_type=refresh_token`, в том числе на первый refresh токенов, выданных успешным authorization-code exchange. Один live reproduction показывает authorization_code → HTTP 200, а первый refresh спустя примерно час → HTTP 400 с `error_reason=refresh_token_invalidated`. Другой пользователь описывает корреляцию: refresh проходил при активной работе, но падал после нескольких часов простоя; это наблюдение сообщества, не установленная серверная причина. В комментариях есть подтверждение проблемы у Pro account.
+
+Это важно как независимое свидетельство, что у SIWC dynamic-client/token-sharing есть серверные проблемы с жизненным циклом токенов даже у платных аккаунтов и в официальном DevKit. Это дополнительно предостерегает от объяснения всех invalid_grant одним только Free-планом.
+
+Но этап ошибки другой: issue #5 — refresh_token grant ПОСЛЕ успешного первичного входа. У DSH текущий инцидент — первый authorization_code grant сразу после callback. Не переносить refresh_token_invalidated или гипотезу idle timeout на наш первый code exchange. Issue #5 не объясняет и не решает DSH primary invalid_grant.
+
+Публичного подтверждения, что OpenAI исправила issue, в просмотренной истории нет. Не менять refresh или authorization flow на основании этого issue. Ссылку и факты сохранить для контекста при обращении в Support; чужие request IDs не нужны и не публиковать.
+
+Источники: https://github.com/openai/sign-in-with-chatgpt-devkit/issues/5; https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions (документированный refresh contract).
+
+Никаких изменений исходников, тестов, APK или действий на устройстве не делалось.
