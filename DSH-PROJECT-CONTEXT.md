@@ -2683,3 +2683,38 @@ Commits #589 and #590 were cancelled when later commits superseded them; their c
 The following client-side hypotheses now have explicit source audits and passing regression tests: callback parsing and one-time consumption; duplicate callback rejection; no concurrent SIWC sign-in/token exchange; PKCE verifier scope; callback code preservation with URL/form reserved characters; native Node Fetch Request form serialization; Node 24.22.1 compatibility; exact client ID/redirect/resource fields. This still does not prove what the real OpenAI server received from a physical Android device, and does not establish why OpenAI returned `invalid_grant`.
 
 No production OAuth protocol field was changed in this follow-up; only test instrumentation and the tests-only workflow were extended. No Support message was sent. No APK was built. Do not ask the user to retry sign-in yet.
+
+
+## 2026-12-07 follow-up — review of proposed identity-only / plan-sharing split
+
+Reviewed the Claude draft against the pinned effective SIWC implementation, its tests, and current OpenAI documentation. Do not start a parallel identity-only OAuth flow yet.
+
+### Existing implementation already separates identity from plan inference
+
+The pinned app/assets/engine/auth/siwc/oauth.mjs already implements the essential security split:
+- hasPlanPermission(scopes) requires both chatgpt.tokens.use.direct and resource.invoke.
+- accountStatus(grant, registration) reports signedIn: true independently from planEnabled.
+- access() refuses to return an inference token when the plan scopes are missing (siwc_plan_permission_missing).
+- A successful authorization response with identity scopes only is retained as a signed-in account; the regression test named 'missing plan scope retains the identity but never supplies an inference token' explicitly proves this.
+- Refresh scope loss also keeps the account signed in, disables inference, and emits the grant-loss notification once.
+- Credential data is stored in the protected SIWC store; public status exposes identity/status and planEnabled, not credentials. Model access is gated separately.
+
+These are already covered in app/tool/engine_auth/siwc-oauth.test.mjs around lines 295–304 and 386–428. Tests-only CI #591 ran the suite successfully under Node 22 and Node 24.22.1.
+
+### Why a new standalone Identity button/flow is not justified yet
+
+OpenAI's current Quickstart says identity-only clients request openid profile email, while plan-sharing clients additionally request Responses API scopes. However, the OpenAI Cookbook dated 2026-09-28 explicitly says identity-only integration is currently offered only to a select group of commercial partners; the Quickstart describes SIWC as a limited trial and separately says plan usage is available to open-source partners. The OSS plan-sharing registration guide documents identity scopes plus optional plan scopes in the same open-source authorization contract.
+
+Therefore a new DSH identity-only registration path that removes the plan scopes may not be enabled for an OSS app like DSH Go. Do not assume it will work or use it to bypass the current first-exchange invalid_grant.
+
+Official references:
+- https://developers.openai.com/siwc/quickstart
+- https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt
+- https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+
+### Decision
+
+Claude's architectural principles (separate identity state, plan permission, credential protection and inference guard) are valid, but most required runtime behavior is already present in the pinned implementation and has regression coverage. A new UI mode and duplicated storage model would add risk without explaining or fixing the first token-exchange HTTP 400 invalid_grant.
+
+No source code or OAuth scopes changed in this review. No APK built. No sign-in attempted. Continue root-cause work on the initial authorization-code exchange; keep identity-only scope behavior as an existing tested capability for a successful token response that lacks plan permission.
