@@ -33,7 +33,7 @@ jobs:
   apply-russian-patches:
     # One explicit final-integration commit may trigger the single release build.
     # All ordinary source/test pushes remain skipped; manual dispatch stays supported.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[final-apk]')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -423,7 +423,7 @@ jobs:
           test/tavern/tavern_session_usage_test.dart
 
       - name: Integrate official Antigravity ACP Android provider
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -433,7 +433,7 @@ jobs:
           python3 -m py_compile upstream/runtime/lib/rtbuild.py
 
       - name: Upload integrated source tree
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-russian-upstream-integrated
@@ -442,7 +442,7 @@ jobs:
           retention-days: 7
 
       - name: Cache verified runtime downloads
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         uses: actions/cache@v4
         with:
           path: upstream/runtime/.cache
@@ -450,13 +450,13 @@ jobs:
           restore-keys: dsh-runtime-v1-
 
       - name: Build arm64 Android runtime
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         run: runtime/build-runtime.sh arm64-v8a
         timeout-minutes: 60
 
       - name: Verify Antigravity ACP provider in Android runtime
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -570,7 +570,7 @@ jobs:
           PY
 
       - name: Smoke-test Android browser shim without launching a browser
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -588,7 +588,7 @@ jobs:
           node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-android-browser-shim.mjs" "$RUNNER_TEMP/xdg-open-android-smoke"
 
       - name: Smoke-test official Antigravity CLI ACP initialization
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -608,7 +608,7 @@ jobs:
           AGY_CLI_DISABLE_AUTO_UPDATE=1 node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-agy-acp.mjs" "$agy_bin"
 
       - name: Install host-architecture DSH for auth smoke
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -624,7 +624,7 @@ jobs:
             --userconfig "$RUNNER_TEMP/empty-user-npmrc" --globalconfig "$RUNNER_TEMP/empty-global-npmrc"
 
       - name: Smoke-test auth bridge against real DSH runtime
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -634,7 +634,7 @@ jobs:
           node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
 
       - name: Install pinned Android NDK
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -643,7 +643,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
 
       - name: Configure persistent Android release signing key
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream/app/android
         shell: bash
         env:
@@ -677,7 +677,7 @@ jobs:
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Configure resilient Maven repositories for every Gradle build
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -727,7 +727,7 @@ jobs:
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
       - name: Build release arm64 APK with transient-network retries
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -751,7 +751,7 @@ jobs:
         timeout-minutes: 60
 
       - name: Run Android runtime engine-upgrade regression tests
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream/app/android
         shell: bash
         run: |
@@ -771,7 +771,7 @@ jobs:
           ./gradlew ":app:$TASK" --no-daemon
 
       - name: Verify packaged ACP browser handoff runtime
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -843,7 +843,7 @@ jobs:
           PY
 
       - name: Verify APK and calculate SHA-256
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -854,7 +854,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Verify SIWC diagnostics inside release APK
-        if: ${{ !inputs.tests_only }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -910,7 +910,7 @@ jobs:
           PY
 
       - name: Upload Russian DSH Go APK
-        if: ${{ !inputs.tests_only && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-1.4.1-russian-arm64-apk
@@ -921,7 +921,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
-        if: ${{ !inputs.tests_only && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}
