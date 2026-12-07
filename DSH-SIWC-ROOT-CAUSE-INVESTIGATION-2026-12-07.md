@@ -51,3 +51,29 @@ The upstream happy-path test uses a simple literal `mock-code`. It validates ver
 ## Important distinction
 
 A green mocked test suite establishes internal behavior against mocks; it does not prove that the real OpenAI server accepts the request or that Android runtime's fetch transport matches the mock. The root cause is not yet known.
+
+
+## 2026-12-07 investigation update — callback/code path and CI #588
+
+Pinned upstream source plus effective patches were reviewed further:
+- The effective same-tab browser session (patch 0107) sets a single `pending` callback record per authorization iteration. On the first accepted callback it clears `pending` before extracting/validating the remaining parameters and resolving the callback promise. A later callback cannot resolve the same iteration; it is classified as a duplicate. This guards duplicate callback delivery.
+- The accepted callback's code is taken once from `URLSearchParams.get('code')`; no explicit trim, manual percent-decoding, or string rewrite was found between that point and `exchange()`.
+- The token request body is built as `new URLSearchParams(form)`, with POST and `application/x-www-form-urlencoded`. The authorization-code form contains the issued callback client ID, code, matching PKCE verifier, and exact loopback `redirectUri`; `resource=https://api.openai.com/v1` is appended by `exchange()`.
+- `createSiwcOAuth.signIn()` rejects a second concurrent sign-in while `signInController` is occupied and serializes the authorization writer. The bridge replaces/cancels a prior UI attempt, while OAuth serialization prevents simultaneous code exchanges. No obvious duplicate exchange or verifier-scope bug was found in the inspected path.
+- Android auth wiring passes `globalThis.fetch` directly into `createSiwcOAuth`; no SIWC-specific Android fetch wrapper was found in the checked source. The Android process clears the inherited environment before adding manifest/guest/launch settings. This does not substitute for inspecting the exact running device environment or a real HTTP capture.
+- These source checks narrow the search but do not prove the actual request bytes observed by OpenAI or explain the server rejection.
+
+### Authorization-code encoding regression and CI
+
+A new regression was added to the source transform to exercise an opaque authorization code containing `+`, `/`, `=`, `%`, and `&`. It asserts exact value preservation from callback query parsing into the form fields and exact URL-encoded body serialization.
+
+- Run #587 / `47838713259` / commit `b1f8bb069dc517e0dc6351f267d9c813c03d6a86`: the new encoding regression passed, but two pre-existing revocation tests failed because the first version of the test instrumentation added a `body` property to every shared `calls` snapshot, breaking exact deep-equality assertions. This was a test-fixture instrumentation issue, not a production OAuth failure.
+- Corrected the fixture to keep serialized request bodies in a separate `bodies[]` array, preserving the existing `calls[]` shape.
+- Run #588 / `47839110114` / commit `e1cb030587bdb2dbe44b94cb115fdfa67eb7fb8e`: SUCCESS. Patch application and SIWC source guards passed. OAuth bridge + SIWC suite: 85 tests, 84 passed, 0 failed, 1 skipped. Unified provider diagnostics: 23 passed. Flutter/localization regression: 131 passed. Runtime/APK build, verification, upload and release steps were skipped. No APK was built.
+- The new test verifies JavaScript URLSearchParams round-trip and the serialized form body in the mocked fetch seam. It is not a real Android-device capture and not a real OpenAI endpoint acceptance test.
+
+### Current conclusion / next direction
+
+No confirmed defect has yet been found in callback parsing, duplicate callback protection, concurrent sign-in serialization, PKCE verifier scope, or URL-encoded code preservation. Do not patch these protocol fields speculatively.
+
+Continue by auditing the effective runtime launch path and exact Android Node 24.22.1 network/fetch behavior, then consider a safe test seam that records only non-secret request metadata (never authorization code, verifier, tokens, state, nonce, or full body) if actual-device evidence becomes available. Do not ask the user to retry sign-in yet. No support escalation; no APK build.
