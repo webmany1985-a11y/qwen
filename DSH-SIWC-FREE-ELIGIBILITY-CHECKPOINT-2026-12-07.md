@@ -43,3 +43,16 @@ Inspect whether the DSH sign-in UX and OAuth request should explicitly separate 
 3. Expose a clear disabled-plan status in the UI/provider diagnostics.
 4. Never retry the same rejected token exchange blindly or bypass OpenAI eligibility.
 5. Add regression tests for identity-only token response and plan-enabled token response before any source edit.
+
+
+## Additional current Help Center clarification (checked 2026-12-07)
+The Help Center article "Using your ChatGPT plan in other apps and sites" (updated six days ago) explicitly says:
+- Anyone can sign in to participating apps with ChatGPT.
+- Plan usage for participating commercial apps requires Go, Plus, Pro, or Business, subject to app/workspace controls.
+- Supported open-source tools remain available to all ChatGPT users.
+- If an app says the account is not eligible, signing in again or buying credits does not make it eligible.
+Source: https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites (especially lines 14–20, 112–118).
+
+For this DSH open-source SIWC path, the more specific developer Quickstart still says eligible Plus and Pro users can use their ChatGPT plan in open-source apps (lines 959–982). Thus Free can authenticate identity, but Free plan-backed inference is not documented as eligible. The Help Center's "open-source tools remain available to all users" must not be interpreted as a grant of plan usage.
+
+This makes the correct product behavior clearer: DSH may offer identity-only sign-in for Free, but must mark plan usage disabled and must not expose an inference-capable OpenAI provider. The observed HTTP 400 invalid_grant remains an unexpected failure mode, not the documented eligibility response. No scope downgrade or retry-on-invalid_grant should be implemented without a separate supported-flow review and regression tests.
