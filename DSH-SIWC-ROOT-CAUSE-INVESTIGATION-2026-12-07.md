@@ -77,3 +77,29 @@ A new regression was added to the source transform to exercise an opaque authori
 No confirmed defect has yet been found in callback parsing, duplicate callback protection, concurrent sign-in serialization, PKCE verifier scope, or URL-encoded code preservation. Do not patch these protocol fields speculatively.
 
 Continue by auditing the effective runtime launch path and exact Android Node 24.22.1 network/fetch behavior, then consider a safe test seam that records only non-secret request metadata (never authorization code, verifier, tokens, state, nonce, or full body) if actual-device evidence becomes available. Do not ask the user to retry sign-in yet. No support escalation; no APK build.
+
+
+## 2026-12-07 follow-up — duplicate callback, concurrency, native Fetch and Node 24 parity
+
+Additional regression coverage and runtime audit:
+- Added a test proving a valid callback is consumed once: a duplicate callback while the token exchange is pending receives HTTP 400, while only one token request is made.
+- The same test starts a second sign-in while the first token exchange is pending and verifies the second call fails with `siwc_busy` without starting another browser flow or token exchange.
+- Extended the opaque authorization-code test to include a native `Request` with `URLSearchParams` body and assert the actual Fetch Request body text contains correctly encoded reserved characters.
+- Added a second OAuth/bridge test run under Node `24.22.1`, matching the Android runtime Node version, in addition to the existing Node 22 run.
+
+CI #591:
+- Run ID `47840275495`, commit `6b864b9665cbf2f6bda89991d82cf5b2129c8e5c`, SUCCESS.
+- Node 22 OAuth bridge/SIWC suite: 86 tests, 85 passed, 0 failed, 1 skipped.
+- Node 24.22.1 OAuth bridge/SIWC suite: 86 tests, 85 passed, 0 failed, 1 skipped.
+- The two new tests passed on both Node versions: duplicate callback/concurrent sign-in protection and opaque authorization-code round-trip/native Request serialization.
+- Unified provider diagnostics: 23 passed.
+- Flutter/localization: 131 passed.
+- Runtime integration, Android runtime build, APK build, verification, upload and release steps skipped. No APK.
+
+Commits #589 and #590 were cancelled when later commits superseded them; their combined test changes were included in #591 and passed. #587 remains the earlier instrumentation-only failure; it was fixed before #588.
+
+### Updated conclusion
+
+The following client-side hypotheses now have explicit source audits and passing regression tests: callback parsing and one-time consumption; duplicate callback rejection; no concurrent SIWC sign-in/token exchange; PKCE verifier scope; callback code preservation with URL/form reserved characters; native Node Fetch Request form serialization; Node 24.22.1 compatibility; exact client ID/redirect/resource fields. This still does not prove what the real OpenAI server received from a physical Android device, and does not establish why OpenAI returned `invalid_grant`.
+
+No production OAuth protocol field was changed in this follow-up; only test instrumentation and the tests-only workflow were extended. No Support message was sent. No APK was built. Do not ask the user to retry sign-in yet.
