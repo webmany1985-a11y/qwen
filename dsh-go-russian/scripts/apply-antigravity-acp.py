@@ -699,12 +699,8 @@ once(client_path,
                                         'NODE_EXTRA_CA_CERTS', 'TZ',
                                     ].filter((key) => typeof process.env[key] === 'string')
                                       .map((key) => [key, process.env[key]])),
-                                    // The opener runs inside the Android-backed PRoot namespace.
-                                    // Preserve the Android shell environment needed by /system/bin/am.
-                                    DISPLAY: process.env.DISPLAY || ':0',
-                                    ANDROID_ROOT: process.env.ANDROID_ROOT || '/system',
-                                    ANDROID_DATA: process.env.ANDROID_DATA || '/data',
-                                    ANDROID_STORAGE: process.env.ANDROID_STORAGE || '/storage',
+                                    // The guest shim queues the URL for Flutter; it does not start Android activities.
+                                    DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile,
                                 },
                             });
                             opener.stdin?.end();

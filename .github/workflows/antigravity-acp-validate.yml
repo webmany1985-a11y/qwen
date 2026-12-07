@@ -103,6 +103,11 @@ jobs:
           if lines[0] != expected:
               raise SystemExit(f"Generated OAuth parser differs from fixed source: {lines[0]!r}")
           print("GENERATED_ACP_GOOGLE_OAUTH_PARSER_OK")
+          source = Path(sys.argv[1]).read_text()
+          fallback = source.split('const scheduleBrowserFallback =', 1)[1].split('opener.stdin?.end()', 1)[0]
+          if 'DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile' not in fallback:
+              raise SystemExit('Android OAuth fallback must pass the private handoff target to xdg-open')
+          print('GENERATED_ACP_BROWSER_FALLBACK_TARGET_OK')
           PY
           echo "PINNED_ACP_CLIENT_JS_SYNTAX_OK"
           echo "PINNED_ACP_INDEX_JS_SYNTAX_OK"
