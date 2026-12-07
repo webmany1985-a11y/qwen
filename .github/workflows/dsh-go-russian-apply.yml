@@ -772,9 +772,9 @@ jobs:
         run: |
           set -uo pipefail
           path="com/android/tools/build/gradle/9.1.0/gradle-9.1.0.pom"
-          for base in \\
-            "https://maven.google.com" \\
-            "https://dl.google.com/dl/android/maven2" \\
+          for base in \
+            "https://maven.google.com" \
+            "https://dl.google.com/dl/android/maven2" \
             "https://maven.aliyun.com/repository/google"; do
             code=$(curl -L -sS -o /dev/null -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$path" || true)
             echo "AGP_MIRROR_PROBE $base status=$code"
