@@ -523,3 +523,67 @@ test('missing plan scope retains the identity but never supplies an inference to
 )
 
 # SIWC regression-only validation: explicit account switches retain the prior verified binding.
+
+# Do not attempt a same-tab retry after the browser has closed the held callback socket.
+replace_once(
+    oauth,
+    """      heldResponse = res
+      current.resolve({""",
+    """      heldResponse = res
+      res.once('close', () => {
+        if (!res.writableEnded && heldResponse === res) {
+          heldResponse = undefined
+          report('callback_response_disconnected')
+        }
+      })
+      current.resolve({""",
+    "invalidate a disconnected browser callback response",
+)
+replace_once(
+    oauth,
+    "    canRedirect() { return heldResponse !== undefined && !manualUsed },",
+    "    canRedirect() { return heldResponse !== undefined && !heldResponse.destroyed && !heldResponse.writableEnded && !manualUsed },",
+    "require a live browser response before retry redirect",
+)
+
+disconnect_test = r"""test('a disconnected browser callback cannot receive a same-tab invalid_grant retry', async () => {
+  const diagnostics = []
+  const auths = []
+  let callbackRequest, releaseExchange, exchangeStartedResolve, disconnectedResolve
+  const exchangeStarted = new Promise((resolve) => { exchangeStartedResolve = resolve })
+  const disconnected = new Promise((resolve) => { disconnectedResolve = resolve })
+  const f = fixture({ exchange: () => {
+    exchangeStartedResolve()
+    return new Promise((resolve) => { releaseExchange = resolve })
+  } })
+  const flow = f.oauth.signIn({
+    diagnostic: (event) => {
+      diagnostics.push(event)
+      if (event === 'callback_response_disconnected') disconnectedResolve()
+    },
+    notify: async (url) => {
+      const auth = new URL(url)
+      auths.push(auth)
+      callbackRequest = request(callbackOf(auth, { client_id: CLIENT }), { agent: false }, (res) => res.resume())
+      callbackRequest.on('error', () => {})
+      callbackRequest.end()
+    },
+  })
+  await exchangeStarted
+  callbackRequest.destroy()
+  await Promise.race([
+    disconnected,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('browser disconnect was not observed')), 1_000)),
+  ])
+  releaseExchange(new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 }))
+  await assert.rejects(flow, { code: 'siwc_invalid_grant' })
+  assert.equal(auths.length, 1)
+  assert.ok(diagnostics.includes('callback_response_disconnected'))
+  assert.ok(diagnostics.includes('token_exchange_failed_invalid_grant'))
+})
+
+"""
+marker="test('invalid_grant retries through a redirect in the same browser tab'"
+if s.count(marker) != 1:
+    raise SystemExit("disconnect regression insertion anchor mismatch")
+s=s.replace(marker, disconnect_test + marker, 1)
