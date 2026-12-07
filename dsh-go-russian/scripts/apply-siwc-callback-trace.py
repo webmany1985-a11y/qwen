@@ -158,9 +158,7 @@ bridge_replacement = """  async #runSiwc(attempt, siwc, newAccount) {
         ? error.code.slice(5) : 'unknown'
       this.#log('openai-siwc: attempt_failed id=' + attempt.id + ' code=' + safeCode + ' aborted=' + attempt.controller.signal.aborted)
       if (attempt.controller.signal.aborted) this.#finishWithdrawn(attempt)
-      else this.#finish(attempt, 'failed', error?.code === 'siwc_access_denied' ? ERRORS.denied
-        : error?.code === 'siwc_network' ? ERRORS.network
-          : error?.code === 'siwc_sign_out_incomplete' ? ERRORS.signOut : ERRORS.generic)
+      else this.#finish(attempt, 'failed', describeFailure(error))
     }
   }
 
