@@ -2350,3 +2350,20 @@ This confirms the previously summarized Free→Plus report, but clarifies that i
 A second independent DSH SIWC implementation was rechecked: https://github.com/HackForJoy/dsh-openai-siwc. Its README states that ChatGPT Free is refused at authorization-code exchange with `invalid_grant`, and its troubleshooting guide identifies Plus/Pro as the supported plan tiers. Its OAuth source uses the documented full scope set, dynamic registration then issued `oaiapp_...` ID, PKCE verifier, same redirect URI, and resource. Its docs state that live end-to-end verification was performed with an eligible account; the Free-specific explanation is the maintainer's observed/reported behavior, not an OpenAI server-confirmed reason. This is corroborating implementation evidence, not proof.
 
 Current conclusion remains unchanged: Free eligibility is the strongest explanation for this user's initial exchange failure, but the exact rejection reason remains unclassified. The official OSS docs describe identity-only retention after a successful exchange; they do not document that Free users should receive `invalid_grant` on the exchange. No source, OAuth scopes, tests, APK, device login, or Codex configuration changed. Keep the two request IDs private for OpenAI Support correlation.
+
+
+### 2026-12-07 official-docs recheck: distinguish open-source availability from plan eligibility
+
+Rechecked the live official pages (current page snapshots on 2026-12-07):
+
+1. OpenAI Help Center, “Using your ChatGPT plan in other apps and sites”, updated 6 days ago: https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites . Lines 14, 18–21 say anyone can sign in; plan usage in participating commercial apps is available to Go/Plus/Pro/Business subject to app and workspace controls; supported open-source tools “remain available to all ChatGPT users”. The page does not clearly say that all Free users receive plan-backed inference in every open-source integration. Keep the distinction between identity sign-in, availability of an open-source tool, and eligibility for plan-backed inference.
+
+2. OpenAI SIWC Developer Quickstart: https://developers.openai.com/siwc/quickstart . Lines 959–963 distinguish identity from optional plan usage; explicitly identify eligible Plus and Pro users for open-source plan usage. Lines 970, 982 describe the OSS plan path and identity scopes vs Responses API scopes.
+
+3. OpenAI Cookbook article by OpenAI, dated Sep 28 2026: https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt . Lines 956–959 explicitly say eligible Plus and Pro users; OSS/local plan usage is available, while identity-only integration is currently offered only to selected commercial partners. Lines 1034–1036 specify a Plus or Pro account for testing; lines 1052–1087 describe the full OSS flow and the separation between identity and plan permission.
+
+4. OpenAI OSS registration guide: https://developers.openai.com/siwc/token-sharing-open-source/sign-in . Lines 958–963 and 968–1004 confirm the required registration, scopes, issued client ID, PKCE/code exchange, and that ID identity alone does not grant plan use.
+
+Interpretation: there is wording breadth in the Help Center (“supported open-source tools remain available to all users”), but the SIWC developer-specific docs and cookbook are more precise about plan-backed inference: eligible Plus/Pro. This does not mean a Free account cannot sign in for identity in every SIWC product; it means DSH's OSS plan-sharing flow is not documented as offering Free plan-backed inference. Do not convert this into a universal claim that every Free SIWC code exchange must return invalid_grant. The Free→Plus report in Pi and independent DSH implementation remain strong observed correlations, not server-side proof.
+
+No change to the working diagnosis: Free plan eligibility remains the leading explanation for this user's first code-exchange HTTP 400, but not confirmed. No OAuth code/scopes changed, no identity-only fallback added (unsupported for OSS at present), no login attempted, no APK built, and Codex left untouched.
