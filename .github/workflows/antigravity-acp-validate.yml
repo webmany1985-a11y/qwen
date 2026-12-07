@@ -243,7 +243,7 @@ jobs:
           set -euo pipefail
           source_dir="$RUNNER_TEMP/dsh-go-source"
           git clone --quiet https://github.com/ccch1mneyyy/dsh-Go.git "$source_dir"
-          git -C "$source_dir" checkout --quiet 6c668d481b67aa5cd25198d48c6a6695013c77a4
+          git -C "$source_dir" checkout --quiet 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442
           python dsh-go-russian/scripts/apply-antigravity-acp.py "$source_dir"
           cd "$source_dir/app"
           flutter pub get --enforce-lockfile
