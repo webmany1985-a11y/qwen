@@ -424,3 +424,10 @@ Together with #572, this gives two consecutive green tests-only validations of t
 
 
 Detailed run #573 totals from the job log: OAuth bridge + SIWC suite — 82 tests, 81 passed, 0 failed, 1 skipped; provider diagnostics — 23 passed; Russian localization and remaining Flutter regression command — 131 passed. The job's build/runtime/release steps were all skipped.
+
+
+### Additional source-audit finding: held browser response can become stale
+
+The same-tab retry code stores the callback HTTP response in `heldResponse` while exchanging the authorization code. `canRedirect()` currently treats any non-undefined response object as redirectable; the inspected code does not clear this reference on a premature client/socket close. A browser tab closing or dropping the callback connection during token exchange may therefore leave a stale response object and make the retry redirect fail. This is a robustness gap in the retry path, not evidence about the root cause of the initial OpenAI `invalid_grant`.
+
+Before APK consideration, add a deterministic client-disconnect regression, invalidate the held response on premature close, ensure `canRedirect()` returns false for a disconnected response, and verify that the original failure is surfaced cleanly without attempting a write to a dead socket. Preserve successful same-tab redirect behavior and manual callback fallback. No code change was made in this audit pass; #573 remains the last validated implementation.
