@@ -451,3 +451,8 @@ Reviewed the pinned OAuth source. The first dynamic authorize request uses `dyna
 ### Run #581 — pending-registration/sign-out race validated
 
 Tests-only run `47830865912` completed successfully. The new deterministic test pauses the secure-store write of the pending client binding, invokes sign-out, then releases the write. It confirms the authorization attempt is cancelled before any TOKEN request, sign-out clears the pending record, and the final state is signed out. Test totals: OAuth/SIWC 84 tests (83 passed, 0 failed, 1 skipped); provider diagnostics 23 passed; Flutter/localization 131 passed. All runtime/APK/release steps skipped; no APK produced. This is local lifecycle hardening and does not prove a fix for the OpenAI token endpoint's initial `invalid_grant`.
+
+
+### 2026-12-07 Agent display-name hint correction — validation pending
+
+Changed the effective SIWC transform so first dynamic registration sends `agent_name_hint=DSH Go`, matching the Android app's canonical label. The regression test now checks the exact value. Initial commit `664336f642dbec5a07763b923cdcd5eaec03e7fb` caused tests-only run #582 (`47834405487`) to stop at the transform's `replace_once()` because I had accidentally changed the upstream-source anchor as well as the replacement output. No OAuth tests or APK build ran. Fixed the anchor to continue matching upstream's literal `dsh-Go`, while retaining `DSH Go` as the emitted value and expected test value; correction commit `181783128686a790b98875c184ed11f53d24d369`. Branch readback confirms all three expected strings. Await a green tests-only run before considering this conformance correction validated. It is not evidence that the initial `invalid_grant` is fixed. No login or APK activity.
