@@ -2750,3 +2750,30 @@ GitHub release asset metadata подтверждает APK размером 306,
 `c6dd523ba262e97020ef6e15d1e549e1407b26479cec1f6b75239a06973052dc`.
 
 APK — DSH Go 1.4.1 Russian ARM64 side-by-side test build, package `io.github.ccch1mneyyy.dsh_app.test`, подписан persistent integration key и не заменяет официальное приложение. Это проверенный build/release, но успешная упаковка не доказывает, что первоначальный OpenAI SIWC token exchange `invalid_grant` устранён: причина серверного HTTP 400 остаётся неизвестной. Не заявлять, что OAuth sign-in исправлен. Пользователь теперь может установить этот APK и выполнить целевую проверку первичного входа, если решит продолжить. Никаких запросов в OpenAI не отправляли; Support не контактировали.
+
+
+## 2026-12-07 — Antigravity / Minsk investigation continued
+
+### Device timezone and VPN evidence
+- The approved Europe/Berlin timezone test was completed, then the original settings were restored successfully: `auto_time_zone=1`, `persist.sys.timezone=Europe/Minsk`. No further timezone changes are needed.
+- VPN routing policy was re-read in full. UID ranges routed through `tun0` are `0-10336`, `10338-20336`, and `20338-99999`. DSH UID 10406 is in the second range; Google Play Services UID 10133 is in the first range. Both are therefore covered by VPN routing rules. Earlier note claiming 10133 was outside the range was incorrect and is superseded.
+- DSH-shell IPv4 egress probe returned country DE. IPv6 default route through VPN is unreachable. These facts do not prove the exact egress or geolocation signal used by Google's Antigravity service.
+- Android's location-time-zone provider had suggested `Europe/Minsk`; this proves Android has a Minsk timezone suggestion, not that Antigravity reads it.
+
+### Fresh ZIP / runtime evidence
+- ZIP `dsh-go-diagnostics-20261207-203710.zip` is valid. Its first focused log extraction failed only because shell `printf` hit the argument-size limit; a second extraction using streaming `unzip -p | grep` succeeded.
+- The ZIP's engine log contains two old `llm-antigravity-acp ... failed to import: SyntaxError: Invalid or unexpected token` entries at lines 883 and 930. Surrounding startup records show these belong to an older runtime r22 session; do not attribute them automatically to the currently installed r29 runtime.
+- Current Android app rootfs has `/opt/dsh/node_modules/dsh-antigravity-acp` version 0.3.7. Its `dist/index.js` SHA-256 is `a7e170d887918c23819c99eca39e8f457e69a114696f8490030f496a00c92d24`.
+- In the actual r29 PRoot environment, `node --check dist/index.js` succeeded. A follow-up smoke test successfully imported the module and verified `name === 'llm-antigravity-acp'` and `typeof apply === 'function'`; all JavaScript files under the plugin's `dist` passed `node --check`. Thus current r29 module syntax/import is verified; the old r22 SyntaxError is not a current-r29 source failure.
+- A mock-context activation test ran the plugin's Cordis effects and confirmed it registers `antigravity-login`, `antigravity-login-finish`, and `antigravity-login-cancel`, and registers the LLM adapter. This is a unit-style registration check, not proof the live app UI exposes these commands.
+
+### What the latest diagnostics actually show
+- ZIP diagnostic markers: `[ACP_DIAG] server_initialize_observed count=14`, `[ACP_DIAG] server_not_authenticated count=20`. No `server_browser_open_requested` or `server_oauth_url_emitted` marker appeared in the extracted ACP diagnostics.
+- Provider summary is cumulative: Antigravity has 2 `provider_module_import_failed`, 1 `protocol_initialize_observed`, and 1 `provider_not_authenticated`; last event `provider_not_authenticated`. These counts combine historical sessions and must not be interpreted as all occurring in r29.
+- The diagnostics parser maps server log text “you are not logged into antigravity” to `server_not_authenticated`; it maps explicit browser-open and OAuth URL messages separately. Therefore the latest ZIP does not demonstrate that a fresh Google OAuth browser flow was launched after the Berlin test, and it contains no fresh Google region response. The Berlin timezone test cannot be treated as a successful/failed region retest.
+- The earlier real Google response from 6 Dec remains the only confirmed server-side region signal: HTTP 403 / PERMISSION_DENIED with `Detected location: BY` and code 1008. No new such response was found in the 7 Dec ZIP.
+
+### Next work
+- Continue read-only inspection of the live DSH command registry/UI to determine how the registered Antigravity login commands are exposed and why the user-visible login attempts produced only `server_not_authenticated` without browser-open/OAuth-url diagnostics.
+- Do not initiate another OAuth/browser sign-in or ask the user to retry without explicit approval. Do not change VPN, account, region, SIM, timezone, or credentials. Do not send anything to Google/OpenAI or support without explicit approval.
+- No code patch or APK build is justified yet. Current r29 plugin import is good; next likely investigation is login-command dispatch/UI exposure, not a syntax patch.
