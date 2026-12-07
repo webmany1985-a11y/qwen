@@ -2266,3 +2266,29 @@ Help Center article от 5 дней назад одновременно гово
 Это усиливает вывод: DSH сейчас — именно open-source ChatGPT plan-usage client, не identity-only login. У пользователя Free нет документированной eligibility для inference через этот DSH flow. Поэтому Free eligibility теперь является наиболее вероятной причиной его отказа в текущем кейсе, особенно с учётом Pi #10300, где Free → Plus совпал с успешным authorization-code exchange. Но технически ответ `invalid_grant` не является однозначным plan error; окончательную причину по конкретным request IDs может подтвердить только OpenAI.
 
 Источники: https://developers.openai.com/siwc/quickstart §§1–3 (особенно строки 959–982); https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites (updated five days ago; distinction sign-in vs plan usage).
+
+
+## Независимая DSH SIWC реализация с реальным Free-vs-eligible тестом — 2026-12-07
+
+Найден и проверен отдельный публичный DSH plugin: https://github.com/HackForJoy/dsh-openai-siwc (npm @hackforjoy/dsh-openai-siwc@0.1.4, опубликован примерно 24 дня назад). Это отдельная community implementation, не официальный OpenAI продукт и не код нашего проекта.
+
+В его README автор явно пишет: OpenAI SIWC plan usage рассчитан на eligible Plus/Pro; Free account отклоняется на этапе authorization-code exchange с invalid_grant. В его docs/research/openai-siwc-protocol.md §16.1 приведено конкретное real-service observation: ChatGPT Free был отвергнут на token exchange (HTTP 400 invalid_grant, без error_description); после того как аккаунт стал eligible, exchange с тем же выданным client ID прошёл. В README заявлено, что успешный реальный flow проверялся на DSH 0.2.1-rc.3 с eligible ChatGPT account; не заявлено, что Free flow можно сделать успешным.
+
+Сверен код src/oauth.ts, integration tests и протокольный документ с нашим pinned DSH SIWC implementation:
+- обе реализации используют те же official endpoints, dynamic_agent_client только для первичной регистрации, issued oaiapp_... client ID для code exchange, PKCE S256, loopback 127.0.0.1, resource=https://api.openai.com/v1 и тот же scope set openid profile email offline_access resource.invoke chatgpt.tokens.use.direct;
+- обе хранят issued client ID после invalid_grant и повторяют authorization с новым code/state/nonce/verifier, не пытаясь обменять старый code повторно;
+- наш код не показывает очевидного расхождения в критических token-exchange параметрах относительно этой реализации.
+
+Это существенно усиливает вывод, что Free eligibility — наиболее вероятная причина DSH отказа. Важно, что это независимый разработчик и отдельный реальный тест, а не только копия обсуждения Pi. Тем не менее это всё ещё не серверная телеметрия OpenAI: его наблюдение не доказывает причину наших конкретных request IDs и не гарантирует, что любой invalid_grant у Free всегда eligibility rejection.
+
+Практический вывод для текущей задачи: у нас нет оснований дальше перебирать PKCE, callback, redirect URI, host ID, resource или scopes — сверка с независимой работающей реализацией не выявила отличий. Нельзя заставить Free пользоваться plan-backed inference, меняя клиентскую OAuth логику, если сервер отклоняет entitlement. Identity-only sign-in остаётся отдельной потенциальной функцией без model inference, но нельзя подменять им нынешний SIWC flow.
+
+Следующий продуктивный шаг: сохранить текущий рабочий протокол без рискованных изменений, сформировать ясное пользовательское объяснение eligibility boundary и, если нужна окончательная атрибуция, передать два уже сохранённых request IDs в OpenAI Support приватно. Не делать новую попытку входа, не требовать upgrade и не собирать APK без отдельного подтверждённого изменения и regression tests.
+
+Проверенные источники:
+- https://github.com/HackForJoy/dsh-openai-siwc/blob/main/README.md — eligibility и real-service verification claims.
+- https://github.com/HackForJoy/dsh-openai-siwc/blob/main/docs/research/openai-siwc-protocol.md — §1 eligibility; §16.1 Free/eligible real-service observation.
+- https://github.com/HackForJoy/dsh-openai-siwc/blob/main/src/oauth.ts — code exchange implementation.
+- https://github.com/HackForJoy/dsh-openai-siwc/blob/main/tests/integration/flow.test.ts — integration coverage for retained issued client ID after invalid_grant.
+
+Никаких изменений исходников DSH, тестов или APK; телефон не трогался.
