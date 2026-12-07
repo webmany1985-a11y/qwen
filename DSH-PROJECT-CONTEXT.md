@@ -2308,3 +2308,12 @@ Pinned DSH source audit (`ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02
 A separate identity-only mode is therefore a viable documented feature, but not a fix for the current primary plan-sharing `invalid_grant`. It must be explicit, not an automatic fallback after HTTP 400. Design a separate record type and fail-closed status (`signedIn=true, planEnabled=false`), no fabricated access/refresh token or expiry, no inference, no refresh/revocation without a refresh token. Before code edits, add regression coverage for ID-token-only validation/persistence/reload/reconnect/sign-out and prove the full plan-grant/refresh/retry path remains unchanged. Do not change the current OAuth scopes or trigger a new login to test this hypothesis.
 
 No source/tests/APK/device state changed in this audit. Full analysis and test matrix are in `DSH-SIWC-FREE-ELIGIBILITY-CHECKPOINT-2026-12-07.md`.
+
+
+### Official OpenAI DevKit implementation reference — 2026-12-07
+
+Further inspected `openai/sign-in-with-chatgpt-devkit` source. Its `packages/local/src/oauth.ts::tokenFields()` allows an authorization-code token response with a valid `id_token` and no `access_token`, provided the returned scopes do not include `offline_access` or `chatgpt.tokens.use.direct`. It returns scopes without credentials; `authorize()` still validates ID token and account identity. `packages/local/src/index.ts` reports connected identity with `sharing=false` unless credentials and the plan-sharing scope both exist; request execution fails closed without scope/credentials. `revokeConnection()` does not attempt revocation when there are no credentials. This confirms the separable identity/plan-credential model in official OSS reference code.
+
+Caveat: the DevKit's current authorization builder still requests its full scope set; inspected `authorization.test.mjs` tests no-plan-scope response with access/refresh credentials, not a pure ID-token-only response. The source branch permits ID-token-only, but the dedicated pure-ID-only test was not found in the inspected test file. See full checkpoint for source links and DSH code comparison.
+
+This reinforces the safe design path but does not change the diagnosis of DSH's HTTP 400 `invalid_grant`. No source/tests/APK/device state changed.
