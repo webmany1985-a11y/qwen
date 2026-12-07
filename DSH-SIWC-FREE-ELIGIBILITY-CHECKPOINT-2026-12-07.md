@@ -407,3 +407,10 @@ Run #572 / GitHub Actions run `47826845118` completed successfully on commit `28
 This is the first green validation of the pending-registration implementation in the actual effective patched build, not merely clean upstream. It verifies the current added cases for pre-exchange persistence, process restart/reuse, sign-out cleanup, malformed pending metadata, invalid_grant retention, untrusted ID-token retention, and preserving the old verified registration during a failed explicit account switch. It does not resolve the OpenAI server-side initial `invalid_grant` and is not a real-device OAuth test.
 
 Next hardening item before considering APK eligibility: add an explicit regression that a pending-record secure-store write failure aborts before any TOKEN request. Then rerun the same tests-only workflow. Do not build an APK until that additional fail-closed case and the remaining broader checks are green.
+
+
+### 2026-12-07 Additional fail-closed regression queued
+
+Added one more test to the effective SIWC transform: if secure-store persistence of the minimal pending-registration record fails, sign-in must return `siwc_store_failed`, issue zero TOKEN requests, save no partial record, and remain signed out. Commit: `17625f0234d0fd677fe0c4ceb86bf8579ecf2f51`.
+
+Tests-only run #573 / `47827421169` is currently in progress. The patch application step is running/completed without a reported failure; the workflow is in Flutter setup before Node regression tests. No runtime or APK build steps are enabled for this run. The previously completed run #572 remains green for all existing OAuth, diagnostics, and localization suites; the new storage-failure assertion is not yet validated.
