@@ -2598,3 +2598,36 @@ The metadata correction is now validated in the effective patched source. It is 
 
 ## SIWC audit continuation — 2026-12-07
 Latest SIWC source audit rechecked the official OpenAI callback rule and Android host identity persistence. The pinned upstream callback accepts an omitted `client_id` only for an already-selected issued registration, rejects a supplied mismatch, and still requires the issued ID for first dynamic registration. Android persists `ext_agent_host_id` as a UUID in `noBackupFilesDir` via `AtomicFile`, independently of the OAuth grant. No mismatch was found; details and official references are in `DSH-SIWC-FREE-ELIGIBILITY-CHECKPOINT-2026-12-07.md`. The first authorization-code HTTP 400 `invalid_grant` remains unresolved; Free eligibility is a leading but unproven server-side hypothesis. CI #586 remains green; no APK/device login/support submission.
+
+
+## 2026-12-07 SIWC root-cause investigation — client-side only, no support escalation
+
+User explicitly chose to continue the investigation locally and not send any report, Request IDs, or other data to OpenAI Support. No support ticket/message is to be submitted. Do not ask the user to sign in again yet. Do not build or install an APK. Do not recommend upgrading the Free plan or changing VPN/region. The objective remains the first authorization-code exchange HTTP 400 `invalid_grant`.
+
+Investigation plan agreed with the user:
+1. Trace the authorization code byte-for-byte from the Android loopback callback through URL parsing and into the form-encoded token request. Inspect percent-decoding, plus handling, repeated decoding, trimming, string conversion, escaping, and any transformations.
+2. Compare the actual outgoing token request with the official SIWC contract: URL, method, headers, form fields, exact redirect URI, PKCE verifier, issued client ID, resource, redirect policy, request serialization and any runtime fetch wrapper.
+3. Audit for duplicate/competing token exchanges, callback replay, code reuse, retry-loop races, and multiple authorization attempts that might consume a one-time code.
+4. Distinguish facts, reproducible client defects, and hypotheses. Do not patch protocol fields speculatively.
+
+Current verified baseline:
+- Branch: `dsh-go-russian-integration`; HEAD at start of this investigation: `8f197f12807c6ac3e970d48caa8c4c8e2f9cae84`.
+- Workflow pins upstream DSH Go source to `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+- Last verified tests-only CI: run #586 / `47835594504`, commit `88b01b0a7184db381ff997f4f3e44041e61203a0`: 84 OAuth/SIWC tests (83 passed, 0 failed, 1 skipped), 23 provider diagnostics tests passed, 131 Flutter/localization tests passed. Runtime/APK/release steps skipped; no APK built.
+- The effective SIWC implementation is the pinned upstream source plus 113 patches and the post-patch transforms `apply-siwc-token-diagnostics.py` and `apply-siwc-callback-trace.py`. Do not assume a raw upstream source read is identical to effective runtime; inspect the transforms and relevant patches.
+- Prior audits found no demonstrated mismatch in PKCE S256, callback URI reuse, issued client ID, resource, Android host ID persistence, or callback client-ID rules. Those checks do not prove the actual authorization code string and outgoing request body are byte-for-byte correct.
+- Prior pending-registration, browser-disconnect, and signOut-race changes are lifecycle hardening only, not a proven fix for the initial invalid_grant.
+- Account is ChatGPT Free, but Free eligibility remains an unproven hypothesis. Do not claim it is the cause.
+- No direct access to OpenAI backend logs. No Request IDs are to be sent anywhere.
+
+Initial raw-source observations (pinned upstream revision; before localization transforms):
+- Loopback handler obtains query via `new URL(req.url, redirect).searchParams`, reads `params.get('code')`, and returns it as a JS string without explicit trim or decode call.
+- Callback parser validates state, duplicate state/code/client_id/error parameters, and issued client ID; callback reply is sent before resolving the callback promise.
+- Authorization URL uses a fresh random state, nonce, verifier; PKCE challenge is SHA-256(verifier) base64url; redirect_uri is `redirect.href`.
+- Token exchange currently calls `exchange({ grant_type: 'authorization_code', client_id: clientId, code, code_verifier: verifier, redirect_uri: redirectUri }, signal)`.
+- `exchange()` adds `resource=https://api.openai.com/v1`; `http()` uses POST, `accept: application/json`, `content-type: application/x-www-form-urlencoded`, `body: new URLSearchParams(form)`, `redirect: 'error'`, and a 15-second deadline.
+- No obvious duplicate exchange is visible in the simple authorize loop: each accepted callback yields one exchange; only first invalid_grant starts one fresh authorization loop using the issued client ID and new state/nonce/verifier. This is not yet a full concurrency audit.
+- Existing upstream regression test primarily uses literal `mock-code`; it verifies PKCE verifier digest, client ID, resource, and redirect URI, but does not yet stress authorization codes containing URL/form-reserved characters or assert exact callback-code preservation through the outgoing serialized request.
+- These are preliminary source observations, not proof that Android runtime transports the same bytes. Next inspect patched effective source, bridge/runtime fetch injection, and add narrowly scoped tests before changing production behavior.
+
+Separate detailed journal: `DSH-SIWC-ROOT-CAUSE-INVESTIGATION-2026-12-07.md`.
