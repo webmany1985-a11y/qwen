@@ -136,3 +136,44 @@ Compared its src/oauth.ts and tests/integration/flow.test.ts with our pinned DSH
 Current assessment: Free eligibility is now the leading explanation for this user's initial invalid_grant. Do not keep changing PKCE, callback, redirect URI, host ID, resource, or scopes absent new evidence. A client-side change cannot grant plan entitlement the server does not provide. Do not claim that every invalid_grant means Free ineligible; the code is ambiguous. A separate identity-only sign-in mode would not provide model inference and must not be used as an automatic fallback.
 
 No source or test changes, no APK build/install, no device login.
+
+
+## Identity-only contract audit — 2026-12-07
+
+A fresh review of the current official OpenAI SIWC documentation clarifies that identity-only is a supported authorization mode, not merely a generic concept:
+- The SIWC Quickstart says identity-only clients request exactly `openid profile email`; clients that use ChatGPT plans additionally request Responses API scopes.
+- The OSS registration/sign-in guide's scope table explicitly separates identity scopes (`openid profile email`) from plan-usage scopes (`offline_access resource.invoke chatgpt.tokens.use.direct`). It says inference must be gated on the granted `chatgpt.tokens.use.direct` scope.
+- The OSS Errors and recovery guide says that after a successful OAuth exchange, a valid ID token without `chatgpt.tokens.use.direct` must be retained as a sign-in while ChatGPT plan usage remains disabled.
+- The generic public-client identity guide is explicit that an identity-only token response requires `id_token` only; `access_token` and `refresh_token` are not part of that contract. It requires signature/JWKS, issuer, audience, expiry and nonce validation.
+
+Sources:
+- https://developers.openai.com/siwc/quickstart
+- https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+- https://developers.openai.com/siwc/website (public identity-only client contract; separate from OSS plan usage)
+
+### Exact gap in pinned DSH implementation
+
+Reviewed pinned upstream source at `ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`:
+- `oauth.mjs::SCOPE` always requests all six scopes, so DSH currently has no explicit identity-only authorization mode.
+- `parseTokenSet()` rejects any token response without a non-empty `access_token`, Bearer `token_type`, and positive `expires_in`. For an initial grant it also requires `id_token`; if `offline_access` is granted it requires `refresh_token`.
+- Therefore a standards-compliant identity-only response containing only `id_token` cannot currently pass DSH parsing.
+- The existing test named `missing plan scope retains the identity but never supplies an inference token` is narrower: its fixture still contains `access_token`, `token_type`, and `expires_in`; it omits `refresh_token` and plan scopes. It does NOT test a pure ID-token-only response.
+- `access()` already gates inference on plan scopes before returning an access token, which is a useful existing safety boundary. However, the grant/store lifecycle currently conflates verified identity with an inference-capable token grant: `load()` treats any token field as a token grant and requires access/id token/expiry together; `registrationOf()` discards ID token; token refresh and sign-out assume a renewable grant.
+- Android `SiwcStoreBridge.kt` stores an opaque encrypted JSON payload, so the native vault protocol itself does not impose the full-token schema. The schema constraints are in JS OAuth/store validation and lifecycle.
+
+### Safe engineering conclusion
+
+A separate explicit identity-only mode is technically plausible and now has a documented ID-token-only contract. It must not be implemented as a fallback after `invalid_grant`, and it must not be described as a fix for the current plan-sharing code-exchange failure. The identity-only request must be an explicit user-selected sign-in mode (identity scopes only), distinct from the existing full plan-sharing mode. Its account record must be discriminated from a renewable plan grant; it must retain only validated identity and the issued client binding (plus an ID token only if needed for documented `id_token_hint` reauthorization), expose `signedIn=true / planEnabled=false`, never fabricate access/refresh tokens or expiry, never invoke inference, and never attempt refresh-token revocation when no refresh token exists.
+
+Before any source edit, prepare regression tests for:
+1. identity-only authorization requests exactly `openid profile email` and preserves PKCE/state/nonce/issued-client rules;
+2. ID-token-only token response validates signature, issuer, audience, expiry and nonce and is persisted as a distinct identity-only record;
+3. identity-only status is signed in but plan-disabled; token/access calls fail closed without network inference;
+4. reload/restart preserves identity-only status and reconnect uses the correct issued client and ID-token hint;
+5. sign-out clears identity locally without attempting refresh-token revocation;
+6. full Plus/Pro plan grant, refresh rotation, scope loss, and current invalid_grant retry behavior remain unchanged.
+
+This is a product/architecture path for account identity, not a way to make ChatGPT Free allowance power DSH model inference. The current primary HTTP 400 `invalid_grant` remains unresolved and ambiguous; no evidence here proves that changing scopes will make that same flow succeed. Do not alter the current OAuth request or auto-downgrade after the server error.
+
+No source or test files changed; no APK built or installed; no device login attempted.
