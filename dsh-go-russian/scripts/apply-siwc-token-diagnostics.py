@@ -464,6 +464,15 @@ test('explicit sign-out clears pending registration and the next attempt starts 
   }), IN)
 })
 
+test('pending registration storage failure aborts before token exchange', async () => {
+  const f = fixture({ save: () => { throw new Error('mock storage failure') } })
+  await assert.rejects(signInAs(f.oauth, () => {}), { code: 'siwc_store_failed' })
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.saves.length, 0)
+  assert.equal(f.record(), null)
+  assert.deepEqual(await f.oauth.status(), OUT)
+})
+
 test('malformed pending registration fails closed', async () => {
   const f = fixture({ initial: { clientId: CLIENT, pendingRegistration: true, subject: ACCOUNT.subject } })
   await assert.rejects(f.oauth.status(), { code: 'siwc_store_failed' })
