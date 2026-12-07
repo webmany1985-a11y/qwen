@@ -366,13 +366,10 @@ replace_once(
     """        let body
         try {
           body = await exchange({""",
-    """        if (!selected) {
+    """        if (!selected && !newAccount) {
           const pending = { clientId, pendingRegistration: true }
           await storage(() => store.save(pending))
           pendingRegistration = { clientId }
-          // An explicit account switch replaces old reconnect metadata only after
-          // the new issued client binding has been durably recorded.
-          registration = undefined
         }
         let body
         try {
