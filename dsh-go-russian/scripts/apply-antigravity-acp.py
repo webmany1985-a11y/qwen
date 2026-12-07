@@ -1542,9 +1542,13 @@ for marker in (
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
 ui_text = model_sheet.read_text(encoding="utf-8")
-for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Проверить Google', 'activeConnectionProvider'):
+providers_text = providers_page.read_text(encoding="utf-8")
+for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Проверить Google', 'activeConnectionProvider', "timeout: const Duration(minutes: 12)"):
     if marker not in ui_text:
         raise SystemExit(f"missing model-picker login marker: {marker}")
+for marker in ('/antigravity-login', '/antigravity-login-finish', "timeout: const Duration(minutes: 12)"):
+    if marker not in providers_text:
+        raise SystemExit(f"missing provider-settings login marker: {marker}")
 
 
 # On Android, inAppBrowserView may return false without throwing when
@@ -1695,6 +1699,10 @@ if "if (opened) return true;" not in hosts_text or "LaunchMode.externalApplicati
     raise SystemExit("Google browser opener must fall back when Custom Tabs returns false")
 
 ast.parse(recipe.read_text(encoding="utf-8"))
+session_api_text = session_api.read_text(encoding="utf-8")
+for marker in ("Duration? timeout", "timeout ?? (compact ? const Duration(minutes: 30) : null)"):
+    if marker not in session_api_text:
+        raise SystemExit(f"missing long-running OAuth RPC timeout marker: {marker}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r29}"',
