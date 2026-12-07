@@ -728,6 +728,7 @@ jobs:
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               gradlePluginPortal()
               maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.google.com") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
               }
@@ -741,6 +742,7 @@ jobs:
               settings.dependencyResolutionManagement.repositories {
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.google.com") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
@@ -750,6 +752,7 @@ jobs:
               project.buildscript.repositories {
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven.google.com") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               maven { url = uri("https://maven.aliyun.com/repository/google") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
@@ -762,6 +765,20 @@ jobs:
           echo "GRADLE_RESILIENT_MAVEN_REPOSITORIES_CONFIGURED"
           echo "GRADLE_ANDROID_PLUGIN_MARKER_BYPASS_CONFIGURED"
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
+
+      - name: Probe Android Gradle Plugin artifact mirrors
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          path="com/android/tools/build/gradle/9.1.0/gradle-9.1.0.pom"
+          for base in \\
+            "https://maven.google.com" \\
+            "https://dl.google.com/dl/android/maven2" \\
+            "https://maven.aliyun.com/repository/google"; do
+            code=$(curl -L -sS -o /dev/null -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$path" || true)
+            echo "AGP_MIRROR_PROBE $base status=$code"
+          done
 
       - name: Build release arm64 APK with transient-network retries
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
