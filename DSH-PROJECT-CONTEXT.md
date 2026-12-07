@@ -2317,3 +2317,12 @@ Further inspected `openai/sign-in-with-chatgpt-devkit` source. Its `packages/loc
 Caveat: the DevKit's current authorization builder still requests its full scope set; inspected `authorization.test.mjs` tests no-plan-scope response with access/refresh credentials, not a pure ID-token-only response. The source branch permits ID-token-only, but the dedicated pure-ID-only test was not found in the inspected test file. See full checkpoint for source links and DSH code comparison.
 
 This reinforces the safe design path but does not change the diagnosis of DSH's HTTP 400 `invalid_grant`. No source/tests/APK/device state changed.
+
+
+### Correction: OSS identity-only product availability
+
+Correction to the earlier identity-only recommendation: OpenAI's current OSS cookbook (Sep 28, 2026) explicitly says ChatGPT plan usage is available to OSS/local projects, while a standalone identity-only integration is currently limited to selected commercial partners (https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt, lines 956–960). Do not build or advertise a separate DSH authorization request containing only `openid profile email` unless OpenAI confirms that DSH's OSS dynamic-registration path is eligible for that product mode.
+
+The supported OSS reduced-grant case is narrower and important: after a **successful OAuth code exchange**, if a valid ID token is returned but `chatgpt.tokens.use.direct` is absent, retain the identity and disable plan inference (https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery, lines 962–967). The official OpenAI DevKit source permits a no-access-token response only when returned scopes also omit `offline_access` and `chatgpt.tokens.use.direct`. DSH currently rejects that response shape because its parser requires access token/type/expiry. A proper DSH change would support this successful-exchange reduced-grant state, not request identity-only scopes as a separate OSS mode.
+
+This does not apply to the observed first code-exchange HTTP 400 `invalid_grant`; it is not permission to silently retry with fewer scopes. Keep the existing OAuth request and retry contract unchanged. No source/tests/APK/device state changed. Detailed correction and sources are appended to the SIWC checkpoint.
