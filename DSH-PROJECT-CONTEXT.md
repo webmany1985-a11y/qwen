@@ -1972,3 +1972,12 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Run #47782464864 failed in the newly added CI shell harness before invoking the CLI: the `find` command was emitted with double-escaped parentheses, causing Bash `syntax error near unexpected token '('`. The archive downloaded successfully and SHA-256 matched; earlier ACP injection/login/parser/Android shim steps all passed. This failure does not establish a product defect.
 - Fixed the binary lookup to use `find ... -type f -name antigravity` (the release archive is unpacked as regular files). Fix commit `4a03e0f9b517dd35da0a69b332cff9df51ab1cae`. New workflow run #47782554360 is queued/in progress; await its result and inspect logs if it fails.
 - No APK built/installed, no user OAuth, no credentials touched. Do not proceed to ChatGPT Free or Claude until Gemini is validated. Codex remains untouched.
+
+
+## 2026-12-07T08:42Z — Official Gemini ACP OAuth launch smoke test passed
+
+- Fixed the CI-only `find` shell syntax error in commit `4a03e0f9b517dd35da0a69b332cff9df51ab1cae`.
+- Workflow run #47782554360 completed successfully on that exact commit. All five steps passed: exact ACP patch application/module import, mandatory OAuth login path, OAuth parser checks, exact Android `xdg-open` shim smoke, and the newly added test against the official Antigravity CLI 1.5.24.
+- The official CLI test output explicitly confirmed `AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true` and `AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=private-url-file host=accounts.google.com url=redacted`. It uses a temporary HOME, fake xdg-open, and a synthetic ACP authenticate request; it does not log in to any Google account or complete OAuth. Archive SHA-256 matched the pinned runtime checksum.
+- Result: source CI now verifies that the pinned official `agy acp` actually initiates the oauth-personal flow and invokes xdg-open with an approved Google URL, and that the Android shim queues that URL privately. It still does not prove that the user's Android device launches a browser or that a real Google account authorizes successfully. Those require the eventual single APK and user-approved device test.
+- No APK built/installed, no user OAuth, no credentials touched. Continue Gemini-only source/test review before considering one APK; no ChatGPT Free/Claude transition; Codex untouched.
