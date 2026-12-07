@@ -24,7 +24,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +    oauth: { signIn: async () => { throw failure } },
 +    invalidate() {},
 +  }
-+  const { bridge } = setup({ siwc })
++  const { bridge } = setup({ siwc: () => siwc })
 +  const { attemptId } = await bridge.begin('openai-siwc')
 +  assert.deepEqual(await waitFor(bridge, attemptId, phase('failed')), {
 +    phase: 'failed', error: ERRORS.invalidGrant,
