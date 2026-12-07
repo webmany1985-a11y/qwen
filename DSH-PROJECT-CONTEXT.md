@@ -2194,3 +2194,17 @@ Patch 0101/0103/0104 диагностируют callback, token exchange, identi
 - Текущий кодовый факт остаётся: при двух отказах client ID живёт только внутри текущего вызова. Но это не объясняет первый invalid_grant и не должно отвлекать от серверного token endpoint rejection. Не менять этот участок пока нет воспроизводимого сценария, где потеря pending client ID сама по себе ломает допустимый recovery flow.
 
 Источники официальной документации, проверены повторно 2026-12-07: https://developers.openai.com/siwc/token-sharing-open-source/sign-in (особенно §§3–5, строки 988–1006); https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions (особенно §§1–2, строки 961–972). Итоговая квалификация: durable pending registration — не подтверждённый дефект; primary invalid_grant всё ещё не имеет клиентского объяснения.
+
+
+## Проверка официального SIWC error recovery и Free eligibility — 2026-12-07
+
+Открыта актуальная страница OpenAI Errors and recovery: https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery (строки 959–997).
+
+- OpenAI прямо описывает identity-only результат: после УСПЕШНОГО OAuth exchange валидный ID token без `chatgpt.tokens.use.direct` надо сохранить как sign-in, но отключить ChatGPT plan inference. Это подтверждает, что отсутствие plan permission само по себе должно обрабатываться ПОСЛЕ обмена токена, а не превращаться клиентом в invalid_grant.
+- В документе нет утверждения, что Free-план обязан вызывать invalid_grant на authorization-code token exchange. Поэтому связь Free ↔ первичный invalid_grant остаётся только корреляцией из OpenCode issue, не объяснением. Не менять requested scopes и не просить пользователя платить.
+- Для диагностики ошибок OpenAI требует сохранять фактический HTTP status, response body shape, error code (если есть) и request ID. DSH token diagnostics уже сохраняют status/shape/code/request ID и безопасную категорию причины, но не полный response body. В имеющихся фактических отказах тело было строковым `invalid_grant` без error_description; reason=unclassified. Никакой дополнительной причины из тела извлечь нельзя.
+- Страница описывает 401/403/503 для direct-route admission и ошибки Responses API; эти статусы относятся к последующему inference admission, а не к OAuth authorization-code exchange. Не переносить `subscription_sharing_user_not_eligible` на наш token endpoint: у нас его не было.
+- Refresh-token invalid_grant перечислен отдельно как unusable refresh token; это не тот этап. Наш отказ — grant_type=authorization_code на первом входе.
+- Повторная сверка pinned oauth.mjs подтверждает: первый callback валидируется, выданный clientId используется в первом exchange; если именно exchange возвращает invalid_grant, код выбрасывается и в рамках той же authorize() выполняется ровно одна свежая авторизация с тем же issued clientId и новыми state/nonce/verifier. Это соответствует §3 sign-in recovery.
+
+Вывод: текущие источники не дают оснований менять SIWC клиентский протокол или считать Free первопричиной. Следующая доказательная точка — OpenAI support/server-side correlation по request IDs и/или новая диагностическая трасса на том же сценарии, если пользователь сам решит повторить вход; повторную авторизацию не инициировать самостоятельно. Код/тесты/APK не менялись.
