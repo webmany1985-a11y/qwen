@@ -2517,3 +2517,10 @@ The pending-registration persistence hardening now has two consecutive green tes
 
 
 Run #573 detailed test totals (verified from job log): OAuth bridge + SIWC suite reported 82 tests, 81 passed, 0 failed, 1 skipped; provider diagnostics suite passed 23 tests; Russian localization and the remaining Flutter regression command passed 131 tests. Job summary and all 36 numbered steps confirm the post-test runtime/APK/release steps were skipped.
+
+
+### 2026-12-07 Source audit: browser callback response lifetime
+
+A focused audit of the effective SIWC same-tab retry implementation found one untested lifecycle edge. After a valid loopback callback, `createBrowserSession` retains the HTTP response object in `heldResponse` while the authorization-code token exchange runs. `canRedirect()` currently checks only that this object is non-undefined and that manual fallback was not used. There is no explicit listener that clears the held response if the browser/client closes the callback connection before the retry redirect is sent. In that case the code may attempt to write the retry response to a disconnected socket. This is a retry reliability issue, not an explanation for the first token exchange's server-side `invalid_grant`.
+
+Next hardening task: add a deterministic regression for client disconnect between accepted callback and retry redirect; clear/mark the held response on premature close and make retry eligibility reflect the live response. Preserve the current behavior for a live browser response and manual callback fallback. Run the tests-only workflow after the change. No source change or APK build was made during this audit; #573 remains the latest validated code state.
