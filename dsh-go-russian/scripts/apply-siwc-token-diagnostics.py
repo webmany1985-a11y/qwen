@@ -479,19 +479,25 @@ replace_once(
     pending_tests + "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {",
     "add pending registration persistence and recovery regressions",
 )
-replace_once(
-    tests,
-    """  assert.equal(f.saves.length, 0)
-})
-
-test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {""",
-    """  assert.equal(f.saves.length, 1)
-  assert.deepEqual(f.record(), { clientId: CLIENT, pendingRegistration: true })
-})
-
-test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {""",
-    "retain pending binding after bounded invalid_grant retries",
+source = tests.read_text()
+invalid_grant_marker = "test('invalid_grant retries through a redirect in the same browser tab'"
+start = source.find(invalid_grant_marker)
+if start < 0:
+    raise SystemExit("pending registration test: invalid_grant retry test not found")
+end = source.find("\ntest(", start + len(invalid_grant_marker))
+if end < 0:
+    end = len(source)
+block = source[start:end]
+old_saves = "  assert.equal(f.saves.length, 0)"
+if block.count(old_saves) != 1:
+    raise SystemExit(f"pending registration test: expected one invalid_grant save assertion, found {block.count(old_saves)}")
+block = block.replace(
+    old_saves,
+    "  assert.equal(f.saves.length, 1)\n  assert.deepEqual(f.record(), { clientId: CLIENT, pendingRegistration: true })",
+    1,
 )
+source = source[:start] + block + source[end:]
+tests.write_text(source)
 replace_once(
     tests,
     """    assert.deepEqual(await f.oauth.status(), OUT)
