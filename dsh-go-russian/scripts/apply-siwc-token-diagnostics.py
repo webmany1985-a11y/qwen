@@ -399,3 +399,113 @@ replace_once(
     pendingSave = pendingPlanLoss = false""",
     "clear pending registration during sign-out",
 )
+
+
+pending_tests = r"""test('first registration is durably journaled before token exchange', async () => {
+  let nonce
+  const pending = { clientId: CLIENT, pendingRegistration: true }
+  const f = fixture({ exchange: () => {
+    assert.deepEqual(f.record(), pending)
+    assert.deepEqual(f.saves, [pending])
+    return Response.json(tokens(nonce))
+  } })
+  assert.deepEqual(await signInAs(f.oauth, (auth) => { nonce = auth.searchParams.get('nonce') }), IN)
+  assert.deepEqual(f.saves[0], pending)
+  assert.equal(f.record().subject, ACCOUNT.subject)
+  assert.equal(f.record().pendingRegistration, undefined)
+})
+
+test('pending registration survives process restart and resumes with the issued client ID', async () => {
+  let nonce, unavailable = true
+  const auths = []
+  const f = fixture({ exchange: () => {
+    if (unavailable) throw new Error('mock network failure')
+    return Response.json(tokens(nonce))
+  } })
+  const inspect = (auth) => {
+    auths.push(auth)
+    nonce = auth.searchParams.get('nonce')
+    if (auths.length === 1) {
+      assert.equal(auth.searchParams.get('client_id'), 'dynamic_agent_client')
+      assert.equal(auth.searchParams.has('agent_name_hint'), true)
+    } else {
+      assert.equal(auth.searchParams.get('client_id'), CLIENT)
+      assert.equal(auth.searchParams.has('agent_name_hint'), false)
+      assert.equal(auth.searchParams.has('id_token_hint'), false)
+      assert.equal(auth.searchParams.has('login_hint'), false)
+    }
+  }
+  await assert.rejects(signInAs(f.oauth, inspect), { code: 'siwc_network' })
+  assert.deepEqual(f.record(), { clientId: CLIENT, pendingRegistration: true })
+  const restarted = f.open()
+  assert.deepEqual(await restarted.status(), OUT)
+  await assert.rejects(restarted.token(), { code: 'siwc_sign_in_required' })
+  unavailable = false
+  assert.deepEqual(await signInAs(restarted, inspect, {}), IN)
+  assert.equal(auths.length, 2)
+  assert.deepEqual(auths.map((auth) => auth.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
+  assert.equal(f.record().subject, ACCOUNT.subject)
+})
+
+test('explicit sign-out clears pending registration and the next attempt starts dynamic registration', async () => {
+  let nonce, unavailable = true
+  const f = fixture({ exchange: () => {
+    if (unavailable) throw new Error('mock network failure')
+    return Response.json(tokens(nonce))
+  } })
+  const inspect = (auth) => { nonce = auth.searchParams.get('nonce') }
+  await assert.rejects(signInAs(f.oauth, inspect), { code: 'siwc_network' })
+  assert.deepEqual(f.record(), { clientId: CLIENT, pendingRegistration: true })
+  await f.oauth.signOut()
+  assert.equal(f.record(), null)
+  assert.deepEqual(await f.oauth.status(), OUT)
+  unavailable = false
+  assert.deepEqual(await signInAs(f.open(), (auth) => {
+    assert.equal(auth.searchParams.get('client_id'), 'dynamic_agent_client')
+    assert.equal(auth.searchParams.get('agent_name_hint'), 'dsh-Go')
+    inspect(auth)
+  }), IN)
+})
+
+test('malformed pending registration fails closed', async () => {
+  const f = fixture({ initial: { clientId: CLIENT, pendingRegistration: true, subject: ACCOUNT.subject } })
+  await assert.rejects(f.oauth.status(), { code: 'siwc_store_failed' })
+})
+
+"""
+replace_once(
+    tests,
+    "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {",
+    pending_tests + "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {",
+    "add pending registration persistence and recovery regressions",
+)
+replace_once(
+    tests,
+    """  assert.equal(f.saves.length, 0)
+})
+
+test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {""",
+    """  assert.equal(f.saves.length, 1)
+  assert.deepEqual(f.record(), { clientId: CLIENT, pendingRegistration: true })
+})
+
+test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {""",
+    "retain pending binding after bounded invalid_grant retries",
+)
+replace_once(
+    tests,
+    """    assert.deepEqual(await f.oauth.status(), OUT)
+    assert.equal(f.saves.length, 0)
+  })
+})
+
+test('missing plan scope retains the identity but never supplies an inference token', async () => {""",
+    """    assert.deepEqual(await f.oauth.status(), OUT)
+    assert.deepEqual(f.record(), { clientId: CLIENT, pendingRegistration: true })
+    assert.equal(f.saves.length, 1)
+  })
+})
+
+test('missing plan scope retains the identity but never supplies an inference token', async () => {""",
+    "retain only pending client binding after untrusted ID token",
+)
