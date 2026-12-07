@@ -425,6 +425,31 @@ replace_once(
 )
 
 pending_tests = r"""
+test('one accepted callback cannot be replayed and concurrent sign-in cannot exchange a second code', async () => {
+  let nonce, auth, releaseExchange, exchangeStartedResolve
+  const exchangeStarted = new Promise((resolve) => { exchangeStartedResolve = resolve })
+  const f = fixture({ exchange: () => {
+    exchangeStartedResolve()
+    return new Promise((resolve) => {
+      releaseExchange = () => resolve(Response.json(tokens(nonce)))
+    })
+  } })
+  let callbackReply
+  const first = f.oauth.signIn({ notify: async (url) => {
+    auth = new URL(url)
+    nonce = auth.searchParams.get('nonce')
+    callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))
+  } })
+  await exchangeStarted
+  const duplicate = await hit(callbackOf(auth, { client_id: CLIENT }))
+  assert.equal(duplicate.status, 400)
+  await assert.rejects(f.oauth.signIn({ notify: () => assert.fail('a second sign-in must not start') }), { code: 'siwc_busy' })
+  releaseExchange()
+  assert.deepEqual(await first, IN)
+  assert.equal((await callbackReply).status, 200)
+  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
+})
+
 test('authorization code is preserved byte-for-byte through callback parsing and form serialization', async () => {
   const opaqueCode = 'opaque+slash/equals=percent%amp&tail';
   let nonce;
