@@ -469,3 +469,12 @@ CI findings:
 - Tests-only run #584 (`47834898791`) successfully applied all patches and reached the OAuth/SIWC regression stage; that stage completed successfully. Provider diagnostics stage was still running at the last check. Runtime, APK, verification, upload and release steps are guarded off for this run.
 
 No evidence here changes the root-cause diagnosis: the metadata mismatch is non-causal unless server-side evidence says otherwise. No APK was built and no device login was attempted.
+
+
+### 2026-12-07 Tests-only run #584 — canonical agent name fully green
+
+Run #584 / GitHub Actions `47834898791` completed successfully on transform commit `644698b9f41571972eb62e4682ea9eb23c563bcf`. The effective source transformation now changes the first-registration `agent_name_hint` from upstream `dsh-Go` to the canonical `DSH Go`, and also rewrites the upstream test expectation so it validates the exact outgoing value. The source-match anchor remains `dsh-Go`, as required to match the pinned upstream file.
+
+Results: OAuth bridge + SIWC suite — 84 tests, 83 passed, 0 failed, 1 skipped; provider diagnostics — 23 passed; Russian localization/Flutter regression — 131 passed. Patch application and transform validation passed. All Antigravity integration, runtime build, APK build, verification, upload and release steps were skipped. No APK was built or published.
+
+The metadata correction is now validated in the effective patched source. It is only protocol metadata consistency; the initial server-side authorization-code `invalid_grant` remains unexplained. No device login was attempted. Official contract: https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
