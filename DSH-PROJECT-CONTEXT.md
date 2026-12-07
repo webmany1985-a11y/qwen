@@ -2292,3 +2292,19 @@ Help Center article от 5 дней назад одновременно гово
 - https://github.com/HackForJoy/dsh-openai-siwc/blob/main/tests/integration/flow.test.ts — integration coverage for retained issued client ID after invalid_grant.
 
 Никаких изменений исходников DSH, тестов или APK; телефон не трогался.
+
+
+## 2026-12-07 — SIWC identity-only contract and implementation gap
+
+Official OpenAI SIWC documentation explicitly supports identity-only clients requesting `openid profile email`. The open-source SIWC sign-in guide separates identity scopes from plan scopes (`offline_access resource.invoke chatgpt.tokens.use.direct`), and its Errors and recovery guide says a successful exchange with a valid ID token but no `chatgpt.tokens.use.direct` must retain identity while plan usage remains disabled. The generic public identity-only token contract requires only `id_token`; it does not require an access or refresh token. Sources: https://developers.openai.com/siwc/quickstart ; https://developers.openai.com/siwc/token-sharing-open-source/sign-in ; https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery ; https://developers.openai.com/siwc/website .
+
+Pinned DSH source audit (`ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`) found a concrete implementation gap:
+- DSH always requests all identity + plan scopes.
+- `parseTokenSet()` requires `access_token`, Bearer `token_type`, positive `expires_in`, and initial `id_token`; it cannot accept an ID-token-only response.
+- Existing test `missing plan scope retains the identity but never supplies an inference token` still supplies access token, token type and expiry; it only omits refresh token and plan scopes. It does not cover pure identity-only.
+- Existing `access()` correctly blocks inference without plan scopes, but account persistence/reload currently assumes identity and renewable token grant are one combined record. `registrationOf()` discards ID token, while refresh/revocation lifecycle assumes refreshable credentials.
+- Android encrypted vault stores opaque JSON and does not impose this JS-level schema.
+
+A separate identity-only mode is therefore a viable documented feature, but not a fix for the current primary plan-sharing `invalid_grant`. It must be explicit, not an automatic fallback after HTTP 400. Design a separate record type and fail-closed status (`signedIn=true, planEnabled=false`), no fabricated access/refresh token or expiry, no inference, no refresh/revocation without a refresh token. Before code edits, add regression coverage for ID-token-only validation/persistence/reload/reconnect/sign-out and prove the full plan-grant/refresh/retry path remains unchanged. Do not change the current OAuth scopes or trigger a new login to test this hypothesis.
+
+No source/tests/APK/device state changed in this audit. Full analysis and test matrix are in `DSH-SIWC-FREE-ELIGIBILITY-CHECKPOINT-2026-12-07.md`.
