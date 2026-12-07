@@ -2233,3 +2233,22 @@ Patch 0101/0103/0104 диагностируют callback, token exchange, identi
 - https://developers.openai.com/siwc/native-mobile — native public-client identity flow, distinct from DSH OSS dynamic registration.
 
 No source files or tests changed; no APK built or installed; no device login attempted.
+
+
+## Новое прямое совпадение первичного Free-plan invalid_grant в Pi — 2026-12-07
+
+Найден и прочитан полный issue https://github.com/earendil-works/pi/issues/10300 (особенно комментарии 2–15). Это не issue о refresh и не о хранении ID token: в комментарии автора Pi прямо уточнено, что HTTP 400 `invalid_grant` случается на authorization-code token exchange сразу после успешного browser callback, до проверки ID token и сохранения credentials. Callback success page подтверждала только принятие callback/state, а не завершение OAuth login — ровно то же разделение этапов, что в DSH.
+
+В этом обсуждении:
+- первоначальный пользователь сообщил Free plan; после перехода на Plus и повторной попытки вход прошёл; он сам написал, что это, вероятно, и было причиной;
+- другой участник позднее подтвердил, что у него такой же вход не работает на Free;
+- maintainer Pi отдельно предостерёг: bare `invalid_grant` не кодирует причину и не доказывает plan eligibility; он отказался добавлять локальную проверку Free или автоматически советовать upgrade, потому что сервер может отвергать и по другим причинам;
+- issue содержит полезное техническое объяснение: callback success page до обмена кода может вводить в заблуждение; callback/state/issued client ID могут быть приняты, а отказ происходит только на token endpoint.
+
+Это самое близкое независимое воспроизведение к DSH на сегодня и существенно усиливает гипотезу, что наш Free account не допущен к open-source SIWC plan-sharing authorization. В сочетании с официальной границей eligibility (Plus/Pro для plan-backed inference в open-source tools) это сейчас наиболее вероятное объяснение именно пользовательского кейса. Но всё ещё не серверное доказательство: ответ `invalid_grant` остаётся неоднозначным, а переход на Plus в стороннем случае — наблюдение одного пользователя, не универсальная гарантия.
+
+Ключевое разграничение: generic SIWC identity-only sign-in может быть доступен всем аккаунтам, но DSH в текущем коде запрашивает plan-usage scopes (`offline_access resource.invoke chatgpt.tokens.use.direct`) и работает как open-source ChatGPT plan-sharing client. Для Free это не даёт документированного права на inference. Отдельный identity-only mode мог бы дать только account identity и должен быть отдельной функцией, а не silent fallback после invalid_grant. Текущий первичный отказ не следует исправлять удалением scopes наугад.
+
+Следующий разумный инженерный шаг: не трогая OAuth request contract, улучшить точность пользовательской диагностики именно для ambiguous authorization-code `invalid_grant`: сообщать, что обмен отклонён сервером; plan eligibility — одна из возможных причин для Free в plan-sharing flow, но не подтверждённая причина; не утверждать, что аккаунт Free точно и единственно виноват, и не требовать upgrade. Перед правкой проверить DSH error-to-UI path и тесты. Альтернатива для доказательства — приватная корреляция request IDs через OpenAI Support. Не запускать повторный вход.
+
+Источник: https://github.com/earendil-works/pi/issues/10300 (прочитан полностью 2026-12-07); официальный eligibility/flow contract: https://developers.openai.com/siwc/quickstart и https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
