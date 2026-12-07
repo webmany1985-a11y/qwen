@@ -5,6 +5,7 @@ import ast
 import sys
 
 root = Path(sys.argv[1]).resolve()
+session_api = root / "packages/dsh_client/lib/src/session_api.dart"
 project_root = Path(__file__).resolve().parents[1]
 test_root = project_root / "tests"
 runtime_patcher = root / "runtime/lib/compaction_switch_route.py"
@@ -249,6 +250,18 @@ replace_once(engine_upgrade_test,
     @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
     "test browser handoff shim survives Android engine upgrades")
 
+
+# Keep OAuth completion commands alive for the official ACP browser-auth window.
+# The ordinary unary RPC deadline is shorter than a full browser sign-in; allow
+# these explicit commands a bounded 12-minute timeout without changing defaults.
+replace_once(session_api,
+    "  Future<CommandResult> executeCommand(String sessionId, String line) async {",
+    "  Future<CommandResult> executeCommand(String sessionId, String line, {Duration? timeout}) async {",
+    "allow explicit timeout for long-running OAuth slash commands")
+replace_once(session_api,
+    "      }, compact ? const Duration(minutes: 30) : null),",
+    "      }, timeout ?? (compact ? const Duration(minutes: 30) : null)),",
+    "preserve compact timeout while allowing OAuth timeout")
 
 # Patch the exact pinned ACP package after npm has installed it in the runtime.
 # This exposes a real human command, not a model prompt or a decorative label.
@@ -1407,7 +1420,7 @@ replace_once(model_sheet,
       final sessionId = (await client.createSession()).sessionId;
       loginSessionId = sessionId;
       if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
-      final result = await client.executeCommand(sessionId, '/antigravity-login');
+      final result = await client.executeCommand(sessionId, '/antigravity-login', timeout: const Duration(minutes: 12));
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
       }
@@ -1435,7 +1448,7 @@ replace_once(model_sheet,
           await client.executeCommand(sessionId, '/antigravity-login-cancel');
           throw StateError('Не удалось открыть страницу входа Google.');
         }
-        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish');
+        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish', timeout: const Duration(minutes: 12));
         if (!finish.success) {
           throw StateError(finish.text ?? 'Google не завершил авторизацию.');
         }
@@ -1589,7 +1602,7 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
       final sessionId = (await client.createSession()).sessionId;
       loginSessionId = sessionId;
       if (sessionId.isEmpty) throw StateError('Не удалось создать временную сессию для входа в Google.');
-      final result = await client.executeCommand(sessionId, '/antigravity-login');
+      final result = await client.executeCommand(sessionId, '/antigravity-login', timeout: const Duration(minutes: 12));
       if (!result.success) {
         throw StateError(result.text ?? 'Вход через Google не завершён.');
       }
@@ -1617,7 +1630,7 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
           await client.executeCommand(sessionId, '/antigravity-login-cancel');
           throw StateError('Не удалось открыть страницу входа Google.');
         }
-        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish');
+        final finish = await client.executeCommand(sessionId, '/antigravity-login-finish', timeout: const Duration(minutes: 12));
         if (!finish.success) {
           throw StateError(finish.text ?? 'Google не завершил авторизацию.');
         }
