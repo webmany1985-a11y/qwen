@@ -524,7 +524,7 @@ test('missing plan scope retains the identity but never supplies an inference to
 
 # SIWC regression-only validation: explicit account switches retain the prior verified binding.
 
-# Do not attempt a same-tab retry after the browser has closed the held callback socket.
+# [siwc-tests] Do not attempt a same-tab retry after the browser has closed the held callback socket.
 replace_once(
     oauth,
     """      heldResponse = res
