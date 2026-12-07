@@ -2551,3 +2551,16 @@ Run #581 / `47830865912` completed successfully on `7e272739cde9861220ae5330a6c5
 A source audit identified that first-registration `agent_name_hint` was `dsh-Go` while the Android app label is `DSH Go`. Updated the effective-build transform `dsh-go-russian/scripts/apply-siwc-token-diagnostics.py` so the value written into the authorization URL is `DSH Go`, and updated its regression assertion to require the exact canonical value. The transform's source-match anchor intentionally remains `dsh-Go`, because that is the literal in the pinned upstream source being replaced. Change commit: `664336f642dbec5a07763b923cdcd5eaec03e7fb`.
 
 Tests-only run #582 / `47834405487` failed before OAuth tests, at transform application: the initial edit had also changed the source-match anchor, so `replace_once()` found zero matches. No runtime/APK step ran. Corrected the anchor while keeping the generated value and test assertion as `DSH Go`; correction commit: `181783128686a790b98875c184ed11f53d24d369`. The corrected transform was read back from the branch and all three intended conditions were verified: upstream anchor is `dsh-Go`, replacement value is `DSH Go`, and the test asserts `DSH Go`. The next tests-only workflow result is not yet available. This is a metadata conformance correction only, not a proven fix for the initial token-endpoint `invalid_grant`. No APK was built and no device login was attempted.
+
+
+### 2026-12-07 SIWC registration display-name correction — test findings
+
+The official OpenAI registration guide says `agent_name_hint` must be the app's actual name, consistently used across installations, and is display metadata. It is included only for initial dynamic registration; returning registrations omit it. The DSH production label is `DSH Go`, so the transform now emits that exact value and the upstream regression assertion is rewritten to expect it. Official guide: https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
+
+CI findings:
+- #582 (`47834405487`) failed before tests because the first edit accidentally changed the transform's upstream source-match anchor; no OAuth tests or APK build ran.
+- #583 (`47834621988`) successfully applied all 113 patches and the transform, but the SIWC suite had one failure: upstream test `dynamic signup sends exact callback/PKCE and rejects unrelated callbacks` still expected `dsh-Go`, causing its `notify` assertion to reject. The other 82 tests passed and one was skipped. All runtime/APK/release steps were skipped.
+- Fixed this by adding a second exact transform for the upstream test assertion. Commit `644698b9f41571972eb62e4682ea9eb23c563bcf`.
+- Tests-only run #584 (`47834898791`) successfully applied all patches and reached the OAuth/SIWC regression stage; that stage completed successfully. Provider diagnostics stage was still running at the last check. Runtime, APK, verification, upload and release steps are guarded off for this run.
+
+No evidence here changes the root-cause diagnosis: the metadata mismatch is non-causal unless server-side evidence says otherwise. No APK was built and no device login was attempted.
