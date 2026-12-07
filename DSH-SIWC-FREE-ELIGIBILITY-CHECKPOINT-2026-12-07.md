@@ -414,3 +414,10 @@ Next hardening item before considering APK eligibility: add an explicit regressi
 Added one more test to the effective SIWC transform: if secure-store persistence of the minimal pending-registration record fails, sign-in must return `siwc_store_failed`, issue zero TOKEN requests, save no partial record, and remain signed out. Commit: `17625f0234d0fd677fe0c4ceb86bf8579ecf2f51`.
 
 Tests-only run #573 / `47827421169` is currently in progress. The patch application step is running/completed without a reported failure; the workflow is in Flutter setup before Node regression tests. No runtime or APK build steps are enabled for this run. The previously completed run #572 remains green for all existing OAuth, diagnostics, and localization suites; the new storage-failure assertion is not yet validated.
+
+
+### 2026-12-07 Run #573 confirms fail-closed secure-store behavior
+
+Tests-only run #573 / `47827421169` completed successfully on `17625f0234d0fd677fe0c4ceb86bf8579ecf2f51`. Patch application, ARB/XML validation, OAuth bridge + SIWC regression suite, unified provider diagnostics tests, and Russian localization tests all passed. The added secure-store failure case is now verified: if persisting the pending-registration record fails, the flow aborts before a TOKEN request, writes no partial record, and remains signed out. All runtime/APK build, verification, upload, and release steps were skipped; no APK was produced.
+
+Together with #572, this gives two consecutive green tests-only validations of the pending-registration hardening. It is not proof that the OpenAI server-side first-exchange `invalid_grant` is fixed and is not a real-device login test. Continue auditing persistence lifecycle edges before any APK build; do not ask for another sign-in attempt yet.
