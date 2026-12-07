@@ -266,6 +266,30 @@ jobs:
                   raise SystemExit(f"SIWC diagnostic patch missing from {filename}: {missing}")
               print(f"SIWC_DIAGNOSTICS_SOURCE_OK {filename}")
           PY
+
+      - name: Guard transformed SIWC invalid_grant error mapping
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          bridge = Path("upstream/app/assets/engine/auth/bridge.mjs").read_text(encoding="utf-8")
+          tests = Path("upstream/app/tool/engine_auth/bridge.test.mjs").read_text(encoding="utf-8")
+          start = bridge.find("async #runSiwc(")
+          end = bridge.find("#finishWithdrawn(", start)
+          if start < 0 or end < 0:
+              raise SystemExit("SIWC runner boundaries not found after transforms")
+          runner = bridge[start:end]
+          if "describeFailure(error)" not in runner:
+              raise SystemExit("SIWC runner lost shared actionable error mapping")
+          if "ERRORS.generic" in runner:
+              raise SystemExit("SIWC runner contains a generic fallback that bypasses describeFailure")
+          if "SIWC invalid_grant is surfaced as a distinct" not in tests:
+              raise SystemExit("Bridge-level invalid_grant regression test is missing")
+          if "siwc_invalid_grant" not in tests or "ERRORS.invalidGrant" not in tests:
+              raise SystemExit("Bridge-level invalid_grant assertion is incomplete")
+          print("SIWC_TRANSFORMED_INVALID_GRANT_GUARD_OK")
+          PY
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
 
       - name: Validate ARB and Android XML resources
