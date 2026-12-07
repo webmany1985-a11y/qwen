@@ -247,5 +247,5 @@ jobs:
           python dsh-go-russian/scripts/apply-antigravity-acp.py "$source_dir"
           cd "$source_dir/app"
           flutter pub get --enforce-lockfile
-          dart format --output=none lib/ui/chat/model_sheet.dart lib/ui/providers/providers_page.dart lib/state/hosts_state.dart
-          dart analyze lib/ui/chat/model_sheet.dart lib/ui/providers/providers_page.dart lib/state/hosts_state.dart
+          dart format --output=none lib/ui/chat/model_sheet.dart lib/ui/providers/providers_page.dart lib/state/hosts_state.dart ../packages/dsh_client/lib/src/session_api.dart
+          dart analyze lib/ui/chat/model_sheet.dart lib/ui/providers/providers_page.dart lib/state/hosts_state.dart ../packages/dsh_client/lib/src/session_api.dart
