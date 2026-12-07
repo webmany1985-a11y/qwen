@@ -372,3 +372,18 @@ New CI safeguard committed: workflow now has a `tests_only` dispatch input. When
 Implementation refinement: minimal pending record must be recognized in `load()` as a separate exact schema `{clientId, pendingRegistration:true}`. It must not populate verified `registration`, signed-in status, ID-token hints, or inference credentials. `authorize()` should resume using that client ID after process restart, write the pending record before the first TOKEN request, promote it only after successful token exchange and ID-token verification, and preserve it across network/identity failures and the bounded invalid_grant retry. `clear()`/explicit sign-out must delete pending-only state. Explicit `newAccount` while pending should clear the old pending binding before starting dynamic registration. When switching away from a previously verified registration, pending write semantics must be reviewed carefully so failed account switch does not leave stale in-memory verified registration pointing at a different on-disk pending record.
 
 No OAuth source or test changes were applied in this pass; no regression tests were run; no APK was built. The earlier pending-registration plan is not yet a fix. Current effective build still uses issued client ID only in memory until token exchange and identity verification complete.
+
+
+### 2026-12-07 Pending-registration implementation staged in effective build transform
+
+Added the first actual source/test implementation to `dsh-go-russian/scripts/apply-siwc-token-diagnostics.py` (this script runs after patches 0001–0113 and before Node regression tests). The transform now:
+- Adds a distinct in-memory `pendingRegistration` state.
+- Recognizes only the exact persisted shape `{clientId, pendingRegistration:true}`; rejects extra/mixed fields.
+- Saves that minimal encrypted-store record immediately after a valid first-registration callback and before the first authorization-code TOKEN request. A failed save aborts before exchange through the existing `storage()` error path.
+- Reuses the issued client ID after process restart without claiming verified identity or sending ID/login hints.
+- Promotes pending metadata to a normal grant only after token parsing and ID-token verification, then atomically saves the verified grant.
+- Retains the pending binding through network errors, ID-token verification failures, and the bounded invalid_grant retry; explicit sign-out clears pending-only state. Explicit `newAccount` clears an abandoned pending-only binding before restarting dynamic registration.
+
+Added regression cases for write-before-exchange ordering, restart/reuse, sign-out cleanup, malformed pending records, retention after invalid_grant, and retention after an untrusted ID token. Existing invalid_grant and invalid-identity expectations were updated to reflect the pending-only record. Source transform commit: `a31eb56ac7e61c9bb3bc8b3b5bdc07f0699f198a`; test transform commit: `17df847b70d3193e80405a994195c0e797b3b5b9`.
+
+Validation status is deliberately not overstated: the transform has not yet been executed against the full patched source tree, the Node regression suite has not run, and the test-only workflow has not been dispatched. No APK was built. Before considering this implementation safe, run the new `tests_only=true` workflow and fix every failure; only then run broader source/CI validation. The change improves crash/restart correctness but does not explain or fix the server-side initial `invalid_grant` itself.
