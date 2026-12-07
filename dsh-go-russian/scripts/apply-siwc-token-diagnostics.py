@@ -381,11 +381,11 @@ replace_once(
 )
 replace_once(
     oauth,
-    """      registration = registrationOf(next)
-      consentRetry = pendingSave = pendingPlanLoss = false""",
-    """      registration = registrationOf(next)
-      pendingRegistration = undefined
-      consentRetry = pendingSave = pendingPlanLoss = false""",
+    """        registration = registrationOf(next)
+        consentRetry = pendingSave = pendingPlanLoss = false""",
+    """        registration = registrationOf(next)
+        pendingRegistration = undefined
+        consentRetry = pendingSave = pendingPlanLoss = false""",
     "promote pending registration only after verified identity is saved",
 )
 replace_once(
