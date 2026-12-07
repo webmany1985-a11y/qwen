@@ -512,3 +512,5 @@ test('missing plan scope retains the identity but never supplies an inference to
 test('missing plan scope retains the identity but never supplies an inference token', async () => {""",
     "retain only pending client binding after untrusted ID token",
 )
+
+# SIWC regression-only validation: explicit account switches retain the prior verified binding.
