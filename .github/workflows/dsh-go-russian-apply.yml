@@ -26,8 +26,9 @@ permissions:
 
 jobs:
   apply-russian-patches:
-    # APK builds are manual-only. Source/test commits must never trigger a build.
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    # One explicit final-integration commit may trigger the single release build.
+    # All ordinary source/test pushes remain skipped; manual dispatch stays supported.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[final-apk]')) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
