@@ -242,3 +242,18 @@ Updated confidence:
 - It is not proven to be the cause of every SIWC `invalid_grant`, nor does the OpenCode Plus report disprove the Free-specific correlation.
 - Only OpenAI Support correlating the user's private request IDs can identify the exact server-side rejection reason.
 - Do not ask for another login or recommend a paid upgrade as a debugging step. Do not change OAuth parameters based on these reports.
+
+
+## 2026-12-07: comment-level verification and independent DSH implementation
+
+The full comment history of Pi issue #10300 was re-read through GitHub's API. The issue's original title concerns ID-token persistence, so cite the exact comments for the separate login failure:
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-5958591766 — fresh browser callback success, then HTTP 400 `invalid_grant` on token exchange.
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-5960390752 — maintainer confirms callback/state/issued client ID and matching PKCE/redirect flow; bare `invalid_grant` does not identify the failed check.
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-5963493943 — reporter explicitly says account was Free, upgraded to Plus, and login then worked.
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-6023428548 — another commenter independently confirms Free plans do not work.
+
+This is meaningful Free→Plus evidence for the same initial authorization-code exchange stage, but it remains self-reported correlation, not OpenAI server-side proof. Do not treat every `invalid_grant` as a plan error.
+
+Independently reviewed https://github.com/HackForJoy/dsh-openai-siwc. Its README/troubleshooting explicitly report ChatGPT Free being refused at the code exchange with `invalid_grant` and describe Plus/Pro as supported tiers. The source uses the documented full scope set, dynamic registration followed by issued `oaiapp_...` client ID, same PKCE verifier/redirect URI/resource. Its author reports real-service validation with an eligible account; the Free-specific explanation is community implementation evidence, not an OpenAI-confirmed server reason.
+
+Assessment: Free eligibility is now the strongest working explanation for this user's first exchange failure, supported by (1) official Plus/Pro eligibility documentation, (2) a direct Free→Plus success report at the same failure stage, (3) an independent Free confirmation, and (4) a second DSH SIWC implementation documenting the same observed refusal. Exact server reason remains unclassified until OpenAI correlates the private request IDs. Do not ask for another login or paid upgrade as a diagnostic; do not alter OAuth parameters/scopes or build APK on this hypothesis. No source/tests/device/Codex changes were made.
