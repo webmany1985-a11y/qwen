@@ -2208,3 +2208,28 @@ Patch 0101/0103/0104 диагностируют callback, token exchange, identi
 - Повторная сверка pinned oauth.mjs подтверждает: первый callback валидируется, выданный clientId используется в первом exchange; если именно exchange возвращает invalid_grant, код выбрасывается и в рамках той же authorize() выполняется ровно одна свежая авторизация с тем же issued clientId и новыми state/nonce/verifier. Это соответствует §3 sign-in recovery.
 
 Вывод: текущие источники не дают оснований менять SIWC клиентский протокол или считать Free первопричиной. Следующая доказательная точка — OpenAI support/server-side correlation по request IDs и/или новая диагностическая трасса на том же сценарии, если пользователь сам решит повторить вход; повторную авторизацию не инициировать самостоятельно. Код/тесты/APK не менялись.
+
+
+## Повторная проверка identity-only token contract и его применимости к DSH — 2026-12-07
+
+Найдено новое важное подтверждение и одновременно ограничение, которое нельзя смешивать:
+
+1. Общий SIWC Quickstart прямо говорит: identity-only clients запрашивают `openid profile email` и получают ID token; клиенты, использующие ChatGPT plans, дополнительно запрашивают Responses API scopes. Это подтверждает, что SIWC в целом предусматривает разделение identity sign-in и plan usage.
+2. OpenAI Errors and recovery для open-source plan-sharing flow прямо предписывает: если OAuth exchange УЖЕ успешно завершился и результат содержит валидный ID token, но не содержит `chatgpt.tokens.use.direct`, сохранить sign-in как identity-only и отключить inference. Это применимо к логике DSH после успешного обмена. Оно не описывает HTTP 400 `invalid_grant` и не позволяет считать этот ответ ожидаемым Free-plan отказом.
+3. Отдельное подробное руководство “On your website” подтверждает минимальный identity-only token response: обязателен `id_token`; `access_token` и `refresh_token` не требуются. Но сама страница помечена как limited trial для selected commercial partners и отдельно говорит, что её identity flow и open-source ChatGPT plan usage — разные authorization/registration flows. Поэтому нельзя автоматически переносить этот точный token-response contract в DSH dynamic_agent_client flow без проверки.
+4. Open-source registration/sign-in guide для DSH-подобного flow отдельно документирует полный plan-sharing путь: scope groups, resource, issued dynamic client ID, token exchange, проверку ID token и granted scopes; его пример credential record содержит id_token/access_token/refresh_token/token_type/expires_in/scopes. Token reference также описывает полный ответ при granted `offline_access`. При этом Errors and recovery допускает успешный ID-token-only результат без plan permission, но не уточняет, должны ли в OSS dynamic-client response отсутствовать access/refresh tokens или присутствовать ограниченный access token.
+5. OpenAI native-mobile identity guide найден отдельно: он описывает обычный public OAuth client, HTTPS App Links/Universal Links или backend callback, PKCE и ID-token verification; это не тот же loopback + dynamic_agent_client registration contract, который использует DSH. Не переносить redirect URI/client registration схему mobile guide в DSH.
+
+Итог по архитектуре: identity-only sign-in как продуктовый режим обоснован документацией; DSH сейчас всегда запрашивает полный набор scopes и его parser/store ориентированы на полный token grant. Но до реализации надо получить точный ответ для OSS dynamic-client flow: (a) какие поля token response допустимы при успешном exchange без `chatgpt.tokens.use.direct`; (b) обязательно ли `offline_access` должен быть granted; (c) как хранить identity-only account registration без фиктивного access/refresh token и гарантированно запретить inference. Не ослаблять parser по догадке и не переключать scopes автоматически после `invalid_grant`.
+
+Самое важное для текущего инцидента: этот материал НЕ объясняет первичный HTTP 400 `invalid_grant`. OpenAI отдельно описывает identity-only как результат успешного OAuth exchange без plan permission, а не как ожидаемый token-endpoint error. Не менять PKCE, client ID, redirect URI, resource, host ID или код обработки callback; не запускать повторный вход. Серверную причину по-прежнему можно установить только через OpenAI request-ID correlation/support либо новую добровольную воспроизводимую попытку с точной трассировкой.
+
+Источники, перепроверены 2026-12-07:
+- https://developers.openai.com/siwc/quickstart — generic identity-only vs plan scopes.
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery — OSS successful exchange with valid ID token but no direct permission must remain identity-only; no inference.
+- https://developers.openai.com/siwc/token-sharing-open-source/sign-in — OSS dynamic registration, full exchange contract and issued client ID.
+- https://developers.openai.com/siwc/token-sharing-open-source/token-reference — token response with offline_access.
+- https://developers.openai.com/siwc/website — identity-only response requires id_token only, but limited commercial-partner trial and separate flow.
+- https://developers.openai.com/siwc/native-mobile — native public-client identity flow, distinct from DSH OSS dynamic registration.
+
+No source files or tests changed; no APK built or installed; no device login attempted.
