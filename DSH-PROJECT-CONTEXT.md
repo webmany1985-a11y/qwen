@@ -2019,3 +2019,16 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - OAuth command RPC deadline hardening is included: login-start and login-finish commands receive 12 minutes, exceeding pinned ACP's 10-minute official auth deadline; all ordinary command defaults remain unchanged.
 - The APK workflow push event caused by source commits continues to be skipped because the job remains manual-only. No APK has yet been built or installed, and no Google account has been used.
 - Preflight is now complete against the exact APK source revision. The user's latest instruction authorizes proceeding independently until the single final APK build; do not ask them for intermediate approval or initiate any other build. Codex remains untouched; Gemini remains the only active provider.
+
+
+## 2026-12-07 — Gemini primary-login final APK built and published
+
+- Final integration workflow run #47785814590 (job 146515630928), commit `403f8b058041af6e69558f9e4a46e2e6d9591a3c`, completed SUCCESS. All 36 main steps succeeded, including release APK build, Android runtime engine-upgrade regression, packaged ACP browser handoff verification, APK SHA-256 verification, SIWC diagnostics presence, artifact upload, and direct release publication.
+- Published release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-47785814590
+- Direct APK: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-47785814590/app-arm64-release.apk
+- APK version/build: DSH Go 1.4.1+12071708, ARM64, side-by-side test package `io.github.ccch1mneyyy.dsh_app.test`; it does not replace the official app. APK size 306,936,977 bytes.
+- APK SHA-256: `97298f13696a5255962667dc77f9d139104cd3a824958c21fcbcda52ae83e6e2`.
+- Packaged runtime handoff marker verified: runtime `r29-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-43d74c8a623a`; embedded rootfs SHA-256 `6dd8106666247b84e53bb5a1abb8d40d5237bd1f055a39d1e8f3fe45de7f619c`.
+- Workflow artifact `dsh-go-1.4.1-russian-arm64-apk`, artifact ID 16045274738, published successfully; artifact archive expires 2027-01-06. Release asset is the durable direct APK URL above.
+- No APK was installed and no real Google account OAuth was attempted. Automated checks prove build/source/runtime packaging and that the official ACP OAuth handoff is packaged; they do NOT prove Android launches the browser on-device or that a real first Google sign-in completes. The next and only required product validation is the real first-login attempt on this APK, observing whether the browser opens and OAuth completes. Do not treat this as repeated-login work.
+- Continue Gemini-only until this first-login device result is known. Do not move to ChatGPT Free or Claude yet. Codex remains untouched. Do not trigger another APK build unless the real-device test identifies a reproducible defect that cannot be resolved otherwise; exhaust source/CI checks first.
