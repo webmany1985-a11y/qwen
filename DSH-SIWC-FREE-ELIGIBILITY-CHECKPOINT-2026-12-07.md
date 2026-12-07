@@ -223,3 +223,22 @@ Implications for DSH:
 4. The most useful DSH engineering task, if pursued, is not a second OAuth scope mode. It is to support the official OSS result state after successful exchange: verified identity retained, no plan access, no fabricated credentials, inference blocked. Add tests for both (a) valid identity-only result after successful exchange with returned scopes excluding plan scopes, and (b) full plan grant. Keep current authorization request contract and invalid_grant retry unchanged.
 
 This correction supersedes the earlier "separate explicit identity-only mode" recommendation in this checkpoint. No DSH source or tests changed; no APK built or installed; no device login attempted.
+
+
+## Additional independent initial-exchange evidence — 2026-12-07
+
+Re-read the full Pi issue #10300, not just its title/search excerpt:
+https://github.com/earendil-works/pi/issues/10300
+
+The original reporter reproduced a fresh browser sign-in whose callback page completed, followed by token endpoint HTTP 400 `invalid_grant` on both Windows and WSL/Arch. They later explicitly reported that the account was on ChatGPT Free, upgraded to Plus, and then the same login worked. Another commenter independently said Free did not work. This is a strong account-level Free→Plus correlation for the same initial authorization-code exchange stage, but it remains self-reported and does not expose OpenAI's internal rejection reason. The issue's maintainer correctly noted that `invalid_grant` alone does not prove a plan requirement or identify the failed server-side check.
+
+Re-read OpenCode issue #55211:
+https://github.com/anomalyco/opencode/issues/55211
+
+It includes a separate Plus user who had previously succeeded, later saw failures after an idle period, and then fresh authorization also returned HTTP 400. This does not establish a clean first-ever Plus registration failure; it is consistent with a separate stale/invalidated session or backend condition. It is evidence that the symptom/status is not unique to Free, but should not be conflated with the user's first-ever code exchange.
+
+Updated confidence:
+- Free plan ineligibility is the leading explanation for this user's initial code-exchange rejection, with independent Free→Plus recovery observation in Pi.
+- It is not proven to be the cause of every SIWC `invalid_grant`, nor does the OpenCode Plus report disprove the Free-specific correlation.
+- Only OpenAI Support correlating the user's private request IDs can identify the exact server-side rejection reason.
+- Do not ask for another login or recommend a paid upgrade as a debugging step. Do not change OAuth parameters based on these reports.
