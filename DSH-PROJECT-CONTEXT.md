@@ -1981,3 +1981,10 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - The official CLI test output explicitly confirmed `AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true` and `AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=private-url-file host=accounts.google.com url=redacted`. It uses a temporary HOME, fake xdg-open, and a synthetic ACP authenticate request; it does not log in to any Google account or complete OAuth. Archive SHA-256 matched the pinned runtime checksum.
 - Result: source CI now verifies that the pinned official `agy acp` actually initiates the oauth-personal flow and invokes xdg-open with an approved Google URL, and that the Android shim queues that URL privately. It still does not prove that the user's Android device launches a browser or that a real Google account authorizes successfully. Those require the eventual single APK and user-approved device test.
 - No APK built/installed, no user OAuth, no credentials touched. Continue Gemini-only source/test review before considering one APK; no ChatGPT Free/Claude transition; Codex untouched.
+
+
+## 2026-12-07T08:44Z — Added full DSH Flutter patch/analyzer validation
+
+- To close the remaining source-level gap without building an APK, extended `.github/workflows/antigravity-acp-validate.yml` to clone the exact upstream DSH-Go source commit `6c668d481b67aa5cd25198d48c6a6695013c77a4`, apply `dsh-go-russian/scripts/apply-antigravity-acp.py`, install Flutter 3.47.7 dependencies using the existing lockfile, and run `dart format --output=none` plus `dart analyze` on the three modified Dart files (`model_sheet.dart`, `providers_page.dart`, `hosts_state.dart`).
+- Workflow change commit: `127b42ad145902afa2fc6a72cac14adcebef0774`; run #47782943920. At the time of this note, all ACP/CLI/Android shim checks passed, and the Flutter setup/source-patch/analyzer stage was still in progress. Recheck this run before claiming success.
+- No APK build, install, user OAuth, or credential changes. Continue Gemini-only validation; Codex untouched; ChatGPT Free and Claude remain later phases.
