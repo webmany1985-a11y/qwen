@@ -1,12 +1,12 @@
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -88,6 +88,7 @@ export const ERRORS = Object.freeze({
+@@ -88,3 +88,4 @@ export const ERRORS = Object.freeze({
    invalidIdentity: 'Не удалось проверить аккаунт после входа',
    planMissing: 'Вход выполнен, но разрешение на использование подписки не выдано',
 +  invalidGrant: 'OpenAI отклонил обмен кода авторизации (invalid_grant) без объяснения причины. Для ChatGPT Free использование плана в стороннем приложении может быть недоступно; точную причину подтвердит только поддержка OpenAI по Request ID.',
  })
-@@ -151,6 +152,7 @@ export function describeFailure(error) {
+@@ -151,3 +152,4 @@ export function describeFailure(error) {
    if (codes.includes('siwc_invalid_identity') || codes.includes('invalid_identity')) return ERRORS.invalidIdentity
    if (codes.includes('siwc_plan_permission_missing') || codes.includes('plan_permission_missing')) return ERRORS.planMissing
 +  if (codes.includes('siwc_invalid_grant')) return ERRORS.invalidGrant
@@ -14,7 +14,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
-@@ -410,6 +410,17 @@ test('SIWC failures are mapped to actionable Russian messages', () => {
+@@ -410,4 +410,17 @@ test('SIWC failures are mapped to actionable Russian messages', () => {
    assert.equal(describeFailure(Object.assign(new Error('x'), { code: 'authorization_rejected' })), ERRORS.denied)
  })
  
