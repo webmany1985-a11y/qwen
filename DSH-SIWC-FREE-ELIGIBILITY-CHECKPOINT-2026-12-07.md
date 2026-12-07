@@ -478,3 +478,25 @@ Run #584 / GitHub Actions `47834898791` completed successfully on transform comm
 Results: OAuth bridge + SIWC suite — 84 tests, 83 passed, 0 failed, 1 skipped; provider diagnostics — 23 passed; Russian localization/Flutter regression — 131 passed. Patch application and transform validation passed. All Antigravity integration, runtime build, APK build, verification, upload and release steps were skipped. No APK was built or published.
 
 The metadata correction is now validated in the effective patched source. It is only protocol metadata consistency; the initial server-side authorization-code `invalid_grant` remains unexplained. No device login was attempted. Official contract: https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
+
+
+### Run #586 and official SIWC contract refresh — 2026-12-07
+
+Tests-only workflow #586 (`47835594504`, commit `88b01b0a7184db381ff997f4f3e44041e61203a0`) completed successfully:
+- patch application and transformed SIWC guard passed;
+- OAuth/SIWC 83 passed, 0 failed, 1 skipped (84 total);
+- provider diagnostics 23 passed;
+- Flutter/localization 131 passed;
+- runtime and APK build/publish steps skipped.
+
+The run also validates diagnostic privacy: test bridge authorization URLs contain synthetic private `state`, `id_token_hint`, and `login_hint` values, and the log assertion verifies these values are not emitted.
+
+Rechecked current official OpenAI SIWC Registration and sign-in documentation:
+- Initial dynamic registration uses the app's actual display name in `agent_name_hint`; DSH now sends `DSH Go`.
+- Reuse the issued client ID after registration and keep the same host ID.
+- Returning authorization may include the retained verified ID token as `id_token_hint` and validated email as `login_hint`; the ID-token hint may be expired and is only an account selector hint, not an authenticated session. DSH retains/sends these only for a verified prior account and removes the ID-token hint after explicit sign-out.
+- The browser/bridge log regression test verifies these authorization hints are not logged.
+
+Eligibility remains nuanced: the Help Center says supported open-source tools remain available to all ChatGPT users, while the Cookbook/Quickstart describes plan-backed inference for eligible Plus/Pro users. This is not sufficient to diagnose a Free account's first token-exchange HTTP 400 as an eligibility denial. DSH receives `invalid_grant` during code exchange, before it can inspect granted scopes. Free eligibility is therefore not a proven cause.
+
+No device login requested, no support request submitted, no APK built. Initial server-side `invalid_grant` remains unresolved.
