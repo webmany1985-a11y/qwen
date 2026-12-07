@@ -2032,3 +2032,16 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Workflow artifact `dsh-go-1.4.1-russian-arm64-apk`, artifact ID 16045274738, published successfully; artifact archive expires 2027-01-06. Release asset is the durable direct APK URL above.
 - No APK was installed and no real Google account OAuth was attempted. Automated checks prove build/source/runtime packaging and that the official ACP OAuth handoff is packaged; they do NOT prove Android launches the browser on-device or that a real first Google sign-in completes. The next and only required product validation is the real first-login attempt on this APK, observing whether the browser opens and OAuth completes. Do not treat this as repeated-login work.
 - Continue Gemini-only until this first-login device result is known. Do not move to ChatGPT Free or Claude yet. Codex remains untouched. Do not trigger another APK build unless the real-device test identifies a reproducible defect that cannot be resolved otherwise; exhaust source/CI checks first.
+
+
+## 2026-12-07 — Fresh ChatGPT SIWC first-login failure localized
+
+- User supplied a fresh device-side trace for attempt `0f1c679e-fe51-4d11-919d-7dabe3223cdc`.
+- Confirmed sequence: browser callback accepted; OAuth state accepted; authorization code accepted; token exchange started; OpenAI returned HTTP 400 `invalid_grant`; no token was saved and login did not complete.
+- App then started another OAuth flow. Treat this as a consequence/retry, not a fix. The initial authorization-code-to-token exchange is the failing stage.
+- Separate shell checks showed `auth.openai.com` HTTP 200 and unauthenticated `api.openai.com/v1/models` HTTP 401; VPN route applies to DSH UID 10406. These establish network reachability, not OAuth correctness.
+- Old SIWC diagnostics included `region_not_supported` and `invalid_grant`; do not conflate old entries with the fresh attempt. Fresh attempt confirms `invalid_grant`.
+- Device previously reported DSH process exit code 137 and restart. This is a separate process-lifecycle/memory-pressure lead; it does not explain the server's `invalid_grant` by itself.
+- Next technical investigation: inspect the exact SIWC implementation and compare the token request against the supported official OAuth/PKCE flow, especially client_id, exact redirect_uri, code_verifier/challenge pairing, state/session correlation, code single-use/duplicate exchange, and request encoding. Never log or commit authorization codes, tokens, verifier values, cookies, or client secrets.
+- Do not claim a specific OAuth parameter is wrong until request construction and trace evidence prove it. Do not solve by blindly starting a second OAuth flow.
+- Do not change VPN or Codex. No new APK build until source-level cause is established and all available no-APK checks pass.
