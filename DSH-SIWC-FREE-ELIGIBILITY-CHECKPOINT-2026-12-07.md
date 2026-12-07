@@ -116,3 +116,12 @@ App: DSH Go Android, version 1.4.1; ChatGPT account plan: Free; flow: Sign in wi
 Рекомендованная следующая работа в DSH — проверить и улучшить error-to-UI diagnostics для authorization-code invalid_grant: объяснить, что token endpoint отклонил обмен; для Free в plan-sharing flow eligibility является возможной причиной, но не подтверждённой; не утверждать категорично, что upgrade обязателен. Перед изменением проверить исходный error mapping и тесты. Альтернативное серверное доказательство — приватная корреляция уже сохранённых request IDs в OpenAI Support. Никаких повторных входов.
 
 Источник: https://github.com/earendil-works/pi/issues/10300 (полный issue, включая комментарии 2–15); официальный контракт: https://developers.openai.com/siwc/quickstart и https://developers.openai.com/siwc/token-sharing-open-source/sign-in.
+
+
+## Точная формулировка eligibility из актуального Quickstart — 2026-12-07
+
+Официальный Quickstart (https://developers.openai.com/siwc/quickstart, строки 959–982) прямо указывает: eligible ChatGPT Plus и Pro users могут использовать ChatGPT plan для AI requests в open-source tools; identity-only clients запрашивают `openid profile email`, а plan-usage clients дополнительно запрашивают Responses API scopes. Это более специфичное правило для DSH open-source plan-sharing flow, чем общая формулировка Help Center о том, что supported open-source tools доступны всем пользователям (вход/доступность инструмента не равны plan-backed inference entitlement).
+
+Итог: пользовательский Free plan не документирован как eligible для inference в DSH текущим plan-sharing flow. Наиболее вероятное объяснение первичного invalid_grant — отказ eligibility на стороне OpenAI, что согласуется с точным аналогом Pi #10300 (Free → Plus и успешный вход). Но invalid_grant сам по себе не доказывает эту причину; для окончательной атрибуции нужны серверные логи OpenAI по приватным request IDs.
+
+Код не менялся: менять OAuth scopes или автоматически переходить на identity-only после invalid_grant нельзя. Это не даст Free plan inference и нарушит семантику recovery. Identity-only sign-in можно рассматривать только как отдельную функцию без inference.
