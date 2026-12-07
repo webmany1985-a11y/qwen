@@ -162,6 +162,13 @@ replace_once(
     "provide HTML fallback for same-tab OAuth retry",
 )
 
+replace_once(
+    tests,
+    "    assert.equal(q.get('agent_name_hint'), 'dsh-Go')",
+    "    assert.equal(q.get('agent_name_hint'), 'DSH Go')",
+    "expect canonical DSH Go registration display name",
+)
+
 test = """test('token endpoint diagnostics retain only status, error shape, code, and safe request ID', async () => {
   const diagnostics = []
   const auths = []
