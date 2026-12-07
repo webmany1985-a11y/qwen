@@ -187,14 +187,14 @@ replace_once(
     """      signIn: async ({ notify, prompt }) => {
         assert.equal(typeof prompt, 'function')
         assert.equal(await prompt({ kind: 'select', options: [{ id: 'browser' }] }), 'browser')
-        notify('https://auth.openai.com/authorize?state=private-test-state&id_token_hint=private-id-token-hint&login_hint=private-login%40example.invalid')""",
+        notify('https://auth.openai.com/authorize?state=private-test-state&id_token_hint=private-id-token-hint&login_hint=private-login-hint')""",
     "verify SIWC manual prompt bridge wiring",
 )
 
 replace_once(
     bridge_tests,
     "  assert.doesNotMatch(logs.join(' '), /private-test-state|private-subject|private-upstream-error/)",
-    "  assert.doesNotMatch(logs.join(' '), /private-test-state|private-id-token-hint|private-login@example\\.invalid|private-subject|private-upstream-error/)",
+    "  assert.doesNotMatch(logs.join(' '), /private-test-state|private-id-token-hint|private-login-hint|private-subject|private-upstream-error/)",
     "ensure SIWC authorization hints never enter logs",
 )
 print("SIWC_CALLBACK_TRACE_OK; same-tab 303 retry implementation left unchanged.")
