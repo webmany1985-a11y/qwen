@@ -2807,3 +2807,18 @@ APK — DSH Go 1.4.1 Russian ARM64 side-by-side test build, package `io.github.c
 - Не исправлять наугад синтаксис ACP, так как r29 import уже проходит. Не менять auth protocol и не трогать Codex.
 - Сначала завершить сопоставление установленного 0.3.7 command registration с DSH UI dispatch. После подтверждения конкретной причины подготовить единый минимальный patch и regression tests; APK — только по ранее установленному правилу итоговой сборки после полного CI.
 
+
+
+## 2026-12-07 — DSH command UI source-path audit
+
+A read-only comparison against the public pinned DeepSeek Harness source (deepseek-ai/deepseek-harness, branch master) establishes the intended command path:
+
+- The browser half of @deepseek-ai/dsh-client-ui-commands mounts CommandUiRuntime and registers the slash-command source / with the input-trigger service.
+- For each retained chat session, CommandUiRuntime obtains the command catalogue through ctx.remote.commands.list(sessionId). Its candidate builder merges the Host catalogue with client-only contributions.
+- Picking or submitting a bare Host command dispatches through ctx.remote.commands.execute(sessionId, line, attachments).
+- The Host @deepseek-ai/dsh-commands registry register() stores plugin-owned definitions in global or agent-scoped layers and emits commands/change; list(agent) exposes the effective definitions for that agent; execute(agent,...) writes command lifecycle events and invokes the registered handler.
+- Therefore the upstream architecture explicitly supports third-party plugin commands registered through ctx.commands.register; a separate UI registration API is not inherently required for simple bare slash commands. The expected user-facing invocation is through the slash-command catalogue (e.g. /antigravity-login), not through a model-list click alone.
+
+This source audit narrows the remaining uncertainty; it does NOT prove that the installed Android client actually loaded the browser UI half, that the live plugin registration is visible in the selected agent's command catalogue, or that a user command was submitted. Those runtime facts still require the pending read-only Android rootfs audit. In particular, do not claim the dispatch defect is fixed or that a new APK is needed.
+
+A fresh phone command dsh-ui-dispatch-and-region-fresh-20261207b was queued read-only to inspect the installed UI package implementation, Host registry bundle, and recent Google region/OAuth markers directly from the discovered Android rootfs. As of this context update its response has not yet appeared in gotovo/; check by exact command ID before creating another replacement. No OAuth/browser flow was started, no settings changed, and no credentials were read.
