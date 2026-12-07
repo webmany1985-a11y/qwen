@@ -446,3 +446,8 @@ Tests-only run `47829258824` succeeded. The held browser callback response is in
 ### 2026-12-07 Protocol request audit — no client-side mismatch identified
 
 Reviewed the pinned OAuth source. The first dynamic authorize request uses `dynamic_agent_client`; the callback must return an issued client ID, which is passed unchanged into the code-exchange form. The same per-attempt PKCE verifier and exact loopback redirect URI are sent with the code. The exchange helper appends the fixed resource `https://api.openai.com/v1` and uses form-urlencoded POST, rejects redirects, and applies a 15-second deadline. After first `invalid_grant`, the code is discarded; the issued client ID is retained while state, nonce, PKCE verifier, and loopback redirect are freshly generated for the retry. This is internally consistent with the known SIWC recovery flow. No concrete request-field defect was found, so no speculative protocol changes were made. Root cause of the initial server response remains unknown.
+
+
+### Run #581 — pending-registration/sign-out race validated
+
+Tests-only run `47830865912` completed successfully. The new deterministic test pauses the secure-store write of the pending client binding, invokes sign-out, then releases the write. It confirms the authorization attempt is cancelled before any TOKEN request, sign-out clears the pending record, and the final state is signed out. Test totals: OAuth/SIWC 84 tests (83 passed, 0 failed, 1 skipped); provider diagnostics 23 passed; Flutter/localization 131 passed. All runtime/APK/release steps skipped; no APK produced. This is local lifecycle hardening and does not prove a fix for the OpenAI token endpoint's initial `invalid_grant`.
