@@ -1542,13 +1542,9 @@ for marker in (
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
 ui_text = model_sheet.read_text(encoding="utf-8")
-providers_text = (root / "app/lib/ui/providers/providers_page.dart").read_text(encoding="utf-8")
 for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Проверить Google', 'activeConnectionProvider', "timeout: const Duration(minutes: 12)"):
     if marker not in ui_text:
         raise SystemExit(f"missing model-picker login marker: {marker}")
-for marker in ('/antigravity-login', '/antigravity-login-finish', "timeout: const Duration(minutes: 12)"):
-    if marker not in providers_text:
-        raise SystemExit(f"missing provider-settings login marker: {marker}")
 
 
 # On Android, inAppBrowserView may return false without throwing when
@@ -1691,9 +1687,9 @@ replace_once(providers_page, insert_before, gemini_widget + insert_before,
 
 for path in (model_sheet, providers_page):
     ui_text = path.read_text(encoding="utf-8")
-    for marker in ("account session found", "Доступ к Gemini не подтверждён."):
+    for marker in ("account session found", "Доступ к Gemini не подтверждён.", "/antigravity-login", "/antigravity-login-finish", "timeout: const Duration(minutes: 12)"):
         if marker not in ui_text:
-            raise SystemExit(f"missing Gemini login status marker {marker} in {path}")
+            raise SystemExit(f"missing Gemini login status/timeout marker {marker} in {path}")
 hosts_text = hosts_state.read_text(encoding="utf-8")
 if "if (opened) return true;" not in hosts_text or "LaunchMode.externalApplication" not in hosts_text:
     raise SystemExit("Google browser opener must fall back when Custom Tabs returns false")
