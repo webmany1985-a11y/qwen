@@ -584,6 +584,9 @@ disconnect_test = r"""test('a disconnected browser callback cannot receive a sam
 
 """
 marker="test('invalid_grant retries through a redirect in the same browser tab'"
-if s.count(marker) != 1:
-    raise SystemExit("disconnect regression insertion anchor mismatch")
-s=s.replace(marker, disconnect_test + marker, 1)
+replace_once(
+    tests,
+    marker,
+    disconnect_test + marker,
+    "add disconnected browser callback regression",
+)
