@@ -224,7 +224,7 @@ jobs:
           echo "$expected_sha256  $archive" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/agy-cli"
           tar -xzf "$archive" -C "$RUNNER_TEMP/agy-cli" --no-same-owner
-          agy_bin="$(find "$RUNNER_TEMP/agy-cli" \\( -type f -o -type l \\) -name antigravity -print -quit)"
+          agy_bin="$(find "$RUNNER_TEMP/agy-cli" -type f -name antigravity -print -quit)"
           if [[ -z "$agy_bin" ]]; then
             echo "Official Antigravity CLI archive has no antigravity executable" >&2
             exit 1
