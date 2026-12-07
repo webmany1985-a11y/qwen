@@ -363,20 +363,20 @@ replace_once(
 )
 replace_once(
     oauth,
-    """      let body
-      try {
-        body = await exchange({""",
-    """      if (!selected) {
-        const pending = { clientId, pendingRegistration: true }
-        await storage(() => store.save(pending))
-        pendingRegistration = { clientId }
-        // An explicit account switch replaces old reconnect metadata only after
-        // the new issued client binding has been durably recorded.
-        registration = undefined
-      }
-      let body
-      try {
-        body = await exchange({""",
+    """        let body
+        try {
+          body = await exchange({""",
+    """        if (!selected) {
+          const pending = { clientId, pendingRegistration: true }
+          await storage(() => store.save(pending))
+          pendingRegistration = { clientId }
+          // An explicit account switch replaces old reconnect metadata only after
+          // the new issued client binding has been durably recorded.
+          registration = undefined
+        }
+        let body
+        try {
+          body = await exchange({""",
     "persist issued client ID before the first token exchange",
 )
 replace_once(
