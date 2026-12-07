@@ -2335,3 +2335,18 @@ Full Pi issue #10300 review: https://github.com/earendil-works/pi/issues/10300. 
 Full OpenCode issue #55211 review: https://github.com/anomalyco/opencode/issues/55211. A Plus user had previously succeeded, then saw failures after idle and a fresh authorization also failed with HTTP 400. This is not a clean first-ever Plus registration reproduction; it may involve an existing invalidated session/backend issue. It shows the symptom is not unique to Free, but does not disprove Free eligibility as this user's leading explanation.
 
 Current confidence: Free eligibility remains the leading explanation for this user's initial rejection due to the Pi Free→Plus correlation and official Plus/Pro eligibility boundary. It is not proven. Only OpenAI Support can correlate the two private request IDs. No further login or paid upgrade should be requested as a diagnostic, and no OAuth parameter changes are justified by these reports.
+
+
+### 2026-12-07 follow-up: primary Free-account exchange evidence independently rechecked
+
+Re-read the full GitHub API comment history for Pi issue #10300 rather than relying on its issue title (the issue itself was opened for ID-token persistence, a separate topic). The relevant failure discussion is in comments:
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-5958591766: a user reports fresh browser success page followed by HTTP 400 `invalid_grant` on token exchange.
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-5960390752: maintainer traces callback/state/issued client ID and matching PKCE/redirect values; explicitly says bare `invalid_grant` does not identify the failed check.
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-5963493943: reporter says account was Free, upgraded to Plus, and login then worked.
+- https://github.com/earendil-works/pi/issues/10300#issuecomment-6023428548: another user independently confirms Free plans do not work.
+
+This confirms the previously summarized Free→Plus report, but clarifies that it is a comment thread within an issue whose original title is unrelated to the failure. Keep the evidentiary caveat: self-reported before/after correlation, not OpenAI server telemetry.
+
+A second independent DSH SIWC implementation was rechecked: https://github.com/HackForJoy/dsh-openai-siwc. Its README states that ChatGPT Free is refused at authorization-code exchange with `invalid_grant`, and its troubleshooting guide identifies Plus/Pro as the supported plan tiers. Its OAuth source uses the documented full scope set, dynamic registration then issued `oaiapp_...` ID, PKCE verifier, same redirect URI, and resource. Its docs state that live end-to-end verification was performed with an eligible account; the Free-specific explanation is the maintainer's observed/reported behavior, not an OpenAI server-confirmed reason. This is corroborating implementation evidence, not proof.
+
+Current conclusion remains unchanged: Free eligibility is the strongest explanation for this user's initial exchange failure, but the exact rejection reason remains unclassified. The official OSS docs describe identity-only retention after a successful exchange; they do not document that Free users should receive `invalid_grant` on the exchange. No source, OAuth scopes, tests, APK, device login, or Codex configuration changed. Keep the two request IDs private for OpenAI Support correlation.
