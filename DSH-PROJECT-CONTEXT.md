@@ -2507,3 +2507,10 @@ Next hardening item before considering APK eligibility: add an explicit regressi
 Added one more test to the effective SIWC transform: if secure-store persistence of the minimal pending-registration record fails, sign-in must return `siwc_store_failed`, issue zero TOKEN requests, save no partial record, and remain signed out. Commit: `17625f0234d0fd677fe0c4ceb86bf8579ecf2f51`.
 
 Tests-only run #573 / `47827421169` is currently in progress. The patch application step is running/completed without a reported failure; the workflow is in Flutter setup before Node regression tests. No runtime or APK build steps are enabled for this run. The previously completed run #572 remains green for all existing OAuth, diagnostics, and localization suites; the new storage-failure assertion is not yet validated.
+
+
+### 2026-12-07 Tests-only validation #573 — all green
+
+Run #573 / GitHub Actions run `47827421169` completed with conclusion `success` on commit `17625f0234d0fd677fe0c4ceb86bf8579ecf2f51`. Job `apply-russian-patches` completed successfully. Effective application of all patches, ARB/XML validation, OAuth bridge + SIWC regression tests, unified provider diagnostics regression tests, and Russian localization regression tests all passed. In particular, the new secure-store failure regression passed: a failed pending-registration write aborts before any TOKEN request, leaves no partial record, and keeps the session signed out. All runtime integration, runtime build, APK build, verification, upload, and publication steps were skipped by the tests-only guard. No APK was built or published.
+
+The pending-registration persistence hardening now has two consecutive green tests-only runs (#572 and #573) in the effective patched source. This improves crash/retry safety and fail-closed behavior; it does not establish or fix the upstream OpenAI server-side initial `invalid_grant`, and it is not a real-device OAuth validation. Continue source-level lifecycle audit before considering an APK build. Do not ask the user to retry sign-in yet.
