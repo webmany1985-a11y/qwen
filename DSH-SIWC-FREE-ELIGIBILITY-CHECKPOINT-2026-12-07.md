@@ -441,3 +441,8 @@ Implemented a focused source-transform change on commit `668dfe0dbe651a444cebf0d
 ### Run #580 — held callback disconnect regression is green
 
 Tests-only run `47829258824` succeeded. The held browser callback response is invalidated on premature socket close, and same-tab retry is permitted only while the response remains live. The regression test disconnects the browser while token exchange is pending, then supplies `invalid_grant`; it confirms no retry redirect is attempted and the flow returns `siwc_invalid_grant`. Exact totals: OAuth/SIWC 83 tests (82 passed, 0 failed, 1 skipped); diagnostics 23 passed; Flutter/localization 131 passed. All build/release steps skipped. No APK was produced. This is a retry-path robustness fix, not a root-cause fix for the initial OpenAI token-endpoint `invalid_grant`.
+
+
+### 2026-12-07 Protocol request audit — no client-side mismatch identified
+
+Reviewed the pinned OAuth source. The first dynamic authorize request uses `dynamic_agent_client`; the callback must return an issued client ID, which is passed unchanged into the code-exchange form. The same per-attempt PKCE verifier and exact loopback redirect URI are sent with the code. The exchange helper appends the fixed resource `https://api.openai.com/v1` and uses form-urlencoded POST, rejects redirects, and applies a 15-second deadline. After first `invalid_grant`, the code is discarded; the issued client ID is retained while state, nonce, PKCE verifier, and loopback redirect are freshly generated for the retry. This is internally consistent with the known SIWC recovery flow. No concrete request-field defect was found, so no speculative protocol changes were made. Root cause of the initial server response remains unknown.
