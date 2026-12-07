@@ -407,9 +407,21 @@ replace_once(
 
 replace_once(
     tests,
+    "  const saves = [], calls = []",
+    "  const saves = [], calls = [], bodies = []",
+    "capture serialized request bodies separately from stable call snapshots",
+)
+replace_once(
+    tests,
     "    calls.push({ url, form })",
-    "    calls.push({ url, form, body: options.body?.toString() })",
+    "    calls.push({ url, form }); bodies.push(options.body?.toString())",
     "capture exact serialized OAuth request body for byte-preservation regression",
+)
+replace_once(
+    tests,
+    "  return { oauth: open(), open, calls, saves, record: () => record }",
+    "  return { oauth: open(), open, calls, bodies, saves, record: () => record }",
+    "expose serialized request bodies separately",
 )
 
 pending_tests = r"""
@@ -423,9 +435,11 @@ test('authorization code is preserved byte-for-byte through callback parsing and
   assert.deepEqual(await signInAs(f.oauth, (auth) => {
     nonce = auth.searchParams.get('nonce');
   }, { client_id: CLIENT, code: opaqueCode }), IN);
-  const tokenCall = f.calls.find(({ url }) => url === TOKEN);
+  const tokenIndex = f.calls.findIndex(({ url }) => url === TOKEN);
+  const tokenCall = f.calls[tokenIndex];
+  const wireBody = f.bodies[tokenIndex];
   assert.equal(tokenCall.form.code, opaqueCode);
-  assert.equal(tokenCall.body, new URLSearchParams({
+  assert.equal(wireBody, new URLSearchParams({
     grant_type: 'authorization_code',
     client_id: CLIENT,
     code: opaqueCode,
@@ -433,7 +447,7 @@ test('authorization code is preserved byte-for-byte through callback parsing and
     redirect_uri: tokenCall.form.redirect_uri,
     resource: RESOURCE,
   }).toString());
-  assert.match(tokenCall.body, /code=opaque%2Bslash%2Fequals%3Dpercent%25amp%26tail/);
+  assert.match(wireBody, /code=opaque%2Bslash%2Fequals%3Dpercent%25amp%26tail/);
 });
 
 test('first registration is durably journaled before token exchange', async () => {
