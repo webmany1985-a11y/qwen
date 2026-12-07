@@ -2126,3 +2126,8 @@ The full build-patch preflight also passed: `apply-antigravity-acp.py` applied t
 - Официальная спецификация отдельно говорит, что при успешном exchange без chatgpt.tokens.use.direct надо сохранить identity-only sign-in и отключить plan inference. Это расходится с сообщениями части пользователей, где Free сопровождался HTTP 400 ещё до получения токенов. Следовательно, нельзя считать ни «Free точно причина», ни «Free точно не причина» установленным фактом.
 - Текущий вывод: клиентский протокол DSH по проверенным обязательным параметрам соответствует опубликованной спецификации и независимой DSH-реализации; свежий invalid_grant выглядит как серверное отклонение OAuth grant, связанное возможно с eligibility/регистрацией/состоянием grant, но точная серверная причина отсутствует в теле ответа. Не менять протокол и не запускать новый login без новых диагностических данных.
 - Источники: https://developers.openai.com/siwc/token-sharing-open-source/sign-in ; https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery ; https://github.com/anomalyco/opencode/issues/55211 ; https://github.com/openai/sign-in-with-chatgpt-devkit/issues/5 ; https://github.com/pingdotgg/t3code/issues/14356
+
+
+## Последний технический вывод — 2026-12-07
+
+Проверен Android SIWC secure-store bridge: host ID генерируется UUIDv4 один раз, сохраняется в AtomicFile внутри Android noBackupFilesDir, проверяется при чтении и не генерируется заново при каждом запуске. OAuth grant отдельно шифруется AES-GCM ключом Android Keystore. Это исключает гипотезу о случайной смене host ID между попытками при сохранённом приложении/данных. Новый socket address/secret при каждом запуске — только локальный IPC endpoint, не OAuth host ID. Протокольные параметры не менять.
