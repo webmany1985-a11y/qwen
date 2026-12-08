@@ -419,6 +419,10 @@ update_old = """            client.onUpdate = (event) => {
 update_new = """            client.onUpdate = (event) => {
                 if (event.sessionId !== sessionId)
                     return;
+                this.warn('[ACP_DIAG] notification_received type=' + event.update.sessionUpdate +
+                    ' contentType=' + (event.update.content?.type ?? 'none') +
+                    ' textLength=' + (typeof event.update.content?.text === 'string' ? event.update.content.text.length : 0) +
+                    ' done=' + done);
                 if (this.handleCatalogUpdate(event))
                     return;
                 if (done)
@@ -496,6 +500,34 @@ if "client.newSession(this.lifetime.signal, false)" in source:
 if "this.serviceAccessVerified" not in source or "Gemini — проверить доступ" not in source:
     raise SystemExit("Gemini service access gate missing from final adapter")
 print("ANTIGRAVITY_GEMINI_ACCESS_GATE_OK")
+prompt_old = """            const pending = client.prompt(sessionId, prompt, options.signal).then((result) => {
+                stop = result.stopReason;
+                done = true;
+                wake?.();
+            }, (failure) => {
+                error = failure;
+                done = true;
+                wake?.();
+            });"""
+prompt_new = """            const pending = client.prompt(sessionId, prompt, options.signal).then((result) => {
+                stop = result.stopReason;
+                this.warn('[ACP_DIAG] prompt_resolved stop_reason=' + stop);
+                done = true;
+                wake?.();
+            }, (failure) => {
+                error = failure;
+                const reason = failure && typeof failure === 'object'
+                    ? (failure.code ?? failure.name ?? 'unknown')
+                    : 'unknown';
+                this.warn('[ACP_DIAG] prompt_failed reason=' + String(reason).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 80));
+                done = true;
+                wake?.();
+            });"""
+if (source.count(prompt_old) != 1):
+    raise SystemExit(f"expected one prompt promise in {adapter}, found {source.count(prompt_old)}")
+source = source.replace(prompt_old, prompt_new, 1)
+if ('[ACP_DIAG] prompt_resolved stop_reason=' not in source or '[ACP_DIAG] prompt_failed reason=' not in source):
+    raise SystemExit("prompt diagnostics were not inserted")
 adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
@@ -1251,6 +1283,9 @@ for path, marker in (
     (installer_path, 'download_retry'),
     (config_path, 'default(3600000)'),
     (adapter_path, 'client: this.client.diagnostics()'),
+    (adapter_path, '[ACP_DIAG] notification_received type='),
+    (adapter_path, '[ACP_DIAG] prompt_resolved stop_reason='),
+    (adapter_path, '[ACP_DIAG] prompt_failed reason='),
     (adapter_path, 'const url = await client.beginLogin(signal);'),
     (client_path, 'authenticated_without_browser'),
     (index_path, 'Google account session found; no new browser sign-in was performed. Gemini service access is not verified; models remain hidden until a successful response.'),
@@ -1390,8 +1425,8 @@ replace_once(build,
 
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r29}"',
-    "bump destination-aware Gemini compaction routing revision")
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r30}"',
+    "bump Antigravity ACP stream diagnostics runtime revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1509,7 +1544,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r29',
+    'RUNTIME_REVISION:-r30',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
@@ -1697,7 +1732,7 @@ for marker in ("Duration? timeout", "timeout ?? (compact ? const Duration(minute
         raise SystemExit(f"missing long-running OAuth RPC timeout marker: {marker}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r29}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r30}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.24',
