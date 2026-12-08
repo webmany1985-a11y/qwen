@@ -2931,3 +2931,36 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Официальная FAQ говорит, что личные Google accounts могут пользоваться Antigravity на любом плане, включая free, если страна поддерживается; платная подписка не является обязательным условием для базового доступа. Нельзя советовать обход региональной доступности, менять VPN или подменять регион. Если страна Google Account ассоциирована неверно, официальный путь — запросить исправление через Google.
 - Запущена дополнительная команда `antigravity-license-error-confirm-20261208b` для подтверждения тех же маркеров в двух коротких ACP логах 22:32/22:36; на момент обновления команды ещё нет в `gotovo/`, она остаётся в `ochered/`, не дублировать.
 - Текущий вывод: Antigravity plugin и ACP transport исправны до backend auth/entitlement gate. Новая APK сборка или переписывание Cordis не устранит HTTP 403 от Google; не менять patch, CLI, default Claude model, cache, VPN или timezone. Следующие действия ограничены документированием evidence и, если пользователь решит, официальным запросом Google о country association/eligibility.
+
+
+## 2026-12-08 — R30 live ACP process and log-path audit
+
+### Исправление предыдущего вывода по диагностическим маркерам
+- Полный read-only аудит всех dist/**/*.js установленного dsh-antigravity-acp@0.3.7 завершился ok (phone command dsh-r30-acp-live-log-marker-audit-20261208, выполнено 2026-12-08T20:03:17.893714Z).
+- Важная коррекция: маркер [ACP_DIAG] process_exit НЕ отсутствует. Он найден в установленном dist/acp/client.js (около строки 239); рядом также присутствуют process_failure, failure stage=..., stage=ready, stage=oauth_authenticate, stage=authenticated, browser_*, а в dist/adapter.js — notification_received, prompt_resolved, prompt_failed. Ранее проверялся только adapter.js, поэтому вывод об отсутствии process_exit был ошибочным.
+- Текущий process snapshot подтверждает цепочку: Android app PID 7726 (PPID 847) → DSH Node PID 10876 (PPID 7726) → Antigravity ACP PID 11378 (PPID 10876). На момент снимка все три процесса были в состоянии sleeping, не завершены. DSH command line использует /opt/node/bin/node --import=/opt/dsh-go/boot-cache.mjs ... dsh/lib/bin.js web; ACP command line — /opt/dsh/antigravity-cli/antigravity acp.
+- Отфильтрованный Android logcat не содержит релевантных ACP prompt/process_exit событий или подтверждённого DSH/tawcroot restart. Попавшие в выборку посторонние Zygote signal-9 процессы не были PID 7726/10876/11378; не приписывать их DSH.
+- Отсутствие [ACP_DIAG] в logcat не доказывает отсутствие маркеров в ACP/DSH file logs: диагностика отправляет часть событий через собственный logger/notification sink.
+
+### Обнаружены точные активные файлы логов
+- Команда dsh-r30-find-runtime-logfiles-20261208 завершилась ok (2026-12-08T20:04:26.023446Z).
+- Каталог ACP logs: /data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/root/.gemini/antigravity-cli/log/.
+- Текущая сессия процесса PID 11378 записывает файл: acp-server-20261208_173648-11378.log (на момент inventory размер 82,838 bytes, mtime 2026-12-08 23:03 local). Это приоритетный лог для анализа реального ACP initialize/auth/prompt/exit.
+- Журнал DSH runtime: /data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/logs/dsh.log.
+- Ранее существующий browser handoff log: /root/.gemini/antigravity-cli/log/dsh-android-browser-handoff.log; его одиночное событие url_queued из старой проверки доказывает лишь запись URL shim-файлом, а не запуск браузера и не завершение OAuth.
+- Найдено много исторических acp-server-*.log; анализировать конкретный свежий лог PID 11378, а не смешивать старые сессии.
+
+### Ожидающее чтение актуальных ACP/DSH логов
+- Поставлена read-only задача dsh-r30-read-current-acp-session-log-20261208 в telefon-kanal/ochered/. Её shell проверен; затем скрипт упрощён до ls/wc/grep по двум точным логам. Секреты/настройки не читаются; menyaet=false.
+- Задача должна вернуть последние релевантные строки ACP-файла acp-server-20261208_173648-11378.log и DSH runtime/logs/dsh.log. На момент этой записи ответа с matching id в gotovo/ ещё нет; последние commits пути gotovo/ не показывают результат после постановки команды.
+- README телефонного канала уточняет, что имя ответа может отличаться от имени файла команды; главный ключ — id внутри JSON. При отсутствии exact path нужно проверять commits/gotovo и фактические ответные JSON-файлы.
+- В ochered/ обнаружены другие старые pending-файлы от 2, 6, 7 и 8 декабря. Не доказано, что они блокируют runner; не удалять и не переписывать чужие задачи. Проверить dispatch/runner, прежде чем создавать новые дубли.
+- Последний queue commit после упрощения скрипта: 2026-12-08T20:09:08Z; content SHA 023be57baaac70f4e4faca016da5a508c4c8e38b. Отсутствие ответа не считать выполнением; команда остаётся pending.
+
+### Текущая доказательная граница
+- Доказано: R30 диагностические маркеры установлены; ACP subprocess реально запущен и жив на момент snapshot; текущий ACP session log точно найден; DSH runtime log точно найден.
+- Не доказано: что именно произошло в последнем session/prompt, был ли запрос отправлен backend, пришло ли session/update, был ли prompt_resolved/prompt_failed, завершился ли ACP процесс после snapshot, был ли реальный browser Activity launch.
+- Не менять OAuth, Google account, VPN, timezone, tawcroot, runtime, APK или конфигурацию. Не запускать новый login/prompt автономно. Сначала прочитать текущие логи, сопоставить timestamps/exit events и только затем решать, нужен ли новый узкий read-only тест.
+
+### Проверка контекста в ветках
+- Этот checkpoint также был записан в файл DSH-PROJECT-CONTEXT.md ветки default (commit 43a759f8e9404be0b1f93d457ed9cb3c15220a1a). Активная рабочая ветка проекта dsh-go-russian-integration обновляется отдельно; не путать эти refs.
