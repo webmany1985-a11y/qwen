@@ -502,8 +502,8 @@ jobs:
           import json, pathlib, re, struct, tarfile
           manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
           manifest = json.loads(manifest_path.read_text())
-          if not manifest.get("runtimeVersion", "").startswith("r29-dsh0.2.2-rc.1-"):
-              raise SystemExit("runtime manifest does not identify the r29 Gemini destination-compaction ACP recipe")
+          if not manifest.get("runtimeVersion", "").startswith("r30-dsh0.2.2-rc.1-"):
+              raise SystemExit("runtime manifest does not identify the r30 Gemini destination-compaction ACP recipe")
           if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
               raise SystemExit("runtime manifest does not identify destination-aware Gemini compaction routing")
           if manifest.get("antigravityCli") != "1.5.24":
@@ -838,7 +838,7 @@ jobs:
           with zipfile.ZipFile(apk) as bundle:
               manifest = json.loads(bundle.read("assets/runtime/manifest.json"))
               version = manifest.get("runtimeVersion", "")
-              if not version.startswith("r29-dsh0.2.2-rc.1-"):
+              if not version.startswith("r30-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
               if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
                   raise SystemExit("packaged runtime does not identify destination-aware Gemini compaction routing")
