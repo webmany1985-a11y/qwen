@@ -523,10 +523,10 @@ prompt_new = """            const pending = client.prompt(sessionId, prompt, opt
                 done = true;
                 wake?.();
             });"""
-if (source.count(prompt_old) != 1):
+if source.count(prompt_old) != 1:
     raise SystemExit(f"expected one prompt promise in {adapter}, found {source.count(prompt_old)}")
 source = source.replace(prompt_old, prompt_new, 1)
-if ('[ACP_DIAG] prompt_resolved stop_reason=' not in source or '[ACP_DIAG] prompt_failed reason=' not in source):
+if '[ACP_DIAG] prompt_resolved stop_reason=' not in source or '[ACP_DIAG] prompt_failed reason=' not in source:
     raise SystemExit("prompt diagnostics were not inserted")
 adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
@@ -1426,7 +1426,7 @@ replace_once(build,
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r30}"',
-    "bump Antigravity ACP stream diagnostics runtime revision")
+    "bump destination-aware Gemini compaction routing revision")
 
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
@@ -1544,7 +1544,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r30',
+    'RUNTIME_REVISION:-r29',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
