@@ -128,7 +128,7 @@ PY
 
 replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"',
+    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"',
     "include ACP package and recipe in runtime identity")
 
 replace_once(build,
