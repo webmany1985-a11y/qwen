@@ -3333,3 +3333,8 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Earlier Node search missed the actual bundled executable: `$R/opt/node/bin/node`, where `$R=/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs`. Android shell PATH lacked it; this does NOT mean runtime Node is absent.
 - Installed ACP dist inventory includes index.js, adapter.js, config.js, models.js, prompt.js, cli.js and a suspiciously tiny `request.js` (11 bytes); directories acp/ and mcp/. Need parser-check all JS using bundled Node before attributing exact bad file.
 - Fresh task `dsh-r30-acp-all-dist-node-syntax-check-20261209-1030`, queue commit `441362a0331a4784eb96ee603c4f6a86b4167b4a`, checks every installed dist JS file with `/opt/node/bin/node --check` and prints request.js bytes. Read-only; awaiting response.
+
+### Corrected request.js suspicion from pinned upstream
+- Checked pinned upstream `dannndouglas/dsh-antigravity-acp@bfd18e3`: `dist/request.js` content is exactly `export {};\n`, Git blob SHA `cb0ff5c3b541f646105198ee23ac0fc3d805023e`. Thus 11-byte installed request.js is expected and valid, not evidence of corruption.
+- First all-dist syntax-check task `dsh-r30-acp-all-dist-node-syntax-check-20261209-1030` expired (`itog=prosrocheno`), so no parser results exist.
+- Fresh retry queued: `dsh-r30-acp-all-dist-node-syntax-check-retry-20261209-1045`, path `ochered/20261209T094500Z-dsh-r30-acp-all-dist-node-syntax-check-retry-20261209-1045.json`, commit `82354c7defa37ff964137922e921d9421cfbbb00`. Same bounded read-only Node syntax check using actual bundled `/opt/node/bin/node`.
