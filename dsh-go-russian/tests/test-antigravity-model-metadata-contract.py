@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Gemini model identity and R32 restricted Gemini MCP agent before final APK release."""
+"""Guard Gemini model identity and R33 restricted Gemini MCP agent before final APK release."""
 from pathlib import Path
 import re
 
@@ -28,8 +28,8 @@ if "toolPolicy: text-only" in source:
     raise SystemExit("Cordis integration must not leave Gemini on the text-only tool-less route")
 if "local agy_cli_version=1.5.27" not in source:
     raise SystemExit("runtime recipe must pin Antigravity CLI 1.5.27 or newer HTTP MCP support")
-if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"' not in source:
-    raise SystemExit("Gemini native-tool isolation must produce R32 for Android engine upgrade")
+if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r33}"' not in source:
+    raise SystemExit("Gemini native-tool isolation must produce R33 for Android engine upgrade")
 if "allowedTools.map((name) => '  - ' + name)" in source or "allowedTools.length ? ['tools:'" in source:
     raise SystemExit("DSH MCP tool names must never be placed in Antigravity native tools allowlist")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
