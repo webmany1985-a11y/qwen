@@ -748,6 +748,10 @@ once(sessions_path,
     "import { randomUUID } from 'node:crypto';\nimport { chmod, mkdir, writeFile } from 'node:fs/promises';\nimport { homedir } from 'node:os';\nimport { join } from 'node:path';\n",
     "add DSH MCP agent definition writer")
 once(sessions_path,
+    "import { DshMcpBridge } from './bridge.js';\n",
+    "import { DshMcpBridge, mcpToolName } from './bridge.js';\n",
+    "derive unique DSH MCP agent profiles")
+once(sessions_path,
     "    takeClient() {\n        const client = this.borrowReadyClient() ?? new AcpClient(this.config, this.runtime, this.notify);\n        this.borrowedClients.delete(client); // An active Binding takes ownership synchronously.\n        return client;\n    }",
     "    async takeClient() {\n        for (const [client, timer] of this.idleClients) {\n            this.idleClients.delete(client);\n            clearTimeout(timer);\n            await this.track(client.dispose());\n            this.account(client);\n        }\n        return new AcpClient(this.config, this.runtime, this.notify, 'dsh-bridge');\n    }",
     "use a fresh process for each DSH MCP tool allow-list")
