@@ -970,7 +970,7 @@ jobs:
           PY
 
       - name: Upload Russian DSH Go APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-1.4.1-russian-arm64-apk
@@ -981,7 +981,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && ((github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]')))) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ((github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]')))) }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}
