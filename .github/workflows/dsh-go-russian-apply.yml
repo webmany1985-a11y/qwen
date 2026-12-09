@@ -579,7 +579,7 @@ jobs:
                   "this.agentName ? ['--agent', this.agentName]",
                   "new AcpClient(config, runtime, warn, 'dsh-chat')",
                   "new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat')",
-                  "const borrowed = undefined;\\n        const client = this.client;",
+                  "const borrowed = undefined;\n        const client = this.client;",
               ):
                   if marker not in client and marker not in adapter:
                       raise SystemExit(f"missing custom ACP agent selection marker: {marker}")
