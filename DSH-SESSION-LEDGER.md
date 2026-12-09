@@ -130,3 +130,10 @@
 - Current dsh.log mtime 21:57:47 local: `failed to construct executor`=0, `unknown component`=0; DeepSeek `/auth-api/v0/users/current` HTTP 403=160, 429=21, 401=11, and errorCode network=120/protocol=6. DeepSeek listing still loads two models; timeout=0 and no OS-level DNS/route errors. This is separate from the reported Gemini executor error.
 - The R33 patcher and packaged runtime assert bridge agent frontmatter `tools: []`, `inheritMcp: true`, `commandExecutionPolicy: off`, with DSH MCP descriptors passed separately via ACP. R33 CI verifies those source markers, but live MCP tool invocation remains unproven (tools/list/call=0).
 - Queued read-only phone audit `dsh-r33-post-error-agent-registry-audit-20261209-192430Z`, path `telefon-kanal/ochered/20261209T192430Z-dsh-r33-post-error-agent-registry-audit.json`, commit `287ff965d6e6ff66f836393f61e51760f905324f`. Await exact response in `telefon-kanal/gotovo/`; it checks current custom agent profiles and newest logs. Do not duplicate the task or trigger a new APK build until the precise failure stage is located.
+
+## 2026-12-09 — Antigravity individual quota incident
+- User-facing message: `Individual quota reached... Resets in 131h17m43s`.
+- Strong match to Antigravity CLI/ACP `RESOURCE_EXHAUSTED 429`; long reset suggests weekly quota pool, but exact active pool requires phone trace.
+- Current task: `dsh-post-new-build-individual-quota-trace-20261209`; queue commit `581e5fc4c6963d6436af23aa79b60fb07fd7f601`; read-only.
+- No APK build or source change. Await task output, correlate installed fingerprint + sanitized dsh/ACP logs and provider/model markers.
+- Note: prior task named `dsh-r34-runtime-and-zip-deep-audit` actually reported R33 versionCode `12092336` and an old R32 diagnostics ZIP; do not infer installed R34 from task filename.
