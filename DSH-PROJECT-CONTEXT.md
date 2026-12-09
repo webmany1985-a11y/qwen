@@ -3252,3 +3252,12 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Current source fixes: `dsh-go-russian/scripts/apply-antigravity-acp.py` commit `43eb0a660d8590d37e96511e0b92d14206cb4635`, blob SHA `be6850236c080577605f1b662a145e7e40105429`; test file `dsh-go-russian/tests/test-antigravity-model-metadata-contract.py` latest blob SHA `6fb87f0aba77ea448d6e234747ac955258c798b2`; workflow latest blob SHA `ad83a60efbfea40e733d8877a6ab78212dbc901f`.
 - Canonical context itself was updated in commit `2891a9d1fe5a0ef02d80a3139f6827db3387e091`, content blob SHA `ed5014512674fefb92b0dbfecc22edac87d909ee`.
 - No APK/runtime/device changes have been made. Wait for #607 compile+contract regression and full test-only workflow completion. Only after all source/test checks pass should one final integrated runtime build be considered; APK still requires the separate planned release gate and user consent to install.
+
+
+## 2026-12-09 — dedicated runtime-only CI gate added (no APK)
+- To validate the actual generated Antigravity adapter and its Node smoke test without packaging an APK, workflow now recognizes commit marker `[runtime-only]`.
+- For `[runtime-only]` pushes, the existing workflow runs the full integration step, applies the ACP patch to the pinned DSH source, builds the arm64 runtime, verifies the runtime manifest/provider, runs browser-shim/official CLI/auth bridge smoke tests, and then skips NDK/signing/Gradle/APK/package/release steps. This is intentionally a runtime-only validation, not an APK build.
+- Workflow change commit `7f2e41e6087fec4e0c2b3a8df5943faf0ed975f7`, latest workflow blob SHA `ec461b153f4aecbfa6de6bf4c78bd714e4d49841`.
+- Runtime-only workflow run #608 / run ID `48257057424` is queued/in progress on that commit. Poll its job and confirm steps 22–30 succeed while steps 31–41 are skipped. Do not start a second runtime build while it is running.
+- No-APK run #607 / run ID `48256761989` has passed the newly added Python compile + exact model/text-only contract step, both Node OAuth/SIWC test suites, and is currently running unified provider diagnostics; Russian localization follows. The [runtime-only] run is separate and may queue behind it.
+- Earlier no-APK run #606 / `48256538030` completed SUCCESS with exact model/text-only contract regression, Node 22/24 OAuth/SIWC, unified diagnostics, and Russian localization all passing; integration/runtime/APK steps were skipped.
