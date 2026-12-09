@@ -145,3 +145,9 @@
 - Therefore 429 Individual quota reached may be genuine Antigravity weekly pool exhaustion despite low Gemini app meter. Treat stale entitlement/config only as alternative if Antigravity-specific panel also shows remaining quota.
 - Read-only task dsh-post-new-build-individual-quota-trace-20261209 still queued; no result in gotovo/ yet. Don't duplicate.
 - Sources: antigravity.google/docs/plans/?app=antigravity; antigravity.google/docs/plans?hl=en; antigravity.google/pricing.
+
+
+## 2026-12-09 — поправлена очередь quota trace
+- Обнаружена моя ошибка: исходное имя файла quota task не содержало timestamp после `T`, поэтому не соответствовало формату очереди. Исправлено без действий на телефоне.
+- Valid file: `ochered/20261209T230500Z-dsh-post-new-build-individual-quota-trace.json`; create commit `0034df0b97f8e11375a98450ff5242a3102c6b90`; malformed file удалён commit `a4d2126a00e22283ddc0a72c3c0e1daa5ffcc006`.
+- Await output ID `dsh-post-new-build-individual-quota-trace-20261209`.
