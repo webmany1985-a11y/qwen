@@ -61,6 +61,9 @@ jobs:
                   package / "dist/acp/installer.js",
                   package / "dist/config.js",
                   package / "dist/index.js",
+                  package / "dist/adapter.js",
+                  package / "dist/mcp/sessions.js",
+                  package / "dist/mcp/bridge.js",
               ],
           }
           for node in ast.walk(tree):
@@ -90,8 +93,14 @@ jobs:
           PY
           client="$RUNNER_TEMP/acp-source/dist/acp/client.js"
           index="$RUNNER_TEMP/acp-source/dist/index.js"
+          adapter="$RUNNER_TEMP/acp-source/dist/adapter.js"
+          sessions="$RUNNER_TEMP/acp-source/dist/mcp/sessions.js"
+          bridge="$RUNNER_TEMP/acp-source/dist/mcp/bridge.js"
           node --check "$client"
           node --check "$index"
+          node --check "$adapter"
+          node --check "$sessions"
+          node --check "$bridge"
           (cd "$RUNNER_TEMP/acp-source" && node --input-type=module -e "const m = await import('./dist/index.js'); if (m.name !== 'llm-antigravity-acp') throw new Error('ACP plugin identity mismatch'); console.log('PATCHED_ACP_MODULE_IMPORT_OK');")
           python - "$client" <<'PY'
           from pathlib import Path
