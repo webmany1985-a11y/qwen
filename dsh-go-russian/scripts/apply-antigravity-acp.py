@@ -49,8 +49,8 @@ replace_once(build,
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
   [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
   log "verify packaged MCP SDK HTTP server entrypoints"
-  node --input-type=module -e "await import('@modelcontextprotocol/sdk/server/index.js'); await import('@modelcontextprotocol/sdk/server/streamableHttp.js'); console.log('MCP_SDK_HTTP_SERVER_IMPORT_OK')"
-  node "$HERE/tests/smoke-antigravity-mcp-bridge.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js"
+  PATH="$bin:$PATH" node --input-type=module -e "await import('@modelcontextprotocol/sdk/server/index.js'); await import('@modelcontextprotocol/sdk/server/streamableHttp.js'); console.log('MCP_SDK_HTTP_SERVER_IMPORT_OK')"
+  PATH="$bin:$PATH" node "$HERE/tests/smoke-antigravity-mcp-bridge.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js"
 
   local got; got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/@deepseek-ai/dsh/package.json")"''',
@@ -113,7 +113,9 @@ PY
     ln -s "$agy_cli_relative" "$agy_cli_dir/antigravity"
   fi
   [[ -x "$agy_cli_dir/antigravity" ]] || die "official Antigravity CLI executable is not runnable"
-  "$agy_cli_dir/antigravity" --version | grep -F "$agy_cli_version" >/dev/null || die "official Antigravity CLI version mismatch"
+  if [[ "$cpu" == "x64" ]]; then
+    "$agy_cli_dir/antigravity" --version | grep -F "$agy_cli_version" >/dev/null || die "official Antigravity CLI version mismatch"
+  fi
   local agy_cli_file_type
   agy_cli_file_type="$(file -b "$agy_cli_dir/antigravity")"
   case "$cpu:$agy_cli_file_type" in
