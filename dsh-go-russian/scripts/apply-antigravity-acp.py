@@ -753,7 +753,7 @@ once(sessions_path,
     "derive unique DSH MCP agent profiles")
 once(sessions_path,
     "    takeClient() {\n        const client = this.borrowReadyClient() ?? new AcpClient(this.config, this.runtime, this.notify);\n        this.borrowedClients.delete(client); // An active Binding takes ownership synchronously.\n        return client;\n    }",
-    "    async takeClient() {\n        for (const [client, timer] of this.idleClients) {\n            this.idleClients.delete(client);\n            clearTimeout(timer);\n            await this.track(client.dispose());\n            this.account(client);\n        }\n        return new AcpClient(this.config, this.runtime, this.notify, agentName);\n    }",
+    "    async takeClient(agentName) {\n        for (const [client, timer] of this.idleClients) {\n            this.idleClients.delete(client);\n            clearTimeout(timer);\n            await this.track(client.dispose());\n            this.account(client);\n        }\n        return new AcpClient(this.config, this.runtime, this.notify, agentName);\n    }",
     "use a fresh process for each DSH MCP tool allow-list")
 once(sessions_path,
     "        const client = this.takeClient();",
