@@ -748,6 +748,10 @@ once(adapter_path,
     "this.controlClient = new AcpClient(config, runtime, warn);",
     "this.controlClient = new AcpClient(config, runtime, warn, 'dsh-chat');",
     "use no-native-tools agent for ordinary Gemini chat")
+once(adapter_path,
+    "this.controlClient = new AcpClient(this.config, this.runtime, this.warn);",
+    "this.controlClient = new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat');",
+    "preserve chat-only agent after MCP capability handoff")
 
 once(sessions_path,
     "import { randomUUID } from 'node:crypto';\n",
