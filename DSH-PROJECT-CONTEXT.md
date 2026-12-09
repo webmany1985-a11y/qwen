@@ -3268,3 +3268,9 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Confirmed: Python compile of `apply-antigravity-acp.py` and exact model/text-only contract regression passed; Node 22 OAuth/SIWC tests passed; Node 24.22.1 OAuth/SIWC tests passed; unified provider diagnostics passed; Russian localization passed.
 - ACP integration, arm64 runtime build, NDK, signing, APK packaging, APK verification/upload/release were skipped because the commit used `[siwc-tests]`. This was a genuine no-APK run.
 - Runtime-only run #608 / ID `48257057424` is now the next validation gate. At last poll it was still checking out the pinned DSH source; no failures. It is intentionally configured to run integration + arm64 runtime + ACP CLI/browser/auth smoke tests, while skipping all APK/NDK/signing/Gradle/release steps.
+
+
+## 2026-12-09 — runtime-only CI #608 advanced
+- Runtime-only run #608 / `48257057424` has completed pinned DSH checkout, patch restoration/application, Flutter dependency resolution and ARB merge successfully.
+- New Python compile + Antigravity exact model/text-only contract regression step #14 completed SUCCESS in #608. Node 22/24 OAuth tests and localization/diagnostics follow; then integration/runtime build and ACP smoke tests.
+- No failures at this poll. APK-only steps 31–41 remain intentionally excluded by `[runtime-only]`.
