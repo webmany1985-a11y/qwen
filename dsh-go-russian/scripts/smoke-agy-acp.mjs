@@ -145,23 +145,28 @@ try {
   }
   console.log('AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=private-url-file host=accounts.google.com url=redacted');
 
-  // Also verify that the CLI accepts a custom agent with an explicit DSH MCP
-  // tool allow-list (the real tool names are generated from each DSH catalogue).
+  // MCP tools are supplied separately in the ACP session/new mcpServers field.
+  // Antigravity's frontmatter tools allowlist is for its own registered native tools;
+  // putting dynamic DSH MCP names there makes executor construction fail.
   const bridgeAgentName = 'dsh-bridge-smoke';
   const bridgeAgentDir = join(home, '.gemini', 'config', 'agents', bridgeAgentName);
   await mkdir(bridgeAgentDir, { recursive: true, mode: 0o700 });
-  await writeFile(join(bridgeAgentDir, 'agent.md'), [
+  const bridgeAgentText = [
     '---',
     'name: dsh-bridge-smoke',
-    'description: DSH MCP allow-list parser smoke test.',
-    'tools:',
-    '  - dsh_probe_smoke_0123456789ab',
+    'description: DSH MCP-only agent with native tools disabled.',
+    'tools: []',
+    'inheritMcp: true',
     'mainAgent: true',
     'subagent: false',
     'commandExecutionPolicy: off',
     '---',
     'Use only DSH MCP tools supplied in this ACP session.',
-  ].join('\n') + '\n', { mode: 0o600 });
+  ].join('\n') + '\n';
+  if (bridgeAgentText.includes('dsh_probe_smoke_0123456789ab')) {
+    throw new Error('DSH MCP names leaked into Antigravity native tools allowlist');
+  }
+  await writeFile(join(bridgeAgentDir, 'agent.md'), bridgeAgentText, { mode: 0o600 });
 
   const bridgeChild = spawn(binary, ['acp', '--agent', bridgeAgentName], {
     cwd: home,
@@ -212,7 +217,7 @@ try {
     if (bridgeMessage.error || bridgeMessage.result?.protocolVersion !== 1 || bridgeMessage.result?.agentCapabilities?.mcpCapabilities?.http !== true) {
       throw new Error('agy acp rejected the DSH MCP-only custom agent configuration');
     }
-    console.log('AGY_ACP_DSH_BRIDGE_AGENT_OK tool_allowlist=true http_mcp=true');
+    console.log('AGY_ACP_DSH_BRIDGE_AGENT_OK native_tools=none inherit_mcp=true http_mcp=true');
   } finally {
     if (bridgeTimer) clearTimeout(bridgeTimer);
     try { bridgeChild.stdin?.end(); } catch {}
