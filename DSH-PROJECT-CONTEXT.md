@@ -2964,3 +2964,16 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 
 ### Проверка контекста в ветках
 - Этот checkpoint также был записан в файл DSH-PROJECT-CONTEXT.md ветки default (commit 43a759f8e9404be0b1f93d457ed9cb3c15220a1a). Активная рабочая ветка проекта dsh-go-russian-integration обновляется отдельно; не путать эти refs.
+
+
+
+## 2026-12-09 — R30 ACP conversation DB permission audit
+
+- Телефонная команда `dsh-r30-acp-db-path-and-live-prompt-20261209` завершилась `ok` (response JSON `gotovo`, `vypolneno=2026-12-09T05:54:06.584458Z`). Ответ найден по JSON `id`; commit ответа `572c61f0a0bf8f28ea10abc1996ea9ee56cc1131`.
+- Установлен точный conversation store path: `/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs/root/.gemini/antigravity-cli/conversations`. Ранее проверялся ошибочный путь без компонента `antigravity-cli`; вывод `NO conversations directory` был неверен.
+- ACP log `acp-server-20261209_000344-20443.log` прямо сообщает, что три конкретные conversation DB пропущены при listing с причиной `unable to open database file: permission denied`: `ff646ac9-f1d7-4bb5-abb4-2eb7b7ff13f3.db`, `c0248560-9fd9-4d6a-946b-13deeb70c68d.db`, `33c8b99f-c1f4-437d-9c80-fdccbfcc713d.db`. Reconcile: 82 checked, 79 cached, 3 skipped, 0 restored/dropped.
+- Каталог conversations отображается как owner/group `u0_a406`, mode 700; просмотренные обычные DB — owner/group `u0_a406`, mode 600. Предыдущий вывод списка DB использовал `stat %f` (hex mode), поэтому имена файлов и metadata именно трёх проблемных DB не были установлены. Нельзя пока утверждать, что права у проблемных DB такие же, как у остальных.
+- В том же старом ACP log подтверждены OAuth authenticated и входящий `session/prompt`, но нет `prompt_resolved` или `prompt_failed`; лог заканчивается циклическими Google backend 403 с `Detected location: BY`. Это отдельный backend eligibility отказ и не объясняет сам по себе зависший prompt marker.
+- Снимок PID 27041/27085/27127 был сделан позже и показывает Android app → DSH Node → phone relay; PID 27127 — `relay.cjs`, не ACP. Он не позволяет восстановить ancestry старого ACP PID 20443. Не использовать этот snapshot как доказательство жизни/смерти ACP в момент prompt.
+- Новая read-only команда `dsh-r30-acp-permission-owner-process-audit-20261209` отправлена в `telefon-kanal/ochered/20261209T085505Z-dsh-r30-acp-permission-owner-process-audit.json`, queue commit `cbde3c8059c997a462f2dc628629164757916b25`. Она проверяет точные владельцы/режимы трёх DB и всех parent directories, identity процесса, живые PID ACP/DSH и свежие ACP/DSH lifecycle logs. На момент checkpoint ответ ещё не проверен.
+- Ничего не исправлялось: никаких chmod/chown, изменений БД, runtime, OAuth, VPN, timezone, настроек или APK. Следующий шаг — дождаться результата новой команды и только после него определить, является ли permission denied причиной разных UID/путей/namespace или иной проблемой доступа.
