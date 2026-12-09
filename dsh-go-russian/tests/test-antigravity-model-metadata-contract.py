@@ -30,6 +30,11 @@ if "local agy_cli_version=1.5.27" not in source:
     raise SystemExit("runtime recipe must pin Antigravity CLI 1.5.27 or newer HTTP MCP support")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
     raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
+if not (root / "tests" / "smoke-antigravity-mcp-bridge.mjs").is_file():
+    raise SystemExit("HTTP MCP bridge end-to-end smoke test is missing")
+smoke = root / "scripts" / "smoke-agy-acp.mjs"
+if "mcpCapabilities?.http !== true" not in smoke.read_text(encoding="utf-8"):
+    raise SystemExit("official ACP smoke must require HTTP MCP capability")
 for model_id in ("gemini-4-hydrogen", "gemini-4-hydrogen-high"):
     if f"unresolved{'Base' if model_id == 'gemini-4-hydrogen' else ''}.id !== '{model_id}'" not in source:
         raise SystemExit(f"embedded ACP smoke test does not guard exact model ID {model_id}")
