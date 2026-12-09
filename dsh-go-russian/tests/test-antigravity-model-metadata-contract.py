@@ -28,6 +28,8 @@ if "toolPolicy: text-only" in source:
     raise SystemExit("Cordis integration must not leave Gemini on the text-only tool-less route")
 if "local agy_cli_version=1.5.27" not in source:
     raise SystemExit("runtime recipe must pin Antigravity CLI 1.5.27 or newer HTTP MCP support")
+if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"' not in source:
+    raise SystemExit("HTTP MCP runtime integration must produce R31 for Android engine upgrade")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
     raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
 if not (root / "tests" / "smoke-antigravity-mcp-bridge.mjs").is_file():
