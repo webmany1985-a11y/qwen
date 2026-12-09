@@ -3261,3 +3261,10 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Runtime-only workflow run #608 / run ID `48257057424` is queued/in progress on that commit. Poll its job and confirm steps 22–30 succeed while steps 31–41 are skipped. Do not start a second runtime build while it is running.
 - No-APK run #607 / run ID `48256761989` has passed the newly added Python compile + exact model/text-only contract step, both Node OAuth/SIWC test suites, and is currently running unified provider diagnostics; Russian localization follows. The [runtime-only] run is separate and may queue behind it.
 - Earlier no-APK run #606 / `48256538030` completed SUCCESS with exact model/text-only contract regression, Node 22/24 OAuth/SIWC, unified diagnostics, and Russian localization all passing; integration/runtime/APK steps were skipped.
+
+
+## 2026-12-09 — no-APK CI #607 completed successfully
+- Run #607 / ID `48256761989` on commit `702887b58bbdfe46e71fe8670de31e490b0f4b21` completed SUCCESS with 26 successful steps and no failures.
+- Confirmed: Python compile of `apply-antigravity-acp.py` and exact model/text-only contract regression passed; Node 22 OAuth/SIWC tests passed; Node 24.22.1 OAuth/SIWC tests passed; unified provider diagnostics passed; Russian localization passed.
+- ACP integration, arm64 runtime build, NDK, signing, APK packaging, APK verification/upload/release were skipped because the commit used `[siwc-tests]`. This was a genuine no-APK run.
+- Runtime-only run #608 / ID `48257057424` is now the next validation gate. At last poll it was still checking out the pinned DSH source; no failures. It is intentionally configured to run integration + arm64 runtime + ACP CLI/browser/auth smoke tests, while skipping all APK/NDK/signing/Gradle/release steps.
