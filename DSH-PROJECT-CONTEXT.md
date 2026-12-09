@@ -3326,3 +3326,10 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Android shell PATH has no `node`; candidate paths checked in first task were unavailable. Therefore no JavaScript parser check was actually performed; do not conclude file itself has malformed syntax from this test.
 - New task `dsh-r30-acp-import-stack-and-node-path-20261209-1027`, queue commit `f4364ab615300e16bb20ce148a55c370024e3c1c`, requests bounded app-log stack context, locates bundled Node in runtime directories, and inspects entrypoint metadata/tail. Await its exact response.
 - Existing app log message may originate from the host Node module loader, not Android shell; import error remains unlocalized pending stack/context and actual runtime parser.
+
+### Import-stack audit localized parser and found bundled Node
+- Task `dsh-r30-acp-import-stack-and-node-path-20261209-1027` completed `itog=ok`, response SHA `11544d42dfc9dad9fa182d869afe148eea4af588`.
+- Stack confirms Node ESM parser failure during module compilation: `compileSourceTextModule (node:internal/modules/esm/utils:319:16)`; plugin activation warning `dsh: warning: 1 entry did not activate`. Same failure occurred on two DSH startups.
+- Earlier Node search missed the actual bundled executable: `$R/opt/node/bin/node`, where `$R=/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs`. Android shell PATH lacked it; this does NOT mean runtime Node is absent.
+- Installed ACP dist inventory includes index.js, adapter.js, config.js, models.js, prompt.js, cli.js and a suspiciously tiny `request.js` (11 bytes); directories acp/ and mcp/. Need parser-check all JS using bundled Node before attributing exact bad file.
+- Fresh task `dsh-r30-acp-all-dist-node-syntax-check-20261209-1030`, queue commit `441362a0331a4784eb96ee603c4f6a86b4167b4a`, checks every installed dist JS file with `/opt/node/bin/node --check` and prints request.js bytes. Read-only; awaiting response.
