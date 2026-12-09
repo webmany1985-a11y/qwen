@@ -44,6 +44,8 @@ for marker in (
     "new AcpClient(config, runtime, warn, 'dsh-chat')",
     "new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat')",
     "const borrowed = undefined;\\n        const client = this.client;",
+    "ordinary chat must always use the no-tools agent, never a pooled MCP agent",
+    "root/.gemini/config/agents/dsh-chat/agent.md",
     "new AcpClient(this.config, this.runtime, this.notify, agentName)",
     "allowedTools.map((name) => '  - ' + name)",
     "allowedTools.length ? ['tools:', ...allowedTools.map((name) => '  - ' + name)] : ['tools: []']",
