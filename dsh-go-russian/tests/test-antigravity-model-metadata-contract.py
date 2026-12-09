@@ -42,8 +42,12 @@ for marker in (
     "mainAgent: true",
     "commandExecutionPolicy: off",
     "new AcpClient(config, runtime, warn, 'dsh-chat')",
-    "new AcpClient(this.config, this.runtime, this.notify, 'dsh-bridge')",
+    "new AcpClient(this.config, this.runtime, this.notify, agentName)",
     "allowedTools.map((name) => '  - ' + name)",
+    "const agentName = 'dsh-bridge-' + createHash('sha256')",
+    "map((tool) => mcpToolName(tool.name)).sort()",
+    "agents', agentName",
+    "import { DshMcpBridge, mcpToolName } from './bridge.js';",
     "return typeof call.name === 'string' && this.tools.some((t) => t.mcpName === call.name)",
 ):
     if marker not in source:
