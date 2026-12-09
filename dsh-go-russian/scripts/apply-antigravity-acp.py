@@ -724,6 +724,46 @@ def once(path, old, new, label):
         raise SystemExit(f"{label}: expected exactly one marker in {path}, found {count}")
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
+# Use a restricted custom Antigravity agent for chat, and a per-session
+# allow-list containing only the DSH MCP tool names for tool-bearing turns.
+once(client_path,
+    "    notify;\n    connection;\n",
+    "    notify;\n    agentName;\n    connection;\n",
+    "add ACP custom-agent selector")
+once(client_path,
+    "    constructor(config, runtime, notify = () => { }) {\n        this.config = config;\n        this.runtime = runtime;\n        this.notify = notify;\n    }",
+    "    constructor(config, runtime, notify = () => { }, agentName) {\n        this.config = config;\n        this.runtime = runtime;\n        this.notify = notify;\n        this.agentName = agentName;\n    }",
+    "store ACP custom-agent selector")
+once(client_path,
+    "argv: [command, ...serverArgs(this.config, command)],",
+    "argv: [command, ...serverArgs(this.config, command), ...(this.agentName ? ['--agent', this.agentName] : [])],",
+    "pass restricted agent name to official CLI")
+once(adapter_path,
+    "this.controlClient = new AcpClient(config, runtime, warn);",
+    "this.controlClient = new AcpClient(config, runtime, warn, 'dsh-chat');",
+    "use no-native-tools agent for ordinary Gemini chat")
+
+once(sessions_path,
+    "import { randomUUID } from 'node:crypto';\n",
+    "import { randomUUID } from 'node:crypto';\nimport { chmod, mkdir, writeFile } from 'node:fs/promises';\nimport { homedir } from 'node:os';\nimport { join } from 'node:path';\n",
+    "add DSH MCP agent definition writer")
+once(sessions_path,
+    "    takeClient() {\n        const client = this.borrowReadyClient() ?? new AcpClient(this.config, this.runtime, this.notify);\n        this.borrowedClients.delete(client); // An active Binding takes ownership synchronously.\n        return client;\n    }",
+    "    async takeClient() {\n        for (const [client, timer] of this.idleClients) {\n            this.idleClients.delete(client);\n            clearTimeout(timer);\n            await this.track(client.dispose());\n            this.account(client);\n        }\n        return new AcpClient(this.config, this.runtime, this.notify, 'dsh-bridge');\n    }",
+    "use a fresh process for each DSH MCP tool allow-list")
+once(sessions_path,
+    "        const client = this.takeClient();",
+    "        const client = await this.takeClient();",
+    "await restricted DSH MCP client creation")
+once(sessions_path,
+    "        try {\n            await client.start(b.controller.signal);",
+    "        try {\n            const agentDir = join(homedir(), '.gemini', 'config', 'agents', 'dsh-bridge');\n            await mkdir(agentDir, { recursive: true, mode: 0o700 });\n            const agentPath = join(agentDir, 'agent.md');\n            const allowedTools = b.bridge.tools.map((tool) => tool.mcpName);\n            const agentText = [\n                '---',\n                'name: dsh-bridge',\n                'description: DSH MCP-only agent for tools explicitly supplied by the DSH client.',\n                'tools:',\n                ...allowedTools.map((name) => '  - ' + name),\n                'mainAgent: true',\n                'subagent: false',\n                'commandExecutionPolicy: off',\n                '---',\n                'Use only DSH MCP tools supplied in this ACP session. Never call built-in file, shell, browser, or other native tools. If no DSH tool is needed, answer directly.',\n            ].join('\\\\n') + '\\\\n';\n            await writeFile(agentPath, agentText, { mode: 0o600 });\n            await chmod(agentPath, 0o600);\n            this.notify('[ACP_DIAG] dsh_agent_ready toolCount=' + allowedTools.length);\n            await client.start(b.controller.signal);",
+    "write a strict DSH MCP-only custom agent before ACP starts")
+once(bridge_path,
+    "    owns(call) {\n        const meta = call._meta?.mcp;\n        if (!meta || typeof meta !== 'object')\n            return false;\n        const { server, tool } = meta;\n        return server === 'dsh-bridge' && this.tools.some((t) => t.mcpName === tool);\n    }",
+    "    owns(call) {\n        const meta = call._meta?.mcp;\n        if (meta && typeof meta === 'object') {\n            const { server, tool } = meta;\n            return server === 'dsh-bridge' && this.tools.some((t) => t.mcpName === tool);\n        }\n        // ACP agents may preserve the MCP tool name but omit optional _meta.\n        // The bridge uses a unique, hashed name, so exact catalogue matching is safe.\n        return typeof call.name === 'string' && this.tools.some((t) => t.mcpName === call.name);\n    }",
+    "accept exact DSH MCP tool names when ACP omits optional origin metadata")
+
 once(client_path,
     "import { mkdtemp, rm } from 'node:fs/promises';\n",
     "import { mkdtemp, readFile, rm, unlink } from 'node:fs/promises';\n",
