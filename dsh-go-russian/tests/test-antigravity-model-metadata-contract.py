@@ -49,7 +49,8 @@ for marker in (
     "map((tool) => mcpToolName(tool.name)).sort()",
     "agents', agentName",
     "import { DshMcpBridge, mcpToolName } from './bridge.js';",
-    "return typeof call.name === 'string' && this.tools.some((t) => t.mcpName === call.name)",
+    "return typeof candidate === 'string' && this.tools.some((t) => t.mcpName === candidate)",
+    "const candidate = typeof call.name === 'string' ? call.name : call.title",
 ):
     if marker not in source:
         raise SystemExit(f"missing Gemini native-tool isolation marker: {marker}")
