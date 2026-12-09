@@ -3301,3 +3301,9 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Task ID `dsh-r30-gemini-acp-post-ci-readonly-audit-20261209-0959`; queue path `ochered/20261209T085930Z-dsh-r30-gemini-acp-post-ci-readonly-audit-20261209-0959.json`; queue commit `c422b048efa7431e718ecc5c125076217a10c194`; `menyaet=false`.
 - The task reads only the recent DSH app log's ACP/Gemini-related lines and the newest ACP server log tails, with credential-like values redacted. It does not read settings.json, issue prompts, or modify files/settings.
 - Immediate response-path lookup returned 404 and commit search showed only the queue commit, so execution is not yet confirmed. Poll the expected response path, then latest `gotovo` commits and correlate strictly by JSON `id`; do not treat queue commit as execution.
+
+### First post-CI phone audit attempt failed on unavailable Python; shell-only retry queued
+- Task `dsh-r30-gemini-acp-post-ci-readonly-audit-20261209-0959` completed with JSON id match and `itog=ok`, but its diagnostic command stopped at `python3: inaccessible or not found`. It only confirmed DSH log metadata: mtime `2026-12-09 09:55:41.343865793 +0100`, size 475124 bytes. No ACP/Gemini correlation lines were collected; do not treat this as a successful audit.
+- Retry task `dsh-r30-gemini-acp-post-ci-readonly-audit-retry-20261209-1002`; queue path `ochered/20261209T090200Z-dsh-r30-gemini-acp-post-ci-readonly-audit-retry-20261209-1002.json`; queue commit `4935667b4c741326480f49545cc770161bf9decd`; `menyaet=false`.
+- Retry uses only Android shell tools (`tail`, `grep`, `ls`, `sed`, `cut`), not Python. It reads a bounded tail of DSH ACP/Gemini event logs and the newest ACP server log tails; credential-like fields are redacted. It does not read settings.json, issue prompts, or modify files/settings.
+- Poll response by exact JSON id. Queue commit is not execution proof.
