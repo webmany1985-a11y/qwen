@@ -23,7 +23,6 @@ const bridge = new DshMcpBridge([
   return { isError: false, content: [{ type: 'text', text: 'echo:' + args.text }] };
 });
 
-let closed = false;
 try {
   const descriptor = await bridge.start();
   const authorization = descriptor.headers.find((header) => header.name.toLowerCase() === 'authorization')?.value;
@@ -66,5 +65,4 @@ try {
   console.log('ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true');
 } finally {
   await bridge.close();
-  closed = true;
 }
