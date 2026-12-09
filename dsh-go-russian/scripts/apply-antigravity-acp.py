@@ -148,6 +148,10 @@ replace_once(recipe,
                       "      config:\n"
                       "        command: /opt/dsh/antigravity-cli/antigravity\n"
                       "        autoInstall: false\n"
+                      # Official Antigravity ACP does not advertise HTTP MCP support.
+                      # Keep Gemini on the supported text-only chat route; bridge mode
+                      # fails tool-bearing turns with ACP_MCP_UNSUPPORTED.
+                      "        toolPolicy: text-only\n"
                       # Keep the adapter's pinned 110K default. The runtime patch below
                       # routes switch summaries through the destination Gemini model;
                       # if that auxiliary call fails, ACP's 180KB projection is fallback.
