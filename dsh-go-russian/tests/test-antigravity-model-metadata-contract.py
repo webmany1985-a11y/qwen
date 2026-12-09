@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[1]
 patch = root / "scripts" / "apply-antigravity-acp.py"
 source = patch.read_text(encoding="utf-8")
 
