@@ -12,8 +12,10 @@ runtime_patcher = root / "runtime/lib/compaction_switch_route.py"
 runtime_smoke = root / "runtime/tests/smoke-compaction-switch-routing.mjs"
 runtime_patcher.parent.mkdir(parents=True, exist_ok=True)
 runtime_smoke.parent.mkdir(parents=True, exist_ok=True)
+mcp_bridge_smoke = root / "runtime/tests/smoke-antigravity-mcp-bridge.mjs"
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
-                            (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke)):
+                            (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
+                            (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke)):
     if not source.is_file():
         raise SystemExit(f"missing tested compaction routing source: {source}")
     destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
@@ -46,6 +48,9 @@ replace_once(build,
   local acp_got; acp_got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
   [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+  log "verify packaged MCP SDK HTTP server entrypoints"
+  node --input-type=module -e "await import('@modelcontextprotocol/sdk/server/index.js'); await import('@modelcontextprotocol/sdk/server/streamableHttp.js'); console.log('MCP_SDK_HTTP_SERVER_IMPORT_OK')"
+  node "$HERE/tests/smoke-antigravity-mcp-bridge.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js"
 
   local got; got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/@deepseek-ai/dsh/package.json")"''',
