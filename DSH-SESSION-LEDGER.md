@@ -151,3 +151,11 @@
 - Обнаружена моя ошибка: исходное имя файла quota task не содержало timestamp после `T`, поэтому не соответствовало формату очереди. Исправлено без действий на телефоне.
 - Valid file: `ochered/20261209T230500Z-dsh-post-new-build-individual-quota-trace.json`; create commit `0034df0b97f8e11375a98450ff5242a3102c6b90`; malformed file удалён commit `a4d2126a00e22283ddc0a72c3c0e1daa5ffcc006`.
 - Await output ID `dsh-post-new-build-individual-quota-trace-20261209`.
+
+
+## 2026-12-09 22:45 Europe/Moscow — quota task corrected to current UTC queue time
+- Re-audit showed the previously named "valid" quota task file used timestamp `20261209T230500Z`, which was in the future relative to the actual queue commit time `2026-12-09T19:41Z` (22:41 Europe/Moscow). Although filename syntax matched, the timestamp could defer pickup; no matching output existed in `gotovo/`.
+- Removed future-dated task file in phone-channel commit `204bb8d23f731a9d805cebb0f41a0ecc648f101c` and recreated the same read-only task ID at `ochered/20261209T194500Z-dsh-post-new-build-individual-quota-trace.json`.
+- New queue commit: `e673f5aadb9160ba2e758beff22da119228ec74b` at 2026-12-09T19:44:48Z. Task ID remains `dsh-post-new-build-individual-quota-trace-20261209`; `menyaet=false`. It only inspects installed package/runtime and sanitized DSH/ACP log markers; no settings, credentials, tokens, cookies, prompts, OAuth, network requests or device changes.
+- At 22:45 local, no result file for this ID was yet present in `gotovo/`. Poll before creating any further task. Do not start APK build or change provider/auth settings until fresh trace identifies the provider and status code.
+- Current qwen integration branch HEAD at this checkpoint: `3d145b55b995bbdef19b6e02b27e0cbc85734f66`; this is documentation synchronization, not a source/runtime change. Latest published APK release remains R33 #684; the user's statement that a newer build is installed still requires matching the fresh phone package fingerprint from this task.
