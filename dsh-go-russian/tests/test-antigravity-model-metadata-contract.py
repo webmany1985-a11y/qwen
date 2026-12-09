@@ -71,7 +71,7 @@ if "mcpCapabilities?.http !== true" not in smoke_text:
 if "['acp', '--agent', 'dsh-chat']" not in smoke_text or "tools: []" not in smoke_text:
     raise SystemExit("official ACP smoke must launch the restricted DSH chat agent")
 if "const bridgeAgentName = 'dsh-bridge-smoke'" not in smoke_text or "AGY_ACP_DSH_BRIDGE_AGENT_OK" not in smoke_text:
-    raise SystemExit("official ACP smoke must parse a non-empty DSH MCP agent allow-list")
+    raise SystemExit("official ACP smoke must accept the DSH MCP-only profile with no native tools")
 bridge_smoke = (root / "tests" / "smoke-antigravity-mcp-bridge.mjs").read_text(encoding="utf-8")
 if "bridge.owns({ name: bridge.tools[0].mcpName })" not in bridge_smoke:
     raise SystemExit("MCP bridge smoke must test ACP tool-name fallback when _meta is absent")
