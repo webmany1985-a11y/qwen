@@ -3497,3 +3497,16 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - The previous runtime-only #632 / `48299890903` also succeeded end-to-end. Its API call succeeded despite no auth header; #635 validates the current token-authenticated source revision.
 - Final APK workflow #636 / run ID `48301313767`, commit `451c770bf8fa2d6e9f1d0ff23a5739f5871faa71`, is now running with `[final-apk]`. It runs the complete regression suite, rebuilds R31 runtime, verifies HTTP MCP/DSH bridge, then builds, signs, validates, uploads, and publishes the arm64 APK. Await final workflow success and retrieve the actual published asset URL and SHA-256 from the workflow/release results.
 - Do not install the APK automatically. Do not claim a live authenticated Gemini user-tool call was tested; the verified evidence is ACP HTTP MCP capability, packaged DSH bridge round-trip, and DSH auth bridge smoke.
+
+
+## 2026-12-09 — R31 final APK published; user reports Gemini remains available with Belarus region
+
+- Final APK workflow #636 / run ID `48301313767`, commit `451c770bf8fa2d6e9f1d0ff23a5739f5871faa71`, completed SUCCESS. All 41 job steps passed, including complete regression suite, ARM64 release build, Android runtime engine-upgrade tests, packaged ACP browser handoff, APK integrity/SHA-256 verification, SIWC diagnostics verification, artifact upload, and direct release publication.
+- Release tag: `dsh-go-1.4.1-russian-48301313767`; release page: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-48301313767
+- Direct APK: https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-48301313767/app-arm64-release.apk
+- Release asset: `app-arm64-release.apk`, 308,743,404 bytes. GitHub release asset digest (SHA-256): `58497818a9e6a0c90a01979c5b316b29a7ff09d190eee6d1bb3874a57ddf6b9f`. Companion `SHA256SUMS` asset published. Workflow's APK verification step succeeded.
+- Actions run: https://github.com/webmany1985-a11y/qwen/actions/runs/48301313767
+- Uploaded workflow artifact `dsh-go-1.4.1-russian-arm64-apk` size 307,508,396 bytes; artifact digest `sha256:d7a2a16f82cd794c962ebda1af0dd95da576bacd421d74bc3ac493797b159279`. This is the CI artifact ZIP, not the APK asset digest; use the release asset digest above for APK verification.
+- User reports that after switching Android region and timezone back to Belarus, Gemini still responds and no regional block/error appears. Treat this as a user-observed successful text-response test, not independently inspected. It suggests region/timezone was not the sole cause of the earlier failure; do not infer Google account eligibility for every API/service or that tool calls work from this observation alone.
+- R31 includes official Antigravity CLI 1.5.27 with ACP HTTP MCP capability and DSH bridge policy. CI verified advertised HTTP MCP capability, packaged bridge initialize/tools-list/tools-call callback round-trip, auth bridge, runtime packaging and APK integrity. A live authenticated Gemini invocation of an actual DSH tool on the user's phone remains unverified and should be the next focused acceptance test after the user installs the APK.
+- APK is published but NOT installed on the phone. Do not install without a separate explicit instruction. Preserve user's current Belarus region/timezone; do not change it.
