@@ -3319,3 +3319,10 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - This is the first direct current runtime error explaining why recent ACP sessions/prompts may not start: installed plugin entrypoint is failing JavaScript parsing/import. Not a confirmed Google region rejection and not a model response failure.
 - The same audit's server-log loop did not run: shell reported `kanal-...sh[12]: no closing quote`; its output must not be interpreted as ACP server-log evidence.
 - Fresh read-only diagnosis queued: `dsh-r30-antigravity-plugin-syntax-diagnosis-20261209-1021`, path `ochered/20261209T092100Z-dsh-r30-antigravity-plugin-syntax-diagnosis-20261209-1021.json`, queue commit `ec77198a0f93a654a1899bbaf6e623d01856dabf`. It runs `node --check` on installed entrypoint and prints only bounded file head. Await exact response before patching.
+
+### Follow-up on installed ACP import SyntaxError
+- Diagnosis task `dsh-r30-antigravity-plugin-syntax-diagnosis-20261209-1021` completed `itog=ok`, response SHA `2d2299f61fac9bc4d7978e42cc00fd9f0a55a9b1`.
+- Installed `/opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js` exists, size 2888 bytes, mtime 2026-12-08 15:35. Its displayed first 45 lines look like ordinary ESM imports/exports and adapter registration.
+- Android shell PATH has no `node`; candidate paths checked in first task were unavailable. Therefore no JavaScript parser check was actually performed; do not conclude file itself has malformed syntax from this test.
+- New task `dsh-r30-acp-import-stack-and-node-path-20261209-1027`, queue commit `f4364ab615300e16bb20ce148a55c370024e3c1c`, requests bounded app-log stack context, locates bundled Node in runtime directories, and inspects entrypoint metadata/tail. Await its exact response.
+- Existing app log message may originate from the host Node module loader, not Android shell; import error remains unlocalized pending stack/context and actual runtime parser.
