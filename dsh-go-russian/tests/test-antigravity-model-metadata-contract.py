@@ -45,6 +45,7 @@ for marker in (
     "new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat')",
     "new AcpClient(this.config, this.runtime, this.notify, agentName)",
     "allowedTools.map((name) => '  - ' + name)",
+    "allowedTools.length ? ['tools:', ...allowedTools.map((name) => '  - ' + name)] : ['tools: []']",
     "const agentName = 'dsh-bridge-' + createHash('sha256')",
     "map((tool) => mcpToolName(tool.name)).sort()",
     "agents', agentName",
