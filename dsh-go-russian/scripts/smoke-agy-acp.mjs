@@ -144,6 +144,84 @@ try {
     throw new Error('OAuth URL handoff file is not private');
   }
   console.log('AGY_ACP_OAUTH_XDG_OPEN_OK display=true browser=private-url-file host=accounts.google.com url=redacted');
+
+  // Also verify that the CLI accepts a custom agent with an explicit DSH MCP
+  // tool allow-list (the real tool names are generated from each DSH catalogue).
+  const bridgeAgentName = 'dsh-bridge-smoke';
+  const bridgeAgentDir = join(home, '.gemini', 'config', 'agents', bridgeAgentName);
+  await mkdir(bridgeAgentDir, { recursive: true, mode: 0o700 });
+  await writeFile(join(bridgeAgentDir, 'agent.md'), [
+    '---',
+    'name: dsh-bridge-smoke',
+    'description: DSH MCP allow-list parser smoke test.',
+    'tools:',
+    '  - dsh_probe_smoke_0123456789ab',
+    'mainAgent: true',
+    'subagent: false',
+    'commandExecutionPolicy: off',
+    '---',
+    'Use only DSH MCP tools supplied in this ACP session.',
+  ].join('\\n') + '\\n', { mode: 0o600 });
+
+  const bridgeChild = spawn(binary, ['acp', '--agent', bridgeAgentName], {
+    cwd: home,
+    env: { ...process.env, HOME: home, DISPLAY: ':0', PATH: fakeBin + ':' + (process.env.PATH ?? '') },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  let bridgeBuffer = '';
+  let resolveBridgeInitialize;
+  let rejectBridgeInitialize;
+  const bridgeInitializePromise = new Promise((resolve, reject) => {
+    resolveBridgeInitialize = resolve;
+    rejectBridgeInitialize = reject;
+  });
+  bridgeChild.stdout.setEncoding('utf8');
+  bridgeChild.stdout.on('data', (chunk) => {
+    bridgeBuffer += chunk;
+    for (;;) {
+      const newline = bridgeBuffer.indexOf('\\n');
+      if (newline < 0) break;
+      const line = bridgeBuffer.slice(0, newline).trim();
+      bridgeBuffer = bridgeBuffer.slice(newline + 1);
+      if (!line) continue;
+      let message;
+      try { message = JSON.parse(line); }
+      catch { rejectBridgeInitialize(new Error('bridge agent emitted non-JSON stdout')); return; }
+      if (message.id === 1) resolveBridgeInitialize(message);
+    }
+  });
+  bridgeChild.stderr.resume();
+  bridgeChild.once('error', (error) => rejectBridgeInitialize(new Error('bridge agent spawn failed (' + (error.code ?? error.name) + ')')));
+  bridgeChild.once('exit', (code, signal) => rejectBridgeInitialize(new Error('bridge agent exited (code=' + (code ?? 'null') + ', signal=' + (signal ?? 'none') + ')')));
+  let bridgeTimer;
+  try {
+    bridgeChild.stdin.write(JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: 1,
+        clientInfo: { name: 'dsh-antigravity-acp', version: '0.3.7' },
+        clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
+      },
+    }) + '\\n');
+    const bridgeMessage = await Promise.race([
+      bridgeInitializePromise,
+      new Promise((_, reject) => { bridgeTimer = setTimeout(() => reject(new Error('bridge custom agent initialize timed out')), 45000); }),
+    ]);
+    if (bridgeMessage.error || bridgeMessage.result?.protocolVersion !== 1 || bridgeMessage.result?.agentCapabilities?.mcpCapabilities?.http !== true) {
+      throw new Error('agy acp rejected the DSH MCP-only custom agent configuration');
+    }
+    console.log('AGY_ACP_DSH_BRIDGE_AGENT_OK tool_allowlist=true http_mcp=true');
+  } finally {
+    if (bridgeTimer) clearTimeout(bridgeTimer);
+    try { bridgeChild.stdin?.end(); } catch {}
+    if (bridgeChild.exitCode === null && bridgeChild.signalCode === null) bridgeChild.kill('SIGTERM');
+    if (bridgeChild.exitCode === null && bridgeChild.signalCode === null) {
+      await Promise.race([once(bridgeChild, 'exit').catch(() => {}), new Promise((resolve) => setTimeout(resolve, 2000))]);
+    }
+    if (bridgeChild.exitCode === null && bridgeChild.signalCode === null) bridgeChild.kill('SIGKILL');
+  }
 } finally {
   if (timer) clearTimeout(timer);
   try { child.stdin?.end(); } catch {}
