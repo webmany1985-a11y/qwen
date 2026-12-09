@@ -1,3 +1,5 @@
+> **Исторический checkpoint 2026-12-03/06; его приоритеты устарели.** Актуальная цель и порядок работ заданы последним checkpoint в `DSH-PROJECT-CONTEXT.md` (Gemini → обычный ChatGPT Free → Claude Code; Codex не трогать). Не воспринимать этот документ как команду переключить проект обратно на SIWC `invalid_grant` в приоритет №1.
+
 # Project checkpoint — ChatGPT SIWC resumed; invalid_grant is top priority
 
 Checkpoint date: 2026-12-03  
