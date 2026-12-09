@@ -43,6 +43,7 @@ for marker in (
     "commandExecutionPolicy: off",
     "new AcpClient(config, runtime, warn, 'dsh-chat')",
     "new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat')",
+    "const borrowed = undefined;\\n        const client = this.client;",
     "new AcpClient(this.config, this.runtime, this.notify, agentName)",
     "allowedTools.map((name) => '  - ' + name)",
     "allowedTools.length ? ['tools:', ...allowedTools.map((name) => '  - ' + name)] : ['tools: []']",
