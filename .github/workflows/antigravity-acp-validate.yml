@@ -101,6 +101,22 @@ jobs:
           node --check "$adapter"
           node --check "$sessions"
           node --check "$bridge"
+          node --input-type=module - "$sessions" <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const source = await readFile(process.argv[2], 'utf8');
+          const start = source.indexOf('const agentText = [');
+          const end = source.indexOf('await writeFile(agentPath, agentText', start);
+          if (start < 0 || end <= start) throw new Error('dynamic DSH bridge agent writer is missing');
+          const writer = source.slice(start, end);
+          const expected = String.raw`].join('\n') + '\n';`;
+          const overescaped = String.raw`].join('\\n') + '\\n';`;
+          if (!writer.includes(expected)) throw new Error('DSH bridge agent writer does not emit real YAML line breaks');
+          if (writer.includes(overescaped)) throw new Error('DSH bridge agent writer emits literal backslash-n text');
+          for (const field of ["'tools: []'", "'inheritMcp: true'", "'mainAgent: true'", "'subagent: false'"]) {
+            if (!writer.includes(field)) throw new Error('DSH bridge agent frontmatter is missing ' + field);
+          }
+          console.log('ACP_DSH_BRIDGE_AGENT_MARKDOWN_OK');
+          NODE
           (cd "$RUNNER_TEMP/acp-source" && node --input-type=module -e "const m = await import('./dist/index.js'); if (m.name !== 'llm-antigravity-acp') throw new Error('ACP plugin identity mismatch'); console.log('PATCHED_ACP_MODULE_IMPORT_OK');")
           python - "$client" <<'PY'
           from pathlib import Path
