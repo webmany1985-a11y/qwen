@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard exact DSH model identity for current and legacy Gemini selections without building an APK."""
+"""Guard Gemini model identity and ACP text-only compatibility without building an APK."""
 from pathlib import Path
 import re
 
