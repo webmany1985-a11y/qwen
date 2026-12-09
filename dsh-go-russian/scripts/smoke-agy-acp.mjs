@@ -24,7 +24,7 @@ await writeFile(join(chatAgentDir, 'agent.md'), [
   'commandExecutionPolicy: off',
   '---',
   'Answer directly. Do not invoke built-in file, shell, browser, or other native tools.',
-].join('\\n') + '\\n', { mode: 0o600 });
+].join('\n') + '\n', { mode: 0o600 });
 await mkdir(fakeBin);
 const fakeXdgOpen = join(fakeBin, 'xdg-open');
 await writeFile(fakeXdgOpen, '#!/bin/sh\n: > "$DSH_ACP_SMOKE_BROWSER_MARKER"\numask 077\nprintf \'%s\' "$1" > "$DSH_ACP_BROWSER_URL_FILE"\nexit 0\n');
