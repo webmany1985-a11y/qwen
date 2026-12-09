@@ -1560,7 +1560,7 @@ replace_once(build,
 
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r33}"',
     "bump Gemini native-tool isolation revision")
 
 # The model picker calls the command directly through DSH's commands/execute
@@ -1867,7 +1867,7 @@ for marker in ("Duration? timeout", "timeout ?? (compact ? const Duration(minute
         raise SystemExit(f"missing long-running OAuth RPC timeout marker: {marker}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r33}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.27',
