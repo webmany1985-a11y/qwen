@@ -752,6 +752,10 @@ once(adapter_path,
     "this.controlClient = new AcpClient(this.config, this.runtime, this.warn);",
     "this.controlClient = new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat');",
     "preserve chat-only agent after MCP capability handoff")
+once(adapter_path,
+    "const borrowed = this.tools.borrowReadyClient();\n        const client = borrowed ?? this.client;",
+    "const borrowed = undefined;\n        const client = this.client;",
+    "ordinary chat must always use the no-tools agent, never a pooled MCP agent")
 
 once(sessions_path,
     "import { randomUUID } from 'node:crypto';\n",
