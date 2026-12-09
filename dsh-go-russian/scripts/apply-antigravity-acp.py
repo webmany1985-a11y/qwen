@@ -61,6 +61,11 @@ replace_once(build,
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
   # The standalone agy_acp_server.par 1.3.x/1.4.x aborts on 39-bit ARM64 VA.
   # Use Google's first-party Go CLI ACP mode instead (agy acp); pin and verify its release.
+  replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
+    "bump runtime revision for official HTTP MCP support")
+
   local agy_cli_version=1.5.27 agy_cli_asset agy_cli_sha256
   case "$cpu" in
     arm64) agy_cli_asset=agy_cli_linux_arm64.tar.gz ;;
@@ -1460,7 +1465,7 @@ replace_once(build,
 
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r28}"',
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r30}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
     "bump destination-aware Gemini compaction routing revision")
 
 # The model picker calls the command directly through DSH's commands/execute
@@ -1767,7 +1772,7 @@ for marker in ("Duration? timeout", "timeout ?? (compact ? const Duration(minute
         raise SystemExit(f"missing long-running OAuth RPC timeout marker: {marker}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r30}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.27',
