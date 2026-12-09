@@ -3217,7 +3217,7 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 ## 2026-12-09 — root-cause findings in ACP model contract and unsupported MCP bridge; no-APK fix in progress
 
 ### Fresh phone evidence and exact error messages
-- Read-only task `dsh-r30-gemini-import-failure-context-20261209t0805` completed `ok` at `2026-12-09T07:53:52.701372Z`; response commit `da363744dbdff875322a71fb9891a6751135fb84`, execution commit `???` (queue task `dsh-r30-gemini-import-failure-context-20261209t0805`, queue commit `6160a981bd2bab6e222f537e7a1a2631b82901d3)); response file `gotovo/dsh-r30-gemini-import-failure-context-20261209t0805.json`, blob SHA `88dcc2e0d31b42ca480df99127863f75781753d6`.
+- Read-only task `dsh-r30-gemini-import-failure-context-20261209t0805` completed `ok` at `2026-12-09T07:53:52.701372Z`; response commit `da363744dbdff875322a71fb9891a6751135fb84`, execution commit `fe0524b566eec8ae9f2910cd279a8f67819bd0e2` (queue task `dsh-r30-gemini-import-failure-context-20261209t0805`, queue commit `6160a981bd2bab6e222f537e7a1a2631b82901d3)); response file `gotovo/dsh-r30-gemini-import-failure-context-20261209t0805.json`, blob SHA `88dcc2e0d31b42ca480df99127863f75781753d6`.
 - app-errors.json exact errors:
   - 07:26:06.084965Z, 07:26:11.887420Z, 07:26:12.971179Z: `adapter returned invalid exact model metadata for provider "antigravity-acp" model "gemini-4-hydrogen"`.
   - 07:26:54.195048Z, 07:27:06.114241Z, 07:27:47.074094Z, 07:27:54.357422Z, 07:37:41.463729Z, 07:38:01.195831Z, 07:38:10.228596Z: `Official ACP server does not advertise HTTP MCP support.`
