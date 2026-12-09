@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Gemini model identity and R31 HTTP MCP bridge integration."""
+"""Guard Gemini model identity and R31 HTTP MCP bridge before final APK release."""
 from pathlib import Path
 import re
 
