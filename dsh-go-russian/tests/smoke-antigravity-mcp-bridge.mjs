@@ -23,6 +23,16 @@ const bridge = new DshMcpBridge([
   return { isError: false, content: [{ type: 'text', text: 'echo:' + args.text }] };
 });
 
+if (!bridge.owns({ name: bridge.tools[0].mcpName })) {
+  throw new Error('bridge did not recognize an exact MCP tool name without optional ACP metadata');
+}
+if (!bridge.owns({ _meta: { mcp: { server: 'dsh-bridge', tool: bridge.tools[0].mcpName } } })) {
+  throw new Error('bridge did not recognize its explicit MCP origin metadata');
+}
+if (bridge.owns({ name: 'read_file' })) {
+  throw new Error('bridge accepted an unrelated native tool name');
+}
+
 try {
   const descriptor = await bridge.start();
   const authorization = descriptor.headers.find((header) => header.name.toLowerCase() === 'authorization')?.value;
