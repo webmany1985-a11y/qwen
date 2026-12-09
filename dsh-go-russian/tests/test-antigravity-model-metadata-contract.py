@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the exact DSH model identity contract in the Antigravity ACP adapter patch."""
+"""Guard exact DSH model identity for current and legacy Gemini selections without building an APK."""
 from pathlib import Path
 import re
 
