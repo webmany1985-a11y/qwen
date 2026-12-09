@@ -272,7 +272,13 @@ if engine_marker in engine_source:
 )''',
         "include ACP browser shims in Android engine paths")
 elif '"usr/local/bin/xdg-open"' in engine_source:
-    print("Android engine paths already include xdg-open (patch 0111)")
+    if '"root/.gemini/config/agents/dsh-chat/agent.md"' not in engine_source:
+        replace_once(engine_upgrade,
+            '    "usr/local/bin/xdg-open",',
+            '    "usr/local/bin/xdg-open",\n    "root/.gemini/config/agents/dsh-chat/agent.md",',
+            "include DSH chat agent in existing Android engine paths")
+    else:
+        print("Android engine paths already include ACP browser and DSH chat agent")
 else:
     raise SystemExit("Android engine path marker changed unexpectedly")
 
