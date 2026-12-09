@@ -56,21 +56,37 @@ replace_once(build,
     r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
   # The standalone agy_acp_server.par 1.3.x/1.4.x aborts on 39-bit ARM64 VA.
   # Use Google's first-party Go CLI ACP mode instead (agy acp); pin and verify its release.
-  local agy_cli_version=1.5.24 agy_cli_asset agy_cli_sha256
+  local agy_cli_version=1.5.27 agy_cli_asset agy_cli_sha256
   case "$cpu" in
-    arm64)
-      agy_cli_asset=agy_cli_linux_arm64.tar.gz
-      agy_cli_sha256=f52384af98841b81c8ed47748301688a3df011e47da67c5f0592c525a64f2a36
-      ;;
-    x64)
-      agy_cli_asset=agy_cli_linux_x64.tar.gz
-      agy_cli_sha256=65bbc9ed7e880eece4a7ff8a81c16fd7f469010384080708a531cf3f1fe1520e
-      ;;
+    arm64) agy_cli_asset=agy_cli_linux_arm64.tar.gz ;;
+    x64) agy_cli_asset=agy_cli_linux_x64.tar.gz ;;
     *) die "unsupported Antigravity CLI cpu=$cpu" ;;
   esac
+  local agy_release_json="$CACHE/agy-cli-${agy_cli_version}-release.json"
+  mkdir -p "$CACHE"
+  if [[ ! -s "$agy_release_json" ]]; then
+    log "fetch official Antigravity CLI release metadata $agy_cli_version"
+    curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
+      -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+      "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/tags/${agy_cli_version}" \
+      -o "$agy_release_json"
+  fi
+  agy_cli_sha256="$(python3 - "$agy_release_json" "$agy_cli_version" "$agy_cli_asset" <<'PY'
+import json, re, sys
+release = json.load(open(sys.argv[1], encoding="utf-8"))
+version, asset_name = sys.argv[2:]
+if release.get("tag_name") != version or release.get("draft") or release.get("prerelease"):
+    raise SystemExit("official Antigravity CLI release metadata is not the expected stable tag")
+asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
+digest = (asset or {}).get("digest") or ""
+match = re.fullmatch(r"sha256:([0-9a-f]{64})", digest)
+if not match:
+    raise SystemExit(f"GitHub release API did not provide a SHA-256 digest for {asset_name}")
+print(match.group(1))
+PY
+  )" || die "cannot verify official Antigravity CLI release digest"
   local agy_cli_archive="$CACHE/agy-cli-${agy_cli_version}-${cpu}.tar.gz"
   local agy_cli_url="https://github.com/google-antigravity/antigravity-cli/releases/download/${agy_cli_version}/${agy_cli_asset}"
-  mkdir -p "$CACHE"
   if [[ ! -f "$agy_cli_archive" ]] || [[ "$(sha256sum "$agy_cli_archive" | cut -d' ' -f1)" != "$agy_cli_sha256" ]]; then
     rm -f "$agy_cli_archive" "$agy_cli_archive.tmp"
     log "download official Antigravity CLI $agy_cli_version ($cpu)"
@@ -92,6 +108,7 @@ replace_once(build,
     ln -s "$agy_cli_relative" "$agy_cli_dir/antigravity"
   fi
   [[ -x "$agy_cli_dir/antigravity" ]] || die "official Antigravity CLI executable is not runnable"
+  "$agy_cli_dir/antigravity" --version | grep -F "$agy_cli_version" >/dev/null || die "official Antigravity CLI version mismatch"
   local agy_cli_file_type
   agy_cli_file_type="$(file -b "$agy_cli_dir/antigravity")"
   case "$cpu:$agy_cli_file_type" in
@@ -113,7 +130,7 @@ replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.24","compactionSwitchRoute":"gemini-destination-v1"}' \
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.27","compactionSwitchRoute":"gemini-destination-v1"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
     "record ACP provider in runtime metadata")
@@ -148,10 +165,9 @@ replace_once(recipe,
                       "      config:\n"
                       "        command: /opt/dsh/antigravity-cli/antigravity\n"
                       "        autoInstall: false\n"
-                      # Official Antigravity ACP does not advertise HTTP MCP support.
-                      # Keep Gemini on the supported text-only chat route; bridge mode
-                      # fails tool-bearing turns with ACP_MCP_UNSUPPORTED.
-                      "        toolPolicy: text-only\n"
+                      # Antigravity CLI 1.5.26+ advertises HTTP MCP in default single-process ACP mode.
+                      # Keep DSH tools behind the adapter's authenticated loopback HTTP bridge.
+                      "        toolPolicy: bridge\n"
                       # Keep the adapter's pinned 110K default. The runtime patch below
                       # routes switch summaries through the destination Gemini model;
                       # if that auxiliary call fails, ACP's 180KB projection is fallback.
