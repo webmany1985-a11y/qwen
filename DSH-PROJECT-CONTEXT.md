@@ -3473,3 +3473,18 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Source commits: patcher auth fix `bc9cf4c6443656eeb7f711e884f99996cc29e811`, workflow auth wiring `fe9f3c63aa7179374f6fc6bfad10bc28c993dd28`, regression trigger `b434c8176751fda92f4be6fad78d70ad8cfa37c2`.
 - Current corrected runtime-only run #635 / `48300468989`, commit `b434c8176751fda92f4be6fad78d70ad8cfa37c2`, is in progress. This is the active release gate for authenticated metadata, verified 1.5.27 download, R31 rootfs, bridge smoke, and ACP HTTP MCP initialize. The older #631 run is failed/obsolete. #632 was started before the auth wiring and should not be used as the release gate.
 - No final APK has been built for R31 yet. Do not start `[final-apk]` until corrected #635 runtime-only validation and the relevant regression/preflight gates pass.
+
+
+
+## 2026-12-09 — R31 runtime-only validation passed
+
+- Runtime-only workflow #632 / run ID `48299890903`, commit `f6fec031a49b487c3ce7f2caeedd6fefaae94e2c`: all runtime gate steps passed:
+  - full source integration succeeded;
+  - ARM64 R31 runtime build succeeded;
+  - runtime manifest and rootfs verification succeeded, including official CLI 1.5.27, MCP bridge module, and generated `toolPolicy: bridge` config;
+  - Android browser handoff smoke succeeded;
+  - official Antigravity CLI ACP initialize smoke succeeded and required `agentCapabilities.mcpCapabilities.http === true`;
+  - host DSH install and real DSH OAuth/auth-bridge smoke succeeded.
+- This proves the official ACP exposes HTTP MCP and the DSH bridge package/config are buildable and wired in the ARM64 runtime. The MCP bridge's own runtime build smoke also passed as part of step 25. It does not yet prove a live Gemini model invoked a real user tool against a signed-in Google account; do not overclaim that.
+- Current token-authenticated runtime-only workflow #635 / run ID `48300468989`, commit `b434c8176751fda92f4be6fad78d70ad8cfa37c2`, is still running with the same R31 checks plus the GitHub Actions token on release metadata lookup. Wait for its completion before the final build, so the exact current source revision is covered.
+- No R31 APK has been built yet. Once #635 succeeds, trigger one `[final-apk]` build from the latest branch head (including this context update and the auth-header fix), then verify the published APK asset and SHA-256. Do not install it automatically.
