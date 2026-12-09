@@ -34,7 +34,7 @@ jobs:
   apply-russian-patches:
     # Explicit markers separate regression-only, diagnostic-artifact, and public-release builds.
     # Diagnostic APKs are uploaded as workflow artifacts and do not create GitHub Releases.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -677,7 +677,7 @@ jobs:
           node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
 
       - name: Install pinned Android NDK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -686,7 +686,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
 
       - name: Configure persistent Android release signing key
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream/app/android
         shell: bash
         env:
@@ -720,7 +720,7 @@ jobs:
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Configure resilient Maven repositories for every Gradle build
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -773,7 +773,7 @@ jobs:
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
       - name: Probe Android Gradle Plugin artifact mirrors
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -uo pipefail
@@ -787,7 +787,7 @@ jobs:
           done
 
       - name: Build release arm64 APK with transient-network retries
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -811,7 +811,7 @@ jobs:
         timeout-minutes: 60
 
       - name: Run Android runtime engine-upgrade regression tests
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream/app/android
         shell: bash
         run: |
@@ -831,7 +831,7 @@ jobs:
           ./gradlew ":app:$TASK" --no-daemon
 
       - name: Verify packaged ACP browser handoff runtime
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -903,7 +903,7 @@ jobs:
           PY
 
       - name: Verify APK and calculate SHA-256
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -914,7 +914,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Verify SIWC diagnostics inside release APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
