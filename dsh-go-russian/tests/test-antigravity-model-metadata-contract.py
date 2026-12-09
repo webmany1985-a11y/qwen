@@ -1,3 +1,4 @@
+# R33 runtime-only validation run 680 passed; the next gated artifact is the final ARM64 APK.
 #!/usr/bin/env python3
 """Guard Gemini model identity and R33 restricted Gemini MCP agent before final APK release."""
 from pathlib import Path
