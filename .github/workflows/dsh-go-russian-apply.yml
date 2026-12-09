@@ -572,6 +572,27 @@ jobs:
               installer = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/installer.js").decode()
               config = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/config.js").decode()
               index = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js").decode()
+              sessions = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/mcp/sessions.js").decode()
+              bridge = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js").decode()
+              for marker in (
+                  "agentName",
+                  "this.agentName ? ['--agent', this.agentName]",
+                  "new AcpClient(config, runtime, warn, 'dsh-chat')",
+              ):
+                  if marker not in client and marker not in adapter:
+                      raise SystemExit(f"missing custom ACP agent selection marker: {marker}")
+              for marker in (
+                  "createHash('sha256')",
+                  "mcpToolName(tool.name)",
+                  "new AcpClient(this.config, this.runtime, this.notify, agentName)",
+                  "name: ' + agentName",
+                  "tools:",
+                  "commandExecutionPolicy: off",
+              ):
+                  if marker not in sessions:
+                      raise SystemExit(f"missing DSH MCP-only agent marker: {marker}")
+              if "call.name === t.mcpName" not in bridge:
+                  raise SystemExit("packaged DSH MCP bridge cannot recognize ACP tool names without optional metadata")
               for marker in (
                   "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
                   "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
