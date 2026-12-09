@@ -96,7 +96,10 @@ try {
   if (!methods.some((method) => method?.id === 'oauth-personal')) {
     throw new Error('agy acp did not advertise oauth-personal authentication');
   }
-  console.log('AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true');
+  if (result.agentCapabilities?.mcpCapabilities?.http !== true) {
+    throw new Error('agy acp did not advertise HTTP MCP support required by the DSH tool bridge');
+  }
+  console.log('AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true http-mcp=true');
 
   // Exercise the real ACP authenticate request without completing OAuth or
   // using an account. A fake xdg-open stores the generated URL only in a private
