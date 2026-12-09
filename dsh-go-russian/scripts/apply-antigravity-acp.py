@@ -361,7 +361,9 @@ resolve_new = """        if (signal?.aborted)
         const target = resolvedModel === SERVER_DEFAULT ? this.config.defaultModel : resolvedModel;
         return {
             provider,
-            id: resolvedModel,
+            // DSH requires resolveModel() to preserve the exact requested ID.
+            // The stream path independently routes unverified requests to SERVER_DEFAULT.
+            id: model,
             name: resolvedModel === SERVER_DEFAULT
                 ? (this.serviceAccessVerified ? 'Server default' : 'Gemini — проверить доступ')
                 : (this.catalog.find((m) => m.id === resolvedModel)?.name ?? resolvedModel),"""
@@ -1326,8 +1328,16 @@ const unresolved = await adapter.resolveModel(config.provider, 'gemini-4-hydroge
 if (unresolved.context?.contextWindow !== 110000) {
   throw new Error('Antigravity default context budget was not propagated to DSH');
 }
-if (unresolved.id !== 'server-default') {
-  throw new Error('persisted Gemini model selection bypassed service verification');
+if (unresolved.id !== 'gemini-4-hydrogen-high') {
+  throw new Error('resolveModel did not preserve the exact DSH-requested model ID');
+}
+const unresolvedBase = await adapter.resolveModel(config.provider, 'gemini-4-hydrogen');
+if (unresolvedBase.id !== 'gemini-4-hydrogen') {
+  throw new Error('legacy persisted Gemini model ID was not preserved exactly');
+}
+if (unresolved.name !== 'Gemini — проверить доступ' ||
+    unresolvedBase.name !== 'Gemini — проверить доступ') {
+  throw new Error('unverified Gemini route did not retain the access-check label');
 }
 adapter.client.onUpdate({
   sessionId: 'test-session',
