@@ -203,7 +203,20 @@ replace_once(recipe,
 
 replace_once(recipe,
     r'''    f("etc/apt/apt.conf.d/99dsh-app-proot",''',
-    r'''    # Google ACP invokes xdg-open directly and ignores BROWSER. It runs inside
+    r'''    # A dedicated chat agent prevents the official agent harness from selecting
+    # unrelated native file/shell/browser tools; DSH MCP tools are allow-listed per session.
+    f("root/.gemini/config/agents/dsh-chat/agent.md",
+      "---\\n"
+      "name: dsh-chat\\n"
+      "description: DSH Gemini chat agent without native tools.\\n"
+      "tools: []\\n"
+      "mainAgent: true\\n"
+      "subagent: false\\n"
+      "commandExecutionPolicy: off\\n"
+      "---\\n"
+      "Answer the user directly. Do not invoke built-in file, shell, browser, or other native tools. Use only MCP tools explicitly supplied by the DSH client when available and needed.\\n",
+      0o600)
+    # Google ACP invokes xdg-open directly and ignores BROWSER. It runs inside
     # PRoot, so hand the OAuth URL back to the DSH host app through a private file.
     # Flutter then opens the URL with Android's supported Custom Tab/browser API.
     # Never log or persist the URL outside the short-lived ACP working directory.
