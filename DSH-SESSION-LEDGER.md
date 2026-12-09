@@ -137,3 +137,11 @@
 - Current task: `dsh-post-new-build-individual-quota-trace-20261209`; queue commit `581e5fc4c6963d6436af23aa79b60fb07fd7f601`; read-only.
 - No APK build or source change. Await task output, correlate installed fingerprint + sanitized dsh/ACP logs and provider/model markers.
 - Note: prior task named `dsh-r34-runtime-and-zip-deep-audit` actually reported R33 versionCode `12092336` and an old R32 diagnostics ZIP; do not infer installed R34 from task filename.
+
+
+## 2026-12-09 — уточнение по Google AI Plus и скриншоту Gemini usage
+- User confirmed Google AI Plus and showed Gemini consumer-app usage screen: current 1%, weekly 0%, weekly reset 16 Dec 00:07; upgrade offer AI Pro.
+- Official Antigravity Plans docs say Google AI Plus has weekly-refreshed Antigravity quota and weekly rate limit; Pro gets higher 5-hour-refreshed quota until weekly cap. Gemini consumer app usage screen is not necessarily Antigravity quota panel.
+- Therefore 429 Individual quota reached may be genuine Antigravity weekly pool exhaustion despite low Gemini app meter. Treat stale entitlement/config only as alternative if Antigravity-specific panel also shows remaining quota.
+- Read-only task dsh-post-new-build-individual-quota-trace-20261209 still queued; no result in gotovo/ yet. Don't duplicate.
+- Sources: antigravity.google/docs/plans/?app=antigravity; antigravity.google/docs/plans?hl=en; antigravity.google/pricing.
