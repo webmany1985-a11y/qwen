@@ -391,7 +391,9 @@ jobs:
         run: python3 tool/l10n_merge.py --locale ru
 
       - name: Run Antigravity exact model metadata contract regression
-        run: python3 localization/dsh-go-russian/tests/test-antigravity-model-metadata-contract.py
+        run: |
+          python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py
+          python3 localization/dsh-go-russian/tests/test-antigravity-model-metadata-contract.py
 
       - name: Set up Node 22 for OAuth regression tests
         uses: actions/setup-node@v4
