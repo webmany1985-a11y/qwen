@@ -70,8 +70,13 @@ replace_once(build,
   mkdir -p "$CACHE"
   if [[ ! -s "$agy_release_json" ]]; then
     log "fetch official Antigravity CLI release metadata $agy_cli_version"
+    local -a agy_api_auth=()
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+      agy_api_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+    fi
     curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
       -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+      "${agy_api_auth[@]}" \
       "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/tags/${agy_cli_version}" \
       -o "$agy_release_json"
   fi
