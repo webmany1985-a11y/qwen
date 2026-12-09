@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Gemini model identity and HTTP MCP bridge compatibility without an APK."""
+"""Guard Gemini model identity and HTTP MCP bridge compatibility before the final APK build."""
 from pathlib import Path
 import re
 
@@ -32,6 +32,10 @@ if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"' not in source:
     raise SystemExit("HTTP MCP runtime integration must produce R31 for Android engine upgrade")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
     raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
+if 'smoke-antigravity-mcp-bridge.mjs' not in source:
+    raise SystemExit("runtime recipe must execute the HTTP MCP bridge smoke test")
+if 'sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"' not in source:
+    raise SystemExit("runtime recipe identity must include the HTTP MCP bridge smoke test")
 if not (root / "tests" / "smoke-antigravity-mcp-bridge.mjs").is_file():
     raise SystemExit("HTTP MCP bridge end-to-end smoke test is missing")
 smoke = root / "scripts" / "smoke-agy-acp.mjs"
