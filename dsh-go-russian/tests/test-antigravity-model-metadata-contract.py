@@ -30,6 +30,8 @@ if "local agy_cli_version=1.5.27" not in source:
     raise SystemExit("runtime recipe must pin Antigravity CLI 1.5.27 or newer HTTP MCP support")
 if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"' not in source:
     raise SystemExit("Gemini native-tool isolation must produce R32 for Android engine upgrade")
+if "allowedTools.map((name) => '  - ' + name)" in source or "allowedTools.length ? ['tools:'" in source:
+    raise SystemExit("DSH MCP tool names must never be placed in Antigravity native tools allowlist")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
     raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
 if 'agy_api_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")' not in source:
@@ -47,8 +49,8 @@ for marker in (
     "ordinary chat must always use the no-tools agent, never a pooled MCP agent",
     "root/.gemini/config/agents/dsh-chat/agent.md",
     "new AcpClient(this.config, this.runtime, this.notify, agentName)",
-    "allowedTools.map((name) => '  - ' + name)",
-    "allowedTools.length ? ['tools:', ...allowedTools.map((name) => '  - ' + name)] : ['tools: []']",
+    "'tools: []'",
+    "'inheritMcp: true'",
     "const agentName = 'dsh-bridge-' + createHash('sha256')",
     "map((tool) => mcpToolName(tool.name)).sort()",
     "agents', agentName",
