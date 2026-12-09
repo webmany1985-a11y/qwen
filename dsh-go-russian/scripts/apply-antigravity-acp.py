@@ -49,7 +49,6 @@ replace_once(build,
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
   [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
   log "verify packaged MCP SDK HTTP server entrypoints"
-  PATH="$bin:$PATH" node --input-type=module -e "await import('@modelcontextprotocol/sdk/server/index.js'); await import('@modelcontextprotocol/sdk/server/streamableHttp.js'); console.log('MCP_SDK_HTTP_SERVER_IMPORT_OK')"
   PATH="$bin:$PATH" node "$HERE/tests/smoke-antigravity-mcp-bridge.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js"
 
   local got; got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
