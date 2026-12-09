@@ -3569,3 +3569,12 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Runtime revision is deliberately bumped from R32 to R33 so Android EngineUpgrade cannot retain the old R32 rootfs/agent runtime after app update.
 - R33 has NOT yet passed CI and no R33 APK exists yet. The next step is a runtime-only CI validation of the latest branch head. Only after it passes, build and publish one R33 final APK, verify its versionCode/runtime manifest/asset SHA-256, then provide the download. Never install automatically.
 - R33 device acceptance remains required after the user manually installs it: plain-text Gemini response, then a harmless DSH MCP tool call, followed by a fresh diagnostics ZIP. Do not claim the registry fix is live-verified until those tests pass. Preserve Belarus region/timezone; do not touch credentials, settings, or token files.
+
+
+### R33 runtime-only validation completed
+
+- First R33 runtime build on run #679 / 48334208191 completed the ARM64 runtime build but failed the post-build verifier because the workflow still hard-coded an R32 manifest prefix. This was a stale verifier, not a runtime build failure.
+- Updated all three stale R32 runtime-prefix assertions in .github/workflows/dsh-go-russian-apply.yml to R33. Commit: 6f1fb31bd074f1aea5edc199e9c91e3b80ff75dd.
+- Latest R33 runtime-only run #680 / 48335421490 on commit 6f1fb31bd074f1aea5edc199e9c91e3b80ff75dd completed SUCCESS. ARM64 runtime build and packaged rootfs verifier both passed. The rootfs verifier confirmed the packaged ACP package version 0.3.7, official Antigravity CLI 1.5.27, R33 runtime manifest prefix, HTTP MCP bridge, app engine-upgrade paths, and Gemini service-access gate.
+- Runtime browser handoff smoke passed; official ACP CLI smoke passed and emitted AGY_ACP_DSH_BRIDGE_AGENT_OK native_tools=none inherit_mcp=true http_mcp=true; host DSH auth bridge smoke passed. Static Gemini/ACP contract, OAuth/SIWC, provider diagnostics, and Russian localization regressions all passed.
+- Run #680 was runtime-only and intentionally did not produce an APK. Next action: trigger one full [final-apk] build from this exact validated branch head. Verify the resulting APK versionCode, R33 runtime manifest, package integrity, and SHA-256; publish only after all steps pass. Do not install automatically.
