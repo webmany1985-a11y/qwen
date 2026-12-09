@@ -161,7 +161,7 @@ try {
     'commandExecutionPolicy: off',
     '---',
     'Use only DSH MCP tools supplied in this ACP session.',
-  ].join('\\n') + '\\n', { mode: 0o600 });
+  ].join('\n') + '\n', { mode: 0o600 });
 
   const bridgeChild = spawn(binary, ['acp', '--agent', bridgeAgentName], {
     cwd: home,
@@ -179,7 +179,7 @@ try {
   bridgeChild.stdout.on('data', (chunk) => {
     bridgeBuffer += chunk;
     for (;;) {
-      const newline = bridgeBuffer.indexOf('\\n');
+      const newline = bridgeBuffer.indexOf('\n');
       if (newline < 0) break;
       const line = bridgeBuffer.slice(0, newline).trim();
       bridgeBuffer = bridgeBuffer.slice(newline + 1);
@@ -204,7 +204,7 @@ try {
         clientInfo: { name: 'dsh-antigravity-acp', version: '0.3.7' },
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
       },
-    }) + '\\n');
+    }) + '\n');
     const bridgeMessage = await Promise.race([
       bridgeInitializePromise,
       new Promise((_, reject) => { bridgeTimer = setTimeout(() => reject(new Error('bridge custom agent initialize timed out')), 45000); }),
