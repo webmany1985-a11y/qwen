@@ -20,6 +20,7 @@ on:
       - 'dsh-go-russian/patches/**'
       - 'dsh-go-russian/inbox/**'
       - 'dsh-go-russian/scripts/**'
+      - 'dsh-go-russian/tests/**'
       - '.github/workflows/dsh-go-russian-apply.yml'
 
 concurrency:
