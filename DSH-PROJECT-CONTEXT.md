@@ -3274,3 +3274,9 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Runtime-only run #608 / `48257057424` has completed pinned DSH checkout, patch restoration/application, Flutter dependency resolution and ARB merge successfully.
 - New Python compile + Antigravity exact model/text-only contract regression step #14 completed SUCCESS in #608. Node 22/24 OAuth tests and localization/diagnostics follow; then integration/runtime build and ACP smoke tests.
 - No failures at this poll. APK-only steps 31–41 remain intentionally excluded by `[runtime-only]`.
+
+
+## 2026-12-09 — runtime-only CI #608 passed through Node tests
+- Runtime-only run #608 / `48257057424`: pinned upstream checkout, all 113 patch applications, Flutter dependency resolution, ARB merge, Python compile + Antigravity exact model/text-only regression, Node 22 OAuth/SIWC tests, and Node 24.22.1 OAuth/SIWC tests all succeeded.
+- Unified provider diagnostics test is currently running; Russian localization follows. ACP integration and runtime build are gated after these tests.
+- No failures. APK steps 31–41 remain configured to skip under `[runtime-only]`.
