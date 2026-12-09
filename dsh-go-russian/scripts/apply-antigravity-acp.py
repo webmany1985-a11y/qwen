@@ -712,10 +712,10 @@ replace_once(build,
     'print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")\nPY\n',
     r'''print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
 PY
-  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/installer.js" "$prefix/node_modules/dsh-antigravity-acp/dist/config.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'PY'
+  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/installer.js" "$prefix/node_modules/dsh-antigravity-acp/dist/config.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/sessions.js" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js" <<'PY'
 import pathlib, sys
 
-client_path, installer_path, config_path, index_path = map(pathlib.Path, sys.argv[1:])
+client_path, installer_path, config_path, index_path, adapter_path, sessions_path, bridge_path = map(pathlib.Path, sys.argv[1:])
 
 def once(path, old, new, label):
     source = path.read_text(encoding="utf-8")
