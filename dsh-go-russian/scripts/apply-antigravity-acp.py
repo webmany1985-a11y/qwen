@@ -292,6 +292,23 @@ replace_once(engine_upgrade_test,
         assertUsers()
     }
 
+    @Test fun geminiChatAgentIsIncludedInEngineUpgrade() {
+        installed()
+        val relative = "root/.gemini/config/agents/dsh-chat/agent.md"
+        val rootfsAgent = File(base, "rootfs/$relative")
+        val stagingAgent = File(base, "staging/$relative")
+        rootfsAgent.parentFile.mkdirs()
+        stagingAgent.parentFile.mkdirs()
+        rootfsAgent.writeText("old chat agent")
+        stagingAgent.writeText("new chat agent")
+
+        EngineUpgrade(base, sync = {}).activate("new", spec)
+
+        assertEquals("new chat agent", rootfsAgent.readText())
+        assertEquals("new", File(base, "rootfs.version").readText())
+        assertUsers()
+    }
+
     @Test fun everyDirectorySyncFailureCanBeRetriedWithoutLosingEitherSystemOrPayload() {''',
     "test browser handoff shim survives Android engine upgrades")
 
