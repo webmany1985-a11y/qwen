@@ -3030,3 +3030,15 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - This confirms that the three problematic DBs were created by ACP server sessions running with host UID/GID 0; the matching logs themselves are root-owned. The most likely mechanism is those ACP sessions being started from a root shell/root-run process, but the log contents do not identify the parent launcher, so do not claim which UI/command launched them. Later/current ACP logs and DSH Node are app-owned UID/GID 10406.
 - Current DSH Node PID 27085 is UID/GID 10406 and no ACP process was present in the process snapshot. The root-owned DBs have no WAL/SHM/journal sidecars and same SELinux type as app data. This makes a narrow metadata-only ownership correction on the three DBs a plausible repair; however, no `chown` has been run. Explicit user approval is required before changing ownership. Do not chmod, rewrite, repair, or delete DB contents.
 - Root ownership explains why the current app UID 10406 cannot open these three mode-600 DBs and why ACP reconciliation skipped them. It is a confirmed filesystem access issue, but not proof that it is the only reason all Gemini prompts stall. Google `403 LOCATION_NOT_ELIGIBLE` / `BY` remains separate.
+
+### 2026-12-09 — approved repair of three ACP conversation DB owners completed
+- Пользователь явно разрешил точечный chown трёх проблемных SQLite DB. Команда dsh-r30-acp-db-chown-approved-20261209 была отправлена в telefon-kanal/ochered/dsh-r30-acp-db-chown-approved-20261209.json; после обновления timestamp (queue commit 8c1bc99e86481c2cdc6d8bbfd293ecadbe4b6739) телефон выполнил её успешно.
+- Response JSON найден не по предполагаемому пути, а через commit 3108ef46ad6f84ed812a080313a625af94100a5b; commit message «ответ dsh-r30-acp-db-chown-approved-20261209: ok». В ответе совпадает JSON id, itog=ok, vypolneno=2026-12-09T06:10:03.328519Z.
+- Перед изменением команда успешно получила process list и не обнаружила ACP процесса. Три файла непосредственно перед chown подтверждены как 0:0 600.
+- Выполнен ровно chown 10406:10406 для этих трёх файлов, без chmod и без изменения содержимого:
+  - ff646ac9-f1d7-4bb5-abb4-2eb7b7ff13f3.db
+  - c0248560-9fd9-4d6a-946b-13deeb70c68d.db
+  - 33c8b99f-c1f4-437d-9c80-fdccbfcc713d.db
+- Post-check подтвердил для всех трёх 10406:10406 600, APP_UID_READABLE=YES, RESULT=CHOWN_VERIFIED, CHOWN_EXIT=0. Это устраняет подтверждённый UID/mode access blocker для этих файлов.
+- Важно: это не доказывает, что ACP reconciliation уже перечитал эти базы или что Gemini prompt roundtrip работает. Отдельный Google backend blocker 403 SUBSCRIPTION_REQUIRED / LOCATION_NOT_ELIGIBLE, detected location BY, остаётся независимым. Следующий шаг — read-only проверка свежего ACP reconciliation/логов после chown, затем отдельно проверить текущий backend eligibility и prompt lifecycle без запуска новых login/prompt и без изменения OAuth/VPN/timezone/runtime/APK.
+- APK workflow не запускался; файлы кроме трёх указанных DB не менялись.
