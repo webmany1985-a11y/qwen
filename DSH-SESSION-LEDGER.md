@@ -58,5 +58,7 @@
 | 2026-12-09 18:40:45Z | Получен результат host-vs-PRoot audit | `telefon-kanal/gotovo/dsh-r33-host-vs-proot-network-dns-readonly-20261209-1842.json`; результат неполный, connectivity dump обрезал дальнейшие проверки |
 | 2026-12-09 (после 18:40:58Z; точный timestamp инструмента не предоставлен) | Создан обязательный журнал продолжения | `DSH-SESSION-LEDGER.md`, commit `d4245c88c9e44cb294e00f28a4ded981b0e3e296`; blob `5ecaf2842e62c13b45171d92e3192f311281de9b` |
 
+| 2026-12-09 (после предыдущей записи; точный timestamp инструмента не предоставлен) | Поставлена узкая read-only проверка установленной сборки и сети Android | `telefon-kanal/ochered/20261209T190000Z-dsh-installed-build-and-network-narrow-audit.json`; commit канала `0f6bbd900493ceaff8e163686a907ac147b5ea53`; ожидается файл результата в `gotovo/` |
+
 ---
 **Важно:** перед следующим действием прочитать этот файл заново и добавить новую строку журнала после завершения действия.
