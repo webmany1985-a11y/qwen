@@ -206,15 +206,15 @@ replace_once(recipe,
     r'''    # A dedicated chat agent prevents the official agent harness from selecting
     # unrelated native file/shell/browser tools; DSH MCP tools are allow-listed per session.
     f("root/.gemini/config/agents/dsh-chat/agent.md",
-      "---\\n"
-      "name: dsh-chat\\n"
-      "description: DSH Gemini chat agent without native tools.\\n"
-      "tools: []\\n"
-      "mainAgent: true\\n"
-      "subagent: false\\n"
-      "commandExecutionPolicy: off\\n"
-      "---\\n"
-      "Answer the user directly. Do not invoke built-in file, shell, browser, or other native tools. Use only MCP tools explicitly supplied by the DSH client when available and needed.\\n",
+      "---\n"
+      "name: dsh-chat\n"
+      "description: DSH Gemini chat agent without native tools.\n"
+      "tools: []\n"
+      "mainAgent: true\n"
+      "subagent: false\n"
+      "commandExecutionPolicy: off\n"
+      "---\n"
+      "Answer the user directly. Do not invoke built-in file, shell, browser, or other native tools. Use only MCP tools explicitly supplied by the DSH client when available and needed.\n",
       0o600)
     # Google ACP invokes xdg-open directly and ignores BROWSER. It runs inside
     # PRoot, so hand the OAuth URL back to the DSH host app through a private file.
