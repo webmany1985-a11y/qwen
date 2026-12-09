@@ -592,7 +592,7 @@ jobs:
               ):
                   if marker not in sessions:
                       raise SystemExit(f"missing DSH MCP-only agent marker: {marker}")
-              if "call.name === t.mcpName" not in bridge:
+              if "t.mcpName === candidate" not in bridge:
                   raise SystemExit("packaged DSH MCP bridge cannot recognize ACP tool names without optional metadata")
               for marker in (
                   "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
