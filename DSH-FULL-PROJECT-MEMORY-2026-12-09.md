@@ -3728,3 +3728,10 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Ранее созданный read-only task dsh-post-new-build-individual-quota-trace-20261209 остаётся в очереди; по дереву telefon-kanal результата в gotovo/ пока нет. Не создавать дубль. Дождаться его вывода, сопоставить installed fingerprint, provider/model, точный error code и timestamp.
 - Время сброса на скриншоте (16 Dec 00:07) и ошибка DSH (131h17m43s) не совпадают при условном screenshot date 9 Dec 22:37; дата скриншота не подтверждена, поэтому не вычислять расхождение как доказательство разных аккаунтов или ошибочного таймера. Если screenshot действительно снят 9 Dec, это дополнительный признак разных quota clocks/buckets.
 - Не просить email/пароль, не читать OAuth secrets, не инициировать повторный login и не покупать/рекомендовать апгрейд без доказательств. Для точного сравнения нужен именно Antigravity Models/Quota view или вывод /usage в Antigravity CLI; в DSH сначала использовать read-only device trace. Не делать новую APK из-за provider quota.
+
+
+## 2026-12-09 — исправлена очередь телефонной диагностики quota
+- При проверке `telefon-kanal` выяснилось, что предыдущий quota task был создан с некорректным именем файла `20261209T-quota-trace...` без обязательного timestamp segment после `T`; worker его не подхватил. Это моя ошибка оформления очереди, а не сбой телефона.
+- Старый malformed file удалён; тот же read-only task с прежним ID корректно поставлен заново: `ochered/20261209T230500Z-dsh-post-new-build-individual-quota-trace.json`.
+- Создание valid task commit `0034df0b97f8e11375a98450ff5242a3102c6b90`; удаление malformed task commit `a4d2126a00e22283ddc0a72c3c0e1daa5ffcc006`.
+- Следующий шаг: ждать `gotovo/` output с ID `dsh-post-new-build-individual-quota-trace-20261209`; не создавать повторную задачу. Задача только read-only, не трогает credentials, настройки, сеть, OAuth или запросы пользователя.
