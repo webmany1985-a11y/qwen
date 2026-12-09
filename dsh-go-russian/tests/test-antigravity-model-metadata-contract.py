@@ -32,6 +32,8 @@ if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"' not in source:
     raise SystemExit("HTTP MCP runtime integration must produce R31 for Android engine upgrade")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
     raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
+if 'agy_api_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")' not in source:
+    raise SystemExit("runtime release digest lookup must use the scoped GitHub Actions token when available")
 if 'smoke-antigravity-mcp-bridge.mjs' not in source:
     raise SystemExit("runtime recipe must execute the HTTP MCP bridge smoke test")
 if 'sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"' not in source:
