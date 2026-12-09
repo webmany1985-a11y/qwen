@@ -3312,3 +3312,10 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Previous retry `dsh-r30-gemini-acp-post-ci-readonly-audit-retry-20261209-1002` returned a matching response with `itog=prosrocheno`; executor rejected it as older than the 10-minute queue TTL. No diagnostic command ran.
 - Its queue path had already been consumed/removed, so it could not be refreshed in place. A fresh task was queued: `dsh-r30-gemini-acp-log-audit-shell-20261209-1018`; path `ochered/20261209T091800Z-dsh-r30-gemini-acp-log-audit-shell-20261209-1018.json`; commit `a75cf6eeb326a60663ca6feb24fcd16dc4cc2bce`; `menyaet=false`.
 - Uses shell-only bounded log inspection (no Python), no prompt submission, no settings/files changed. Poll promptly and verify exact JSON id, `vypolneno`, `itog`, and `vyvod`.
+
+### New decisive phone evidence: installed ACP plugin fails to import
+- Shell-only audit task `dsh-r30-gemini-acp-log-audit-shell-20261209-1018` completed: response `gotovo/dsh-r30-gemini-acp-log-audit-shell-20261209-1018.json`, response SHA `14cec4e9d506b047b7322255b27f32e0ede3358b`, `vypolneno=2026-12-09T09:17:29.556539Z`, `itog=ok`.
+- DSH app log mtime 10:15:44 +0100, size 475344 bytes. Filtered recent lines show twice: `llm-antigravity-acp (.../node_modules/dsh-antigravity-acp/dist/index.js): failed to import: SyntaxError: Invalid or unexpected token`.
+- This is the first direct current runtime error explaining why recent ACP sessions/prompts may not start: installed plugin entrypoint is failing JavaScript parsing/import. Not a confirmed Google region rejection and not a model response failure.
+- The same audit's server-log loop did not run: shell reported `kanal-...sh[12]: no closing quote`; its output must not be interpreted as ACP server-log evidence.
+- Fresh read-only diagnosis queued: `dsh-r30-antigravity-plugin-syntax-diagnosis-20261209-1021`, path `ochered/20261209T092100Z-dsh-r30-antigravity-plugin-syntax-diagnosis-20261209-1021.json`, queue commit `ec77198a0f93a654a1899bbaf6e623d01856dabf`. It runs `node --check` on installed entrypoint and prints only bounded file head. Await exact response before patching.
