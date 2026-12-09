@@ -578,6 +578,7 @@ jobs:
                   "agentName",
                   "this.agentName ? ['--agent', this.agentName]",
                   "new AcpClient(config, runtime, warn, 'dsh-chat')",
+                  "new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat')",
               ):
                   if marker not in client and marker not in adapter:
                       raise SystemExit(f"missing custom ACP agent selection marker: {marker}")
