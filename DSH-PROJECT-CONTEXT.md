@@ -3488,3 +3488,12 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - This proves the official ACP exposes HTTP MCP and the DSH bridge package/config are buildable and wired in the ARM64 runtime. The MCP bridge's own runtime build smoke also passed as part of step 25. It does not yet prove a live Gemini model invoked a real user tool against a signed-in Google account; do not overclaim that.
 - Current token-authenticated runtime-only workflow #635 / run ID `48300468989`, commit `b434c8176751fda92f4be6fad78d70ad8cfa37c2`, is still running with the same R31 checks plus the GitHub Actions token on release metadata lookup. Wait for its completion before the final build, so the exact current source revision is covered.
 - No R31 APK has been built yet. Once #635 succeeds, trigger one `[final-apk]` build from the latest branch head (including this context update and the auth-header fix), then verify the published APK asset and SHA-256. Do not install it automatically.
+
+
+
+## 2026-12-09 — authenticated runtime gate passed; final APK build running
+
+- Token-authenticated runtime-only workflow #635 / run ID `48300468989`, commit `b434c8176751fda92f4be6fad78d70ad8cfa37c2`: SUCCESS. This confirms the current source revision with the GitHub Actions token wiring passes the R31 ARM64 runtime build, rootfs verification, browser handoff smoke, official Antigravity CLI 1.5.27 ACP initialize with HTTP MCP capability, and real DSH OAuth/auth-bridge smoke. Compaction preflight run #45 / `48300469061`: SUCCESS.
+- The previous runtime-only #632 / `48299890903` also succeeded end-to-end. Its API call succeeded despite no auth header; #635 validates the current token-authenticated source revision.
+- Final APK workflow #636 / run ID `48301313767`, commit `451c770bf8fa2d6e9f1d0ff23a5739f5871faa71`, is now running with `[final-apk]`. It runs the complete regression suite, rebuilds R31 runtime, verifies HTTP MCP/DSH bridge, then builds, signs, validates, uploads, and publishes the arm64 APK. Await final workflow success and retrieve the actual published asset URL and SHA-256 from the workflow/release results.
+- Do not install the APK automatically. Do not claim a live authenticated Gemini user-tool call was tested; the verified evidence is ACP HTTP MCP capability, packaged DSH bridge round-trip, and DSH auth bridge smoke.
