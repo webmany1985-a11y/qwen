@@ -26,6 +26,9 @@ const bridge = new DshMcpBridge([
 if (!bridge.owns({ name: bridge.tools[0].mcpName })) {
   throw new Error('bridge did not recognize an exact MCP tool name without optional ACP metadata');
 }
+if (!bridge.owns({ title: bridge.tools[0].mcpName })) {
+  throw new Error('bridge did not recognize the exact ACP tool title when name metadata is absent');
+}
 if (!bridge.owns({ _meta: { mcp: { server: 'dsh-bridge', tool: bridge.tools[0].mcpName } } })) {
   throw new Error('bridge did not recognize its explicit MCP origin metadata');
 }
