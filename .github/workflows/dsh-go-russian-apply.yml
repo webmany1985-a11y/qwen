@@ -512,8 +512,8 @@ jobs:
               raise SystemExit("runtime manifest does not identify the r30 Gemini destination-compaction ACP recipe")
           if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
               raise SystemExit("runtime manifest does not identify destination-aware Gemini compaction routing")
-          if manifest.get("antigravityCli") != "1.5.24":
-              raise SystemExit("runtime manifest does not pin official Antigravity CLI 1.5.24")
+          if manifest.get("antigravityCli") != "1.5.27":
+              raise SystemExit("runtime manifest does not pin official Antigravity CLI 1.5.27")
           required_upgrade_paths = {"usr/local/bin/xdg-open", "opt/dsh"}
           upgrade_path_list = manifest.get("upgrade", {}).get("paths", [])
           upgrade_paths = set(upgrade_path_list)
@@ -589,7 +589,7 @@ jobs:
               if "await adapter.listModels(resolved.provider)" not in index:
                   raise SystemExit("Google login must refresh the provider model catalog")
               patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
-              for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default", "/opt/dsh/antigravity-cli/antigravity", "autoInstall: false", "- acp"):
+              for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default", "/opt/dsh/antigravity-cli/antigravity", "autoInstall: false", "toolPolicy: bridge", "- acp"):
                   if marker not in patch:
                       raise SystemExit(f"missing Cordis provider row: {marker}")
               opener = read("usr/local/bin/xdg-open").decode()
@@ -609,7 +609,7 @@ jobs:
                   raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
               if "AGY_CLI_DISABLE_AUTO_UPDATE: '1'" not in client:
                   raise SystemExit("official agy CLI auto-update is not disabled in ACP subprocess env")
-          print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.7 cli=1.5.24")
+          print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.7 cli=1.5.27 http_mcp=bridge")
           PY
 
       - name: Smoke-test Android browser shim without launching a browser
@@ -636,10 +636,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version=1.5.24
+          version=1.5.27
           archive="$RUNNER_TEMP/agy_cli_linux_x64.tar.gz"
-          sha=65bbc9ed7e880eece4a7ff8a81c16fd7f469010384080708a531cf3f1fe1520e
+          release_json="$RUNNER_TEMP/agy-cli-release.json"
           cli_dir="$RUNNER_TEMP/agy-cli-x64"
+          curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
+            -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/tags/$version" -o "$release_json"
+          sha="$(python3 - "$release_json" "$version" agy_cli_linux_x64.tar.gz <<'PY'
+          import json, re, sys
+          release = json.load(open(sys.argv[1], encoding="utf-8"))
+          version, asset_name = sys.argv[2:]
+          if release.get("tag_name") != version or release.get("draft") or release.get("prerelease"):
+              raise SystemExit("unexpected official Antigravity CLI release metadata")
+          asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
+          match = re.fullmatch(r"sha256:([0-9a-f]{64})", (asset or {}).get("digest") or "")
+          if not match:
+              raise SystemExit(f"GitHub release API has no SHA-256 digest for {asset_name}")
+          print(match.group(1))
+          PY
+          )"
           curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 "https://github.com/google-antigravity/antigravity-cli/releases/download/$version/agy_cli_linux_x64.tar.gz" -o "$archive"
           echo "$sha  $archive" | sha256sum -c -
           mkdir -p "$cli_dir"
@@ -848,7 +864,7 @@ jobs:
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
               if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
                   raise SystemExit("packaged runtime does not identify destination-aware Gemini compaction routing")
-              if manifest.get("antigravityCli") != "1.5.24":
+              if manifest.get("antigravityCli") != "1.5.27":
                   raise SystemExit("packaged runtime manifest omits official Antigravity CLI 1.5.24")
               path_list = manifest.get("upgrade", {}).get("paths", [])
               engine_source = pathlib.Path("app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
