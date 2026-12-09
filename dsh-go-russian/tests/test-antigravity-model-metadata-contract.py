@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Gemini model identity and ACP text-only compatibility without building an APK."""
+"""Guard Gemini model identity and HTTP MCP bridge compatibility without an APK."""
 from pathlib import Path
 import re
 
@@ -22,10 +22,16 @@ if "const target = resolvedModel === SERVER_DEFAULT ? this.config.defaultModel :
     raise SystemExit("context-window lookup must follow the actual internal target model")
 if "const selectedModel = this.serviceAccessVerified ? options.model : SERVER_DEFAULT;" not in source:
     raise SystemExit("stream must continue routing unverified requests to SERVER_DEFAULT")
-if '"        toolPolicy: text-only\\n"' not in source:
-    raise SystemExit("Cordis integration must disable unsupported HTTP MCP bridge mode")
+if '"        toolPolicy: bridge\\n"' not in source:
+    raise SystemExit("Cordis integration must enable the authenticated DSH HTTP MCP bridge")
+if "toolPolicy: text-only" in source:
+    raise SystemExit("Cordis integration must not leave Gemini on the text-only tool-less route")
+if "local agy_cli_version=1.5.27" not in source:
+    raise SystemExit("runtime recipe must pin Antigravity CLI 1.5.27 or newer HTTP MCP support")
+if "GitHub release API did not provide a SHA-256 digest" not in source:
+    raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
 for model_id in ("gemini-4-hydrogen", "gemini-4-hydrogen-high"):
     if f"unresolved{'Base' if model_id == 'gemini-4-hydrogen' else ''}.id !== '{model_id}'" not in source:
         raise SystemExit(f"embedded ACP smoke test does not guard exact model ID {model_id}")
 
-print("ANTIGRAVITY_EXACT_MODEL_METADATA_CONTRACT_OK")
+print("ANTIGRAVITY_EXACT_MODEL_AND_HTTP_MCP_CONTRACT_OK")
