@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard Gemini model identity and R31 HTTP MCP bridge before final APK release."""
+"""Guard Gemini model identity and R32 restricted Gemini MCP agent before final APK release."""
 from pathlib import Path
 import re
 
@@ -28,21 +28,39 @@ if "toolPolicy: text-only" in source:
     raise SystemExit("Cordis integration must not leave Gemini on the text-only tool-less route")
 if "local agy_cli_version=1.5.27" not in source:
     raise SystemExit("runtime recipe must pin Antigravity CLI 1.5.27 or newer HTTP MCP support")
-if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"' not in source:
-    raise SystemExit("HTTP MCP runtime integration must produce R31 for Android engine upgrade")
+if 'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"' not in source:
+    raise SystemExit("Gemini native-tool isolation must produce R32 for Android engine upgrade")
 if "GitHub release API did not provide a SHA-256 digest" not in source:
     raise SystemExit("official Antigravity CLI archive must be verified against GitHub's published SHA-256 digest")
 if 'agy_api_auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")' not in source:
     raise SystemExit("runtime release digest lookup must use the scoped GitHub Actions token when available")
 if 'smoke-antigravity-mcp-bridge.mjs' not in source:
     raise SystemExit("runtime recipe must execute the HTTP MCP bridge smoke test")
+for marker in (
+    "tools: []",
+    "name: dsh-chat",
+    "mainAgent: true",
+    "commandExecutionPolicy: off",
+    "new AcpClient(config, runtime, warn, 'dsh-chat')",
+    "new AcpClient(this.config, this.runtime, this.notify, 'dsh-bridge')",
+    "allowedTools.map((name) => '  - ' + name)",
+    "return typeof call.name === 'string' && this.tools.some((t) => t.mcpName === call.name)",
+):
+    if marker not in source:
+        raise SystemExit(f"missing Gemini native-tool isolation marker: {marker}")
 if 'sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"' not in source:
     raise SystemExit("runtime recipe identity must include the HTTP MCP bridge smoke test")
 if not (root / "tests" / "smoke-antigravity-mcp-bridge.mjs").is_file():
     raise SystemExit("HTTP MCP bridge end-to-end smoke test is missing")
 smoke = root / "scripts" / "smoke-agy-acp.mjs"
-if "mcpCapabilities?.http !== true" not in smoke.read_text(encoding="utf-8"):
+smoke_text = smoke.read_text(encoding="utf-8")
+if "mcpCapabilities?.http !== true" not in smoke_text:
     raise SystemExit("official ACP smoke must require HTTP MCP capability")
+if "['acp', '--agent', 'dsh-chat']" not in smoke_text or "tools: []" not in smoke_text:
+    raise SystemExit("official ACP smoke must launch the restricted DSH chat agent")
+bridge_smoke = (root / "tests" / "smoke-antigravity-mcp-bridge.mjs").read_text(encoding="utf-8")
+if "bridge.owns({ name: bridge.tools[0].mcpName })" not in bridge_smoke:
+    raise SystemExit("MCP bridge smoke must test ACP tool-name fallback when _meta is absent")
 for model_id in ("gemini-4-hydrogen", "gemini-4-hydrogen-high"):
     if f"unresolved{'Base' if model_id == 'gemini-4-hydrogen' else ''}.id !== '{model_id}'" not in source:
         raise SystemExit(f"embedded ACP smoke test does not guard exact model ID {model_id}")
