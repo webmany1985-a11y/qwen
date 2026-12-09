@@ -1500,6 +1500,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
     "bump destination-aware Gemini compaction routing revision")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"',
+    "bump Gemini native-tool isolation revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -1616,7 +1621,7 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r31',
+    'RUNTIME_REVISION:-r32',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
@@ -1804,7 +1809,7 @@ for marker in ("Duration? timeout", "timeout ?? (compact ? const Duration(minute
         raise SystemExit(f"missing long-running OAuth RPC timeout marker: {marker}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r31}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r32}"',
     'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.27',
