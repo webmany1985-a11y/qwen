@@ -3460,3 +3460,16 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
   - Current corrected runtime-only run #632 / `48299890903`, commit `f6fec031a49b487c3ce7f2caeedd6fefaae94e2c`, is in progress. It must pass provider integration, ARM64 R31 runtime build, rootfs verification, MCP bridge smoke, official CLI ACP initialize (including HTTP MCP), and real DSH auth bridge smoke. All APK/NDK/Gradle/release steps are intentionally skipped.
   - Current corrected compaction/preflight run #43 / `48299890653` is in progress; it must pass full patcher preflight. Run #36 is obsolete.
 - Do not launch the final APK build until corrected runtime-only #632 and compaction preflight #43 succeed. Afterward, trigger exactly one final `[final-apk]` build and verify R31 manifest, packaged bridge/config, APK integrity and SHA-256. Do not claim real authenticated Gemini tool execution is proven by CI; CI validates the HTTP MCP capability and DSH bridge round-trip locally, while actual Google-account/model execution remains a separate phone check.
+
+
+
+## 2026-12-09 — authenticated official CLI digest lookup fix
+
+- Runtime-only run #631 / `48299773648` reached the R31 runtime build and passed provider integration, then failed at official CLI release metadata lookup: unauthenticated `api.github.com` returned HTTP 403 before archive download. No APK steps ran. The failure is an API access/rate-limit issue, not an ACP/SDK/runtime failure.
+- Corrective source changes:
+  - Runtime patcher now constructs an optional Authorization header only when `GITHUB_TOKEN` is present, and sends it only to `api.github.com/repos/google-antigravity/antigravity-cli/releases/tags/1.5.27`. It still requires a valid GitHub-published `sha256:` digest and verifies the archive bytes; no checksum bypass.
+  - Main workflow passes scoped `${{ github.token }}` only to the ARM64 runtime build step and the host-architecture CLI smoke step. The host smoke's release metadata request also uses `Authorization: Bearer $GITHUB_TOKEN`.
+  - Regression test asserts the optional authenticated digest lookup is retained.
+- Source commits: patcher auth fix `bc9cf4c6443656eeb7f711e884f99996cc29e811`, workflow auth wiring `fe9f3c63aa7179374f6fc6bfad10bc28c993dd28`, regression trigger `b434c8176751fda92f4be6fad78d70ad8cfa37c2`.
+- Current corrected runtime-only run #635 / `48300468989`, commit `b434c8176751fda92f4be6fad78d70ad8cfa37c2`, is in progress. This is the active release gate for authenticated metadata, verified 1.5.27 download, R31 rootfs, bridge smoke, and ACP HTTP MCP initialize. The older #631 run is failed/obsolete. #632 was started before the auth wiring and should not be used as the release gate.
+- No final APK has been built for R31 yet. Do not start `[final-apk]` until corrected #635 runtime-only validation and the relevant regression/preflight gates pass.
