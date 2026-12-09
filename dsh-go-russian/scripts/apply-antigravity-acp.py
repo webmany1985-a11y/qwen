@@ -256,9 +256,9 @@ engine_upgrade = root / "app/android/app/src/main/kotlin/io/github/ccch1mneyyy/d
 engine_upgrade_test = root / "app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgradeTest.kt"
 
 replace_once(recipe,
+    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]''',
     r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS, "xdg-open")] + ["root/.gemini/config/agents/dsh-chat/agent.md"]''',
-    r'''] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS, "xdg-open")]''',
-    "include ACP browser shims in generated engine paths")
+    "include ACP browser and chat-agent files in generated engine paths")
 
 engine_source = engine_upgrade.read_text(encoding="utf-8")
 engine_marker = r'''    "usr/local/bin/corepack", "usr/local/bin/pnpm", "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
