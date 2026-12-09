@@ -3125,3 +3125,78 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - User was correct: do not ask them to attach the archive manually. Retrieve it through existing phone-channel shell queue in webmany1985-a11y/telefon-kanal and inspect on phone via safe unzip -p extraction.
 - New read-only task queued: ID dsh-r30-read-latest-diagnostics-zip-safe-20261209t0748; path ochered/20261209T074803Z-dsh-r30-read-latest-diagnostics-zip-safe-20261209t0748.json; commit afac0a5d0dd3c9bdb419a4775476a9abdf2b5d69; created 2026-12-09T07:48:03.813Z; menyaet=false. It selects the newest ZIP from the exact canonical directory, records path/size/mtime, validates integrity, lists entries, extracts summary/providers/app-evidence/app-errors, and prints filtered/redacted engine log markers. It deliberately excludes reading settings.json.
 - Initial poll immediately after queue showed only the queue commit; no response yet. Poll telefon-kanal/main for a response JSON matched by its internal id; verify id, vypolneno, itog, and full vyvod before concluding. Do not duplicate the task; it is fresh and pending.
+
+
+## 2026-12-09 — handoff checkpoint: R30, Gemini ACP, ZIP diagnostics, phone-channel workflow
+
+### Обязательный порядок продолжения
+Этот раздел новее и приоритетнее противоречащих ему ранних checkpoints. Пользователь устал каждый раз повторять контекст: перед каждым новым чатом сначала читать этот файл и продолжать с текущего состояния. Не просить заново описывать устройство, ветки, ZIP-путь, уже отправленные сообщения или результаты диагностики. Не просить прикрепить ZIP: его нужно получить через phone-channel. Пользователь уже отправлял сообщения в DSH; не просить новый тестовый prompt без действительно необходимой причины.
+
+### Текущая конфигурация приложения (снимок от пользователя)
+- App: 1.4.1+12082129.
+- Runtime running; bundled и installed runtime совпадают: r30-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-6ace487e4417.
+- DSH version 0.2.2-rc.1; Node 24.22.1; runtime error null.
+- directEngineEnabled=false, directEngineAvailable=true, directEngineActive=false.
+- tawcEngineEnabled=true, tawcEngineAvailable=true, tawcEngineActive=true.
+- currentExecutionMode=tawcroot, launchSelectedMode=tawcroot, launchSpawned=true, launchFailureReason=null.
+- Connection: «Подключено (Этот телефон)». hasApiKey=false, autoStartLocal=false, autoApproveCommands=true.
+- Это подтверждает состояние запуска/runtime, но не успешный ответ модели.
+
+### Подтверждённое состояние Gemini / ACP
+- Модель Hydrogen Gemini 4 соответствует внутреннему ACP ID gemini-4-hydrogen. Каталог может показывать её даже до успешной авторизации; видимая модель сама по себе не доказывает доступность генерации.
+- В живом ACP log acp-server-20261209_082635-30689.log подтверждены: keyring token unexpired; ChainedAuth authenticated via keyring; OAuth authenticated successfully; session/new; default Gemini 4 Hydrogen (High); сервер рекламировал 4 модели; session/prompt; отправка сообщения в conversation; cascade submit hook status=OK, latency 138 ms; response IDs vQIZa_i_FYybkdUPqdyUyAo и vgIZa4v3HqGzvdIPtt_wkQ4; session title updated to Greeting; token refresh succeeded.
+- Но в полном tail этого лога нет prompt_resolved, prompt_failed, end_turn, явного завершения stream или подтверждения, что assistant text дошёл до DSH UI. Поэтому нельзя говорить, что Gemini уже работает.
+- Последний audit свежих ACP-процессов: acp-server-20261209_083801-24712.log и acp-server-20261209_083810-24769.log содержали только initialize response/capabilities/auth method advertisement; authenticate/session/new/session/prompt/assistant completion там не было. Ранее authenticated log 08:26 не доказывает доставку более поздних сообщений пользователя около 08:37.
+- DSH app log /data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/logs/dsh.log на том аудите имел mtime 08:35:28+01:00, размер 474244; tail в основном DeepSeek listing/timeouts и generic network/protocol markers, недостаточно свежий/точечный для поздних сообщений.
+- Текущий вывод: OAuth и backend prompt submit ранее работали, но для поздних сообщений видимые свежие ACP процессы остановились на initialization. Вероятная зона потери — DSH → ACP dispatch/session creation либо граница логирования; точная причина не доказана. Не возвращаться к гипотезе Google region denial как к установленной причине, пока свежая диагностика не покажет это явно.
+
+### Часовой пояс / регион — осторожная интерпретация
+- Пользователь вручную изменил timezone/region. Последний подтверждённый локальный снимок: auto_time_zone=0, persist.sys.timezone=Europe/Berlin, persist.sys.locale=ru-RU, ro.product.locale=en-GB, SIM/network country properties ,by.
+- Это свойства устройства/SIM/сети, а не Google account country и не доказательство server-side egress geolocation.
+- Ранее Google выдавал HTTP 400 User location is not supported for the API use / FAILED_PRECONDITION и периодический HTTP 403 Your location is not eligible / Detected location: BY. После ручного изменения timezone свежий authenticated backend denial не был надёжно подтверждён.
+- Не менять timezone/region, VPN, locale, аккаунт, credentials или настройки без нового явного согласия. Не предлагать VPN/ложную локаль как обход геоограничений.
+
+### SQLite и разрешения
+- Реальный каталог ACP conversation DB: $R/root/.gemini/antigravity-cli/conversations, где $R=/data/user/0/io.github.ccch1mneyyy.dsh_app.test/files/runtime/rootfs. Не путать со старым неверным путём $R/root/.gemini/conversations.
+- Пользователь ранее явно разрешил chown трёх DB, которые были root-owned. Выполнено только chown 10406:10406 этих трёх файлов, без chmod/изменения содержимого. Последующая проверка: все 85 DB app-owned; более поздний inventory — 90 DB, все UID/GID 10406. DSH Node и ACP процессы также запускались под UID 10406. Проблема ownership на текущем снимке не подтверждается.
+
+### ZIP diagnostics — получить самостоятельно через телефон
+- Постоянный каталог: /storage/emulated/0/Download/DSH-Go/; aliases /sdcard/Download/DSH-Go/ и /data/media/0/Download/DSH-Go/.
+- Сначала искать самый новый архив командой: ls -lt /storage/emulated/0/Download/DSH-Go/*.zip | head. Выбрать по mtime, сверить stat, проверить unzip -t, посмотреть entries через unzip -l. Безопасные файлы читать напрямую: unzip -p "$Z" summary.json, providers.json, app-evidence.json, app-errors.json и engine.log. НИКОГДА не читать settings.json; не выводить токены, API keys, cookies, OAuth-коды.
+- Если основной каталог пуст, только тогда ограниченный read-only поиск в /storage/emulated/0/Download/; не сканировать всё устройство.
+- Самый новый известный архив: /storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261209-084358.zip, размер 24018 bytes, mtime 08:43:58 local; integrity check ранее прошёл. В архиве ожидаются root-level файлы. Предыдущая попытка использовала unzip -Z1, которого Android unzip не поддерживает; команда не прочитала содержимое. Не повторять ключ -Z1.
+
+### СРОЧНАЯ незавершённая команда чтения ZIP — начать с polling
+- Queue task ID: dsh-r30-read-zip-root-files-20261209t0752.
+- Queue path: telefon-kanal/ochered/20261209T075200Z-dsh-r30-read-zip-root-files-20261209t0752.json.
+- Queue commit SHA: 9409f37ccb99de07a0996ed2b4940c8906d50410.
+- sozdano=2026-12-09T07:52:00+00:00; menyaet=false.
+- Команда читает известный ZIP напрямую через unzip -p для summary.json, providers.json, app-evidence.json, app-errors.json и безопасные отфильтрованные маркеры engine.log; исключает settings.json.
+- СНАЧАЛА проверить webmany1985-a11y/telefon-kanal branch main: последние commits, затем ожидаемый response и последние commits в gotovo/. Ответ может иметь другое имя файла; сопоставлять по JSON id, а не по имени. Прочитать полный JSON и проверить id, vypolneno, itog, vyvod. Queue commit не означает выполнение.
+- Если response отсутствует и прошло более 10 минут, проверить README/состояние очереди и обновить тот же queue task свежим timestamp/SHA, не создавать дубликат. Не трогать чужие queue tasks.
+- Предыдущая попытка dsh-r30-read-latest-diagnostics-zip-safe-20261209t0748: response commit 7775f2aede1aec30538ac95566e3e3be75838cfd, execution commit 57be36cb3218a75640aa2800c06fa5d6ae395de4; ZIP найден/проверен, но extraction использовал неподдерживаемый -Z1.
+- Попытка nested path dsh-r30-read-zip-nested-diagnostics-20261209t0750: response commit 2784dfb5c21499164c7a5c361d8562bf8ffb77b6, execution commit 4cdf0f66cd880df77805dad8220567786333189e; itog=ok, но vyvod явно содержит unzip: invalid option -- Z; файлы не прочитаны. Исправленная root-files команда выше использует unzip -p по точным именам.
+
+### Phone-channel контракт (обязательно)
+- Repo: webmany1985-a11y/telefon-kanal, branch main.
+- Queue: ochered/<timestamp>-<id>.json; response: gotovo/<filename>.json. Имена могут не совпадать, correlation — JSON id.
+- Queue JSON поля: id, sozdano (ISO8601 с offset), tip:"shell", telo:"shell command", menyaet:false, opisanie. Не использовать komanda/args.
+- UTC timestamp в имени; запоминать ID, путь, commit SHA, sozdano. После отправки poll сначала ожидаемый response path, затем последние commits gotovo, diff и listing при необходимости.
+- Команда считается выполненной только после чтения JSON и проверки id, vypolneno, itog, vyvod. Queue commit ≠ выполнение. prosrocheno означает не выполнено; обновить тот же queue file свежим timestamp/SHA.
+- Только read-only (menyaet=false), если пользователь явно не разрешил изменение. Не перезаписывать/удалять чужие tasks.
+- Все GitHub действия только через functions.exec и tools.mcp__GitHub__...; сначала discovery ALL_TOOLS, если точное имя неизвестно.
+- Ограничивать shell вывод; не делать широкие grep по runtime и не печатать минифицированные JS/секреты.
+- Свежие файлы получать fetch_file с актуальным ref/SHA.
+
+### Canonical context maintenance
+- Repo: webmany1985-a11y/qwen; branch: dsh-go-russian-integration; file: DSH-PROJECT-CONTEXT.md.
+- Перед каждым обновлением сначала fetch_file актуальной ветки и использовать свежий blob SHA. Не писать в default branch.
+- После каждого значимого этапа добавить checkpoint с фактами, command IDs, response/exec commits, результатом и следующим действием.
+- Текущая база до этого checkpoint имела blob SHA 1bb31219dd22caeec134a19b478b3cfff7552009, последний commit 33a48abd1edc4aa341a6bf4f886f25267e507609. После записи этого раздела обновить эти значения в следующем checkpoint при необходимости.
+
+### Что НЕ делать сейчас
+- Не собирать и не устанавливать APK ради диагностики; пользовательское правило — одна итоговая сборка после доказанной причины и полного набора тестов.
+- Не менять код/настройки/runtime, не запускать DSH/ACP заново самостоятельно, не инициировать prompt без необходимости и согласия.
+- Не считать наличие Hydrogen в picker или успешный OAuth равным успешному chat roundtrip.
+- Не просить пользователя заново генерировать/прикреплять ZIP: архив уже находится в стандартном каталоге, команда на его чтение поставлена в очередь.
+- Следующий конкретный шаг — получить JSON-ответ задачи dsh-r30-read-zip-root-files-20261209t0752, прочитать безопасные root-level файлы архива и продолжить диагностику по свежим данным.
