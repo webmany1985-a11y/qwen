@@ -12,12 +12,25 @@ const fakeBin = join(home, 'bin');
 const browserMarker = join(home, 'xdg-open-called');
 const browserUrlFile = join(home, 'private', 'browser-url.txt');
 await mkdir(join(home, 'private'), { mode: 0o700 });
+const chatAgentDir = join(home, '.gemini', 'config', 'agents', 'dsh-chat');
+await mkdir(chatAgentDir, { recursive: true, mode: 0o700 });
+await writeFile(join(chatAgentDir, 'agent.md'), [
+  '---',
+  'name: dsh-chat',
+  'description: DSH Gemini chat agent without native tools.',
+  'tools: []',
+  'mainAgent: true',
+  'subagent: false',
+  'commandExecutionPolicy: off',
+  '---',
+  'Answer directly. Do not invoke built-in file, shell, browser, or other native tools.',
+].join('\\n') + '\\n', { mode: 0o600 });
 await mkdir(fakeBin);
 const fakeXdgOpen = join(fakeBin, 'xdg-open');
 await writeFile(fakeXdgOpen, '#!/bin/sh\n: > "$DSH_ACP_SMOKE_BROWSER_MARKER"\numask 077\nprintf \'%s\' "$1" > "$DSH_ACP_BROWSER_URL_FILE"\nexit 0\n');
 await chmod(fakeXdgOpen, 0o755);
 
-const child = spawn(binary, ['acp'], {
+const child = spawn(binary, ['acp', '--agent', 'dsh-chat'], {
   cwd: home,
   env: {
     ...process.env,
