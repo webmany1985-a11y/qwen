@@ -3307,3 +3307,8 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 - Retry task `dsh-r30-gemini-acp-post-ci-readonly-audit-retry-20261209-1002`; queue path `ochered/20261209T090200Z-dsh-r30-gemini-acp-post-ci-readonly-audit-retry-20261209-1002.json`; queue commit `4935667b4c741326480f49545cc770161bf9decd`; `menyaet=false`.
 - Retry uses only Android shell tools (`tail`, `grep`, `ls`, `sed`, `cut`), not Python. It reads a bounded tail of DSH ACP/Gemini event logs and the newest ACP server log tails; credential-like fields are redacted. It does not read settings.json, issue prompts, or modify files/settings.
 - Poll response by exact JSON id. Queue commit is not execution proof.
+
+### Shell-only ACP audit retry expired before execution; refreshed task queued
+- Previous retry `dsh-r30-gemini-acp-post-ci-readonly-audit-retry-20261209-1002` returned a matching response with `itog=prosrocheno`; executor rejected it as older than the 10-minute queue TTL. No diagnostic command ran.
+- Its queue path had already been consumed/removed, so it could not be refreshed in place. A fresh task was queued: `dsh-r30-gemini-acp-log-audit-shell-20261209-1018`; path `ochered/20261209T091800Z-dsh-r30-gemini-acp-log-audit-shell-20261209-1018.json`; commit `a75cf6eeb326a60663ca6feb24fcd16dc4cc2bce`; `menyaet=false`.
+- Uses shell-only bounded log inspection (no Python), no prompt submission, no settings/files changed. Poll promptly and verify exact JSON id, `vypolneno`, `itog`, and `vyvod`.
