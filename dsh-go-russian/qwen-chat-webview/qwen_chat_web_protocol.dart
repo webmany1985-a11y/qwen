@@ -124,7 +124,7 @@ class QwenChatWebProtocol {
   static String sseFrame(Object? data) => 'data: ' + jsonEncode(data) + '\n\n';
 
   /// A small status probe. It reads visible DOM state only; it never reads
-  /// cookies, localStorage, tokens, or network responses.
+  /// browser-held session material or network responses.
   static const statusScript = r'''(() => {
     const body = (document.body?.innerText || '').toLowerCase();
     const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
