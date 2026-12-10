@@ -63,6 +63,26 @@ The test is deliberately not an APK request. It does not modify the phone, launc
 - Current smoke file SHA: `de9bf8d5672c7cf00a79457767f71cc98527960e`.
 - ACP validation #126 / run `48615643164` completed SUCCESS after removing optional peers. Its log contains `ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true` and `ANTIGRAVITY_ACP_DSH_MCP_ROUNDTRIP_OK tool_roundtrip=true cross_provider_history=true`. The test now runs without `@deepseek-ai/cordis` or `@deepseek-ai/dsh-subprocess-local`. Runtime-only #765 / run `48615643193` is still building the packaged ARM64 runtime; package inspections #128–#130 are also running. The packaged smoke must still pass before the increment is complete.
 
+## Packaged ARM64 runtime gate — PASS
+
+DSH runtime-only workflow #765 / run `48615643193` completed **SUCCESS** on commit `8c36ce5e6b8b6f0fc3b696bab946c6536e77a4c4`.
+
+Successful steps:
+- all 113 source patches and SIWC guard;
+- ARB/XML validation, Flutter localization, provider diagnostics, OAuth/SIWC regressions on Node 22 and Node 24.22.1;
+- official Antigravity ACP integration;
+- **Build arm64 Android runtime** (includes the new self-contained ACP→MCP→DSH round-trip smoke);
+- verify Antigravity ACP provider in Android runtime;
+- Android browser shim smoke without launching a browser;
+- official Antigravity CLI ACP initialize smoke;
+- host-architecture DSH install and auth-bridge smoke against real DSH runtime.
+
+All APK-related steps were **SKIPPED**: NDK install, signing, APK build, runtime-upgrade APK tests, APK SHA verification, upload and release publication. No APK was produced or installed. No phone state, region, timezone, VPN, network, or account was changed. No live Google login or model quota was used.
+
+Run URL: https://github.com/webmany1985-a11y/qwen/actions/runs/48615643193
+
+**Result boundary:** synthetic ACP/MCP round-trip and ARM64 packaging are now verified. Live Google generation, 429 quota recovery, BY FetchConfig 403 eligibility, and quota attribution remain unresolved and must not be marked green.
+
 ## Next actions
 
 1. Verify the triggered runtime-only CI. If the new test fails, fix the actual source/test mismatch and rerun runtime-only CI; do not make an APK.
