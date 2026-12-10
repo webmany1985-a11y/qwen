@@ -993,3 +993,8 @@ Run `48573797770` / workflow #750, commit `b7d9ef0edeba60ad6f35ba400d352722ccb83
 ## 2026-12-10 — Corrected Antigravity AI Plus UI note and runtime #751
 
 Commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a` corrects the provider subtitle to accurately state that AI Plus receives Antigravity's weekly baseline quota while Antigravity region restrictions remain. Runtime-only workflow #751 / run `48575413702`: all source patches, diagnostics, localization and ACP integration passed; ARM64 runtime build completed SUCCESS; packaged ACP provider verification was in progress at the time of this note. Compaction inspection #117 / run `48575414063` completed SUCCESS. No APK is built in this runtime-only run.
+
+
+## 2026-12-10 — Runtime-only workflow #751 all functional checks passed
+
+Run `48575413702` / workflow #751 / job `149254457876`, commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a`: ARM64 runtime build SUCCESS; packaged ACP provider verification SUCCESS; Android OAuth browser handoff shim SUCCESS; official Antigravity CLI ACP initialization SUCCESS; host DSH install SUCCESS; real DSH runtime auth-bridge smoke SUCCESS. UI subtitle now accurately says Google AI Plus receives a weekly Antigravity baseline quota and regional restrictions still apply. The run was in post-action cleanup when checked. Runtime-only mode deliberately skips APK build/sign/package/upload/release. This confirms the updated runtime path and account OAuth bridge, not a bypass of the BY location gate or a successful live model generation in Belarus.
