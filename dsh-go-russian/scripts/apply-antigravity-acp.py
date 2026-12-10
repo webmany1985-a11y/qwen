@@ -1735,7 +1735,7 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
     return ListPageRow(
       leading: const Monogram('Gemini'),
       title: 'Gemini · Antigravity',
-      subtitle: 'Google OAuth через Antigravity; доступ Google AI Plus не подтверждается',
+      subtitle: 'Google OAuth через Antigravity; AI Plus получает недельную базовую квоту, региональные ограничения сохраняются',
       trailing: LoginCapsule(
         onPressed: _busy ? null : _signIn,
         semanticLabel: 'Войти через Google для Gemini',
