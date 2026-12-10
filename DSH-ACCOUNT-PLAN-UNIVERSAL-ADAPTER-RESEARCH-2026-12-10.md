@@ -16,6 +16,12 @@ Status: research baseline; no provider code changed by this document.
 
 "API key / developer API billing" and "HTTP inference endpoint" are not the same thing. Several official account-plan integrations still send requests to a provider endpoint, but authenticate with a user-authorized OAuth/account credential and charge the user's plan quota rather than a developer API key. OpenAI Sign in with ChatGPT is an explicit example: it uses the public Responses API endpoint with a plan-authorized OAuth token, not an API key. If the requirement means literally no inference endpoint of any kind, then only an unmodified official CLI/agent runtime can be considered; a model cannot generate a response from identity authentication alone.
 
+## Scope correction — Qwen means Qwen Chat, not Qwen Code
+
+**Authoritative product target:** ordinary Qwen Chat and its Free consumer account. Qwen Code is a separate coding product and its Plus/Pro subscription route is not an acceptable substitute. The Qwen Code 0.29.8 / `qwen serve` research below is preserved only as a historical comparison of a different product; it is **out of scope for implementation**. Do not build, package, or prototype a Qwen Code ACP/Serve adapter for this task.
+
+The current project context's Qwen Chat decision remains authoritative: no documented, permitted free third-party model-provider OAuth/API was established for Qwen Chat, and automated interaction with the consumer chat is prohibited by the reviewed terms. Therefore Qwen Chat remains **blocked** until Qwen publishes an official, permitted integration surface. Do not use private endpoints, browser cookies, web-session scraping, browser automation, WebView, Qwen Code subscription OAuth, or Qwen developer API billing as substitutes. Free Qwen Chat availability in its own first-party UI does not establish third-party inference entitlement.
+
 ## Existing DSH implementation baseline
 
 Repository: `webmany1985-a11y/qwen`  
