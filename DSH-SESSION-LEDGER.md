@@ -1022,3 +1022,16 @@ Key findings:
 CI baseline: diagnostic APK workflow #752 / run `48577268658`, commit `bb569bc40beee85db9452316ff01cd89fc115f17`, completed SUCCESS and uploaded ARM64 APK artifact ID `16423626922` (size 309,477,956 bytes). It was not installed on the user's device and does not prove any account-plan inference. Latest docs-only research commit is `88afce721e972557795d1812c035841d5d757cee`.
 
 Next: audit the current `openai-siwc` implementation against the latest OpenAI SIWC docs and inspect Codex/Claude launchers; then prototype a mock-tested generic ACP child adapter using Qwen Code. Do not install APK or change phone settings without explicit permission.
+
+
+## 2026-12-10 — Qwen native subscription daemon identified
+
+Deep source audit of current `QwenLM/qwen-code` shows `qwen serve` has first-party subscription auth routes, safe device-login flow polling, membership lookup and revoke, plus session/prompt/SSE APIs. It keeps OAuth credentials inside Qwen Code. Subscription inference uses Qwen's own account-plan gateway with a Qwen subscription bearer, not QwenCloud/ModelStudio developer API key billing. Qwen Code's raw ACP authMethods do not expose subscription OAuth, so Qwen Serve is the better boundary than a bare `qwen --acp` child.
+
+Safety note: `qwen serve` is explicitly experimental and its default loopback mode is tokenless with full local daemon authority. Any DSH prototype must set strict bearer auth, bind 127.0.0.1 only, disable Web Shell, keep the port/token private, and own shutdown. No credentials should be extracted or logged.
+
+Plan eligibility: official Qwen subscription activation requires Plus/Pro. The old free Qwen OAuth tier was discontinued on 2026-04-15; do not claim free Qwen account support via this route.
+
+Updated research doc with exact source paths and protocol recommendation. Commit: b29300c3f62eaf1ce853ff38f0e25c834365ce8d. Context update commit: 1eb15c74fc50c1a50379bb1da91cde3e1c58b8ef.
+
+User clarified ChatGPT SIWC is still nonfunctional; previous working shared Codex path spent Codex quota. ChatGPT auth is now separated but the dedicated SIWC path still fails. Record it as unverified, and when its stage arrives, test quota attribution independently of Codex.
