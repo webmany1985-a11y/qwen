@@ -1,0 +1,43 @@
+# Qwen Chat WebView bridge (prototype)
+
+This directory contains source files copied into the pinned DSH Go checkout by
+scripts/apply-qwen-chat-webview.py.
+
+## Design
+
+- Uses the ordinary visible https://chat.qwen.ai page inside Android WebView.
+- The user signs in manually. The WebView owns its normal cookie jar; DSH never
+  reads or exports cookies, access tokens, localStorage or sessionStorage.
+- A Dart HTTP server binds only to 127.0.0.1 on an ephemeral port. A random
+  local bearer key is stored through DSH's existing provider credential vault.
+- The local route uses OpenAI Chat Completions and emits SSE deltas from visible
+  DOM mutations. Cancellation attempts to press the page's visible Stop control.
+- Login and browser challenges are surfaced to the user. There is no CAPTCHA
+  solving, stealth mode, fingerprint spoofing, private inference endpoint or
+  WAF bypass.
+
+## Deliberate first-stage limits
+
+- The DSH model is one explicit alias: qwen-chat-web-current. It means the
+  model currently selected in the Qwen WebView, not a verified live catalog.
+- The initial adapter is text-only. Image, audio and video message parts are
+  rejected rather than silently discarded.
+- DSH external function/tool calls are not implemented. The prompt tells Qwen
+  to answer directly; no fabricated tool_calls are returned.
+- Plan, credit balance, quota reset and usage attribution are not exposed.
+- Complete DSH history is replayed into a fresh Qwen Chat thread per request.
+  This is simple but may be slow and consume more of the account allowance.
+- UI selectors are heuristic and based partly on a third-party MIT reference
+  last updated 2026-06-02. Current December 2026 Qwen UI behavior must be
+  verified manually before calling this production-ready.
+
+## Tests
+
+The protocol test is copied to app/test/providers and run with:
+
+    flutter test test/providers/qwen_chat_web_runtime_test.dart
+
+A push commit containing [qwen-chat-tests] runs the source transforms and
+regression tests while skipping unrelated Claude/Antigravity transforms and
+Android APK packaging. A successful CI test run is not proof of live Qwen
+account access or a working Android WebView session.
