@@ -262,6 +262,7 @@ replace_once(
 
 replace_once(
     tests,
+    """    test('logs: masked, colour stripped, ordinary lines intact', () {""",
     """    test('ACP background token-source warnings do not override successful authentication', () {
       final snapshot = DiagnosticsSnapshot(
         at: _at,
@@ -284,8 +285,7 @@ replace_once(
       expect(gemini['events'], isNot(containsPair('provider_not_authenticated', 1)));
     });
 
-    test('logs: masked, colour stripped, ordinary lines intact', () {""",
-    """    test('provider report classifies all four providers without exporting raw log data', () {
+    test('provider report classifies all four providers without exporting raw log data', () {
       final snapshot = DiagnosticsSnapshot(
         at: _at,
         status: _status(crashed: false),
