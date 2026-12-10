@@ -1333,6 +1333,9 @@ for path, marker in (
     (client_path, 'authenticated_without_browser'),
     (index_path, 'Google account session found; no new browser sign-in was performed. Gemini service access is not verified; models remain hidden until a successful response.'),
     (index_path, 'Google OAuth completed. Gemini service access is still unverified; models remain hidden until a successful response.'),
+    (index_path, 'AntigravityOAuthAdapter'),
+    (index_path, "ctx.llm.registerAdapter(['antigravity-oauth'], oauthAdapter)"),
+    (index_path, 'antigravity-oauth-probe'),
 ):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
