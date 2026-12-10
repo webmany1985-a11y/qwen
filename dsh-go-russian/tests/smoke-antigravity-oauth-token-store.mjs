@@ -42,6 +42,37 @@ try {
   assert.equal(isAntigravityTokenFresh(credentials), true);
   assert.equal(isAntigravityTokenFresh(credentials, credentials.expiresAt, 0), false);
 
+  const staleExpiry = new Date(Date.now() - 60_000).toISOString();
+  await writeFile(storePath, JSON.stringify({
+    auth_method: 'consumer',
+    token: {
+      access_token: 'expired-access-token',
+      refresh_token: 'fixture-refresh-token',
+      token_type: 'Bearer',
+      expiry: staleExpiry,
+    },
+  }), { mode: 0o600 });
+  await chmod(storePath, 0o600);
+  const { getAntigravityAccessToken } = await import(pathToFileURL(entry).href);
+  let refreshCalls = 0;
+  const refreshed = await getAntigravityAccessToken({
+    path: storePath,
+    now: () => Date.now(),
+    refreshTokenImpl: async (refreshToken) => {
+      refreshCalls++;
+      assert.equal(refreshToken, 'fixture-refresh-token');
+      return {
+        access: 'refreshed-access-token',
+        refresh: 'fixture-refresh-token',
+        expires: Date.now() + 60 * 60_000,
+      };
+    },
+  });
+  assert.equal(refreshCalls, 1);
+  assert.equal(refreshed.accessToken, 'refreshed-access-token');
+  assert.equal(refreshed.refreshToken, 'fixture-refresh-token');
+  assert.equal(isAntigravityTokenFresh(refreshed), true);
+
   await chmod(storePath, 0o644);
   await assert.rejects(
     readAntigravityTokenStore({ path: storePath }),
