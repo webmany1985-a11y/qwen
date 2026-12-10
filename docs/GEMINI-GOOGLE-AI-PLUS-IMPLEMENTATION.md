@@ -3,9 +3,20 @@
 Last verified: 2026-12-10. This is the dedicated continuation note for the controlling DSH goal. Read together with `DSH-PROJECT-CONTEXT.md` and `DSH-SESSION-LEDGER.md` before any future work.
 
 ## Goal
-Make Gemini actually usable inside DSH through the user's Google AI Plus subscription. Acceptance requires a real Gemini response in DSH and a real DSH MCP tool round-trip when a tool is requested. OAuth success, model picker entries, package build, CI smoke, or an ACP initialize response are not sufficient.
 
-Qwen is out of scope. Continue from the assistant's implementation after Qwen's reply; do not resume Qwen prompt recovery.
+## ГЛАВНАЯ ЦЕЛЬ DSH: авторизованный доступ Google AI Plus через самостоятельно используемые токены
+
+**Единственная целевая задача этой ветки работ:** добиться, чтобы DSH использовал именно авторизованный доступ пользователя по его подписке **Google AI Plus**, а не entitlement, квоту, тарифную классификацию или региональные ограничения **Google Antigravity**.
+
+**Предпочтительный технический способ, который уже выбран для исследования и реализации:** найти и безопасно извлечь OAuth-учётные данные уже авторизованной Google-сессии; определить фактический источник, формат, scopes/audience, срок действия и механизм refresh; затем самостоятельно передавать/использовать эти credentials внутри DSH через отдельный provider/runtime adapter, без обязательного запуска ACP и без привязки к Antigravity entitlement. Токены должны обрабатываться только локально и защищённо: не выводить, не логировать, не коммитить и не отправлять в диагностические отчёты их значения. В Git фиксировать только редактированные метаданные и результаты тестов.
+
+**Критерий успеха:** DSH выполняет реальный Gemini-запрос с авторизованными полномочиями Google AI Plus, причём запрос не расходует Antigravity entitlement и не получает отказ из-за Antigravity-only региональной проверки. OAuth login, наличие токена, успешный refresh, HTTP 200 каталога моделей или сборка runtime сами по себе успехом не являются. Нужен подтверждённый inference в DSH; затем — реальный безопасный DSH MCP tool round-trip.
+
+**Важное техническое разграничение:** наличие токена в Antigravity-хранилище ещё не доказывает, что он предоставляет доступ Google AI Plus вне Antigravity. Необходимо установить, какой именно credential/token нужен целевому сервису, его audience/scopes и endpoint. Если найденный токен обслуживает только Antigravity (daily-cloudcode-pa.googleapis.com, ideType: ANTIGRAVITY, loadCodeAssist/Antigravity model catalog), он не удовлетворяет цели, даже если его удалось извлечь и обновить. Это промежуточный источник/эксперимент, не конечное решение.
+
+Не подменять эту задачу Gemini Developer API/AI Studio API key, Vertex AI billing, Antigravity ACP/CLI quota или другим платным тарифом. Не менять регион, VPN, сеть, настройки аккаунта/телефона; не устанавливать APK без отдельного согласия.
+
+This document is controlled by the token-first objective above. The former Antigravity ACP integration and its quota/location results are retained as diagnostic history only; they are not the target entitlement path.
 
 ## Existing implementation to preserve
 Repository: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`.
@@ -50,13 +61,16 @@ Official Antigravity FAQ: https://antigravity.google/docs/faq/
 
 Google AI Developer forum answer on subscription quota vs Gemini API: https://discuss.ai.google.dev/t/question-official-way-for-a-third-party-desktop-app-to-use-a-users-google-ai-pro-ultra-subscription-with-gemini/199349.
 
-## Next engineering work
-1. Audit the current DSH adapter and `ToolSessions` lifecycle against exact upstream 0.3.8: fresh ACP process creation, per-tool-list agent names, idle-client disposal, auth/keyring reuse, cancellation, MCP descriptor, permission flow, resume/pending tool result and stream finish. Existing local MCP smoke only tests the bridge server round-trip, not a model calling it.
-2. Audit the Android Flutter UI login path and status messages. A saved keyring session/authentication must not be reported as service access; only successful generation should set `serviceAccessVerified`. Distinguish auth, location eligibility, weekly quota exhaustion and successful generation.
-3. Avoid extra live prompts while quota is exhausted; use source/CI tests and existing logs. Do not add diagnostic-only features/APKs.
-4. Investigate the direct OAuth-token-to-runtime route as an explicit workstream: identify where the authenticated Antigravity session obtains and refreshes credentials, whether a user-authorized runtime can receive the required access token and refresh lifecycle securely, and whether the backend accepts that credential outside ACP. Do not dump or commit raw secrets; inspect code paths and redacted metadata, and keep any live credential handling local and protected. Compare this route with ACP for feasibility, stability, Google policy/terms risk, and whether it truly consumes Google AI Plus entitlement. The R34 429 alone does not prove which Free/Plus cohort was applied.
-5. Keep region, VPN, device settings, credentials and account untouched. If detected BY is wrong, user can pursue official Google region/IP correction; no spoofing.
-6. Only after a coherent functional fix passes all source/regression/CI/packaged checks, prepare one final APK. Do not install it without explicit user permission. Device acceptance must prove a plain Gemini answer and one real harmless DSH MCP tool call.
+## Next engineering work — token-first priority
+
+1. Continue from the existing credential discovery. The phone confirmed a candidate file at ~/.gemini/antigravity-cli/antigravity-oauth-token (587 bytes, mode 0600); do not print its contents. Inspect only redacted structure/key names/types and expiry metadata. Compare it with OS keyring-backed credentials and any other authenticated Google stores actually present in the DSH runtime.
+2. Identify the token's issuer, OAuth client, scopes, audience/resource, refresh grant and intended backend. A Google identity token or an Antigravity access token is not automatically an AI Plus inference credential.
+3. Trace the target service independently of Antigravity. Reject any candidate route that calls daily-cloudcode-pa.googleapis.com, loadCodeAssist, Antigravity model catalog/generation methods, or sends ideType: ANTIGRAVITY as the supposed AI Plus route.
+4. Implement a standalone DSH credential reader + refresh lifecycle + provider adapter only after the actual credential/backend contract is established. Keep secrets in protected local storage/in-memory only; redact all diagnostics.
+5. Add regression tests for store parsing, token refresh/expiry/revocation, missing scopes/audience, endpoint routing, safe redaction and failure mapping. Run source validation and runtime-only CI; do not build diagnostic APKs.
+6. Acceptance requires a real Gemini response in DSH using the Google AI Plus-authorized entitlement without consuming Antigravity quota or hitting Antigravity-only geo checks, followed by a real harmless DSH MCP tool round-trip.
+
+The prior Antigravity ACP/CLI work remains in the repository as a separate experiment and diagnostic baseline. Do not describe it, or a direct token adapter that still targets Antigravity, as completion of the Google AI Plus objective.
 
 ## Non-negotiable continuation rules
 - Never ask the user to repeat Google AI Plus, repo, branch, or architecture details already here.
@@ -93,3 +107,10 @@ The user reconfirmed that the intended direction is to make DSH use the already-
 The pinned official Antigravity CLI 1.5.27 release changelog confirms that the CLI has both OS-keyring-backed OAuth credentials and a file-based fallback credential store. Public CLI issue evidence identifies the fallback file name as `~/.gemini/antigravity-cli/antigravity-oauth-token`, but that older issue is not sufficient to assume the current Android runtime uses this path or format. A read-only phone audit was queued to locate candidate stores and report only file metadata, JSON key names, token-field presence/types, and expiry metadata; it must not print credential values. Queue ID: `dsh-gemini-oauth-store-metadata-20261210-1349`; queue commit in `webmany1985-a11y/telefon-kanal`: `6b2159716c30b1c7665dfa1d033ba70625c2b4ef`. Await and verify the phone response before selecting the source adapter.
 
 Runtime-only workflow #714 / run `48553897472` completed SUCCESS. ARM64 runtime build, packaged ACP provider verification, browser-shim smoke, official CLI ACP initialize and real DSH auth-bridge smoke all passed; APK build/sign/package/release steps were intentionally skipped. This validates the current R34-generation runtime integration, not the direct-token implementation or live Gemini generation.
+
+
+## 2026-12-10 — Controlling objective clarified by user
+
+The user explicitly stated that DSH must use the authorized Google AI Plus access—not Antigravity entitlement and not Antigravity's regional restrictions—and explicitly reaffirmed the method: extracting OAuth tokens and applying them independently inside DSH. This is now the primary project goal and implementation direction, not a secondary option.
+
+The existing token file and successful Antigravity token refresh/catalog probes are only evidence that an Antigravity credential source can be read/refreshed. They do not prove that the same token is accepted by a non-Antigravity Google AI Plus inference service. The target backend, token audience/scopes and entitlement mapping still need to be discovered and demonstrated. Do not silently substitute Gemini Developer API/Vertex billing, AI Studio keys, Antigravity quota, or browser automation.
