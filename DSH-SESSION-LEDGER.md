@@ -761,3 +761,15 @@ No source/runtime/device changes were made during this audit. No APK was built o
 Official model table https://antigravity.google/docs/models/ confirms Free & Google AI Plus have Gemini 4 Hydrogen; Gemini 3.8 Flash was available to this cohort only until 2026-11-30, so it is no longer an AI Plus option on 2026-12-10. Gemini 4 Neon/Carbon and Orchestrator require paid Google AI Pro/Ultra. Plus and Free share the same weekly quota, with no Plus-specific five-hour refresh or documented overage credits. This is now recorded in context commit `51b72549f45a62e64b506348091b43596d31ac72` and dedicated handoff commit `1b46eb9059f46a730fb35f1a414bb95b34127353`.
 
 For AI Plus DSH, use the official server-default/Gemini 4 Hydrogen path. Do not expose Pro/Ultra-only models if ACP model options unexpectedly include them; first verify the actual pinned CLI/account model selector, then implement tested entitlement-aware filtering if required. Do not hardcode a stale model ID without validating current upstream options.
+
+
+## 2026-12-10 — Corrected R34 root-cause timeline with earlier R30 live prompt
+
+Re-read the full uploaded project-memory around the Dec 9 R30 checkpoints and added the missing earlier live-device evidence to context commit `8c28b18c6827f38c047796a5f05cb14efd9ef73e` and dedicated handoff commit `899748bce73fb84c1ef6766f9d36b4bfeafeea70`.
+
+Earlier user-initiated R30 prompt on 2026-12-09, after approved SQLite ownership repair:
+- Post-repair inventory confirmed all 87 ACP conversation DBs app-owned UID/GID 10406; DSH and ACP processes also ran as 10406. The old DB ownership blocker had been repaired and is not the R34 cause.
+- Fresh ACP log `acp-server-20261209_093202-15412.log` showed initialize, authenticate, session/new, and prompt submission to Google (submit hook status OK), then generation failed with `HTTP 400 User location is not supported for the API use / FAILED_PRECONDITION`. Separate FetchConfig returned HTTP 403 `Your location is not eligible`, detected BY. No successful prompt_resolved.
+- This proves the geo/location eligibility issue existed before R34 at the actual prompt stage, not only in a background config call. R34 later also hit HTTP 429 Individual quota reached. Treat 400/403 location and 429 quota as two independent backend blockers.
+- R30 text-only config was due old ACP 0.3.7 not advertising HTTP MCP. R34 migrated to ACP 0.3.8 + official CLI 1.5.27, whose R34 CI initialize advertises HTTP MCP and whose bridge mode is tested. This is a deliberate stack upgrade, not a stale 0.3.7 regression.
+- Current patcher still preserves exact DSH model IDs while routing unverified inference internally to server-default.
