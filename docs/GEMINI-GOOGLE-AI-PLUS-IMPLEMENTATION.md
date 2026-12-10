@@ -134,3 +134,21 @@ The existing token file and successful Antigravity token refresh/catalog probes 
 ## Проверка runtime-only CI
 
 Workflow #746 (`48566943184`, commit `9e423625b83b543fbef09af114384d184c3ac20c`) прошёл 131 upstream tests, затем упал при patching `RUNTIME_REVISION`: patcher сначала менял r15 на r18, после чего следующий шаг ожидал r17. Исправлено в commit `87e377293b7f8d9459c3856a9811eec56b76dedf`: первый переход теперь r15 -> r17, чтобы последующая последовательность r17 -> r18 -> ... -> r34 применялась по порядку. Повторные workflow runs #112/#113 запущены; итог будет дописан после завершения.
+
+
+## 2026-12-10 — Уточнение пользователя: OAuth должен быть через существующий Google Account
+
+Пользователь уточнил архитектурную формулировку: DSH не требует отдельного специализированного «Google AI Plus API/interface». Требуемый UX/механизм — стандартная авторизация Google OAuth через браузер, выбор уже существующего Google Account, в котором активна Google AI Plus подписка, и последующее использование доступа, который Google предоставляет этому account. Не просить пользователя создавать другой аккаунт, API key или отдельную подписку; не подменять account identity другой схемой.
+
+Технически разделить три уровня:
+1. Google OAuth identity/session: какой Google Account вошёл, какой OAuth client инициировал flow, какие scopes были одобрены.
+2. Product entitlement: какой Google backend/service признаёт конкретную подписку этого account и какие планы он поддерживает.
+3. Inference transport: какой endpoint/официальный runtime принимает авторизованный запрос и какой entitlement/quota фактически списывает.
+
+Наличие Google OAuth access token или вход в тот же аккаунт не доказывает, что произвольный backend применит Google AI Plus. DSH должен сохранять обычный Google account OAuth UX, но нельзя подменять endpoint: Antigravity OAuth/endpoint остаётся Antigravity entitlement path. Прямое использование Gemini CLI OAuth для стороннего доступа к его backend также запрещено опубликованной FAQ Google. Официальный сторонний-agent pilot от 2026-12-09 использует Google Account OAuth, но доступен только Google AI Ultra account managers и перечисленным партнёрским приложениям; AI Plus исключён. Это подтверждает, что account-based OAuth — правильный тип UX, но не подтверждает eligibility AI Plus/DSH.
+
+Источники: https://antigravity.google/docs/faq/ ; https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/ ; https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md ; https://developers.google.com/identity/protocols/oauth2 .
+
+Следующая инженерная работа: исследовать официальные Google-account OAuth entrypoints и product entitlement mapping, а не искать отдельный API с названием AI Plus. Для каждого candidate flow фиксировать OAuth client, consent scopes, redirect/callback, account type eligibility, supported product, target backend, quota family, geo gate. Не извлекать/переиспользовать токены из чужого client/backend, если это нарушает условия; не использовать Antigravity token adapter как AI Plus решение. Любой candidate признаётся пригодным только после реального DSH inference и подтверждения, что расходуется entitlement нужного Google account, а не Antigravity/API billing.
+
+Пользовательская controlling goal остаётся: обновлённый работоспособный DSH APK, авторизующийся через существующий Google account и использующий соответствующий подписочный доступ, без Antigravity-only региональных ограничений. Статус AI Plus entitlement routing пока не подтверждён; account OAuth login сам по себе acceptance не является.
