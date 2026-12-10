@@ -22,6 +22,9 @@ assert.equal(quota.code, 'ACP_QUOTA_EXHAUSTED');
 assert.match(quota.message, /weekly usage quota is exhausted/i);
 assert.doesNotMatch(quota.message, /DO_NOT_LEAK|private-account|example\.invalid/i);
 
+const genericResourceExhaustion = classify(rpcError(-32000, 'ResourceExhausted: temporary backend capacity pressure'));
+assert.equal(genericResourceExhaustion.code, 'ACP_RPC_ERROR');
+
 const location = classify(rpcError(
   -32000,
   'User location is not supported for the API use',
