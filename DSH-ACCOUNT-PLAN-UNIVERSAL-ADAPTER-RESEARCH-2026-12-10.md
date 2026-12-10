@@ -60,15 +60,17 @@ Official references:
 - https://antigravity.google/docs/ide/extensions/acp/
 - https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/
 
-### Qwen
+### Qwen Code (historical comparison only; not the target)
+
+This subsection audits a different product. It is not the requested Qwen integration. **The requested product is Qwen Chat Free.**
 
 **Account route:** Current Qwen Code documentation provides "Qwen Account with Subscription": browser OAuth using the same Qwen account that owns a Qwen Plus or Pro subscription. Usage is charged to that subscription; no API key is required. The former free Qwen OAuth allowance was discontinued on 2026-04-15, so ordinary free Qwen Chat accounts do not currently qualify for this Qwen Code route.
 
 **Runtime integration:** Qwen Code has stable `qwen --acp` support. Its own `qwen serve` daemon launches `qwen --acp` as a child and exposes an HTTP/SSE control plane; subscription authorization can be completed through its browser flow. This gives DSH a first-party runtime boundary to integrate without reading or extracting Qwen tokens.
 
-**Candidate:** Build a Qwen ACP adapter that launches the official, unmodified Qwen Code runtime and lets it own browser login, token storage, refresh, model catalog, and quota handling. DSH should consume ACP events and project them into its existing conversation UI. Do not reuse the discontinued legacy free OAuth flow.
+**Historical finding, rejected as a substitute:** Qwen Code has an official Plus/Pro account route, but it does not provide the requested Qwen Chat Free entitlement. Do not build or package a Qwen Code ACP/Serve adapter for this project.
 
-**Status:** Strong candidate for Qwen Plus/Pro. Free consumer account path not available through current official Qwen Code subscription auth.
+**Status:** Out of implementation scope. Qwen Chat Free remains blocked until Qwen publishes an official, permitted third-party integration surface.
 
 Official references:
 - https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/
@@ -138,7 +140,7 @@ Official references:
 
 
 
-### Qwen — deeper source audit (10 Dec 2026)
+### Qwen Code — deeper source audit (10 Dec 2026; out of scope)
 
 The current Qwen Code repository is more useful than a bare `qwen --acp` child:
 
@@ -155,7 +157,7 @@ The current Qwen Code repository is more useful than a bare `qwen --acp` child:
 - Current upstream package is `@qwen-code/qwen-code@0.29.8`, Node requirement `>=22`; the DSH runtime Node 24.22.1 satisfies the declared engine requirement. Qwen's ACP auth-method advertisement only exposes OpenAI API-key auth for protocol-driven ACP authentication; therefore a raw ACP child is not sufficient for first-run Qwen subscription login. The Qwen Serve subscription routes are the better integration boundary.
 - Current official Qwen docs state the legacy Free Qwen OAuth tier was discontinued on 2026-04-15. The current subscription route requires Plus or Pro; Qwen free consumer account generation is not currently established for third-party DSH use.
 
-**Updated Qwen recommendation:** prototype a managed local `qwen serve` runtime, not a direct OAuth token adapter and not a raw `qwen --acp` login flow. DSH launches the official Qwen Code daemon with private loopback + strict bearer auth, opens the returned browser authorization URL through Android, polls its safe flow state, reads only the public account membership state, then uses the daemon's session/prompt/SSE interface. This is the strongest way to reuse Qwen's own login, refresh, plan gate, quota and generation behavior without handling Qwen tokens in DSH.
+**Disposition:** This managed `qwen serve` idea is retained only as a historical alternative for Qwen Code Plus/Pro. It is not approved for implementation because it substitutes a different product and paid plan for the requested Qwen Chat Free account. Qwen Chat stays blocked; do not build this prototype.
 
 Official source paths reviewed:
 - `QwenLM/qwen-code/docs/design/qwen-subscription.md`
@@ -178,8 +180,8 @@ Build a **local Account Runtime Gateway** with one DSH-facing contract and provi
 
 | Adapter family | Provider candidate | Native protocol |
 |---|---|---|
-| ACP child runtime | Gemini Antigravity, Qwen Code | Agent Client Protocol over stdio |
-| JSON-RPC child runtime | ChatGPT Codex | Codex app-server over stdio |
+| ACP child runtime | Gemini Antigravity | Agent Client Protocol over stdio |
+| JSON-RPC child runtime | Codex (explicitly excluded) | Codex app-server over stdio; do not use as ChatGPT substitute |
 | CLI stream runtime | Claude Code | print-mode NDJSON/stream-json |
 | OAuth plan transport | ChatGPT SIWC | official plan-authorized Responses endpoint |
 | Native account route | DeepSeek Harness account | existing DeepSeek account credential resolver |
@@ -192,10 +194,9 @@ The local gateway should not expose a network listener by default. First impleme
 
 1. **Freeze baseline and audit all existing provider paths.** Record exact package versions, current auth status, runtime entry points, and the difference between `openai-codex`, `openai-siwc`, `anthropic`, `deepseek-account`, and Antigravity ACP. No phone-side state changes.
 2. **ChatGPT.** Differential-audit the existing SIWC implementation against current OpenAI docs; isolate region/network failures from callback, PKCE, client registration, and refresh bugs. Separately prototype Codex app-server as the account-native Free/paid runtime.
-3. **Qwen.** Add a test-only ACP child adapter for the current Qwen Code CLI; validate browser login, subscription model catalog, streaming, cancel/resume, and Android ARM64 runtime. Free account should report unsupported, not fall back to API keys.
-4. **Claude.** Prototype the unmodified CLI stream-json adapter behind an opt-in experimental provider. Keep native login inside Claude Code. Resolve the product-hosting prerequisite before distribution.
-5. **Gemini.** Retain official Antigravity ACP; improve status diagnostics and model/quota handling. Do not repackage its OAuth as a generic token proxy.
-6. **DeepSeek.** Diagnose the existing account profile 403 and test a real account-auth generation only if the account's Open Platform balance route is acceptable. Keep it separate from consumer Free Chat.
+3. **Qwen Chat.** Keep blocked until an official permitted third-party interface for the Free consumer account exists. Do not implement Qwen Code/Serve as a substitute; do not use consumer web cookies, private endpoints, browser automation, WebView, or API billing.
+4. **Claude.** Evaluate the unmodified official Claude Code stream-json adapter only after resolving the Commercial Terms prerequisite; verify Free and paid entitlements separately.
+5. **DeepSeek.** Separate consumer Free Chat from the existing Harness account route, which is tied to prepaid Open Platform balance. Do not treat it as consumer Free inference.
 7. **Consolidate.** Once at least two native account runtimes pass end-to-end tests, extract the common Account Runtime Gateway contract and add the optional local API façade only if needed.
 
 ## Acceptance criteria per provider
@@ -212,7 +213,7 @@ A provider is not "working" merely because browser OAuth succeeds or models appe
 
 ## Immediate next engineering task
 
-Start with a source-level differential audit of `openai-siwc` and the existing Codex/Claude launchers, then build a test harness for a generic ACP child runtime using Qwen Code as the first new provider. This reuses the already-tested Android ACP infrastructure while keeping the provider's own OAuth and subscription handling inside its official runtime.
+Complete the current Gemini implementation increment: run the packaged ARM64 runtime smoke for the full ACP→MCP→DSH tool round-trip and cross-provider history, then keep real generation/quota attribution separate from the synthetic result. After Gemini source/runtime checks are green, proceed to the ordinary ChatGPT Free route without touching Codex; then Claude Code only after the Commercial Terms prerequisite. Qwen Chat remains blocked and DeepSeek consumer Free remains unproven.
 
 
 ## Cross-provider constraints confirmed from current official documentation
@@ -254,7 +255,7 @@ Current official sources:
 ### Claude / DeepSeek consequence
 
 For strict "consumer account plan only, no developer API billing" the viable candidate set currently looks like:
-- Qwen Plus/Pro: strong official Qwen Serve subscription route; Free not supported.
+- Qwen Chat Free: blocked; Qwen Code Plus/Pro is a separate product and out of scope.
 - ChatGPT: SIWC direct plan route exists in DSH source but is not yet working; Codex path must remain separately identified and quota attribution verified.
 - Gemini Free/AI Plus: Antigravity runtime only; no raw credential adapter. Existing DSH ACP provider has a terms-risk boundary; prefer native runtime/tool UX until validated.
 - Claude: no custom plan-token adapter; unmodified Claude Code only with Commercial Terms prerequisite, and Free-plan eligibility unconfirmed.
@@ -262,4 +263,4 @@ For strict "consumer account plan only, no developer API billing" the viable can
 
 ## Next implementation candidate
 
-Start a **Qwen Serve managed-runtime proof of concept** behind a feature flag, using Qwen Code's own daemon and account routes. It is the clearest provider where the official subscription auth, plan gate, model catalog, inference transport, and session/SSE interface are all visible in public source and can be tested without exposing raw tokens to DSH. The first prototype should be mock-only: spawn/lifecycle, private loopback binding, strict random bearer, auth-flow polling, public membership projection, session creation, SSE parsing, cancellation, and shutdown. It must not attempt a live account login or spend quota in CI.
+No Qwen Code/Serve proof of concept is planned. The requested Qwen Chat Free integration is blocked until an official permitted interface is published. The active implementation task is Gemini ACP/MCP runtime verification, followed by the supported ChatGPT Free and Claude Code paths under their separate entitlement and terms gates.
