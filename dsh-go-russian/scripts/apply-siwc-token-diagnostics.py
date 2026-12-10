@@ -14,25 +14,25 @@ def replace_once(path, old, new, label):
 replace_once(
     oauth,
     "const sha256 = (value) => createHash('sha256').update(value).digest()",
-    "const sha256 = (value) => createHash('sha256').update(value).digest()\\nconst stateFingerprint = (value) => sha256(value).toString('hex')",
+    "const sha256 = (value) => createHash('sha256').update(value).digest()\nconst stateFingerprint = (value) => sha256(value).toString('hex')",
     "add one-way SIWC state fingerprint helper",
 )
 replace_once(
     oauth,
     "    const notified = (async () => {",
-    "    report('authorization_state_fingerprint_' + stateFingerprint(state))\\n    const notified = (async () => {",
+    "    report('authorization_state_fingerprint_' + stateFingerprint(state))\n    const notified = (async () => {",
     "log expected authorization state fingerprint",
 )
 replace_once(
     oauth,
-    "    if (!sameString(params.get('state'), state)) {\\n      report('state_mismatch')",
-    "    if (!sameString(params.get('state'), state)) {\\n      report('callback_state_mismatch_expected_' + stateFingerprint(state) + '_received_' + stateFingerprint(params.get('state')))\\n      report('state_mismatch')",
+    "    if (!sameString(params.get('state'), state)) {\n      report('state_mismatch')",
+    "    if (!sameString(params.get('state'), state)) {\n      report('callback_state_mismatch_expected_' + stateFingerprint(state) + '_received_' + stateFingerprint(params.get('state')))\n      report('state_mismatch')",
     "log expected and received callback state fingerprints",
 )
 replace_once(
     oauth,
     "      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })",
-    "      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })\\n      report('callback_state_accepted_expected_' + stateFingerprint(state) + '_received_' + stateFingerprint(params.get('state')))",
+    "      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })\n      report('callback_state_accepted_expected_' + stateFingerprint(state) + '_received_' + stateFingerprint(params.get('state')))",
     "log accepted callback state fingerprints",
 )
 
