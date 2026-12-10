@@ -1371,3 +1371,39 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - Documentation commit: e51baeb12e76f7fddfe63000e01ecf54dddeb6d4. Files added/updated: docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md; docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md; DSH-PROJECT-CONTEXT.md.
 - Branch HEAD before ledger checkpoint: e51baeb12e76f7fddfe63000e01ecf54dddeb6d4. No source/runtime code, CI, APK, device, account, credential, region, timezone, network or VPN was changed. No live Qwen prompt or quota-consuming request was issued.
 - This is research/documentation only, not a working Qwen adapter. Next: implement the DSH-native WebView bridge with test coverage, then one focused CI run; no APK install without explicit approval.
+
+
+## 2026-12-10T21:54:52Z — roadmap correction, ChatGPT closeout, Qwen prototype parked
+
+### Controlling sequence re-read
+- Read the uploaded approved roadmap at \`/mnt/data/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md\`.
+- Enforced sequence: ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek.
+- Older context/ledger text saying "Qwen next" was superseded until ChatGPT and Gemini were each brought to a clear result/blocker.
+
+### ChatGPT / SIWC result
+- Checked current official OpenAI docs:
+  - Help Center: identity sign-in is broad; plan usage in participating apps requires Go, Plus, or Pro.
+  - Open-source SIWC Quickstart: eligible Plus and Pro users for plan usage in open-source clients.
+  - Errors and Recovery: if a valid ID token lacks \`chatgpt.tokens.use.direct\`, retain identity sign-in but disable plan inference; \`subscription_sharing_user_not_eligible\` is a 403 eligibility/policy result and must not trigger OAuth retry loops.
+- Current Free-plan inference is therefore blocked. DSH identity-only UX remains unimplemented.
+- R34 token-endpoint HTTP 400 \`invalid_grant\` remains separate and unclassified; do not claim it is the Free eligibility response. No new diagnostic APK/device run.
+- Last green SIWC suite #783 / run \`48649737819\`: Node 22 87 pass/0 fail/1 skip; Node 24 24 pass; provider diagnostics 24 pass; localization 131 pass. No APK/live inference.
+
+### Qwen prototype work performed out of sequence, now parked
+- Source commits in \`dsh-go-russian/qwen-chat-webview/\`:
+  \`9aa99c6\`, \`3b2ca04\`, \`0ee76ef\`, \`ba0505a\`, \`82c5af8\`,
+  \`1a2ab7b\`, \`c90bfbf\`, \`01fb429\`, \`235f3cd\`, \`4413c6f\`,
+  \`cc099a3\`, \`21e985d\`, \`5424a70\`, \`e05361c\`, \`419f392\`,
+  \`9fe16a6\`, \`34419ac\`, \`7e9b0c4\`, \`363d8ec\`, \`7798553\`,
+  \`0a82a29\`, \`07f52c3\`, \`2bd6024\`, \`fc029a2\`, \`3375d1f\`.
+- Transform script: \`c38512b\`, then anchor fixes \`12f272f\`, \`c491429\`.
+- Workflow changes: \`adde384\`, \`465c262\`, \`c4a175e\`; Qwen transform/test now run only for \`[qwen-chat-tests]\`, not normal builds.
+- Prototype shape: visible Android WebView; manual Qwen login; loopback-only OpenAI-compatible bridge; random local bearer stored through DSH provider credential vault; one alias for current UI model; text-only; no DSH tool calls; no quota/plan attribution; no private endpoints/cookie extraction.
+- Qwen CI failures, all before Flutter tests:
+  - #48655473877 — provider page localization anchor occurred 5 times.
+  - #48655688570 — partial ConsumerWidget build anchor occurred 3 times.
+  - #48655821445 and #48656132174 — static boundary check falsely matched \`localStorage\` in a comment; comment fixed in \`3375d1f\`.
+- No Qwen CI pass, no APK, no device/account interaction, no live inference. Prototype remains parked until ChatGPT and Gemini blockers are recorded; it is now next in approved order.
+
+### Next action
+Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused test-only CI run. Do not continue adding diagnostic APKs or change the phone/account/region/network without explicit approval.
