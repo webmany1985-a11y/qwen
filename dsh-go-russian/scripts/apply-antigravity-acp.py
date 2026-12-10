@@ -19,6 +19,7 @@ acp_cancel_smoke = root / "runtime/tests/smoke-antigravity-acp-cancel.mjs"
 reasoning_smoke = root / "runtime/tests/smoke-antigravity-reasoning.mjs"
 error_smoke = root / "runtime/tests/smoke-antigravity-error-classification.mjs"
 mcp_roundtrip_smoke = root / "runtime/tests/smoke-antigravity-acp-mcp-roundtrip.mjs"
+# Required end-to-end gate: the pinned ACP package must complete a DSH MCP tool round-trip before runtime sealing.
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
                             (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
                             (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke),
