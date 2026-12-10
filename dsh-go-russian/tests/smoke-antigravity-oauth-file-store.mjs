@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Runtime-only CI guard: verify the official CLI writes its authorized OAuth session to the isolated file store.
 import { readFile } from 'node:fs/promises';
 
 const entry = process.argv[2];
