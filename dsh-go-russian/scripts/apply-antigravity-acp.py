@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Add the official Antigravity ACP adapter to the Android PRoot runtime build."""
 from pathlib import Path
+
+# Diagnostic APKs validate packaging only; they do not imply Antigravity region eligibility or AI Plus quota bypass.
 import ast
 import sys
 
