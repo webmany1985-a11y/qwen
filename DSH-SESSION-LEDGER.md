@@ -1128,3 +1128,11 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - Updated research document commits: `eba1e8b82eb60e62e41e56090b78efdcefc8e589`, `8cfee3dd5d907091f28deacc79aa4df43715a5a8`; project context `5ee1c27f9c1b9778e057ad0d2616b735d0e3055b`; provider audit `0699b8a98503dfdcd7d9a943410faa6e4c04c9ef`.
 - Next order after Gemini packaged runtime gate: ChatGPT Free remains blocked unless actual direct-scope evidence emerges; do not touch Codex. Claude Free remains blocked; paid CLI requires Commercial Terms. Qwen Chat Free remains blocked; DeepSeek consumer Free unproven.
 
+
+
+## 2026-12-10 — self-contained ACP/MCP smoke validation
+
+- ACP validation #126 / run `48615643164` completed SUCCESS. It ran the smoke without optional dev peers and logged `ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true` plus `ANTIGRAVITY_ACP_DSH_MCP_ROUNDTRIP_OK tool_roundtrip=true cross_provider_history=true`.
+- Runtime-only #765 / run `48615643193` is still building the packaged ARM64 runtime. This is the retry after #762's missing optional peer dependency. No APK steps should run.
+- Do not mark the packaged runtime gate green until #765 completes and its runtime smoke output is checked.
+
