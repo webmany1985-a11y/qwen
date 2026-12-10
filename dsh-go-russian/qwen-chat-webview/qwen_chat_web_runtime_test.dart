@@ -1,6 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/providers/qwen_chat_web_protocol.dart';
+// Compile the runtime and UI integration points in this focused test run.
+// ignore: unused_import
+import '../../lib/providers/qwen_chat_web_runtime.dart';
+// ignore: unused_import
+import '../../lib/ui/providers/qwen_chat_web_view_host.dart';
+// ignore: unused_import
+import '../../lib/ui/providers/qwen_chat_web_session_page.dart';
+// ignore: unused_import
+import '../../lib/ui/providers/providers_page.dart';
+// ignore: unused_import
+import '../../lib/app.dart';
 
 void main() {
   group('QwenChatWebProtocol', () {
@@ -58,7 +69,16 @@ void main() {
       );
     });
 
-    test('rejects a message with no role', () {\n      expect(\n        () => QwenChatWebProtocol.normalizeMessages([\n          {'content': 'missing role'},\n        ]),\n        throwsFormatException,\n      );\n    });\n\n    test('requires a user turn', () {
+    test('rejects a message with no role', () {
+      expect(
+        () => QwenChatWebProtocol.normalizeMessages([
+          {'content': 'missing role'},
+        ]),
+        throwsFormatException,
+      );
+    });
+
+    test('requires a user turn', () {
       expect(
         () => QwenChatWebProtocol.normalizeMessages([
           {'role': 'system', 'content': 'Only system'},
