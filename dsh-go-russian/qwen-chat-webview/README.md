@@ -77,3 +77,11 @@ The approved sequence has now reached Qwen Chat. The next focused run will
 validate the corrected static boundary check and compile the copied Flutter
 sources. It remains test-only: no APK packaging, no device installation, and no
 live Qwen account request.
+
+
+Latest focused run #48656967335 successfully applied all 113 patches, passed
+the SIWC Node 22/24 suites, and passed Flutter dependency setup. Flutter then
+caught a nullable message-role compile error in the protocol; missing roles now
+normalize to an invalid empty role and have a regression test. The focused test
+also imports the runtime, WebView host, session page, provider page, and app
+entry point so those integration files are compiled on the next run.
