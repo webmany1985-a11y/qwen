@@ -132,8 +132,13 @@ class QwenChatWebProtocol {
     const challenge = /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body);
     if (challenge) return 'challenge';
     const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
-    const login = /sign in|log in|登录|注册/.test(body);
-    return composer && !login ? 'ready' : 'login';
+    const loginButton = Array.from(document.querySelectorAll('button,a,[role="button"]'))
+      .some((el) => {
+        const rect = el.getBoundingClientRect();
+        const label = [el.innerText || '', el.getAttribute('aria-label') || '', el.getAttribute('title') || ''].join(' ').toLowerCase();
+        return rect.width > 0 && rect.height > 0 && /sign in|log in|登录|注册/.test(label);
+      });
+    return composer && !loginButton ? 'ready' : 'login';
   })()''';
 
   /// Drives the ordinary visible Qwen Chat UI. It deliberately stops on
@@ -173,17 +178,19 @@ class QwenChatWebProtocol {
         return /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body);
       };
       const loginRequired = () => {
-        const body = (document.body?.innerText || '').toLowerCase();
         const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
-        return !composer || /sign in to qwen|sign in|log in|登录|注册/.test(body);
+        const loginButton = Array.from(document.querySelectorAll('button,a,[role="button"]'))
+          .some((el) => visible(el) && /sign in|log in|登录|注册/.test(labels(el)));
+        return !composer || loginButton;
       };
-      const findStop = () => Array.from(document.querySelectorAll('button,[role="button"]'))
-        .find((el) => {
-          if (!visible(el)) return false;
-          const html = (el.innerHTML || '').toLowerCase();
-          return /stop|停止/.test(labels(el)) ||
-            /stop-button|icon-stop|fill-stop-011/.test(html);
-        });
+      const findStop = () => Array.from(document.querySelectorAll(
+        '.omni-button-content-btn, .message-input-right-button-send button, button.send-button, button.stop-button, .omni-button-content, button[type="submit"], button:has(svg), button, [role="button"]'
+      )).find((el) => {
+        if (!visible(el)) return false;
+        const html = (el.innerHTML || '').toLowerCase();
+        return /stop|停止/.test(labels(el)) ||
+          /stop-button|icon-stop|fill-stop-011/.test(html);
+      });
       const responseNodes = () => Array.from(document.querySelectorAll(
         '.markdown, .message-content, [class*="message-content"], .chat-response'
       )).filter(visible);
@@ -237,7 +244,14 @@ class QwenChatWebProtocol {
             return;
           }
           newChat.click();
-          await new Promise((resolve) => setTimeout(resolve, 700));
+          const clearStarted = Date.now();
+          while (responseNodes().length > 0 && Date.now() - clearStarted < 5000) {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+          }
+          if (responseNodes().length > 0) {
+            fail('new_chat_failed', 'Qwen Chat did not clear the previous conversation.');
+            return;
+          }
         }
         const composer = document.querySelector(
           'textarea.message-input-textarea, textarea, [contenteditable="true"]'
@@ -258,10 +272,9 @@ class QwenChatWebProtocol {
         composer.dispatchEvent(new Event('input', {bubbles: true}));
         composer.dispatchEvent(new Event('change', {bubbles: true}));
         await new Promise((resolve) => setTimeout(resolve, 350));
-        const send = document.querySelector(
-          '.omni-button-content-btn, .message-input-right-button-send button, button.send-button, button[type="submit"]'
-        ) || Array.from(document.querySelectorAll('button,[role="button"]'))
-          .find((el) => visible(el) && /send|отправить|发送/.test(labels(el)));
+        const send = Array.from(document.querySelectorAll(
+          '.omni-button-content-btn, .message-input-right-button-send button, button.send-button, button.stop-button, .omni-button-content, button[type="submit"], button:has(svg), button,[role="button"]'
+        )).find((el) => visible(el) && /send|отправить|发送/.test(labels(el)));
         if (!send || !visible(send)) {
           fail('qwen_selector_not_found', 'Qwen Chat send button was not found.');
           return;
@@ -296,6 +309,9 @@ class QwenChatWebProtocol {
           if (nodes.length === 0) return;
           const node = nodes[nodes.length - 1];
           const text = (node.innerText || node.textContent || '').trim();
+          const normalizedText = text.replace(/\\s+/g, ' ').trim();
+          const normalizedPrompt = prompt.replace(/\\s+/g, ' ').trim();
+          if (normalizedText === normalizedPrompt) return;
           if (text && text !== lastText) {
             if (lastText.length === 0 || text.startsWith(lastText)) {
               const delta = text.substring(lastText.length);
