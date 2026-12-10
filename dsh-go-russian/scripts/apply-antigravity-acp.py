@@ -707,6 +707,10 @@ env_new = """                env: {
                     // ACP hands the Google URL to the private temp file; Flutter opens it.
                     DISPLAY: process.env.DISPLAY || ':0',
                     DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile,
+                    // Keep the authorized Antigravity OAuth session in the CLI's
+                    // private file store so a same-home DSH credential adapter can
+                    // consume the refreshed credential without depending on OS keyring.
+                    AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1',
                     AGY_CLI_DISABLE_AUTO_UPDATE: '1',
                     PYTHONUNBUFFERED: '1',
                 },"""
@@ -1251,6 +1255,7 @@ for path, marker in (
     (client_path, "browser_url_received"),
     (client_path, "PYTHONUNBUFFERED: '1'"),
     (client_path, "AGY_CLI_DISABLE_AUTO_UPDATE: '1'"),
+    (client_path, "AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1'"),
     (client_path, 'this.lastExit = {'),
     (client_path, '[ACP_DIAG] process_exit'),
     (client_path, 'diagnostics()'),
@@ -1295,6 +1300,7 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node "$HERE/tests/smoke-antigravity-acp-cancel.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-error-classification.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js"
+  node "$HERE/tests/smoke-antigravity-oauth-file-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
 let updates = 0;
