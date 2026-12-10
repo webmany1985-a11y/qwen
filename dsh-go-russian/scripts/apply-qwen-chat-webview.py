@@ -70,7 +70,8 @@ replace_once(
 )
 replace_once(
     providers,
-    "    final l10n = context.l10n;",
+    "  Widget build(BuildContext context, WidgetRef ref) {\n    final l10n = context.l10n;",
+    "  Widget build(BuildContext context, WidgetRef ref) {\n"
     "    final l10n = context.l10n;\n"
     "    final qwenRuntime = ref.watch(qwenChatWebRuntimeProvider);",
     "Qwen WebView runtime watch",
