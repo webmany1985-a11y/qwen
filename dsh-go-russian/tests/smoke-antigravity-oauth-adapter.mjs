@@ -84,6 +84,8 @@ try {
   assert.equal(lastRequest.body.model, 'gemini-4-neon');
   assert.equal(lastRequest.body.requestType, 'agent');
   assert.equal(lastRequest.body.request.tools[0].functionDeclarations[0].name, 'test_tool');
+  assert.equal(lastRequest.body.request.tools[0].functionDeclarations[0].parameters.type, 'OBJECT');
+  assert.equal(lastRequest.body.request.tools[0].functionDeclarations[0].parameters.properties.value.type, 'INTEGER');
   assert.ok(chunks.some((chunk) => chunk.type === 'text-delta' && chunk.text === 'Hello from direct OAuth.'));
   assert.ok(chunks.some((chunk) => chunk.type === 'usage' && chunk.usage.totalTokens === 17));
   assert.equal(chunks.at(-1).reason.kind, 'stop');
