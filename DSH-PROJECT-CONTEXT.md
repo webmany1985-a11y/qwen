@@ -2,7 +2,7 @@
 
 ## ВАЖНО: журнал реально выполненных проверок по пяти направлениям
 
-Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (commit `5801438f3046f33d0fbf63d9127fcbeeed4dcdad`). Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
+Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (latest scope correction commit `55e0ef7d8fe7fa83c14f4d4126144f14214dd2c8`). Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
 
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
@@ -12,7 +12,7 @@ DSH предоставляет единый внутренний интерфе�
 
 Текущая проверенная точка: R34 установлен на телефоне (versionCode 12101931, runtime hash 58487ab654a0); отдельный diagnostic APK #752 (versionCode 12102319, runtime hash eb9a27d3400e) собран, но его установка не подтверждена. Gemini Antigravity auth проходит, но телефонные логи показывают отдельные 429 quota exhausted и 403 location not eligible / BY; tools/list и tools/call не наблюдались. Не возвращать экспериментальный raw Antigravity token proxy.
 
-По пяти провайдерам: Qwen Serve Plus/Pro — сильнейший mock-only runtime candidate; Qwen Free OAuth route discontinued. ChatGPT SIWC реализован, но не работает end-to-end; Codex не трогать. Claude — только неизменённый официальный Claude Code после разрешения Commercial Terms; DSH-owned Claude.ai OAuth/token proxy не строить. DeepSeek Harness account route требует prepaid Open Platform balance и не равен consumer Free Chat. Gemini — официальный Antigravity runtime, ограниченный eligibility/quota; не обходить BY gate.
+По пяти провайдерам: Qwen target is ordinary Qwen Chat Free, not Qwen Code. No permitted free third-party interface is established; keep Qwen Chat blocked. Qwen Code/Serve Plus/Pro research is historical and out of scope. ChatGPT SIWC реализован, но не работает end-to-end; Codex не трогать. Claude — только неизменённый официальный Claude Code после разрешения Commercial Terms; DSH-owned Claude.ai OAuth/token proxy не строить. DeepSeek Harness account route требует prepaid Open Platform balance и не равен consumer Free Chat. Gemini — официальный Antigravity runtime, ограниченный eligibility/quota; не обходить BY gate.
 
 Подробное восстановление 10 декабря и точные evidence IDs: `docs/session-log/2026-12-10-post-message-work-recovery.md`. Предыдущий детальный checkpoint: `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`. Обязательная полная матрица Free/paid описана в последнем checkpoint, section 10, и в `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`.
 
