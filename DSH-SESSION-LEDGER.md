@@ -1176,3 +1176,34 @@ No application/runtime source code was changed. No CI workflow was started, no A
 
 
 - Final stale-reference sweep found one remaining historical `keep official Antigravity ACP` bullet in `DSH-PROJECT-CONTEXT.md`; it was explicitly marked superseded by the controlling non-Antigravity Gemini decision in commit `d21be407e3c8ec900c5ffc51fe0e56d5eb75f616`. No runtime/source changes.
+
+
+---
+
+## 2026-12-10 — ПРЯМОЕ УТОЧНЕНИЕ ПОЛЬЗОВАТЕЛЯ: УТВЕРЖДЁННЫЙ ПОРЯДОК РЕАЛИЗАЦИИ ПЯТИ ПРОВАЙДЕРОВ
+
+**Приоритетный документ:** `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md`. Читать его первым при восстановлении плана. Он supersedes более ранние рекомендации по очередности и блокировкам.
+
+Зафиксировано дословное содержание решения:
+1. Сначала составить/вести матрицу provider × plan.
+2. ChatGPT — первый активный провайдер; продолжать SIWC и довести до рабочего результата/ясного технического блокера. Codex не использовать вместо ChatGPT.
+3. Следом Gemini: активно искать рабочий token/account-based способ, не ждать официального решения Google. В технический поиск включать неофициальные/недокументированные варианты.
+4. Следом Qwen: начать реальную работу именно с Qwen Chat, включая Free. Qwen Chat Free существует; прежний аудит Qwen Code/Serve не является началом реализации Qwen Chat и не заменяет его.
+5. Следом Claude: пользователь считает вопрос с Anthropic закрытым; больше не ставить Terms как блокер и искать техническое решение.
+6. Следом DeepSeek: полноценная работа ещё не начата; найти решение, чтобы отображались не только платные, но и бесплатные модели, и проверить account/inference.
+7. После индивидуальных provider routes объединить всё через единый Account Runtime Gateway.
+
+Пользователь явно попросил сосредоточиться на технической реализации, включая исследование неофициальных/недокументированных способов, и не отвлекать его повторными правовыми/договорными предупреждениями; внешние вопросы допустимости он решает самостоятельно. Не подменять техническую работу дискуссией об этом. Обязательные ограничения безопасности/доступа исполнителя сохраняются.
+
+### Изменённые файлы в этой записи
+
+- Создан `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md` — commit `726ef33f7d1ee8b0d4dbe5c5611527e767acc804`.
+- Обновлён `DSH-PROJECT-CONTEXT.md`, приоритетное решение добавлено в начало — commit `ca960b6849bd34a7b7e89c03a6b9e97a0b114951`.
+- Обновлён `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, новая очередность добавлена в начало — commit `bd3e539274ea0908b382617594aa9ffd1f21930b`.
+- Обновлён `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md`: вместо ожидания официального маршрута — активный token/account-based technical investigation после ChatGPT — commit `c0f5e17c05cbb4cccfc9d2775c8351045fed6d1b`.
+
+Код, runtime и телефон не менялись. CI не запускался. APK не собирался и не устанавливался. Это документационное закрепление решения, а не заявление о реализации провайдеров.
+
+### Текущий следующий шаг
+
+Создать/заполнить provider × plan matrix, затем продолжить ChatGPT SIWC до результата. После этого переходить к Gemini, затем строго по очереди Qwen Chat → Claude → DeepSeek → Account Runtime Gateway.
