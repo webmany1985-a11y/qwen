@@ -475,6 +475,8 @@ jobs:
           set -euo pipefail
           python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py
           python localization/dsh-go-russian/scripts/apply-antigravity-acp.py upstream
+          mkdir -p upstream/runtime/tests
+          cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs upstream/runtime/tests/
           bash -n upstream/runtime/build-runtime.sh
           python3 -m py_compile upstream/runtime/lib/rtbuild.py
 
