@@ -816,3 +816,17 @@ The direct OAuth-token-to-runtime approach is now explicitly in scope for techni
 - Queued read-only phone audit `dsh-gemini-oauth-store-metadata-20261210-1349`, queue file `ochered/20261210T134900Z-dsh-gemini-oauth-store-metadata.json`, queue commit `6b2159716c30b1c7665dfa1d033ba70625c2b4ef`. It checks candidate store existence, file metadata, JSON field names/types and expiry only; no token values are emitted and no device state is changed. Await exact `gotovo/` result before choosing the credential reader.
 - Runtime-only DSH integration workflow #714 / run `48553897472` completed SUCCESS. ARM64 runtime build, packaged ACP provider, Android browser shim, official CLI ACP initialize and DSH auth bridge smoke passed. APK build/sign/package/upload/release were skipped by design. This does not yet test direct-token runtime or live generation.
 - Next: read the phone audit result; map the actual credential store and refresh mechanism; implement a narrow provider-side credential adapter with in-memory secret handling and refresh lifecycle; add mocked regression coverage and run runtime-only CI. Do not change account/device settings or install an APK.
+
+## 2026-12-10 — Зафиксирована главная цель Google AI Plus и выбранный token-first способ
+
+По прямому уточнению пользователя controlling goal проекта сформулирована однозначно: DSH должен использовать именно авторизованный доступ пользователя Google AI Plus, а не Antigravity entitlement/квоту и не Antigravity-only региональные ограничения.
+
+Выбранный способ работы: исследовать источники уже авторизованных Google OAuth credentials, безопасно извлекать их, устанавливать фактический тип токена/scopes/audience/expiry и refresh lifecycle, затем самостоятельно применять credentials в DSH через отдельный provider/runtime adapter. Целевой запрос не должен проходить через Antigravity ACP/CLI backend, daily-cloudcode-pa.googleapis.com, loadCodeAssist или ideType: ANTIGRAVITY.
+
+Важное разграничение: найденный файл ~/.gemini/antigravity-cli/antigravity-oauth-token (587 bytes, mode 0600 по read-only phone probe) — подтверждённый кандидатный credential store, но его наличие и успешный refresh/Antigravity catalog HTTP 200 доказывают только работоспособность Antigravity credential path. Это НЕ доказывает, что токен предоставляет Google AI Plus inference вне Antigravity. Текущий direct-token adapter, если он обращается к Antigravity endpoints, не является решением поставленной задачи.
+
+Необходимый порядок: (1) инвентаризация credential stores без вывода секретов; (2) установление issuer/client/scopes/audience и целевого сервиса, который принимает AI Plus entitlement; (3) безопасный refresh и in-memory credential handling; (4) самостоятельный DSH runtime adapter с endpoint-routing regression tests; (5) runtime-only CI; (6) реальный Gemini response в DSH и реальный безопасный DSH MCP tool round-trip. OAuth success, token refresh, catalog HTTP 200 и CI build не являются acceptance.
+
+Исключены подмены: Gemini Developer API/AI Studio API key, Vertex billing, Antigravity quota и другой тариф. Регион/VPN/сетевые/аккаунтные настройки не менять; APK без явного согласия не устанавливать. Значения токенов не печатать, не логировать, не коммитить и не включать в диагностику.
+
+Документация с полной целью и техническим планом внесена в DSH-PROJECT-CONTEXT.md и docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md. Эта запись фиксирует постановку задачи, а не подтверждает, что целевой AI Plus backend уже найден или реализован.
