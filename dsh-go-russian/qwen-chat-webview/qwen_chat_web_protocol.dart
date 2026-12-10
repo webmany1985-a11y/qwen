@@ -312,8 +312,8 @@ class QwenChatWebProtocol {
           const node = nodes[nodes.length - 1];
           if (node.closest('[data-role="user"], [data-message-role="user"], .user-message, .message-user, .human-message')) return;
           const text = (node.innerText || node.textContent || '').trim();
-          const normalizedText = text.replace(/\\s+/g, ' ').trim();
-          const normalizedPrompt = prompt.replace(/\\s+/g, ' ').trim();
+          const normalizedText = text.replace(/\s+/g, ' ').trim();
+          const normalizedPrompt = prompt.replace(/\s+/g, ' ').trim();
           if (normalizedText === normalizedPrompt) return;
           if (text && text !== lastText) {
             if (lastText.length === 0 || text.startsWith(lastText)) {
