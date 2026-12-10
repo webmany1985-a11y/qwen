@@ -34,7 +34,7 @@ permissions:
 
 jobs:
   apply-russian-patches:
-    # Explicit markers separate runtime-only checks, diagnostic APK releases, and final APK releases.
+    # Explicit markers separate provider-only regression runs, runtime-only checks, diagnostic APK releases, and final APK releases.
     # [diagnostic-apk] publishes a side-by-side test release; [runtime-only] skips APK packaging.
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-chat-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
@@ -44,7 +44,7 @@ jobs:
       NOTO_CJK_UPSTREAM_COMMIT: f8d157532fbfaeda587e826d4cd5b21a49186f7c
       NOTO_EMOJI_VERSION: v2.051
       DSH_MAVEN_MIRRORS: "0"
-      DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') }}
+      DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
     steps:
       - name: Checkout localization package
         uses: actions/checkout@v4
