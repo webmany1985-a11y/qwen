@@ -45,7 +45,7 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
 
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r15}"',
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"',
     "bump runtime recipe revision")
 
 replace_once(build,
