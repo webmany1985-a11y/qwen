@@ -22,6 +22,12 @@ Current OpenAI SIWC OSS cookbook and Quickstart explicitly document plan-backed 
 
 **Codex is explicitly excluded.** Do not build, launch, test, or use Codex CLI/app-server as a ChatGPT Free substitute. Do not spend Codex allowance.
 
+## Claude Code — актуальная plan/terms correction (2026-12-10)
+
+Official Anthropic pricing now explicitly marks Claude Code unavailable on Free and included in paid individual plans (Pro/Max/Ultra); Team/Enterprise eligibility depends on seat. The official CLI supports `claude -p`, stream-json input/output and user-owned `claude auth login/status`. However, Anthropic Legal and Compliance says preinstalling or running Claude Code inside another product/service requires that product to agree to Commercial Terms, preserve the unmodified binary and built-in auth methods, and ensure each user authenticates with their own credential. Third-party apps may not offer their own Claude.ai login or route plan credentials on behalf of users. Therefore Claude Free Chat/Free inference is blocked; paid Claude Code subprocess integration is technically possible only after DSH product-level Commercial Terms prerequisite. No DSH token proxy or custom Claude OAuth.
+
+Source update: `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, latest Claude terms correction commits `eba1e8b82eb60e62e41e56090b78efdcefc8e589` and `8cfee3dd5d907091f28deacc79aa4df43715a5a8`.
+
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
 **Эта секция имеет приоритет над более ранними Gemini-only формулировками ниже.** Обязательная цель — account-based интеграция всех пяти семейств: Gemini, Qwen, Claude, ChatGPT и DeepSeek. Для каждого отдельно исследовать бесплатные аккаунты и платные планы, если они существуют. Использовать entitlement/квоты собственного аккаунта через поддерживаемый provider-native runtime; не подменять основной маршрут developer API keys, API billing или Cloud billing.
