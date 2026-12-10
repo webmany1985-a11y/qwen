@@ -947,3 +947,8 @@ Run `48572092569` / job `149242572027`, commit `e83a579cac03bae8e11528f430d2e843
 ## 2026-12-10 — Runtime-only #749 advanced through packaged CLI and browser smoke
 
 After the successful ARM64 runtime build, workflow #749 run `48572092569` also passed: step 26 packaged Antigravity ACP provider verification, step 27 exact Android browser URL handoff shim smoke, and step 28 official Antigravity CLI ACP initialization smoke. Step 29 was installing host-architecture DSH for the final real runtime auth-bridge smoke; step 30 had not yet run. No APK is built in this run.
+
+
+## 2026-12-10 — Runtime-only #749 all functional runtime smoke tests passed
+
+Workflow #749 / run `48572092569` / job `149242572027`, commit `e83a579cac03bae8e11528f430d2e843fa8ba512`: ARM64 runtime build SUCCESS; packaged ACP provider verification SUCCESS; Android OAuth browser handoff shim SUCCESS; official Antigravity CLI ACP initialize SUCCESS; host-architecture DSH install SUCCESS; final smoke-test of the auth bridge against the real DSH runtime SUCCESS. The job was in post-action cleanup when checked. Runtime-only mode deliberately skips APK build/sign/package/upload/release. This proves the R34-generation ARM64 runtime and OAuth browser handoff/ACP bridge build correctly after removing the direct token proxy; it does not prove live Google AI Plus entitlement or live Gemini generation, and does not create an APK.
