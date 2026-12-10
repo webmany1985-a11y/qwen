@@ -1,3 +1,11 @@
+## Qwen Chat Free — investigation update 2026-12-10 20:24Z
+
+Qwen's official homepage confirms Qwen is free to use and open to all; API Platform is separate. Public `chat.qwen.ai/api/models` and `/api/v2/models` catalog endpoints return active model metadata, including `is_visitor_active: true`. This proves visitor catalog metadata only, not a DSH inference route.
+
+Official Qwen Code OAuth source has a device-code + PKCE flow with `model.completion` scope and refresh. Official docs state it grants Plus/Pro subscription access to Qwen Code/Agent, and its content generator routes through a DashScope-compatible provider using `resource_url`. It is not Qwen Chat Free and must not be used as its substitute.
+
+Current status: Qwen Chat Free exists; public visitor catalog exists; no stable documented third-party consumer Free inference contract has been confirmed; DSH has no Qwen adapter. No user credentials/cookies/tokens or prompt were accessed. Full evidence: `docs/session-log/2026-12-10-qwen-chat-free-account-route-audit.md`.
+
 # ПРИОРИТЕТНОЕ ОБНОВЛЕНИЕ ПЛАНА — 2026-12-10
 
 **Актуальная очередность по прямому уточнению пользователя:** матрица provider × plan → ChatGPT до результата → Gemini (активно искать token/account-based рабочий путь, в том числе неофициальные/недокументированные варианты; не ждать) → Qwen Chat (реально начать исследование; Free Chat существует, Qwen Code не является заменой) → Claude (terms-вопрос закрыт пользователем; сосредоточиться на техническом решении) → DeepSeek (полноценное исследование; добиться отображения бесплатных моделей наряду с платными) → общий Account Runtime Gateway.
