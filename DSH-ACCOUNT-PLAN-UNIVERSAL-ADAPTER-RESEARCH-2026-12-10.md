@@ -20,7 +20,11 @@ Status: research baseline; no provider code changed by this document.
 
 **Authoritative product target:** ordinary Qwen Chat and its Free consumer account. Qwen Code is a separate coding product and its Plus/Pro subscription route is not an acceptable substitute. The Qwen Code 0.29.8 / `qwen serve` research below is preserved only as a historical comparison of a different product; it is **out of scope for implementation**. Do not build, package, or prototype a Qwen Code ACP/Serve adapter for this task.
 
-The current project context's Qwen Chat decision remains authoritative: no documented, permitted free third-party model-provider OAuth/API was established for Qwen Chat, and automated interaction with the consumer chat is prohibited by the reviewed terms. Therefore Qwen Chat remains **blocked** until Qwen publishes an official, permitted integration surface. Do not use private endpoints, browser cookies, web-session scraping, browser automation, WebView, Qwen Code subscription OAuth, or Qwen developer API billing as substitutes. Free Qwen Chat availability in its own first-party UI does not establish third-party inference entitlement.
+Qwen's official home page explicitly advertises Qwen Chat as free to use and separately lists an API Platform. So the Free consumer Chat plan **does exist**; the blocker is not plan availability. The API Platform is a separate developer product and its credentials/billing are not the user's Chat subscription. Qwen's Usage Policy also prohibits model scraping. No documented, permitted consumer-account OAuth/API surface for third-party inference has been established. Therefore Qwen Chat remains **blocked for DSH integration**, not because it lacks a Free tier, but because no supported account-based integration route is documented. Do not use private endpoints, browser cookies, web-session scraping, browser automation, WebView, Qwen Code subscription OAuth, or Qwen developer API billing as substitutes.
+
+Official references:
+- https://qwen.ai/home (Qwen Chat is free; API Platform is separate)
+- https://chat.qwen.ai/legal-agreement/usage-policy (prohibits model scraping)
 
 ## Existing DSH implementation baseline
 
