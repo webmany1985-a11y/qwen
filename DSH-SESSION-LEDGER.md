@@ -773,3 +773,18 @@ Earlier user-initiated R30 prompt on 2026-12-09, after approved SQLite ownership
 - This proves the geo/location eligibility issue existed before R34 at the actual prompt stage, not only in a background config call. R34 later also hit HTTP 429 Individual quota reached. Treat 400/403 location and 429 quota as two independent backend blockers.
 - R30 text-only config was due old ACP 0.3.7 not advertising HTTP MCP. R34 migrated to ACP 0.3.8 + official CLI 1.5.27, whose R34 CI initialize advertises HTTP MCP and whose bridge mode is tested. This is a deliberate stack upgrade, not a stale 0.3.7 regression.
 - Current patcher still preserves exact DSH model IDs while routing unverified inference internally to server-default.
+
+
+## 2026-12-10 — Gemini backend error classification and source CI #88 SUCCESS
+
+Implemented safe user-facing classification in the ACP 0.3.8 package patch:
+- Exact individual quota / quota exhausted patterns -> `ACP_QUOTA_EXHAUSTED` with the correct Google AI Plus weekly-baseline explanation.
+- Explicit location not eligible/not supported patterns -> `ACP_LOCATION_NOT_ELIGIBLE` with official-resolution guidance.
+- Generic `ResourceExhausted` without quota wording stays `ACP_RPC_ERROR` to avoid false positives.
+- Raw RPC message/data, account identifiers, URLs and secrets are not returned. Added regression test for quota, generic resource exhaustion, location, auth, generic RPC and secret redaction.
+
+Source commits: patcher commit `5bd9439812c64d798e9af211fc6498b0c6f33720`; test commit `aeb97b17c2fb79e149027316a14f703d0d13ca16`. Final blob SHAs: patcher `c360da16146cdae1453d41f40ff6fb11075d477f`, test `559dd22eb5ec9639977cddcddcd288d8cd20efca`, workflow `4d10b5d5e92dfcfe226cd4b90ad5707e04d7dcd5`.
+
+ACP validation workflow run #88, ID `48553240680`, job `149175526619`: SUCCESS. It passed exact ACP 0.3.8 patch injection, error classifier regression (marker `ANTIGRAVITY_SAFE_BACKEND_ERROR_CLASSIFICATION_OK quota=classified location=classified secrets=redacted`), login/access gate, Python compile, OAuth parser, Android browser shim, official CLI ACP OAuth launch, Flutter patch and Dart analyze (`No issues found!`).
+
+No APK/runtime build and no device changes in this run. Next, trigger the full runtime-only integration path to validate generated runtime package and smoke tests without APK packaging. The R30/R34 external Google location and weekly quota blockers remain unchanged; this code change only makes their errors clear to the user.
