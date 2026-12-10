@@ -45,6 +45,7 @@ jobs:
       NOTO_EMOJI_VERSION: v2.051
       DSH_MAVEN_MIRRORS: "0"
       DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
+      DSH_QWEN_CHAT_TESTS_ONLY: ${{ contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
     steps:
       - name: Checkout localization package
         uses: actions/checkout@v4
@@ -178,8 +179,10 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-callback-trace.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
-          python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-qwen-chat-webview.py"
-          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-qwen-chat-webview.py"
+          if [[ "$DSH_QWEN_CHAT_TESTS_ONLY" == "true" ]]; then
+            python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-qwen-chat-webview.py"
+            python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-qwen-chat-webview.py"
+          fi
           if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py" "$GITHUB_WORKSPACE/upstream"
@@ -463,6 +466,7 @@ jobs:
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
 
       - name: Run Qwen Chat WebView bridge protocol tests
+        if: ${{ env.DSH_QWEN_CHAT_TESTS_ONLY == 'true' }}
         working-directory: upstream/app
         run: flutter test test/providers/qwen_chat_web_runtime_test.dart
 
