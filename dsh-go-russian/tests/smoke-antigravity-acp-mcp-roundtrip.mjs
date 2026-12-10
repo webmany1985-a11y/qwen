@@ -5,10 +5,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawn as spawnProcess } from 'node:child_process';
-import {
-  createAssistantMessage,
-  createToolResultMessage,
-} from '@deepseek-ai/dsh-llm';
 const packageDist = process.argv[2];
 if (!packageDist) throw new Error('usage: smoke-antigravity-acp-mcp-roundtrip.mjs /path/to/dsh-antigravity-acp/dist/index.js');
 const packageDir = dirname(packageDist);
@@ -273,15 +269,17 @@ try {
     ...options,
     messages: [
       ...options.messages,
-      createAssistantMessage({
-        source: { provider: options.provider, model: options.model },
+      {
+        role: 'assistant',
+        source: { kind: 'model', provider: options.provider, model: options.model },
         content: calls,
-      }),
-      createToolResultMessage({
-        callId: calls[0].id,
+      },
+      {
+        role: 'tool',
+        toolCallId: calls[0].id,
         isError: false,
         content: [{ type: 'text', text: 'DSH_TOOL_RESULT: report.txt contents' }],
-      }),
+      },
     ],
   };
   const second = await collect(followup);
