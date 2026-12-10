@@ -357,7 +357,7 @@ for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"', "window.lo
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
 
 
-# Persist every issued dynamic client binding before exchange, including explicit account addition.
+# Journal a new binding when no prior signed-out registration would be overwritten.
 # This is a separate, non-authenticated state: it must never look like an account.
 replace_once(
     oauth,
@@ -422,7 +422,7 @@ replace_once(
     """        let body
         try {
           body = await exchange({""",
-    """        if (!selected) {
+    """        if (!selected && (!newAccount || !registration)) {
           const pending = { clientId, pendingRegistration: true }
           await storage(() => store.save(pending))
           pendingRegistration = { clientId }
