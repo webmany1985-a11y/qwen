@@ -626,7 +626,7 @@ adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
 old = "import { AntigravityAcpAdapter } from './adapter.js';"
-new = "import { AntigravityAcpAdapter } from './adapter.js';\\nimport { AntigravityOAuthAdapter } from './oauth-adapter.js';"
+new = "import { AntigravityAcpAdapter } from './adapter.js';\nimport { AntigravityOAuthAdapter } from './oauth-adapter.js';"
 if source.count(old) != 1:
     raise SystemExit(f"expected one ACP adapter import in {index}, found {source.count(old)}")
 source = source.replace(old, new, 1)
