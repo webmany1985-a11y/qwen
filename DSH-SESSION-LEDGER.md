@@ -1136,3 +1136,12 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - Runtime-only #765 / run `48615643193` is still building the packaged ARM64 runtime. This is the retry after #762's missing optional peer dependency. No APK steps should run.
 - Do not mark the packaged runtime gate green until #765 completes and its runtime smoke output is checked.
 
+
+
+## Qwen Chat Free clarification — 2026-12-10
+
+- Confirmed the user correction: Qwen Chat **does have a Free consumer tier**. Official Qwen home advertises Qwen Chat as free to use and lists the API Platform separately. The blocker is not absence of a free plan; it is absence of a documented permitted consumer-account third-party inference interface. Qwen API Platform credentials/billing are a separate product and are not the Chat subscription.
+- Qwen Usage Policy prohibits model scraping; no private web endpoints, cookies, browser automation, WebView, or Qwen Code subscription substitution.
+- Updated authoritative research commit `2695d5e238d6ea949d7f540f6774ae4294b5ddf9` and master context commit `19b60dafbca41d178c05c8b5a0b811d61024c53e`.
+- Sources: https://qwen.ai/home ; https://chat.qwen.ai/legal-agreement/usage-policy
+
