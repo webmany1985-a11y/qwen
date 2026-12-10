@@ -1145,3 +1145,18 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - Updated authoritative research commit `2695d5e238d6ea949d7f540f6774ae4294b5ddf9` and master context commit `19b60dafbca41d178c05c8b5a0b811d61024c53e`.
 - Sources: https://qwen.ai/home ; https://chat.qwen.ai/legal-agreement/usage-policy
 
+
+
+## 2026-12-10 — Correction: Antigravity excluded as Gemini target
+
+## КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Gemini / Antigravity — 2026-12-10
+
+**Antigravity не является целевым или приемлемым финальным Gemini-маршрутом DSH.** Цель — использовать entitlement Google AI Plus/Google account без Antigravity entitlement, квоты и Antigravity-only региональных ограничений. Официальный Antigravity ACP/MCP код и его синтетические тесты сохраняются только как диагностическая история. Не продолжать его как выбранный Gemini model-provider путь.
+
+Причины и первичные evidence IDs собраны в `docs/session-log/2026-12-10-gemini-antigravity-exclusion-correction.md` (commit `11a2b55e5d2029bb6be62d87fffbb10ae0782646`). Главный handoff `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md` уже прямо говорил: не использовать Antigravity entitlement/region; ACP — diagnostic history only. Поздние заметки о «keep Antigravity ACP» конфликтуют с этим controlling objective и не должны переопределять его без явного решения пользователя.
+
+Коротко: ACP login — это Antigravity backend; на телефоне CLI eligibility и FetchConfig дали location 403 / BY, а prompt отдельно получал 429 Individual quota reached (~119 часов до сброса). Найденный OAuth store и HTTP 200 каталога относятся к Antigravity credential/endpoint, не доказывают AI Plus entitlement. Google AI Ultra partner pilot исключал AI Plus/Pro и DSH; чужой partner OAuth client использовать нельзя. Gemini API/Vertex/API-key billing не являются заменой AI Plus. Статус Gemini: **BLOCKED — поддерживаемый AI Plus route без Antigravity не найден**.
+
+Продолжать остальные четыре provider families независимо. Не менять настройки телефона/региона/VPN/сети и не устанавливать APK без отдельного согласия.
+
+Полный разбор: `docs/session-log/2026-12-10-gemini-antigravity-exclusion-correction.md`. Проверены controlling Gemini handoff, 10 Dec account-plan research, ACP terms audit, provider-direction journal, commit history of the handoff, phone-channel Antigravity eligibility/quota records and seven redacted OAuth/catalog probes. Key commits: `a3255f557bd3b2b4a89835ff02911de2c08c44f9` (independent AI Plus objective), `b52eaa68367400f8d96865d06c67143d5dc9ab2d` (official route blocker), `394248fdfe8f9dcfe49a6c104ca686c5e01a1ce8` (Ultra partner OAuth research). The later ACP/MCP synthetic validation is not live Google generation and does not change this decision.
