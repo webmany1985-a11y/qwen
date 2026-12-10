@@ -4363,3 +4363,19 @@ A new detailed research and implementation plan is in `DSH-ACCOUNT-PLAN-UNIVERSA
 - Architecture: local DSH Account Runtime Gateway with adapters for ACP, Codex app-server JSON-RPC, Claude CLI stream-json, OpenAI SIWC, and the existing DeepSeek account route. No universal token conversion; each provider retains its own issuer, audience, scopes, login and quota semantics.
 
 Immediate next work: source-level differential audit of `openai-siwc` and existing Codex/Claude launchers, then a mock-tested generic ACP child adapter using Qwen Code as the first new provider. No phone-side changes or APK installation are authorized by this direction.
+
+
+## 2026-12-10 — Qwen account-plan integration deep dive
+
+Official Qwen Code source review found a stronger route than a raw ACP child:
+- `qwen serve` exposes official local `/auth/subscription` routes for device OAuth, safe authorization URL polling, public membership info and revoke; the Qwen daemon owns OAuth credentials and token refresh.
+- The same daemon exposes sessions, prompts and SSE and internally uses ACP. This allows DSH to avoid reading Qwen OAuth tokens entirely.
+- Qwen subscription inference uses the official `api.qwen.ai/compatible-mode/v1` gateway with the Qwen subscription bearer, not a QwenCloud/ModelStudio developer API key or separate API billing.
+- Current official subscription route requires Plus/Pro. Free Qwen OAuth was discontinued 2026-04-15; free consumer-plan third-party inference remains unproven.
+- `qwen serve` is explicitly experimental; default loopback is tokenless with full local daemon authority. Any DSH prototype must use loopback only, strict generated in-memory bearer, no Web Shell, no remote exposure, and managed process cleanup.
+- Upstream Qwen ACP authMethods advertise only OpenAI API key for protocol authentication, so native Qwen Serve auth routes are preferable to a raw `qwen --acp` first-login flow.
+- Pinned Qwen Code current package: `@qwen-code/qwen-code@0.29.8`, Node >=22, compatible with runtime Node 24.22.1 at declared engine level.
+
+User clarification recorded: ChatGPT SIWC has NOT yet worked. The previous working shared Codex path consumed Codex allowance; ChatGPT login is now separate but its dedicated SIWC mechanism still fails. Do not count it as functional until an actual request proves ChatGPT plan quota attribution independently from Codex.
+
+Detailed source review and recommendation are recorded in `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`; update commit: b29300c3f62eaf1ce853ff38f0e25c834365ce8d.
