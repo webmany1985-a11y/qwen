@@ -272,9 +272,13 @@ class QwenChatWebProtocol {
         composer.dispatchEvent(new Event('input', {bubbles: true}));
         composer.dispatchEvent(new Event('change', {bubbles: true}));
         await new Promise((resolve) => setTimeout(resolve, 350));
-        const send = Array.from(document.querySelectorAll(
-          '.omni-button-content-btn, .message-input-right-button-send button, button.send-button, button.stop-button, .omni-button-content, button[type="submit"], button:has(svg), button,[role="button"]'
-        )).find((el) => visible(el) && /send|отправить|发送/.test(labels(el)));
+        const primarySend = document.querySelector(
+          '.omni-button-content-btn, .message-input-right-button-send button, button.send-button, button[type="submit"], .omni-button-content'
+        );
+        const send = primarySend && visible(primarySend)
+          ? primarySend
+          : Array.from(document.querySelectorAll('button:has(svg),button,[role="button"]'))
+              .find((el) => visible(el) && /send|отправить|发送/.test(labels(el)));
         if (!send || !visible(send)) {
           fail('qwen_selector_not_found', 'Qwen Chat send button was not found.');
           return;
