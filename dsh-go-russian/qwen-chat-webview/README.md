@@ -59,13 +59,21 @@ ProvidersPage sequence including its readListLiveConnectionProvider line.
 
 ## Project-order status
 
-This prototype is parked and is **not** the active provider task. The controlling
-roadmap requires ChatGPT first, then Gemini, and only then Qwen Chat. The
-workflow now applies these source files and runs their Flutter test only when
-the commit message contains [qwen-chat-tests]. Normal ChatGPT/Gemini builds do
-not copy or integrate this prototype.
+ChatGPT and Gemini have now been closed to documented blockers, so Qwen Chat
+is next in the approved provider sequence. This is still a prototype, not a
+verified provider. The workflow applies these source files and runs their
+Flutter test only when the commit message contains [qwen-chat-tests]. Normal
+builds do not copy or integrate this prototype.
 
 Focused CI checkpoints:
 - 48655473877: transform failed because a generic provider-page anchor was not unique.
 - 48655688570: transform failed because three ConsumerWidget build methods shared the partial anchor.
 - 48655821445: transform reached the static boundary guard and failed on the word localStorage in a source comment, not on any access. The comment was corrected; the workflow was additionally gated so this prototype cannot leak into normal builds.
+
+
+## Resume checkpoint
+
+The approved sequence has now reached Qwen Chat. The next focused run will
+validate the corrected static boundary check and compile the copied Flutter
+sources. It remains test-only: no APK packaging, no device installation, and no
+live Qwen account request.
