@@ -47,3 +47,37 @@ export async function readAntigravityTokenStore(options = {}) {
 export function isAntigravityTokenFresh(credentials, now = Date.now(), skewMs = 90_000) {
   return !!credentials && Number.isFinite(credentials.expiresAt) && credentials.expiresAt > now + skewMs;
 }
+
+export async function getAntigravityAccessToken(options = {}) {
+  const now = options.now ?? Date.now;
+  const credentials = await readAntigravityTokenStore(options);
+  if (isAntigravityTokenFresh(credentials, now(), options.refreshSkewMs ?? 90_000)) {
+    return credentials;
+  }
+  let refreshTokenImpl = options.refreshTokenImpl;
+  if (typeof refreshTokenImpl !== 'function') {
+    try {
+      ({ refreshAntigravityToken: refreshTokenImpl } = await import('@cortexkit/antigravity-auth-core'));
+    } catch {
+      throw Object.assign(new Error('Antigravity OAuth refresh support is unavailable.'), { code: 'ANTIGRAVITY_OAUTH_REFRESH_UNAVAILABLE' });
+    }
+  }
+  let refreshed;
+  try {
+    refreshed = await refreshTokenImpl(credentials.refreshToken);
+  } catch {
+    throw Object.assign(new Error('Google OAuth token refresh failed.'), { code: 'ANTIGRAVITY_OAUTH_REFRESH_FAILED' });
+  }
+  if (typeof refreshed?.access !== 'string' || !refreshed.access ||
+      !Number.isFinite(refreshed.expires) || refreshed.expires <= now()) {
+    throw Object.assign(new Error('Google OAuth token refresh returned incomplete credentials.'), { code: 'ANTIGRAVITY_OAUTH_REFRESH_INVALID' });
+  }
+  return {
+    accessToken: refreshed.access,
+    refreshToken: typeof refreshed.refresh === 'string' && refreshed.refresh
+      ? refreshed.refresh
+      : credentials.refreshToken,
+    expiresAt: refreshed.expires,
+    tokenType: 'Bearer',
+  };
+}
