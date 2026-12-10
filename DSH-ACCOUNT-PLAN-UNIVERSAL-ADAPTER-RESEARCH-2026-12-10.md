@@ -81,18 +81,20 @@ Official references:
 
 ### Claude
 
-**Account route:** Anthropic's Claude Code documentation states that its native OAuth login is intended for Claude Free, Pro, Max, Ultra, Team, and Enterprise subscription users. The official, unmodified Claude Code CLI can therefore use a user's account-plan quota without a Claude Console API key.
+**Product/plan boundary:** Current Claude pricing explicitly excludes Claude Code from Free and includes it in paid individual plans (Pro, Max, Ultra). Team/Enterprise access depends on the applicable seat. Free Claude Chat is a separate consumer product; the Claude API has no free tier. Do not claim that a Free Claude Chat account can use Claude Code or third-party inference.
 
-**Runtime integration:** The most promising no-token-extraction route is to run the unmodified `claude` CLI and bridge its documented print/stream-json input/output protocol into DSH. The existing DSH terminal launcher is a starting point. DSH must not collect or proxy Claude.ai session tokens or implement a custom Claude.ai OAuth login. Anthropic's current product terms also say that embedding/running Claude Code in a third-party product requires agreement to its Commercial Terms and that the binary must remain unmodified; this is a deployment prerequisite to resolve before shipping such a bundled integration.
+**Official runtime:** The unmodified Claude Code CLI has a supported non-interactive interface: `claude -p`, `--input-format stream-json`, `--output-format stream-json`, `claude auth login`, and `claude auth status`. This is the only candidate route: DSH would launch the official CLI as a subprocess and let it own login, credentials, refresh, model selection, usage limits, and stream framing. Do not implement DSH-owned Claude.ai OAuth, extract tokens, or proxy session credentials.
 
-**Candidate:** Prototype a local subprocess adapter around the official CLI's stream-json protocol, keeping login and credential lifecycle inside Claude Code. Test Free and paid plan behavior separately. If product-hosting approval is not available, retain the CLI as a user-launched terminal tool rather than silently making it a hidden model backend.
+**Terms boundary:** Individual Free/Pro/Max/Ultra use is governed by Consumer Terms; Team/Enterprise and API use Commercial Terms. However, Anthropic's Claude Code Legal and Compliance page explicitly says preinstalling or running Claude Code inside another product/service requires the product to agree to Commercial Terms, keep the binary unmodified, preserve all built-in auth methods, and ensure each end user authenticates with their own credential. It also prohibits third-party developers from offering Claude.ai login inside their own app or routing plan credentials on users' behalf. DSH must not ship an integrated Claude Code provider until this product-level Commercial Terms prerequisite is resolved. If no agreement is in place, keep Claude Code as a separately user-installed/user-launched tool outside the DSH model-provider runtime.
 
-**Status:** Technically promising for Free and paid accounts via the official CLI; direct DSH OAuth/token adapter is not the route to build.
+**Status:** Paid Claude Code is technically viable through the official CLI, but DSH product hosting is gated on Commercial Terms. Claude Free Chat / Free-plan inference is blocked; there is no Free Claude Code entitlement. Direct DSH OAuth/token proxy is prohibited.
 
 Official references:
 - https://code.claude.com/docs/en/legal-and-compliance
 - https://code.claude.com/docs/en/cli-reference
-- https://support.claude.com/en/articles/8325606-what-is-the-pro-plan
+- https://claude.com/pricing
+- https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan
+- https://www.anthropic.com/legal
 
 ### ChatGPT / OpenAI
 
@@ -196,7 +198,7 @@ The local gateway should not expose a network listener by default. First impleme
 2. **Gemini.** Complete official Antigravity ACP source/runtime checks, DSH MCP round-trip, cross-provider history, and then real generation/stream/cancel/quota attribution only when service eligibility and quota permit. Do not use a raw token proxy or bypass region gates.
 3. **ChatGPT Free.** Current OpenAI OSS SIWC docs do not document Free plan-backed inference; keep it blocked unless the direct scope is actually granted and a real Responses request succeeds. Identity-only sign-in must not trigger inference. Do not switch to Codex or consume Codex allowance.
 4. **Qwen Chat Free.** Keep blocked until Qwen publishes an official permitted third-party interface for its Free consumer account. Do not implement Qwen Code/Serve as a substitute; do not use consumer web cookies, private endpoints, browser automation, WebView, or API billing.
-5. **Claude.** Evaluate the unmodified official Claude Code stream-json adapter only after resolving the Commercial Terms prerequisite; verify Free and paid entitlements separately.
+5. **Claude.** Free Claude Chat has no Claude Code entitlement. Paid Claude Code via the official CLI supports print/stream-json, but DSH must first resolve Anthropic Commercial Terms for hosting/running the CLI in its product; preserve unmodified binary and user-owned login.
 6. **DeepSeek.** Separate consumer Free Chat from the existing Harness account route, which is tied to prepaid Open Platform balance. Do not treat it as consumer Free inference.
 7. **Consolidate.** Once at least two native account runtimes pass end-to-end tests, extract the common Account Runtime Gateway contract and add the optional local API façade only if needed.
 
@@ -214,7 +216,7 @@ A provider is not "working" merely because browser OAuth succeeds or models appe
 
 ## Immediate next engineering task
 
-Complete the current Gemini implementation increment: run the packaged ARM64 runtime smoke for the full ACP→MCP→DSH tool round-trip and cross-provider history, then keep real generation/quota attribution separate from the synthetic result. After Gemini source/runtime checks are green, record ChatGPT Free as blocked unless OpenAI's direct scope proves otherwise; do not touch Codex. Then evaluate Claude Code only after the Commercial Terms prerequisite. Qwen Chat remains blocked and DeepSeek consumer Free remains unproven.
+Complete the current Gemini implementation increment: run the packaged ARM64 runtime smoke for the full ACP→MCP→DSH tool round-trip and cross-provider history, then keep real generation/quota attribution separate from the synthetic result. After Gemini source/runtime checks are green, record ChatGPT Free as blocked unless OpenAI's direct scope proves otherwise; do not touch Codex. Then keep Claude Free blocked and evaluate paid Claude Code only after the Commercial Terms prerequisite. Qwen Chat remains blocked and DeepSeek consumer Free remains unproven.
 
 
 ## Cross-provider constraints confirmed from current official documentation
@@ -259,7 +261,7 @@ For strict "consumer account plan only, no developer API billing" the viable can
 - Qwen Chat Free: blocked; Qwen Code Plus/Pro is a separate product and out of scope.
 - ChatGPT Free: SIWC identity sign-in may work, but current OSS plan-usage docs explicitly describe eligible Plus/Pro; Free plan inference not established. Codex is explicitly excluded.
 - Gemini Free/AI Plus: Antigravity runtime only; no raw credential adapter. Existing DSH ACP provider has a terms-risk boundary; prefer native runtime/tool UX until validated.
-- Claude: no custom plan-token adapter; unmodified Claude Code only with Commercial Terms prerequisite, and Free-plan eligibility unconfirmed.
+- Claude: Free Claude Chat has no Claude Code entitlement; paid CLI supports print/stream-json, but DSH product hosting requires Commercial Terms and user-owned login.
 - DeepSeek: account auth route is prepaid Open Platform, not consumer free-plan quota; no documented consumer Chat OAuth integration.
 
 ## Next implementation candidate
