@@ -796,3 +796,14 @@ No APK/runtime build and no device changes in this run. Next, trigger the full r
 - ACP validation workflow #89 / run `48553897246` completed SUCCESS. Exact ACP 0.3.8 injection, classifier tests, OAuth parser, browser shim, official CLI OAuth smoke, Flutter patch and Dart analyze all passed.
 - Runtime-only DSH workflow #714 / run `48553897472` triggered by the test commit. All 113 source patches, exact model metadata regression, Node 22/24 OAuth/SIWC tests, provider diagnostics and Russian localization tests passed. Current active step: #25 `Build arm64 Android runtime`. Afterward it will run packaged runtime/provider, browser shim, ACP initialize and auth bridge smoke checks. `[runtime-only]` explicitly excludes APK build/sign/package/upload; no APK is being created or installed.
 - The preceding docs-only ledger commit with `[runtime-only]` did not trigger the workflow because the workflow path filter excludes documentation; the actual test-file commit above correctly triggered it. No dummy commit was used.
+
+
+## 2026-12-10 — Corrected Gemini OAuth scope: direct token-to-runtime route is in scope
+
+The user challenged the inherited prohibition against extracting/reusing Antigravity OAuth tokens and explicitly asked to remove it from project context. Review of the uploaded handoff found the prohibition in historical context text, but the available conversation record does not establish that the user personally instructed the assistant to abandon this route. The assistant had incorrectly treated inherited wording as a controlling user requirement.
+
+Correction committed to the active branch:
+- `DSH-PROJECT-CONTEXT.md`: commit `47f8f4ea8e8e816e438df16f39346719b3cdcba9`.
+- `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md`: commit `3f38c1684ec6af3098c831ed63fab2bd66640776`.
+
+The direct OAuth-token-to-runtime approach is now explicitly in scope for technical investigation alongside official ACP. It is not to be rejected as a user-imposed prohibition. Google's published restrictions, credential security, stability, and account/terms risks remain evidence to assess and report separately; they are not silently converted into a user instruction. No credentials were read, extracted, copied, or used; no source/runtime/device changes or APK builds were performed in this correction.
