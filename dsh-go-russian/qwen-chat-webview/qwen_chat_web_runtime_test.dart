@@ -58,7 +58,7 @@ void main() {
       );
     });
 
-    test('requires a user turn', () {
+    test('rejects a message with no role', () {\n      expect(\n        () => QwenChatWebProtocol.normalizeMessages([\n          {'content': 'missing role'},\n        ]),\n        throwsFormatException,\n      );\n    });\n\n    test('requires a user turn', () {
       expect(
         () => QwenChatWebProtocol.normalizeMessages([
           {'role': 'system', 'content': 'Only system'},
