@@ -197,4 +197,4 @@ replace_once(
     "  assert.doesNotMatch(logs.join(' '), /private-test-state|private-id-token-hint|private-login-hint|private-subject|private-upstream-error/)",
     "ensure SIWC authorization hints never enter logs",
 )
-print("SIWC_CALLBACK_TRACE_OK; same-tab 303 retry implementation left unchanged.")
+print("SIWC_CALLBACK_TRACE_OK; token-diagnostics transform owns the HTML retry response.")
