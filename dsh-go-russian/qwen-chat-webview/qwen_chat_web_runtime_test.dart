@@ -92,9 +92,12 @@ void main() {
       );
       expect(script, contains('DshQwen.postMessage'));
       expect(script, contains('MutationObserver'));
+      expect(script, contains('generationStarted'));
+      expect(script, contains('findStop'));
       expect(script, contains('new chat'));
       expect(script, contains('__dshQwenCancel'));
       expect(script, isNot(contains('document.cookie')));
+      expect(script, contains("node.closest('[data-role=\"user\"]"));
       expect(script, isNot(contains('localStorage')));
       expect(script, isNot(contains('sessionStorage')));
       expect(script, isNot(contains('/api/v2/')));
