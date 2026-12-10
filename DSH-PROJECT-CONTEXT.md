@@ -18,13 +18,13 @@
 
 Исторически был начат source/test increment по Gemini Antigravity ACP. После восстановления controlling AI Plus objective этот маршрут не является целевым; synthetic tests ниже — только техническая история и не подтверждение пригодности Antigravity для Gemini plan access. Полный журнал: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` (commit `3d170d4994ef3c1a98881e8568628a60ef5b460c`). Добавлен синтетический end-to-end smoke для packaged ACP adapter → authenticated loopback MCP → DSH tool result → ACP response, включая перенос предыдущего ответа ChatGPT SIWC в Gemini prompt. Уточнён smoke trust assertion по реальному коду: bridge принимает точное DSH hashed name/title при отсутствии optional ACP `_meta`, а при наличии `_meta` проверяет точный server/tool; unrelated native names и чужой server отклоняются. Тест wired в runtime build и Node syntax-check в workflow.
 
-**CI ещё не подтверждён:** новые smoke и syntax check должны быть выполнены в следующем `[runtime-only]` workflow. APK не собирался, телефон не трогался, live OAuth/quota не использовались.
+**Исторический CI результат:** ACP validation #126 / run `48615643164` и runtime-only #765 / run `48615643193` завершились SUCCESS; synthetic ACP→MCP→DSH round-trip и packaged ARM64 runtime smoke прошли. Это подтверждает только технический bridge/runtime, не live Google generation, AI Plus entitlement или quota attribution. APK в #765 не собирался; телефон/аккаунт/регион не менялись.
 
 **Qwen correction:** target — Qwen Chat Free, не Qwen Code. Qwen Code/Serve source audit остаётся историческим сравнением и не является задачей реализации. Qwen Chat blocked до официального разрешённого Free third-party interface. Не создавать Qwen Code adapter.
 
-## Runtime-only packaged validation queued
+## Historical runtime-only packaged validation
 
-Commit `2871feae7c2bbd8b24a893c79b79b7612613307d` triggers DSH Go workflow #762 / run `48614688926` with `[runtime-only]`: validate the packaged ARM64 runtime and execute the new ACP→MCP→DSH round-trip smoke; APK packaging and publication are skipped. Also queued ACP validation #123 / `48614688918` and package inspection #127 / `48614689026`. Track these to completion; after Gemini, keep ChatGPT Free blocked unless direct-scope evidence emerges, and move to Claude only after its Commercial Terms prerequisite.
+The initial runtime-only #762 / run `48614688926` failed because the smoke imported an optional dev-only Cordis peer. The smoke was made self-contained; ACP validation #126 / `48615643164` and runtime-only #765 / `48615643193` later passed. These synthetic checks are historical technical evidence only and do not make Antigravity the selected Gemini route. Gemini remains BLOCKED as recorded above; continue the other provider families independently.
 
 ## ChatGPT Free — актуальная eligibility correction (2026-12-10)
 
