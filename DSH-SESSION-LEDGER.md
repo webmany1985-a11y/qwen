@@ -1099,3 +1099,13 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - APK не собирался и не устанавливался; телефон, регион, timezone, VPN, сеть и аккаунты не трогались; live Google OAuth и quota не использовались.
 - Следующий шаг: дождаться полного conclusion CI #122; затем выполнить один runtime-only ARM64 build/packaged smoke (без APK), если source checks зелёные. После этого продолжить следующий provider согласно установленному scope; Codex не трогать.
 
+
+
+## 2026-12-10 — Gemini ACP/MCP synthetic end-to-end implementation verified
+
+- Corrected Qwen product target everywhere: **Qwen Chat Free**, not Qwen Code. Qwen Code/Serve investigation is historical and out of scope; Qwen Chat remains blocked until official permitted Free-account third-party interface.
+- ACP validation #122 / run `48613942008` completed SUCCESS. Confirmed markers: `ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true`; `ANTIGRAVITY_ACP_DSH_MCP_ROUNDTRIP_OK tool_roundtrip=true cross_provider_history=true`. Flutter source validation and Dart analysis also passed. This proves synthetic adapter/bridge lifecycle and cross-provider DSH history, not live Google generation or quota attribution.
+- New synthetic ACP/MCP test is wired into runtime packaging by `dsh-go-russian/scripts/apply-antigravity-acp.py`; exact implementation history in `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md`.
+- Runtime-only package validation is queued: commit `2871feae7c2bbd8b24a893c79b79b7612613307d`, DSH workflow #762 / run `48614688926`. APK steps are skipped. ACP validation #123 / `48614688918` and package inspection #127 / `48614689026` are also queued.
+- Do not install APK or alter phone settings; no live auth/quota used. Next provider stage after packaged runtime success: ordinary ChatGPT Free via SIWC, with Codex explicitly excluded; then Claude Code only after Commercial Terms prerequisite. Qwen Chat stays blocked; DeepSeek consumer Free remains unproven.
+
