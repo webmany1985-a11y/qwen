@@ -10,6 +10,7 @@ on:
       - 'dsh-go-russian/scripts/smoke-agy-acp.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-acp-cancel.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-reasoning.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-error-classification.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
@@ -19,6 +20,7 @@ on:
       - 'dsh-go-russian/scripts/smoke-android-browser-shim.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-acp-cancel.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-reasoning.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-error-classification.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   workflow_dispatch:
 
@@ -68,6 +70,7 @@ jobs:
                   package / "dist/adapter.js",
                   package / "dist/mcp/sessions.js",
                   package / "dist/mcp/bridge.js",
+                  package / "dist/acp/errors.js",
               ],
           }
           for node in ast.walk(tree):
@@ -100,11 +103,14 @@ jobs:
           adapter="$RUNNER_TEMP/acp-source/dist/adapter.js"
           sessions="$RUNNER_TEMP/acp-source/dist/mcp/sessions.js"
           bridge="$RUNNER_TEMP/acp-source/dist/mcp/bridge.js"
+          errors="$RUNNER_TEMP/acp-source/dist/acp/errors.js"
           node --check "$client"
           node --check "$index"
           node --check "$adapter"
           node --check "$sessions"
           node --check "$bridge"
+          node --check "$errors"
+          node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-error-classification.mjs" "$errors"
           node --input-type=module - "$sessions" <<'NODE'
           import { readFile } from 'node:fs/promises';
           const source = await readFile(process.argv[2], 'utf8');
