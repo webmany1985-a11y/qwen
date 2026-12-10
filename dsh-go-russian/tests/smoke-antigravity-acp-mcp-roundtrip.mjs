@@ -11,7 +11,7 @@ const packageDir = dirname(packageDist);
 const { AntigravityAcpAdapter } = await import(pathToFileURL(join(packageDir, 'index.js')).href);
 const { resolveConfig } = await import(pathToFileURL(join(packageDir, 'config.js')).href);
 
-// This fake ACP peer exercises the real adapter and its authenticated MCP bridge.
+// This fake ACP peer exercises the real adapter and authenticated MCP bridge using only Node built-ins.
 // It deliberately carries a prior ChatGPT answer in DSH history to prove that a
 // Gemini turn receives cross-provider context without reading provider credentials.
 const fakeServer = String.raw`
