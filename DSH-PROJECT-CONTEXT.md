@@ -6,6 +6,14 @@
 
 Пользователь просит не отвлекать его повторными правовыми/договорными предупреждениями и сосредоточиться на технической реализации; внешние вопросы допустимости он решает самостоятельно. Не превращать отсутствие официальной документации в автоматическую остановку исследования. Ограничения безопасности и доступа, обязательные для самого исполнителя, сохраняются.
 
+## Последний фактический checkpoint — 2026-12-10
+
+- Создана актуальная provider × plan matrix: `docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md` (commit `379e3b7173314f592b2f87e48458f205f07dd0ef`, уточнение ChatGPT Free — `0310d34f64dced9bae05f0c174078c1174c81b5b`).
+- ChatGPT SIWC Free closeout: `docs/session-log/2026-12-10-chatgpt-siwc-technical-closeout.md` (commit `4d930a0efe0e2aacef0f853eaa3fa0d019a772d4`). Free plan-backed inference имеет документированный eligibility blocker; identity-only sign-in отдельно поддерживается SIWC spec, но отдельный DSH UI mode не реализован. Device HTTP 400 `invalid_grant` остаётся unclassified; paid Plus/Pro DSH generation не проверена.
+- Последний профильный SIWC tests-only run #591 / `47840275495`: 85 passed, 0 failed, 1 skipped; 23 provider diagnostics и 131 Flutter/localization tests passed. SIWC patches/transforms не менялись после этого run; workflow YAML позже менялся для ACP/runtime jobs, поэтому новый SIWC-only run на текущем HEAD ещё нужен после следующего source/test change.
+- По утверждённой очереди ChatGPT Free blocker зафиксирован; следующий активный provider — Gemini. Исследовать account-token/credential routes, не возвращаясь к Antigravity как целевому backend и не подменяя AI Plus API-key/Cloud billing.
+
+
 Важные исправления старых формулировок:
 - Gemini: не ждать; после ChatGPT активно исследовать token/account-based технический путь.
 - Qwen: Qwen Chat Free существует; работа над Qwen Chat ещё не начиналась. Предыдущий Qwen Code/Serve аудит был про другой продукт и не считается выполнением.
