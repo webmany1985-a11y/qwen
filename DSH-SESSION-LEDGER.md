@@ -998,3 +998,8 @@ Commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a` corrects the provider subtitle
 ## 2026-12-10 — Runtime-only workflow #751 all functional checks passed
 
 Run `48575413702` / workflow #751 / job `149254457876`, commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a`: ARM64 runtime build SUCCESS; packaged ACP provider verification SUCCESS; Android OAuth browser handoff shim SUCCESS; official Antigravity CLI ACP initialization SUCCESS; host DSH install SUCCESS; real DSH runtime auth-bridge smoke SUCCESS. UI subtitle now accurately says Google AI Plus receives a weekly Antigravity baseline quota and regional restrictions still apply. The run was in post-action cleanup when checked. Runtime-only mode deliberately skips APK build/sign/package/upload/release. This confirms the updated runtime path and account OAuth bridge, not a bypass of the BY location gate or a successful live model generation in Belarus.
+
+
+## 2026-12-10 — Diagnostic APK build #752 started
+
+Commit `bb569bc40beee85db9452316ff01cd89fc115f17` (`[diagnostic-apk]`) triggers full Android packaging after runtime-only #749–#751 all passed. This build includes: clean official ACP provider path, no direct Antigravity token proxy registered or packaged, Google account OAuth via official Antigravity CLI, corrected provider UI label/subtitle describing AI Plus weekly baseline and regional restrictions. Purpose: validate Gradle/release signing/APK packaging and produce a downloadable diagnostic artifact. It is not a region-bypass solution and is not to be called final until live model generation works in the user's region. APK is not being installed on the user's device.
