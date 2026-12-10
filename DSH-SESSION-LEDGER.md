@@ -942,3 +942,8 @@ CI runtime-only workflow #749 / run `48572092569` was triggered by this commit. 
 ## 2026-12-10 — Runtime-only workflow #749: ARM64 runtime build passed
 
 Run `48572092569` / job `149242572027`, commit `e83a579cac03bae8e11528f430d2e843fa8ba512`: all source patch, provider diagnostics, localization and ACP injection steps passed. The ARM64 runtime build (step 25) completed SUCCESS after removing the direct Antigravity token proxy from the packaged ACP provider. Step 26 `Verify Antigravity ACP provider in Android runtime` was running at the time of this note; browser handoff, official CLI ACP initialize and real DSH auth-bridge smoke follow. The run is `[runtime-only]`: it intentionally skips APK build/sign/package/upload/release. This confirms runtime assembly only, not live Gemini generation or AI Plus entitlement.
+
+
+## 2026-12-10 — Runtime-only #749 advanced through packaged CLI and browser smoke
+
+After the successful ARM64 runtime build, workflow #749 run `48572092569` also passed: step 26 packaged Antigravity ACP provider verification, step 27 exact Android browser URL handoff shim smoke, and step 28 official Antigravity CLI ACP initialization smoke. Step 29 was installing host-architecture DSH for the final real runtime auth-bridge smoke; step 30 had not yet run. No APK is built in this run.
