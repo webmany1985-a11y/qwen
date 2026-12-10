@@ -155,9 +155,14 @@ replace_once(
   const target = url.replace(/[&"<>]/g, (character) => ({
     '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;',
   })[character])
-  const html = '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' +
-    target + '"><title>Continue sign-in</title><p>Continuing sign-in…</p>'
-  reply(res, 303, html, { 'Content-Type': 'text/html; charset=utf-8', Location: url })
+  const scriptTarget = JSON.stringify(url).replace(/</g, '\\\\u003c')
+  const page = '<!doctype html><html><head><meta charset="utf-8">' +
+    '<meta name="referrer" content="no-referrer">' +
+    '<meta http-equiv="refresh" content="0;url=' + target + '">' +
+    '<title>Continue ChatGPT authorization</title></head><body>' +
+    '<p>Continuing ChatGPT authorization.</p><p><a href="' + target + '">Continue</a></p>' +
+    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
+  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
 }""",
     "provide HTML fallback for same-tab OAuth retry",
 )
@@ -184,10 +189,14 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
       auths.push(first)
       browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
-        assert.equal(firstReply.status, 303)
+        assert.equal(firstReply.status, 200)
         assert.ok(firstReply.headers['content-type'].startsWith('text/html'))
+        assert.equal(firstReply.headers.location, undefined)
         assert.ok(firstReply.text.includes('http-equiv=\"refresh\"'))
-        const retry = new URL(firstReply.headers.location)
+        assert.ok(firstReply.text.includes('<a href='))
+        const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
+        assert.ok(navigation, 'retry page must include a script navigation fallback')
+        const retry = new URL(JSON.parse(navigation[1]))
         auths.push(retry)
         await hit(callbackOf(retry, {}))
       })()
@@ -302,7 +311,7 @@ source = source.replace(
 )
 tests.write_text(source)
 
-for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"'):
+for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"', "window.location.replace(", '<a href="'):
     if marker not in oauth.read_text():
         raise SystemExit(f"missing SIWC reauthorization/retry marker: {marker}")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
