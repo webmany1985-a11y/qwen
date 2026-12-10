@@ -478,7 +478,9 @@ jobs:
           mkdir -p upstream/runtime/tests upstream/runtime/scripts
           cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs upstream/runtime/tests/
           cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs upstream/runtime/tests/
+          cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs upstream/runtime/tests/
           cp localization/dsh-go-russian/scripts/antigravity-oauth-token-store.mjs upstream/runtime/scripts/
+          cp localization/dsh-go-russian/scripts/antigravity-oauth-adapter.mjs upstream/runtime/scripts/
           bash -n upstream/runtime/build-runtime.sh
           python3 -m py_compile upstream/runtime/lib/rtbuild.py
 
