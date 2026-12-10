@@ -1076,3 +1076,12 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - Последний ZIP телефона: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261210-151231.zip`; целостность ZIP PASS. В свежих ACP logs auth succeeds, затем 429 Individual quota reached; отдельно FetchConfig 403 location not eligible / BY. Registry errors не воспроизводятся, но tools/list=0 и tools/call=0.
 - Телефонный канал: последний обнаруженный commit `f901eb196f697afa88310d00484cfa032e39b731`. Queue task `dsh-post-region-auth-quota-followup-20261210-0628z` не имеет matching результата в `gotovo/`; считать незавершённой/неподтверждённой. `dsh-final-apk-preinstall-readonly-20261210t115732z` завершилась `prosrocheno`, не выполнена.
 - Обязательный scope пяти семейств и Free+paid сохранён в checkpoint section 10 и отдельном research doc. Не использовать developer API keys как основной маршрут; Codex не трогать; не менять настройки телефона и не устанавливать APK без разрешения.
+
+
+## 2026-12-10 — восстановлен фактический ход работ по пяти направлениям
+
+- Создан полный evidence journal: `docs/session-log/2026-12-10-provider-direction-work-audit.md`, commit `5801438f3046f33d0fbf63d9127fcbeeed4dcdad`.
+- Он фиксирует выполненные проверки, а не только план: ChatGPT SIWC OAuth source/test audit (85 tests; CI #588/#591; 23 provider diagnostics; 131 localization tests); Qwen Code 0.29.8 / Qwen Serve source audit с точными путями исходников; Claude launcher/terms review и 7/7 неудачных phone auth attempts; DeepSeek phone source audits R2/R3 и 122 HTTP 403 misclassified as network; Gemini ACP terms/source audit, direct OAuth negative experiment и 7 read-only probes; R34 phone diagnostics; CI #749–#752.
+- Явно отмечено, что Qwen Serve mock-only harness, universal gateway, Claude stream-json adapter, DeepSeek error classification fix и end-to-end generation/quota attribution ещё НЕ выполнены.
+- Первичные телефонные результаты находятся в `webmany1985-a11y/telefon-kanal/main:gotovo/`; перечень файлов и result SHAs приведён в evidence journal.
+- Приоритетный контекст содержит ссылку на журнал. Следующий сеанс обязан читать этот журнал до новых предложений или повторных проверок.
