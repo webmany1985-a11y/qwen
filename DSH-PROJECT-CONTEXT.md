@@ -4416,7 +4416,7 @@ A new detailed research and implementation plan is in `DSH-ACCOUNT-PLAN-UNIVERSA
 - ChatGPT: existing `openai-siwc` already implements OpenAI's dynamic-registration/PKCE plan-sharing scopes; debug it against the current spec. Separately evaluate official Codex app-server for ChatGPT Free/Go and paid plans.
 - Qwen: current official Qwen Code OAuth supports Qwen Plus/Pro, not the discontinued Free OAuth tier; `qwen --acp` is a stable integration boundary.
 - Claude: native Claude Code OAuth covers Free and paid subscriptions; keep login inside the unmodified CLI and evaluate its stream-json subprocess protocol. Product hosting terms need a separate prerequisite check.
-- Gemini: keep official Antigravity ACP; AI Plus/Free baseline quota exists but prior device logs showed both quota exhaustion and a BY location gate. Do not turn Antigravity credentials into a generic token proxy.
+- Gemini (historical note superseded by the correction at the top of this file): Antigravity ACP is diagnostic history only, not the selected Gemini provider. The target is AI Plus/account-plan access without Antigravity entitlement or region gates; no approved route was identified, so Gemini is BLOCKED. Do not use Antigravity credentials as a generic token proxy.
 - DeepSeek: existing official Harness account route uses account auth, but default model services require prepayment to DeepSeek Open Platform; do not describe it as the free DeepSeek consumer Chat plan.
 - Architecture: local DSH Account Runtime Gateway with adapters for ACP, Codex app-server JSON-RPC, Claude CLI stream-json, OpenAI SIWC, and the existing DeepSeek account route. No universal token conversion; each provider retains its own issuer, audience, scopes, login and quota semantics.
 
