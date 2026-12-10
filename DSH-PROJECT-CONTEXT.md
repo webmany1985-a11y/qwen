@@ -4209,3 +4209,10 @@ The uploaded full-project handoff contains an earlier live R30 result (2026-12-0
 - ACP validation workflow run #88, ID `48553240680`, job `149175526619`: SUCCESS. Exact ACP 0.3.8 patch injection, error classifier smoke, login gate, Python compilation, OAuth parser, browser shim, official CLI OAuth launch, Flutter source checks and Dart analyze all passed. Dart analyzer reported `No issues found!`.
 - This was source/CI validation only. No runtime package or APK was built in this run; no device/account/region/VPN settings were changed.
 - Next: trigger a `[runtime-only]` integration build to validate the patched package and runtime smoke without producing an APK. Then continue the deeper ToolSessions/live ACP protocol audit. Actual Gemini generation remains blocked by Google's already-confirmed location eligibility and weekly quota state; code changes cannot override either.
+
+
+## 2026-12-10 — Runtime-only validation currently running
+
+- Extended the backend error regression test to cover structured `error.data` quota/location messages and ensure generic `ResourceExhausted` is not misclassified. Test commit `74d47717c94693409c1ae6aeb7f873368d7629b3`; latest test blob `58f21d1299ce6325857a5dca62a61b170bd7e428`.
+- ACP validation workflow #89 / run `48553897246` completed SUCCESS, including exact package injection, classifier smoke, OAuth/browser tests and Flutter/Dart analysis.
+- Runtime-only DSH integration workflow #714 / run `48553897472` triggered by the same test commit. All patch, resource, exact-model, OAuth/SIWC, provider-diagnostics and Russian localization steps passed; the job is currently executing step 25, `Build arm64 Android runtime`. Steps that build/sign/package/upload APK are excluded by the `[runtime-only]` marker; no APK is being produced or installed.
