@@ -1207,3 +1207,11 @@ No application/runtime source code was changed. No CI workflow was started, no A
 ### Текущий следующий шаг
 
 Создать/заполнить provider × plan matrix, затем продолжить ChatGPT SIWC до результата. После этого переходить к Gemini, затем строго по очереди Qwen Chat → Claude → DeepSeek → Account Runtime Gateway.
+
+
+### Дополнительная синхронизация после утверждения очередности
+
+- `DSH-PROJECT-CONTEXT.md`: старый краткий блок статусов пяти провайдеров заменён текущей очередностью пользователя — commit `90bffe53bb7d3ba9711d77abfa83c751023df7d9`.
+- `docs/session-log/2026-12-10-provider-direction-work-audit.md`: исторический раздел «Следующие задачи» явно помечен как superseded — commit `e2183d6ed6daf4b9f7096ede05c1256e86d1848f`.
+- Приоритетный план: `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md`; последний проверенный перед этой записью HEAD был `d1b39e9f03f1c514e4b8dc60db675e62df857641`, после чего сделаны две синхронизации выше. Текущий HEAD проверить заново.
+- Никакой provider code/runtime/phone state не менялся; CI/APK не запускались.
