@@ -111,14 +111,14 @@ class QwenChatWebSessionPage extends ConsumerWidget {
             'а не выдуманным списком моделей.',
             style: theme.textTheme.bodySmall,
           ),
-          if (runtime.error case final error? when error.isNotEmpty) ...[
+          if (runtime.error != null && runtime.error!.isNotEmpty) ...[
             const SizedBox(height: 16),
             Card(
               color: theme.colorScheme.errorContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  error,
+                  runtime.error!,
                   style: TextStyle(color: theme.colorScheme.onErrorContainer),
                 ),
               ),
