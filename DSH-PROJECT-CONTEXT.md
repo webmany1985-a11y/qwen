@@ -6,7 +6,7 @@
 
 ## АКТИВНАЯ РЕАЛИЗАЦИЯ (2026-12-10)
 
-Начат первый source/test implementation increment по Gemini Antigravity ACP. Полный журнал: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` (commit `3d170d4994ef3c1a98881e8568628a60ef5b460c`). Добавлен синтетический end-to-end smoke для packaged ACP adapter → authenticated loopback MCP → DSH tool result → ACP response, включая перенос предыдущего ответа ChatGPT SIWC в Gemini prompt. Исправлен smoke trust assertion: bridge принимает tool ownership только при точном authenticated `_meta.mcp`, а не по bare name/title. Тест wired в runtime build и Node syntax-check в workflow.
+Начат первый source/test implementation increment по Gemini Antigravity ACP. Полный журнал: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` (commit `3d170d4994ef3c1a98881e8568628a60ef5b460c`). Добавлен синтетический end-to-end smoke для packaged ACP adapter → authenticated loopback MCP → DSH tool result → ACP response, включая перенос предыдущего ответа ChatGPT SIWC в Gemini prompt. Уточнён smoke trust assertion по реальному коду: bridge принимает точное DSH hashed name/title при отсутствии optional ACP `_meta`, а при наличии `_meta` проверяет точный server/tool; unrelated native names и чужой server отклоняются. Тест wired в runtime build и Node syntax-check в workflow.
 
 **CI ещё не подтверждён:** новые smoke и syntax check должны быть выполнены в следующем `[runtime-only]` workflow. APK не собирался, телефон не трогался, live OAuth/quota не использовались.
 
