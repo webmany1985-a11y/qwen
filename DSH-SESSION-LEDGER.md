@@ -1215,3 +1215,19 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - `docs/session-log/2026-12-10-provider-direction-work-audit.md`: исторический раздел «Следующие задачи» явно помечен как superseded — commit `e2183d6ed6daf4b9f7096ede05c1256e86d1848f`.
 - Приоритетный план: `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md`; последний проверенный перед этой записью HEAD был `d1b39e9f03f1c514e4b8dc60db675e62df857641`, после чего сделаны две синхронизации выше. Текущий HEAD проверить заново.
 - Никакой provider code/runtime/phone state не менялся; CI/APK не запускались.
+
+
+## 2026-12-10 19:50Z — старт работы по утверждённому provider roadmap
+
+- Перед работой заново прочитаны `DSH-SESSION-LEDGER.md`, `DSH-PROJECT-CONTEXT.md`, `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md`; актуальная ветка `dsh-go-russian-integration`.
+- Проверен фактический branch HEAD до изменений: `842b9ac47e8ff9fc5e5e4b45f2d41731d28cbe53`. Он новее предыдущей checkpoint SHA `5983c4a3...`; не предполагать, что remote branch стоит на старом SHA.
+- Проверено полное дерево репозитория (recursive tree, not truncated): отдельной provider × plan matrix не было. Найдены существующие SIWC audit/checkpoint/root-cause файлы, effective transform scripts, 113-patch workflow и приоритетный roadmap.
+- Проверены последние 10 Actions runs на ветке: последний видимый runtime-only run #765 / `48615643193` SUCCESS на commit `8c36ce5e6b8b6f0fc3b696bab946c6536e77a4c4`; ACP syntax validation #126 / `48615643164` SUCCESS на том же commit. Это synthetic/runtime-only evidence, не live provider inference. Текущий HEAD `842b9ac...` новее этих run commits.
+- Проверены releases: последний опубликованный side-by-side APK release tag `dsh-go-1.4.1-russian-48532415773`; asset SHA-256 `d14de4f3ae33eb839f1572dd577a4d415208fe3c11c2a4c6c7271c856282a2c4`. Это не доказательство свежей установки; телефон не трогали.
+- Проверен телефонный канал: `telefon-kanal/main` HEAD `f901eb196f697afa88310d00484cfa032e39b731`; последний commit сообщает о Gemini OAuth/catalog probe. Сопоставлены SIWC read-only phone results `gotovo/dsh-siwc-token-endpoint-reason-readonly-20261205-1012.json` и `gotovo/dsh-siwc-attempt-timeline-readonly-20261205-1040.json`: подтверждают исторический HTTP 400 `invalid_grant` и отдельные region/network/timeout ошибки; свежего SIWC phone attempt в просмотренных именах результатов 10 Dec не найдено.
+- Проверен effective SIWC pipeline: workflow применяет 113 patches и затем `apply-siwc-token-diagnostics.py` + `apply-siwc-callback-trace.py`; test-only gate запускает Node OAuth/bridge/SIWC tests, runtime Node tests и Flutter regression tests, а APK/package steps пропускает при `tests_only`/ `[siwc-tests]`.
+- Важное подтверждённое ограничение: прежний SIWC protocol audit не обнаружил доказанного client-side mismatch; `invalid_grant` причина остаётся неустановленной. Commit 0113 добавляет UI diagnostic mapping, не исправляет token endpoint.
+- Создана матрица `docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md`, commit `379e3b7173314f592b2f87e48458f205f07dd0ef`. Она разделяет consumer plans от developer API, Free/paid, подтверждённые факты и неизвестные поля; Qwen Chat Free записан как существующий, а не как отсутствующий. Остальные провайдеры отмечены «не исследовано» там, где нет evidence.
+- Не менялись source/runtime файлы, телефон, регион, timezone, VPN, network или аккаунты. APK не собирался/не устанавливался. Codex не запускался.
+- Следующий шаг: углублённый read-only аудит полного effective SIWC source + tests + runtime transport, затем точечные regression tests и tests-only CI; не запускать APK build.
+
