@@ -130,3 +130,11 @@ unverified.
 - The candidate is for manual real-device validation. It is not a production
   claim: Qwen sign-in, a real answer, streaming and cancellation still need
   confirmation in the visible WebView. No agent-side installation is performed.
+
+
+## Superseded candidate warning
+
+Candidate run #48659035777 was launched before the full-viewport WebView fix
+(commit \`0af35bd\`). Do not install that artifact. A new
+\`[qwen-integration]\` build must include the viewport fix; the WebView now
+retains a stable full-screen DOM viewport while hidden or streaming.
