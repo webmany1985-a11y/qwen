@@ -33,7 +33,7 @@ Source update: `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, late
 - **Gemini:** официальный Antigravity CLI/ACP — единственный текущий account-native runtime с подтверждённым OAuth на телефоне. На BY получены отдельные 403 location gate и 429 individual quota; реальная generation и quota attribution не подтверждены. Не обходить региональный gate.
 - **ChatGPT:** SIWC OAuth source/tests существуют. Open-source plan inference официально описан для eligible Plus/Pro; Free identity sign-in может быть возможен, но Free inference не документирован/не доказан. Codex явно исключён.
 - **Claude:** Claude Code не включён в Free; paid Pro/Max/Ultra CLI имеет print/stream-json. Запуск/предустановка CLI внутри DSH продукта требует Commercial Terms, unmodified binary и user-owned login; пока prerequisite не закрыт, integrated adapter blocked.
-- **Qwen:** целевой продукт — Qwen Chat Free. Нет официального разрешённого free third-party interface; blocked. Qwen Code Plus/Pro — другой продукт и out of scope.
+- **Qwen:** Qwen Chat Free действительно существует и официально рекламируется как free-to-use; API Platform — отдельный developer product. Блокер не в отсутствии Free тарифа, а в отсутствии документированного разрешённого account-based third-party interface; blocked. Qwen Code Plus/Pro — другой продукт и out of scope.
 - **DeepSeek:** consumer Free Chat route не доказан. Текущий Harness account route требует prepaid Open Platform balance и не является consumer Chat allowance.
 
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
