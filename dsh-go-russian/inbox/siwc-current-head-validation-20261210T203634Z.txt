@@ -1,0 +1,3 @@
+Read-only validation trigger for the effective ChatGPT SIWC pipeline.
+UTC: 2026-12-10T20:36:34.801Z
+Purpose: verify pinned upstream + all 113 ordered patches + SIWC transforms + regression suites on the current branch HEAD. No production source changes requested by this trigger. The workflow commit marker [siwc-tests] must skip runtime/APK packaging.
