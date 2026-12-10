@@ -1046,9 +1046,9 @@ User clarified ChatGPT SIWC is still nonfunctional; previous working shared Code
 Sources and implications appended to `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`; research commit edf1ec48e08b74694817ec76a0de2e10face507f; context commit ce6293adc8c762a9c418149923ed4f8a26802e7a.
 
 
-## 2026-12-10 19:21Z — Full context recovery, R34 phone audit and Gemini OAuth experiment disposition
+## 2026-12-10 17:21Z — Full context recovery, R34 phone audit and Gemini OAuth experiment disposition
 
-A new append-only checkpoint was created at `docs/session-log/2026-12-10-1921Z-context-recovery-and-r34-audit.md`. It reconciles the uploaded 2026-12-09 full-project handoff with the newer 2026-12-10 GitHub branch, workflow #749–#752, phone-channel diagnostics, direct Gemini OAuth experiment commits, and current multi-provider research.
+A new append-only checkpoint was created at `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`. It reconciles the uploaded 2026-12-09 full-project handoff with the newer 2026-12-10 GitHub branch, workflow #749–#752, phone-channel diagnostics, direct Gemini OAuth experiment commits, and current multi-provider research.
 
 Current branch HEAD at capture: `c888b22d1508341109671d64d18c16d977a72296`. The installed phone package is confirmed as versionCode `12101931`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-58487ab654a0`. Diagnostic APK workflow #752 / run `48577268658` succeeded and produced artifact `16423626922`; its APK build number is `12102319`, SHA-256 `1547b7de4d5ba4cb612edc1c0327beeb5361db845fe6ceaeb2e2dc1a570106ad`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-eb9a27d3400e`. It is not the installed package and no installation is confirmed.
 
