@@ -60,12 +60,12 @@ Official Antigravity FAQ: https://antigravity.google/docs/faq/
 - Google AI Plus users are grouped with users who are not AI Pro/Ultra: Antigravity baseline quota refreshes weekly. Pro/Ultra get higher quotas refreshed every five hours; only Pro/Ultra have the documented overage-credit path.
 - Google FAQ explicitly says Free and Google AI Plus users must upgrade to AI Pro/Ultra for higher Antigravity quotas.
 - Therefore R34's weekly-looking 429 is consistent with the shared Free/AI Plus Antigravity baseline. It may have been the account's AI Plus-backed Antigravity quota, but the 429 cannot distinguish whether the backend recognized Plus or Free because both share that quota cohort.
-- The same FAQ documents supported ACP/CLI/custom-agent/MCP interfaces and states restrictions on directly using OAuth entitlements outside the official runtime, modifying/bypassing the harness, or using it as a raw model proxy. Treat these as Google's stated policy and a material risk to assess—not as a user instruction to abandon the direct OAuth-token route. Both supported ACP and authorized token-to-runtime approaches remain research candidates; compare feasibility, security, stability, and policy risk before choosing.
+- Google documents ACP/CLI/custom-agent/MCP interfaces for Antigravity, but that does not make the route suitable for this project: it consumes Antigravity entitlement and its location/quota gates. Reusing Antigravity or Gemini CLI OAuth outside the intended runtime as a raw proxy is not an allowed workaround. Keep ACP as diagnostic history only; any future token-based route must use a Google-approved DSH OAuth client and entitlement contract.
 - Official ACP integration docs: https://antigravity.google/docs/ide/extensions/acp/.
 - Google Antigravity's supported-country list does not include Belarus. Google AI Plus membership eligibility list also does not include Belarus: https://support.google.com/googleone/answer/16548195. This matches the R34 FetchConfig 403 detected BY. Do not spoof or bypass geographic eligibility; if Google is misclassifying the user's country, only official Google account/region review can resolve it.
 
 ## Other possible routes and their limits
-1. **Official Antigravity ACP (current path):** only identified route that can consume Antigravity plan entitlement while presenting a supported ACP UI to DSH. Google AI Plus receives the lower weekly quota cohort, and current server-detected BY location is ineligible. Preserve this path and correct code defects, but no code change can remove a real server-side geo restriction or restore an exhausted weekly quota.
+1. **Official Antigravity ACP (rejected for the target):** it consumes Antigravity entitlement, not an independent AI Plus entitlement, and remains subject to Antigravity country eligibility and quota. The device received a BY location 403 and a separate quota 429. Preserve source/tests/logs as diagnostic history only; do not continue it as the selected Gemini provider.
 2. **Google AI Studio subscription allowance:** Google announcement https://blog.google/innovation-and-ai/technology/developers-tools/google-one-ai-studio/ says the increased AI Studio usage benefits are for Google AI Pro and Ultra, not AI Plus. The allowance is for the AI Studio web interface, not external apps.
 3. **Gemini API key / Vertex AI:** supported programmatic APIs, but direct API requests are billed/managed through Google Cloud; they do not consume Google AI Plus subscription quota. Not an acceptable substitute for the user's stated objective unless the user later changes the requirement.
 4. **Gemini CLI OAuth reuse in DSH:** Google Gemini CLI FAQ https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md warns that piggybacking Gemini CLI OAuth in third-party tools violates its terms. Do not use this as a workaround.
@@ -74,16 +74,15 @@ Official Antigravity FAQ: https://antigravity.google/docs/faq/
 
 Google AI Developer forum answer on subscription quota vs Gemini API: https://discuss.ai.google.dev/t/question-official-way-for-a-third-party-desktop-app-to-use-a-users-google-ai-pro-ultra-subscription-with-gemini/199349.
 
-## Next engineering work — token-first priority
+## Current continuation — Gemini remains blocked
 
-1. Continue from the existing credential discovery. The phone confirmed a candidate file at ~/.gemini/antigravity-cli/antigravity-oauth-token (587 bytes, mode 0600); do not print its contents. Inspect only redacted structure/key names/types and expiry metadata. Compare it with OS keyring-backed credentials and any other authenticated Google stores actually present in the DSH runtime.
-2. Identify the token's issuer, OAuth client, scopes, audience/resource, refresh grant and intended backend. A Google identity token or an Antigravity access token is not automatically an AI Plus inference credential.
-3. Trace the target service independently of Antigravity. Reject any candidate route that calls daily-cloudcode-pa.googleapis.com, loadCodeAssist, Antigravity model catalog/generation methods, or sends ideType: ANTIGRAVITY as the supposed AI Plus route.
-4. Implement a standalone DSH credential reader + refresh lifecycle + provider adapter only after the actual credential/backend contract is established. Keep secrets in protected local storage/in-memory only; redact all diagnostics.
-5. Add regression tests for store parsing, token refresh/expiry/revocation, missing scopes/audience, endpoint routing, safe redaction and failure mapping. Run source validation and runtime-only CI; do not build diagnostic APKs.
-6. Acceptance requires a real Gemini response in DSH using the Google AI Plus-authorized entitlement without consuming Antigravity quota or hitting Antigravity-only geo checks, followed by a real harmless DSH MCP tool round-trip.
+1. Do not continue reading/extracting the Antigravity CLI token store as an implementation path. The 587-byte file and HTTP 200 catalog probes were Antigravity-specific and did not prove AI Plus entitlement.
+2. Do not reuse Gemini CLI OAuth, Antigravity OAuth, or another partner's OAuth client credentials. Only proceed if Google publishes an AI Plus-compatible partner OAuth/entitlement contract and explicitly onboards DSH.
+3. Do not build an adapter or APK for Antigravity ACP as the selected Gemini provider. Preserve existing source, tests and CI as historical diagnostics.
+4. Keep Gemini BLOCKED until an approved route is available. A real response must prove AI Plus quota attribution and avoid Antigravity-only regional checks.
+5. Do not substitute Gemini API key, Vertex/Cloud billing, or AI Studio developer quota without an explicit user change of requirement.
 
-The prior Antigravity ACP/CLI work remains in the repository as a separate experiment and diagnostic baseline. Do not describe it, or a direct token adapter that still targets Antigravity, as completion of the Google AI Plus objective.
+The prior Antigravity ACP/CLI work remains in the repository as a separate experiment and diagnostic baseline only. It is not the selected Gemini route and must not be resumed as such.
 
 ## Non-negotiable continuation rules
 - Never ask the user to repeat Google AI Plus, repo, branch, or architecture details already here.
@@ -94,7 +93,7 @@ The prior Antigravity ACP/CLI work remains in the repository as a separate exper
 
 
 ## Model access specifics for Google AI Plus
-The current official Antigravity model table https://antigravity.google/docs/models/ says the Free & Google AI Plus cohort has Gemini 4 Hydrogen. Gemini 3.8 Flash was only available to that cohort until 30 November 2026 and is no longer included as of this handoff date (10 December 2026). Gemini 4 Neon and Gemini 4 Carbon require paid Google AI Pro or Ultra; Orchestrator is also unavailable on AI Plus. Plus and Free share the same weekly Antigravity quota; there is no Plus-specific five-hour refresh or overage-credit allowance. DSH should use server-default/Gemini 4 Hydrogen for AI Plus and must not expose Pro/Ultra-only models if the ACP catalogue unexpectedly includes them. First verify the actual pinned CLI/account model selector before implementing any filter; avoid hardcoding stale model names without tests.
+Historical Antigravity-only model note (not a DSH AI Plus implementation instruction): Google listed Gemini 4 Hydrogen in the Free/AI Plus Antigravity cohort, with shared weekly Antigravity quota; this does not establish a non-Antigravity AI Plus inference route. Do not expose Antigravity catalog models in DSH as proof of Google AI Plus access.
 
 
 ## Earlier R30 live-device result (must not be lost)
@@ -115,7 +114,7 @@ ACP validation run #89 / `48553897246` completed SUCCESS after adding structured
 
 ## 2026-12-10 — Direct OAuth credential path moved into implementation
 
-The user reconfirmed that the intended direction is to make DSH use the already-authorized Google account through its OAuth credentials, rather than keep debating whether the direct-token approach should be considered. Treat direct OAuth credential handling as an active implementation workstream. Preserve the existing account session and refresh lifecycle; do not ask the user to repeat known project details. Never print or commit raw access/refresh tokens.
+The user clarified that DSH must use the existing Google account's eligible subscription entitlement, not Antigravity entitlement or regional checks. The earlier token-first approach was an investigation hypothesis, not permission to extract/reuse Antigravity or Gemini CLI credentials. Any implementation must use a Google-supported OAuth client, scopes and backend that explicitly permit DSH and Google AI Plus. No such route was identified on 2026-12-10; keep Gemini BLOCKED. Never print or commit raw access/refresh tokens.
 
 The pinned official Antigravity CLI 1.5.27 release changelog confirms that the CLI has both OS-keyring-backed OAuth credentials and a file-based fallback credential store. Public CLI issue evidence identifies the fallback file name as `~/.gemini/antigravity-cli/antigravity-oauth-token`, but that older issue is not sufficient to assume the current Android runtime uses this path or format. A read-only phone audit was queued to locate candidate stores and report only file metadata, JSON key names, token-field presence/types, and expiry metadata; it must not print credential values. Queue ID: `dsh-gemini-oauth-store-metadata-20261210-1349`; queue commit in `webmany1985-a11y/telefon-kanal`: `6b2159716c30b1c7665dfa1d033ba70625c2b4ef`. Await and verify the phone response before selecting the source adapter.
 
