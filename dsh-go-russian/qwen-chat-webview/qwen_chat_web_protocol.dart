@@ -178,7 +178,12 @@ class QwenChatWebProtocol {
         return !composer || /sign in to qwen|sign in|log in|登录|注册/.test(body);
       };
       const findStop = () => Array.from(document.querySelectorAll('button,[role="button"]'))
-        .find((el) => visible(el) && /stop|停止/.test(labels(el)));
+        .find((el) => {
+          if (!visible(el)) return false;
+          const html = (el.innerHTML || '').toLowerCase();
+          return /stop|停止/.test(labels(el)) ||
+            /stop-button|icon-stop|fill-stop-011/.test(html);
+        });
       const responseNodes = () => Array.from(document.querySelectorAll(
         '.markdown, .message-content, [class*="message-content"], .chat-response'
       )).filter(visible);
@@ -187,6 +192,7 @@ class QwenChatWebProtocol {
       let lastText = '';
       let lastChange = Date.now();
       let startedAt = Date.now();
+      let generationStarted = false;
       let finished = false;
       const cleanup = () => {
         if (observer) observer.disconnect();
@@ -275,6 +281,17 @@ class QwenChatWebProtocol {
             fail('rate_limited', 'Qwen Chat reports an account usage or rate limit.');
             return;
           }
+          const stop = findStop();
+          if (!generationStarted) {
+            if (!stop) {
+              if (Date.now() - startedAt > 15000) {
+                fail('generation_not_started', 'Qwen Chat did not enter its generation state.');
+              }
+              return;
+            }
+            generationStarted = true;
+            lastChange = Date.now();
+          }
           const nodes = responseNodes();
           if (nodes.length === 0) return;
           const node = nodes[nodes.length - 1];
@@ -290,7 +307,7 @@ class QwenChatWebProtocol {
               return;
             }
           }
-          if (!findStop() && lastText.length > 0 &&
+          if (!stop && generationStarted && lastText.length > 0 &&
               Date.now() - lastChange > 1400 && Date.now() - startedAt > 1000) {
             finished = true;
             cleanup();
