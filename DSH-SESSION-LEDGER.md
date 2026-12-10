@@ -1265,3 +1265,22 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - Updated project context, commit `58a107f2c90d4d22ea1e18378b1a0a38e0c128c5`.
 - No source/runtime code, device, credentials, region, timezone, VPN, network, account settings, APK or CI were changed/run. No live model prompt was issued.
 - Next step: begin actual Qwen Chat consumer Free/paid route investigation; do not treat Qwen Code/Serve as equivalent.
+
+
+## 2026-12-10 20:24Z — Qwen Chat Free account-route investigation
+
+- Проверен актуальный branch HEAD перед Qwen-аудитом: `0cac678963333f19e11d36a52cdd57561ad72d80`; после него последовательно сделаны только documentation commits.
+- Проверен полный DSH tree на Qwen-specific файлы: найден только исторический `dsh-go-russian/QWEN-CHAT-FREE-INTEGRATION-STATUS-2026-12-03.md`; Qwen provider source, adapter, OAuth implementation and tests отсутствуют.
+- Официальная страница Qwen: https://qwen.ai/home. Она прямо говорит, что Qwen бесплатен и открыт всем; API Platform показан как отдельный продукт.
+- Проверены публичные read-only catalog URLs: `https://chat.qwen.ai/api/models` и `https://chat.qwen.ai/api/v2/models`. Оба вернули model metadata; в выдаче видны активные модели, `is_visitor_active=true`, `access_control=null`. Это подтверждает публичный visitor catalog, но не consumer account entitlement и не generation.
+- Проверена официальная Qwen Chat login page: email/password sign-in и sign-up; публичный documented third-party OAuth/model-provider contract для Free Chat не найден.
+- Проверен официальный Qwen Code OAuth source `QwenLM/qwen-code@main`: `/api/v1/oauth2/device/code`, `/api/v1/oauth2/token`, client ID in source, scope `openid profile email model.completion`, PKCE, refresh, response `resource_url`. Официальная auth документация прямо ограничивает этот flow Plus/Pro subscription и доступом Qwen Code/Agent. Content generator использует DashScope OpenAI-compatible provider и `resource_url`. Это не Qwen Chat Free и не было использовано как замена.
+- Проверены поисковые результаты по неофициальным Qwen web API прокси: они используют приватные web-app v2 endpoints, browser token/cookies and WAF/browser-dependent transport. Это не documented stable consumer inference contract; никакие cookies/token values не извлекались, WAF/security tests не проводились, prompt не отправлялся.
+- Результат: Qwen Chat Free product подтверждён; публичный visitor catalog подтверждён; DSH-compatible documented consumer Free inference/auth route не подтверждён. Paid Qwen Code Plus/Pro OAuth отмечен как adjacent separate product route, not Qwen Chat integration. Qwen provider остаётся investigated / technical integration blocker, не "product unavailable" и не implemented.
+- Создан audit `docs/session-log/2026-12-10-qwen-chat-free-account-route-audit.md`, commit `2ae486344de02e1ece9bb6629c0e80645d4cb210`.
+- Updated matrix, commit `460ab275f8b7e20ebc58bb52073948ab964c3726`.
+- Added superseding update to historical Qwen status, commit `be8bbd426382af25f36a6bc4160613bdfd3a8fc8`.
+- Updated account-plan research, commit `0e6e9098770ecc46cc0dc94d660a7d3957fe99c3`.
+- Updated project context, commit `f5727138f34674ac8e17a24f1d462a695bb46ab1`.
+- No source/runtime code, device, credentials, cookies, account settings, network, region, timezone, APK or CI changed/run. No live model prompt or quota-consuming request.
+- Next step: begin Claude account-based technical route research, without reopening the user's closed terms discussion.
