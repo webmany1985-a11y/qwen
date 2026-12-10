@@ -4388,3 +4388,16 @@ Detailed source review and recommendation are recorded in `DSH-ACCOUNT-PLAN-UNIV
 - DeepSeek: first-party Harness account auth uses unified account login and `x-dsh-auth-token`, but Harness Terms require prepayment to the DeepSeek Open Platform for default model services. This is not the free DeepSeek consumer Chat quota. Keep separate as optional prepaid Open Platform account route only; do not reverse-engineer web cookies/private endpoints.
 
 Updated full research document with source links and a Qwen Serve mock-only implementation candidate. Research commit: edf1ec48e08b74694817ec76a0de2e10face507f.
+
+
+## 2026-12-10 — Latest continuation checkpoint (read before any future work)
+
+The full context recovery and R34 audit is preserved in `docs/session-log/2026-12-10-1921Z-context-recovery-and-r34-audit.md`. It supersedes any stale handoff that stops at 2026-12-09. Current branch HEAD at capture: `c888b22d1508341109671d64d18c16d977a72296`.
+
+Critical distinction: the installed device package was confirmed as versionCode `12101931`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-58487ab654a0`. Diagnostic APK workflow #752 / run `48577268658` built a different APK, versionCode `12102319`, SHA-256 `1547b7de4d5ba4cb612edc1c0327beeb5361db845fe6ceaeb2e2dc1a570106ad`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-eb9a27d3400e`, artifact ID `16423626922`; it has not been confirmed installed.
+
+Fresh R34 ACP evidence: auth succeeds, then Antigravity returns HTTP 429 `Individual quota reached`; FetchConfig independently returns HTTP 403 `PERMISSION_DENIED`, detected location BY. Checked logs have no `unknown component` or `failed to construct executor`, but also no `tools/list` / `tools/call`; do not claim MCP tool round-trip. Latest diagnostics ZIP: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261210-151231.zip`, integrity passed.
+
+The direct Gemini OAuth adapter was implemented experimentally but it read the Antigravity CLI credential and called Antigravity endpoints with `ideType: ANTIGRAVITY`; it was not an AI Plus-specific backend. Phone HTTP 200/model catalog results did not prove entitlement or generation. Production runtime removal is commit `e83a579cac03bae8e11528f430d2e843fa8ba512`; do not restore the raw token proxy as production.
+
+User-approved scope is provider-neutral account-plan integration for Gemini, Qwen, Claude, ChatGPT and DeepSeek, without substituting API keys/Cloud billing. Qwen Serve Plus/Pro mock-only adapter is the strongest new prototype candidate; ChatGPT SIWC is still nonfunctional. Do not touch Codex unless the user explicitly reverses the earlier instruction. Keep the existing rules: no APK installation or phone setting changes without explicit approval; no region/VPN/timezone changes; no APK per hypothesis; real provider response and MCP tool call are required for acceptance.
