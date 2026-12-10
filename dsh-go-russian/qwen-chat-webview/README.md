@@ -100,3 +100,21 @@ UI selector and browser-flow research referenced
 an MIT-licensed project last updated 2026-06-02. This DSH bridge is a separate
 visible-WebView implementation; it does not import that gateway's runtime or
 use its private/network inference path.
+
+
+## Latest focused CI result — 2026-12-10
+
+<badge>PASS</badge> Run #48658056270 on commit
+\`17dd2c265ffaa1b6f56826ce2a3939dc126bbfef\` completed successfully:
+- all 113 ordered patches and Qwen source transform applied;
+- Node 22 OAuth/SIWC regressions passed;
+- Node 24.22.1 parity tests passed;
+- unified provider diagnostics regressions passed;
+- Qwen protocol test passed, compiling the runtime, WebView host, session page,
+  provider page, and app entry point;
+- Russian localization regressions passed.
+
+All Android runtime, APK packaging, APK verification, and upload steps were
+skipped. This is a source/Flutter test pass only; live Qwen sign-in, actual
+model response, streaming behavior on Android, and cancellation remain
+unverified.
