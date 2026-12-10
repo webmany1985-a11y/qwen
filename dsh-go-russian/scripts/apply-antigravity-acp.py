@@ -1236,6 +1236,8 @@ for path, marker in (
     (sessions_path, 'await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)'),
     (sessions_path, 'if (b.cleanup)'),
     (sessions_path, 'pending.resolve(unavailable())'),
+    (sessions_path, 'b.trustedAcpIds.add(u.toolCallId)'),
+    (sessions_path, 'b.trustedAcpIds.has(u.toolCallId)'),
     (sessions_path, "this.deadline(b, this.config.toolTimeoutMs, 'ACP_TOOL_TIMEOUT')"),
     (bridge_path, 'this.onCall({'),
     (installer_path, 'OFFICIAL_SHA256'),
