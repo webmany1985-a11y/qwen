@@ -4128,3 +4128,38 @@ This is the current controlling instruction for the Gemini work and supersedes n
 - The handoff file and current GitHub project context contain extensive Gemini/Antigravity work, but the exact Qwen prompt itself has not yet been located in the inspected project files or code-search results. Do not invent its wording. Continue searching the available conversation/project artifacts and commit history for the original prompt/task and the assistant's subsequent independent continuation. If the prompt is not preserved anywhere accessible, state that precisely rather than fabricating it.
 - Diagnostic APK work was a detour after the Gemini access/usage method was already being worked on. Existing diagnostic artifacts may be consulted as evidence, but no diagnostic-only APK, new telemetry, or diagnostic feature work is authorized or wanted.
 - Do not change source, runtime, device, account, region, or VPN while reconstructing the history. First produce a factual recovery report: exact Qwen task if found; what Qwen returned/failed to do if recorded; what the assistant then implemented; commits/files; current state; remaining work. Only after that, propose the next implementation steps for Google AI Plus with all viable approaches considered.
+
+
+## 2026-12-10 — КОНТРОЛИРУЮЩАЯ ЦЕЛЬ: довести Gemini + Google AI Plus до реальной работы в DSH
+
+Эта запись сделана по прямому указанию пользователя и ПОЛНОСТЬЮ заменяет прежние формулировки о том, что после восстановления истории нужно отдельно ждать согласования, а также любые промежуточные задачи про Qwen.
+
+### Главная цель
+Самостоятельно продолжать разработку DSH до фактически работающего Gemini в DSH с использованием именно пользовательской подписки **Google AI Plus**. Цель считается достигнутой только после подтверждения полного реального сценария: вход/доступ, запрос Gemini, получение ответа и корректная работа нужного DSH-инструментария там, где он вызывается. Успешная сборка, OAuth или появление модели в каталоге сами по себе не являются завершением.
+
+### Выбранная основа
+- Основой дальнейшей работы является собственная реализация ассистента после ответа Qwen: Android OAuth handoff-команды `antigravity-login`, `antigravity-login-finish`, `antigravity-login-cancel`; патчи ACP 0.3.8; private browser URL handoff; serviceAccessVerified gating; сохранение `selectThinkingLevel(... reasoningEffort ...)`; DSH MCP bridge и отдельные ограниченные ACP agents.
+- Не возвращаться к варианту Qwen с единым `login(signal)` как к основной архитектуре и не заменять им уже реализованный Android browser handoff без доказанной необходимости.
+- Qwen больше не является участником или объектом задачи. Не тратить время на восстановление его промпта/оценку его ответа. Работа ведётся самостоятельно от текущего кода и проверяемых артефактов.
+
+### Что установлено о неудаче R34
+- Установленный R34 runtime был стабилен, ACP-процесс запускался, OAuth/keyring-аутентификация подтверждалась сообщениями `authenticated via keyring` и `authenticated successfully`.
+- Реальные `session/prompt` запросы дошли до Antigravity backend, но завершились `ResourceExhausted / HTTP 429 / Individual quota reached`; в логах указывался большой период до сброса квоты. Это отказ квоты Antigravity inference, а не ошибка локальной сборки и не доказательство исчерпания/использования Google AI Plus.
+- Отдельно в raw ACP логах наблюдался Google FetchConfig `PERMISSION_DENIED (403): location not eligible`, detected location `BY`. Это отдельный backend eligibility/config blocker. Не смешивать его с HTTP 429.
+- В R34 свежих логах `tools/list=0`, `tools/call=0`: модель не дошла до выбора инструмента из-за отказа генерации. Поэтому CI MCP bridge smoke не подтверждает live DSH tool call на телефоне.
+- Следовательно, R34 доказал запуск и OAuth Antigravity ACP, но НЕ доказал получение Gemini по Google AI Plus. Antigravity CLI/ACP путь не следует автоматически считать способом расходования Google AI Plus entitlement.
+
+### Инженерные правила
+1. Не выпускать diagnostic-only APK, не добавлять telemetry/diagnostic features ради продолжения расследования. Использовать уже имеющиеся логи/ZIP как доказательства; если информации не хватает — сначала source-level/CI/существующие read-only device checks.
+2. Не менять телефон, аккаунт, credentials, регион, timezone, VPN и сетевые настройки без отдельного прямого разрешения. Не устанавливать APK без явного согласия.
+3. Рассматривать все технически возможные варианты получения Gemini через Google AI Plus — официальные, неофициальные и third-party. Для каждого отделять: реальное использование AI Plus entitlement, техническую реализуемость, требования OAuth/cookies/API, стабильность, риски блокировки/нарушения условий и независимую API-тарификацию. Не отбрасывать только за неофициальность, но не обещать поддержку без доказательств.
+4. Не подменять Google AI Plus Google AI Pro, ChatGPT Plus, Qwen Plus, Google AI Studio API key или Antigravity quota. API key billing и Antigravity quota — отдельные продукты/лимиты, пока не доказано обратное.
+5. Не считать OAuth успехом генерации; не считать модель в picker доказательством entitlement; не считать CI smoke доказательством live device request; не считать tool bridge packaged smoke доказательством live tools/call.
+6. Сначала полностью проверить текущую реализацию ассистента после Qwen и все R34 source/CI/runtime changes. Локализовать причины, подготовить единый функциональный план и исправления. APK — только после полной source/regression/CI проверки и только один финальный пакет.
+7. После каждого существенного действия немедленно обновлять `DSH-SESSION-LEDGER.md` с точными SHA, run/task IDs, путями, результатами и следующим шагом. Этот файл и ledger — обязательная долговременная память проекта; при новом чате сначала читать оба целиком и затем сверять GitHub и телефонный канал.
+
+### Текущая исходная точка для продолжения
+- Repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`.
+- Ветка содержит патчер ACP 0.3.8 с собственной двухфазной Android OAuth handoff реализацией и service-access gate. Последний прочитанный blob патчера: `5e0433bb04a2e9536c4d9b1ea56b871d061b4b6f`.
+- Установленный ранее APK #707 использует runtime generation R34; его диагностический ZIP от 2026-12-10 был прочитан, settings.json не открывался.
+- Следующий шаг: аудит точных source commits и CI для реализации R34; затем разбор полного протокола Antigravity ACP/Google entitlement и исследование всех viable Google AI Plus access paths. Отдельно проверить в текущем патчере потенциальные дефекты handoff/session lifecycle и соответствие фактическому upstream 0.3.8. Не менять код до фиксации baseline и тест-плана.
