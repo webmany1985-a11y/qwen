@@ -1358,3 +1358,16 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - No APK build/install, device task, account/credential change, region/timezone/network/VPN change, or Codex request was made.
 - Next: inspect current read-only phone evidence and the exact token-endpoint diagnostic fields available there; do not claim new fingerprints exist on the installed R34 app unless the logs prove it. Continue source-level investigation of the initial `invalid_grant` independently of the retry callback fix.
 
+
+
+## 2026-12-10T21:35:43.878Z — Qwen Chat route audit committed; WebView bridge selected as next prototype
+
+- Re-read the uploaded controlling roadmap and the repository copy. The provider order remains ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → Account Runtime Gateway.
+- ChatGPT Free has a documented SIWC plan-inference eligibility blocker. Paid Plus/Pro is still unverified because no eligible paid-account evidence is available. The previously observed invalid_grant remains a separate unclassified issue. Codex was not used.
+- Gemini independent AI Plus inference remains blocked by consumer Gemini CLI deprecation, the Ultra-only/allowlisted third-party pilot and the Antigravity BY gate. Public third-party web wrappers found in research rely on private browser RPC/session material or anti-bot fingerprint techniques; no safe independent account route was established.
+- Inspected official Qwen app listing id 6757738627: it advertises Lite/Plus/Pro and 400/2,000/10,500 monthly credits. The linkage of these mobile-app plans to the exact chat.qwen.ai web entitlement is not yet verified. Qwen Code Plus/Pro OAuth is an adjacent Code/Agent product and is not accepted as Qwen Chat.
+- Inspected yuga-hashimoto/qwen-chat-gateway main bb47eedfe97cb4590077c9ed02df00d592e782b2 (MIT; last commit 2026-06-02). It drives the visible web UI with manual login, but is desktop-only, static-model, non-streaming, lacks cancellation and does not report plan/quota. Source details and proposed Android adaptation are in docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md.
+- Confirmed DSH Android has webview_flutter, JavaScriptChannel and a root Stack host point; DSH custom provider transport is OpenAI Chat Completions with streaming/cancellation. Next candidate: DSH-native visible WebView + loopback-only HTTP/SSE bridge, keeping cookies inside WebView and never using private inference endpoints or anti-bot bypass.
+- Documentation commit: e51baeb12e76f7fddfe63000e01ecf54dddeb6d4. Files added/updated: docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md; docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md; DSH-PROJECT-CONTEXT.md.
+- Branch HEAD before ledger checkpoint: e51baeb12e76f7fddfe63000e01ecf54dddeb6d4. No source/runtime code, CI, APK, device, account, credential, region, timezone, network or VPN was changed. No live Qwen prompt or quota-consuming request was issued.
+- This is research/documentation only, not a working Qwen adapter. Next: implement the DSH-native WebView bridge with test coverage, then one focused CI run; no APK install without explicit approval.
