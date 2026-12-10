@@ -511,3 +511,8 @@ R34 runtime перешёл в ready; после его запуска в engine.
 Provider snapshot из архива создан в 2026-12-10T09:09:31Z и устарел относительно ACP-логов: он ошибочно помечает Gemini как неавторизованный. В нём нет успешной авторизации ChatGPT/Claude: Claude — 7 неуспешных попыток; ChatGPT SIWC — многочисленные callback/token-exchange failures и timeouts, успешный grant не зафиксирован; Qwen не наблюдался. Новых OAuth-процессов и запросов модели от имени пользователя не запускалось. Отдельные 403 на DeepSeek /auth-api/v0/users/current относятся к account/profile endpoint; список из 2 моделей при этом загружался, это не объясняет Gemini 429. ZIP содержит app-evidence.json с 40 событиями OtherError без stack; отдельного app-errors.json в архиве нет.
 
 Текущая подтверждённая точка: R34 установлен и runtime стабилен; ACP auth проходит; генерацию Gemini блокирует individual quota; прежние unknown component/executor ошибки не воспроизводятся; live tool-call на телефоне ещё не подтверждён. R34 release page (не прямой APK): https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-48504639850
+
+
+### CI update — 2026-12-10 09:30Z
+
+Runtime-only run 48515134384 on source commit c367fb64fdd17755720434e83979fed07ac2ad87 has successfully applied all 113 patches and passed the Antigravity model metadata, OAuth/SIWC, runtime-Node parity, unified provider-diagnostics, and Russian localization regression tests. The run is currently in the arm64 Android runtime build step. Its commit message is [runtime-only], so APK build, upload, and release steps are intentionally skipped. The new diagnostic parser is source-validated; it is not yet included in the installed R34 APK.
