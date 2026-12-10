@@ -37,6 +37,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
   bool _providerEnabled = false;
   bool _restoring = false;
   bool _pageLoaded = false;
+  Completer<void>? _pageLoadCompleter;
   String? _error;
 
   bool get isActive => _active;
@@ -64,6 +65,8 @@ class QwenChatWebRuntime extends ChangeNotifier {
 
   void onPageFinished(String url) {
     _pageLoaded = true;
+    final completer = _pageLoadCompleter;
+    if (completer != null && !completer.isCompleted) completer.complete();
     notifyListeners();
   }
 
@@ -112,7 +115,11 @@ class QwenChatWebRuntime extends ChangeNotifier {
         onError: (Object error) => setPageError('Локальный шлюз: $error'),
       );
       _active = true;
+      _pageLoaded = false;
+      _pageLoadCompleter = Completer<void>();
       await controller.loadRequest(Uri.parse('https://chat.qwen.ai'));
+      await _pageLoadCompleter!.future.timeout(const Duration(seconds: 45));
+      await checkLogin();
     } catch (error) {
       await _stopServer();
       _error = 'Не удалось запустить Qwen WebView: $error';
@@ -170,8 +177,11 @@ class QwenChatWebRuntime extends ChangeNotifier {
 
   Future<void> enableProvider() async {
     if (!_active) await start();
-    if (!_signedIn && !await checkLogin()) {
-      throw StateError(_error ?? 'Сначала войдите в Qwen Chat.');
+    if (!_signedIn) {
+      final signedIn = await checkLogin();
+      if (!signedIn) {
+        throw StateError(_error ?? 'Сначала войдите в Qwen Chat.');
+      }
     }
     final backend = _ref.read(providerBackendProvider);
     if (backend == null || !backend.isLocal) {
@@ -346,6 +356,8 @@ class QwenChatWebRuntime extends ChangeNotifier {
     }
 
     final pageStatus = await _pageStatus();
+    _signedIn = pageStatus == 'ready';
+    notifyListeners();
     if (pageStatus != 'ready') {
       final status = pageStatus == 'challenge'
           ? HttpStatus.forbidden
