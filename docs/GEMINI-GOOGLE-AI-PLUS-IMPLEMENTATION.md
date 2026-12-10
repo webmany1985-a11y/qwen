@@ -1,5 +1,18 @@
 # Gemini + Google AI Plus — implementation handoff
 
+## CURRENT DECISION — 2026-12-10: Antigravity is not the target
+
+**Status: BLOCKED.** The controlling requirement remains Google AI Plus/account-plan inference in DSH without Antigravity entitlement, Antigravity quota, or Antigravity-only location restrictions. Antigravity ACP/MCP is retained only as diagnostic history. Do not continue it as the selected Gemini provider implementation.
+
+The earlier token-first research direction does **not** authorize extracting/reusing credentials from Antigravity or Gemini CLI, calling their private model endpoints, or reusing another partner's OAuth client. Only a Google-supported OAuth client + entitlement contract explicitly available to DSH and Google AI Plus would qualify. On 2026-12-10 no such route was identified:
+- Antigravity ACP uses Antigravity's backend and was denied by server-side BY location eligibility (403); prompt attempts separately hit Individual quota reached (429).
+- The discovered token store and HTTP 200 catalog were Antigravity-specific; currentTier/paidTier values were not obtained and no direct-token prompt was run.
+- Google's AI Ultra third-party pilot excludes AI Plus/Pro and DSH; partner OAuth credentials are client/allowlist-specific.
+- AI Studio plan linking does not expose AI Plus quota to external developer usage. Gemini API/Vertex are separate billing and are not substitutes.
+
+Preserve prior ACP code, tests, CI and phone logs as historical evidence only. Do not restore the raw token proxy, bypass location gates, or build another APK for this route. Full evidence and contradiction audit: `docs/session-log/2026-12-10-gemini-antigravity-exclusion-correction.md`.
+
+
 Last verified: 2026-12-10. This is the dedicated continuation note for the controlling DSH goal. Read together with `DSH-PROJECT-CONTEXT.md` and `DSH-SESSION-LEDGER.md` before any future work.
 
 ## Goal
