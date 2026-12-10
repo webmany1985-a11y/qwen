@@ -1,0 +1,50 @@
+name: Claude Agent ACP validation
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - .github/workflows/claude-agent-acp-validate.yml
+      - dsh-go-russian/tests/smoke-claude-agent-acp.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  claude-acp:
+    name: Claude ACP on Linux ARM64 and x64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+          - runner: ubuntu-24.04
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pinned ACP adapter without its duplicate bundled CLI
+        run: npm install --global --omit=optional @agentclientprotocol/claude-agent-acp@0.116.0
+      - name: Install pinned native Claude Code CLI
+        run: npm install --global @anthropic-ai/claude-code@2.1.337
+      - name: Verify native binaries and runtime versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "CLAUDE_CODE_EXECUTABLE=$(command -v claude)" >> "$GITHUB_ENV"
+          echo "CLAUDE_CLI_VERSION=$(claude --version)" >> "$GITHUB_ENV"
+          test "$(claude-agent-acp --version)" = "0.116.0"
+          claude --version
+          claude-agent-acp --version
+          node --version
+          node -p "process.platform + '-' + process.arch"
+          test "$(node -p 'process.arch')" = "${{ matrix.arch }}"
+      - name: Verify ACP initialization and subscription login method (no inference)
+        run: node dsh-go-russian/tests/smoke-claude-agent-acp.mjs
