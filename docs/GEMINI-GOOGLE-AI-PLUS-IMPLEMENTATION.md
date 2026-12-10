@@ -64,3 +64,7 @@ Google AI Developer forum answer on subscription quota vs Gemini API: https://di
 - Never treat OAuth, model listing, a successful build, or bridge-only smoke as a working Gemini result.
 - No diagnostic-only APKs/telemetry; no device/account/region/VPN changes without explicit permission.
 - Append every meaningful action and exact result/commit/run/task ID to `DSH-SESSION-LEDGER.md`, and update `DSH-PROJECT-CONTEXT.md` when the controlling goal or architecture changes.
+
+
+## Model access specifics for Google AI Plus
+The current official Antigravity model table https://antigravity.google/docs/models/ says the Free & Google AI Plus cohort has Gemini 4 Hydrogen. Gemini 3.8 Flash was only available to that cohort until 30 November 2026 and is no longer included as of this handoff date (10 December 2026). Gemini 4 Neon and Gemini 4 Carbon require paid Google AI Pro or Ultra; Orchestrator is also unavailable on AI Plus. Plus and Free share the same weekly Antigravity quota; there is no Plus-specific five-hour refresh or overage-credit allowance. DSH should use server-default/Gemini 4 Hydrogen for AI Plus and must not expose Pro/Ultra-only models if the ACP catalogue unexpectedly includes them. First verify the actual pinned CLI/account model selector before implementing any filter; avoid hardcoding stale model names without tests.
