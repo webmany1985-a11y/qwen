@@ -4379,3 +4379,12 @@ Official Qwen Code source review found a stronger route than a raw ACP child:
 User clarification recorded: ChatGPT SIWC has NOT yet worked. The previous working shared Codex path consumed Codex allowance; ChatGPT login is now separate but its dedicated SIWC mechanism still fails. Do not count it as functional until an actual request proves ChatGPT plan quota attribution independently from Codex.
 
 Detailed source review and recommendation are recorded in `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`; update commit: b29300c3f62eaf1ce853ff38f0e25c834365ce8d.
+
+
+## 2026-12-10 — Current official constraints across Gemini, Claude and DeepSeek
+
+- Gemini CLI is no longer the consumer Google AI plan route: current official docs say free individual and Google AI Pro/Ultra moved to Antigravity CLI on 2026-06-18; Gemini CLI is now Enterprise Code Assist and Google AI Plus is not supported there. Antigravity Terms prohibit raw model proxying and use of its OAuth credentials outside the official runtime, while allowing unmodified ACP UI wrapping or headless CLI as a tool/subagent. The existing DSH provider plugin maps ACP into a model route and itself documents this terms-risk. Do not present it as risk-free; safer product shape is a native Antigravity runtime/tool surface.
+- Claude: Anthropic's current legal page forbids third-party Claude.ai OAuth/token collection/proxying. Unmodified Claude Code may be run in third-party products only under Commercial Terms and with user-owned auth, with the binary and built-in auth methods unmodified. Consumer Claude Code docs explicitly cover Pro/Max/Ultra and org plans; Free eligibility is not established. Existing DSH Claude launcher is terminal-only, not a model adapter. Do not build a DSH-owned Claude subscription token bridge.
+- DeepSeek: first-party Harness account auth uses unified account login and `x-dsh-auth-token`, but Harness Terms require prepayment to the DeepSeek Open Platform for default model services. This is not the free DeepSeek consumer Chat quota. Keep separate as optional prepaid Open Platform account route only; do not reverse-engineer web cookies/private endpoints.
+
+Updated full research document with source links and a Qwen Serve mock-only implementation candidate. Research commit: edf1ec48e08b74694817ec76a0de2e10face507f.
