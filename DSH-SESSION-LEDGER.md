@@ -693,3 +693,37 @@ Audited the top-level workflow comment against the actual Publish direct APK dow
 - Diagnostic code review of `dsh-go-russian/scripts/apply-provider-auth-diagnostics.py` confirms the ACP allowlist currently emits token-source warning, quota exhausted, browser/sign-in/OAuth URL, authentication, session, and initialize counters. It does not classify the observed FetchConfig `PERMISSION_DENIED / location not eligible` warning. This is a concrete diagnostic coverage gap: add a sanitized region-eligibility event counter and expose it separately from prompt-generation quota failures, while retaining CCPA-fallback context. Do not infer this FetchConfig refusal is the cause of the Gemini 429.
 - Current functional conclusion from the ZIP plus raw ACP snapshot: #707 launches correctly; Gemini authenticates at ACP level but is blocked at generation by account quota; old executor/component registry errors are absent in the captured post-install evidence; actual tool execution remains unproven (raw ACP snapshot has tools/list=0 and tools/call=0); Claude and SIWC have repeated auth-stage failures; Qwen Chat has no observed integration events; DeepSeek catalog loads models while account-profile endpoint returns 403.
 - Read-only ZIP tasks: `dsh-read-post-r707-zip-provider-and-engine-details-20261210t122145z` (providers report) and `dsh-read-post-r707-zip-engine-retry-20261210t122224z` (engine counts/context) both completed `ok`. No settings, credentials, or tokens were read; no device settings were changed and no prompts/OAuth/tool calls were initiated by these inspection tasks.
+
+
+## 2026-12-10 — CONTROLLING GOAL: Gemini + Google AI Plus; continue assistant's post-Qwen implementation
+
+User explicitly directed that Qwen is no longer relevant; do not continue Qwen prompt recovery or discuss Qwen as a workstream. Continue independently from the assistant's implementation described in the post-Qwen source audit. The objective is a genuinely working Gemini in DSH using the user's Google AI Plus subscription, not merely OAuth, model listing, or CI success.
+
+### Baseline facts and R34 failure
+- Current working branch: `dsh-go-russian-integration`; repository: `webmany1985-a11y/qwen`.
+- Latest fetched patcher blob during this audit: `dsh-go-russian/scripts/apply-antigravity-acp.py`, blob SHA `5e0433bb04a2e9536c4d9b1ea56b871d061b4b6f`. It pins ACP 0.3.8 at upstream commit `62be14f86eef3f3805fdb1dee86072eec6faf5fa` and includes custom two-phase Android login commands, browser URL file handoff, serviceAccessVerified gating, thought-level forwarding, diagnostics and restricted MCP agent handling.
+- R34's installed runtime was alive and ACP authenticated successfully via keyring. Actual `session/prompt` reached Antigravity backend but failed with `ResourceExhausted / HTTP 429 / Individual quota reached`, with server-reported quota reset interval of roughly 116h52m at the captured timestamp. This is the proximate cause of no generated Gemini answer on that R34 test. It is an Antigravity inference quota, NOT proof that Google AI Plus entitlement was used or exhausted.
+- A separate raw ACP Google FetchConfig response reported `PERMISSION_DENIED (403): location not eligible`, detected location `BY`. Keep this distinct from the inference 429; both can block the Antigravity route at different stages.
+- R34 prompt logs had `tools/list=0`, `tools/call=0`: the model did not reach tool selection because prompt generation was rejected. Packaged/CI MCP smoke is not live device tool-call evidence.
+- Therefore R34 validated runtime startup and Antigravity OAuth, but did not validate a usable Gemini response or use of Google AI Plus. Do not equate Antigravity CLI/ACP with Google AI Plus entitlement.
+
+### Scope and constraints from the user
+- Consider every technically viable way to use Google AI Plus with Gemini, including unofficial/third-party approaches. For each, distinguish entitlement actually consumed, feasibility, stability, account/terms risk, and separate API billing. Do not discard solely for being unofficial; do not promise unverified support.
+- Do not substitute Google AI Pro, ChatGPT Plus, Qwen Plus, Google AI Studio API key, or Antigravity quota for Google AI Plus.
+- Qwen is out of scope. Use the assistant's own post-Qwen implementation as the starting architecture; preserve its Android browser handoff unless evidence demonstrates a defect requiring change.
+- No diagnostic-only APKs or telemetry work. Existing diagnostics may be evidence. No device/account/credential/region/timezone/VPN/network changes and no APK installation without explicit permission.
+- Complete source, regression, runtime and CI audit before any single final APK. Build success, OAuth, model picker, or bridge smoke alone are not acceptance.
+
+### Next engineering steps
+1. Establish exact current branch HEAD, source commits, R34 workflow/run/release and packaged manifest; map the implementation's provenance and changes from its pre-R34 base.
+2. Audit the entire ACP 0.3.8 patch path and Android command/browser handoff end-to-end: command registration/invocation, URL file permissions/lifecycle, Flutter watcher/open/callback, finish/cancel, ACP process reset, login state, keyring persistence, service-access gate, model catalogue updates, reasoning/thought_level, MCP tool sessions/allowlists. Compare patched source against exact pinned upstream 0.3.8, not stale 0.3.7 assumptions.
+3. Separate Google authentication, FetchConfig/FetchLicenses eligibility, model discovery, inference quota, and MCP tool execution into independent protocol stages. Identify exactly which Google backend is called and what credential/entitlement it accepts.
+4. Research and test all plausible Google AI Plus-compatible access routes; verify whether any third-party flow actually consumes AI Plus subscription entitlement rather than Antigravity's separate quota or API-key billing. Include unofficial routes with explicit risk analysis.
+5. Implement only evidence-backed functional fixes; add regression tests for real failure boundaries; run source/CI checks without diagnostic APK. Prepare one final device acceptance plan after CI is green.
+
+### Audit actions recorded in this session
+- Re-read uploaded project handoff `DSH-FULL-PROJECT-MEMORY-2026-12-09 (1).md`; Files search was attempted first but the file was not indexed in Files, so the exact mounted upload was inspected read-only. Historical checkpoints confirm R34 ACP auth success + HTTP 429 Individual quota and separate Google FetchConfig 403 LOCATION_NOT_ELIGIBLE BY.
+- Re-fetched active branch patcher; blob SHA above. Inspected its two-phase `beginLogin/finishLogin/cancelLogin` command patch, `serviceAccessVerified`, `selectThinkingLevel`, DSH MCP agent/session changes. No source/device changes made in this audit.
+- The current patcher has not yet been proven defect-free merely by source inspection. Continue with targeted source diff and tests before changing it.
+
+Next step: reconstruct exact R34 source commit/workflow and run a systematic static/protocol audit of the existing implementation, then evaluate the Google AI Plus entitlement paths. Do not ask the user to repeat the subscription or project background.
