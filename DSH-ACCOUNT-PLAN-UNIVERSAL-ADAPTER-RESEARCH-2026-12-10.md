@@ -100,17 +100,17 @@ Two different account-plan routes exist and must not be conflated.
 
 **A. Sign in with ChatGPT (SIWC) for open-source apps.**
 - OpenAI documents an open-source flow that dynamically registers the local client, uses PKCE, requests `chatgpt.tokens.use.direct`, and returns an OAuth access token for eligible Responses API requests.
-- It does not require an OpenAI API key or client secret; eligible requests consume the user's ChatGPT plan allowance/credits.
-- The inference transport is still the public `https://api.openai.com/v1/responses` endpoint. This is plan-backed usage, not separate API-key billing.
-- The DSH source already implements this route. First task is a differential audit against the current OpenAI SIWC docs and diagnosis of the existing phone failures.
-- The published SIWC open-source plan-usage docs name eligible paid tiers (including Plus/Pro; commercial plan-sharing docs also list Go/Business). Do not assume the Free tier receives the `chatgpt.tokens.use.direct` permission.
+- It does not require an OpenAI API key or client secret; eligible requests use the user's plan-backed Responses allowance/credits.
+- The inference transport is the public `https://api.openai.com/v1/responses` endpoint, not ChatGPT private `backend-api` routes.
+- DSH already implements this route, including the scope gate. A valid identity token without `chatgpt.tokens.use.direct` must remain identity-only and must never proceed to inference.
+- **Free eligibility correction (10 Dec 2026):** OpenAI's current open-source SIWC cookbook explicitly describes plan usage for eligible Plus and Pro users and says a Plus or Pro account is required to test the flow. The current Help Center says anyone can sign in, while plan sharing for commercial apps is Go/Plus/Pro; its separate statement that supported open-source tools remain available to all users does not establish that Free accounts receive plan-backed inference. Therefore Free identity sign-in may be possible, but Free `chatgpt.tokens.use.direct` inference is not documented or proven. Do not promise it or bypass the missing scope.
+- For DSH's requested ChatGPT Free inference, mark the route **BLOCKED / NOT ESTABLISHED** until OpenAI explicitly documents Free plan usage for open-source clients or an authorized Free account actually receives the direct scope and completes a Responses request.
 
-**B. Official Codex CLI / app-server.**
-- OpenAI currently documents Codex as included in ChatGPT Free and Go as well as paid plans, with plan-dependent usage limits.
-- DSH already has a Codex terminal launcher using the user's own ChatGPT sign-in.
-- A provider adapter can be built around the official `codex app-server` JSON-RPC protocol, letting the unmodified Codex runtime own login, refresh, plan quota, model access, and session lifecycle. For Free accounts this is the preferred candidate to test; do not extract the Codex token store and do not conflate this with the direct SIWC plan-sharing route.
+**B. Official Codex CLI / app-server — explicitly excluded.**
+- Codex app-server is a separate product/runtime and is not an acceptable substitute for ChatGPT Free SIWC. The user explicitly instructed DSH not to touch Codex; previous Codex use consumed Codex allowance and did not prove general ChatGPT Free allowance.
+- Keep the existing launcher as historical code only. Do not build, launch, test, or use Codex app-server; do not read its token store or route ChatGPT requests through it.
 
-**Status:** Strong candidate. Prioritize SIWC repair for eligible paid accounts and official Codex app-server for the Free-tier route.
+**Status:** SIWC remains a candidate for eligible paid accounts, with existing OAuth failures still unresolved. ChatGPT Free plan inference is not established by current public documentation; preserve identity-only state if a Free user signs in without the direct scope. Codex remains excluded.
 
 Official references:
 - https://developers.openai.com/siwc/token-sharing-open-source
@@ -194,7 +194,7 @@ The local gateway should not expose a network listener by default. First impleme
 
 1. **Freeze baseline and audit all existing provider paths.** Record exact package versions, current auth status, runtime entry points, and distinguish `openai-siwc`, `openai-codex` (excluded), `anthropic`, `deepseek-account`, and Antigravity ACP. No phone-side state changes.
 2. **Gemini.** Complete official Antigravity ACP source/runtime checks, DSH MCP round-trip, cross-provider history, and then real generation/stream/cancel/quota attribution only when service eligibility and quota permit. Do not use a raw token proxy or bypass region gates.
-3. **ChatGPT Free.** Continue the dedicated SIWC path and verify Free-plan inference entitlement and quota attribution. Do not switch to Codex or consume Codex allowance.
+3. **ChatGPT Free.** Current OpenAI OSS SIWC docs do not document Free plan-backed inference; keep it blocked unless the direct scope is actually granted and a real Responses request succeeds. Identity-only sign-in must not trigger inference. Do not switch to Codex or consume Codex allowance.
 4. **Qwen Chat Free.** Keep blocked until Qwen publishes an official permitted third-party interface for its Free consumer account. Do not implement Qwen Code/Serve as a substitute; do not use consumer web cookies, private endpoints, browser automation, WebView, or API billing.
 5. **Claude.** Evaluate the unmodified official Claude Code stream-json adapter only after resolving the Commercial Terms prerequisite; verify Free and paid entitlements separately.
 6. **DeepSeek.** Separate consumer Free Chat from the existing Harness account route, which is tied to prepaid Open Platform balance. Do not treat it as consumer Free inference.
@@ -214,7 +214,7 @@ A provider is not "working" merely because browser OAuth succeeds or models appe
 
 ## Immediate next engineering task
 
-Complete the current Gemini implementation increment: run the packaged ARM64 runtime smoke for the full ACP→MCP→DSH tool round-trip and cross-provider history, then keep real generation/quota attribution separate from the synthetic result. After Gemini source/runtime checks are green, proceed to the ordinary ChatGPT Free route without touching Codex; then Claude Code only after the Commercial Terms prerequisite. Qwen Chat remains blocked and DeepSeek consumer Free remains unproven.
+Complete the current Gemini implementation increment: run the packaged ARM64 runtime smoke for the full ACP→MCP→DSH tool round-trip and cross-provider history, then keep real generation/quota attribution separate from the synthetic result. After Gemini source/runtime checks are green, record ChatGPT Free as blocked unless OpenAI's direct scope proves otherwise; do not touch Codex. Then evaluate Claude Code only after the Commercial Terms prerequisite. Qwen Chat remains blocked and DeepSeek consumer Free remains unproven.
 
 
 ## Cross-provider constraints confirmed from current official documentation
@@ -257,7 +257,7 @@ Current official sources:
 
 For strict "consumer account plan only, no developer API billing" the viable candidate set currently looks like:
 - Qwen Chat Free: blocked; Qwen Code Plus/Pro is a separate product and out of scope.
-- ChatGPT: SIWC direct plan route exists in DSH source but is not yet working; Codex path must remain separately identified and quota attribution verified.
+- ChatGPT Free: SIWC identity sign-in may work, but current OSS plan-usage docs explicitly describe eligible Plus/Pro; Free plan inference not established. Codex is explicitly excluded.
 - Gemini Free/AI Plus: Antigravity runtime only; no raw credential adapter. Existing DSH ACP provider has a terms-risk boundary; prefer native runtime/tool UX until validated.
 - Claude: no custom plan-token adapter; unmodified Claude Code only with Commercial Terms prerequisite, and Free-plan eligibility unconfirmed.
 - DeepSeek: account auth route is prepaid Open Platform, not consumer free-plan quota; no documented consumer Chat OAuth integration.
