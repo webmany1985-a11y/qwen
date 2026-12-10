@@ -4092,3 +4092,8 @@ Additional source audit found the diagnostics provider classifier incorrectly tr
 ### Read-only phone clock/time-sync check — 2026-12-10 10:50Z
 
 Queued and completed command dsh-readonly-clock-state-20261210t104955z in telefon-kanal (read-only; no settings changed). Device output at 2026-12-10T10:50:28Z: UTC system clock 2026-12-10T10:50:28Z, local 2026-12-10T13:50:28+0300, timezone Europe/Minsk, auto_time=1, auto_time_zone=1. Android TimeDetector reports automatic time enabled, network/telephony suggestion origins, and recent NITZ suggestions. The system clock is consistent with the contemporaneous UTC timestamp; no material device clock skew is indicated. This weakens device-time drift as a cause of SIWC invalid_grant, but does not establish the server-side cause. Uptime was about 123h39m.
+
+
+### Provider-classifier separation tests passed — 2026-12-10
+
+Runtime-only run 48528572955 on commit 09b1d980cb932d05e7caeac35004fa5b9917c861 completed SUCCESS. Node 22 and Node 24 OAuth/SIWC regressions, unified provider diagnostics regression tests (including the new Codex-vs-ChatGPT and Qwen Chat-vs-Qwen API negative cases), Russian localization, Android runtime build, ACP provider validation, browser shim, official ACP initialize/authenticate handoff, and DSH auth-bridge smoke all passed. APK packaging and release were intentionally skipped because the commit is [runtime-only]. The classifier correction is source/runtime validated but is not yet included in any published APK; a later full APK build is required to package it.
