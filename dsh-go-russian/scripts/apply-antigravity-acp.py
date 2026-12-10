@@ -1209,8 +1209,26 @@ if adapter_source.count(adapter_catch) != 2:
     raise SystemExit(f"preserve Google login failure across cleanup: expected two login catch blocks, found {adapter_source.count(adapter_catch)}")
 adapter_path.write_text(adapter_source.replace(adapter_catch, adapter_catch_replacement), encoding="utf-8")
 once(errors_path,
-    "        if (error.code === -32601)\n            return acpError('The official ACP server does not support the requested method. Check its version.', 'ACP_METHOD_UNSUPPORTED');\n        return acpError(\\`Official ACP server returned JSON-RPC error \\${error.code}.\\`, 'ACP_RPC_ERROR');",
-    "        if (error.code === -32601)\n            return acpError('The official ACP server does not support the requested method. Check its version.', 'ACP_METHOD_UNSUPPORTED');\n        // Classify only known backend conditions. Never surface raw RPC details,\n        // which may contain account identifiers, URLs, or other sensitive data.\n        let details = String(error.message ?? '');\n        try {\n            details += ' ' + JSON.stringify(error.data ?? {});\n        }\n        catch {\n            // A non-serializable RPC payload is ignored; the generic error remains safe.\n        }\n        const normalized = details.toLowerCase();\n        if (/individual quota reached|resourceexhausted|(?:quota|usage limit).{0,100}(?:exhausted|reached)/i.test(normalized))\n            return acpError('Google Antigravity weekly usage quota is exhausted. Google AI Plus shares the weekly baseline quota with the Free tier; wait for the quota reset before retrying.', 'ACP_QUOTA_EXHAUSTED');\n        if (/location.{0,120}(?:not eligible|not supported|unsupported)|(?:not eligible|not supported).{0,120}location|location_not_eligible/i.test(normalized))\n            return acpError('Google Antigravity reports that the detected location is not eligible for this service. DSH cannot override Google location eligibility; if Google is detecting your location incorrectly, resolve it through official Google support.', 'ACP_LOCATION_NOT_ELIGIBLE');\n        return acpError(\\`Official ACP server returned JSON-RPC error \\${error.code}.\\`, 'ACP_RPC_ERROR');",
+    """        if (error.code === -32601)
+            return acpError('The official ACP server does not support the requested method. Check its version.', 'ACP_METHOD_UNSUPPORTED');
+        return acpError(`Official ACP server returned JSON-RPC error ${error.code}.`, 'ACP_RPC_ERROR');""",
+    """        if (error.code === -32601)
+            return acpError('The official ACP server does not support the requested method. Check its version.', 'ACP_METHOD_UNSUPPORTED');
+        // Classify only known backend conditions. Never surface raw RPC details,
+        // which may contain account identifiers, URLs, or other sensitive data.
+        let details = String(error.message ?? '');
+        try {
+            details += ' ' + JSON.stringify(error.data ?? {});
+        }
+        catch {
+            // A non-serializable RPC payload is ignored; the generic error remains safe.
+        }
+        const normalized = details.toLowerCase();
+        if (/individual quota reached|resourceexhausted|(?:quota|usage limit).{0,100}(?:exhausted|reached)/i.test(normalized))
+            return acpError('Google Antigravity weekly usage quota is exhausted. Google AI Plus shares the weekly baseline quota with the Free tier; wait for the quota reset before retrying.', 'ACP_QUOTA_EXHAUSTED');
+        if (/location.{0,120}(?:not eligible|not supported|unsupported)|(?:not eligible|not supported).{0,120}location|location_not_eligible/i.test(normalized))
+            return acpError('Google Antigravity reports that the detected location is not eligible for this service. DSH cannot override Google location eligibility; if Google is detecting your location incorrectly, resolve it through official Google support.', 'ACP_LOCATION_NOT_ELIGIBLE');
+        return acpError(`Official ACP server returned JSON-RPC error ${error.code}.`, 'ACP_RPC_ERROR');""",
     "classify Google quota and location errors without exposing raw RPC details")
 
 once(adapter_path,
