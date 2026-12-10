@@ -1293,7 +1293,10 @@ once(adapter_path,
         };""",
     "expose ACP client diagnostics")
 
+oauth_adapter_path = adapter_path.parent / "oauth-adapter.js"
 for path, marker in (
+    (oauth_adapter_path, 'export class AntigravityOAuthAdapter'),
+    (oauth_adapter_path, 'getAntigravityAccessToken'),
     (client_path, '[ACP_DIAG] failure stage='),
     (client_path, "'BROWSER'"),
     (client_path, "'HOME', 'PATH', 'TMPDIR'"),
