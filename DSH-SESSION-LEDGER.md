@@ -1434,3 +1434,11 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Workflow commits: \`7a87e19\` (candidate marker), \`d46874a\` (initial Antigravity skip), \`df48dc7\` (scope skips to Antigravity-specific steps only), \`7b3edc9\` (artifact name suffix).
 - Candidate run: #48659035777, head \`2b6f9660c72891cd3c48175a24b286dd08660f73\`. At this checkpoint it is in progress at Flutter setup; no APK artifact or final result exists yet.
 - No installation or device/account interaction is performed.
+
+
+## 2026-12-10T22:16:16Z — Qwen WebView viewport stability fix
+
+- Source review found the hidden WebView was resized to 1×1. That could alter responsive DOM layout and make composer/status selectors unreliable while DSH requests arrive in the background.
+- Reworked \`QwenChatWebViewHost\` in commit \`0af35bd836863b39c1d062d773376028e16354dd\`: WebView now retains the full-screen viewport at all times, is transparent/non-interactive while hidden, and uses a separate small status panel while busy. Opening it makes it interactive without changing the page viewport.
+- The in-progress candidate run #48659035777 was started before this fix and contains the old 1×1 host. Do not distribute or install that artifact even if the build succeeds.
+- A fresh \`[qwen-integration]\` candidate build must include \`0af35bd\` before any manual device validation.
