@@ -12,6 +12,10 @@
 
 **Qwen correction:** target — Qwen Chat Free, не Qwen Code. Qwen Code/Serve source audit остаётся историческим сравнением и не является задачей реализации. Qwen Chat blocked до официального разрешённого Free third-party interface. Не создавать Qwen Code adapter.
 
+## Runtime-only packaged validation queued
+
+Commit `2871feae7c2bbd8b24a893c79b79b7612613307d` triggers DSH Go workflow #762 / run `48614688926` with `[runtime-only]`: validate the packaged ARM64 runtime and execute the new ACP→MCP→DSH round-trip smoke; APK packaging and publication are skipped. Also queued ACP validation #123 / `48614688918` and package inspection #127 / `48614689026`. Track these to completion before advancing to ChatGPT Free implementation.
+
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
 **Эта секция имеет приоритет над более ранними Gemini-only формулировками ниже.** Обязательная цель — account-based интеграция всех пяти семейств: Gemini, Qwen, Claude, ChatGPT и DeepSeek. Для каждого отдельно исследовать бесплатные аккаунты и платные планы, если они существуют. Использовать entitlement/квоты собственного аккаунта через поддерживаемый provider-native runtime; не подменять основной маршрут developer API keys, API billing или Cloud billing.
