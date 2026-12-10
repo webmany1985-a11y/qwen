@@ -70,6 +70,7 @@ try {
   assert.equal(models[0].id, 'server-default');
   assert.ok(models.some((item) => item.id === 'gemini-4-neon'));
   assert.equal(adapter.diagnostics().paidTierId, 'fixture-plus');
+  assert.equal(adapter.diagnostics().authSource, 'antigravity-oauth-token-file');
 
   const resolved = await adapter.resolveModel('antigravity-oauth', 'server-default');
   assert.equal(resolved.id, 'server-default');
