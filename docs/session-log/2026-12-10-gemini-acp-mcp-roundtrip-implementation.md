@@ -49,6 +49,12 @@ Changes made:
 
 The test is deliberately not an APK request. It does not modify the phone, launch a browser, authenticate a Google account, bypass BY eligibility, or spend model quota. It only validates the adapter's synthetic ACP/MCP lifecycle and history projection.
 
+## Packaged runtime gate
+
+- Added an explicit mandatory-gate comment to the ACP patcher; commit `2871feae7c2bbd8b24a893c79b79b7612613307d`.
+- Triggered DSH runtime-only workflow #762 / run `48614688926` on that commit. It is queued at the time of this update. The commit marker is `[runtime-only]`, so APK packaging/publication is skipped. This run must prove that the exact ARM64 runtime build includes and executes the new round-trip smoke.
+- The same commit also queued ACP validation #123 / run `48614688918` and pinned package inspection #127 / run `48614689026`.
+
 ## Next actions
 
 1. Verify the triggered runtime-only CI. If the new test fails, fix the actual source/test mismatch and rerun runtime-only CI; do not make an APK.
