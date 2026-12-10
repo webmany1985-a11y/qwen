@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Context } from '@deepseek-ai/cordis';
@@ -170,11 +172,14 @@ createInterface({ input: process.stdin }).on('line', (line) => {
 process.stdin.on('end', () => process.exit(0));
 `;
 
+const fakeHome = await mkdtemp(join(tmpdir(), 'dsh-acp-mcp-roundtrip-'));
+const fakeServerPath = join(fakeHome, 'fake-acp-server.mjs');
+await writeFile(fakeServerPath, fakeServer, { mode: 0o600 });
 const context = new Context();
 const runtime = new LocalSubprocessRuntime(context);
 const config = resolveConfig({
   command: process.execPath,
-  args: ['--input-type=module', '-e', fakeServer],
+  args: [fakeServerPath],
   requestTimeoutMs: 5000,
   timeoutMs: 15000,
   toolTimeoutMs: 10000,
@@ -246,4 +251,5 @@ try {
 } finally {
   await adapter.dispose();
   await context.fiber.dispose();
+  await rm(fakeHome, { recursive: true, force: true });
 }
