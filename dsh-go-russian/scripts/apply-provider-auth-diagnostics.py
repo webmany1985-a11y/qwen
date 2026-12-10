@@ -359,3 +359,5 @@ replace_once(
 )
 
 print("PROVIDER_AUTH_DIAGNOSTICS_SOURCE_AND_TESTS_APPLIED")
+
+# Trigger a full diagnostic APK build to exercise the corrected ACP manifest validation guard.
