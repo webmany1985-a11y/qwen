@@ -515,3 +515,24 @@ No new mismatch found in callback client binding or host ID persistence. The exi
 Official source: https://developers.openai.com/siwc/token-sharing-open-source/sign-in (especially lines 957–1005). Local pinned source: `app/assets/engine/auth/siwc/oauth.mjs`, `app/assets/engine/auth/siwc/store.mjs`, and `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/SiwcStoreBridge.kt`.
 
 Current root-cause conclusion unchanged: the primary first authorization-code `invalid_grant` is not explained by this callback/host audit. Free plan eligibility remains a leading but unproven server-side explanation; no client-side protocol defect has been established.
+
+
+## Current official documentation refresh — 2026-12-10
+
+Rechecked the current OpenAI documentation rather than relying only on the 7 Dec snapshot.
+
+1. OpenAI's open-source SIWC cookbook, dated 28 Sep 2026, explicitly says eligible ChatGPT **Plus and Pro** users can use their plan in an open-source app. It says a Plus or Pro account is needed to test the plan-usage flow. It distinguishes identity sign-in from optional plan-backed inference.
+   - https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt
+2. The SIWC Quickstart likewise describes eligible Plus and Pro users for open-source plan usage.
+   - https://developers.openai.com/siwc/quickstart
+3. The Help Center says anyone can sign in to participating apps, but plan sharing for commercial apps requires Go, Plus, or Pro. It separately says supported open-source tools remain available to all ChatGPT users; this does not explicitly state that Free users receive plan-backed Responses inference.
+   - https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+4. The SIWC error guide says that after a successful token exchange, if a valid ID token is returned without `chatgpt.tokens.use.direct`, the app must retain identity-only sign-in and disable plan inference. It also says not to proceed to inference without that scope.
+   - https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+
+**Updated decision:** ChatGPT Free identity-only sign-in is possible in principle; Free plan-backed inference remains undocumented and unproven for this OSS flow. DSH must not expose the account as inference-capable unless the actual granted token includes `chatgpt.tokens.use.direct` and a real Responses request completes. Do not silently downgrade scopes after the observed first-exchange `invalid_grant`; the official recovery path requires discarding the code and starting a fresh authorization with the issued client ID retained.
+
+**Codex is explicitly excluded by the user.** Do not build, launch, test, or use Codex CLI/app-server as a Free ChatGPT substitute. A prior Codex path consumed Codex allowance and does not prove general ChatGPT Free allowance. The OpenAI Help Center now describes app-shared usage as ChatGPT Work and Codex allowance; this still does not establish a general Free chat allowance for DSH.
+
+This update does not resolve the primary first authorization-code `invalid_grant`. The current evidence supports a blocked/unproven Free inference status, not a proven server-side cause for that particular 400.
+
