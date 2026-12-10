@@ -1071,7 +1071,7 @@ jobs:
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
         uses: actions/upload-artifact@v4
         with:
-          name: dsh-go-1.4.1-russian-arm64-apk
+          name: dsh-go-1.4.1-russian-arm64-apk${{ contains(github.event.head_commit.message, '[qwen-integration]') && '-qwen-candidate' || '' }}
           path: |
             upstream/app/build/app/outputs/flutter-apk/app-arm64-release.apk
             upstream/app/build/app/outputs/flutter-apk/SHA256SUMS
