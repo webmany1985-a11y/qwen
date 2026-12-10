@@ -1,3 +1,4 @@
+# R35 diagnostic APK trigger: ship the quota-aware provider snapshot parser.
 from pathlib import Path
 
 bundle = Path("upstream/app/lib/diagnostics/diagnostics_bundle.dart")
