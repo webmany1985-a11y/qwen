@@ -24,6 +24,6 @@ const failed = makeClient(true);
 await failed.client.cancelAndReset('session-failed');
 const snapshot = failed.client.diagnostics();
 if (snapshot.cancelFailure !== 'ACP_CANCEL_FAILED' || !failed.isClosed()) throw new Error('failed cancellation not diagnosed and reset');
-if (!failed.events.some((event) => event.includes('cancel_failed code=ACP_CANCEL_FAILED reason=ECONNRESET'))) throw new Error('missing precise safe cancellation diagnostic');
+if (!failed.events.some((event) => event.includes('cancel_failed code=ACP_CANCEL_FAILED reason=ACP_DISCONNECTED'))) throw new Error('missing precise safe cancellation diagnostic');
 if (failed.events.some((event) => event.includes('private cancellation detail'))) throw new Error('cancellation diagnostics leaked exception text');
 console.log('ANTIGRAVITY_ACP_CANCEL_DIAGNOSTICS_OK');
