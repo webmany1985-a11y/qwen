@@ -1,5 +1,9 @@
 # DSH — единый контекст проекта для продолжения работы
 
+## ВАЖНО: журнал реально выполненных проверок по пяти направлениям
+
+Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (commit `5801438f3046f33d0fbf63d9127fcbeeed4dcdad`). Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
+
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
 **Эта секция имеет приоритет над более ранними Gemini-only формулировками ниже.** Обязательная цель — account-based интеграция всех пяти семейств: Gemini, Qwen, Claude, ChatGPT и DeepSeek. Для каждого отдельно исследовать бесплатные аккаунты и платные планы, если они существуют. Использовать entitlement/квоты собственного аккаунта через поддерживаемый provider-native runtime; не подменять основной маршрут developer API keys, API billing или Cloud billing.
