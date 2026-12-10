@@ -1,12 +1,22 @@
 # DSH — единый контекст проекта для продолжения работы
 
+## КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Gemini / Antigravity — 2026-12-10
+
+**Antigravity не является целевым или приемлемым финальным Gemini-маршрутом DSH.** Цель — использовать entitlement Google AI Plus/Google account без Antigravity entitlement, квоты и Antigravity-only региональных ограничений. Официальный Antigravity ACP/MCP код и его синтетические тесты сохраняются только как диагностическая история. Не продолжать его как выбранный Gemini model-provider путь.
+
+Причины и первичные evidence IDs собраны в `docs/session-log/2026-12-10-gemini-antigravity-exclusion-correction.md` (commit `11a2b55e5d2029bb6be62d87fffbb10ae0782646`). Главный handoff `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md` уже прямо говорил: не использовать Antigravity entitlement/region; ACP — diagnostic history only. Поздние заметки о «keep Antigravity ACP» конфликтуют с этим controlling objective и не должны переопределять его без явного решения пользователя.
+
+Коротко: ACP login — это Antigravity backend; на телефоне CLI eligibility и FetchConfig дали location 403 / BY, а prompt отдельно получал 429 Individual quota reached (~119 часов до сброса). Найденный OAuth store и HTTP 200 каталога относятся к Antigravity credential/endpoint, не доказывают AI Plus entitlement. Google AI Ultra partner pilot исключал AI Plus/Pro и DSH; чужой partner OAuth client использовать нельзя. Gemini API/Vertex/API-key billing не являются заменой AI Plus. Статус Gemini: **BLOCKED — поддерживаемый AI Plus route без Antigravity не найден**.
+
+Продолжать остальные четыре provider families независимо. Не менять настройки телефона/региона/VPN/сети и не устанавливать APK без отдельного согласия.
+
 ## ВАЖНО: журнал реально выполненных проверок по пяти направлениям
 
 Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (scope correction commit `55e0ef7d8fe7fa83c14f4d4126144f14214dd2c8`). Активная реализация: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md`. Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
 
-## АКТИВНАЯ РЕАЛИЗАЦИЯ (2026-12-10)
+## ИСТОРИЧЕСКИЙ ТЕХНИЧЕСКИЙ ИНКРЕМЕНТ (2026-12-10; не целевой Gemini-маршрут)
 
-Начат первый source/test implementation increment по Gemini Antigravity ACP. Полный журнал: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` (commit `3d170d4994ef3c1a98881e8568628a60ef5b460c`). Добавлен синтетический end-to-end smoke для packaged ACP adapter → authenticated loopback MCP → DSH tool result → ACP response, включая перенос предыдущего ответа ChatGPT SIWC в Gemini prompt. Уточнён smoke trust assertion по реальному коду: bridge принимает точное DSH hashed name/title при отсутствии optional ACP `_meta`, а при наличии `_meta` проверяет точный server/tool; unrelated native names и чужой server отклоняются. Тест wired в runtime build и Node syntax-check в workflow.
+Исторически был начат source/test increment по Gemini Antigravity ACP. После восстановления controlling AI Plus objective этот маршрут не является целевым; synthetic tests ниже — только техническая история и не подтверждение пригодности Antigravity для Gemini plan access. Полный журнал: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` (commit `3d170d4994ef3c1a98881e8568628a60ef5b460c`). Добавлен синтетический end-to-end smoke для packaged ACP adapter → authenticated loopback MCP → DSH tool result → ACP response, включая перенос предыдущего ответа ChatGPT SIWC в Gemini prompt. Уточнён smoke trust assertion по реальному коду: bridge принимает точное DSH hashed name/title при отсутствии optional ACP `_meta`, а при наличии `_meta` проверяет точный server/tool; unrelated native names и чужой server отклоняются. Тест wired в runtime build и Node syntax-check в workflow.
 
 **CI ещё не подтверждён:** новые smoke и syntax check должны быть выполнены в следующем `[runtime-only]` workflow. APK не собирался, телефон не трогался, live OAuth/quota не использовались.
 
@@ -30,7 +40,7 @@ Source update: `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, late
 
 ## Краткий статус Free / paid по пяти семействам
 
-- **Gemini:** официальный Antigravity CLI/ACP — единственный текущий account-native runtime с подтверждённым OAuth на телефоне. На BY получены отдельные 403 location gate и 429 individual quota; реальная generation и quota attribution не подтверждены. Не обходить региональный gate.
+- **Gemini:** Antigravity не является целевым маршрутом. Поддерживаемый Google AI Plus account-plan inference path для DSH без Antigravity entitlement/region gate не найден; статус BLOCKED. Antigravity ACP 403/429 и OAuth/catalog probes — диагностическая история; не считать их выполнением цели.
 - **ChatGPT:** SIWC OAuth source/tests существуют. Open-source plan inference официально описан для eligible Plus/Pro; Free identity sign-in может быть возможен, но Free inference не документирован/не доказан. Codex явно исключён.
 - **Claude:** Claude Code не включён в Free; paid Pro/Max/Ultra CLI имеет print/stream-json. Запуск/предустановка CLI внутри DSH продукта требует Commercial Terms, unmodified binary и user-owned login; пока prerequisite не закрыт, integrated adapter blocked.
 - **Qwen:** Qwen Chat Free действительно существует и официально рекламируется как free-to-use; API Platform — отдельный developer product. Блокер не в отсутствии Free тарифа, а в отсутствии документированного разрешённого account-based third-party interface; blocked. Qwen Code Plus/Pro — другой продукт и out of scope.
@@ -42,13 +52,13 @@ Source update: `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, late
 
 DSH предоставляет единый внутренний интерфейс/адаптерный слой (Account Runtime Gateway), но каждый provider adapter сохраняет исходный account authorization, entitlement, квоту, refresh/revoke и собственный runtime. OAuth login, model catalog, build или smoke test сами по себе не доказывают inference. Acceptance требует реального ответа, streaming/cancel/session behavior и подтверждения quota attribution; DSH MCP round-trip проверяется отдельно.
 
-Текущая проверенная точка: R34 установлен на телефоне (versionCode 12101931, runtime hash 58487ab654a0); отдельный diagnostic APK #752 (versionCode 12102319, runtime hash eb9a27d3400e) собран, но его установка не подтверждена. Gemini Antigravity auth проходит, но телефонные логи показывают отдельные 429 quota exhausted и 403 location not eligible / BY; tools/list и tools/call не наблюдались. Не возвращать экспериментальный raw Antigravity token proxy.
+Текущая проверенная точка: R34 установлен на телефоне (versionCode 12101931, runtime hash 58487ab654a0); отдельный diagnostic APK #752 (versionCode 12102319, runtime hash eb9a27d3400e) собран, но его установка не подтверждена. Gemini Antigravity auth/ACP — только исторический диагностический маршрут: логи показывают 429 quota exhausted и 403 location not eligible / BY; это и несоответствие entitlement делают его неприемлемым для целевой Gemini-интеграции. Не продолжать его как выбранный provider path и не возвращать raw token proxy.
 
-По пяти провайдерам: Qwen target is ordinary Qwen Chat Free, not Qwen Code. No permitted free third-party interface is established; keep Qwen Chat blocked. Qwen Code/Serve Plus/Pro research is historical and out of scope. ChatGPT SIWC реализован, но не работает end-to-end; Codex не трогать. Claude — только неизменённый официальный Claude Code после разрешения Commercial Terms; DSH-owned Claude.ai OAuth/token proxy не строить. DeepSeek Harness account route требует prepaid Open Platform balance и не равен consumer Free Chat. Gemini — официальный Antigravity runtime, ограниченный eligibility/quota; не обходить BY gate.
+По пяти провайдерам: Qwen target is ordinary Qwen Chat Free, not Qwen Code. No permitted free third-party interface is established; keep Qwen Chat blocked. Qwen Code/Serve Plus/Pro research is historical and out of scope. ChatGPT SIWC реализован, но не работает end-to-end; Codex не трогать. Claude — только неизменённый официальный Claude Code после разрешения Commercial Terms; DSH-owned Claude.ai OAuth/token proxy не строить. DeepSeek Harness account route требует prepaid Open Platform balance и не равен consumer Free Chat. Gemini — AI Plus/account-plan route без Antigravity; на 2026-12-10 официальный поддерживаемый путь для DSH не установлен, поэтому BLOCKED. Antigravity ACP — diagnostic history only.
 
 Подробное восстановление 10 декабря и точные evidence IDs: `docs/session-log/2026-12-10-post-message-work-recovery.md`. Предыдущий детальный checkpoint: `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`. Обязательная полная матрица Free/paid описана в последнем checkpoint, section 10, и в `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`.
 
-## ИСТОРИЧЕСКАЯ ЦЕЛЬ GEMINI AI PLUS (не считать текущим полным scope)
+## КОНТРОЛИРУЮЩАЯ ЦЕЛЬ GEMINI AI PLUS (часть текущего пяти-provider scope)
 
 **Единственная целевая задача этой ветки работ:** добиться, чтобы DSH использовал именно авторизованный доступ пользователя по его подписке **Google AI Plus**, а не entitlement, квоту, тарифную классификацию или региональные ограничения **Google Antigravity**.
 
