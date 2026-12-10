@@ -4,12 +4,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { Context } from '@deepseek-ai/cordis';
+import { spawn as spawnProcess } from 'node:child_process';
 import {
   createAssistantMessage,
   createToolResultMessage,
 } from '@deepseek-ai/dsh-llm';
-import { LocalSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-local';
 const packageDist = process.argv[2];
 if (!packageDist) throw new Error('usage: smoke-antigravity-acp-mcp-roundtrip.mjs /path/to/dsh-antigravity-acp/dist/index.js');
 const packageDir = dirname(packageDist);
@@ -175,8 +174,51 @@ process.stdin.on('end', () => process.exit(0));
 const fakeHome = await mkdtemp(join(tmpdir(), 'dsh-acp-mcp-roundtrip-'));
 const fakeServerPath = join(fakeHome, 'fake-acp-server.mjs');
 await writeFile(fakeServerPath, fakeServer, { mode: 0o600 });
-const context = new Context();
-const runtime = new LocalSubprocessRuntime(context);
+const runtime = {
+  async resolveExecutable(command) {
+    return command;
+  },
+  spawn({ argv, cwd, env }) {
+    const child = spawnProcess(argv[0], argv.slice(1), {
+      cwd,
+      env: { ...process.env, ...env },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const done = new Promise((resolve) => {
+      child.once('exit', (code, signal) => resolve({ code, signal }));
+      child.once('error', (error) => resolve({ error }));
+    });
+    return {
+      pid: child.pid,
+      stdin: child.stdin,
+      stdout: child.stdout,
+      stderr: child.stderr,
+      done,
+      async waitForExit(signal) {
+        if (child.exitCode !== null || child.signalCode !== null) return true;
+        if (!signal) {
+          await done;
+          return true;
+        }
+        if (signal.aborted) return false;
+        return await new Promise((resolve) => {
+          const finish = (value) => {
+            child.removeListener('exit', onExit);
+            signal.removeEventListener('abort', onAbort);
+            resolve(value);
+          };
+          const onExit = () => finish(true);
+          const onAbort = () => finish(false);
+          child.once('exit', onExit);
+          signal.addEventListener('abort', onAbort, { once: true });
+        });
+      },
+      terminate() {
+        child.kill('SIGTERM');
+      },
+    };
+  },
+};
 const config = resolveConfig({
   command: process.execPath,
   args: [fakeServerPath],
@@ -250,6 +292,5 @@ try {
   console.log('ANTIGRAVITY_ACP_DSH_MCP_ROUNDTRIP_OK tool_roundtrip=true cross_provider_history=true');
 } finally {
   await adapter.dispose();
-  await context.fiber.dispose();
   await rm(fakeHome, { recursive: true, force: true });
 }
