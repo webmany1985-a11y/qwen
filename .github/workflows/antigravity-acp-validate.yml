@@ -8,6 +8,8 @@ on:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
       - 'dsh-go-russian/scripts/smoke-android-browser-shim.mjs'
       - 'dsh-go-russian/scripts/smoke-agy-acp.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-acp-cancel.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-reasoning.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
@@ -15,6 +17,8 @@ on:
     paths:
       - 'dsh-go-russian/scripts/apply-antigravity-acp.py'
       - 'dsh-go-russian/scripts/smoke-android-browser-shim.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-acp-cancel.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-reasoning.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   workflow_dispatch:
 
