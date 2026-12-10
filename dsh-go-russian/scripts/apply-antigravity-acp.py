@@ -18,12 +18,14 @@ mcp_bridge_smoke = root / "runtime/tests/smoke-antigravity-mcp-bridge.mjs"
 acp_cancel_smoke = root / "runtime/tests/smoke-antigravity-acp-cancel.mjs"
 reasoning_smoke = root / "runtime/tests/smoke-antigravity-reasoning.mjs"
 error_smoke = root / "runtime/tests/smoke-antigravity-error-classification.mjs"
+mcp_roundtrip_smoke = root / "runtime/tests/smoke-antigravity-acp-mcp-roundtrip.mjs"
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
                             (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
                             (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke),
                             (test_root / "smoke-antigravity-acp-cancel.mjs", acp_cancel_smoke),
                             (test_root / "smoke-antigravity-reasoning.mjs", reasoning_smoke),
-                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke)):
+                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke),
+                            (test_root / "smoke-antigravity-acp-mcp-roundtrip.mjs", mcp_roundtrip_smoke)):
     if not source.is_file():
         raise SystemExit(f"missing tested compaction routing source: {source}")
     destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
@@ -64,6 +66,8 @@ replace_once(build,
   [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"
   log "verify packaged MCP SDK HTTP server entrypoints"
   PATH="$bin:$PATH" node "$HERE/tests/smoke-antigravity-mcp-bridge.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js"
+  log "verify full ACP-to-DSH MCP tool round-trip and cross-provider history"
+  PATH="$bin:$PATH" node "$HERE/tests/smoke-antigravity-acp-mcp-roundtrip.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js"
 
   local got; got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/@deepseek-ai/dsh/package.json")"''',
@@ -148,7 +152,7 @@ PY
 
 replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
+    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-mcp-roundtrip.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
     "include ACP package and recipe in runtime identity")
 
 replace_once(build,
