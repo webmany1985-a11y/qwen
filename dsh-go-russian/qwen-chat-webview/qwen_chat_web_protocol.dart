@@ -312,6 +312,7 @@ class QwenChatWebProtocol {
           const nodes = responseNodes();
           if (nodes.length === 0) return;
           const node = nodes[nodes.length - 1];
+          if (node.closest('[data-role="user"], [data-message-role="user"], .user-message, .message-user, .human-message')) return;
           const text = (node.innerText || node.textContent || '').trim();
           const normalizedText = text.replace(/\\s+/g, ' ').trim();
           const normalizedPrompt = prompt.replace(/\\s+/g, ' ').trim();
