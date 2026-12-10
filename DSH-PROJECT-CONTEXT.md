@@ -1,6 +1,18 @@
 # DSH — единый контекст проекта для продолжения работы
 
-## ГЛАВНАЯ ЦЕЛЬ DSH: авторизованный доступ Google AI Plus через самостоятельно используемые токены
+## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
+
+**Эта секция имеет приоритет над более ранними Gemini-only формулировками ниже.** Обязательная цель — account-based интеграция всех пяти семейств: Gemini, Qwen, Claude, ChatGPT и DeepSeek. Для каждого отдельно исследовать бесплатные аккаунты и платные планы, если они существуют. Использовать entitlement/квоты собственного аккаунта через поддерживаемый provider-native runtime; не подменять основной маршрут developer API keys, API billing или Cloud billing.
+
+DSH предоставляет единый внутренний интерфейс/адаптерный слой (Account Runtime Gateway), но каждый provider adapter сохраняет исходный account authorization, entitlement, квоту, refresh/revoke и собственный runtime. OAuth login, model catalog, build или smoke test сами по себе не доказывают inference. Acceptance требует реального ответа, streaming/cancel/session behavior и подтверждения quota attribution; DSH MCP round-trip проверяется отдельно.
+
+Текущая проверенная точка: R34 установлен на телефоне (versionCode 12101931, runtime hash 58487ab654a0); отдельный diagnostic APK #752 (versionCode 12102319, runtime hash eb9a27d3400e) собран, но его установка не подтверждена. Gemini Antigravity auth проходит, но телефонные логи показывают отдельные 429 quota exhausted и 403 location not eligible / BY; tools/list и tools/call не наблюдались. Не возвращать экспериментальный raw Antigravity token proxy.
+
+По пяти провайдерам: Qwen Serve Plus/Pro — сильнейший mock-only runtime candidate; Qwen Free OAuth route discontinued. ChatGPT SIWC реализован, но не работает end-to-end; Codex не трогать. Claude — только неизменённый официальный Claude Code после разрешения Commercial Terms; DSH-owned Claude.ai OAuth/token proxy не строить. DeepSeek Harness account route требует prepaid Open Platform balance и не равен consumer Free Chat. Gemini — официальный Antigravity runtime, ограниченный eligibility/quota; не обходить BY gate.
+
+Подробное восстановление 10 декабря и точные evidence IDs: `docs/session-log/2026-12-10-post-message-work-recovery.md`. Предыдущий детальный checkpoint: `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`. Обязательная полная матрица Free/paid описана в последнем checkpoint, section 10, и в `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`.
+
+## ИСТОРИЧЕСКАЯ ЦЕЛЬ GEMINI AI PLUS (не считать текущим полным scope)
 
 **Единственная целевая задача этой ветки работ:** добиться, чтобы DSH использовал именно авторизованный доступ пользователя по его подписке **Google AI Plus**, а не entitlement, квоту, тарифную классификацию или региональные ограничения **Google Antigravity**.
 
@@ -12,7 +24,7 @@
 
 Не подменять эту задачу Gemini Developer API/AI Studio API key, Vertex AI billing, Antigravity ACP/CLI quota или другим платным тарифом. Не менять регион, VPN, сеть, настройки аккаунта/телефона; не устанавливать APK без отдельного согласия.
 
-Последнее обновление: 2026-12-09 (Europe/Moscow); основной актуальный статус — в самом последнем checkpoint файла. Перед продолжением сверять GitHub и telefon-kanal.
+Последнее обновление: 2026-12-10 (UTC); основной актуальный статус — в самом последнем checkpoint файла. Перед продолжением сверять GitHub и telefon-kanal.
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
 
