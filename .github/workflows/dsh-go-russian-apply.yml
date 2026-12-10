@@ -34,9 +34,9 @@ permissions:
 
 jobs:
   apply-russian-patches:
-    # Explicit markers separate provider-only regression runs, runtime-only checks, diagnostic APK releases, and final APK releases.
+    # Explicit markers separate provider-only regression runs, Qwen integration candidates, runtime-only checks, diagnostic APK releases, and final APK releases.
     # [diagnostic-apk] publishes a side-by-side test release; [runtime-only] skips APK packaging.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-chat-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-chat-tests]') || contains(github.event.head_commit.message, '[qwen-integration]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -46,6 +46,7 @@ jobs:
       DSH_MAVEN_MIRRORS: "0"
       DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
       DSH_QWEN_CHAT_TESTS_ONLY: ${{ contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
+      DSH_QWEN_CHAT_ENABLED: ${{ contains(github.event.head_commit.message, '[qwen-chat-tests]') || contains(github.event.head_commit.message, '[qwen-integration]') }}
     steps:
       - name: Checkout localization package
         uses: actions/checkout@v4
@@ -179,7 +180,7 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-callback-trace.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
-          if [[ "$DSH_QWEN_CHAT_TESTS_ONLY" == "true" ]]; then
+          if [[ "$DSH_QWEN_CHAT_ENABLED" == "true" ]]; then
             python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-qwen-chat-webview.py"
             python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-qwen-chat-webview.py"
           fi
@@ -466,7 +467,7 @@ jobs:
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
 
       - name: Run Qwen Chat WebView bridge protocol tests
-        if: ${{ env.DSH_QWEN_CHAT_TESTS_ONLY == 'true' }}
+        if: ${{ env.DSH_QWEN_CHAT_ENABLED == 'true' }}
         working-directory: upstream/app
         run: flutter test test/providers/qwen_chat_web_runtime_test.dart
 
