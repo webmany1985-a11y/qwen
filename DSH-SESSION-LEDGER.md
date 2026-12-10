@@ -788,3 +788,11 @@ Source commits: patcher commit `5bd9439812c64d798e9af211fc6498b0c6f33720`; test 
 ACP validation workflow run #88, ID `48553240680`, job `149175526619`: SUCCESS. It passed exact ACP 0.3.8 patch injection, error classifier regression (marker `ANTIGRAVITY_SAFE_BACKEND_ERROR_CLASSIFICATION_OK quota=classified location=classified secrets=redacted`), login/access gate, Python compile, OAuth parser, Android browser shim, official CLI ACP OAuth launch, Flutter patch and Dart analyze (`No issues found!`).
 
 No APK/runtime build and no device changes in this run. Next, trigger the full runtime-only integration path to validate generated runtime package and smoke tests without APK packaging. The R30/R34 external Google location and weekly quota blockers remain unchanged; this code change only makes their errors clear to the user.
+
+
+## 2026-12-10 — ACP validation #89 passed; runtime-only R34-generation build in progress
+
+- Extended `smoke-antigravity-error-classification.mjs` to validate quota and location classification when details are only in structured `error.data`, and to ensure generic `ResourceExhausted` without quota wording remains generic. Test commit `74d47717c94693409c1ae6aeb7f873368d7629b3`; latest test blob SHA `58f21d1299ce6325857a5dca62a61b170bd7e428`.
+- ACP validation workflow #89 / run `48553897246` completed SUCCESS. Exact ACP 0.3.8 injection, classifier tests, OAuth parser, browser shim, official CLI OAuth smoke, Flutter patch and Dart analyze all passed.
+- Runtime-only DSH workflow #714 / run `48553897472` triggered by the test commit. All 113 source patches, exact model metadata regression, Node 22/24 OAuth/SIWC tests, provider diagnostics and Russian localization tests passed. Current active step: #25 `Build arm64 Android runtime`. Afterward it will run packaged runtime/provider, browser shim, ACP initialize and auth bridge smoke checks. `[runtime-only]` explicitly excludes APK build/sign/package/upload; no APK is being created or installed.
+- The preceding docs-only ledger commit with `[runtime-only]` did not trigger the workflow because the workflow path filter excludes documentation; the actual test-file commit above correctly triggered it. No dummy commit was used.
