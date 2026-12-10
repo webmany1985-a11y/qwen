@@ -23,14 +23,17 @@ const bridge = new DshMcpBridge([
   return { isError: false, content: [{ type: 'text', text: 'echo:' + args.text }] };
 });
 
-if (bridge.owns({ name: bridge.tools[0].mcpName })) {
-  throw new Error('bridge trusted an MCP tool name without authenticated origin metadata');
+if (!bridge.owns({ name: bridge.tools[0].mcpName })) {
+  throw new Error('bridge did not recognize the exact hashed DSH MCP name when ACP omits optional metadata');
 }
-if (bridge.owns({ title: bridge.tools[0].mcpName })) {
-  throw new Error('bridge trusted an ACP tool title without authenticated origin metadata');
+if (!bridge.owns({ title: bridge.tools[0].mcpName })) {
+  throw new Error('bridge did not recognize the exact hashed DSH MCP title when ACP omits optional metadata');
 }
 if (!bridge.owns({ _meta: { mcp: { server: 'dsh-bridge', tool: bridge.tools[0].mcpName } } })) {
   throw new Error('bridge did not recognize its explicit MCP origin metadata');
+}
+if (bridge.owns({ name: 'read_file' }) || bridge.owns({ title: 'read_file' })) {
+  throw new Error('bridge accepted an unrelated native tool name');
 }
 if (bridge.owns({ _meta: { mcp: { server: 'untrusted-server', tool: bridge.tools[0].mcpName } } })) {
   throw new Error('bridge accepted an MCP tool from an untrusted server');
