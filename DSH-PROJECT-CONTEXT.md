@@ -4055,3 +4055,8 @@ Provider snapshot из архива создан в 2026-12-10T09:09:31Z и ус
 ### CI update — 2026-12-10 09:30Z
 
 Runtime-only run 48515134384 on source commit c367fb64fdd17755720434e83979fed07ac2ad87 has successfully applied all 113 patches and passed the Antigravity model metadata, OAuth/SIWC, runtime-Node parity, unified provider-diagnostics, and Russian localization regression tests. The run is currently in the arm64 Android runtime build step. Its commit message is [runtime-only], so APK build, upload, and release steps are intentionally skipped. The new diagnostic parser is source-validated; it is not yet included in the installed R34 APK.
+
+
+### CI завершён — 2026-12-10 09:36Z
+
+Runtime-only run 48515134384 завершился SUCCESS на commit c367fb64fdd17755720434e83979fed07ac2ad87. Успешны: unified provider diagnostics regression tests, Russian localization tests, runtime arm64 build, Antigravity ACP rootfs validation, Android browser shim smoke, official CLI ACP initialize, DSH bridge-agent smoke и реальный DSH auth-bridge smoke. Подтверждающие маркеры: ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.8 cli=1.5.27 http_mcp=bridge; ANDROID_BROWSER_SHIM_SMOKE_OK; AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true http-mcp=true; AGY_ACP_DSH_BRIDGE_AGENT_OK; ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true. Все APK/NDK/signing/upload/release шаги были намеренно skipped из-за [runtime-only]; новая APK не создавалась. Код диагностики прошёл CI, но в установленный R34 ещё не включён. Сервисная причина отказа Gemini (Individual quota reached / HTTP 429) остаётся внешней и этим runtime-only run не меняется.
