@@ -75,3 +75,45 @@ Official sources:
 Для текущего DSH Free account цель «получать ChatGPT model inference из Free plan через SIWC» имеет подтверждённый eligibility blocker. Не следует тратить время на дальнейшие спекулятивные изменения PKCE/callback/token body без нового evidence: тесты этих участков проходят, а официальный контракт не даёт Free plan inference entitlement.
 
 ChatGPT остаётся частично незавершённым по paid Plus/Pro, но текущий Free account путь доведён до ясного документированного результата. По утверждённой очереди следующий provider — Gemini; его исследование вести отдельно от старого Antigravity-only diagnostic route.
+
+
+## Update 2026-12-10T21:54:52Z — current official eligibility and closeout decision
+
+The current OpenAI Help Center article, updated eight days before this audit,
+says anyone can use Sign in with ChatGPT for identity, but ChatGPT plan usage in
+participating apps requires an eligible Go, Plus, or Pro plan. The open-source
+SIWC Quickstart separately describes eligible Plus and Pro users for plan
+usage in open-source clients. Free is not listed as an eligible plan in either
+route. Sources:
+- https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+- https://developers.openai.com/siwc/quickstart
+
+The SIWC Quickstart explicitly separates identity scopes from Responses API
+scopes. The current Errors and Recovery guide says that after a successful
+OAuth exchange, if a valid ID token is returned without
+\`chatgpt.tokens.use.direct\`, the app must retain identity sign-in but disable
+plan inference. It also says a \`subscription_sharing_user_not_eligible\` 403 is
+a plan-eligibility/policy result and must not trigger repeated OAuth attempts.
+Source:
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+
+This establishes a clear blocker for a Free account: identity sign-in may be
+available, but ChatGPT-plan inference is not. DSH still lacks a separate
+identity-only UI state. The paid route remains unverified because no eligible
+Go/Plus/Pro account was available for an end-to-end DSH test.
+
+Keep the R34 \`invalid_grant\` evidence separate from plan eligibility. It is a
+token-endpoint HTTP 400 observed before a Responses inference request; it is
+not the documented \`subscription_sharing_user_not_eligible\` 403. The old R34
+device logs do not include the newer safe grant-type/error diagnostics, so
+the exact code-exchange/refresh failure remains unclassified. Do not infer
+that Free-plan ineligibility caused that OAuth error.
+
+The last successful SIWC-focused regression run remains #783
+(\`48649737819\`): Node 22 87 passed/0 failed/1 skipped, Node 24 24 passed,
+provider diagnostics 24 passed, localization 131 passed. It did not build an
+APK or validate live ChatGPT inference. Do not create another diagnostics APK
+or change the device/account just to collect more logs. Close the current
+Free-account ChatGPT plan-use path as blocked; leave paid inference unverified.
+Per the approved roadmap, proceed to the already-audited Gemini blocker, then
+Qwen Chat.
