@@ -1,3 +1,7 @@
+## Последнее обновление Gemini — 2026-12-10 20:17Z
+
+Gemini consumer-route audit завершён с техническим блокером: Google с 2026-06-18 отключил Gemini CLI / Gemini Code Assist consumer Login with Google для Individual, AI Pro и AI Ultra; consumer users переведены на Antigravity. Новый third-party coding-agent pilot от 2026-12-09 доступен только AI Ultra и только именованным приложениям; AI Plus и DSH исключены. Следовательно, Gemini CLI OAuth не является независимым AI Plus inference route; Antigravity OAuth остаётся Antigravity backend; API key/Vertex — отдельная developer billing route и не подмена AI Plus. Источники и подробный аудит: `docs/session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md`. Matrix и Gemini handoff обновлены. Следующий provider по очереди — **Qwen Chat**, исследовать consumer Free и paid отдельно от Qwen Code.
+
 # ПРИОРИТЕТНОЕ УТОЧНЕНИЕ ПЛАНА — 2026-12-10
 
 **СНАЧАЛА ЧИТАТЬ:** [docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md](docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md). Этот документ содержит последние прямые решения пользователя и имеет приоритет над противоречащими старыми статусами/планами ниже.
