@@ -1407,3 +1407,20 @@ No application/runtime source code was changed. No CI workflow was started, no A
 
 ### Next action
 Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused test-only CI run. Do not continue adding diagnostic APKs or change the phone/account/region/network without explicit approval.
+
+
+## 2026-12-10T22:04:30Z — Qwen WebView bridge focused CI pass and status semantics correction
+
+- Fixed protocol compile issue: message role is normalized to a non-null string before role validation; added missing-role regression test.
+- Renamed runtime state from \`signedIn\` to \`pageReady\`. The visible composer check does not prove account identity or subscription status; the UI now says this explicitly and does not claim that login/tier/quota was verified.
+- Focused run #48658056270, commit \`17dd2c265ffaa1b6f56826ce2a3939dc126bbfef\`, completed **success**:
+  - 113 ordered patches and Qwen source transform: pass.
+  - Node 22 OAuth/SIWC regression suite: pass.
+  - Node 24.22.1 parity suite: pass.
+  - Unified provider diagnostics: pass.
+  - Qwen Flutter protocol test: pass; it imports runtime, WebView host, session page, provider page, and app entry point, compiling the integration points.
+  - Russian localization regression suite: pass.
+  - Antigravity integration, Android runtime build, APK packaging, APK verification and upload: skipped.
+- This is not a live-device or live-account result. No APK was built or installed; no Qwen account was accessed. Manual sign-in, real response, streaming, cancellation and quota behavior remain unverified.
+- Qwen source remains gated to \`[qwen-chat-tests]\`; normal builds do not integrate it.
+- Next: source-level final review, then only a user-authorized real-device validation when a suitable build is intentionally prepared. Do not create another diagnostic APK.
