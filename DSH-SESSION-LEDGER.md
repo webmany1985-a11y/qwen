@@ -1424,3 +1424,13 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - This is not a live-device or live-account result. No APK was built or installed; no Qwen account was accessed. Manual sign-in, real response, streaming, cancellation and quota behavior remain unverified.
 - Qwen source remains gated to \`[qwen-chat-tests]\`; normal builds do not integrate it.
 - Next: source-level final review, then only a user-authorized real-device validation when a suitable build is intentionally prepared. Do not create another diagnostic APK.
+
+
+## 2026-12-10T22:08:45Z — Qwen integration candidate build started
+
+- Added explicit \`[qwen-integration]\` marker. It applies the Qwen transform, runs Qwen tests, performs the full ARM64 runtime/APK build, and uploads a side-by-side candidate artifact. It does not publish a GitHub Release.
+- The Qwen transform remains disabled for ordinary builds; \`[qwen-chat-tests]\` remains test-only.
+- Excluded Antigravity-specific integration, runtime verification, browser-shim and CLI smoke steps from this Qwen candidate. Generic DSH runtime, SIWC auth smoke, APK verification and artifact upload remain enabled.
+- Workflow commits: \`7a87e19\` (candidate marker), \`d46874a\` (initial Antigravity skip), \`df48dc7\` (scope skips to Antigravity-specific steps only), \`7b3edc9\` (artifact name suffix).
+- Candidate run: #48659035777, head \`2b6f9660c72891cd3c48175a24b286dd08660f73\`. At this checkpoint it is in progress at Flutter setup; no APK artifact or final result exists yet.
+- No installation or device/account interaction is performed.
