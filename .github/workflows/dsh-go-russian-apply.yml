@@ -617,8 +617,7 @@ jobs:
                   "reasoningEffort: o.reasoningEffort ?? null",
                   "await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)",
                   "if (b.cleanup)", "pending.resolve(unavailable())", "ACP_TOOL_TIMEOUT",
-                  "b.trustedAcpIds.add(u.toolCallId),
-                   "b.trustedAcpIds.has(u.toolCallId)"",
+                  "b.trustedAcpIds.add(u.toolCallId)", "b.trustedAcpIds.has(u.toolCallId)",
               ):
                   if marker not in sessions:
                       raise SystemExit(f"missing MCP tool lifecycle/reasoning marker: {marker}")
