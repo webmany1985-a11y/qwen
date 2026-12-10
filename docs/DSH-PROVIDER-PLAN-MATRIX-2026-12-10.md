@@ -1,3 +1,22 @@
+## Current override — 2026-12-10T21:54:52Z
+
+This section supersedes older "next provider" notes below and follows the
+uploaded controlling roadmap in this order: ChatGPT → Gemini → Qwen Chat →
+Claude → DeepSeek.
+
+| Provider | Current decision |
+|---|---|
+| ChatGPT / SIWC | **Blocked for Free-plan inference.** OpenAI's current Help Center lists Go, Plus, and Pro for plan use in participating apps; the open-source SIWC Quickstart specifically names eligible Plus and Pro users. Free can use identity sign-in, but not plan inference. DSH has no identity-only UI mode yet. R34's token-endpoint \`invalid_grant\` is a separate, still-unclassified OAuth failure, not proof of plan ineligibility. Paid inference remains unverified. Last green SIWC suite: #783; no APK/live inference in that run. |
+| Gemini / Google AI Plus | **Documented blocker.** The current public independent consumer route is not established. The Antigravity route is region-gated and returns the documented BY-region restriction in the user's environment; do not bypass that gate or use hidden endpoints. |
+| Qwen Chat | **Prototype source drafted, not live-verified.** Visible Android WebView + loopback OpenAI-compatible bridge, manual browser login, one current-UI model alias, text-only, no DSH external tools, no plan/quota attribution. It is parked until ChatGPT and Gemini blockers are recorded. Its transform and test are gated to commits containing \`[qwen-chat-tests]\`; normal builds do not integrate it. No successful Qwen CI or live account test yet. |
+| Claude | Not started; wait until Qwen reaches a clear result or blocker. |
+| DeepSeek | Not started; wait until Claude reaches a clear result or blocker. |
+
+Official ChatGPT references:
+- https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+- https://developers.openai.com/siwc/quickstart
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+
 # UPDATE 2026-12-10 20:24Z — Qwen Chat Free route evidence
 
 Official Qwen homepage confirms Qwen is free to use and open to all; API Platform is separately presented: https://qwen.ai/home. Public read-only catalog endpoints `/api/models` and `/api/v2/models` returned active model metadata, including `is_visitor_active: true`. This proves a public visitor catalog, not inference or account entitlement.
