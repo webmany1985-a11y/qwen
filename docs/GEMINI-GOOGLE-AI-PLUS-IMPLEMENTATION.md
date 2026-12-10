@@ -1,0 +1,66 @@
+# Gemini + Google AI Plus — implementation handoff
+
+Last verified: 2026-12-10. This is the dedicated continuation note for the controlling DSH goal. Read together with `DSH-PROJECT-CONTEXT.md` and `DSH-SESSION-LEDGER.md` before any future work.
+
+## Goal
+Make Gemini actually usable inside DSH through the user's Google AI Plus subscription. Acceptance requires a real Gemini response in DSH and a real DSH MCP tool round-trip when a tool is requested. OAuth success, model picker entries, package build, CI smoke, or an ACP initialize response are not sufficient.
+
+Qwen is out of scope. Continue from the assistant's implementation after Qwen's reply; do not resume Qwen prompt recovery.
+
+## Existing implementation to preserve
+Repository: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`.
+Current patcher blob last fetched: `dsh-go-russian/scripts/apply-antigravity-acp.py` SHA `5e0433bb04a2e9536c4d9b1ea56b871d061b4b6f`.
+
+The patcher pins `dsh-antigravity-acp@0.3.8` upstream commit `62be14f86eef3f3805fdb1dee86072eec6faf5fa` and Google Antigravity CLI 1.5.27. It uses the official `agy acp` interface and has an explicit two-phase Android OAuth flow:
+- `antigravity-login`, `antigravity-login-finish`, `antigravity-login-cancel` commands;
+- ACP `authenticate` remains pending while the private browser URL is handed from PRoot to Flutter;
+- only HTTPS `accounts.google.com` URLs are accepted; URL content is not logged; the private URL file is removed on reset;
+- Flutter opens Custom Tabs/external browser and calls finish/cancel on the same temporary DSH session;
+- ACP 0.3.8 `selectThinkingLevel` is retained and receives DSH `reasoningEffort`;
+- `serviceAccessVerified` prevents provisional ACP model options from being advertised as usable before a successful `end_turn`;
+- DSH tools are exposed through a loopback HTTP MCP bridge with a random bearer token, schema validation, exact hashed tool names and restricted custom ACP agents; native Antigravity tools are disabled for DSH tool sessions;
+- official CLI binary/harness remains unmodified; customization is via supported custom agents/MCP and ACP.
+
+## R34 evidence
+R34 final APK workflow run ID: `48504639850`; source/trigger commit: `8bb2314c65fee5ade4010e1ee233bd70162ed7c7`; job ID: `149007282840`.
+The workflow log confirms it checked out exactly that commit. All 48 job steps succeeded, including 113 source patches, ACP 0.3.8 integration, ARM64 runtime, packaged ACP verifier, Android browser-shim smoke, official CLI ACP initialize/OAuth URL handoff, host DSH auth bridge smoke, Android engine-upgrade tests, APK packaging and release.
+Key markers: `ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.8 cli=1.5.27 http_mcp=bridge`; `ANDROID_BROWSER_SHIM_SMOKE_OK private_file=0600 google_host_only=url_redacted binder=not_exposed`; `AGY_ACP_INITIALIZE_OK protocol=1 oauth-personal=true http-mcp=true`; `AGY_ACP_OAUTH_XDG_OPEN_OK`; `AGY_ACP_DSH_BRIDGE_AGENT_OK native_tools=none inherit_mcp=true http_mcp=true`; `ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true`.
+These are CI/source/package tests. They do not execute a real Google account login, do not consume/check the user's entitlement, and do not prove a live model-generated DSH tool call.
+
+On the installed R34 device, ACP authenticated through the existing keyring (`authenticated via keyring`, `authenticated successfully`). Real `session/prompt` requests reached the Antigravity backend but failed with `ResourceExhausted / HTTP 429 / Individual quota reached`; the reported reset interval was about 116h52m at capture time. `tools/list=0`, `tools/call=0`: model execution stopped before tool selection. A separate raw Google FetchConfig response was `PERMISSION_DENIED (403): location not eligible`, detected location BY. These are two distinct backend blockers.
+
+## What the current Google AI Plus entitlement actually provides
+Official Google Antigravity Plans: https://antigravity.google/docs/plans/
+Official Antigravity FAQ: https://antigravity.google/docs/faq/
+
+- Google AI Plus users are grouped with users who are not AI Pro/Ultra: Antigravity baseline quota refreshes weekly. Pro/Ultra get higher quotas refreshed every five hours; only Pro/Ultra have the documented overage-credit path.
+- Google FAQ explicitly says Free and Google AI Plus users must upgrade to AI Pro/Ultra for higher Antigravity quotas.
+- Therefore R34's weekly-looking 429 is consistent with the shared Free/AI Plus Antigravity baseline. It may have been the account's AI Plus-backed Antigravity quota, but the 429 cannot distinguish whether the backend recognized Plus or Free because both share that quota cohort.
+- The same FAQ permits running the unmodified Antigravity harness through supported interfaces, including wrapping it in a third-party UI via ACP, headless CLI, and supported custom agents/MCP. It prohibits directly using OAuth entitlements outside the official runtime, modifying/bypassing the harness, or using it as a raw model proxy. Keep the official CLI/harness unchanged and use the supported ACP boundary only.
+- Official ACP integration docs: https://antigravity.google/docs/ide/extensions/acp/.
+- Google Antigravity's supported-country list does not include Belarus. Google AI Plus membership eligibility list also does not include Belarus: https://support.google.com/googleone/answer/16548195. This matches the R34 FetchConfig 403 detected BY. Do not spoof or bypass geographic eligibility; if Google is misclassifying the user's country, only official Google account/region review can resolve it.
+
+## Other possible routes and their limits
+1. **Official Antigravity ACP (current path):** only identified route that can consume Antigravity plan entitlement while presenting a supported ACP UI to DSH. Google AI Plus receives the lower weekly quota cohort, and current server-detected BY location is ineligible. Preserve this path and correct code defects, but no code change can remove a real server-side geo restriction or restore an exhausted weekly quota.
+2. **Google AI Studio subscription allowance:** Google announcement https://blog.google/innovation-and-ai/technology/developers-tools/google-one-ai-studio/ says the increased AI Studio usage benefits are for Google AI Pro and Ultra, not AI Plus. The allowance is for the AI Studio web interface, not external apps.
+3. **Gemini API key / Vertex AI:** supported programmatic APIs, but direct API requests are billed/managed through Google Cloud; they do not consume Google AI Plus subscription quota. Not an acceptable substitute for the user's stated objective unless the user later changes the requirement.
+4. **Gemini CLI OAuth reuse in DSH:** Google Gemini CLI FAQ https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md warns that piggybacking Gemini CLI OAuth in third-party tools violates its terms. Do not use this as a workaround.
+5. **Gemini web-app browser automation:** no established supported subscription API; Google Gemini Apps community response https://support.google.com/gemini/thread/474750546/can-an-ai-agent-operate-the-gemini-web-app-on-my-behalf-terms-vs-robots-txt says low-volume/user-directed automation does not itself establish permission. Treat as high-risk/unconfirmed and not production-ready.
+6. **Google AI Ultra third-party participating apps:** Google documents this separately for Ultra; it is not an AI Plus entitlement and is not the current user's plan.
+
+Google AI Developer forum answer on subscription quota vs Gemini API: https://discuss.ai.google.dev/t/question-official-way-for-a-third-party-desktop-app-to-use-a-users-google-ai-pro-ultra-subscription-with-gemini/199349.
+
+## Next engineering work
+1. Audit the current DSH adapter and `ToolSessions` lifecycle against exact upstream 0.3.8: fresh ACP process creation, per-tool-list agent names, idle-client disposal, auth/keyring reuse, cancellation, MCP descriptor, permission flow, resume/pending tool result and stream finish. Existing local MCP smoke only tests the bridge server round-trip, not a model calling it.
+2. Audit the Android Flutter UI login path and status messages. A saved keyring session/authentication must not be reported as service access; only successful generation should set `serviceAccessVerified`. Distinguish auth, location eligibility, weekly quota exhaustion and successful generation.
+3. Avoid extra live prompts while quota is exhausted; use source/CI tests and existing logs. Do not add diagnostic-only features/APKs.
+4. Verify quota and plan tier only through official safe surfaces, without extracting tokens or reading settings files. The R34 429 does not prove which Free/Plus cohort was applied.
+5. Keep region, VPN, device settings, credentials and account untouched. If detected BY is wrong, user can pursue official Google region/IP correction; no spoofing.
+6. Only after a coherent functional fix passes all source/regression/CI/packaged checks, prepare one final APK. Do not install it without explicit user permission. Device acceptance must prove a plain Gemini answer and one real harmless DSH MCP tool call.
+
+## Non-negotiable continuation rules
+- Never ask the user to repeat Google AI Plus, repo, branch, or architecture details already here.
+- Never confuse AI Plus with AI Pro/Ultra, Google AI Studio API billing, ChatGPT Plus, or Qwen Plus.
+- Never treat OAuth, model listing, a successful build, or bridge-only smoke as a working Gemini result.
+- No diagnostic-only APKs/telemetry; no device/account/region/VPN changes without explicit permission.
+- Append every meaningful action and exact result/commit/run/task ID to `DSH-SESSION-LEDGER.md`, and update `DSH-PROJECT-CONTEXT.md` when the controlling goal or architecture changes.
