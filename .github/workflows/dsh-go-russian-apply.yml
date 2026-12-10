@@ -908,8 +908,8 @@ jobs:
               version = manifest.get("runtimeVersion", "")
               if not version.startswith("r34-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
-                  if manifest.get("antigravityAcp") != "0.3.8":
-                      raise SystemExit("packaged runtime manifest does not identify Antigravity ACP 0.3.8")
+              if manifest.get("antigravityAcp") != "0.3.8":
+                  raise SystemExit("packaged runtime manifest does not identify Antigravity ACP 0.3.8")
               if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
                   raise SystemExit("packaged runtime does not identify destination-aware Gemini compaction routing")
               if manifest.get("antigravityCli") != "1.5.27":
