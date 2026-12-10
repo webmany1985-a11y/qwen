@@ -28,7 +28,9 @@ on:
       - 'dsh-go-russian/tests/smoke-antigravity-error-classification.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs'
       - 'dsh-go-russian/scripts/antigravity-oauth-token-store.mjs'
+      - 'dsh-go-russian/scripts/antigravity-oauth-adapter.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   workflow_dispatch:
 
@@ -53,6 +55,9 @@ jobs:
           git clone --quiet https://github.com/dannndouglas/dsh-antigravity-acp.git "$RUNNER_TEMP/acp-source"
           git -C "$RUNNER_TEMP/acp-source" checkout --quiet 62be14f86eef3f3805fdb1dee86072eec6faf5fa
           npm ci --prefix "$RUNNER_TEMP/acp-source" --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/acp-source" --ignore-scripts --no-audit --no-fund --save-exact "@cortexkit/antigravity-auth-core@3.2.14"
+          cp "$GITHUB_WORKSPACE/dsh-go-russian/scripts/antigravity-oauth-token-store.mjs" "$RUNNER_TEMP/acp-source/dist/oauth-token-store.js"
+          cp "$GITHUB_WORKSPACE/dsh-go-russian/scripts/antigravity-oauth-adapter.mjs" "$RUNNER_TEMP/acp-source/dist/oauth-adapter.js"
           python - "$GITHUB_WORKSPACE/dsh-go-russian/scripts/apply-antigravity-acp.py" "$RUNNER_TEMP/acp-source" <<'PY'
           import ast
           import pathlib
@@ -118,9 +123,12 @@ jobs:
           node --check "$sessions"
           node --check "$bridge"
           node --check "$errors"
+          node --check "$RUNNER_TEMP/acp-source/dist/oauth-token-store.js"
+          node --check "$RUNNER_TEMP/acp-source/dist/oauth-adapter.js"
           node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-error-classification.mjs" "$errors"
           node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs" "$client"
-          node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs" "$GITHUB_WORKSPACE/dsh-go-russian/scripts/antigravity-oauth-token-store.mjs"
+          node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs" "$RUNNER_TEMP/acp-source/dist/oauth-token-store.js"
+          node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs" "$RUNNER_TEMP/acp-source/dist/oauth-adapter.js"
           node --check "$GITHUB_WORKSPACE/dsh-go-russian/scripts/antigravity-oauth-adapter.mjs"
           node --check "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs"
           node --input-type=module - "$sessions" <<'NODE'
