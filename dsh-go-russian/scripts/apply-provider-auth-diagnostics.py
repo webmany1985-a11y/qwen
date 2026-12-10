@@ -99,8 +99,8 @@ replace_once(
       final matched = <String>[];
       if (RegExp(r'anthropic|claude(?:-code)?').hasMatch(line)) matched.add('claude');
       if (RegExp(r'antigravity|agy[_ -]?acp|\\bacp\\b|\\[acp_').hasMatch(line)) matched.add('gemini');
-      if (RegExp(r'openai[_ -]?siwc|siwc|openai-codex').hasMatch(line)) matched.add('chatgpt');
-      if (line.contains('qwen') || line.contains('dashscope')) matched.add('qwen');
+      if (RegExp(r'openai[_ -]?siwc|siwc').hasMatch(line)) matched.add('chatgpt');
+      if (RegExp(r'dashscope|qwen[_ -]?api').hasMatch(line)) matched.add('qwen');
       if (matched.isEmpty) continue;
 
       String? event;
@@ -309,11 +309,13 @@ replace_once(
           '[ACP_DIAG] server_authenticated count=2',
           '[ACP_DIAG] server_quota_exhausted count=2',
           'openai-siwc: callback automatic_accepted',
+          'openai-codex: login method "browser"',
           'openai-siwc: token_exchange_failed_region_not_supported',
           'openai-siwc: attempt_failed id=synthetic-attempt code=region_not_supported aborted=false',
           'openai-siwc: identity_verified',
           'openai-siwc: grant_saved',
-          '[qwen] model listing request timed out after 5000 ms',
+          '[qwen-api] model listing request timed out after 5000 ms',
+          '[qwen-chat] model listing request timed out after 5000 ms',
           'PRIVATE_TOKEN=synthetic-secret-value',
         ],
       );
@@ -337,11 +339,13 @@ replace_once(
       expect((providers['gemini'] as Map)['state'], 'quota_exhausted');
       expect((providers['gemini'] as Map)['events'], isNot(contains('provider_not_authenticated')));
       expect((providers['gemini'] as Map)['events'], containsPair('oauth_url_emitted', 1));
+      expect((providers['chatgpt'] as Map)['events'], isNot(contains('login_method_selected')));
       expect((providers['chatgpt'] as Map)['events'], containsPair('token_exchange_failed_region_not_supported', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('authentication_failed_region_not_supported', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('grant_saved', 1));
       expect((providers['chatgpt'] as Map)['state'], 'grant_saved_observed');
       expect((providers['qwen'] as Map)['events'], containsPair('model_catalog_failed', 1));
+      expect((providers['qwen'] as Map)['events'], isNot(containsPair('model_catalog_failed', 2)));
       expect(report, isNot(contains('synthetic-secret-value')));
       expect(report, isNot(contains('Opening browser')));
       expect(report, isNot(contains('invalid_grant')));
