@@ -1,0 +1,82 @@
+# DSH — матрица провайдер × тариф
+Дата базового среза: 2026-12-10
+Рабочая ветка: `dsh-go-russian-integration`
+
+> Это рабочая матрица доказательств, а не список обещанных возможностей. Статус относится к фактической интеграции DSH. «Не исследовано» не означает «невозможно». Сведения о consumer chat, provider-native account runtime и developer API разделяются; developer API / cloud billing не подменяют использование квоты consumer-плана.
+
+## Шкала доказательств
+
+- **Обнаружено** — план/продукт существует, но технический маршрут DSH не подтверждён.
+- **Исследовано** — проверены источники или код, но end-to-end не подтверждён.
+- **Запускается** — вход/каталог/локальный runtime работает; генерация ещё не доказана.
+- **Генерация подтверждена** — реальный prompt дал ответ через DSH и подтверждены streaming/cancel/session и источник квоты.
+- **Блокер подтверждён** — конкретный отказ или ограничение зафиксированы; не распространять его на другие планы/маршруты без доказательств.
+
+## Сводная матрица
+
+| Провайдер | Тариф / продукт | Вход и credential route | Каталог / entitlement | Inference и runtime | Квота / lifecycle | Текущий статус DSH |
+|---|---|---|---|---|---|---|
+| ChatGPT | Free | SIWC browser OAuth, dynamic client registration + PKCE; на устройстве callback доходил до token exchange | Free identity sign-in отдельно от plan permission; Free plan-backed inference в OSS SIWC не подтверждён | Первый code exchange возвращал HTTP 400 `invalid_grant`; access token и реальная генерация не получены | Quota attribution, refresh/revoke после успешного grant не проверены | **Исследовано / блокер token exchange**; Free inference entitlement не установлен |
+| ChatGPT | Paid (Plus / Pro; Go и Business проверять отдельно) | Тот же SIWC flow; требуется фактически выданный `chatgpt.tokens.use.direct` | OSS SIWC docs описывают eligible Plus/Pro; фактический grant должен проверяться по scopes | Реальная paid-account генерация в DSH не проверена | Streaming/cancel/session и quota attribution не подтверждены | **Исследовано**; entitlement описан, end-to-end отсутствует |
+| Gemini | Free Google account | Antigravity CLI/ACP OAuth исследован как диагностический route; это Antigravity runtime, не доказательство независимого Gemini account API | Free baseline Antigravity quota/model matrix описаны Google; live tier конкретного аккаунта не прочитан | На устройстве были location eligibility 403 и отдельный quota 429; целевая генерация Gemini в DSH не подтверждена | Antigravity weekly quota/reset наблюдались отдельно; refresh/revoke и quota ownership AI Plus не доказаны | **Исследовано / маршрут не соответствует целевому AI Plus path** |
+| Gemini | Paid Google AI plans (AI Plus / AI Pro / Ultra — раздельные entitlement) | Account OAuth/CLI routes зависят от продукта; не объединять токены и backend | AI Plus, AI Pro и Ultra не считать взаимозаменяемыми. Для AI Plus независимый от Antigravity route не установлен; Ultra partner pilot не доказывает AI Plus/DSH access | Реальная генерация через целевой DSH account route не подтверждена | Плановая квота, reset, refresh/revoke должны подтверждаться для каждого tier отдельно | **Исследовано частично**; AI Plus target route остаётся открытой задачей |
+| Qwen Chat | Free | Qwen Chat consumer account; DSH auth/credential route ещё не исследован | Free consumer tier существует; model catalog и account entitlement DSH не получены | Qwen Chat inference через DSH не исследован; Qwen Code/Serve не является заменой | Quota, limits/reset, refresh/revoke не исследованы | **Обнаружено**; техническое исследование именно Qwen Chat впереди |
+| Qwen Chat | Paid consumer plans | Consumer login/credential route не исследован | Наличие и различия paid Chat tiers требуют проверки; Qwen Code subscription — отдельный продукт | DSH generation не исследована | Не исследовано | **Не исследовано** |
+| Claude | Free Claude.ai | Consumer sign-in / account credentials DSH route не исследованы | Free chat plan существует; entitlement для внешнего inference через DSH не подтверждён | Текущий Anthropic/pi-ai путь не доказывает Claude Free account inference; реальная генерация не подтверждена | Quota/reset/refresh/revoke не исследованы | **Обнаружено / техническое исследование впереди** |
+| Claude | Paid (Pro / Max / Team / Enterprise; Ultra если доступен в регионе) | Provider-native CLI/runtime и user-owned login — кандидат для исследования; текущий DSH launcher не является полноценным adapter | Проверять entitlement по каждому плану и seat; не выводить его из факта входа | Интегрированная DSH генерация, streaming/cancel/session не подтверждены | Quota attribution и refresh/revoke не подтверждены | **Исследовано частично**; рабочий adapter не готов |
+| DeepSeek | Free consumer Chat | Consumer account route не подтверждён; имеющийся Harness/Open Platform path не эквивалентен consumer Chat Free | Бесплатный consumer catalog не отображается полно и не проверен; текущие 2 модели не считать полным каталогом | HTTP 403 на profile endpoint; реальная consumer Free генерация не подтверждена | Consumer quota/reset не установлены | **Исследовано частично / blocker discovery** |
+| DeepSeek | Paid | Разделять consumer paid entitlement (если применим) и prepaid Open Platform balance | Harness route связан с Open Platform prepaid balance; это не доказательство consumer subscription entitlement | Полноценная DSH account generation и streaming не подтверждены | Platform balance/quota не переносить на consumer Chat; refresh/revoke отдельно | **Исследовано частично**; текущая модельная выборка неполна |
+
+## Provider-specific доказательства и открытые задачи
+
+### ChatGPT / SIWC — активный приоритет №1
+
+Подтверждено по SIWC audit и phone-channel results:
+- Effective source — pinned upstream DSH Go + 113 ordered patches + transforms `apply-siwc-token-diagnostics.py` и `apply-siwc-callback-trace.py`; читать именно transformed source.
+- Dynamic registration, issued client ID, loopback callback, PKCE S256, exact redirect URI, resource и form-encoded token request сравнивались с OpenAI OSS DevKit; подтверждённого request-field mismatch не найдено.
+- Callback/state/code acceptance и token exchange start наблюдались на устройстве. Token endpoint возвращал HTTP 400 `invalid_grant` без полезного description; access token/grant save не подтверждены.
+- В effective transform уже добавлены сохранение issued client ID до exchange, reconnect ID-token hints, canonical `agent_name_hint=DSH Go`, безопасная диагностика и отображение `siwc_invalid_grant` через `describeFailure()`.
+- Тесты-only workflow #591 ранее прошёл: SIWC/OAuth regression suite, provider diagnostics и localization tests; это mock/source evidence, не реальный OpenAI inference.
+- ChatGPT Free: не обещать plan inference без фактически выданного `chatgpt.tokens.use.direct` и успешного Responses request. Paid Plus/Pro — документированный candidate route, но live generation пока не доказана.
+- Codex не использовать и не расходовать его квоту.
+
+Следующие технические проверки:
+1. Перепроверить текущий HEAD, все SIWC patches/transforms и workflow test guards.
+2. Найти непокрытые races/lifecycle edges в callback, token exchange, grant persistence, cancellation и retry.
+3. Добавлять только тестируемые regression cases; запускать tests-only workflow, не APK build.
+4. После source/test green — отдельно спланировать один controlled real-account attempt; не утверждать success до реального Responses output и quota evidence.
+
+### Gemini
+
+Старые Antigravity ACP probes — диагностические evidence Antigravity backend, а не подтверждение самостоятельного Gemini/AI Plus runtime. Зафиксированы отдельные location 403 и quota 429; они не должны сливаться в одну ошибку. Целевой account/plan route и фактическая квота остаются открытыми. Не использовать Gemini API key/Vertex billing как эквивалент consumer subscription.
+
+### Qwen Chat
+
+Qwen Chat Free существует. Не считать Qwen Code/Serve исследованием Qwen Chat. Отдельно изучить consumer login, browser/app session, credential lifecycle, catalog, generation и quota. API Platform — отдельный продукт и не заменяет consumer plan.
+
+### Claude
+
+Техническое исследование продолжить в утверждённой очереди; не использовать старые terms notes как технический verdict. Проверить официальный CLI/runtime, вход пользователя, доступные модели и фактический account inference. Не считать terminal launcher полноценной DSH интеграцией.
+
+### DeepSeek
+
+Проверить consumer Chat account отдельно от Open Platform/Harness. Текущие 2 модели и HTTP 403 profile endpoint не доказывают полноту каталога или отсутствие Free models. Цель — корректно показывать free и paid доступные модели и проверить реальный запрос.
+
+## Обязательные поля при каждом обновлении строки
+
+1. Точное имя плана и продукт (consumer chat vs coding agent vs developer platform).
+2. Login route, OAuth client/audience/scopes и credential origin; секреты не записывать.
+3. Credential storage, expiry, refresh, revoke и account-switch behavior.
+4. Model catalog: endpoint/source, timestamp, free/paid labels и entitlement filtering.
+5. Inference endpoint/runtime и доказательство реального prompt/response.
+6. Streaming, cancellation, sessions/history.
+7. Quota owner, limits, reset window и фактическая attribution.
+8. Ошибки с HTTP/status/code и безопасной диагностикой.
+9. Уровень evidence: обнаружено / исследовано / запускается / генерация подтверждена / блокер подтверждён.
+10. Exact source paths, commit SHA, workflow run/task IDs и device evidence ID.
+
+## Порядок работ
+
+Матрица → ChatGPT SIWC до результата/ясного технического блокера → Gemini → Qwen Chat → Claude → DeepSeek → единый Account Runtime Gateway. Gateway проектировать после подтверждения provider-native routes, не навязывать всем провайдерам общий OAuth/token format.
+
+Последнее обновление матрицы фиксировать в этой таблице и в `DSH-SESSION-LEDGER.md`. Не менять исторические evidence задним числом.
