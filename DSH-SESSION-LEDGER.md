@@ -481,3 +481,18 @@
 - Фокус дальнейшей работы: исходный код, архитектура, протоколы ACP/MCP, provider lifecycle, процессы/сессии, история и compaction, streaming, cancellation, tool calls, производительность, диагностика, тесты, Android runtime, сборка и проверка артефактов.
 - Вопрос разрешений считается закрытым по заявлению пользователя. Не переинтерпретировать эту запись как просьбу проводить новые проверки разрешений. Возобновлять эту тему только если сам пользователь прямо попросит.
 - При анализе архитектуры отделять технические факты от предположений; проверять конкретные версии и исходники. Не выдавать уже реализованные возможности upstream за отсутствующие и не предлагать повторную реализацию без сравнения с текущим кодом.
+
+
+## 2026-12-10 — DSH Go R34 итоговая сборка и публикация APK
+
+- Основной репозиторий: `webmany1985-a11y/qwen`; рабочая ветка: `dsh-go-russian-integration`.
+- Исходный commit сборки: `8bb2314c65fee5ade4010e1ee233bd70162ed7c7`.
+- GitHub Actions run: [48504639850](https://github.com/webmany1985-a11y/qwen/actions/runs/48504639850), job ID `149007282840`. Workflow завершён успешно.
+- Собран и опубликован ARM64 APK: [app-arm64-release.apk](https://github.com/webmany1985-a11y/qwen/releases/download/dsh-go-1.4.1-russian-48504639850/app-arm64-release.apk). Release: [DSH Go 1.4.1 Russian ARM64](https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-48504639850).
+- Package: `io.github.ccch1mneyyy.dsh_app.test`; release asset size 308,911,002 bytes. Это отдельный тестовый пакет, не заменяющий официальное приложение.
+- APK SHA-256 (из CI `sha256sum` и совпадающего GitHub Release asset digest): `5ed66ef753067587964e99f5e479f9336509b41de3ef72ab0bc1b32c03c27a8e`.
+- Runtime внутри APK проверен: `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-5a44879037c5`; Antigravity ACP `0.3.8`; официальный Antigravity CLI `1.5.27`. Упакованный rootfs SHA-256: `c13c3b776b01fc60ea8df9465519e93d1b096a4eb588217fc772cc87dba01a10`.
+- Успешно завершены Android runtime engine-upgrade regression tests, packaged ACP browser handoff verification, APK integrity/SHA-256 check, SIWC diagnostics verification inside APK, artifact upload и direct release publication. SIWC asset markers подтверждены для `oauth.mjs` и `bridge.mjs`.
+- Actions artifact: `dsh-go-1.4.1-russian-arm64-apk`, ID `16384544243`, ZIP digest `9eb4c50464e39434c0381a510a7e739dc9c1a256d9d0c5554ba6f2a1af40a965`; release содержит APK и `SHA256SUMS`.
+- Важное ограничение проверки: CI подтвердил сборку, упаковку и регрессионные проверки; фактическая установка APK и end-to-end проверка на физическом телефоне в рамках этого run не выполнялись. Не утверждать, что APK уже установлен или что реальный provider chat roundtrip на телефоне подтверждён.
+- Следующий этап после публикации: проверить актуальный source/CI после R34 и подготовить одну целевую проверку на телефоне, не создавая промежуточные APK без необходимости. Сначала сверить проектные диагностические материалы и текущую ветку; сохранять каждый значимый шаг в журнале.
