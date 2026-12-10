@@ -20,20 +20,20 @@ replace_once(
 )
 replace_once(
     oauth,
-    "    const notified = (async () => {",
-    "    report('authorization_state_fingerprint_' + stateFingerprint(state))\n    const notified = (async () => {",
+    "      pending = { state: input.state, selected: input.selected, resolve: callback.resolve, reject: callback.reject }",
+    "      report('authorization_state_fingerprint_' + stateFingerprint(input.state))\n      pending = { state: input.state, selected: input.selected, resolve: callback.resolve, reject: callback.reject }",
     "log expected authorization state fingerprint",
 )
 replace_once(
     oauth,
-    "    if (!sameString(params.get('state'), state)) {\n      report('state_mismatch')",
-    "    if (!sameString(params.get('state'), state)) {\n      report('callback_state_mismatch_expected_' + stateFingerprint(state) + '_received_' + stateFingerprint(params.get('state')))\n      report('state_mismatch')",
+    "    if (!sameString(params.get('state'), current.state)) {\n      report('state_mismatch')",
+    "    if (!sameString(params.get('state'), current.state)) {\n      report('callback_state_mismatch_expected_' + stateFingerprint(current.state) + '_received_' + stateFingerprint(params.get('state')))\n      report('state_mismatch')",
     "log expected and received callback state fingerprints",
 )
 replace_once(
     oauth,
-    "      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })",
-    "      received({ code, clientId: selected ? selected.clientId : client, redirectUri: redirect.href })\n      report('callback_state_accepted_expected_' + stateFingerprint(state) + '_received_' + stateFingerprint(params.get('state')))",
+    "      current.resolve({\n        code,\n        clientId: current.selected ? current.selected.clientId : client,\n        redirectUri: redirect.href,\n      })",
+    "      current.resolve({\n        code,\n        clientId: current.selected ? current.selected.clientId : client,\n        redirectUri: redirect.href,\n      })\n      report('callback_state_accepted_expected_' + stateFingerprint(current.state) + '_received_' + stateFingerprint(params.get('state')))",
     "log accepted callback state fingerprints",
 )
 
@@ -283,7 +283,7 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
 
 """
 
-test += "test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback', async () => {\n  const diagnostics = []\n  const auths = []\n  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })\n  await assert.rejects(f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const auth = new URL(url)\n      auths.push(auth)\n      if (auths.length === 1) {\n        const firstReply = await hit(callbackOf(auth, { client_id: CLIENT }))\n        assert.equal(firstReply.status, 200)\n        return\n      }\n      assert.equal(auths.length, 2)\n      const staleState = auths[0].searchParams.get('state')\n      const retryReply = await hit(callbackOf(auth, { state: staleState, client_id: CLIENT }))\n      assert.equal(retryReply.status, 400, 'stale first-attempt state must not consume the retry listener')\n      const acceptedReply = await hit(callbackOf(auth, {}))\n      assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')\n    },\n  }), { code: 'siwc_invalid_grant' })\n  assert.equal(auths.length, 2)\n  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')\n  const first = fingerprint(auths[0])\n  const retry = fingerprint(auths[1])\n  assert.notEqual(first, retry)\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))\n  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))\n  assert.equal(f.calls.length, 2)\n})\n\n"
+test += "test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session', async () => {\n  const diagnostics = []\n  const auths = []\n  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })\n  let browserFlow\n  await assert.rejects(f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const first = new URL(url)\n      auths.push(first)\n      browserFlow = (async () => {\n        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))\n        assert.equal(firstReply.status, 200)\n        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))\n        assert.equal(firstReply.headers.location, undefined)\n        const navigation = firstReply.text.match(/window\\\\.location\\\\.replace\\\\((.+?)\\\\)<\\\\/script>/)\n        assert.ok(navigation, 'retry response must navigate the same browser tab')\n        const retry = new URL(JSON.parse(navigation[1]))\n        auths.push(retry)\n        assert.equal(retry.searchParams.get('redirect_uri'), first.searchParams.get('redirect_uri'))\n        const staleState = first.searchParams.get('state')\n        const staleReply = await hit(callbackOf(retry, { state: staleState, client_id: CLIENT }))\n        assert.equal(staleReply.status, 400, 'stale first-attempt state must not consume the retry listener')\n        const acceptedReply = await hit(callbackOf(retry, {}))\n        assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')\n      })()\n    },\n  }), { code: 'siwc_invalid_grant' })\n  await browserFlow\n  assert.equal(auths.length, 2)\n  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')\n  const first = fingerprint(auths[0])\n  const retry = fingerprint(auths[1])\n  assert.notEqual(first, retry)\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))\n  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))\n  assert.ok(diagnostics.includes('callback_retry_redirect'))\n  assert.equal(f.calls.length, 2)\n})\n\n"
 needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
 replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression tests")
 
