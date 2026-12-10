@@ -127,9 +127,14 @@ class QwenChatWebProtocol {
   /// cookies, localStorage, tokens, or network responses.
   static const statusScript = r'''(() => {
     const body = (document.body?.innerText || '').toLowerCase();
-    const challenge = /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body);
-    if (challenge) return 'challenge';
     const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
+    const challengeNodes = Array.from(document.querySelectorAll(
+      '[role="alert"], [class*="captcha"], [id*="captcha"], iframe[src*="captcha"], [class*="challenge"], [class*="verify"]'
+    ));
+    const challengeText = challengeNodes.map((el) => el.innerText || el.textContent || '').join(' ').toLowerCase();
+    const challenge = /captcha|verify|unusual activity|access denied|机器人|安全检查|滑块/.test(challengeText) ||
+      (!composer && /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body));
+    if (challenge) return 'challenge';
     const loginButton = Array.from(document.querySelectorAll('button,a,[role="button"]'))
       .some((el) => {
         const rect = el.getBoundingClientRect();
@@ -173,7 +178,13 @@ class QwenChatWebProtocol {
       ].join(' ').toLowerCase();
       const challengeText = () => {
         const body = (document.body?.innerText || '').toLowerCase();
-        return /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body);
+        const nodes = Array.from(document.querySelectorAll(
+          '[role="alert"], [class*="captcha"], [id*="captcha"], iframe[src*="captcha"], [class*="challenge"], [class*="verify"]'
+        )).filter(visible);
+        const alertText = nodes.map((el) => el.innerText || el.textContent || '').join(' ').toLowerCase();
+        const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
+        return /captcha|verify|unusual activity|access denied|机器人|安全检查|滑块/.test(alertText) ||
+          (!composer && /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body));
       };
       const loginRequired = () => {
         const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
@@ -291,8 +302,10 @@ class QwenChatWebProtocol {
             fail('challenge_required', 'Qwen requires a manual browser check.');
             return;
           }
-          const body = (document.body?.innerText || '').toLowerCase();
-          if (/reached the limit|usage limit|too many requests|rate limit/.test(body)) {
+          const alerts = Array.from(document.querySelectorAll(
+            '[role="alert"], [aria-live="assertive"], [class*="toast"], [class*="notification"], [class*="error"]'
+          )).filter(visible).map((el) => el.innerText || el.textContent || '').join(' ').toLowerCase();
+          if (/reached the limit|usage limit|too many requests|rate limit/.test(alerts)) {
             fail('rate_limited', 'Qwen Chat reports an account usage or rate limit.');
             return;
           }
