@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { RequestError } from '@agentclientprotocol/sdk';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const entry = process.argv[2];
 if (!entry) throw new Error('usage: smoke-antigravity-error-classification.mjs /path/to/dist/acp/errors.js');
 const { classify } = await import(pathToFileURL(entry).href);
+const requireFromPackage = createRequire(entry);
+const { RequestError } = requireFromPackage('@agentclientprotocol/sdk');
 
 function rpcError(code, message, data = {}) {
   return Object.assign(Object.create(RequestError.prototype), { code, message, data });
