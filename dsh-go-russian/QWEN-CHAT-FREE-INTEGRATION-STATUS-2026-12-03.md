@@ -1,3 +1,17 @@
+# SUPERSEDING UPDATE — 2026-12-10 20:24Z
+
+This file is a historical checkpoint from 2026-12-03. The current user-approved roadmap requires active provider research, including technical routes beyond official docs; do not treat this old note as the controlling plan. The following facts were established in the 2026-12-10 follow-up:
+
+- Qwen's official homepage confirms Qwen is free to use and open to all: https://qwen.ai/home. Qwen Chat Free definitely exists.
+- Public catalog endpoints `https://chat.qwen.ai/api/models` and `/api/v2/models` are accessible without login and return active model metadata, including `is_visitor_active: true`. This is catalog evidence only, not proof of inference.
+- Official Qwen Code OAuth exists (device-code + PKCE, `model.completion` scope, refresh token, `resource_url`) but Qwen's own docs limit that subscription flow to Qwen Code/Agent on Plus or Pro. It is not Qwen Chat Free and must not be substituted for it.
+- DSH still has no Qwen adapter/source/tests. No consumer account token, browser cookie, prompt, or quota-consuming request was accessed or used.
+- No documented stable third-party consumer Free inference contract has been confirmed. Qwen Chat Free is therefore **product confirmed / DSH account inference route unresolved**, not "product unavailable" and not implemented.
+
+Detailed audit: `docs/session-log/2026-12-10-qwen-chat-free-account-route-audit.md`.
+
+---
+
 # Ordinary Qwen Chat integration status
 
 Date: 2026-12-03
