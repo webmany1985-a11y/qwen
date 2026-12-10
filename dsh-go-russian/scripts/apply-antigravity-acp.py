@@ -16,20 +16,12 @@ mcp_bridge_smoke = root / "runtime/tests/smoke-antigravity-mcp-bridge.mjs"
 acp_cancel_smoke = root / "runtime/tests/smoke-antigravity-acp-cancel.mjs"
 reasoning_smoke = root / "runtime/tests/smoke-antigravity-reasoning.mjs"
 error_smoke = root / "runtime/tests/smoke-antigravity-error-classification.mjs"
-oauth_adapter_smoke = root / "runtime/tests/smoke-antigravity-oauth-adapter.mjs"
-runtime_scripts = root / "runtime/scripts"
-oauth_token_store = runtime_scripts / "antigravity-oauth-token-store.mjs"
-oauth_adapter = runtime_scripts / "antigravity-oauth-adapter.mjs"
-runtime_scripts.mkdir(parents=True, exist_ok=True)
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
                             (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
                             (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke),
                             (test_root / "smoke-antigravity-acp-cancel.mjs", acp_cancel_smoke),
                             (test_root / "smoke-antigravity-reasoning.mjs", reasoning_smoke),
-                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke),
-                            (test_root / "smoke-antigravity-oauth-adapter.mjs", oauth_adapter_smoke),
-                            (project_root / "scripts/antigravity-oauth-token-store.mjs", oauth_token_store),
-                            (project_root / "scripts/antigravity-oauth-adapter.mjs", oauth_adapter)):
+                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke)):
     if not source.is_file():
         raise SystemExit(f"missing tested compaction routing source: {source}")
     destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
@@ -154,7 +146,7 @@ PY
 
 replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/scripts/antigravity-oauth-token-store.mjs"; sha256 "$HERE/scripts/antigravity-oauth-adapter.mjs"; sha256 "$HERE/tests/smoke-antigravity-oauth-token-store.mjs"; sha256 "$HERE/tests/smoke-antigravity-oauth-adapter.mjs"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
+    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
     "include ACP package and recipe in runtime identity")
 
 replace_once(build,
@@ -626,7 +618,7 @@ adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
 old = "import { AntigravityAcpAdapter } from './adapter.js';"
-new = "import { AntigravityAcpAdapter } from './adapter.js';\nimport { AntigravityOAuthAdapter } from './oauth-adapter.js';"
+new = "import { AntigravityAcpAdapter } from './adapter.js';"
 if source.count(old) != 1:
     raise SystemExit(f"expected one ACP adapter import in {index}, found {source.count(old)}")
 source = source.replace(old, new, 1)
@@ -642,29 +634,6 @@ if source.count(old) != 1:
 source = source.replace(old, new, 1)
 old = "    ctx.llm.registerAdapter([resolved.provider], adapter);"
 new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
-    const oauthResolved = resolveConfig({ ...resolved, provider: 'antigravity-oauth' });
-    const oauthAdapter = new AntigravityOAuthAdapter(oauthResolved, (message) => ctx.logger.warn(message));
-    ctx.llm.registerAdapter(['antigravity-oauth'], oauthAdapter);
-    ctx.effect(() => ctx.commands.register({
-        name: 'antigravity-oauth-probe',
-        description: 'Check direct Google OAuth access and available Gemini models without generating content',
-        handler: async () => {
-            try {
-                const models = await oauthAdapter.listModels('antigravity-oauth');
-                const status = oauthAdapter.diagnostics();
-                ctx.emit('llm/adapters-updated');
-                return {
-                    kind: 'success',
-                    text: 'Direct OAuth access OK; models=' + models.length +
-                        '; currentTier=' + (status.currentTierId || 'unknown') +
-                        '; paidTier=' + (status.paidTierId || 'unknown'),
-                };
-            }
-            catch (error) {
-                return { kind: 'error', text: error instanceof Error ? error.message : 'Direct Google OAuth probe failed.' };
-            }
-        },
-    }), 'antigravity-oauth: direct account probe command');
     ctx.effect(() => ctx.commands.register({
         name: 'antigravity-login',
         description: 'Start Google sign-in for the official Gemini provider',
@@ -715,10 +684,7 @@ if source.count(old) != 1:
     raise SystemExit(f"expected one adapter registration statement, found {source.count(old)}")
 source = source.replace(old, new, 1)
 old = "    ctx.effect(() => () => adapter.dispose());"
-new = """    ctx.effect(() => () => {
-        void adapter.dispose();
-        void oauthAdapter.dispose();
-    });"""
+new = "    ctx.effect(() => () => adapter.dispose());"
 if source.count(old) != 1:
     raise SystemExit(f"expected one adapter disposal hook in {index}, found {source.count(old)}")
 source = source.replace(old, new, 1)
@@ -1293,10 +1259,7 @@ once(adapter_path,
         };""",
     "expose ACP client diagnostics")
 
-oauth_adapter_path = adapter_path.parent / "oauth-adapter.js"
 for path, marker in (
-    (oauth_adapter_path, 'export class AntigravityOAuthAdapter'),
-    (oauth_adapter_path, 'getAntigravityAccessToken'),
     (client_path, '[ACP_DIAG] failure stage='),
     (client_path, "'BROWSER'"),
     (client_path, "'HOME', 'PATH', 'TMPDIR'"),
@@ -1336,9 +1299,6 @@ for path, marker in (
     (client_path, 'authenticated_without_browser'),
     (index_path, 'Google account session found; no new browser sign-in was performed. Gemini service access is not verified; models remain hidden until a successful response.'),
     (index_path, 'Google OAuth completed. Gemini service access is still unverified; models remain hidden until a successful response.'),
-    (index_path, 'AntigravityOAuthAdapter'),
-    (index_path, "ctx.llm.registerAdapter(['antigravity-oauth'], oauthAdapter)"),
-    (index_path, 'antigravity-oauth-probe'),
 ):
     if marker not in path.read_text(encoding="utf-8"):
         raise SystemExit(f"missing ACP diagnostics marker {marker} in {path}")
@@ -1351,17 +1311,11 @@ replace_once(build,
     'print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")\nPY\n',
     r'''print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
 PY
-  cp "$HERE/scripts/antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
-  cp "$HERE/scripts/antigravity-oauth-adapter.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
 find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
   node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
   node "$HERE/tests/smoke-antigravity-acp-cancel.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-error-classification.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js"
-  node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
-  node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
-  node "$HERE/tests/smoke-antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
-  node "$HERE/tests/smoke-antigravity-oauth-adapter.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
   node "$HERE/tests/smoke-antigravity-oauth-file-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
