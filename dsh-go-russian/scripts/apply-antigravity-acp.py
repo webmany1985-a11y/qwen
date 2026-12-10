@@ -15,11 +15,13 @@ runtime_smoke.parent.mkdir(parents=True, exist_ok=True)
 mcp_bridge_smoke = root / "runtime/tests/smoke-antigravity-mcp-bridge.mjs"
 acp_cancel_smoke = root / "runtime/tests/smoke-antigravity-acp-cancel.mjs"
 reasoning_smoke = root / "runtime/tests/smoke-antigravity-reasoning.mjs"
+error_smoke = root / "runtime/tests/smoke-antigravity-error-classification.mjs"
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
                             (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
                             (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke),
                             (test_root / "smoke-antigravity-acp-cancel.mjs", acp_cancel_smoke),
-                            (test_root / "smoke-antigravity-reasoning.mjs", reasoning_smoke)):
+                            (test_root / "smoke-antigravity-reasoning.mjs", reasoning_smoke),
+                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke)):
     if not source.is_file():
         raise SystemExit(f"missing tested compaction routing source: {source}")
     destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
@@ -726,10 +728,10 @@ replace_once(build,
     'print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")\nPY\n',
     r'''print("ANTIGRAVITY_ACP_LOGIN_COMMAND_OK")
 PY
-  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/installer.js" "$prefix/node_modules/dsh-antigravity-acp/dist/config.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/sessions.js" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js" <<'PY'
+  python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/installer.js" "$prefix/node_modules/dsh-antigravity-acp/dist/config.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/sessions.js" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js" <<'PY'
 import pathlib, sys
 
-client_path, installer_path, config_path, index_path, adapter_path, sessions_path, bridge_path = map(pathlib.Path, sys.argv[1:])
+client_path, installer_path, config_path, index_path, adapter_path, sessions_path, bridge_path, errors_path = map(pathlib.Path, sys.argv[1:])
 
 def once(path, old, new, label):
     source = path.read_text(encoding="utf-8")
@@ -1206,6 +1208,11 @@ adapter_catch_replacement = """        catch (error) {
 if adapter_source.count(adapter_catch) != 2:
     raise SystemExit(f"preserve Google login failure across cleanup: expected two login catch blocks, found {adapter_source.count(adapter_catch)}")
 adapter_path.write_text(adapter_source.replace(adapter_catch, adapter_catch_replacement), encoding="utf-8")
+once(errors_path,
+    "        if (error.code === -32601)\n            return acpError('The official ACP server does not support the requested method. Check its version.', 'ACP_METHOD_UNSUPPORTED');\n        return acpError(\\`Official ACP server returned JSON-RPC error \\${error.code}.\\`, 'ACP_RPC_ERROR');",
+    "        if (error.code === -32601)\n            return acpError('The official ACP server does not support the requested method. Check its version.', 'ACP_METHOD_UNSUPPORTED');\n        // Classify only known backend conditions. Never surface raw RPC details,\n        // which may contain account identifiers, URLs, or other sensitive data.\n        let details = String(error.message ?? '');\n        try {\n            details += ' ' + JSON.stringify(error.data ?? {});\n        }\n        catch {\n            // A non-serializable RPC payload is ignored; the generic error remains safe.\n        }\n        const normalized = details.toLowerCase();\n        if (/individual quota reached|resourceexhausted|(?:quota|usage limit).{0,100}(?:exhausted|reached)/i.test(normalized))\n            return acpError('Google Antigravity weekly usage quota is exhausted. Google AI Plus shares the weekly baseline quota with the Free tier; wait for the quota reset before retrying.', 'ACP_QUOTA_EXHAUSTED');\n        if (/location.{0,120}(?:not eligible|not supported|unsupported)|(?:not eligible|not supported).{0,120}location|location_not_eligible/i.test(normalized))\n            return acpError('Google Antigravity reports that the detected location is not eligible for this service. DSH cannot override Google location eligibility; if Google is detecting your location incorrectly, resolve it through official Google support.', 'ACP_LOCATION_NOT_ELIGIBLE');\n        return acpError(\\`Official ACP server returned JSON-RPC error \\${error.code}.\\`, 'ACP_RPC_ERROR');",
+    "classify Google quota and location errors without exposing raw RPC details")
+
 once(adapter_path,
     """            idleToolProcesses: this.tools.idle,
         };""",
@@ -1244,6 +1251,8 @@ for path, marker in (
     (installer_path, "hash.digest('hex')"),
     (config_path, 'default(3600000)'),
     (adapter_path, 'client: this.client.diagnostics()'),
+    (errors_path, 'ACP_QUOTA_EXHAUSTED'),
+    (errors_path, 'ACP_LOCATION_NOT_ELIGIBLE'),
     (adapter_path, '[ACP_DIAG] notification_received type='),
     (adapter_path, '[ACP_DIAG] prompt_resolved stop_reason='),
     (adapter_path, '[ACP_DIAG] prompt_failed reason='),
@@ -1267,6 +1276,7 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
   node "$HERE/tests/smoke-antigravity-acp-cancel.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
+  node "$HERE/tests/smoke-antigravity-error-classification.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js"
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
 let updates = 0;
