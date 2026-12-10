@@ -11,6 +11,7 @@ def replace_once(path, old, new, label):
         raise SystemExit(f"{label}: expected exactly one match, found {count}")
     path.write_text(source.replace(old, new, 1))
 
+# Correlate callback attempts using one-way fingerprints; never emit raw OAuth state.
 replace_once(
     oauth,
     "const sha256 = (value) => createHash('sha256').update(value).digest()",
