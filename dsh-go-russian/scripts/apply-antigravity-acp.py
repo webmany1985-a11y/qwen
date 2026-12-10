@@ -1800,6 +1800,10 @@ for path in (model_sheet, providers_page):
     for marker in ("account session found", "Доступ к Gemini не подтверждён.", "/antigravity-login", "/antigravity-login-finish", "timeout: const Duration(minutes: 12)"):
         if marker not in ui_text:
             raise SystemExit(f"missing Gemini login status/timeout marker {marker} in {path}")
+    if ui_text.count("Доступ к Gemini не подтверждён.") != 1:
+        raise SystemExit(f"Google OAuth completion must not be presented as confirmed Gemini entitlement in {path}")
+    if any(claim in ui_text.lower() for claim in ("подписка google ai plus активирована", "доступ google ai plus подтверждён")):
+        raise SystemExit(f"Google account OAuth must not claim Google AI Plus entitlement before a successful inference in {path}")
 hosts_text = hosts_state.read_text(encoding="utf-8")
 if "if (opened) return true;" not in hosts_text or "LaunchMode.externalApplication" not in hosts_text:
     raise SystemExit("Google browser opener must fall back when Custom Tabs returns false")
