@@ -598,18 +598,18 @@ jobs:
                       raise SystemExit(f"missing DSH MCP-only agent marker: {marker}")
               if "t.mcpName === candidate" not in bridge:
                   raise SystemExit("packaged DSH MCP bridge cannot recognize ACP tool names without optional metadata")
-              for marker in (
-                  "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
-                  "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
-                  "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
-                  "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
-                  "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
+               for marker in (
+                   "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
+                   "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
+                   "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
+                   "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
+                   "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
                    "ACP_CANCEL_FAILED", "cancelFailure: this.lastCancelFailure ?? null",
                    "[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED", "async selectThinkingLevel",
-              ):
-                  if marker not in client:
-                      raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
-              if "OFFICIAL_SHA256" not in installer or "hash.digest('hex')" not in installer:
+               ):
+                   if marker not in client:
+                       raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
+               if "OFFICIAL_SHA256" not in installer or "hash.digest('hex')" not in installer:
                    raise SystemExit("ACP 0.3.8 official-server SHA-256 verification is missing")
                for marker in (
                    "reasoningEffort: o.reasoningEffort ?? null",
