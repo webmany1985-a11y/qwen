@@ -563,3 +563,43 @@ Runtime-only run 48528572955 on commit 09b1d980cb932d05e7caeac35004fa5b9917c861 
 ### Workflow publication-policy correction — 2026-12-10
 
 Audited the top-level workflow comment against the actual Publish direct APK download condition and found a mismatch: [diagnostic-apk] builds were creating GitHub Releases even though the workflow defines them as artifact-only diagnostics. Corrected the release condition in commit 8c8c83967d6aa3e7ff7a3e22598a03ae92abf23b: only [final-apk] push builds (or explicit workflow_dispatch with publish_apk=true) now publish a GitHub Release; diagnostic APKs remain workflow artifacts. Runtime-only validation run 48529966334 is in progress. The already-running run 48528106356 had checked out the prior condition and may still publish its diagnostic release; the corrected condition applies to subsequent runs.
+
+
+## 2026-12-10 — R35 release, corrected ACP guard, provider-classifier fix, and current CI state (verified 11:04Z)
+
+### R35 diagnostic APK — published, not device-tested
+- GitHub Actions run #701 / ID 48516830573 completed SUCCESS from trigger commit 01f3ee74320de239ab22f7310c2c65c756fbc7f8. All 41 primary steps succeeded, including ARM64 runtime, ACP provider validation, browser shim, official Antigravity CLI ACP initialization, DSH auth-bridge smoke, release APK build, Android runtime engine-upgrade regression, packaged ACP browser-handoff/rootfs checks, APK integrity/SHA-256, SIWC diagnostics in APK, artifact upload, and GitHub Release publication.
+- Release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-48516830573
+- APK: 308,910,853 bytes; SHA-256 6f40c4da0e9ed8a3f34f63961d4f77512b83b7c2bd6a403e203ca30731cc3431. Package io.github.ccch1mneyyy.dsh_app.test.
+- Important naming distinction: this is called R35 by the build/release sequence, but its packaged runtime manifest still identifies runtime generation r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-5a44879037c5; ACP 0.3.8, official CLI 1.5.27. Do not describe the runtime itself as r35.
+- R35 includes the quota-aware provider-auth diagnostic parser from source commit c367fb64fdd17755720434e83979fed07ac2ad87. It does NOT include the later provider-classifier separation fix from 09b1d980cb932d05e7caeac35004fa5b9917c861.
+- R35 is not verified on the physical phone and was not installed by the assistant.
+
+### Phone state — latest read-only evidence
+- Latest full prebuild device health task: dsh-r35-prebuild-device-health-20261210t0941z, completed ok at 2026-12-10T09:40:46Z in private repo webmany1985-a11y/telefon-kanal.
+- Device still had R34 installed: versionCode 12101633, versionName 1.4.1; runtime r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-5a44879037c5; ACP 0.3.8; CLI 1.5.27; DSH Go bridge 0.4.0. ACP process was alive.
+- ACP logs confirm authentication via keyring and successful authentication, but prompts fail with ResourceExhausted / HTTP 429 / Individual quota reached; at the captured event the server reported about 116h52m until reset. This is a service quota block, not an APK build failure.
+- At that snapshot: tools/list=0 and tools/call=0 (model did not reach tool selection); unknown component=0 and failed to construct executor=0. The separate agent executor error count refers to the quota 429 and must not be conflated with DSH executor-construction/registry failure. Crash file was empty and no Android crash/LMK evidence was found.
+- DSH log HTTP 403/network entries remain associated with the separate DeepSeek account/profile endpoint; do not treat them as Gemini ACP errors.
+- Read-only clock audit dsh-readonly-clock-state-20261210t104955z completed ok: Europe/Minsk, automatic time and time-zone enabled; clock aligned with UTC. No setting was changed.
+- No R35 install, OAuth action, prompt, or tool call was initiated by the assistant.
+
+### Corrected ACP manifest guard and diagnostic APK run #704
+- The ACP manifest-version assertion indentation was corrected in commit 4c485eab7e25446db1a6d4476b1c90f634ad07fb. Runtime-only run #702 / ID 48522591274 completed SUCCESS, but by design did not execute packaged-APK assertions.
+- Full diagnostic APK run #704 / ID 48528106356 started from commit db098926f93e5d44c1440ca915f63b658148d09d. It successfully completed source patching, Node 22/24 OAuth/SIWC tests, provider diagnostics tests as they existed at that commit, localization, ACP integration, ARM64 runtime build, ACP rootfs/provider verification, browser shim, official ACP CLI initialize, auth-bridge smoke, and release APK build.
+- As of 11:04Z, GitHub still reports run #704 in_progress; job 149088083146 is stopped at step 36, "Run Android runtime engine-upgrade regression tests". Steps 37–41 (packaged ACP handoff, APK SHA, SIWC packaged checks, upload, publish) remain pending. The run's updated_at remains 10:44:19Z, so it has shown no recorded step transition for roughly 20 minutes. Job-log retrieval returned GitHub BlobNotFound/404; root cause of the stall is not established. Treat it as stalled in GitHub's visible state, not as a confirmed test failure.
+- Run #704 checked out commit db098 before the classifier fix in #705. It does not contain the new Codex-vs-ChatGPT and Qwen-Chat-vs-Qwen-API separation.
+- Run #704 also checked out the older workflow publication condition, which allowed [diagnostic-apk] builds to publish a Release. It may still publish its diagnostic APK if it resumes/completes; do not mistake that for the final approved APK. Do not launch another APK build while #704 remains in_progress.
+
+### Provider classifier and release-policy corrections
+- Provider diagnostics classifier correction commit 09b1d980cb932d05e7caeac35004fa5b9917c861 explicitly separates ChatGPT SIWC from openai-codex and requires explicit DashScope/Qwen API markers rather than classifying generic Qwen Chat as Qwen API.
+- Runtime-only run #705 / ID 48528572955 completed SUCCESS. Node 22/24 OAuth/SIWC, provider diagnostics regression tests (including negative Codex and Qwen Chat cases), localization, ARM64 runtime, ACP validation, browser shim, official ACP initialize/auth handoff, and DSH auth-bridge smoke passed. APK packaging and release were skipped by design. This fix is source/runtime validated but not packaged in R35.
+- Workflow publication-policy correction commit 8c8c83967d6aa3e7ff7a3e22598a03ae92abf23b changes release publication so only [final-apk] push builds (or explicit workflow_dispatch with publish_apk=true) create a GitHub Release; diagnostic APKs remain workflow artifacts.
+- Runtime-only run #706 / ID 48529966334 completed SUCCESS. The current workflow file at branch head has the corrected release condition. The already-running #704 uses its earlier checked-out workflow snapshot and is unaffected.
+
+### Repository state and next actions
+- Main repository: webmany1985-a11y/qwen; working branch: dsh-go-russian-integration.
+- Branch head observed at 11:04Z: 0c5f1b2d0991654f5f7da2eae4da5739a12a7496. The latest source-bearing fixes are the classifier correction and workflow release-condition correction; later commits are handoff/diagnostic documentation.
+- Do not start a parallel APK while #704 is still in_progress. First re-check #704 and determine whether it completes or times out. Once it is no longer active, produce one final APK from the current branch so it includes BOTH the corrected ACP manifest guard and provider-classifier separation, using the [final-apk] marker. Confirm the final artifact, SHA-256, packaged runtime manifest assertion, and release condition before considering device validation.
+- After final APK is available, physical-phone validation remains a separate required stage. Do not install it or initiate OAuth/prompts without the user's explicit instruction. Preserve Europe/Minsk time-zone and existing device settings.
+- Gemini Antigravity generation remains blocked by Google's Individual quota / HTTP 429 at the last device snapshot. No live DSH MCP tool call has been demonstrated on the phone because tools/list and tools/call remained zero.
