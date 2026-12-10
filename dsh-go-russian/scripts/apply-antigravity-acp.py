@@ -1224,7 +1224,7 @@ once(errors_path,
             // A non-serializable RPC payload is ignored; the generic error remains safe.
         }
         const normalized = details.toLowerCase();
-        if (/individual quota reached|resourceexhausted|(?:quota|usage limit).{0,100}(?:exhausted|reached)/i.test(normalized))
+        if (/individual quota reached|(?:quota|usage limit).{0,100}(?:exhausted|reached|exceeded)/i.test(normalized))
             return acpError('Google Antigravity weekly usage quota is exhausted. Google AI Plus shares the weekly baseline quota with the Free tier; wait for the quota reset before retrying.', 'ACP_QUOTA_EXHAUSTED');
         if (/location.{0,120}(?:not eligible|not supported|unsupported)|(?:not eligible|not supported).{0,120}location|location_not_eligible/i.test(normalized))
             return acpError('Google Antigravity reports that the detected location is not eligible for this service. DSH cannot override Google location eligibility; if Google is detecting your location incorrectly, resolve it through official Google support.', 'ACP_LOCATION_NOT_ELIGIBLE');
