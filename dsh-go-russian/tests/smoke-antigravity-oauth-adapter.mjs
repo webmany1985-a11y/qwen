@@ -13,7 +13,7 @@ const config = {
   contextWindows: {},
   maxPromptBytes: 180000,
   toolPolicy: 'bridge',
-  ignoreUnsupportedOptions: true,
+  ignoreUnsupportedOptions: false,
 };
 const token = { accessToken: 'fixture-access-token', refreshToken: 'fixture-refresh-token', expiresAt: Date.now() + 3600000 };
 const project = { projectId: 'fixture-project', currentTierId: 'fixture-plus', paidTierId: 'fixture-plus' };
