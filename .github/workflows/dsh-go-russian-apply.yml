@@ -43,6 +43,7 @@ jobs:
       NOTO_CJK_UPSTREAM_COMMIT: f8d157532fbfaeda587e826d4cd5b21a49186f7c
       NOTO_EMOJI_VERSION: v2.051
       DSH_MAVEN_MIRRORS: "0"
+      DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') }}
     steps:
       - name: Checkout localization package
         uses: actions/checkout@v4
@@ -176,6 +177,7 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-callback-trace.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
+          if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py" "$GITHUB_WORKSPACE/upstream"
           python - <<'PY'
@@ -222,6 +224,7 @@ jobs:
           sheet_path.write_text("\n".join(sheet_lines) + "\n", encoding="utf-8")
           print("CLAUDE_COPY_CODE_HELPER_NORMALIZED")
           PY
+          fi
           python - <<'PY'
           from pathlib import Path
           checks = {
@@ -392,6 +395,7 @@ jobs:
         run: python3 tool/l10n_merge.py --locale ru
 
       - name: Run Antigravity exact model metadata contract regression
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') }}
         run: |
           python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py
           python3 localization/dsh-go-russian/tests/test-antigravity-model-metadata-contract.py
