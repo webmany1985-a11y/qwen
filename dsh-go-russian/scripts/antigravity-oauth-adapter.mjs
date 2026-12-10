@@ -195,7 +195,7 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
   }
 
   providerInfo(provider) {
-    return { id: provider, name: 'Google Gemini (OAuth token)' };
+    return { id: provider, name: 'Google Gemini (OAuth token)', description: 'Direct Google account OAuth integration using the saved Antigravity session.' };
   }
 
   async acquire(signal) {
@@ -228,7 +228,17 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
   }
 
   async loadProject(accessToken, signal) {
-    if (this.deps.loadProject) return this.deps.loadProject(accessToken, signal);
+    if (this.deps.loadProject) {
+      const project = await this.deps.loadProject(accessToken, signal);
+      this.project = project;
+      this.projectExpiresAt = Date.now() + PROJECT_CACHE_MS;
+      this.entitlement = {
+        currentTierId: project?.currentTierId,
+        paidTierId: project?.paidTierId,
+      };
+      this.connected = true;
+      return project;
+    }
     if (this.project && Date.now() < this.projectExpiresAt) return this.project;
     const headers = buildAntigravityHarnessBootstrapHeaders(accessToken);
     headers['User-Agent'] = UA;
@@ -303,9 +313,10 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
 
   async resolveModel(provider, model, signal) {
     signal?.throwIfAborted();
-    const target = model === 'server-default'
+    const requested = typeof model === 'string' ? model : model?.id;
+    const target = requested === 'server-default'
       ? (this.config.defaultModel || this.catalog[0]?.id)
-      : model;
+      : requested;
     const entry = this.catalog.find((item) => item.id === target);
     return {
       provider,
@@ -339,6 +350,7 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
       const prompt = directPrompt(options, this.config);
       const access = await this.accessToken(signal);
       const project = await this.loadProject(access.accessToken, signal);
+      if (!this.catalog.length && !this.deps.fetchModels) await this.refreshCatalog(signal);
       const selectedModel = typeof options.model === 'string' ? options.model : options.model?.id;
       const model = selectedModel && selectedModel !== 'server-default'
         ? selectedModel
