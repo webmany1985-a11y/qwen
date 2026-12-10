@@ -12,6 +12,7 @@ def replace_once(path, old, new, label):
     path.write_text(source.replace(old, new, 1))
 
 # Correlate callback attempts using one-way fingerprints; never emit raw OAuth state.
+# The retry shares one loopback listener; correlate against its current pending state.
 replace_once(
     oauth,
     "const sha256 = (value) => createHash('sha256').update(value).digest()",
