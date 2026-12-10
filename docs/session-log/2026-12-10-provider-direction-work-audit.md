@@ -8,6 +8,22 @@
 
 После обозначения scope Gemini, Qwen, Claude, ChatGPT и DeepSeek начались реальные source/doc audits и read-only проверки на телефоне. Это не было просто планированием. Однако универсальный Account Runtime Gateway и четыре новых provider adapters ещё не реализованы. Нельзя называть mock-only Qwen Serve прототип завершённым: он был следующим предлагаемым шагом.
 
+## ChatGPT Free scope refresh (10 Dec 2026)
+
+The current OpenAI SIWC open-source cookbook and Quickstart explicitly name eligible Plus/Pro users for plan-backed inference. The Help Center says anyone can sign in, but does not explicitly grant Free plan usage to OSS tools. Therefore Free identity-only sign-in is possible in principle; Free inference through `chatgpt.tokens.use.direct` is not documented/proven. The DSH code must not infer entitlement from successful identity sign-in and must remain gated on the actual granted scope plus a completed Responses request.
+
+The first authorization-code `invalid_grant` remains unexplained; the public docs do not establish that Free eligibility is the cause of that specific 400. Do not silently downgrade scopes after `invalid_grant`.
+
+Codex is explicitly excluded by the user. Do not build, launch, test, or use Codex CLI/app-server as a substitute for ChatGPT Free; previous use consumed Codex allowance and did not prove general ChatGPT Free allowance.
+
+Primary updated checkpoint: `DSH-SIWC-FREE-ELIGIBILITY-CHECKPOINT-2026-12-07.md`, update commit `6e61323b66a884c6c66033df3c61d6417300eb17`.
+
+Official sources:
+- https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt
+- https://developers.openai.com/siwc/quickstart
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+- https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+
 ## Хронология и фактические результаты
 
 ### 1) ChatGPT / SIWC — исходный source audit (7 декабря, продолжен в multi-provider оценке)
