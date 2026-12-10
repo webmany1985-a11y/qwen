@@ -439,6 +439,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
                 await response.flush();
               }
             }
+            break;
           case 'done':
             finished = true;
             break;
