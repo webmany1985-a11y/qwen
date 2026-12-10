@@ -16,7 +16,7 @@
 
 | Провайдер | Тариф / продукт | Вход и credential route | Каталог / entitlement | Inference и runtime | Квота / lifecycle | Текущий статус DSH |
 |---|---|---|---|---|---|---|
-| ChatGPT | Free | SIWC browser OAuth, dynamic client registration + PKCE; на устройстве callback доходил до token exchange | Free identity sign-in отдельно от plan permission; Free plan-backed inference в OSS SIWC не подтверждён | Первый code exchange возвращал HTTP 400 `invalid_grant`; access token и реальная генерация не получены | Quota attribution, refresh/revoke после успешного grant не проверены | **Исследовано / блокер token exchange**; Free inference entitlement не установлен |
+| ChatGPT | Free | Официальный identity-only SIWC использует `openid profile email`; DSH сейчас всегда запрашивает полный plan scope set, а live callback дошёл до token exchange | Free identity-only sign-in поддерживается; Free plan-backed inference для OSS не указан как eligible | DSH device exchange вернул HTTP 400 `invalid_grant`; токен не получен. Identity-only flow в DSH отдельно не реализован/не проверен | Free inference quota отсутствует в подтверждённом DSH entitlement; lifecycle identity-only credentials не проверен | **Inference: подтверждённый eligibility blocker; identity-only: технический gap; 400: причина не установлена** |
 | ChatGPT | Paid (Plus / Pro; Go и Business проверять отдельно) | Тот же SIWC flow; требуется фактически выданный `chatgpt.tokens.use.direct` | OSS SIWC docs описывают eligible Plus/Pro; фактический grant должен проверяться по scopes | Реальная paid-account генерация в DSH не проверена | Streaming/cancel/session и quota attribution не подтверждены | **Исследовано**; entitlement описан, end-to-end отсутствует |
 | Gemini | Free Google account | Antigravity CLI/ACP OAuth исследован как диагностический route; это Antigravity runtime, не доказательство независимого Gemini account API | Free baseline Antigravity quota/model matrix описаны Google; live tier конкретного аккаунта не прочитан | На устройстве были location eligibility 403 и отдельный quota 429; целевая генерация Gemini в DSH не подтверждена | Antigravity weekly quota/reset наблюдались отдельно; refresh/revoke и quota ownership AI Plus не доказаны | **Исследовано / маршрут не соответствует целевому AI Plus path** |
 | Gemini | Paid Google AI plans (AI Plus / AI Pro / Ultra — раздельные entitlement) | Account OAuth/CLI routes зависят от продукта; не объединять токены и backend | AI Plus, AI Pro и Ultra не считать взаимозаменяемыми. Для AI Plus независимый от Antigravity route не установлен; Ultra partner pilot не доказывает AI Plus/DSH access | Реальная генерация через целевой DSH account route не подтверждена | Плановая квота, reset, refresh/revoke должны подтверждаться для каждого tier отдельно | **Исследовано частично**; AI Plus target route остаётся открытой задачей |
@@ -26,6 +26,21 @@
 | Claude | Paid (Pro / Max / Team / Enterprise; Ultra если доступен в регионе) | Provider-native CLI/runtime и user-owned login — кандидат для исследования; текущий DSH launcher не является полноценным adapter | Проверять entitlement по каждому плану и seat; не выводить его из факта входа | Интегрированная DSH генерация, streaming/cancel/session не подтверждены | Quota attribution и refresh/revoke не подтверждены | **Исследовано частично**; рабочий adapter не готов |
 | DeepSeek | Free consumer Chat | Consumer account route не подтверждён; имеющийся Harness/Open Platform path не эквивалентен consumer Chat Free | Бесплатный consumer catalog не отображается полно и не проверен; текущие 2 модели не считать полным каталогом | HTTP 403 на profile endpoint; реальная consumer Free генерация не подтверждена | Consumer quota/reset не установлены | **Исследовано частично / blocker discovery** |
 | DeepSeek | Paid | Разделять consumer paid entitlement (если применим) и prepaid Open Platform balance | Harness route связан с Open Platform prepaid balance; это не доказательство consumer subscription entitlement | Полноценная DSH account generation и streaming не подтверждены | Platform balance/quota не переносить на consumer Chat; refresh/revoke отдельно | **Исследовано частично**; текущая модельная выборка неполна |
+
+
+## Актуальное уточнение SIWC по официальным спецификациям (проверено 2026-12-10)
+
+- OpenAI Quickstart разделяет identity-only и plan-use scopes: identity-only — `openid profile email`; ChatGPT plan usage требует отдельные Responses scopes. Для OSS Quickstart называет eligible ChatGPT Plus и Pro; Free identity sign-in не означает Free plan inference.
+- Errors and recovery: если OAuth exchange успешен и ID token валиден, но `chatgpt.tokens.use.direct` не выдан, приложение должно сохранить identity sign-in и отключить ChatGPT plan inference. Не запускать inference на таком grant.
+- Sign-in guide: при `invalid_grant` отбросить именно этот authorization code и начать новую authorization с сохранённым issued client ID. Текущий DSH retry path уже использует этот контракт; локальные тесты подтверждают новый state/nonce/verifier и отсутствие повторного использования code.
+- Следствие: HTTP 400 `invalid_grant` в DSH нельзя автоматически объяснять отсутствием Free entitlement. Это не documented Free-denial response; причина остаётся unclassified. При этом даже успешный Free identity-only grant не дал бы plan-backed inference.
+- Paid Plus/Pro: маршрут документирован, но реальная DSH generation и quota attribution не проверены на eligible paid account.
+
+Official references:
+- https://developers.openai.com/siwc/quickstart
+- https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+- https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+- https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference
 
 ## Provider-specific доказательства и открытые задачи
 
