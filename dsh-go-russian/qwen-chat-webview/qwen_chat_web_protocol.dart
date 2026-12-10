@@ -1,0 +1,312 @@
+import 'dart:convert';
+
+/// OpenAI-compatible wire helpers for the visible Qwen Chat WebView bridge.
+///
+/// This is deliberately a UI bridge, not a private Qwen web API client. The
+/// browser session and its cookies stay inside Android WebView.
+class QwenChatWebProtocol {
+  QwenChatWebProtocol._();
+
+  static const modelId = 'qwen-chat-web-current';
+  static const modelName = 'Qwen Chat Web (current UI selection)';
+
+  static Map<String, Object?> modelsResponse() => {
+        'object': 'list',
+        'data': [
+          {
+            'id': modelId,
+            'object': 'model',
+            'created': 0,
+            'owned_by': 'qwen-chat-web',
+          },
+        ],
+      };
+
+  static bool authorized(String? header, String key) =>
+      key.isNotEmpty && header == 'Bearer $key';
+
+  /// Replays the complete DSH history into a fresh visible Qwen Chat thread.
+  /// Only text content is accepted; image/audio/video parts are rejected
+  /// instead of silently discarded.
+  static String normalizeMessages(Object? raw) {
+    if (raw is! List) {
+      throw const FormatException('messages must be an array');
+    }
+    final lines = <String>[];
+    var hasUser = false;
+    for (final item in raw) {
+      if (item is! Map) {
+        throw const FormatException('each message must be an object');
+      }
+      final role = item['role']?.toString();
+      if (role != 'system' &&
+          role != 'user' &&
+          role != 'assistant' &&
+          role != 'tool') {
+        throw FormatException('unsupported message role: $role');
+      }
+      final text = _textContent(item['content']);
+      if (role == 'user') hasUser = true;
+      final label = role == 'tool' ? 'TOOL RESULT' : role.toUpperCase();
+      lines.add(label + ':\n' + text);
+    }
+    if (!hasUser) {
+      throw const FormatException('at least one user message is required');
+    }
+    lines.add(
+      'INTEGRATION NOTE:\n'
+      'This text bridge cannot invoke external DSH function tools or return '
+      'function calls. Answer directly in text.',
+    );
+    return lines.join('\n\n');
+  }
+
+  static String _textContent(Object? value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is List) {
+      final parts = <String>[];
+      for (final part in value) {
+        if (part is Map &&
+            part['type'] == 'text' &&
+            part['text'] is String) {
+          parts.add(part['text'] as String);
+        } else {
+          throw const FormatException(
+            'Qwen Chat Web bridge currently supports text-only messages',
+          );
+        }
+      }
+      return parts.join();
+    }
+    throw const FormatException(
+      'Qwen Chat Web bridge currently supports text-only messages',
+    );
+  }
+
+  static Map<String, Object?> chunk({
+    required String id,
+    required String model,
+    required Map<String, Object?> delta,
+    String? finishReason,
+  }) =>
+      {
+        'id': id,
+        'object': 'chat.completion.chunk',
+        'created': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        'model': model,
+        'choices': [
+          {
+            'index': 0,
+            'delta': delta,
+            'finish_reason': finishReason,
+          },
+        ],
+      };
+
+  static Map<String, Object?> completion({
+    required String id,
+    required String model,
+    required String text,
+  }) =>
+      {
+        'id': id,
+        'object': 'chat.completion',
+        'created': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        'model': model,
+        'choices': [
+          {
+            'index': 0,
+            'message': {'role': 'assistant', 'content': text},
+            'finish_reason': 'stop',
+          },
+        ],
+      };
+
+  static String sseFrame(Object? data) => 'data: ' + jsonEncode(data) + '\n\n';
+
+  /// A small status probe. It reads visible DOM state only; it never reads
+  /// cookies, localStorage, tokens, or network responses.
+  static const statusScript = r'''(() => {
+    const body = (document.body?.innerText || '').toLowerCase();
+    const challenge = /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body);
+    if (challenge) return 'challenge';
+    const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
+    const login = /sign in|log in|登录|注册/.test(body);
+    return composer && !login ? 'ready' : 'login';
+  })()''';
+
+  /// Drives the ordinary visible Qwen Chat UI. It deliberately stops on
+  /// login/challenge/selector failures and never calls private web endpoints.
+  static String buildAutomationScript({
+    required String id,
+    required String prompt,
+  }) {
+    final encodedId = jsonEncode(id);
+    final encodedPrompt = jsonEncode(prompt);
+    return r'''(async function() {
+      const id = ''' +
+        encodedId +
+        r''';
+      const prompt = ''' +
+        encodedPrompt +
+        r''';
+      const post = (event) => {
+        try { window.DshQwen.postMessage(JSON.stringify(Object.assign({id: id}, event))); }
+        catch (_) {}
+      };
+      const visible = (el) => {
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        const style = window.getComputedStyle(el);
+        return rect.width > 0 && rect.height > 0 &&
+          style.display !== 'none' && style.visibility !== 'hidden';
+      };
+      const labels = (el) => [
+        el?.innerText || '',
+        el?.getAttribute?.('aria-label') || '',
+        el?.getAttribute?.('title') || '',
+        String(el?.className || '')
+      ].join(' ').toLowerCase();
+      const challengeText = () => {
+        const body = (document.body?.innerText || '').toLowerCase();
+        return /captcha|verify your browser|unusual activity|access denied|机器人|安全检查|滑块/.test(body);
+      };
+      const loginRequired = () => {
+        const body = (document.body?.innerText || '').toLowerCase();
+        const composer = document.querySelector('textarea.message-input-textarea, textarea, [contenteditable="true"]');
+        return !composer || /sign in to qwen|sign in|log in|登录|注册/.test(body);
+      };
+      const findStop = () => Array.from(document.querySelectorAll('button,[role="button"]'))
+        .find((el) => visible(el) && /stop|停止/.test(labels(el)));
+      const responseNodes = () => Array.from(document.querySelectorAll(
+        '.markdown, .message-content, [class*="message-content"], .chat-response'
+      )).filter(visible);
+      let observer = null;
+      let timer = null;
+      let lastText = '';
+      let lastChange = Date.now();
+      let startedAt = Date.now();
+      let finished = false;
+      const cleanup = () => {
+        if (observer) observer.disconnect();
+        if (timer) clearInterval(timer);
+        if (window.__dshQwenCurrentId === id) {
+          window.__dshQwenCurrentId = null;
+        }
+      };
+      const fail = (code, message) => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        post({type: 'error', code: code, message: message});
+      };
+      if (typeof window.__dshQwenCancel === 'function' && window.__dshQwenCurrentId) {
+        try { window.__dshQwenCancel(window.__dshQwenCurrentId); } catch (_) {}
+      }
+      window.__dshQwenCurrentId = id;
+      window.__dshQwenCancel = (targetId) => {
+        if (targetId !== id || finished) return;
+        const stop = findStop();
+        if (stop) stop.click();
+        finished = true;
+        cleanup();
+        post({type: 'cancelled'});
+      };
+      try {
+        if (challengeText()) {
+          fail('challenge_required', 'Qwen requires a manual browser check.');
+          return;
+        }
+        if (loginRequired()) {
+          fail('not_logged_in', 'Sign in to Qwen manually in the visible WebView.');
+          return;
+        }
+        const oldNodes = responseNodes();
+        if (oldNodes.length > 0) {
+          const newChat = Array.from(document.querySelectorAll('button,[role="button"],a'))
+            .find((el) => visible(el) && /new chat|new conversation|新建对话|新建聊天/i.test(labels(el)));
+          if (!newChat) {
+            fail('new_chat_control_not_found', 'Could not safely start a fresh Qwen Chat conversation.');
+            return;
+          }
+          newChat.click();
+          await new Promise((resolve) => setTimeout(resolve, 700));
+        }
+        const composer = document.querySelector(
+          'textarea.message-input-textarea, textarea, [contenteditable="true"]'
+        );
+        if (!composer || !visible(composer)) {
+          fail('qwen_selector_not_found', 'Qwen Chat input was not found in the visible page.');
+          return;
+        }
+        composer.focus();
+        if (composer instanceof HTMLTextAreaElement || composer instanceof HTMLInputElement) {
+          const proto = Object.getPrototypeOf(composer);
+          const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+          if (setter) setter.call(composer, prompt);
+          else composer.value = prompt;
+        } else {
+          composer.textContent = prompt;
+        }
+        composer.dispatchEvent(new Event('input', {bubbles: true}));
+        composer.dispatchEvent(new Event('change', {bubbles: true}));
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const send = document.querySelector(
+          '.omni-button-content-btn, .message-input-right-button-send button, button.send-button, button[type="submit"]'
+        ) || Array.from(document.querySelectorAll('button,[role="button"]'))
+          .find((el) => visible(el) && /send|отправить|发送/.test(labels(el)));
+        if (!send || !visible(send)) {
+          fail('qwen_selector_not_found', 'Qwen Chat send button was not found.');
+          return;
+        }
+        send.click();
+        startedAt = Date.now();
+        lastChange = startedAt;
+        post({type: 'started'});
+        const scan = () => {
+          if (finished) return;
+          if (challengeText()) {
+            fail('challenge_required', 'Qwen requires a manual browser check.');
+            return;
+          }
+          const body = (document.body?.innerText || '').toLowerCase();
+          if (/reached the limit|usage limit|too many requests|rate limit/.test(body)) {
+            fail('rate_limited', 'Qwen Chat reports an account usage or rate limit.');
+            return;
+          }
+          const nodes = responseNodes();
+          if (nodes.length === 0) return;
+          const node = nodes[nodes.length - 1];
+          const text = (node.innerText || node.textContent || '').trim();
+          if (text && text !== lastText) {
+            if (lastText.length === 0 || text.startsWith(lastText)) {
+              const delta = text.substring(lastText.length);
+              lastText = text;
+              lastChange = Date.now();
+              if (delta) post({type: 'delta', text: delta});
+            } else {
+              fail('response_rewritten', 'Qwen rewrote already streamed text; retry this request.');
+              return;
+            }
+          }
+          if (!findStop() && lastText.length > 0 &&
+              Date.now() - lastChange > 1400 && Date.now() - startedAt > 1000) {
+            finished = true;
+            cleanup();
+            post({type: 'done'});
+          }
+          if (Date.now() - startedAt > 180000) {
+            fail('generation_timeout', 'Qwen Chat response timed out.');
+          }
+        };
+        observer = new MutationObserver(scan);
+        observer.observe(document.body, {subtree: true, childList: true, characterData: true});
+        timer = setInterval(scan, 250);
+        scan();
+      } catch (error) {
+        fail('qwen_ui_error', String(error?.message || error));
+      }
+    })();''';
+  }
+}
