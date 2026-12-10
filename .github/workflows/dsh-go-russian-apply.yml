@@ -481,6 +481,8 @@ jobs:
           cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs upstream/runtime/tests/
           cp localization/dsh-go-russian/scripts/antigravity-oauth-token-store.mjs upstream/runtime/scripts/
           cp localization/dsh-go-russian/scripts/antigravity-oauth-adapter.mjs upstream/runtime/scripts/
+          node --check upstream/runtime/scripts/antigravity-oauth-adapter.mjs
+          node --check upstream/runtime/tests/smoke-antigravity-oauth-adapter.mjs
           bash -n upstream/runtime/build-runtime.sh
           python3 -m py_compile upstream/runtime/lib/rtbuild.py
 
