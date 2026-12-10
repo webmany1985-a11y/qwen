@@ -65,8 +65,11 @@ class QwenChatWebRuntime extends ChangeNotifier {
 
   void onPageFinished(String url) {
     _pageLoaded = true;
+    final host = Uri.tryParse(url)?.host ?? '';
     final completer = _pageLoadCompleter;
-    if (completer != null && !completer.isCompleted) completer.complete();
+    if (host.endsWith('qwen.ai') && completer != null && !completer.isCompleted) {
+      completer.complete();
+    }
     notifyListeners();
   }
 
@@ -93,8 +96,13 @@ class QwenChatWebRuntime extends ChangeNotifier {
   }
 
   Future<void> openSession() async {
-    await start();
     show();
+    try {
+      await start();
+    } catch (_) {
+      hide();
+      rethrow;
+    }
   }
 
   Future<void> start() async {
@@ -377,6 +385,12 @@ class QwenChatWebRuntime extends ChangeNotifier {
     final model = body['model'] is String
         ? body['model'] as String
         : QwenChatWebProtocol.modelId;
+    if (model != QwenChatWebProtocol.modelId) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'Choose the Qwen Chat Web current-selection model alias.'},
+      });
+      return;
+    }
     final streamMode = body['stream'] == true;
     final events = StreamController<Map<String, dynamic>>.broadcast(sync: true);
     _pending[id] = events;
