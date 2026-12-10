@@ -1247,3 +1247,21 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - Не менялись source/runtime/patches, телефон, регион, timezone, VPN, network или аккаунты. APK не собирался/не устанавливался. Codex не запускался.
 - Следующий шаг по утверждённой очереди: техническое исследование Gemini account-token/credentials маршрутов без Antigravity backend как целевого пути; различать Free / AI Plus / Pro / Ultra entitlement и не смешивать consumer account plan с API billing.
 
+
+
+## 2026-12-10 20:17Z — Gemini consumer-route deprecation audit; move to Qwen Chat
+
+- Проверен branch HEAD перед этой серией: `da40b2f57434442feffbc173a1dbba535aadee03`. После него последовательно сделаны только documentation commits.
+- Проверены актуальные Gemini DSH artifacts: provider matrix, `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md`, `DSH-GEMINI-API-OPENAI-COMPAT-INTEGRATION-2026-12-10.md`, `antigravity-oauth-adapter.mjs`, `antigravity-oauth-token-store.mjs`, adapter/token-store smoke tests, phone-channel queue item and Gemini context.
+- Новый первичный источник Google: Gemini Code Assist consumer deprecation page (last updated 2026-06-23): https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals. Lines 41–48: since 2026-06-18 Gemini Code Assist IDE extensions and Gemini CLI stopped serving Individual, Google AI Pro and Ultra consumer tiers; Login with Google removed; users directed to Antigravity.
+- Новый первичный источник Google от 2026-12-09: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/. Pilot grants separate allowance only to Google AI Ultra and named partner apps; Google AI Plus and DSH are excluded.
+- Reviewed public Gemini CLI OAuth source: `packages/core/src/code_assist/oauth2.ts` requests `cloud-platform`, `userinfo.email`, `userinfo.profile`; `packages/core/src/code_assist/server.ts` targets `cloudcode-pa.googleapis.com/v1internal`. This is the deprecated Code Assist consumer route, not a general Gemini Apps / AI Plus inference API.
+- Reviewed DSH adapter: `antigravity-oauth-adapter.mjs` uses `ANTIGRAVITY_ENDPOINT_DAILY`, Antigravity token-store reader, `loadCodeAssist` with `ideType: ANTIGRAVITY`, Antigravity catalog and `streamGenerateContent`. Existing smoke tests use fixtures/mocks; they do not prove independent AI Plus entitlement. Existing Gemini API-key custom-provider route uses separate developer API billing and remains explicitly not a substitute.
+- Existing phone evidence remains historical: local 587-byte Antigravity token store, Antigravity catalog HTTP 200, no currentTier/paidTier value, no AI Plus non-Antigravity generation. The queued 10 Dec phone task inspected only safe counts/log summaries and explicitly made no model request; no new phone prompt or setting changes were made.
+- Result: Gemini CLI consumer OAuth route is closed by deprecation; AI Ultra partner pilot excludes AI Plus and DSH; Antigravity route has wrong entitlement/backend; API key/Vertex are separate billing. No currently published independent Google AI Plus consumer-account inference route for DSH was identified. Marked as a documented technical blocker, not as a working integration.
+- Created `docs/session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md`, commit `b918f961a21b613b7b8b45fe3b5e2962afbcf161`.
+- Updated provider matrix, commit `4576da276e9533ff77a6d4a19f9d5506d84a7d56`.
+- Added controlling superseding update to Gemini handoff to resolve contradictory old sections, commit `19c4747e29d4f8eb8f240655d5ae7a85c6ad56e4`.
+- Updated project context, commit `58a107f2c90d4d22ea1e18378b1a0a38e0c128c5`.
+- No source/runtime code, device, credentials, region, timezone, VPN, network, account settings, APK or CI were changed/run. No live model prompt was issued.
+- Next step: begin actual Qwen Chat consumer Free/paid route investigation; do not treat Qwen Code/Serve as equivalent.
