@@ -28,6 +28,14 @@ Official Anthropic pricing now explicitly marks Claude Code unavailable on Free 
 
 Source update: `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, latest Claude terms correction commits `eba1e8b82eb60e62e41e56090b78efdcefc8e589` and `8cfee3dd5d907091f28deacc79aa4df43715a5a8`.
 
+## Краткий статус Free / paid по пяти семействам
+
+- **Gemini:** официальный Antigravity CLI/ACP — единственный текущий account-native runtime с подтверждённым OAuth на телефоне. На BY получены отдельные 403 location gate и 429 individual quota; реальная generation и quota attribution не подтверждены. Не обходить региональный gate.
+- **ChatGPT:** SIWC OAuth source/tests существуют. Open-source plan inference официально описан для eligible Plus/Pro; Free identity sign-in может быть возможен, но Free inference не документирован/не доказан. Codex явно исключён.
+- **Claude:** Claude Code не включён в Free; paid Pro/Max/Ultra CLI имеет print/stream-json. Запуск/предустановка CLI внутри DSH продукта требует Commercial Terms, unmodified binary и user-owned login; пока prerequisite не закрыт, integrated adapter blocked.
+- **Qwen:** целевой продукт — Qwen Chat Free. Нет официального разрешённого free third-party interface; blocked. Qwen Code Plus/Pro — другой продукт и out of scope.
+- **DeepSeek:** consumer Free Chat route не доказан. Текущий Harness account route требует prepaid Open Platform balance и не является consumer Chat allowance.
+
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
 **Эта секция имеет приоритет над более ранними Gemini-only формулировками ниже.** Обязательная цель — account-based интеграция всех пяти семейств: Gemini, Qwen, Claude, ChatGPT и DeepSeek. Для каждого отдельно исследовать бесплатные аккаунты и платные планы, если они существуют. Использовать entitlement/квоты собственного аккаунта через поддерживаемый provider-native runtime; не подменять основной маршрут developer API keys, API billing или Cloud billing.
