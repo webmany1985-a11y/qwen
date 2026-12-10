@@ -108,7 +108,13 @@ function functionDeclarations(tools = []) {
 }
 
 function directPrompt(options, config) {
-  let prompt = planPrompt({ ...options, system: undefined }, config).prompt;
+  let prompt = planPrompt({
+    ...options,
+    system: undefined,
+    temperature: undefined,
+    maxTokens: undefined,
+    stop: undefined,
+  }, config).prompt;
   prompt = prompt.replace(
     'Use only tools supplied by the dsh-bridge MCP server. These are the real DeepSeek Harness tools, including file and terminal tools. Call them using their MCP names and schemas.',
     'Use only the supplied DSH function tools. These are the real DeepSeek Harness tools. Call them using their exact names and JSON schemas.',
@@ -371,8 +377,9 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
       const requestPayload = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
-          maxOutputTokens: Number.isSafeInteger(options.maxTokens) && options.maxTokens > 0
-            ? options.maxTokens
+          maxOutputTokens: Number.isSafeInteger(options.maxTokens ?? options.maxOutputTokens) &&
+            (options.maxTokens ?? options.maxOutputTokens) > 0
+            ? (options.maxTokens ?? options.maxOutputTokens)
             : 8192,
           ...(typeof options.temperature === 'number' ? { temperature: options.temperature } : {}),
           ...(typeof options.topP === 'number' ? { topP: options.topP } : {}),
