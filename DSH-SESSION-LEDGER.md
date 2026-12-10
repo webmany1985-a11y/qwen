@@ -957,3 +957,8 @@ Workflow #749 / run `48572092569` / job `149242572027`, commit `e83a579cac03bae8
 ## 2026-12-10 — Runtime-only workflow #749 completed SUCCESS
 
 GitHub Actions run `48572092569` / workflow #749 completed SUCCESS. All source patching, provider diagnostics, localization, official ACP integration, ARM64 runtime build, packaged ACP provider verification, Android browser handoff shim, official Antigravity CLI ACP initialization, host DSH install, and real DSH runtime auth-bridge smoke passed. The run did not build/publish an APK by design (`[runtime-only]`). It confirms the clean official ACP + Google account browser OAuth integration builds correctly, with the direct Antigravity token proxy removed from the production runtime. It does not confirm AI Plus entitlement or live Gemini generation.
+
+
+## 2026-12-10 — Google login UI made explicit; ACP validation #115 passed
+
+Commit `b7d9ef0edeba60ad6f35ba400d352722ccb838d8` changes the provider row title to `Gemini · Antigravity`, the subtitle to explain that Google OAuth via Antigravity does not confirm Google AI Plus access, and the login button to `Войти через Google (Antigravity)`. This prevents the existing account-login flow from being mistaken for AI Plus entitlement. ACP syntax validation #115 / run `48573797712` completed SUCCESS. Runtime-only workflow #750 / run `48573797770` has passed patching, diagnostics, localization, and ACP integration; ARM64 runtime build is in progress. No APK is built in runtime-only mode.
