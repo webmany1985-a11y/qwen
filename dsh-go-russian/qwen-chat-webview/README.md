@@ -91,3 +91,12 @@ The session status is deliberately named **page ready**, not "signed in": it
 only detects a visible composer and absence of a visible sign-in control. It
 does not verify account identity, subscription tier, or remaining quota. The
 UI now says this explicitly.
+
+
+## Reference attribution
+
+UI selector and browser-flow research referenced
+[yuga-hashimoto/qwen-chat-gateway](https://github.com/yuga-hashimoto/qwen-chat-gateway),
+an MIT-licensed project last updated 2026-06-02. This DSH bridge is a separate
+visible-WebView implementation; it does not import that gateway's runtime or
+use its private/network inference path.
