@@ -1,3 +1,15 @@
+# UPDATE 2026-12-10 20:24Z — Qwen Chat Free route evidence
+
+Official Qwen homepage confirms Qwen is free to use and open to all; API Platform is separately presented: https://qwen.ai/home. Public read-only catalog endpoints `/api/models` and `/api/v2/models` returned active model metadata, including `is_visitor_active: true`. This proves a public visitor catalog, not inference or account entitlement.
+
+Official Qwen Code OAuth source uses device-code + PKCE, scope `openid profile email model.completion`, and token refresh; official docs say the account subscription route is for Qwen Code/Agent with Plus or Pro. The Qwen Code content generator sends requests through its DashScope-compatible provider using `resource_url`/DashScope. This is not Qwen Chat Free and is not counted as such.
+
+DSH has no Qwen adapter/source/tests. No account credentials, cookies, tokens, device state, model prompt, or quota-consuming request were accessed. Unofficial reverse-engineered web-app flows are not a stable documented consumer inference contract; public model metadata alone is insufficient.
+
+**Updated Qwen status:** Free Chat product exists; public visitor catalog exists; no DSH-compatible documented consumer Free inference/auth route is confirmed. Paid Qwen Code Plus/Pro OAuth is an adjacent product path, not Qwen Chat integration. Detailed audit: [docs/session-log/2026-12-10-qwen-chat-free-account-route-audit.md](session-log/2026-12-10-qwen-chat-free-account-route-audit.md).
+
+---
+
 # UPDATE 2026-12-10 20:17Z — Gemini route reclassification
 
 Google's official consumer-account deprecation (effective 2026-06-18) states Gemini CLI and Gemini Code Assist stopped serving consumer Gemini Code Assist Individual, Google AI Pro and Google AI Ultra accounts, and Login with Google was removed; users are directed to Antigravity: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals. The 2026-12-09 third-party coding-agent pilot is restricted to Google AI Ultra and named eligible apps; Google AI Plus and DSH are excluded: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/.
