@@ -233,18 +233,21 @@ Current official sources:
 
 ### Claude: no DSH-owned subscription OAuth or token proxy
 
-Anthropic's current Claude Code legal page says:
-- The unmodified Claude Code binary may be preinstalled/run in a third-party product only if the product agrees to Anthropic Commercial Terms and meets the stated conditions.
-- The binary must remain unmodified; built-in auth methods cannot be removed/restricted.
-- Each end user must authenticate with their own credential.
-- Developers may not offer Claude.ai login inside their own applications, route Free/Pro/Max/Ultra plan credentials through their own service, or collect/store/intermediate Claude.ai credentials/session tokens.
-- Claude Code subscription usage is officially documented for Pro/Max/Ultra and Team/Enterprise. Current consumer help docs do not establish Claude Code access on the Free plan.
-Thus a DSH-owned Claude OAuth adapter is out. A separately launched, unmodified Claude Code CLI with user-owned login could be explored only after resolving the commercial-terms prerequisite for running it inside DSH. The existing DSH launcher is a terminal launcher only; it is not an integrated model provider. A stream-json adapter must not be built as a way to evade these restrictions.
+Anthropic's current official sources establish the following:
+- Legal Center: Consumer Terms govern individual Free/Pro/Max/Ultra use; Commercial Terms govern Team/Enterprise and Claude API use.
+- Claude Code is **not included in Free**. Current pricing explicitly marks Claude Code unavailable on Free and included in paid individual plans (Pro/Max/Ultra); Team/Enterprise eligibility depends on the applicable seat.
+- The official CLI supports non-interactive `claude -p`, `--input-format stream-json`, `--output-format stream-json`, and `claude auth login/status`. This is a supported CLI interface for scripting; the CLI itself must own authentication, credential refresh, plan usage, and session lifecycle.
+- The Claude Code Legal and Compliance page explicitly says preinstalling or running Claude Code inside another product/service requires that product to agree to Anthropic Commercial Terms. The binary must remain unmodified, all built-in auth methods must remain available, and every end user must authenticate with their own credential.
+- The same page prohibits third-party developers from offering Claude.ai login inside their own app or routing Free/Pro/Max/Ultra plan credentials on behalf of users, and prohibits collecting/storing/intermediating Claude.ai credentials or session tokens.
+
+Therefore: no DSH-owned Claude OAuth/token adapter, no token proxy, and no hidden private API. A future local CLI adapter is technically feasible only after the DSH product-level Commercial Terms prerequisite is resolved and it launches the unmodified official CLI with user-owned login. Until then, keep it out of the DSH model-provider runtime. The existing DSH launcher is only a terminal launcher and is not an integrated provider. Claude Free Chat/Free-plan inference remains blocked because Claude Code is not included in Free and automated Claude.ai chat access is not a permitted substitute.
 
 Current official sources:
+- https://www.anthropic.com/legal
 - https://code.claude.com/docs/en/legal-and-compliance
+- https://code.claude.com/docs/en/cli-reference
+- https://claude.com/pricing
 - https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan
-- https://support.claude.com/en/articles/14552382-your-first-day-in-claude-code
 
 ### DeepSeek: account login exists, but it is not the consumer Free plan
 
