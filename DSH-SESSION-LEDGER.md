@@ -928,3 +928,12 @@ CI: ACP syntax validation #112 (run 48570160521) SUCCESS, including exact packag
 - ARM64 runtime build завершился failure в patcher embedded Python: `FileNotFoundError ... dsh-prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js` на line 558. Это был устаревший post-injection guard, ожидавший `oauth-adapter.js` после того, как этот adapter больше не должен включаться в runtime.
 - В HEAD commit `e83a579...` этот guard и все другие runtime references к прямому token proxy удалены; grep по актуальному `apply-antigravity-acp.py` оставляет только `smoke-antigravity-oauth-file-store.mjs`, который проверяет official CLI browser/file-store environment. Это адресное исправление причины #748.
 - Workflow #749 после source/integration/artifact upload и cache restore перешёл на step 25 `Build arm64 Android runtime`; он был IN_PROGRESS при последней проверке. Пока нельзя утверждать, что исправление прошло: ждём итог runtime build и downstream smoke tests.
+
+
+## 2026-12-10 — Direct Antigravity token proxy removed from production runtime path
+
+A source audit found the experimental AntigravityOAuthAdapter was not merely copied as a dormant file: the patcher also imported it into the official ACP package, registered provider `antigravity-oauth`, and registered `antigravity-oauth-probe`. It directly used `antigravity-oauth-token` and Antigravity `loadCodeAssist`/`streamGenerateContent` endpoints. This was the wrong backend for the user's account-level AI Plus goal and not appropriate to ship as an AI Plus path.
+
+Removed that adapter's import, registration, probe command, disposal hook, runtime staging/copy, smoke-test packaging and runtime input hashes from `dsh-go-russian/scripts/apply-antigravity-acp.py`. The standalone experimental source/tests remain in the repository for historical research but are no longer copied or registered in the production Android runtime. The official Google-account OAuth browser handoff through unmodified Antigravity ACP remains as a distinct baseline and continues to be explicitly identified as Antigravity entitlement, not AI Plus. Commit `e83a579cac03bae8e11528f430d2e843fa8ba512`.
+
+CI runtime-only workflow #749 / run `48572092569` was triggered by this commit. At this update, all 113 source patches, provider diagnostics, localization tests, and the ACP provider integration patcher step passed; the ARM64 runtime build was still running. No APK is being built in `[runtime-only]` mode and no device was changed. Pinned compaction inspection #115 / run `48572092607` completed SUCCESS.
