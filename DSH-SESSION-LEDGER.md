@@ -1035,3 +1035,12 @@ Plan eligibility: official Qwen subscription activation requires Plus/Pro. The o
 Updated research doc with exact source paths and protocol recommendation. Commit: b29300c3f62eaf1ce853ff38f0e25c834365ce8d. Context update commit: 1eb15c74fc50c1a50379bb1da91cde3e1c58b8ef.
 
 User clarified ChatGPT SIWC is still nonfunctional; previous working shared Codex path spent Codex quota. ChatGPT auth is now separated but the dedicated SIWC path still fails. Record it as unverified, and when its stage arrives, test quota attribution independently of Codex.
+
+
+## 2026-12-10 — Gemini / Claude / DeepSeek official constraints reviewed
+
+- Gemini CLI no longer covers consumer Free/AI Pro/Ultra (moved to Antigravity CLI in June 2026); AI Plus not supported by Gemini CLI. Antigravity ToS explicitly allow unmodified ACP UI wrapping/headless CLI as a tool, but prohibit raw model proxying and external token use. Existing DSH Antigravity provider is not clearly risk-free because it maps the harness into DSH's model loop; preserve as experimental/terms-risk and evaluate native runtime/tool UX.
+- Claude: no DSH-owned Claude.ai OAuth or token bridge. Anthropic legal permits unmodified Claude Code in third-party products only under Commercial Terms, with end-user-owned auth and no modification/removal of built-in auth. Claude Code plan access docs cover paid plans (Pro/Max/Ultra, Team/Enterprise); Free eligibility is unconfirmed. Existing DSH launcher is terminal-only.
+- DeepSeek: account-auth Harness provider exists but Harness Terms require prepayment to DeepSeek Open Platform for default model services. This is not consumer Free Chat allowance. Do not claim free plan support; do not reverse engineer private web endpoints.
+
+Sources and implications appended to `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`; research commit edf1ec48e08b74694817ec76a0de2e10face507f; context commit ce6293adc8c762a9c418149923ed4f8a26802e7a.
