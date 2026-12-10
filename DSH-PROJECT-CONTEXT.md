@@ -4199,3 +4199,13 @@ The uploaded full-project handoff contains an earlier live R30 result (2026-12-0
 - Thus geo/location eligibility was already a confirmed prompt-time blocker before R34, not merely an incidental background FetchConfig warning. R34 later additionally hit `HTTP 429 Individual quota reached`. The two independent blockers can coexist: location eligibility (400 prompt / 403 config) and weekly quota exhaustion (429). Do not simplify R34 failure to quota alone.
 - Earlier R30 source audit had found the ACP 0.3.7 server did not advertise HTTP MCP and corrected the provider to text-only; the current R34 uses ACP 0.3.8 + CLI 1.5.27, whose initialize advertises HTTP MCP in CI. The R34 bridge mode is therefore a deliberate later migration, not accidental reversion to unsupported 0.3.7 behavior.
 - R30 also fixed DSH exact-model metadata by preserving `id: model` while routing unverified requests internally to `server-default`. Current 0.3.8 patcher retains that contract.
+
+
+## 2026-12-10 — Safe Gemini backend error mapping implemented; source validation green
+
+- Updated the ACP 0.3.8 patch injection to classify known Google backend errors as `ACP_QUOTA_EXHAUSTED` and `ACP_LOCATION_NOT_ELIGIBLE`, while retaining generic `ACP_RPC_ERROR` for unknown failures. Only known patterns are exposed in safe user-facing messages; raw JSON-RPC details, account identifiers, URLs and secrets are never returned. Generic `ResourceExhausted` without quota wording is deliberately NOT treated as weekly quota.
+- Added regression smoke test `dsh-go-russian/tests/smoke-antigravity-error-classification.mjs`, including quota, location, auth, generic RPC, secret-redaction and generic resource-exhaustion cases.
+- Current patcher blob: `c360da16146cdae1453d41f40ff6fb11075d477f`; test blob: `559dd22eb5ec9639977cddcddcd288d8cd20efca`; workflow blob: `4d10b5d5e92dfcfe226cd4b90ad5707e04d7dcd5`.
+- ACP validation workflow run #88, ID `48553240680`, job `149175526619`: SUCCESS. Exact ACP 0.3.8 patch injection, error classifier smoke, login gate, Python compilation, OAuth parser, browser shim, official CLI OAuth launch, Flutter source checks and Dart analyze all passed. Dart analyzer reported `No issues found!`.
+- This was source/CI validation only. No runtime package or APK was built in this run; no device/account/region/VPN settings were changed.
+- Next: trigger a `[runtime-only]` integration build to validate the patched package and runtime smoke without producing an APK. Then continue the deeper ToolSessions/live ACP protocol audit. Actual Gemini generation remains blocked by Google's already-confirmed location eligibility and weekly quota state; code changes cannot override either.
