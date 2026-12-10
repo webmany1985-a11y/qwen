@@ -1,5 +1,17 @@
 # DSH — единый контекст проекта для продолжения работы
 
+## ГЛАВНАЯ ЦЕЛЬ DSH: авторизованный доступ Google AI Plus через самостоятельно используемые токены
+
+**Единственная целевая задача этой ветки работ:** добиться, чтобы DSH использовал именно авторизованный доступ пользователя по его подписке **Google AI Plus**, а не entitlement, квоту, тарифную классификацию или региональные ограничения **Google Antigravity**.
+
+**Предпочтительный технический способ, который уже выбран для исследования и реализации:** найти и безопасно извлечь OAuth-учётные данные уже авторизованной Google-сессии; определить фактический источник, формат, scopes/audience, срок действия и механизм refresh; затем самостоятельно передавать/использовать эти credentials внутри DSH через отдельный provider/runtime adapter, без обязательного запуска ACP и без привязки к Antigravity entitlement. Токены должны обрабатываться только локально и защищённо: не выводить, не логировать, не коммитить и не отправлять в диагностические отчёты их значения. В Git фиксировать только редактированные метаданные и результаты тестов.
+
+**Критерий успеха:** DSH выполняет реальный Gemini-запрос с авторизованными полномочиями Google AI Plus, причём запрос не расходует Antigravity entitlement и не получает отказ из-за Antigravity-only региональной проверки. OAuth login, наличие токена, успешный refresh, HTTP 200 каталога моделей или сборка runtime сами по себе успехом не являются. Нужен подтверждённый inference в DSH; затем — реальный безопасный DSH MCP tool round-trip.
+
+**Важное техническое разграничение:** наличие токена в Antigravity-хранилище ещё не доказывает, что он предоставляет доступ Google AI Plus вне Antigravity. Необходимо установить, какой именно credential/token нужен целевому сервису, его audience/scopes и endpoint. Если найденный токен обслуживает только Antigravity (daily-cloudcode-pa.googleapis.com, ideType: ANTIGRAVITY, loadCodeAssist/Antigravity model catalog), он не удовлетворяет цели, даже если его удалось извлечь и обновить. Это промежуточный источник/эксперимент, не конечное решение.
+
+Не подменять эту задачу Gemini Developer API/AI Studio API key, Vertex AI billing, Antigravity ACP/CLI quota или другим платным тарифом. Не менять регион, VPN, сеть, настройки аккаунта/телефона; не устанавливать APK без отдельного согласия.
+
 Последнее обновление: 2026-12-09 (Europe/Moscow); основной актуальный статус — в самом последнем checkpoint файла. Перед продолжением сверять GitHub и telefon-kanal.
 Назначение: этот файл — основной handoff/память проекта для следующих чатов. Перед любой работой сначала прочитать его целиком, затем сверить GitHub branch/CI и последние ответы телефона. Не заставлять пользователя заново объяснять архитектуру, доступ к телефону и расположение диагностик.
 
@@ -4216,3 +4228,12 @@ The uploaded full-project handoff contains an earlier live R30 result (2026-12-0
 - Extended the backend error regression test to cover structured `error.data` quota/location messages and ensure generic `ResourceExhausted` is not misclassified. Test commit `74d47717c94693409c1ae6aeb7f873368d7629b3`; latest test blob `58f21d1299ce6325857a5dca62a61b170bd7e428`.
 - ACP validation workflow #89 / run `48553897246` completed SUCCESS, including exact package injection, classifier smoke, OAuth/browser tests and Flutter/Dart analysis.
 - Runtime-only DSH integration workflow #714 / run `48553897472` triggered by the same test commit. All patch, resource, exact-model, OAuth/SIWC, provider-diagnostics and Russian localization steps passed; the job is currently executing step 25, `Build arm64 Android runtime`. Steps that build/sign/package/upload APK are excluded by the `[runtime-only]` marker; no APK is being produced or installed.
+
+## Текущая работа по токенам — обязательный следующий маршрут
+
+1. Продолжить исследование уже авторизованной Google-сессии и всех доступных credential stores. Инвентаризировать источники без раскрытия значений; для каждого фиксировать только путь/тип хранилища, права, названия полей, типы, expiry и redacted scopes/audience, если это безопасно.
+2. Установить происхождение токена и назначение каждого credential: OAuth client, scopes, audience, issuer, refresh token support, endpoint family. Не считать одинаковую Google-учётную запись доказательством одинакового entitlement.
+3. Проследить refresh lifecycle: безопасно получить/обновить access token, проверить expiry и обработку ошибок, не записывая секреты в логи или Git.
+4. Создать самостоятельный DSH adapter/runtime path, который получает credential из защищённого локального источника и отправляет запрос в сервис, реально принимающий Google AI Plus entitlement. Не маршрутизировать такой запрос через Antigravity endpoints и не передавать ideType: ANTIGRAVITY.
+5. Добавить mock/regression tests на парсинг credential store, refresh, истечение/отзыв токена, отсутствие/неверные scopes, редактирование логов, сетевые ошибки и проверку endpoint routing. Затем runtime-only CI.
+6. Проверить acceptance по реальному ответу Gemini в DSH и отдельному безопасному MCP tool round-trip. До этого статус — исследование/эксперимент, а не готовая интеграция.
