@@ -299,12 +299,22 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
     const release = await this.acquire(this.lifetime.signal);
     try {
       const catalog = await this.refreshCatalog(this.lifetime.signal);
-      return catalog.map((model) => ({
-        ...model,
-        provider,
-        inputModalities: ['text'],
-        reasoning: REASONING_META,
-      }));
+      return [
+        {
+          id: 'server-default',
+          name: 'Gemini — Server default',
+          description: 'Uses the first model currently available to this Google account.',
+          provider,
+          inputModalities: ['text'],
+          reasoning: REASONING_META,
+        },
+        ...catalog.map((model) => ({
+          ...model,
+          provider,
+          inputModalities: ['text'],
+          reasoning: REASONING_META,
+        })),
+      ];
     } finally {
       release();
     }
@@ -313,14 +323,15 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
   async resolveModel(provider, model, signal) {
     signal?.throwIfAborted();
     const requested = typeof model === 'string' ? model : model?.id;
+    const configured = this.config.defaultModel;
     const target = requested === 'server-default'
-      ? (this.config.defaultModel || this.catalog[0]?.id)
+      ? (this.catalog.some((item) => item.id === configured) ? configured : this.catalog[0]?.id || configured)
       : requested;
     const entry = this.catalog.find((item) => item.id === target);
     return {
       provider,
-      id: target || model,
-      name: entry?.name || target || model,
+      id: requested || model,
+      name: requested === 'server-default' ? 'Gemini — Server default' : (entry?.name || target || model),
       inputModalities: ['text'],
       context: {
         contextWindow: this.config.contextWindows?.[target] ?? this.config.contextWindow ?? 110000,
@@ -351,9 +362,10 @@ export class AntigravityOAuthAdapter extends LlmAdapter {
       const project = await this.loadProject(access.accessToken, signal);
       if (!this.catalog.length && !this.deps.fetchModels) await this.refreshCatalog(signal);
       const selectedModel = typeof options.model === 'string' ? options.model : options.model?.id;
+      const configured = this.config.defaultModel;
       const model = selectedModel && selectedModel !== 'server-default'
         ? selectedModel
-        : (this.config.defaultModel || this.catalog[0]?.id);
+        : (this.catalog.some((item) => item.id === configured) ? configured : this.catalog[0]?.id || configured);
       if (!model) throw new LlmError('Select a Gemini model before sending a message.', 'MODEL_REQUIRED');
 
       const requestPayload = {
