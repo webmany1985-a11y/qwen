@@ -988,3 +988,8 @@ Current official Google Antigravity FAQ says Antigravity is unavailable outside 
 ## 2026-12-10 — Runtime-only workflow #750: UI clarification and runtime smoke passed
 
 Run `48573797770` / workflow #750, commit `b7d9ef0edeba60ad6f35ba400d352722ccb838d8`: ARM64 runtime build SUCCESS; packaged ACP provider verification SUCCESS; Android OAuth browser handoff shim SUCCESS; official Antigravity CLI ACP initialization SUCCESS; host DSH install SUCCESS; real DSH runtime auth-bridge smoke SUCCESS. ACP syntax validation #115 / run `48573797712` also SUCCESS. The UI now explicitly labels the Google-account login as `Gemini · Antigravity` and explains that this is Antigravity OAuth. This run is runtime-only; APK packaging and release were skipped.
+
+
+## 2026-12-10 — Corrected Antigravity AI Plus UI note and runtime #751
+
+Commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a` corrects the provider subtitle to accurately state that AI Plus receives Antigravity's weekly baseline quota while Antigravity region restrictions remain. Runtime-only workflow #751 / run `48575413702`: all source patches, diagnostics, localization and ACP integration passed; ARM64 runtime build completed SUCCESS; packaged ACP provider verification was in progress at the time of this note. Compaction inspection #117 / run `48575414063` completed SUCCESS. No APK is built in this runtime-only run.
