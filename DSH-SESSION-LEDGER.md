@@ -1109,3 +1109,13 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - Runtime-only package validation is queued: commit `2871feae7c2bbd8b24a893c79b79b7612613307d`, DSH workflow #762 / run `48614688926`. APK steps are skipped. ACP validation #123 / `48614688918` and package inspection #127 / `48614689026` are also queued.
 - Do not install APK or alter phone settings; no live auth/quota used. Next provider stage after packaged runtime success: ordinary ChatGPT Free via SIWC, with Codex explicitly excluded; then Claude Code only after Commercial Terms prerequisite. Qwen Chat stays blocked; DeepSeek consumer Free remains unproven.
 
+
+
+## 2026-12-10 — packaged ARM64 runtime gate: failure and retry
+
+- Runtime-only #762 / run `48614688926` failed in `Build arm64 Android runtime`. All 113 patches, ARB/XML, Flutter localization, provider diagnostics, ACP integration, and source preparation passed. Failure was at the new smoke import: optional dev-only `@deepseek-ai/cordis` is absent from the packaged DSH runtime. This is a test harness dependency mistake, not proof of an ACP provider runtime failure.
+- Runtime-only marker worked correctly: APK build, NDK/signing, verification, upload and release steps were all skipped.
+- Harness corrected to use only Node built-ins for subprocess runtime and plain DSH message records; removed Cordis, LocalSubprocessRuntime and DSH LLM helper imports. Current smoke SHA `de9bf8d5672c7cf00a79457767f71cc98527960e`.
+- Retry: DSH runtime-only #765 / run `48615643193`, ACP validation #126 / `48615643164`; package inspection #128–#130. All were in progress at the time of this ledger update.
+- Do not claim ARM64 packaged smoke green until #765 succeeds. No APK was built/installed and no phone state changed.
+
