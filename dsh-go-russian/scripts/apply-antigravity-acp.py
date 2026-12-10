@@ -526,6 +526,8 @@ stream_new = """            const session = client.takeUnusedSession() ?? (await
 if source.count(stream_old) != 1:
     raise SystemExit(f"expected one ACP stream session selection in {adapter}, found {source.count(stream_old)}")
 source = source.replace(stream_old, stream_new, 1)
+if "await client.selectThinkingLevel(session.sessionId, configOptions, options.reasoningEffort, options.signal)" not in source:
+    raise SystemExit("ACP 0.3.8 stream lost DSH reasoningEffort forwarding")
 success_old = """            yield* mapper.end();
             // ACP usage_update reports current context occupancy, not per-call token billing.
             completed = stop === 'end_turn';"""

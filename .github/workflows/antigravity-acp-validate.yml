@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --quiet https://github.com/dannndouglas/dsh-antigravity-acp.git "$RUNNER_TEMP/acp-source"
-          git -C "$RUNNER_TEMP/acp-source" checkout --quiet bfd18e3
+          git -C "$RUNNER_TEMP/acp-source" checkout --quiet 62be14f86eef3f3805fdb1dee86072eec6faf5fa
           npm ci --prefix "$RUNNER_TEMP/acp-source" --ignore-scripts --no-audit --no-fund
           python - "$GITHUB_WORKSPACE/dsh-go-russian/scripts/apply-antigravity-acp.py" "$RUNNER_TEMP/acp-source" <<'PY'
           import ast
@@ -118,6 +118,8 @@ jobs:
           console.log('ACP_DSH_BRIDGE_AGENT_MARKDOWN_OK');
           NODE
           (cd "$RUNNER_TEMP/acp-source" && node --input-type=module -e "const m = await import('./dist/index.js'); if (m.name !== 'llm-antigravity-acp') throw new Error('ACP plugin identity mismatch'); console.log('PATCHED_ACP_MODULE_IMPORT_OK');")
+          node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-acp-cancel.mjs" "$client"
+          node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-reasoning.mjs" "$client"
           python - "$client" <<'PY'
           from pathlib import Path
           import sys
