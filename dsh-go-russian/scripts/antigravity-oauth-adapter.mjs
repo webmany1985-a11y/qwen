@@ -73,10 +73,12 @@ function safeSchema(value) {
       out.enum = [child];
       continue;
     }
-    if (key === 'anyOf') out.any_of = safeSchema(child);
-    else if (key === 'allOf') out.all_of = safeSchema(child);
-    else if (key === 'oneOf') out.one_of = safeSchema(child);
-    else out[key] = safeSchema(child);
+    if (key === 'type' && typeof child === 'string') {
+      out.type = child.toUpperCase();
+      continue;
+    }
+    if (key === 'additionalProperties') continue;
+    out[key] = safeSchema(child);
   }
   return out;
 }
