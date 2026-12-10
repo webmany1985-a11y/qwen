@@ -2,7 +2,15 @@
 
 ## ВАЖНО: журнал реально выполненных проверок по пяти направлениям
 
-Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (latest scope correction commit `55e0ef7d8fe7fa83c14f4d4126144f14214dd2c8`). Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
+Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (scope correction commit `55e0ef7d8fe7fa83c14f4d4126144f14214dd2c8`). Активная реализация: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md`. Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
+
+## АКТИВНАЯ РЕАЛИЗАЦИЯ (2026-12-10)
+
+Начат первый source/test implementation increment по Gemini Antigravity ACP. Полный журнал: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` (commit `3d170d4994ef3c1a98881e8568628a60ef5b460c`). Добавлен синтетический end-to-end smoke для packaged ACP adapter → authenticated loopback MCP → DSH tool result → ACP response, включая перенос предыдущего ответа ChatGPT SIWC в Gemini prompt. Исправлен smoke trust assertion: bridge принимает tool ownership только при точном authenticated `_meta.mcp`, а не по bare name/title. Тест wired в runtime build и Node syntax-check в workflow.
+
+**CI ещё не подтверждён:** новые smoke и syntax check должны быть выполнены в следующем `[runtime-only]` workflow. APK не собирался, телефон не трогался, live OAuth/quota не использовались.
+
+**Qwen correction:** target — Qwen Chat Free, не Qwen Code. Qwen Code/Serve source audit остаётся историческим сравнением и не является задачей реализации. Qwen Chat blocked до официального разрешённого Free third-party interface. Не создавать Qwen Code adapter.
 
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
