@@ -4392,7 +4392,7 @@ Updated full research document with source links and a Qwen Serve mock-only impl
 
 ## 2026-12-10 — Latest continuation checkpoint (read before any future work)
 
-The full context recovery and R34 audit is preserved in `docs/session-log/2026-12-10-1921Z-context-recovery-and-r34-audit.md`. It supersedes any stale handoff that stops at 2026-12-09. Current branch HEAD at capture: `c888b22d1508341109671d64d18c16d977a72296`.
+The full context recovery and R34 audit is preserved in `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`. It supersedes any stale handoff that stops at 2026-12-09. Current branch HEAD at capture: `c888b22d1508341109671d64d18c16d977a72296`.
 
 Critical distinction: the installed device package was confirmed as versionCode `12101931`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-58487ab654a0`. Diagnostic APK workflow #752 / run `48577268658` built a different APK, versionCode `12102319`, SHA-256 `1547b7de4d5ba4cb612edc1c0327beeb5361db845fe6ceaeb2e2dc1a570106ad`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-eb9a27d3400e`, artifact ID `16423626922`; it has not been confirmed installed.
 
