@@ -19,8 +19,9 @@ The existing official Antigravity ACP integration already has a DSH-owned MCP br
 
 Changes made:
 
-1. `dsh-go-russian/tests/smoke-antigravity-mcp-bridge.mjs` now tests the actual trust contract of pinned ACP package `dsh-antigravity-acp@0.3.8` / commit `62be14f86eef3f3805fdb1dee86072eec6faf5fa`: a tool is trusted only when its explicit `_meta.mcp.server='dsh-bridge'` and exact tool name match. Bare `name`, bare `title`, another server, and an unknown tool name must be rejected. This aligns the smoke test with the implementation and avoids unsafe native-tool ownership fallback.
-   - Commit: `07c33078b673dcb4614d22b98c7c2f37d6567ce6`
+1. `dsh-go-russian/tests/smoke-antigravity-mcp-bridge.mjs` now verifies the pinned ACP package's actual ownership contract. Its deliberate fallback accepts an exact DSH-generated hashed MCP name/title when optional ACP `_meta` is omitted; explicit metadata is accepted only for server `dsh-bridge` and an exact catalogued tool. Unrelated native tool names, wrong server metadata, and unknown tool names are rejected. The first attempted change incorrectly rejected the exact-name/title fallback and CI caught the mismatch; the test was corrected to preserve the existing intended contract.
+   - Initial incorrect test commit: `07c33078b673dcb4614d22b98c7c2f37d6567ce6`
+   - Corrected test commit: `222fec6bb5b69891ea9609cfafec0fa365b7061f`
    - Current file SHA: `c25d0b9ca89c750c473ce83e1721dedc06cae4d0`
 
 2. Added `dsh-go-russian/tests/smoke-antigravity-acp-mcp-roundtrip.mjs`. It instantiates the actual packaged `AntigravityAcpAdapter`, uses a synthetic ACP peer, creates the adapter's real loopback authenticated MCP server, runs MCP initialize/list/call, exercises ACP `session/request_permission`, returns a DSH tool result, and checks that the final model response contains that result. The request history also includes a previous `openai-siwc` assistant answer; the fake ACP peer asserts that this cross-provider DSH history is present in the Gemini prompt. The harness uses no provider credentials and no live account.
@@ -38,7 +39,7 @@ Changes made:
 
 ## Verification status
 
-**Not yet executed.** The source and workflow changes are committed, but the new Node syntax check and runtime smoke have not yet been observed in a GitHub Actions run. A subsequent `[runtime-only]` commit will trigger the workflow; it must be inspected through completion, including the packaged runtime smoke output. Do not call this implementation passed until that run succeeds.
+**Partially verified; end-to-end smoke still pending.** In ACP validation run `#119` / `48613138721`, the embedded round-trip script passed `node --check`, but the step stopped earlier at the MCP bridge smoke because the initial test incorrectly rejected the adapter's intentional exact hashed-name/title fallback. That test has now been corrected in commit `222fec6bb5b69891ea9609cfafec0fa365b7061f`. The ACP/MCP end-to-end script itself was not reached. A new ACP validation run must complete before calling the increment green.
 
 The test is deliberately not an APK request. It does not modify the phone, launch a browser, authenticate a Google account, bypass BY eligibility, or spend model quota. It only validates the adapter's synthetic ACP/MCP lifecycle and history projection.
 
