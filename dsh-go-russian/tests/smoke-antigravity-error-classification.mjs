@@ -25,6 +25,9 @@ assert.doesNotMatch(quota.message, /DO_NOT_LEAK|private-account|example\.invalid
 const genericResourceExhaustion = classify(rpcError(-32000, 'ResourceExhausted: temporary backend capacity pressure'));
 assert.equal(genericResourceExhaustion.code, 'ACP_RPC_ERROR');
 
+const structuredQuota = classify(rpcError(-32000, 'Request failed', { message: 'Usage limit exceeded' }));
+assert.equal(structuredQuota.code, 'ACP_QUOTA_EXHAUSTED');
+
 const location = classify(rpcError(
   -32000,
   'User location is not supported for the API use',
@@ -33,6 +36,9 @@ const location = classify(rpcError(
 assert.equal(location.code, 'ACP_LOCATION_NOT_ELIGIBLE');
 assert.match(location.message, /detected location is not eligible/i);
 assert.doesNotMatch(location.message, /private-account|example\.invalid/i);
+
+const structuredLocation = classify(rpcError(-32000, 'Request failed', { reason: 'LOCATION_NOT_ELIGIBLE' }));
+assert.equal(structuredLocation.code, 'ACP_LOCATION_NOT_ELIGIBLE');
 
 const auth = classify(rpcError(-32000, 'Authentication required'));
 assert.equal(auth.code, 'ACP_AUTH_REQUIRED');
