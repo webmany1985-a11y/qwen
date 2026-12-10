@@ -3936,3 +3936,15 @@ Activation is not yet proven: the running Cordis host likely needs the DSH app/r
 ### DeepSeek account 403: сопоставление с upstream и публичными issue (2026-12-10)
 
 Текущие 126 DSH HTTP 403 точно идут на `[deepseek-account]` path `/auth-api/v0/users/current`; это не Antigravity. Публичные обсуждения DeepSeek Harness #11601 (0.2.1-rc.2, сохранение проблемы на 0.2.2-rc.5), #10082 и #12231 описывают тот же endpoint и тот же лог `status: 403, errorCode: 'network'`, связывая его с CloudFront/AWS WAF edge block/challenge. Upstream master `packages/account/deepseek-account/src/protocol.ts` (SHA `7a3a46058a0b6441ce7a177c063b473326e80d5f`) подтверждает: любой HTTP non-2xx, кроме 401, логируется как `network`; 202 empty/challenge body приводит к `protocol` при JSON parse. WAF причина для конкретного телефона очень вероятна, но не доказана без raw response headers/body. Не обходить challenge и не делать массовые повторные входы.
+
+
+## 2026-12-10 06:26 UTC — продолжающийся read-only проход, новые команды телефону
+
+- Проверены свежие коммиты mailbox после двух задач 06:23Z: результатов с точными ID `dsh-post-region-auth-quota-followup-20261210-0628z` и `dsh-deepseek-403-source-and-antigravity-usage-r3-20261210-062330z` нет. Они остались в `ochered/`; с учётом правила 10 минут не считать их выполняемыми и не принимать будущие ответы за их успешное выполнение.
+- Созданы две новые короткие read-only задачи с актуальным временем UTC 06:26Z:
+  1. `dsh-live-acp-auth-quota-correlation-r4-20261210-062635z`, queue commit `dd0f6f97cec601ba5642c692bd2f40ef82cc1d69`. Снимет последние 8 ACP логов и живые процессы, counters auth/403/location/prompt/stream/429/quota, fingerprint и последние ошибки DSH log; секреты/длинные токены маскируются.
+  2. `dsh-deepseek-account-403-source-audit-r2-20261210-062645z`, queue commit `6538b8ac8fe7d7232648b0f7edc275c4c4936d2e`. Read-only поиск установленного модуля и исходника обработчика `/auth-api/v0/users/current`, сетевого/403 классификатора и версии пакета; credential/token-файлы не читаются.
+- Вторая задача по DeepSeek не делает предположений, что endpoint 403 вызван плохим ключом/сетью: цель — установить точный кодовый путь и источник ответа.
+- Повторная команда Antigravity `usage` не включена в r4, чтобы не повторять бессмысленный eligibility запрос: недавний usage уже вернул явный location eligibility refusal, а ACP лог после этого содержит model-stream и quota 429. Следующая проверка будет read-only анализом журналов, не prompt.
+- Files search текущей сессии подтвердил, что conversation attachments в Files недоступны; диагностика продолжена через проверенные GitHub mailbox и project branch.
+- Последний проверенный mailbox commit после постановки задач: `6538b8ac8fe7d7232648b0f7edc275c4c4936d2e`; результаты задач пока не опубликованы.
