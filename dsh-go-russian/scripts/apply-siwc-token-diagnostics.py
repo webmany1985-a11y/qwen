@@ -148,8 +148,16 @@ replace_once(
 replace_once(
     oauth,
     """function redirectReply(res, url) {
-  // Use one HTTP redirect so Custom Tabs performs exactly one navigation.
-  reply(res, 303, 'Continuing ChatGPT authorization.', { Location: url })
+  // Keep this as a renderable 200 HTML response; a 303 body is not executed.
+  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+  const scriptTarget = JSON.stringify(url).replace(/</g, '\\\\u003c')
+  const page = '<!doctype html><html><head><meta charset="utf-8">' +
+    '<meta name="referrer" content="no-referrer">' +
+    '<meta http-equiv="refresh" content="0;url=' + target + '">' +
+    '<title>Continue ChatGPT authorization</title></head><body>' +
+    '<p>Continuing ChatGPT authorization.</p><p><a href="' + target + '">Continue</a></p>' +
+    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
+  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
 }""",
     """function redirectReply(res, url) {
   const target = url.replace(/[&"<>]/g, (character) => ({
@@ -226,10 +234,14 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
       auths.push(first)
       browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
-        assert.equal(firstReply.status, 303)
+        assert.equal(firstReply.status, 200)
         assert.ok(firstReply.headers['content-type'].startsWith('text/html'))
+        assert.equal(firstReply.headers.location, undefined)
         assert.ok(firstReply.text.includes('http-equiv=\"refresh\"'))
-        const retry = new URL(firstReply.headers.location)
+        assert.ok(firstReply.text.includes('<a href='))
+        const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
+        assert.ok(navigation, 'retry page must include a script navigation fallback')
+        const retry = new URL(JSON.parse(navigation[1]))
         auths.push(retry)
         const secondReply = await hit(callbackOf(retry, {}))
         assert.equal(secondReply.status, 200)
