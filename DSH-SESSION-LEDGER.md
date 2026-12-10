@@ -983,3 +983,8 @@ This correction does NOT create a supported non-Antigravity route for AI Plus. G
 ## 2026-12-10 — Antigravity availability list confirms BY gate
 
 Current official Google Antigravity FAQ says Antigravity is unavailable outside its published country list; Belarus is not listed among the supported European countries. The user's latest ACP FetchConfig response explicitly detected BY and returned `PERMISSION_DENIED / location not eligible`. This aligns the observed server refusal with the published country availability policy; it is not an OAuth account-selection problem. Source: https://antigravity.google/docs/faq/ (section “What is Google Antigravity’s geographical availability?”). Do not alter the user's region, VPN, network, or device settings; do not bypass the service gate. Only Google can change service availability or correct a mistaken account-country classification through its official support process.
+
+
+## 2026-12-10 — Runtime-only workflow #750: UI clarification and runtime smoke passed
+
+Run `48573797770` / workflow #750, commit `b7d9ef0edeba60ad6f35ba400d352722ccb838d8`: ARM64 runtime build SUCCESS; packaged ACP provider verification SUCCESS; Android OAuth browser handoff shim SUCCESS; official Antigravity CLI ACP initialization SUCCESS; host DSH install SUCCESS; real DSH runtime auth-bridge smoke SUCCESS. ACP syntax validation #115 / run `48573797712` also SUCCESS. The UI now explicitly labels the Google-account login as `Gemini · Antigravity` and explains that this is Antigravity OAuth. This run is runtime-only; APK packaging and release were skipped.
