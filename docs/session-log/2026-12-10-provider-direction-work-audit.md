@@ -24,6 +24,22 @@ Official sources:
 - https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
 - https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
 
+## Claude Code plan/terms refresh (10 Dec 2026)
+
+Current Anthropic sources resolve two earlier uncertainties:
+- Claude Code is not included in the Free plan. Current pricing marks it unavailable on Free and included in paid individual plans (Pro/Max/Ultra); Team/Enterprise access depends on seat. Free Claude Chat is not an API/CLI inference entitlement.
+- The official CLI documents `claude -p`, `--input-format stream-json`, `--output-format stream-json`, `claude auth login`, and `claude auth status`. This is a technical candidate for a subprocess bridge.
+- Anthropic's Consumer Terms apply to individual Free/Pro/Max/Ultra; Commercial Terms apply to Team/Enterprise and API use. However, the Claude Code Legal and Compliance page specifically requires any product that preinstalls or runs Claude Code inside its product/service to agree to Commercial Terms, preserve the unmodified binary and built-in auth methods, and ensure each user signs in with their own credential.
+- Third-party developers may not offer Claude.ai login inside their own app or route Free/Pro/Max/Ultra plan credentials on behalf of users; no DSH-owned OAuth/token proxy.
+- Therefore: Claude Free Chat/Free inference is BLOCKED. Paid Claude Code stream-json integration is technically possible only after DSH product-level Commercial Terms prerequisite. Until then keep it outside the DSH model-provider runtime; the existing terminal launcher is not a model adapter.
+
+Official sources:
+- https://www.anthropic.com/legal
+- https://code.claude.com/docs/en/legal-and-compliance
+- https://code.claude.com/docs/en/cli-reference
+- https://claude.com/pricing
+- https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan
+
 ## Хронология и фактические результаты
 
 ### 1) ChatGPT / SIWC — исходный source audit (7 декабря, продолжен в multi-provider оценке)
