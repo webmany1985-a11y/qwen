@@ -45,7 +45,7 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
 
 replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r15}"',
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"',
     "bump runtime recipe revision")
 
 replace_once(build,
@@ -154,7 +154,7 @@ PY
 
 replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
+    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/scripts/antigravity-oauth-token-store.mjs"; sha256 "$HERE/scripts/antigravity-oauth-adapter.mjs"; sha256 "$HERE/tests/smoke-antigravity-oauth-token-store.mjs"; sha256 "$HERE/tests/smoke-antigravity-oauth-adapter.mjs"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
     "include ACP package and recipe in runtime identity")
 
 replace_once(build,
@@ -1351,13 +1351,13 @@ replace_once(build,
     'print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")\nPY\n',
     r'''print("ANTIGRAVITY_ACP_FULL_DIAGNOSTICS_OK")
 PY
+  cp "$HERE/scripts/antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
+  cp "$HERE/scripts/antigravity-oauth-adapter.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
 find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
   node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
   node "$HERE/tests/smoke-antigravity-acp-cancel.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-error-classification.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js"
-  cp "$HERE/scripts/antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
-  cp "$HERE/scripts/antigravity-oauth-adapter.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
   node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
   node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
   node "$HERE/tests/smoke-antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
