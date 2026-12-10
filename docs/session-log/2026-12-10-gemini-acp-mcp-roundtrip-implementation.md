@@ -61,7 +61,7 @@ The test is deliberately not an APK request. It does not modify the phone, launc
 - Exact failure from the build log: the copied smoke script imported `@deepseek-ai/cordis`, but that optional dev/peer package is not installed in the packaged DSH runtime. This is a test-harness dependency error, not an Antigravity provider runtime failure.
 - Corrected the harness to implement the small `SubprocessRuntime` contract with Node built-ins (`child_process.spawn`) and removed imports of `@deepseek-ai/cordis`, `@deepseek-ai/dsh-subprocess-local`, and the DSH message helper package. It now uses plain DSH message records for the follow-up tool result. Commits: `3fc2ef9f873dd4980d658f340a5af886f5ee42b2`, `ee934428d2a40baeda64a2d68e78fd64b3303696`, and runtime-only trigger `8c36ce5e6b8b6f0fc3b696bab946c6536e77a4c4`.
 - Current smoke file SHA: `de9bf8d5672c7cf00a79457767f71cc98527960e`.
-- New runtime-only workflow #765 / run `48615643193` and ACP validation #126 / `48615643164` are in progress. Package inspections #128–#130 are also in progress. The next run must prove the smoke works without optional peer packages in the actual ARM64 runtime.
+- ACP validation #126 / run `48615643164` completed SUCCESS after removing optional peers. Its log contains `ANTIGRAVITY_DSH_MCP_BRIDGE_OK transport=http auth=loopback tool_roundtrip=true` and `ANTIGRAVITY_ACP_DSH_MCP_ROUNDTRIP_OK tool_roundtrip=true cross_provider_history=true`. The test now runs without `@deepseek-ai/cordis` or `@deepseek-ai/dsh-subprocess-local`. Runtime-only #765 / run `48615643193` is still building the packaged ARM64 runtime; package inspections #128–#130 are also running. The packaged smoke must still pass before the increment is complete.
 
 ## Next actions
 
