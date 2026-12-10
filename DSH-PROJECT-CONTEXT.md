@@ -4097,3 +4097,8 @@ Queued and completed command dsh-readonly-clock-state-20261210t104955z in telefo
 ### Provider-classifier separation tests passed — 2026-12-10
 
 Runtime-only run 48528572955 on commit 09b1d980cb932d05e7caeac35004fa5b9917c861 completed SUCCESS. Node 22 and Node 24 OAuth/SIWC regressions, unified provider diagnostics regression tests (including the new Codex-vs-ChatGPT and Qwen Chat-vs-Qwen API negative cases), Russian localization, Android runtime build, ACP provider validation, browser shim, official ACP initialize/authenticate handoff, and DSH auth-bridge smoke all passed. APK packaging and release were intentionally skipped because the commit is [runtime-only]. The classifier correction is source/runtime validated but is not yet included in any published APK; a later full APK build is required to package it.
+
+
+### Workflow publication-policy correction — 2026-12-10
+
+Audited the top-level workflow comment against the actual Publish direct APK download condition and found a mismatch: [diagnostic-apk] builds were creating GitHub Releases even though the workflow defines them as artifact-only diagnostics. Corrected the release condition in commit 8c8c83967d6aa3e7ff7a3e22598a03ae92abf23b: only [final-apk] push builds (or explicit workflow_dispatch with publish_apk=true) now publish a GitHub Release; diagnostic APKs remain workflow artifacts. Runtime-only validation run 48529966334 is in progress. The already-running run 48528106356 had checked out the prior condition and may still publish its diagnostic release; the corrected condition applies to subsequent runs.
