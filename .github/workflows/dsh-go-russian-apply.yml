@@ -1,4 +1,4 @@
-# R34 runtime-only preflight: ACP 0.3.8, cancellation diagnostics and reasoning-effort forwarding.
+# R34 final APK build: ACP 0.3.8, cancellation diagnostics, reasoning-effort and MCP lifecycle verified.
 name: DSH Go — применение русской локализации
 
 on:
@@ -515,8 +515,8 @@ jobs:
           manifest = json.loads(manifest_path.read_text())
           if not manifest.get("runtimeVersion", "").startswith("r34-dsh0.2.2-rc.1-"):
               raise SystemExit("runtime manifest does not identify the r34 Gemini ACP 0.3.8 recipe")
-              if manifest.get("antigravityAcp") != "0.3.8":
-                  raise SystemExit("runtime manifest does not pin Antigravity ACP 0.3.8")
+          if manifest.get("antigravityAcp") != "0.3.8":
+              raise SystemExit("runtime manifest does not pin Antigravity ACP 0.3.8")
           if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
               raise SystemExit("runtime manifest does not identify destination-aware Gemini compaction routing")
           if manifest.get("antigravityCli") != "1.5.27":
