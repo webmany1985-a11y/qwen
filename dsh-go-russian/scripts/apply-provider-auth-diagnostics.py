@@ -97,7 +97,7 @@ replace_once(
       final line = raw.toLowerCase();
       final matched = <String>[];
       if (RegExp(r'anthropic|claude(?:-code)?').hasMatch(line)) matched.add('claude');
-      if (RegExp(r'antigravity|agy[_ -]?acp|\bacp\b|\[acp_').hasMatch(line)) matched.add('gemini');
+      if (RegExp(r'antigravity|agy[_ -]?acp|\\bacp\\b|\\[acp_').hasMatch(line)) matched.add('gemini');
       if (RegExp(r'openai[_ -]?siwc|siwc|openai-codex').hasMatch(line)) matched.add('chatgpt');
       if (line.contains('qwen') || line.contains('dashscope')) matched.add('qwen');
       if (matched.isEmpty) continue;
