@@ -1119,3 +1119,12 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 - Retry: DSH runtime-only #765 / run `48615643193`, ACP validation #126 / `48615643164`; package inspection #128–#130. All were in progress at the time of this ledger update.
 - Do not claim ARM64 packaged smoke green until #765 succeeds. No APK was built/installed and no phone state changed.
 
+
+
+## 2026-12-10 — Free-plan eligibility refresh for ChatGPT and Claude
+
+- **ChatGPT Free:** Current OpenAI SIWC OSS cookbook/Quickstart explicitly describe plan-backed inference for eligible Plus/Pro users. Help Center's "all users can sign in" language does not establish Free plan-backed Responses inference. Free identity-only may be possible; inference stays gated on actual `chatgpt.tokens.use.direct` scope plus a completed Responses request. Free plan inference is BLOCKED / NOT ESTABLISHED. Primary source checkpoint updated commit `6e61323b66a884c6c66033df3c61d6417300eb17`. Codex remains explicitly excluded.
+- **Claude:** Current Anthropic pricing explicitly excludes Claude Code from Free and includes it in paid individual plans (Pro/Max/Ultra); Team/Enterprise seat eligibility is plan-specific. The official CLI supports `claude -p`, stream-json input/output and user-owned `claude auth login/status`. But Anthropic Legal and Compliance requires a product that preinstalls or runs Claude Code inside its product/service to agree to Commercial Terms, preserve the unmodified binary and built-in auth methods, and have each user authenticate with their own credential. Third-party apps may not offer their own Claude.ai login or route plan credentials on users' behalf. Therefore Claude Free Chat/Free inference is BLOCKED; paid Claude Code subprocess integration is technically possible only after DSH product-level Commercial Terms prerequisite. No DSH token proxy.
+- Updated research document commits: `eba1e8b82eb60e62e41e56090b78efdcefc8e589`, `8cfee3dd5d907091f28deacc79aa4df43715a5a8`; project context `5ee1c27f9c1b9778e057ad0d2616b735d0e3055b`; provider audit `0699b8a98503dfdcd7d9a943410faa6e4c04c9ef`.
+- Next order after Gemini packaged runtime gate: ChatGPT Free remains blocked unless actual direct-scope evidence emerges; do not touch Codex. Claude Free remains blocked; paid CLI requires Commercial Terms. Qwen Chat Free remains blocked; DeepSeek consumer Free unproven.
+
