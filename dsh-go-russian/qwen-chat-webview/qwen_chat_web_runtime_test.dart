@@ -15,12 +15,15 @@ void main() {
     test('normalizes complete text history without losing roles', () {
       final prompt = QwenChatWebProtocol.normalizeMessages([
         {'role': 'system', 'content': 'Be concise.'},
+        {'role': 'developer', 'content': 'Stay factual.'},
         {'role': 'user', 'content': 'Question'},
         {'role': 'assistant', 'content': 'Earlier answer'},
         {'role': 'tool', 'content': 'Tool output'},
         {'role': 'user', 'content': 'Follow-up'},
       ]);
+      expect(prompt, contains('SYSTEM:\nThis text bridge cannot invoke external DSH function tools'));
       expect(prompt, contains('SYSTEM:\nBe concise.'));
+      expect(prompt, contains('DEVELOPER:\nStay factual.'));
       expect(prompt, contains('USER:\nQuestion'));
       expect(prompt, contains('ASSISTANT:\nEarlier answer'));
       expect(prompt, contains('TOOL RESULT:\nTool output'));
