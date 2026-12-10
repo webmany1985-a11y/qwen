@@ -1328,3 +1328,18 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - No APK install, phone task, account/credential change, region/timezone/network/VPN change, or Codex request was made.
 - Next: verify this test-only CI run; if green, inspect the new-account pending-client persistence bug separately and add its focused regression test. Then plan a read-only phone log check for the new state fingerprints; no device settings or installation changes.
 
+
+
+## 2026-12-10T21:13:59.068Z — SIWC callback-state fingerprint CI verified
+
+- Verified current branch HEAD before checkpoint: `17f7bf6498105dca81b8846fb277ea96a47c63d4`.
+- Test-only workflow #779 / run `48648405434`, commit `17f7bf6498105dca81b8846fb277ea96a47c63d4`: **SUCCESS**. All 113 ordered patches applied; SIWC token-diagnostics transform and callback-trace transform applied; transformed invalid_grant mapping guard passed; ARB/XML validation passed.
+- Node 22 OAuth/bridge/SIWC suite: **87 tests, 86 passed, 0 failed, 1 skipped**. New subtest `callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session` passed (subtest 37).
+- Node 24.22.1 runtime-parity suite: **24 tests passed**. Unified provider diagnostics regression step passed. Flutter localization/regression suite: **131 tests passed**.
+- SIWC-only workflow isolation verified: Antigravity metadata regression, Antigravity ACP integration/runtime/CLI checks, Claude-only diagnostics transform, runtime/APK packaging, APK validation and uploads were skipped. No APK was built in #779.
+- Workflow source commit: `6235703aa1c804639e61fe688977e307968ced7a`; it defines `DSH_SIWC_TESTS_ONLY`, skips the unrelated Antigravity metadata test, and skips Claude-only source transforms in `[siwc-tests]` mode.
+- Legacy diagnostic APK run #772 / `48643611081` did finish SUCCESS on old commit `61c66f2e2c158b9daff8ec515345220ee1d8338f`; it uploaded artifact `16456173325` (SHA-256 `86a43af34e10869aebc5e1e1a0b802cad8118852b18085795879619d50d22bd7`). That old broad workflow integrated Antigravity and built an APK. **Do not install or use this artifact**; it is not the active ChatGPT implementation and no device installation occurred. The legacy full-build path still needs isolation before any future full APK build.
+- Root cause status unchanged: prior phone logs show callback requests rejected as `state_mismatch` (and one `wrong_path`); the new fingerprints have not yet been collected from a phone. Original token endpoint `invalid_grant` cause remains unclassified. No live ChatGPT inference/streaming/quota attribution has been proven.
+- Next source issue already identified for focused follow-up: pending issued-client persistence uses `if (!selected && !newAccount)`, which skips persistence for explicit `newAccount: true`; fix to `if (!selected)` and add a regression test that asserts the pending record exists before token exchange.
+- No APK install, phone task, credential/account change, region/timezone/network/VPN change, or Codex request was made.
+
