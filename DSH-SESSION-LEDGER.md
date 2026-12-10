@@ -1003,3 +1003,22 @@ Run `48575413702` / workflow #751 / job `149254457876`, commit `1b0a4e90bdbc1766
 ## 2026-12-10 — Diagnostic APK build #752 started
 
 Commit `bb569bc40beee85db9452316ff01cd89fc115f17` (`[diagnostic-apk]`) triggers full Android packaging after runtime-only #749–#751 all passed. This build includes: clean official ACP provider path, no direct Antigravity token proxy registered or packaged, Google account OAuth via official Antigravity CLI, corrected provider UI label/subtitle describing AI Plus weekly baseline and regional restrictions. Purpose: validate Gradle/release signing/APK packaging and produce a downloadable diagnostic artifact. It is not a region-bypass solution and is not to be called final until live model generation works in the user's region. APK is not being installed on the user's device.
+
+
+## 2026-12-10 — Multi-provider account-plan research baseline committed
+
+User explicitly expanded the goal from Gemini-only to Gemini, Qwen, Claude, ChatGPT, and DeepSeek, including Free account tiers where the provider exposes a usable account-plan route. The requirement is no developer API keys or separate API/Cloud billing as a substitute; use the user's own account authentication and its plan quota.
+
+Created `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md` (commit `88afce721e972557795d1812c035841d5d757cee`) with source audit, provider-by-provider status, official references, architecture, and staged implementation order.
+
+Key findings:
+- ChatGPT: pinned upstream DSH Go `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` already contains `openai-siwc` with `chatgpt.tokens.use.direct`, PKCE, dynamic client registration, host ID, token refresh/revocation, and plan-backed Responses streaming. This is not API-key billing, although the transport is the public Responses endpoint. Existing phone logs had no successful SIWC inference; diagnose the token-exchange/callback failures. Official Codex CLI is separately included in ChatGPT Free/Go; evaluate the official `codex app-server` as the account-native Free-tier runtime.
+- Qwen: current official Qwen Code docs support account OAuth with Qwen Plus/Pro; legacy free OAuth was discontinued 2026-04-15. `qwen --acp` is stable and `qwen serve` owns the ACP child; strong candidate for a native runtime adapter without reading Qwen tokens.
+- Claude: official Claude Code OAuth supports Free and paid subscription accounts. Keep authentication in the unmodified CLI; evaluate its stream-json protocol as a subprocess adapter. Anthropic's product-hosting terms require a separate check before bundling/running the CLI in DSH.
+- Gemini: retain the official Antigravity ACP path. Prior diagnostics show quota exhaustion and an independent location gate; no generic Google OAuth-to-inference token conversion is established.
+- DeepSeek: existing first-party Harness account provider sends account auth via `x-dsh-auth-token`, but DeepSeek Harness Terms say default model services require prepayment to the Open Platform. This is not equivalent to the free DeepSeek consumer Chat quota. Existing profile HTTP 403 and lack of confirmed generation remain open.
+- No universal token converter is possible. Proposed local Account Runtime Gateway normalizes ACP, Codex app-server JSON-RPC, Claude stream-json, SIWC, and DeepSeek account routes while preserving provider-specific authentication.
+
+CI baseline: diagnostic APK workflow #752 / run `48577268658`, commit `bb569bc40beee85db9452316ff01cd89fc115f17`, completed SUCCESS and uploaded ARM64 APK artifact ID `16423626922` (size 309,477,956 bytes). It was not installed on the user's device and does not prove any account-plan inference. Latest docs-only research commit is `88afce721e972557795d1812c035841d5d757cee`.
+
+Next: audit the current `openai-siwc` implementation against the latest OpenAI SIWC docs and inspect Codex/Claude launchers; then prototype a mock-tested generic ACP child adapter using Qwen Code. Do not install APK or change phone settings without explicit permission.
