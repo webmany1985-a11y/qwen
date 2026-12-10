@@ -51,6 +51,12 @@ replace_once(build,
     --userconfig "$WORK/empty-user-npmrc" --globalconfig "$WORK/empty-global-npmrc" \
     --ignore-scripts --no-audit --no-fund --update-notifier=false --loglevel=warn \
     --save-exact "git+https://github.com/dannndouglas/dsh-antigravity-acp.git#62be14f86eef3f3805fdb1dee86072eec6faf5fa"
+  log "npm install @cortexkit/antigravity-auth-core@3.2.14 (cpu=$cpu)"
+  PATH="$bin:$PATH" npm install --prefix "$prefix" --cpu="$cpu" --os=linux --libc=glibc \
+    --registry="$NPM_REGISTRY" --cache "$CACHE/npm" \
+    --userconfig "$WORK/empty-user-npmrc" --globalconfig "$WORK/empty-global-npmrc" \
+    --ignore-scripts --no-audit --no-fund --update-notifier=false --loglevel=warn \
+    --save-exact "@cortexkit/antigravity-auth-core@3.2.14"
   local acp_got; acp_got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
   [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"
