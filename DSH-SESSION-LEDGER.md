@@ -920,3 +920,11 @@ CI: ACP syntax validation #112 (run 48570160521) SUCCESS, including exact packag
 - В этом же первичном источнике Google прямо исключает Google AI Plus и Google AI Pro из пилота; доступны только individual Google AI Ultra subscribers и family plan managers с personal Gmail. Перечень eligible apps ограничен Amp, fx, Hermes Agent, omp, OpenClaw, OpenCode и Pi; DSH в нём нет. Пилот объявлен до 2027-01-09, возможное расширение — только потенциальное, не обещанное.
 - Это подтверждает пользовательскую модель «Google account browser OAuth + backend entitlement check» как реальную архитектуру, но именно доступ к entitlement зависит от Google-approved partner integration, а не от общего Google OAuth. Перенос чужого partner OAuth client или использование Antigravity login в неразрешённом third-party app не является допустимым обходом.
 - Текущий статус DSH: UI Google-account login существует через официальный Antigravity CLI ACP, но не является Google AI Plus pilot integration; текущий пилот не принимает AI Plus и DSH отсутствует в списке участников. Не внедрять чужой client credentials или неофициальный proxy.
+
+
+## 2026-12-10 14:51Z — Root cause runtime build failure #748 identified
+
+- Получены полные логи job `149239783625` workflow #748 / run `48571310928`. Все 131 source tests прошли, патч ACP применился, integrated source artifact был загружен (artifact ID `16417347111`, ZIP SHA-256 `c37f87b7b327b84016065757f6f4f19f5330dda80c7c2c22d659ee55d2ab055f`).
+- ARM64 runtime build завершился failure в patcher embedded Python: `FileNotFoundError ... dsh-prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js` на line 558. Это был устаревший post-injection guard, ожидавший `oauth-adapter.js` после того, как этот adapter больше не должен включаться в runtime.
+- В HEAD commit `e83a579...` этот guard и все другие runtime references к прямому token proxy удалены; grep по актуальному `apply-antigravity-acp.py` оставляет только `smoke-antigravity-oauth-file-store.mjs`, который проверяет official CLI browser/file-store environment. Это адресное исправление причины #748.
+- Workflow #749 после source/integration/artifact upload и cache restore перешёл на step 25 `Build arm64 Android runtime`; он был IN_PROGRESS при последней проверке. Пока нельзя утверждать, что исправление прошло: ждём итог runtime build и downstream smoke tests.
