@@ -34,7 +34,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
   bool _visible = false;
   bool _busy = false;
   bool _panelDismissed = false;
-  bool _signedIn = false;
+  bool _pageReady = false;
   bool _providerEnabled = false;
   bool _restoring = false;
   Completer<void>? _pageLoadCompleter;
@@ -45,7 +45,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
   bool get isVisible => _visible;
   bool get isBusy => _busy;
   bool get isPanelVisible => _busy && !_visible && !_panelDismissed;
-  bool get isSignedIn => _signedIn;
+  bool get isPageReady => _pageReady;
   bool get providerEnabled => _providerEnabled;
   String? get error => _error;
   int? get port => _port;
@@ -54,9 +54,10 @@ class QwenChatWebRuntime extends ChangeNotifier {
   String get statusLabel {
     if (_starting) return 'Запуск локального шлюза…';
     if (!_active) return 'Не запущено';
-    if (!_signedIn) return 'Ожидает входа в Qwen Chat';
+    if (_error != null && _error!.isNotEmpty) return _error!;
+    if (!_pageReady) return 'Qwen Chat ещё не готов к запросам';
     if (_providerEnabled) return 'Подключено к DSH';
-    return 'Вход выполнен — осталось подключить модель';
+    return 'Страница Qwen готова — осталось подключить модель';
   }
 
   void attachController(WebViewController controller) {
@@ -126,7 +127,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
       _pageLoadCompleter = Completer<void>();
       await controller.loadRequest(Uri.parse('https://chat.qwen.ai'));
       await _pageLoadCompleter!.future.timeout(const Duration(seconds: 45));
-      await checkLogin();
+      await checkPageReady();
     } catch (error) {
       await _stopServer();
       _error = 'Не удалось запустить Qwen WebView: $error';
@@ -159,7 +160,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
     }
   }
 
-  Future<bool> checkLogin() async {
+  Future<bool> checkPageReady() async {
     final controller = _webView;
     if (controller == null || !_active) return false;
     try {
@@ -167,14 +168,14 @@ class QwenChatWebRuntime extends ChangeNotifier {
         QwenChatWebProtocol.statusScript,
       );
       final status = result.toString().replaceAll('"', '').trim();
-      _signedIn = status == 'ready';
+      _pageReady = status == 'ready';
       _error = switch (status) {
         'ready' => null,
         'challenge' => 'Qwen просит пройти проверку вручную в открытом окне.',
-        _ => 'Сначала войдите в Qwen Chat в открытом окне.',
+        _ => 'Войдите в Qwen Chat или дождитесь появления поля ввода.',
       };
       notifyListeners();
-      return _signedIn;
+      return _pageReady;
     } catch (error) {
       _error = 'Не удалось проверить состояние страницы Qwen: $error';
       notifyListeners();
@@ -184,10 +185,10 @@ class QwenChatWebRuntime extends ChangeNotifier {
 
   Future<void> enableProvider() async {
     if (!_active) await start();
-    if (!_signedIn) {
-      final signedIn = await checkLogin();
-      if (!signedIn) {
-        throw StateError(_error ?? 'Сначала войдите в Qwen Chat.');
+    if (!_pageReady) {
+      final pageReady = await checkPageReady();
+      if (!pageReady) {
+        throw StateError(_error ?? 'Поле ввода Qwen Chat ещё не готово.');
       }
     }
     final backend = _ref.read(providerBackendProvider);
@@ -289,7 +290,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
       if (request.method == 'GET' && request.uri.path == '/health') {
         await _sendJson(response, HttpStatus.ok, {
           'status': _active ? 'ready' : 'stopped',
-          'signed_in': _signedIn,
+          'page_ready': _pageReady,
           'busy': _busy,
         });
         return;
@@ -363,7 +364,12 @@ class QwenChatWebRuntime extends ChangeNotifier {
     }
 
     final pageStatus = await _pageStatus();
-    _signedIn = pageStatus == 'ready';
+    _pageReady = pageStatus == 'ready';
+    _error = switch (pageStatus) {
+      'ready' => null,
+      'challenge' => 'Qwen просит пройти проверку вручную в открытом окне.',
+      _ => 'Войдите в Qwen Chat или дождитесь появления поля ввода.',
+    };
     notifyListeners();
     if (pageStatus != 'ready') {
       _visible = true;
@@ -381,7 +387,7 @@ class QwenChatWebRuntime extends ChangeNotifier {
       });
       return;
     }
-    _signedIn = true;
+    _pageReady = true;
 
     final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
     final model = body['model'] is String
