@@ -397,6 +397,7 @@ jobs:
           python3 localization/dsh-go-russian/tests/test-antigravity-model-metadata-contract.py
           node --check localization/dsh-go-russian/scripts/smoke-agy-acp.mjs
           node --check localization/dsh-go-russian/tests/smoke-antigravity-mcp-bridge.mjs
+          node --check localization/dsh-go-russian/tests/smoke-antigravity-acp-mcp-roundtrip.mjs
 
       - name: Set up Node 22 for OAuth regression tests
         uses: actions/setup-node@v4
