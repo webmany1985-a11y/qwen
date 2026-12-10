@@ -190,9 +190,11 @@ replace_once(
         event = 'protocol_initialize_observed';
       }
       if (event == null) continue;
+      final markerCount = RegExp(r'count=([0-9]+)').firstMatch(line);
+      final increment = markerCount == null ? 1 : (int.tryParse(markerCount.group(1)!) ?? 1);
       for (final provider in matched) {
         final events = providers[provider]!['events']! as Map<String, int>;
-        events[event] = (events[event] ?? 0) + 1;
+        events[event] = (events[event] ?? 0) + increment;
         if (event != 'background_token_source_warning') last[provider] = event;
         if (event == 'authentication_succeeded' || event == 'grant_saved' ||
             event == 'generation_succeeded') {
