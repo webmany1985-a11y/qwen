@@ -14,6 +14,8 @@ on:
       - 'dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs'
       - 'dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs'
       - 'dsh-go-russian/scripts/antigravity-oauth-token-store.mjs'
+      - 'dsh-go-russian/scripts/antigravity-oauth-adapter.mjs'
+      - 'dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs'
       - '.github/workflows/antigravity-acp-validate.yml'
   pull_request:
     branches:
@@ -119,6 +121,8 @@ jobs:
           node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-error-classification.mjs" "$errors"
           node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs" "$client"
           node "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs" "$GITHUB_WORKSPACE/dsh-go-russian/scripts/antigravity-oauth-token-store.mjs"
+          node --check "$GITHUB_WORKSPACE/dsh-go-russian/scripts/antigravity-oauth-adapter.mjs"
+          node --check "$GITHUB_WORKSPACE/dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs"
           node --input-type=module - "$sessions" <<'NODE'
           import { readFile } from 'node:fs/promises';
           const source = await readFile(process.argv[2], 'utf8');
