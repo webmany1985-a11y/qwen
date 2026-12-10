@@ -16,12 +16,20 @@ mcp_bridge_smoke = root / "runtime/tests/smoke-antigravity-mcp-bridge.mjs"
 acp_cancel_smoke = root / "runtime/tests/smoke-antigravity-acp-cancel.mjs"
 reasoning_smoke = root / "runtime/tests/smoke-antigravity-reasoning.mjs"
 error_smoke = root / "runtime/tests/smoke-antigravity-error-classification.mjs"
+oauth_adapter_smoke = root / "runtime/tests/smoke-antigravity-oauth-adapter.mjs"
+runtime_scripts = root / "runtime/scripts"
+oauth_token_store = runtime_scripts / "antigravity-oauth-token-store.mjs"
+oauth_adapter = runtime_scripts / "antigravity-oauth-adapter.mjs"
+runtime_scripts.mkdir(parents=True, exist_ok=True)
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
                             (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
                             (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke),
                             (test_root / "smoke-antigravity-acp-cancel.mjs", acp_cancel_smoke),
                             (test_root / "smoke-antigravity-reasoning.mjs", reasoning_smoke),
-                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke)):
+                            (test_root / "smoke-antigravity-error-classification.mjs", error_smoke),
+                            (test_root / "smoke-antigravity-oauth-adapter.mjs", oauth_adapter_smoke),
+                            (project_root / "scripts/antigravity-oauth-token-store.mjs", oauth_token_store),
+                            (project_root / "scripts/antigravity-oauth-adapter.mjs", oauth_adapter)):
     if not source.is_file():
         raise SystemExit(f"missing tested compaction routing source: {source}")
     destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
