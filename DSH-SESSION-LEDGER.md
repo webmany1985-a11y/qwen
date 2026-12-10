@@ -1231,3 +1231,19 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - Не менялись source/runtime файлы, телефон, регион, timezone, VPN, network или аккаунты. APK не собирался/не устанавливался. Codex не запускался.
 - Следующий шаг: углублённый read-only аудит полного effective SIWC source + tests + runtime transport, затем точечные regression tests и tests-only CI; не запускать APK build.
 
+
+
+## 2026-12-10 20:05Z — ChatGPT SIWC Free eligibility closeout; переход к Gemini
+
+- Проверены актуальные OpenAI SIWC docs (Quickstart, Sign-in, Errors and recovery, Models and inference). Подтверждено: identity-only scopes — `openid profile email`; ChatGPT plan-use требует отдельные Responses scopes; OSS Quickstart называет eligible Plus/Pro. При успешном exchange без `chatgpt.tokens.use.direct` сохраняется identity sign-in, но plan inference отключается. При `invalid_grant` code discarded и fresh authorization повторяется с сохранённым issued client ID.
+- Сверен current DSH OAuth source: combined scope всегда запрашивает identity + plan scopes; `parseTokenSet` может принять grant без refresh token, если нет `offline_access`; `hasPlanPermission` требует direct + resource.invoke; `access()` запрещает inference без них. Отдельного identity-only UI mode нет.
+- Проверен последний SIWC test-only run #591 / `47840275495`, head `6b864b9665cbf2f6bda89991d82cf5b2129c8e5c`: SUCCESS; 86 tests / 85 pass / 0 fail / 1 skipped (skip — test requiring DSH install on runner); ordinary Node + runtime Node 24; provider diagnostics 23 pass; Flutter/localization 131 pass. No APK packaging.
+- Compare от #591 до текущего branch head показал изменения workflow YAML и новых provider/runtime docs, но SIWC patch files и SIWC transform scripts не изменялись. Поэтому test results валидируют SIWC source snapshot, но workflow после добавления ACP/runtime jobs ещё не повторял SIWC-only test на current HEAD.
+- Исторический device evidence `telefon-kanal/gotovo/dsh-siwc-token-endpoint-reason-readonly-20261205-1012.json` подтверждает HTTP 400 `invalid_grant` без полезного description; `gotovo/dsh-siwc-attempt-timeline-readonly-20261205-1040.json` содержит исторические повторные ошибки. Причина server-side не установлена. Нельзя автоматически списывать 400 на Free entitlement.
+- Решение: ChatGPT Free plan inference — документированный eligibility blocker; identity-only sign-in возможен по SIWC spec, но отдельный DSH mode отсутствует; paid Plus/Pro route documented, но live DSH generation/quota attribution не тестировались. Codex и API-key substitution не использовать.
+- Создан closeout `docs/session-log/2026-12-10-chatgpt-siwc-technical-closeout.md`, commit `4d930a0efe0e2aacef0f853eaa3fa0d019a772d4`.
+- Обновлена provider matrix с official SIWC distinction и ссылками, commit `0310d34f64dced9bae05f0c174078c1174c81b5b`.
+- Обновлён `DSH-PROJECT-CONTEXT.md` с текущей matrix/ChatGPT checkpoint и следующим provider Gemini, commit `254bfb61edc01d1bd65ea8ebdb324fcf7d2cb426`.
+- Не менялись source/runtime/patches, телефон, регион, timezone, VPN, network или аккаунты. APK не собирался/не устанавливался. Codex не запускался.
+- Следующий шаг по утверждённой очереди: техническое исследование Gemini account-token/credentials маршрутов без Antigravity backend как целевого пути; различать Free / AI Plus / Pro / Ultra entitlement и не смешивать consumer account plan с API billing.
+
