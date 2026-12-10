@@ -17,13 +17,13 @@ const { resolveConfig } = await import(pathToFileURL(join(packageDir, 'config.js
 // This fake ACP peer exercises the real adapter and its authenticated MCP bridge.
 // It deliberately carries a prior ChatGPT answer in DSH history to prove that a
 // Gemini turn receives cross-provider context without reading provider credentials.
-const fakeServer = String.raw\`
+const fakeServer = String.raw`
 import { createInterface } from 'node:readline';
 
 const pending = new Map();
 const sessions = new Map();
 let nextPermission = 0;
-const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\\\\n');
+const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');
 const update = (sessionId, value) => send({ method: 'session/update', params: { sessionId, update: value } });
 const ok = (id, result) => send({ id, result });
 
@@ -109,7 +109,7 @@ async function runPrompt(message) {
     status: 'completed',
     _meta: toolCall._meta,
   });
-  const toolText = (result?.content ?? []).filter((part) => part.type === 'text').map((part) => part.text).join('\\\\n');
+  const toolText = (result?.content ?? []).filter((part) => part.type === 'text').map((part) => part.text).join('\n');
   update(sessionId, {
     sessionUpdate: 'agent_message_chunk',
     content: { type: 'text', text: 'MCP_TOOL_RESULT=' + toolText },
@@ -168,7 +168,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   send({ id, error: { code: -32601, message: 'Unsupported synthetic ACP method' } });
 });
 process.stdin.on('end', () => process.exit(0));
-\`;
+`;
 
 const context = new Context();
 const runtime = new LocalSubprocessRuntime(context);
