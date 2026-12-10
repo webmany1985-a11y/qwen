@@ -503,7 +503,7 @@ jobs:
           python3 -m py_compile upstream/runtime/lib/rtbuild.py
 
       - name: Upload integrated source tree
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-russian-upstream-integrated
@@ -512,7 +512,7 @@ jobs:
           retention-days: 7
 
       - name: Cache verified runtime downloads
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         uses: actions/cache@v4
         with:
           path: upstream/runtime/.cache
@@ -520,7 +520,7 @@ jobs:
           restore-keys: dsh-runtime-v1-
 
       - name: Build arm64 Android runtime
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         working-directory: upstream
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -737,7 +737,7 @@ jobs:
           AGY_CLI_DISABLE_AUTO_UPDATE=1 node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-agy-acp.mjs" "$agy_bin"
 
       - name: Install host-architecture DSH for auth smoke
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -753,7 +753,7 @@ jobs:
             --userconfig "$RUNNER_TEMP/empty-user-npmrc" --globalconfig "$RUNNER_TEMP/empty-global-npmrc"
 
       - name: Smoke-test auth bridge against real DSH runtime
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -763,7 +763,7 @@ jobs:
           node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
 
       - name: Install pinned Android NDK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -772,7 +772,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
 
       - name: Configure persistent Android release signing key
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream/app/android
         shell: bash
         env:
@@ -806,7 +806,7 @@ jobs:
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Configure resilient Maven repositories for every Gradle build
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -859,7 +859,7 @@ jobs:
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
       - name: Probe Android Gradle Plugin artifact mirrors
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -uo pipefail
@@ -873,7 +873,7 @@ jobs:
           done
 
       - name: Build release arm64 APK with transient-network retries
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -897,7 +897,7 @@ jobs:
         timeout-minutes: 60
 
       - name: Run Android runtime engine-upgrade regression tests
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream/app/android
         shell: bash
         run: |
@@ -1001,7 +1001,7 @@ jobs:
           PY
 
       - name: Verify APK and calculate SHA-256
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1012,7 +1012,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Verify SIWC diagnostics inside release APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
