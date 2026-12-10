@@ -1,8 +1,10 @@
 # DSH — обязательный журнал продолжения работы
 
-Последнее обновление: 2026-12-09T18:5xZ (UTC; время приблизительное, уточнять при следующей записи).
+Последнее обновление: 2026-12-10T17:37Z (UTC; точное время последнего checkpoint см. в Git commit).
 Основной репозиторий: https://github.com/webmany1985-a11y/qwen
-Рабочая ветка, известная из предыдущего checkpoint: `dsh-go-russian-integration`.
+Рабочая ветка: `dsh-go-russian-integration`.
+Последний проверенный HEAD перед этой записью: `d39682a4d06cefa3a49899cd51bbe9e0372637d3`.
+Последний checkpoint восстановления продолжения: `docs/session-log/2026-12-10-post-message-work-recovery.md`.
 Канал телефона: https://github.com/webmany1985-a11y/telefon-kanal
 
 ## ОБЯЗАТЕЛЬНЫЕ ПРАВИЛА ДЛЯ КАЖДОГО ПРОДОЛЖЕНИЯ
@@ -1062,3 +1064,15 @@ The provider-neutral direction remains Gemini, Qwen, Claude, ChatGPT and DeepSee
 ## 2026-12-10 — User restored original scope: five provider families, Free + paid plans
 
 User explicitly restored an earlier assistant commitment: investigate Gemini, Qwen, Claude, ChatGPT and DeepSeek across both free accounts and paid plans. Do not make developer API keys the primary integration path (Gemini API, OpenAI API, Anthropic API, DeepSeek API, Qwen API). DSH's own API is only a unified interface/adapter; generation must remain on the user's own service account entitlement. For each family and plan separately verify account authorization, inference entitlement, quota/limits and reset semantics, session refresh/revocation, supported runtime surface, and evidence level. A limitation in one provider or plan must not be generalized to the other four. OAuth success or a model list alone does not prove inference entitlement. Full acceptance matrix and scope are recorded in `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`, section 10.
+
+
+## 2026-12-10 17:37Z — восстановление всей работы после загруженного handoff
+
+- Загруженный handoff от 9 декабря не включал работу 10 декабря. Проверены актуальные branch commits, workflow runs, master context, полный session ledger, provider research и телефонные результаты в `telefon-kanal/gotovo/`.
+- Создан подробный append-only checkpoint `docs/session-log/2026-12-10-post-message-work-recovery.md`, commit `0f5775db20bf5f33b41a66efb284eb29b6490d3b`. В нём собраны R34 phone fingerprints, диагностический ZIP, результаты ACP/DeepSeek/Gemini OAuth probes, CI #749–#752, все пять provider families, Free+paid scope, ограничения и точные следующие шаги.
+- Исправлен приоритет в `DSH-PROJECT-CONTEXT.md`: пять семейств и Free+paid теперь явно объявлены текущей целью; прежняя Gemini AI Plus-only секция помечена исторической. Commit `d39682a4d06cefa3a49899cd51bbe9e0372637d3`.
+- Проверенный HEAD перед этой записью: `d39682a4d06cefa3a49899cd51bbe9e0372637d3`; последующие изменения в этой сессии — только документация, не runtime/source.
+- Установленный на телефоне R34: versionCode `12101931`, runtime `r34-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-58487ab654a0`. APK #752 — отдельный артефакт versionCode `12102319`, SHA-256 `1547b7de4d5ba4cb612edc1c0327beeb5361db845fe6ceaeb2e2dc1a570106ad`, runtime hash `eb9a27d3400e`; установка не подтверждена.
+- Последний ZIP телефона: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261210-151231.zip`; целостность ZIP PASS. В свежих ACP logs auth succeeds, затем 429 Individual quota reached; отдельно FetchConfig 403 location not eligible / BY. Registry errors не воспроизводятся, но tools/list=0 и tools/call=0.
+- Телефонный канал: последний обнаруженный commit `f901eb196f697afa88310d00484cfa032e39b731`. Queue task `dsh-post-region-auth-quota-followup-20261210-0628z` не имеет matching результата в `gotovo/`; считать незавершённой/неподтверждённой. `dsh-final-apk-preinstall-readonly-20261210t115732z` завершилась `prosrocheno`, не выполнена.
+- Обязательный scope пяти семейств и Free+paid сохранён в checkpoint section 10 и отдельном research doc. Не использовать developer API keys как основной маршрут; Codex не трогать; не менять настройки телефона и не устанавливать APK без разрешения.
