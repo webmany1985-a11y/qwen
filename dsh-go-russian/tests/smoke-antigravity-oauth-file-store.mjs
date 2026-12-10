@@ -9,7 +9,7 @@ const source = await readFile(entry, 'utf8');
 const required = [
   "AGY_CLI_FORCE_FILE_TOKEN_STORAGE: '1'",
   "AGY_CLI_DISABLE_AUTO_UPDATE: '1'",
-  "HOME', 'PATH', 'TMPDIR'",
+  "HOME', 'GEMINI_HOME', 'PATH', 'TMPDIR'",
   "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
 ];
 for (const marker of required) {
