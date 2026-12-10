@@ -4499,3 +4499,18 @@ User-approved scope is provider-neutral account-plan integration for Gemini, Qwe
 ## Mandatory scope restored by user (2026-12-10)
 
 All five families are in scope: Gemini, Qwen, Claude, ChatGPT and DeepSeek. Investigate both Free accounts and paid plans, recording each plan's own account authorization, inference entitlement, quota/reset limits and session refresh. Do not use Gemini API, OpenAI API, Anthropic API, DeepSeek API or Qwen API keys as the primary integration. DSH API is only a unified adapter/interface; generation must use the user's own service account/runtime entitlement. Never generalize one provider's limitations to the other four. Keep auth, inference entitlement, quota, runtime support and actual generation as separate evidence levels. Full matrix: `docs/session-log/2026-12-10-1721Z-context-recovery-and-r34-audit.md`, section 10.
+
+
+## 2026-12-10T21:14:19.789Z — CURRENT CONTROLLING CHECKPOINT: ChatGPT/SIWC
+
+This section supersedes earlier provider-next-step statements in this context file. The controlling order is `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md`: ChatGPT/SIWC remains the first active provider. Do not start Gemini, Qwen Chat, Claude or DeepSeek until ChatGPT reaches a clear result or a documented technical blocker.
+
+- Active implementation: ChatGPT Sign-In with ChatGPT (SIWC), not Codex. Do not use Codex or consume Codex quota as a substitute.
+- Current source commit for callback-state fingerprint diagnostics: `17f7bf6498105dca81b8846fb277ea96a47c63d4`.
+- Test-only CI #779 / `48648405434`: SUCCESS. 113 patches applied; SIWC transform/trace and invalid_grant mapping guard passed. Node 22 OAuth/bridge/SIWC: 87 tests (86 pass, 0 fail, 1 skipped), including the new same-browser stale-state rejection/current-state acceptance test. Node 24.22.1: 24 tests passed. Unified provider diagnostics passed. Flutter localization/regression: 131 tests passed. No APK was built.
+- New safe diagnostics use full SHA-256 fingerprints of expected/received OAuth state only; raw state is never logged. Next required evidence is a read-only phone log containing the new fingerprints, followed by a real SIWC callback/token exchange.
+- Confirmed remaining source defect to fix next: pending issued-client journal is guarded by `if (!selected && !newAccount)`; explicit `newAccount: true` skips persistence. Change to `if (!selected)` and add a test proving the pending record is saved before token exchange.
+- Live end-to-end status is still **not proven**: the prior phone logs contain callback `state_mismatch` and one `wrong_path`; the original token endpoint `invalid_grant` cause remains unknown. No real ChatGPT generation, streaming, cancellation or independent quota attribution has been verified.
+- Antigravity is not part of the active implementation and must not be used in the current ChatGPT phase. The old full-build workflow still contains a legacy Antigravity integration path; run #772 accidentally used that path and produced artifact `16456173325` (do not install/use it). The `[siwc-tests]` path now skips Antigravity steps, Claude-only transforms and all APK packaging. Clean the legacy full-build path before any future full APK build.
+- No APK install, phone-setting change, region/timezone/network/VPN change, account/credential change or Codex request was performed in this checkpoint.
+
