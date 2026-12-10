@@ -104,7 +104,7 @@ use its private/network inference path.
 
 ## Latest focused CI result — 2026-12-10
 
-<badge>PASS</badge> Run #48658056270 on commit
+**PASS** Run #48658056270 on commit
 \`17dd2c265ffaa1b6f56826ce2a3939dc126bbfef\` completed successfully:
 - all 113 ordered patches and Qwen source transform applied;
 - Node 22 OAuth/SIWC regressions passed;
