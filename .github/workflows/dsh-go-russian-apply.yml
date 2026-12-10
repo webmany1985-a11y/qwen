@@ -598,29 +598,29 @@ jobs:
                       raise SystemExit(f"missing DSH MCP-only agent marker: {marker}")
               if "t.mcpName === candidate" not in bridge:
                   raise SystemExit("packaged DSH MCP bridge cannot recognize ACP tool names without optional metadata")
-               for marker in (
-                   "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
-                   "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
-                   "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
-                   "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
-                   "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
-                   "ACP_CANCEL_FAILED", "cancelFailure: this.lastCancelFailure ?? null",
-                   "[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED", "async selectThinkingLevel",
-               ):
-                   if marker not in client:
-                       raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
-               if "OFFICIAL_SHA256" not in installer or "hash.digest('hex')" not in installer:
-                   raise SystemExit("ACP 0.3.8 official-server SHA-256 verification is missing")
-               for marker in (
-                   "reasoningEffort: o.reasoningEffort ?? null",
-                   "await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)",
-                   "if (b.cleanup)", "pending.resolve(unavailable())", "ACP_TOOL_TIMEOUT",
-                   "this.trustedAcpIds.add(u.toolCallId)",
-               ):
-                   if marker not in sessions:
-                       raise SystemExit(f"missing MCP tool lifecycle/reasoning marker: {marker}")
-               if "this.onCall({" not in bridge or "const candidate = typeof call.name === 'string' ? call.name : call.title;" not in bridge:
-                   raise SystemExit("MCP bridge tool-call dispatch/ownership matching is incomplete")
+              for marker in (
+                  "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
+                  "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
+                  "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
+                  "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
+                  "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
+                  "ACP_CANCEL_FAILED", "cancelFailure: this.lastCancelFailure ?? null",
+                  "[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED", "async selectThinkingLevel",
+              ):
+                  if marker not in client:
+                      raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
+              if "OFFICIAL_SHA256" not in installer or "hash.digest('hex')" not in installer:
+                  raise SystemExit("ACP 0.3.8 official-server SHA-256 verification is missing")
+              for marker in (
+                  "reasoningEffort: o.reasoningEffort ?? null",
+                  "await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)",
+                  "if (b.cleanup)", "pending.resolve(unavailable())", "ACP_TOOL_TIMEOUT",
+                  "this.trustedAcpIds.add(u.toolCallId)",
+              ):
+                  if marker not in sessions:
+                      raise SystemExit(f"missing MCP tool lifecycle/reasoning marker: {marker}")
+              if "this.onCall({" not in bridge or "const candidate = typeof call.name === 'string' ? call.name : call.title;" not in bridge:
+                  raise SystemExit("MCP bridge tool-call dispatch/ownership matching is incomplete")
               if "default(3600000)" not in config:
                   raise SystemExit("extended official server installation timeout is missing")
               if "requestTimeoutMs: z.natural().default(120000)" not in config:
