@@ -130,6 +130,40 @@ Official references:
 - https://www.deepseek.com/harness/terms-of-use/
 - https://www.deepseek.com/news/deepseek-app/
 
+
+
+### Qwen — deeper source audit (10 Dec 2026)
+
+The current Qwen Code repository is more useful than a bare `qwen --acp` child:
+
+- Official docs `docs/design/qwen-subscription.md` specify the subscription contract end to end. Login is device authorization at `https://auth.qwen.ai/api/oauth/device/code`, token exchange/refresh at `/api/oauth/token`, identity and `member_type` lookup, revocation, secure credential storage, and a fixed official subscription inference gateway at `https://api.qwen.ai/compatible-mode/v1`. The user-facing auth UI accepts only Plus/Pro as eligible; Free/Lite and other tiers do not activate this route.
+- The documented inference gateway is used with a user OAuth bearer token issued by Qwen's own subscription login. It is not a QwenCloud/ModelStudio developer API key and does not switch to pay-as-you-go API billing. This is a provider-native account-plan route, even though its internal transport is HTTP.
+- The `qwen serve` daemon already exposes local control routes:
+  - `GET /auth/subscription` (enabled/signedIn),
+  - `POST /auth/subscription/flows` (starts Qwen's own device login),
+  - `GET /auth/subscription/flows/:id` (polls a safe authorization URL and ready/error state; device secret is not returned),
+  - `POST /auth/subscription/userinfo` (returns safe identity and membership fields),
+  - `POST /auth/subscription/revoke`.
+  It also exposes session/prompt/SSE endpoints and uses an ACP child internally. Credentials remain inside Qwen Code's `QWEN_HOME` storage; DSH need not read or proxy Qwen OAuth tokens.
+- `qwen serve` is explicitly documented as experimental. Its default loopback listener is tokenless and grants local callers full daemon authority, including code execution. A DSH integration must bind only to loopback, use a generated in-memory bearer with strict auth, disable the Web Shell, keep the port private, and terminate the daemon with DSH lifecycle. Do not use the tokenless default.
+- Current upstream package is `@qwen-code/qwen-code@0.29.8`, Node requirement `>=22`; the DSH runtime Node 24.22.1 satisfies the declared engine requirement. Qwen's ACP auth-method advertisement only exposes OpenAI API-key auth for protocol-driven ACP authentication; therefore a raw ACP child is not sufficient for first-run Qwen subscription login. The Qwen Serve subscription routes are the better integration boundary.
+- Current official Qwen docs state the legacy Free Qwen OAuth tier was discontinued on 2026-04-15. The current subscription route requires Plus or Pro; Qwen free consumer account generation is not currently established for third-party DSH use.
+
+**Updated Qwen recommendation:** prototype a managed local `qwen serve` runtime, not a direct OAuth token adapter and not a raw `qwen --acp` login flow. DSH launches the official Qwen Code daemon with private loopback + strict bearer auth, opens the returned browser authorization URL through Android, polls its safe flow state, reads only the public account membership state, then uses the daemon's session/prompt/SSE interface. This is the strongest way to reuse Qwen's own login, refresh, plan gate, quota and generation behavior without handling Qwen tokens in DSH.
+
+Official source paths reviewed:
+- `QwenLM/qwen-code/docs/design/qwen-subscription.md`
+- `QwenLM/qwen-code/docs/users/configuration/auth.md`
+- `QwenLM/qwen-code/docs/users/qwen-serve.md`
+- `QwenLM/qwen-code/packages/cli/src/serve/routes/subscription-auth.ts`
+- `QwenLM/qwen-code/packages/core/src/qwen/subscription-oauth-client.ts`
+- `QwenLM/qwen-code/packages/cli/src/acp-integration/authMethods.ts`
+
+
+### ChatGPT SIWC — user clarification
+
+The user clarified that the prior ChatGPT authorization attempt did **not** establish working SIWC account-plan inference. A previous shared Codex path did work but consumed Codex allowance; the user has since separated ChatGPT login from Codex. The dedicated ChatGPT/SIWC authorization and inference mechanism is still not working. Do not mark SIWC as working or assume its tokens/quota are isolated until a real request is confirmed to debit ChatGPT plan allowance rather than Codex. When the ChatGPT stage is reached, audit SIWC callback/token exchange and route identity separately from Codex app-server and test quota attribution explicitly.
+
 ## Proposed universal DSH architecture
 
 Do not build a universal token converter. OAuth tokens are bound to issuer, audience, scopes, client registration, and provider-specific entitlement; a Google token cannot be converted into a Claude/Qwen/OpenAI token or made to grant model access it does not already have.
