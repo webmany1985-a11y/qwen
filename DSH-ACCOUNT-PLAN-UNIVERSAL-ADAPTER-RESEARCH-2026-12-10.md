@@ -207,3 +207,53 @@ A provider is not "working" merely because browser OAuth succeeds or models appe
 ## Immediate next engineering task
 
 Start with a source-level differential audit of `openai-siwc` and the existing Codex/Claude launchers, then build a test harness for a generic ACP child runtime using Qwen Code as the first new provider. This reuses the already-tested Android ACP infrastructure while keeping the provider's own OAuth and subscription handling inside its official runtime.
+
+
+## Cross-provider constraints confirmed from current official documentation
+
+### Gemini: do not switch to Gemini CLI for consumer plans
+
+Current Gemini CLI docs now state that free individual access and Google AI Pro/Ultra moved to Antigravity CLI on 18 June 2026; Gemini CLI is now for Enterprise Code Assist and does not support Google AI Plus. Its Google account auth and free quota therefore do not satisfy the user's consumer AI Plus target. Current Antigravity Terms explicitly prohibit using Antigravity OAuth credentials outside its runtime and repurposing the harness as a raw model proxy for an external inference loop, while explicitly permitting the unmodified harness through supported interfaces, including ACP UI wrapping and headless `agy -p` as a tool/subagent. The current DSH Antigravity LLM-provider plugin itself documents this ambiguity: it maps ACP into DSH's model provider and owns the outer loop. Do not silently call that route fully risk-free. Keep the existing route clearly experimental/terms-risk until its exact use is confirmed; safer alternative is a native Antigravity session/tool surface, not token extraction or raw proxying.
+
+Current official sources:
+- https://github.com/google-gemini/gemini-cli/blob/main/README.md
+- https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/quota-and-pricing.md
+- https://antigravity.google/terms
+- https://antigravity.google/docs/faq/
+
+### Claude: no DSH-owned subscription OAuth or token proxy
+
+Anthropic's current Claude Code legal page says:
+- The unmodified Claude Code binary may be preinstalled/run in a third-party product only if the product agrees to Anthropic Commercial Terms and meets the stated conditions.
+- The binary must remain unmodified; built-in auth methods cannot be removed/restricted.
+- Each end user must authenticate with their own credential.
+- Developers may not offer Claude.ai login inside their own applications, route Free/Pro/Max/Ultra plan credentials through their own service, or collect/store/intermediate Claude.ai credentials/session tokens.
+- Claude Code subscription usage is officially documented for Pro/Max/Ultra and Team/Enterprise. Current consumer help docs do not establish Claude Code access on the Free plan.
+Thus a DSH-owned Claude OAuth adapter is out. A separately launched, unmodified Claude Code CLI with user-owned login could be explored only after resolving the commercial-terms prerequisite for running it inside DSH. The existing DSH launcher is a terminal launcher only; it is not an integrated model provider. A stream-json adapter must not be built as a way to evade these restrictions.
+
+Current official sources:
+- https://code.claude.com/docs/en/legal-and-compliance
+- https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan
+- https://support.claude.com/en/articles/14552382-your-first-day-in-claude-code
+
+### DeepSeek: account login exists, but it is not the consumer Free plan
+
+The first-party DeepSeek Harness account provider uses the user's unified DeepSeek account sign-in and sends an account grant as `x-dsh-auth-token`, without falling back to an API key. However, the Harness Terms of Use explicitly require prepayment to the DeepSeek Open Platform account for its default model services. That is a prepaid Open Platform balance route, not a documented way to spend the free consumer DeepSeek Chat allowance. The current DeepSeek Harness source has separate account and API-key providers; the account route does not mean "free consumer account inference". Preserve it only as an optional separately labelled prepaid-account route if the user later approves that distinction. Do not reverse-engineer consumer web cookies or private endpoints.
+
+Current official sources:
+- https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek-account/README.md
+- https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/account/deepseek-account/README.md
+- https://www.deepseek.com/harness/terms-of-use/
+
+### Claude / DeepSeek consequence
+
+For strict "consumer account plan only, no developer API billing" the viable candidate set currently looks like:
+- Qwen Plus/Pro: strong official Qwen Serve subscription route; Free not supported.
+- ChatGPT: SIWC direct plan route exists in DSH source but is not yet working; Codex path must remain separately identified and quota attribution verified.
+- Gemini Free/AI Plus: Antigravity runtime only; no raw credential adapter. Existing DSH ACP provider has a terms-risk boundary; prefer native runtime/tool UX until validated.
+- Claude: no custom plan-token adapter; unmodified Claude Code only with Commercial Terms prerequisite, and Free-plan eligibility unconfirmed.
+- DeepSeek: account auth route is prepaid Open Platform, not consumer free-plan quota; no documented consumer Chat OAuth integration.
+
+## Next implementation candidate
+
+Start a **Qwen Serve managed-runtime proof of concept** behind a feature flag, using Qwen Code's own daemon and account routes. It is the clearest provider where the official subscription auth, plan gate, model catalog, inference transport, and session/SSE interface are all visible in public source and can be tested without exposing raw tokens to DSH. The first prototype should be mock-only: spawn/lifecycle, private loopback binding, strict random bearer, auth-flow polling, public membership projection, session creation, SSE parsing, cancellation, and shutdown. It must not attempt a live account login or spend quota in CI.
