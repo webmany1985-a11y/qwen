@@ -50,3 +50,8 @@ tests: the generic localization variable anchor occurred five times in the
 provider page. The transform now targets the exact ProvidersPage.build method.
 The next [qwen-chat-tests] run will validate the corrected insertion and compile
 the prototype; no APK was built and no account/device was touched.
+
+
+The second focused run, 48655688570, confirmed the provider page has three
+generic ConsumerWidget build anchors. The transform now targets the unique
+ProvidersPage sequence including its readListLiveConnectionProvider line.
