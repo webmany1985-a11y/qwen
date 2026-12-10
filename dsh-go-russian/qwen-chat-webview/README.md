@@ -118,3 +118,15 @@ All Android runtime, APK packaging, APK verification, and upload steps were
 skipped. This is a source/Flutter test pass only; live Qwen sign-in, actual
 model response, streaming behavior on Android, and cancellation remain
 unverified.
+
+
+## Candidate packaging
+
+- [qwen-chat-tests] runs source transforms and tests only; APK packaging is
+  skipped.
+- [qwen-integration] applies the same Qwen transform, runs the Qwen test, builds
+  the side-by-side ARM64 integration candidate, and uploads an Actions artifact
+  named with \`qwen-candidate\`. It does not publish a GitHub Release.
+- The candidate is for manual real-device validation. It is not a production
+  claim: Qwen sign-in, a real answer, streaming and cancellation still need
+  confirmation in the visible WebView. No agent-side installation is performed.
