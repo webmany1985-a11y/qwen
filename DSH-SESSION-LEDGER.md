@@ -1284,3 +1284,15 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - Updated project context, commit `f5727138f34674ac8e17a24f1d462a695bb46ab1`.
 - No source/runtime code, device, credentials, cookies, account settings, network, region, timezone, APK or CI changed/run. No live model prompt or quota-consuming request.
 - Next step: begin Claude account-based technical route research, without reopening the user's closed terms discussion.
+
+## 2026-12-10 20:43Z — ChatGPT SIWC retry navigation diagnosis and source fix
+
+- Re-read controlling provider roadmap and returned to ChatGPT/SIWC; no provider-order advancement.
+- Verified current branch HEAD before edits: `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`. Pinned upstream is `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`; workflow applies 113 ordered patches and SIWC transforms.
+- Read-only phone task `dsh-siwc-current-safe-log-audit-202612102035` completed OK at 20:35:44Z. Installed app is R34, versionCode 12101931; runtime r34 hash 58487ab654a0. Current log counts: 10 token-endpoint HTTP 400 markers, 44 token-exchange markers, 506 SIWC markers, 24 failed-attempt markers.
+- Historical detailed attempt logs show HTTP 400 invalid_grant → retry response sent/finished → no second callback → attempt timeout. The effective retry response combined HTTP 303 Location with an HTML body; browsers follow the redirect and do not render that HTML fallback. This is a confirmed client-side retry-navigation defect; the first invalid_grant server-side cause remains unclassified.
+- Updated patch 0109 to preserve the renderable HTML retry page (commit `6e7b540234e61b6572030c8a8ca37cd54c7a10c1`). Updated SIWC transform and regression tests to require HTTP 200 HTML, no Location header, meta refresh, JS location.replace and a manual link (commit `14a90e40778569afbb1f426f684bcd129c652021`; corrected stale transform anchor and second test in `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`).
+- CI baseline #768 / run `48641930349` passed 113 patches before the fix. #770 / `48642584423` failed at the stale transform anchor; no tests/build ran. Corrected run #771 / `48642829089` is in progress: 113 patches and SIWC transform guard passed; Node 22 and Node 24.22.1 OAuth/SIWC tests passed; provider diagnostics passed; Flutter localization tests were running at checkpoint.
+- No APK build/install, no phone setting/network/account changes, no model request, no Codex. Phone audit was read-only.
+- Full technical log: `docs/session-log/2026-12-10-chatgpt-siwc-retry-navigation-fix.md` (commit `f73cd1281ee6f173cf5dde6aa79c330d4ed7228b`).
+- Next: verify #771. If green, build a new R35 APK for user-side validation only; do not install without explicit approval. Continue ChatGPT until real callback, token exchange, streaming/inference and quota criteria are established.
