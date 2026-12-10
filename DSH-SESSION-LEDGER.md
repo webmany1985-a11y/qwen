@@ -397,3 +397,15 @@
 - Публичные ссылки для последующего обращения/сверки: `https://github.com/deepseek-ai/deepseek-harness/discussions/11601`, `https://github.com/deepseek-ai/deepseek-harness/discussions/10082`, `https://github.com/deepseek-ai/deepseek-harness/discussions/12231`, upstream source `https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/account/deepseek-account/src/protocol.ts`.
 - Никаких запросов к DeepSeek API для проверки WAF не отправлялось; исследовался публичный исходник/публичные issue. Не обходить WAF challenge, не добавлять browser impersonation, не менять заголовки/регион и не повторять sign-in массово.
 - Read-only phone task `dsh-deepseek-403-source-and-antigravity-usage-r3-20261210-062330z` всё ещё не имеет результата в `gotovo` на момент этого commit; её очередь сохранена. Есть ещё одна параллельная read-only задача, созданная отдельно в mailbox: `dsh-post-region-auth-quota-followup-20261210-0628z` (queue commit `5c8af5a598d710a1b146661167cff628f42e14d0`); её также не считать выполненной до exact-ID result.
+
+
+## 2026-12-10 06:26 UTC — продолжающийся read-only проход, новые команды телефону
+
+- Проверены свежие коммиты mailbox после двух задач 06:23Z: результатов с точными ID `dsh-post-region-auth-quota-followup-20261210-0628z` и `dsh-deepseek-403-source-and-antigravity-usage-r3-20261210-062330z` нет. Они остались в `ochered/`; с учётом правила 10 минут не считать их выполняемыми и не принимать будущие ответы за их успешное выполнение.
+- Созданы две новые короткие read-only задачи с актуальным временем UTC 06:26Z:
+  1. `dsh-live-acp-auth-quota-correlation-r4-20261210-062635z`, queue commit `dd0f6f97cec601ba5642c692bd2f40ef82cc1d69`. Снимет последние 8 ACP логов и живые процессы, counters auth/403/location/prompt/stream/429/quota, fingerprint и последние ошибки DSH log; секреты/длинные токены маскируются.
+  2. `dsh-deepseek-account-403-source-audit-r2-20261210-062645z`, queue commit `6538b8ac8fe7d7232648b0f7edc275c4c4936d2e`. Read-only поиск установленного модуля и исходника обработчика `/auth-api/v0/users/current`, сетевого/403 классификатора и версии пакета; credential/token-файлы не читаются.
+- Вторая задача по DeepSeek не делает предположений, что endpoint 403 вызван плохим ключом/сетью: цель — установить точный кодовый путь и источник ответа.
+- Повторная команда Antigravity `usage` не включена в r4, чтобы не повторять бессмысленный eligibility запрос: недавний usage уже вернул явный location eligibility refusal, а ACP лог после этого содержит model-stream и quota 429. Следующая проверка будет read-only анализом журналов, не prompt.
+- Files search текущей сессии подтвердил, что conversation attachments в Files недоступны; диагностика продолжена через проверенные GitHub mailbox и project branch.
+- Последний проверенный mailbox commit после постановки задач: `6538b8ac8fe7d7232648b0f7edc275c4c4936d2e`; результаты задач пока не опубликованы.
