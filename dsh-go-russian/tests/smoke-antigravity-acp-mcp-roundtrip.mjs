@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Context } from '@deepseek-ai/cordis';
 import {
   createAssistantMessage,
   createToolResultMessage,
 } from '@deepseek-ai/dsh-llm';
 import { LocalSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-local';
-import { AntigravityAcpAdapter } from 'dsh-antigravity-acp';
-import { resolveConfig } from 'dsh-antigravity-acp/dist/config.js';
+const packageDist = process.argv[2];
+if (!packageDist) throw new Error('usage: smoke-antigravity-acp-mcp-roundtrip.mjs /path/to/dsh-antigravity-acp/dist/index.js');
+const packageDir = dirname(packageDist);
+const { AntigravityAcpAdapter } = await import(pathToFileURL(join(packageDir, 'index.js')).href);
+const { resolveConfig } = await import(pathToFileURL(join(packageDir, 'config.js')).href);
 
 // This fake ACP peer exercises the real adapter and its authenticated MCP bridge.
 // It deliberately carries a prior ChatGPT answer in DSH history to prove that a
