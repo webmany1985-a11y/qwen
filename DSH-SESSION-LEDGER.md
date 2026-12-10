@@ -1173,3 +1173,6 @@ After finding the controlling Google AI Plus handoff, the contradictory later pl
 - Updated the controlling Gemini handoff with the current BLOCKED status and explicitly closed the Antigravity token workstream: `b35d502ca92d69806be5bf8a95c6d396e1cd4690`, `675c0b36e38d4d416f2d005822951262977142c1`.
 
 No application/runtime source code was changed. No CI workflow was started, no APK was built/installed, and no phone/account/region/VPN/network/timezone settings were changed. The previous ACP/MCP CI passes remain valid synthetic technical evidence only; they do not prove live Google generation or AI Plus quota attribution.
+
+
+- Final stale-reference sweep found one remaining historical `keep official Antigravity ACP` bullet in `DSH-PROJECT-CONTEXT.md`; it was explicitly marked superseded by the controlling non-Antigravity Gemini decision in commit `d21be407e3c8ec900c5ffc51fe0e56d5eb75f616`. No runtime/source changes.
