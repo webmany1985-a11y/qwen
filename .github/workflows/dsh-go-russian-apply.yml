@@ -1,4 +1,4 @@
-# R33 final build: runtime-only validation and the Antigravity MCP registry correction are in place.
+# R34 runtime-only preflight: ACP 0.3.8, cancellation diagnostics and reasoning-effort forwarding.
 name: DSH Go — применение русской локализации
 
 on:
