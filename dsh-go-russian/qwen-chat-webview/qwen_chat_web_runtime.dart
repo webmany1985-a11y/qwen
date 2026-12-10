@@ -366,6 +366,9 @@ class QwenChatWebRuntime extends ChangeNotifier {
     _signedIn = pageStatus == 'ready';
     notifyListeners();
     if (pageStatus != 'ready') {
+      _visible = true;
+      _panelDismissed = false;
+      notifyListeners();
       final status = pageStatus == 'challenge'
           ? HttpStatus.forbidden
           : HttpStatus.unauthorized;
