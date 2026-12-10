@@ -18,14 +18,13 @@ const UA = buildAntigravityHarnessUserAgent('1.5.27', 'linux', 'arm64', 'consume
 const MODEL_CACHE_MS = 5 * 60_000;
 const PROJECT_CACHE_MS = 30 * 60_000;
 const REASONING_META = {
-  supported: true,
   efforts: [
+    { id: ReasoningEffortId('off'), name: 'Off' },
     { id: ReasoningEffortId('low'), name: 'Low' },
     { id: ReasoningEffortId('medium'), name: 'Medium' },
     { id: ReasoningEffortId('high'), name: 'High' },
     { id: ReasoningEffortId('max'), name: 'Max' },
   ],
-  default: ReasoningEffortId('medium'),
 };
 
 function safeError(status, payload = {}) {
