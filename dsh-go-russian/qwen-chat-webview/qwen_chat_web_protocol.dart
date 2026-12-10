@@ -32,7 +32,9 @@ class QwenChatWebProtocol {
     if (raw is! List) {
       throw const FormatException('messages must be an array');
     }
-    final lines = <String>[];
+    final lines = <String>[
+      'SYSTEM:\nThis text bridge cannot invoke external DSH function tools or return function calls. Answer directly in text.',
+    ];
     var hasUser = false;
     for (final item in raw) {
       if (item is! Map) {
@@ -40,6 +42,7 @@ class QwenChatWebProtocol {
       }
       final role = item['role']?.toString();
       if (role != 'system' &&
+          role != 'developer' &&
           role != 'user' &&
           role != 'assistant' &&
           role != 'tool') {
@@ -53,11 +56,6 @@ class QwenChatWebProtocol {
     if (!hasUser) {
       throw const FormatException('at least one user message is required');
     }
-    lines.add(
-      'INTEGRATION NOTE:\n'
-      'This text bridge cannot invoke external DSH function tools or return '
-      'function calls. Answer directly in text.',
-    );
     return lines.join('\n\n');
   }
 
