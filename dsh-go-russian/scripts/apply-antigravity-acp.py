@@ -617,6 +617,11 @@ if '[ACP_DIAG] prompt_resolved stop_reason=' not in source or '[ACP_DIAG] prompt
 adapter.write_text(source, encoding="utf-8")
 adapter.write_text(source, encoding="utf-8")
 source = index.read_text(encoding="utf-8")
+old = "import { AntigravityAcpAdapter } from './adapter.js';"
+new = "import { AntigravityAcpAdapter } from './adapter.js';\\nimport { AntigravityOAuthAdapter } from './oauth-adapter.js';"
+if source.count(old) != 1:
+    raise SystemExit(f"expected one ACP adapter import in {index}, found {source.count(old)}")
+source = source.replace(old, new, 1)
 old = "const adapter = new AntigravityAcpAdapter(resolved, ctx.subprocess, (message) => ctx.logger.warn(message));"
 new = "const adapter = new AntigravityAcpAdapter(resolved, ctx.subprocess, (message) => ctx.logger.warn(message), () => ctx.emit('llm/adapters-updated'));"
 if source.count(old) != 1:
@@ -629,6 +634,29 @@ if source.count(old) != 1:
 source = source.replace(old, new, 1)
 old = "    ctx.llm.registerAdapter([resolved.provider], adapter);"
 new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
+    const oauthResolved = resolveConfig({ ...resolved, provider: 'antigravity-oauth' });
+    const oauthAdapter = new AntigravityOAuthAdapter(oauthResolved, (message) => ctx.logger.warn(message));
+    ctx.llm.registerAdapter(['antigravity-oauth'], oauthAdapter);
+    ctx.effect(() => ctx.commands.register({
+        name: 'antigravity-oauth-probe',
+        description: 'Check direct Google OAuth access and available Gemini models without generating content',
+        handler: async () => {
+            try {
+                const models = await oauthAdapter.listModels('antigravity-oauth');
+                const status = oauthAdapter.diagnostics();
+                ctx.emit('llm/adapters-updated');
+                return {
+                    kind: 'success',
+                    text: 'Direct OAuth access OK; models=' + models.length +
+                        '; currentTier=' + (status.currentTierId || 'unknown') +
+                        '; paidTier=' + (status.paidTierId || 'unknown'),
+                };
+            }
+            catch (error) {
+                return { kind: 'error', text: error instanceof Error ? error.message : 'Direct Google OAuth probe failed.' };
+            }
+        },
+    }), 'antigravity-oauth: direct account probe command');
     ctx.effect(() => ctx.commands.register({
         name: 'antigravity-login',
         description: 'Start Google sign-in for the official Gemini provider',
@@ -677,6 +705,14 @@ new = """    ctx.llm.registerAdapter([resolved.provider], adapter);
     }), 'antigravity-acp: Google sign-in cancellation command');"""
 if source.count(old) != 1:
     raise SystemExit(f"expected one adapter registration statement, found {source.count(old)}")
+source = source.replace(old, new, 1)
+old = "    ctx.effect(() => () => adapter.dispose());"
+new = """    ctx.effect(() => () => {
+        void adapter.dispose();
+        void oauthAdapter.dispose();
+    });"""
+if source.count(old) != 1:
+    raise SystemExit(f"expected one adapter disposal hook in {index}, found {source.count(old)}")
 source = source.replace(old, new, 1)
 index.write_text(source, encoding="utf-8")
 client = pathlib.Path(sys.argv[3])
@@ -1307,8 +1343,11 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-error-classification.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js"
   cp "$HERE/scripts/antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
+  cp "$HERE/scripts/antigravity-oauth-adapter.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
   node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
+  node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
   node "$HERE/tests/smoke-antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
+  node "$HERE/tests/smoke-antigravity-oauth-adapter.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-adapter.js"
   node "$HERE/tests/smoke-antigravity-oauth-file-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
