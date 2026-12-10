@@ -4,6 +4,8 @@
 
 ## Ключевое исправление
 
+**Qwen — это Qwen Chat Free, а не Qwen Code.** Углублённый аудит Qwen Code 0.29.8 / Serve ниже действительно проводился, но исследовал другой продукт. Считать его историческим сравнением, а не направлением реализации. Не создавать Qwen Code/Serve адаптер, не использовать его Plus/Pro подписку вместо бесплатного Qwen Chat. Qwen Chat остаётся blocked до официального разрешённого free third-party interface; не обращаться к private endpoints, cookies, browser automation или WebView.
+
 После обозначения scope Gemini, Qwen, Claude, ChatGPT и DeepSeek начались реальные source/doc audits и read-only проверки на телефоне. Это не было просто планированием. Однако универсальный Account Runtime Gateway и четыре новых provider adapters ещё не реализованы. Нельзя называть mock-only Qwen Serve прототип завершённым: он был следующим предлагаемым шагом.
 
 ## Хронология и фактические результаты
@@ -47,7 +49,7 @@ Research commit: `b29300c3f62eaf1ce853ff38f0e25c834365ce8d`. Документа�
 - Node requirement >=22; DSH Node 24.22.1 совместим.
 - Исследование зафиксировало прекращение legacy Free Qwen OAuth 2026-04-15 и наличие Plus/Pro subscription route. Не смешивать бесплатный consumer chat с бесплатным coding OAuth.
 
-Не выполнено: Qwen Serve mock-only harness, lifecycle tests, SSE/cancel/resume/shutdown и Android ARM64 test. Это был следующий шаг.
+Не выполнено: Qwen Chat integration. Qwen Serve mock-only harness для Qwen Code исключён из scope и не является следующим шагом.
 
 ### 3) Claude — runtime/terms boundary и phone auth evidence
 
@@ -126,15 +128,15 @@ CI:
 
 ## Текущее разграничение: сделано vs не сделано
 
-СДЕЛАНО: исходный аудит существующих пяти путей; SIWC OAuth source/test investigation; Qwen Code 0.29.8/Qwen Serve source audit; Claude launcher/terms boundary review; DeepSeek account 403 phone source audits; Gemini ACP terms/source audit и direct OAuth negative experiment; серия read-only телефонных probes; R34 диагностика; CI #749–#752.
+СДЕЛАНО: исходный аудит существующих пяти путей; SIWC OAuth source/test investigation; historical out-of-scope Qwen Code 0.29.8/Qwen Serve source audit; Claude launcher/terms boundary review; DeepSeek account 403 phone source audits; Gemini ACP terms/source audit и direct OAuth negative experiment; серия read-only телефонных probes; R34 диагностика; CI #749–#752.
 
-НЕ СДЕЛАНО: универсальный Account Runtime Gateway; Qwen Serve mock-only prototype; Claude stream-json adapter; DeepSeek 403 classification fix; полноценный SIWC Android end-to-end inference; реальные generation+streaming+cancel+quota attribution по всем пяти семействам; общий provider×plan acceptance matrix с подтверждёнными generation evidence; установка APK #752.
+НЕ СДЕЛАНО: универсальный Account Runtime Gateway; Qwen Chat remains blocked; no Qwen Code/Serve prototype; Claude stream-json adapter; DeepSeek 403 classification fix; полноценный SIWC Android end-to-end inference; реальные generation+streaming+cancel+quota attribution по всем пяти семействам; общий provider×plan acceptance matrix с подтверждёнными generation evidence; установка APK #752.
 
 ## Следующие задачи — не считать выполненными
 
 1. Создать provider × plan matrix (Free и каждый paid tier), отдельно фиксируя auth, inference entitlement, quota/reset, supported runtime, refresh/revoke и evidence level.
 2. ChatGPT SIWC: продолжить source-level differential audit и выяснить server-side invalid_grant/callback failure. Codex не запускать.
-3. Qwen: собрать mock-only Qwen Serve harness, проверить lifecycle, auth polling, membership, SSE/cancel/resume/shutdown без live account/quota в CI.
+3. Qwen Chat: keep blocked; monitor only for an official permitted Free-account third-party interface. Do not implement Qwen Code/Serve as a substitute.
 4. Claude: проверить актуальный Free eligibility и закрыть Commercial Terms prerequisite; только потом прототипировать официальный unmodified Claude Code stream-json bridge.
 5. DeepSeek: найти точную HTTP 403 → errorCode network catch branch, покрыть тестом и отделить consumer Chat от prepaid Open Platform route.
 6. Gemini: оставаться на официальном Antigravity ACP runtime; не обходить BY eligibility и не возвращать raw token proxy.
