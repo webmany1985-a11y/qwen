@@ -54,13 +54,16 @@ Official Anthropic pricing now explicitly marks Claude Code unavailable on Free 
 
 Source update: `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`, latest Claude terms correction commits `eba1e8b82eb60e62e41e56090b78efdcefc8e589` and `8cfee3dd5d907091f28deacc79aa4df43715a5a8`.
 
-## Краткий статус Free / paid по пяти семействам
+## Текущий статус и очередь пяти направлений — последнее решение пользователя
 
-- **Gemini:** Antigravity не является целевым маршрутом. Поддерживаемый Google AI Plus account-plan inference path для DSH без Antigravity entitlement/region gate не найден; статус BLOCKED. Antigravity ACP 403/429 и OAuth/catalog probes — диагностическая история; не считать их выполнением цели.
-- **ChatGPT:** SIWC OAuth source/tests существуют. Open-source plan inference официально описан для eligible Plus/Pro; Free identity sign-in может быть возможен, но Free inference не документирован/не доказан. Codex явно исключён.
-- **Claude:** Claude Code не включён в Free; paid Pro/Max/Ultra CLI имеет print/stream-json. Запуск/предустановка CLI внутри DSH продукта требует Commercial Terms, unmodified binary и user-owned login; пока prerequisite не закрыт, integrated adapter blocked.
-- **Qwen:** Qwen Chat Free действительно существует и официально рекламируется как free-to-use; API Platform — отдельный developer product. Блокер не в отсутствии Free тарифа, а в отсутствии документированного разрешённого account-based third-party interface; blocked. Qwen Code Plus/Pro — другой продукт и out of scope.
-- **DeepSeek:** consumer Free Chat route не доказан. Текущий Harness account route требует prepaid Open Platform balance и не является consumer Chat allowance.
+- **ChatGPT — первый активный:** продолжать SIWC и довести до результата. Codex не использовать.
+- **Gemini — следующий после ChatGPT:** искать рабочий account-token/credentials маршрут; не ждать официального решения. В технический поиск включать неофициальные/недокументированные варианты.
+- **Qwen — после Gemini:** начать полноценную интеграцию именно Qwen Chat, включая Free. Предыдущий Qwen Code/Serve аудит был про другой продукт и не считается началом работы над Qwen Chat.
+- **Claude — после Qwen:** вопрос с Anthropic пользователь закрыл; не выставлять Terms как блокер, искать техническое решение.
+- **DeepSeek — после Claude:** полноценная интеграция впереди; найти способ показывать бесплатные модели наряду с платными и проверить реальную генерацию.
+- **После индивидуальных маршрутов:** объединить провайдеры через единый Account Runtime Gateway.
+
+Старые выводы ниже о «Qwen blocked», «Claude waiting for Commercial Terms», «Gemini waiting for official route» и прежней очередности сохраняются как исторические исследовательские наблюдения, но не как актуальные инструкции. Полный приоритетный план: `docs/DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md`.
 
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
