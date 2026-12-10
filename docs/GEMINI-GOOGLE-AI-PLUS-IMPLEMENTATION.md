@@ -84,3 +84,12 @@ Source validation CI run #88 / `48553240680` succeeded. Exact ACP 0.3.8 patch in
 
 ## Runtime-only integration validation in progress
 ACP validation run #89 / `48553897246` completed SUCCESS after adding structured error-data tests. Runtime-only DSH integration run #714 / `48553897472` is running from test commit `74d47717c94693409c1ae6aeb7f873368d7629b3`. All 113 patches, exact-model regression, OAuth/SIWC tests, provider diagnostics and Russian localization tests have passed. It is currently building the ARM64 runtime (step 25). The `[runtime-only]` marker skips APK build/sign/package/release; no APK is being built or installed.
+
+
+## 2026-12-10 — Direct OAuth credential path moved into implementation
+
+The user reconfirmed that the intended direction is to make DSH use the already-authorized Google account through its OAuth credentials, rather than keep debating whether the direct-token approach should be considered. Treat direct OAuth credential handling as an active implementation workstream. Preserve the existing account session and refresh lifecycle; do not ask the user to repeat known project details. Never print or commit raw access/refresh tokens.
+
+The pinned official Antigravity CLI 1.5.27 release changelog confirms that the CLI has both OS-keyring-backed OAuth credentials and a file-based fallback credential store. Public CLI issue evidence identifies the fallback file name as `~/.gemini/antigravity-cli/antigravity-oauth-token`, but that older issue is not sufficient to assume the current Android runtime uses this path or format. A read-only phone audit was queued to locate candidate stores and report only file metadata, JSON key names, token-field presence/types, and expiry metadata; it must not print credential values. Queue ID: `dsh-gemini-oauth-store-metadata-20261210-1349`; queue commit in `webmany1985-a11y/telefon-kanal`: `6b2159716c30b1c7665dfa1d033ba70625c2b4ef`. Await and verify the phone response before selecting the source adapter.
+
+Runtime-only workflow #714 / run `48553897472` completed SUCCESS. ARM64 runtime build, packaged ACP provider verification, browser-shim smoke, official CLI ACP initialize and real DSH auth-bridge smoke all passed; APK build/sign/package/release steps were intentionally skipped. This validates the current R34-generation runtime integration, not the direct-token implementation or live Gemini generation.
