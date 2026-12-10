@@ -13,9 +13,13 @@ runtime_smoke = root / "runtime/tests/smoke-compaction-switch-routing.mjs"
 runtime_patcher.parent.mkdir(parents=True, exist_ok=True)
 runtime_smoke.parent.mkdir(parents=True, exist_ok=True)
 mcp_bridge_smoke = root / "runtime/tests/smoke-antigravity-mcp-bridge.mjs"
+acp_cancel_smoke = root / "runtime/tests/smoke-antigravity-acp-cancel.mjs"
+reasoning_smoke = root / "runtime/tests/smoke-antigravity-reasoning.mjs"
 for source, destination in ((test_root / "patch-compaction-switch-routing.py", runtime_patcher),
                             (test_root / "smoke-compaction-switch-routing.mjs", runtime_smoke),
-                            (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke)):
+                            (test_root / "smoke-antigravity-mcp-bridge.mjs", mcp_bridge_smoke),
+                            (test_root / "smoke-antigravity-acp-cancel.mjs", acp_cancel_smoke),
+                            (test_root / "smoke-antigravity-reasoning.mjs", reasoning_smoke)):
     if not source.is_file():
         raise SystemExit(f"missing tested compaction routing source: {source}")
     destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
@@ -39,15 +43,15 @@ replace_once(build,
     "$prefix/node_modules/@deepseek-ai/dsh/package.json")"''',
     r'''  # Install the reviewed DSH Antigravity adapter beside the pinned DSH runtime.
   # Its peer dependencies are satisfied by the host DSH 0.2.2-rc.1 packages.
-  log "npm install dsh-antigravity-acp@0.3.7 (cpu=$cpu)"
+  log "npm install dsh-antigravity-acp@0.3.8 (cpu=$cpu)"
   PATH="$bin:$PATH" npm install --prefix "$prefix" --cpu="$cpu" --os=linux --libc=glibc \
     --registry="$NPM_REGISTRY" --cache "$CACHE/npm" \
     --userconfig "$WORK/empty-user-npmrc" --globalconfig "$WORK/empty-global-npmrc" \
     --ignore-scripts --no-audit --no-fund --update-notifier=false --loglevel=warn \
-    --save-exact "git+https://github.com/dannndouglas/dsh-antigravity-acp.git#bfd18e3"
+    --save-exact "git+https://github.com/dannndouglas/dsh-antigravity-acp.git#62be14f86eef3f3805fdb1dee86072eec6faf5fa"
   local acp_got; acp_got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
     "$prefix/node_modules/dsh-antigravity-acp/package.json")"
-  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+  [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"
   log "verify packaged MCP SDK HTTP server entrypoints"
   PATH="$bin:$PATH" node "$HERE/tests/smoke-antigravity-mcp-bridge.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js"
 
@@ -56,8 +60,8 @@ replace_once(build,
     "install pinned Antigravity ACP package")
 
 replace_once(build,
-    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
-    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+    r'''  [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"''',
+    r'''  [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"
   # The standalone agy_acp_server.par 1.3.x/1.4.x aborts on 39-bit ARM64 VA.
   # Use Google's first-party Go CLI ACP mode instead (agy acp); pin and verify its release.
   local agy_cli_version=1.5.27 agy_cli_asset agy_cli_sha256
@@ -134,21 +138,21 @@ PY
 
 replace_once(build,
     r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"',
+    r'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$prefix/package-lock.json"; sha256 "$HERE/lib/rtbuild.py"; sha256 "$HERE/build-runtime.sh"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/compaction_switch_route.py"; sha256 "$HERE/tests/smoke-compaction-switch-routing.mjs"; sha256 "$HERE/tests/smoke-antigravity-mcp-bridge.mjs"; sha256 "$HERE/tests/smoke-antigravity-acp-cancel.mjs"; sha256 "$HERE/tests/smoke-antigravity-reasoning.mjs"',
     "include ACP package and recipe in runtime identity")
 
 replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.27","compactionSwitchRoute":"gemini-destination-v1"}' \
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.8","antigravityCli":"1.5.27","compactionSwitchRoute":"gemini-destination-v1"}' \
     "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
     "$(cat "$work/dsh-patches.json")" "$bridge_version")''',
     "record ACP provider in runtime metadata")
 
 replace_once(build,
     r'''"dshPatches":%s,"dshGoBridge":"%s","build":{"inputsSha256_12":"%s"''',
-    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.7","antigravityCli":"1.5.27","compactionSwitchRoute":"gemini-destination-v1","build":{"inputsSha256_12":"%s"''',
+    r'''"dshPatches":%s,"dshGoBridge":"%s","antigravityAcp":"0.3.8","antigravityCli":"1.5.27","compactionSwitchRoute":"gemini-destination-v1","build":{"inputsSha256_12":"%s"''',
     "record ACP provider in runtime manifest")
 
 replace_once(build,
@@ -334,8 +338,8 @@ replace_once(session_api,
 # Patch the exact pinned ACP package after npm has installed it in the runtime.
 # This exposes a real human command, not a model prompt or a decorative label.
 replace_once(build,
-    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"''',
-    r'''  [[ "$acp_got" == "0.3.7" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.7"
+    r'''  [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"''',
+    r'''  [[ "$acp_got" == "0.3.8" ]] || die "installed dsh-antigravity-acp $acp_got != 0.3.8"
   python3 - "$prefix/node_modules/dsh-antigravity-acp/dist/adapter.js" "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js" <<'PY'
 import pathlib, re, sys
 adapter = pathlib.Path(sys.argv[1])
@@ -511,12 +515,14 @@ source = source.replace(finally_old, finally_new, 1)
 stream_old = """            const session = client.takeUnusedSession() ?? (await client.newSession(options.signal));
             sessionId = session.sessionId;
             this.catalog = modelCatalog(session);
-            await client.selectModel(session, options.model, options.signal);"""
+            const configOptions = await client.selectModel(session, options.model, options.signal);
+            await client.selectThinkingLevel(session.sessionId, configOptions, options.reasoningEffort, options.signal);"""
 stream_new = """            const session = client.takeUnusedSession() ?? (await client.newSession(options.signal));
             const sessionCatalog = modelCatalog(session);
             sessionId = session.sessionId;
             const selectedModel = this.serviceAccessVerified ? options.model : SERVER_DEFAULT;
-            await client.selectModel(session, selectedModel, options.signal);"""
+            const configOptions = await client.selectModel(session, selectedModel, options.signal);
+            await client.selectThinkingLevel(session.sessionId, configOptions, options.reasoningEffort, options.signal);"""
 if source.count(stream_old) != 1:
     raise SystemExit(f"expected one ACP stream session selection in {adapter}, found {source.count(stream_old)}")
 source = source.replace(stream_old, stream_new, 1)
@@ -797,10 +803,16 @@ once(client_path,
 
 # A diagnostic code is an enum-like code only. Never log exception messages,
 # causes, paths, stderr, OAuth URLs, headers, or environment contents.
-once(client_path,
-    "import { modelOption, selectValues } from '../models.js';\n",
-    """import { modelOption, selectValues } from '../models.js';
-
+client_source = client_path.read_text(encoding="utf-8")
+legacy_models_import = "import { modelOption, selectValues } from '../models.js';\n"
+reasoning_models_import = "import { modelOption, selectValues, thoughtLevelOption } from '../models.js';\n"
+if client_source.count(legacy_models_import) == 1:
+    client_source = client_source.replace(legacy_models_import, reasoning_models_import, 1)
+elif client_source.count(reasoning_models_import) != 1:
+    raise SystemExit("unexpected ACP models import; thought_level support must be preserved")
+if "function diagnosticCode(error)" in client_source:
+    raise SystemExit("ACP diagnostic classifier was already injected")
+diagnostic_helper = """
 function diagnosticCode(error) {
     for (const value of [error?.code, error?.cause?.code]) {
         if (typeof value === 'string' && /^[A-Z0-9_]{1,48}$/.test(value))
@@ -811,8 +823,9 @@ function diagnosticCode(error) {
         ? name.toUpperCase()
         : 'UNKNOWN';
 }
-""",
-    "add safe ACP error classifier")
+"""
+client_source = client_source.replace(reasoning_models_import, reasoning_models_import + diagnostic_helper, 1)
+client_path.write_text(client_source, encoding="utf-8")
 once(client_path,
     "    processStarts = 0;\n",
     """    processStarts = 0;
@@ -824,9 +837,26 @@ once(client_path,
     lastExit;
     lastBrowserHandoff;
     lastOauthUrlEmitted = false;
+    lastCancelFailure;
     browserFallbackTimer;
 """,
     "add ACP diagnostic state")
+once(client_path,
+    """            try {
+                await this.bounded(this.connection.agent.notify(methods.agent.session.cancel, { sessionId }), this.config.cancelGraceMs);
+            }
+            catch {
+                /* reset owns cleanup */
+            }""",
+    """            try {
+                await this.bounded(this.connection.agent.notify(methods.agent.session.cancel, { sessionId }), this.config.cancelGraceMs);
+            }
+            catch (error) {
+                this.lastCancelFailure = 'ACP_CANCEL_FAILED';
+                this.notify('[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED reason=' + diagnosticCode(error));
+                /* reset owns cleanup; never replace the original abort/error */
+            }""",
+    "record only actual ACP cancellation-notification failures")
 once(client_path,
     "            child.stderr?.resume();",
     """            if (child.stderr) {
@@ -928,6 +958,7 @@ once(client_path,
             const cwd = this.cwd ?? (await mkdtemp(join(tmpdir(), 'dsh-antigravity-acp-')));""",
     """        let stage = 'resolve_command';
         this.lastStage = stage;
+        this.lastCancelFailure = undefined;
         this.notify('[ACP_DIAG] stage=' + stage + ' platform=' + process.platform + ' arch=' + process.arch);
         try {
             const command = await resolveCommand(this.config, this.runtime, signal, (message) => this.notify(message));
@@ -1108,6 +1139,7 @@ once(client_path,
         return {
             stage: this.lastStage,
             failure: this.lastFailure ?? null,
+            cancelFailure: this.lastCancelFailure ?? null,
             processExit: this.lastExit ?? null,
             browserHandoff: this.lastBrowserHandoff ?? null,
             oauthUrlEmitted: this.lastOauthUrlEmitted,
@@ -1135,221 +1167,15 @@ once(config_path,
     "requestTimeoutMs: z.natural().default(30000),",
     "requestTimeoutMs: z.natural().default(120000),",
     "allow slow Android ACP cold starts")
-once(installer_path,
-    "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, unlink, writeFile, } from 'node:fs/promises';",
-    "import { chmod, lstat, mkdir, mkdtemp, readFile, rename, rm, statfs, unlink, writeFile, } from 'node:fs/promises';",
-    "import disk-space inspection")
-once(installer_path,
-    "function safeName(name) {",
-    """function safeFailureCode(error) {
-    for (const value of [error?.code, error?.cause?.code]) {
-        if (typeof value === 'string' && /^[A-Z0-9_]{1,48}$/.test(value))
-            return value;
-    }
-    const name = error?.name;
-    return typeof name === 'string' && /^[A-Za-z][A-Za-z0-9]{0,39}$/.test(name)
-        ? name.toUpperCase()
-        : 'UNKNOWN';
-}
-function safeName(name) {""",
-    "add installer error classifier")
+# ACP 0.3.8 already pins the official ACP 1.5.2 archive SHA-256 values and
+# verifies downloaded bytes before extraction. Keep that upstream integrity
+# implementation intact; this runtime uses the bundled official CLI with
+# autoInstall:false, so the package fallback installer is not on the hot path.
+installer_source = installer_path.read_text(encoding="utf-8")
+if "OFFICIAL_SHA256" not in installer_source or "hash.digest('hex')" not in installer_source:
+    raise SystemExit("ACP 0.3.8 official-server SHA-256 verification is missing")
+print("ANTIGRAVITY_UPSTREAM_INSTALLER_SHA256_OK")
 
-once(installer_path,
-    "throw Error('unsafe archive entry');",
-    "throw acpError('Official ACP archive contains an unsafe entry.', 'ACP_ARCHIVE_UNSAFE');",
-    "classify unsafe ACP archive entries")
-once(installer_path,
-    "throw Error('archive too large');",
-    "throw acpError('Official ACP archive expands beyond the supported size limit.', 'ACP_ARCHIVE_TOO_LARGE');",
-    "classify oversized ACP archive")
-
-old_installer = """    let stage;
-    try {
-        signal.throwIfAborted();
-        await mkdir(root, { recursive: true, mode: 0o700 });
-        stage = await mkdtemp(join(root, '.install-'));
-        const archive = join(stage, 'download.zip'), payload = join(stage, 'payload');
-        options.notify?.('Preparing official Antigravity server automatically. The first download may take a few minutes.');
-        const response = await (options.fetch ?? globalThis.fetch)(artifact.url, {
-            signal,
-            redirect: 'error',
-        });
-        if (!response.ok ||
-            !response.body ||
-            Number(response.headers.get('content-length') ?? 0) > 512 * 1024 * 1024)
-            throw Error('download failed');
-        let received = 0;
-        const limit = new Transform({
-            transform(chunk, _encoding, callback) {
-                received += chunk.length;
-                callback(received > 512 * 1024 * 1024 ? Error('download too large') : null, chunk);
-            },
-        });
-        await pipeline(Readable.fromWeb(response.body), limit, createWriteStream(archive, { flags: 'wx', mode: 0o600 }), { signal });
-        await mkdir(payload, { mode: 0o700 });
-        const files = await unpack(archive, payload, signal);
-        if (!files.some((file) => file.name === artifact.command && file.size > 0))
-            throw Error('missing server');
-        // The complete archive (including sibling helpers) is retained unmodified.
-        await chmod(join(payload, artifact.command), 0o700);
-        await writeFile(join(payload, '.dsh-ready.json'), JSON.stringify({ version: SERVER_VERSION, files }), { flag: 'wx', mode: 0o600 });
-        signal.throwIfAborted();
-        // Short cross-process publication lock: no installer can quarantine another
-        // installer's freshly completed cache. Interrupted lock owners are detected.
-        const unlock = await publicationLock(__DIR__, signal);
-        try {
-            if (!(await ready(directory, artifact.command))) {
-                try {
-                    await rename(directory, join(stage, 'obsolete'));
-                }
-                catch (error) {
-                    if (error.code !== 'ENOENT')
-                        throw error;
-                }
-                await rename(payload, directory);
-            }
-        }
-        finally {
-            await unlock();
-        }
-        if (!(await ready(directory, artifact.command)))
-            throw Error('invalid cache');
-        options.notify?.('Official Antigravity server is ready.');
-        return join(directory, artifact.command);
-    }
-    catch {
-        if (options.signal?.aborted)
-            throw aborted();
-        throw acpError('Automatic official Antigravity download failed. Check internet access and free disk space, then retry in DSH.', 'ACP_INSTALL_FAILED');
-    }"""
-old_installer = old_installer.replace("__DIR__", chr(96) + chr(36) + "{directory}.lock" + chr(96))
-new_installer = """    let stage;
-    let installStage = 'cache_root';
-    let responseStatus = 0;
-    let downloadedBytes = 0;
-    let fileCount = 0;
-    let expandedBytes = 0;
-    const startedAt = Date.now();
-    try {
-        signal.throwIfAborted();
-        await mkdir(root, { recursive: true, mode: 0o700 });
-        installStage = 'disk_check';
-        try {
-            const space = await statfs(root);
-            const freeBytes = Number(space.bavail) * Number(space.bsize);
-            options.notify?.('[ACP_DIAG] disk_check freeBytes=' + freeBytes);
-            if (Number.isFinite(freeBytes) && freeBytes < 1536 * 1024 * 1024)
-                throw acpError('Not enough free storage for the official ACP server archive and extraction.', 'ACP_DISK_SPACE_LOW');
-        }
-        catch (error) {
-            if (error?.code === 'ACP_DISK_SPACE_LOW')
-                throw error;
-            options.notify?.('[ACP_DIAG] disk_check_unavailable reason=' + safeFailureCode(error));
-        }
-        installStage = 'stage_create';
-        stage = await mkdtemp(join(root, '.install-'));
-        const archive = join(stage, 'download.zip'), payload = join(stage, 'payload');
-        options.notify?.('[ACP_DIAG] install_start platform=' + process.platform + ' arch=' + process.arch + ' timeoutMs=' + (options.timeoutMs ?? 900000));
-        options.notify?.('Preparing official Antigravity server automatically. The first download may take a few minutes.');
-        installStage = 'download';
-        let response;
-        let received = 0;
-        let lastDownloadError;
-        let downloadAttempts = 0;
-        for (let attempt = 1; attempt <= 3; attempt++) {
-            downloadAttempts = attempt;
-            await rm(archive, { force: true });
-            responseStatus = 0;
-            try {
-                response = await (options.fetch ?? globalThis.fetch)(artifact.url, {
-                    signal,
-                    redirect: 'error',
-                });
-                responseStatus = response.status;
-                if (!response.ok || !response.body ||
-                    Number(response.headers.get('content-length') ?? 0) > 512 * 1024 * 1024) {
-                    await response.body?.cancel().catch(() => {});
-                    throw acpError('Official ACP download returned HTTP ' + response.status + ' or an invalid body.', 'ACP_DOWNLOAD_HTTP_' + response.status);
-                }
-                received = 0;
-                const limit = new Transform({
-                    transform(chunk, _encoding, callback) {
-                        received += chunk.length;
-                        callback(received > 512 * 1024 * 1024 ? acpError('Official ACP download exceeds the size limit.', 'ACP_DOWNLOAD_TOO_LARGE') : null, chunk);
-                    },
-                });
-                await pipeline(Readable.fromWeb(response.body), limit, createWriteStream(archive, { flags: 'wx', mode: 0o600 }), { signal });
-                downloadedBytes = received;
-                if (downloadedBytes === 0)
-                    throw acpError('Official ACP download returned an empty archive.', 'ACP_DOWNLOAD_EMPTY');
-                break;
-            }
-            catch (error) {
-                lastDownloadError = error;
-                await rm(archive, { force: true }).catch(() => {});
-                const reason = safeFailureCode(error);
-                const retryable = ['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'ECONNABORTED', 'EPIPE', 'ERR_STREAM_PREMATURE_CLOSE',
-                    'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT', 'UND_ERR_SOCKET', 'TYPEERROR', 'FETCHERROR', 'ABORTERROR'].includes(reason) ||
-                    responseStatus === 429 || responseStatus >= 500;
-                if (signal.aborted || !retryable || attempt === 3)
-                    throw error;
-                options.notify?.('[ACP_DIAG] download_retry attempt=' + attempt + ' reason=' + reason);
-                await delay(2000 * attempt, undefined, { signal });
-            }
-        }
-        if (!downloadedBytes)
-            throw lastDownloadError ?? Error('download produced no bytes');
-        options.notify?.('[ACP_DIAG] download_complete http=' + responseStatus + ' bytes=' + downloadedBytes + ' attempts=' + downloadAttempts);
-        installStage = 'unpack';
-        await mkdir(payload, { mode: 0o700 });
-        const files = await unpack(archive, payload, signal);
-        fileCount = files.length;
-        expandedBytes = files.reduce((total, file) => total + file.size, 0);
-        options.notify?.('[ACP_DIAG] unpack_complete files=' + fileCount + ' expandedBytes=' + expandedBytes);
-        installStage = 'validate_archive';
-        if (!files.some((file) => file.name === artifact.command && file.size > 0))
-            throw acpError('The official ACP archive does not contain its server executable.', 'ACP_SERVER_BINARY_MISSING');
-        installStage = 'chmod_binary';
-        await chmod(join(payload, artifact.command), 0o700);
-        installStage = 'write_receipt';
-        await writeFile(join(payload, '.dsh-ready.json'), JSON.stringify({ version: SERVER_VERSION, files }), { flag: 'wx', mode: 0o600 });
-        signal.throwIfAborted();
-        installStage = 'publish_lock';
-        const unlock = await publicationLock(__DIR__, signal);
-        try {
-            installStage = 'publish_cache';
-            if (!(await ready(directory, artifact.command))) {
-                try {
-                    await rename(directory, join(stage, 'obsolete'));
-                }
-                catch (error) {
-                    if (error.code !== 'ENOENT')
-                        throw error;
-                }
-                await rename(payload, directory);
-            }
-        }
-        finally {
-            await unlock();
-        }
-        installStage = 'verify_cache';
-        if (!(await ready(directory, artifact.command)))
-            throw acpError('The published official ACP cache failed its integrity check.', 'ACP_CACHE_INVALID');
-        options.notify?.('[ACP_DIAG] install_complete files=' + fileCount + ' expandedBytes=' + expandedBytes + ' elapsedMs=' + (Date.now() - startedAt));
-        options.notify?.('Official Antigravity server is ready.');
-        return join(directory, artifact.command);
-    }
-    catch (error) {
-        const reason = safeFailureCode(error);
-        options.notify?.('[ACP_DIAG] install_failed stage=' + installStage + ' reason=' + reason + ' http=' + responseStatus + ' downloadedBytes=' + downloadedBytes + ' files=' + fileCount + ' expandedBytes=' + expandedBytes + ' elapsedMs=' + (Date.now() - startedAt));
-        if (options.signal?.aborted)
-            throw aborted();
-        if (signal.aborted)
-            throw acpError('Official ACP installation timed out during ' + installStage + ' (' + reason + ').', 'ACP_INSTALL_TIMEOUT');
-        throw acpError('Automatic official Antigravity installation failed during ' + installStage + ' (' + reason + ', HTTP ' + (responseStatus || 0) + ').', 'ACP_INSTALL_FAILED');
-    }"""
-new_installer = new_installer.replace("__DIR__", chr(96) + chr(36) + "{directory}.lock" + chr(96))
-once(installer_path, old_installer, new_installer, "instrument and retry official ACP installation")
 
 # The adapter already reports aggregate counters; include the detailed client
 # snapshot without exposing any path, environment value, prompt or credential.
@@ -1401,8 +1227,17 @@ for path, marker in (
     (client_path, 'this.lastExit = {'),
     (client_path, '[ACP_DIAG] process_exit'),
     (client_path, 'diagnostics()'),
-    (installer_path, '[ACP_DIAG] install_failed stage='),
-    (installer_path, 'download_retry'),
+    (client_path, 'ACP_CANCEL_FAILED'),
+    (client_path, "cancelFailure: this.lastCancelFailure ?? null"),
+    (client_path, '[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED'),
+    (sessions_path, 'reasoningEffort: o.reasoningEffort ?? null'),
+    (sessions_path, 'await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)'),
+    (sessions_path, 'if (b.cleanup)'),
+    (sessions_path, 'pending.resolve(unavailable())'),
+    (sessions_path, "this.deadline(b, this.config.toolTimeoutMs, 'ACP_TOOL_TIMEOUT')"),
+    (bridge_path, 'this.onCall({'),
+    (installer_path, 'OFFICIAL_SHA256'),
+    (installer_path, "hash.digest('hex')"),
     (config_path, 'default(3600000)'),
     (adapter_path, 'client: this.client.diagnostics()'),
     (adapter_path, '[ACP_DIAG] notification_received type='),
@@ -1426,6 +1261,8 @@ replace_once(build,
 PY
 find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
   node --input-type=module -e "await import('file://$prefix/node_modules/dsh-antigravity-acp/dist/index.js'); console.log('ANTIGRAVITY_ACP_MODULE_IMPORT_OK')"
+  node "$HERE/tests/smoke-antigravity-acp-cancel.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
+  node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
 let updates = 0;
@@ -1563,6 +1400,11 @@ replace_once(build,
     r'RUNTIME_REVISION="${RUNTIME_REVISION:-r33}"',
     "bump Gemini native-tool isolation revision")
 
+replace_once(build,
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r33}"',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r34}"',
+    "bump ACP 0.3.8 runtime revision")
+
 # The model picker calls the command directly through DSH's commands/execute
 # RPC. A new chat gets a blank DSH session first, giving the command an Agent.
 model_sheet = root / "app/lib/ui/chat/model_sheet.dart"
@@ -1679,8 +1521,10 @@ replace_once(model_sheet,
 ast.parse(recipe.read_text(encoding="utf-8"))
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    'RUNTIME_REVISION:-r33',
-    'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
+    'RUNTIME_REVISION:-r34',
+    'dannndouglas/dsh-antigravity-acp.git#62be14f86eef3f3805fdb1dee86072eec6faf5fa',
+    'ACP_CANCEL_FAILED',
+    'await client.selectThinkingLevel(session.sessionId, configOptions, options.reasoningEffort, options.signal)',
     'ANTIGRAVITY_ACP_LOGIN_COMMAND_OK',
     'await adapter.beginLogin(signal)',
     'await adapter.finishLogin(signal)',
@@ -1867,8 +1711,8 @@ for marker in ("Duration? timeout", "timeout ?? (compact ? const Duration(minute
         raise SystemExit(f"missing long-running OAuth RPC timeout marker: {marker}")
 build_text = build.read_text(encoding="utf-8")
 for marker in (
-    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r33}"',
-    'dannndouglas/dsh-antigravity-acp.git#bfd18e3',
+    r'RUNTIME_REVISION="${RUNTIME_REVISION:-r34}"',
+    'dannndouglas/dsh-antigravity-acp.git#62be14f86eef3f3805fdb1dee86072eec6faf5fa',
     'sha256 "$prefix/package-lock.json"',
     'agy_cli_version=1.5.27',
     'agy_cli_sha256=',

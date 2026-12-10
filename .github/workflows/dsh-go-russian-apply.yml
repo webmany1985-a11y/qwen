@@ -513,8 +513,8 @@ jobs:
           import json, pathlib, re, struct, tarfile
           manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
           manifest = json.loads(manifest_path.read_text())
-          if not manifest.get("runtimeVersion", "").startswith("r33-dsh0.2.2-rc.1-"):
-              raise SystemExit("runtime manifest does not identify the r33 restricted Gemini MCP agent recipe")
+          if not manifest.get("runtimeVersion", "").startswith("r34-dsh0.2.2-rc.1-"):
+              raise SystemExit("runtime manifest does not identify the r34 Gemini ACP 0.3.8 recipe")
           if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
               raise SystemExit("runtime manifest does not identify destination-aware Gemini compaction routing")
           if manifest.get("antigravityCli") != "1.5.27":
@@ -549,7 +549,7 @@ jobs:
                       raise SystemExit(f"missing runtime entry: {name}")
                   return item.read()
               package = json.loads(read("opt/dsh/node_modules/dsh-antigravity-acp/package.json"))
-              if package.get("version") != "0.3.7":
+              if package.get("version") != "0.3.8":
                   raise SystemExit("wrong Antigravity ACP package in rootfs")
               cli_elf = read("opt/dsh/antigravity-cli/antigravity")[:64]
               if len(cli_elf) < 20 or cli_elf[:4] != bytes((127, 69, 76, 70)) or cli_elf[4] != 2 or struct.unpack_from("<H", cli_elf, 18)[0] != 183:
@@ -557,6 +557,8 @@ jobs:
               adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
               if "async beginLogin(signal)" not in adapter or "async finishLogin(signal)" not in adapter:
                   raise SystemExit("two-phase Google login methods are missing from the packaged Antigravity adapter")
+              if "await client.selectThinkingLevel(session.sessionId, configOptions, options.reasoningEffort, options.signal)" not in adapter:
+                  raise SystemExit("adapter stream does not forward DSH reasoningEffort to ACP thought_level")
               if "Gemini — проверить доступ" not in adapter:
                   raise SystemExit("Gemini service-access verification placeholder is missing")
               for marker in (
@@ -602,12 +604,23 @@ jobs:
                   "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
                   "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
                   "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
+                   "ACP_CANCEL_FAILED", "cancelFailure: this.lastCancelFailure ?? null",
+                   "[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED", "async selectThinkingLevel",
               ):
                   if marker not in client:
                       raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
-              for marker in ("[ACP_DIAG] install_failed stage=", "download_retry", "disk_check freeBytes="):
-                  if marker not in installer:
-                      raise SystemExit(f"missing ACP installer diagnostic: {marker}")
+              if "OFFICIAL_SHA256" not in installer or "hash.digest('hex')" not in installer:
+                   raise SystemExit("ACP 0.3.8 official-server SHA-256 verification is missing")
+               for marker in (
+                   "reasoningEffort: o.reasoningEffort ?? null",
+                   "await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)",
+                   "if (b.cleanup)", "pending.resolve(unavailable())", "ACP_TOOL_TIMEOUT",
+                   "this.trustedAcpIds.add(u.toolCallId)",
+               ):
+                   if marker not in sessions:
+                       raise SystemExit(f"missing MCP tool lifecycle/reasoning marker: {marker}")
+               if "this.onCall({" not in bridge or "const candidate = typeof call.name === 'string' ? call.name : call.title;" not in bridge:
+                   raise SystemExit("MCP bridge tool-call dispatch/ownership matching is incomplete")
               if "default(3600000)" not in config:
                   raise SystemExit("extended official server installation timeout is missing")
               if "requestTimeoutMs: z.natural().default(120000)" not in config:
@@ -637,7 +650,7 @@ jobs:
                   raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
               if "AGY_CLI_DISABLE_AUTO_UPDATE: '1'" not in client:
                   raise SystemExit("official agy CLI auto-update is not disabled in ACP subprocess env")
-          print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.7 cli=1.5.27 http_mcp=bridge")
+          print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.8 cli=1.5.27 http_mcp=bridge")
           PY
 
       - name: Smoke-test Android browser shim without launching a browser
@@ -891,7 +904,7 @@ jobs:
           with zipfile.ZipFile(apk) as bundle:
               manifest = json.loads(bundle.read("assets/runtime/manifest.json"))
               version = manifest.get("runtimeVersion", "")
-              if not version.startswith("r33-dsh0.2.2-rc.1-"):
+              if not version.startswith("r34-dsh0.2.2-rc.1-"):
                   raise SystemExit(f"unexpected packaged runtime version: {version}")
               if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
                   raise SystemExit("packaged runtime does not identify destination-aware Gemini compaction routing")
