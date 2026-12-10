@@ -1160,3 +1160,16 @@ User explicitly restored an earlier assistant commitment: investigate Gemini, Qw
 Продолжать остальные четыре provider families независимо. Не менять настройки телефона/региона/VPN/сети и не устанавливать APK без отдельного согласия.
 
 Полный разбор: `docs/session-log/2026-12-10-gemini-antigravity-exclusion-correction.md`. Проверены controlling Gemini handoff, 10 Dec account-plan research, ACP terms audit, provider-direction journal, commit history of the handoff, phone-channel Antigravity eligibility/quota records and seven redacted OAuth/catalog probes. Key commits: `a3255f557bd3b2b4a89835ff02911de2c08c44f9` (independent AI Plus objective), `b52eaa68367400f8d96865d06c67143d5dc9ab2d` (official route blocker), `394248fdfe8f9dcfe49a6c104ca686c5e01a1ce8` (Ultra partner OAuth research). The later ACP/MCP synthetic validation is not live Google generation and does not change this decision.
+
+
+## 2026-12-10 — Corrected conflicting Gemini/Antigravity handoffs
+
+After finding the controlling Google AI Plus handoff, the contradictory later planning notes were corrected without changing runtime/source code or touching the phone:
+- Created full exclusion/evidence audit: `docs/session-log/2026-12-10-gemini-antigravity-exclusion-correction.md`, commit `11a2b55e5d2029bb6be62d87fffbb10ae0782646`.
+- Updated this ledger with the correction: `25d12b646ba40bd80f81bd5ae1a0fa4c89728049`.
+- Updated the project context's top priority, five-provider Gemini status, historical ACP label and CI #126/#765 result: `6d0fb69fdfacf29e5ba38b92e76c714e68b1008b`, `b95b6a5c93b25e5c2b8b4dc99d64c45f0c045584`, `c3e35a62517beaace5120cb9e14b952e7afac785`, `68e3f7b76aa9691f5f384236b3b5e257fe355af7`.
+- Corrected the provider research Gemini candidate/status/implementation order: `6a510d8c2c2a2176d380e132825aaac2049c51b3`.
+- Appended correction to all three 10 Dec recovery/audit logs: provider-direction audit `63379c95631f83d90f988321e5a8d6ae4bb5faa1`, post-message recovery `9e01fbf49b2772330f0cb2766155ed2b0ab09b33`, 17:21 recovery checkpoint `f638fa37c469896404a86401d5171d838b022a22`.
+- Updated the controlling Gemini handoff with the current BLOCKED status and explicitly closed the Antigravity token workstream: `b35d502ca92d69806be5bf8a95c6d396e1cd4690`, `675c0b36e38d4d416f2d005822951262977142c1`.
+
+No application/runtime source code was changed. No CI workflow was started, no APK was built/installed, and no phone/account/region/VPN/network/timezone settings were changed. The previous ACP/MCP CI passes remain valid synthetic technical evidence only; they do not prove live Google generation or AI Plus quota attribution.
