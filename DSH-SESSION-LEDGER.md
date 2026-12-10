@@ -1296,3 +1296,13 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - No APK build/install, no phone setting/network/account changes, no model request, no Codex. Phone audit was read-only.
 - Full technical log: `docs/session-log/2026-12-10-chatgpt-siwc-retry-navigation-fix.md` (commit `f73cd1281ee6f173cf5dde6aa79c330d4ed7228b`).
 - Next: verify #771. If green, build a new R35 APK for user-side validation only; do not install without explicit approval. Continue ChatGPT until real callback, token exchange, streaming/inference and quota criteria are established.
+
+
+## 2026-12-10T20:45:48Z — ChatGPT/SIWC retry navigation fix: CI green, diagnostic APK build started
+
+- Verified workflow run #771 / `48642829089`, commit `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`: success. All 113 ordered patches applied; SIWC transformed-source guards passed; Node 22 OAuth/SIWC/bridge/usage suite: 86 tests, 85 passed, 0 failed (1 skipped); Node 24.22.1 suite: 24 passed; unified provider diagnostics passed; localization/regression suite: 131 passed. APK steps were intentionally skipped in this test-only run.
+- Reviewed exact CI log: `apply-siwc-token-diagnostics.py` applies the 200 HTML retry response with meta refresh, JS `location.replace`, and manual link; `apply-siwc-callback-trace.py` does not overwrite that function. Corrected its stale success message that incorrectly said the 303 implementation was unchanged.
+- Correction commit: `61c66f2e2c158b9daff8ec515345220ee1d8338f`, file `dsh-go-russian/scripts/apply-siwc-callback-trace.py`; commit marker `[diagnostic-apk]` triggers full validation and side-by-side APK packaging, but not a public direct-release upload.
+- Full diagnostic build workflow #772 / run `48643611081` is queued. No install or phone-setting changes are authorized or performed.
+- Root-cause status remains open: prior phone evidence confirms the retry navigation failure after the first HTTP 400 `invalid_grant`; it does not identify why OpenAI rejected the original authorization code. Current source/CI tests do not prove browser execution on Android or successful real account token exchange/inference.
+- Next: monitor #772 through full build, inspect APK manifest/hash and artifacts, then plan read-only/user-side validation of ChatGPT retry and the next token exchange. Do not advance to Gemini until ChatGPT reaches the roadmap's completion criteria or a documented technical blocker.
