@@ -45,7 +45,7 @@ Changes made:
 - ACP validation #119 / `48613138721` failed because the first smoke assertion incorrectly rejected the adapter's intentional exact hashed-name/title fallback.
 - ACP validation #120 / `48613605935` passed the MCP bridge smoke after that correction. The full ACP/MCP round-trip then started but the synthetic ACP child disconnected while launched with Node `-e`; the harness was changed to launch a private temporary script file.
 - ACP validation #121 / `48613804096` passed the standalone MCP bridge and reached the complete adapter session. The actual result text was `MCP_TOOL_RESULT=DSH_TOOL_RESULT: report.txt contents`, proving the synthetic DSH tool call/result and cross-provider history path. It failed only because the final test regex was over-escaped, not because the round-trip failed. The regex is corrected in commit `63971c34d2776bfd34ccddaeb1387bc9bc101240`.
-- ACP validation #122 / run `48613942008` is queued for the corrected assertion. Do not mark the increment green until it completes successfully.
+- ACP validation #122 / run `48613942008` now completed the entire first validation step successfully. That step includes both `smoke-antigravity-mcp-bridge.mjs` and the new `smoke-antigravity-acp-mcp-roundtrip.mjs`; the previous assertion issue is resolved and the synthetic tool round-trip test is green. Remaining workflow steps are Flutter source validation and Dart analysis; the full run is still in progress, so the overall ACP validation is not yet marked green.
 
 The test is deliberately not an APK request. It does not modify the phone, launch a browser, authenticate a Google account, bypass BY eligibility, or spend model quota. It only validates the adapter's synthetic ACP/MCP lifecycle and history projection.
 
