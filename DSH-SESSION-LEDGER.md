@@ -1,9 +1,9 @@
 # DSH — обязательный журнал продолжения работы
 
-Последнее обновление: 2026-12-10T17:37Z (UTC; точное время последнего checkpoint см. в Git commit).
+Последнее обновление: см. последнюю append-only запись в конце файла и актуальный HEAD ветки; старый timestamp ниже относится к предыдущему checkpoint.
 Основной репозиторий: https://github.com/webmany1985-a11y/qwen
 Рабочая ветка: `dsh-go-russian-integration`.
-Последний проверенный HEAD перед этой записью: `d39682a4d06cefa3a49899cd51bbe9e0372637d3`.
+Последний проверенный HEAD до обновления плана: `cb2dfaa01d1033ca729c8de20e17db3aec9f21ff`; затем roadmap/context/research/Gemini handoff обновлены последовательными документационными commits. Актуальный HEAD проверять через GitHub перед каждой работой.
 Последний checkpoint восстановления продолжения: `docs/session-log/2026-12-10-post-message-work-recovery.md`.
 Канал телефона: https://github.com/webmany1985-a11y/telefon-kanal
 
