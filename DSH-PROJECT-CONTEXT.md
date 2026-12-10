@@ -1,3 +1,7 @@
+## Последнее обновление Qwen Chat — 2026-12-10 20:24Z
+
+Официальный сайт подтверждает, что Qwen Chat бесплатен и открыт всем; API Platform — отдельный продукт. Публичные `/api/models` и `/api/v2/models` возвращают каталог с активными моделями и `is_visitor_active=true`, но это не доказывает inference. Официальный Qwen Code OAuth с `model.completion` доступен для Plus/Pro и Qwen Code/Agent, а не для Free Chat. В DSH Qwen adapter пока отсутствует; consumer Free auth/inference route не подтверждён. Полный аудит: `docs/session-log/2026-12-10-qwen-chat-free-account-route-audit.md`. Следующий провайдер — Claude.
+
 ## Последнее обновление Gemini — 2026-12-10 20:17Z
 
 Gemini consumer-route audit завершён с техническим блокером: Google с 2026-06-18 отключил Gemini CLI / Gemini Code Assist consumer Login with Google для Individual, AI Pro и AI Ultra; consumer users переведены на Antigravity. Новый third-party coding-agent pilot от 2026-12-09 доступен только AI Ultra и только именованным приложениям; AI Plus и DSH исключены. Следовательно, Gemini CLI OAuth не является независимым AI Plus inference route; Antigravity OAuth остаётся Antigravity backend; API key/Vertex — отдельная developer billing route и не подмена AI Plus. Источники и подробный аудит: `docs/session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md`. Matrix и Gemini handoff обновлены. Следующий provider по очереди — **Qwen Chat**, исследовать consumer Free и paid отдельно от Qwen Code.
