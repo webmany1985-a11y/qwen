@@ -358,6 +358,7 @@ print("SIWC safe token endpoint diagnostics applied and source/test anchors veri
 
 
 # Journal a new binding when no prior signed-out registration would be overwritten.
+# Regression coverage also asserts that an existing signed-out binding remains intact.
 # This is a separate, non-authenticated state: it must never look like an account.
 replace_once(
     oauth,
