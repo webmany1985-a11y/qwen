@@ -55,3 +55,17 @@ the prototype; no APK was built and no account/device was touched.
 The second focused run, 48655688570, confirmed the provider page has three
 generic ConsumerWidget build anchors. The transform now targets the unique
 ProvidersPage sequence including its readListLiveConnectionProvider line.
+
+
+## Project-order status
+
+This prototype is parked and is **not** the active provider task. The controlling
+roadmap requires ChatGPT first, then Gemini, and only then Qwen Chat. The
+workflow now applies these source files and runs their Flutter test only when
+the commit message contains [qwen-chat-tests]. Normal ChatGPT/Gemini builds do
+not copy or integrate this prototype.
+
+Focused CI checkpoints:
+- 48655473877: transform failed because a generic provider-page anchor was not unique.
+- 48655688570: transform failed because three ConsumerWidget build methods shared the partial anchor.
+- 48655821445: transform reached the static boundary guard and failed on the word localStorage in a source comment, not on any access. The comment was corrected; the workflow was additionally gated so this prototype cannot leak into normal builds.
