@@ -327,7 +327,7 @@ replace_once(
       expect((providers['claude'] as Map)['lastFailureCategory'], 'network_error');
       expect((providers['gemini'] as Map)['events'], containsPair('browser_handoff_failed', 1));
       expect((providers['gemini'] as Map)['events'], containsPair('provider_module_import_failed', 1));
-      expect((providers['gemini'] as Map)['events'], containsPair('oauth_cancelled', 1));
+      expect((providers['gemini'] as Map)['events'], containsPair('oauth_cancelled', 2));
       expect((providers['gemini'] as Map)['events'], containsPair('background_token_source_warning', 60));
       expect((providers['gemini'] as Map)['events'], containsPair('authentication_succeeded', 2));
       expect((providers['gemini'] as Map)['events'], containsPair('quota_exhausted', 2));
