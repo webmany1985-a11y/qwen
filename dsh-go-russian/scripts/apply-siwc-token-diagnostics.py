@@ -422,7 +422,7 @@ replace_once(
     """        let body
         try {
           body = await exchange({""",
-    """        if (!selected && !newAccount) {
+    """        if (!selected) {
           const pending = { clientId, pendingRegistration: true }
           await storage(() => store.save(pending))
           pendingRegistration = { clientId }
@@ -542,6 +542,22 @@ test('first registration is durably journaled before token exchange', async () =
   assert.deepEqual(f.saves[0], pending)
   assert.equal(f.record().subject, ACCOUNT.subject)
   assert.equal(f.record().pendingRegistration, undefined)
+})
+
+test('explicit new-account registration persists the issued client before token exchange', async () => {
+  const pending = { clientId: CLIENT, pendingRegistration: true }
+  let f
+  f = fixture({ exchange: () => {
+    assert.deepEqual(f.record(), pending)
+    assert.deepEqual(f.saves, [pending])
+    throw new Error('mock network failure')
+  } })
+  await assert.rejects(signInAs(f.oauth, (auth) => {
+    assert.equal(auth.searchParams.get('client_id'), 'dynamic_agent_client')
+    assert.equal(auth.searchParams.get('agent_name_hint'), 'DSH Go')
+  }, { client_id: CLIENT }, true), { code: 'siwc_network' })
+  assert.deepEqual(f.record(), pending)
+  assert.deepEqual(f.saves, [pending])
 })
 
 test('pending registration survives process restart and resumes with the issued client ID', async () => {
