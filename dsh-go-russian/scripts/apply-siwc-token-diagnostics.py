@@ -357,7 +357,7 @@ for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"', "window.lo
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
 
 
-# Persist the issued dynamic client binding before exchanging the first code.
+# Persist every issued dynamic client binding before exchange, including explicit account addition.
 # This is a separate, non-authenticated state: it must never look like an account.
 replace_once(
     oauth,
