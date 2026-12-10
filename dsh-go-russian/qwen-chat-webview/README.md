@@ -85,3 +85,9 @@ caught a nullable message-role compile error in the protocol; missing roles now
 normalize to an invalid empty role and have a regression test. The focused test
 also imports the runtime, WebView host, session page, provider page, and app
 entry point so those integration files are compiled on the next run.
+
+
+The session status is deliberately named **page ready**, not "signed in": it
+only detects a visible composer and absence of a visible sign-in control. It
+does not verify account identity, subscription tier, or remaining quota. The
+UI now says this explicitly.
