@@ -66,3 +66,16 @@ The remaining verification gap is runtime/live behavior: the successful CI smoke
 - DSH ACP validation workflow #78: https://github.com/webmany1985-a11y/qwen/actions/runs/48342104530
 - Reviewed DSH patch: https://github.com/webmany1985-a11y/qwen/blob/dsh-go-russian-integration/dsh-go-russian/scripts/apply-antigravity-acp.py
 - Pinned DSH-side ACP adapter: https://github.com/dannndouglas/dsh-antigravity-acp/tree/bfd18e3
+
+
+## Addendum — direct OAuth adapter experiment and Google AI Plus partner pilot (2026-12-10)
+
+The later direct-token experiment must be distinguished from the earlier ACP-only review above. Current branch code adds `AntigravityOAuthAdapter`, reads `~/.gemini/antigravity-cli/antigravity-oauth-token`, registers provider `antigravity-oauth`, calls `loadCodeAssist` with `ideType: ANTIGRAVITY`, and sends `streamGenerateContent` requests to `daily-cloudcode-pa.googleapis.com`. It is therefore a direct Antigravity credential/model proxy, not a Google AI Plus API. The prior source review's ACP-only compliance conclusion does not apply to this added adapter.
+
+Google's current Antigravity FAQ says Antigravity OAuth credentials/entitlements may not be used directly in third-party software outside the official runtime, and the harness may not be repurposed as a raw model proxy. Google's Gemini CLI FAQ independently says third-party software may not harvest/piggyback Gemini CLI OAuth to access Google backend services. These are explicit product terms/policy restrictions, not merely an undocumented API-stability concern.
+
+Google's Dec 9 2026 AI Ultra pilot is the first-party documented consumer-subscription exception for third-party coding agents. It grants inference-only access to eligible listed apps, but explicitly excludes Google AI Plus and Pro during the pilot. DSH is not on the eligible list. This does not provide a route for the current AI Plus plan.
+
+Conclusion: do not ship the direct Antigravity token adapter as an AI Plus feature. Keep the official unmodified CLI through ACP as a separate supported integration baseline, with its entitlement/geo restrictions intact. The direct token adapter remains a negative research experiment and should be removed/disabled before any release APK unless a Google-supported AI Plus integration is documented. This addendum is a technical/policy comparison, not legal advice.
+
+Primary sources: https://antigravity.google/docs/faq/ ; https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md ; https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md ; https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/ .
