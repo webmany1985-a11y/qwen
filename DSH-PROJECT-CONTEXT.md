@@ -1,3 +1,34 @@
+# Priority checkpoint — 2026-12-10T21:54:52Z
+
+The uploaded \`DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md\` is the controlling
+sequence. It supersedes older "Qwen next" notes in this long context file:
+**ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek.**
+
+ChatGPT is now closed to a clear current-account blocker: OpenAI's current
+Help Center says identity sign-in is available broadly, but plan usage in
+participating apps requires Go, Plus, or Pro; the open-source SIWC Quickstart
+specifically names eligible Plus and Pro users. Free is not eligible for plan
+inference. DSH still lacks a separate identity-only UI mode. The R34
+token-endpoint \`invalid_grant\` remains a separate unclassified OAuth failure;
+do not conflate it with the documented \`subscription_sharing_user_not_eligible\`
+403. Last successful SIWC regression run is #783; it did not build an APK or
+prove live inference. Do not start another diagnostics-APK loop.
+
+Gemini is the second route and already has a documented technical blocker:
+no independent supported Google AI Plus consumer route was established; the
+Antigravity route is region-gated in the user's environment. Do not bypass
+the gate or use hidden endpoints.
+
+Qwen Chat is now the next route after those two blockers. A prototype was
+authored in \`dsh-go-russian/qwen-chat-webview/\` with a visible Android
+WebView, manual login, loopback-only OpenAI-compatible bridge, SSE, and a
+single alias for the model currently selected in the Qwen UI. It is text-only,
+does not support DSH external tools, and does not expose plan/quota attribution.
+It has not passed CI or been live-tested. Its transform and Flutter test are
+gated to commits containing \`[qwen-chat-tests]\`; ordinary builds do not copy
+or integrate this prototype. Do not install an APK or change device/account
+settings without explicit user approval.
+
 ## Последнее обновление Qwen Chat — 2026-12-10 20:24Z
 
 Официальный сайт подтверждает, что Qwen Chat бесплатен и открыт всем; API Platform — отдельный продукт. Публичные `/api/models` и `/api/v2/models` возвращают каталог с активными моделями и `is_visitor_active=true`, но это не доказывает inference. Официальный Qwen Code OAuth с `model.completion` доступен для Plus/Pro и Qwen Code/Agent, а не для Free Chat. В DSH Qwen adapter пока отсутствует; consumer Free auth/inference route не подтверждён. Полный аудит: `docs/session-log/2026-12-10-qwen-chat-free-account-route-audit.md`. Следующий провайдер — Claude.
