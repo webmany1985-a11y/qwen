@@ -41,3 +41,12 @@ A push commit containing [qwen-chat-tests] runs the source transforms and
 regression tests while skipping unrelated Claude/Antigravity transforms and
 Android APK packaging. A successful CI test run is not proof of live Qwen
 account access or a working Android WebView session.
+
+
+## CI checkpoint
+
+The first focused run, 48655473877, stopped in the source transform before Flutter
+tests: the generic localization variable anchor occurred five times in the
+provider page. The transform now targets the exact ProvidersPage.build method.
+The next [qwen-chat-tests] run will validate the corrected insertion and compile
+the prototype; no APK was built and no account/device was touched.
