@@ -22,7 +22,7 @@ Changes made:
 1. `dsh-go-russian/tests/smoke-antigravity-mcp-bridge.mjs` now verifies the pinned ACP package's actual ownership contract. Its deliberate fallback accepts an exact DSH-generated hashed MCP name/title when optional ACP `_meta` is omitted; explicit metadata is accepted only for server `dsh-bridge` and an exact catalogued tool. Unrelated native tool names, wrong server metadata, and unknown tool names are rejected. The first attempted change incorrectly rejected the exact-name/title fallback and CI caught the mismatch; the test was corrected to preserve the existing intended contract.
    - Initial incorrect test commit: `07c33078b673dcb4614d22b98c7c2f37d6567ce6`
    - Corrected test commit: `222fec6bb5b69891ea9609cfafec0fa365b7061f`
-   - Current file SHA: `c25d0b9ca89c750c473ce83e1721dedc06cae4d0`
+   - Current file SHA after correction: `1b7eefebb8a61e37ac0dbce52c5ccf0afbb1a125`
 
 2. Added `dsh-go-russian/tests/smoke-antigravity-acp-mcp-roundtrip.mjs`. It instantiates the actual packaged `AntigravityAcpAdapter`, uses a synthetic ACP peer, creates the adapter's real loopback authenticated MCP server, runs MCP initialize/list/call, exercises ACP `session/request_permission`, returns a DSH tool result, and checks that the final model response contains that result. The request history also includes a previous `openai-siwc` assistant answer; the fake ACP peer asserts that this cross-provider DSH history is present in the Gemini prompt. The harness uses no provider credentials and no live account.
    - Initial file commit: `fcae7f57b3cee69b08aeaff7af972055b9cbfb91`
