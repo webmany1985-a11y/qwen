@@ -32,7 +32,9 @@ class QwenChatWebSessionPage extends ConsumerWidget {
           const SizedBox(height: 16),
           const Text(
             'Вход выполняется вручную в обычном окне Qwen Chat. Сессия остаётся '
-            'в Android WebView; DSH не читает и не копирует cookies или токены.',
+            'в Android WebView; DSH не читает и не копирует cookies или токены. '
+            'Готовность определяется по видимому полю ввода и не подтверждает '
+            'тариф, план или остаток квоты аккаунта.',
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -56,15 +58,15 @@ class QwenChatWebSessionPage extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: runtime.isActive
                 ? () async {
-                    await runtime.checkLogin();
+                    await runtime.checkPageReady();
                   }
                 : null,
             icon: const Icon(Icons.verified_user_outlined),
-            label: const Text('Проверить вход'),
+            label: const Text('Проверить готовность чата'),
           ),
           const SizedBox(height: 8),
           FilledButton.icon(
-            onPressed: runtime.isSignedIn && !runtime.providerEnabled
+            onPressed: runtime.isPageReady && !runtime.providerEnabled
                 ? () async {
                     try {
                       await runtime.enableProvider();
