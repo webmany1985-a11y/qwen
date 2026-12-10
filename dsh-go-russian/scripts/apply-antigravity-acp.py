@@ -1300,6 +1300,9 @@ find "$prefix/node_modules/dsh-antigravity-acp/dist" -type f \( -name '*.js' -o 
   node "$HERE/tests/smoke-antigravity-acp-cancel.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-reasoning.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node "$HERE/tests/smoke-antigravity-error-classification.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/errors.js"
+  cp "$HERE/scripts/antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
+  node --check "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
+  node "$HERE/tests/smoke-antigravity-oauth-token-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/oauth-token-store.js"
   node "$HERE/tests/smoke-antigravity-oauth-file-store.mjs" "$prefix/node_modules/dsh-antigravity-acp/dist/acp/client.js"
   node --input-type=module - "$prefix/node_modules/dsh-antigravity-acp/dist/index.js" <<'NODE'
 const { AntigravityAcpAdapter, Config } = await import('file://' + process.argv[2]);
