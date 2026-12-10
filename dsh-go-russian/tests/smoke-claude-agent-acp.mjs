@@ -60,7 +60,7 @@ try {
   const response = await request('initialize', {
     protocolVersion: 1,
     clientInfo: { name: 'dsh-claude-acp-smoke', version: '1.0.0' },
-    clientCapabilities: { terminal: true },
+    clientCapabilities: { auth: { terminal: true } },
   });
   assert.equal(response.jsonrpc, '2.0');
   assert.equal(response.error, undefined, JSON.stringify(response.error));
