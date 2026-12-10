@@ -12,7 +12,7 @@
 
 ## ВАЖНО: журнал реально выполненных проверок по пяти направлениям
 
-Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (scope correction commit `55e0ef7d8fe7fa83c14f4d4126144f14214dd2c8`). Активная реализация: `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md`. Она перечисляет уже выполненные source audits, CI и телефонные read-only проверки по SIWC, Qwen Serve, Claude, DeepSeek 403 и Gemini ACP/direct OAuth experiment, с конкретными файлами, task IDs, test counts и границами evidence. Не сводить это к общему плану. Там же явно перечислено, что ещё не реализовано. Перед продолжением читать этот журнал и первичные JSON в `telefon-kanal/gotovo/`.
+Полная восстановленная запись: `docs/session-log/2026-12-10-provider-direction-work-audit.md` (scope correction commit `55e0ef7d8fe7fa83c14f4d4126144f14214dd2c8`). `docs/session-log/2026-12-10-gemini-acp-mcp-roundtrip-implementation.md` — исторический технический журнал ACP/MCP smoke, не активный Gemini entitlement path. Evidence по SIWC, Qwen, Claude, DeepSeek и Gemini ACP/direct OAuth experiment сохранены с файлами, task IDs, test counts и границами evidence. Перед продолжением читать журнал и первичные JSON в `telefon-kanal/gotovo/`.
 
 ## ИСТОРИЧЕСКИЙ ТЕХНИЧЕСКИЙ ИНКРЕМЕНТ (2026-12-10; не целевой Gemini-маршрут)
 
