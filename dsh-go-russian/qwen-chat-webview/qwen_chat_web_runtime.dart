@@ -65,9 +65,10 @@ class QwenChatWebRuntime extends ChangeNotifier {
 
   void onPageFinished(String url) {
     _pageLoaded = true;
-    final host = Uri.tryParse(url)?.host ?? '';
+    final uri = Uri.tryParse(url);
     final completer = _pageLoadCompleter;
-    if (host.endsWith('qwen.ai') && completer != null && !completer.isCompleted) {
+    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http') &&
+        completer != null && !completer.isCompleted) {
       completer.complete();
     }
     notifyListeners();
