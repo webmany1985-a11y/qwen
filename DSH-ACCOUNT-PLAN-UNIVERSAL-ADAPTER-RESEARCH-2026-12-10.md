@@ -43,7 +43,7 @@ Existing foundations found:
    - This is the account-plan sharing flow, not an API-key flow. It is close to the current OpenAI open-source SIWC specification and should be audited against that spec rather than rewritten from scratch.
 2. DSH also has a separate `openai-codex` subscription provider path and a terminal launcher for Codex CLI. Keep this distinct from `openai-siwc`; do not assume the two use identical OAuth or billing.
 3. A terminal launcher for unmodified Claude Code already exists in patch `0080-add-codex-claude-code-launcher.patch`. It installs/runs `@anthropic-ai/claude-code` and lets the user complete the CLI's own login. It is not yet a normal DSH chat model adapter.
-4. Gemini is already connected through the official Antigravity CLI + ACP runtime. The production runtime no longer packages the experimental direct Antigravity token proxy. The existing route must remain clearly labelled Antigravity, not a generic Google API.
+4. Gemini's existing Antigravity CLI + ACP route is historical diagnostic integration only, not the selected Gemini entitlement route. It consumes Antigravity entitlement and is blocked by Antigravity's server-side BY location gate and quota exhaustion. The direct token proxy was removed from production. Do not continue ACP as the final Gemini model-provider path.
 5. DeepSeek Harness already has a first-party account-auth model route (`llm-deepseek-account`) and account service. It sends an account credential as `x-dsh-auth-token`; it is not the same as the DeepSeek API-key route.
 6. Existing phone diagnostics did not prove successful ChatGPT SIWC inference or Claude subscription inference. ChatGPT SIWC had callback and token-exchange failures, including region/network/timeouts; Claude browser/auth attempts failed. DeepSeek account/profile calls returned HTTP 403 while the public model catalog still listed two models. No successful DeepSeek generation was established by that catalog result.
 7. Runtime-only workflow #751 (run `48575413702`) passed all runtime smoke tests. Diagnostic APK workflow #752 (run `48577268658`, commit `bb569bc40beee85db9452316ff01cd89fc115f17`) completed successfully and uploaded an ARM64 APK artifact; it was not installed on the user's phone and is not proof of account-plan inference.
@@ -52,11 +52,11 @@ Existing foundations found:
 
 ### Gemini / Google
 
-**Account route:** Existing DSH Antigravity ACP uses the user's Google-account browser OAuth and the official Antigravity runtime. Current Antigravity plans document a weekly baseline quota for Free and Google AI Plus; the user's earlier logs show both `Individual quota reached` (HTTP 429) and a separate Google `PERMISSION_DENIED` location response detecting BY. These are independent service/quota gates. No successful live Gemini response in the current location has been verified.
+**Rejected route:** Existing DSH Antigravity ACP uses Google-account browser OAuth but routes inference through Antigravity's own runtime/backend and entitlement. Device evidence shows a server-side BY location denial (HTTP 403) and separate `Individual quota reached` HTTP 429. This is not the requested independent Google AI Plus entitlement path and cannot meet the no-Antigravity-region-gate requirement.
 
-**Candidate:** Keep the unmodified official Antigravity CLI/ACP as the native account-plan runtime. Do not convert its OAuth token into a generic bearer token for another backend. A different Google consumer route would need its own account-entitlement contract; generic Google Sign-In alone is only identity.
+**Candidate:** No supported Google AI Plus account-plan inference route for DSH outside Antigravity was identified on 2026-12-10. The Google AI Ultra third-party pilot uses a distinct partner OAuth/entitlement flow but excludes AI Plus/Pro and DSH; do not reuse another partner's client credentials. Do not convert Antigravity OAuth into a generic bearer. Generic Google Sign-In alone is only identity.
 
-**Status:** Account-based plan route exists; current service eligibility/location and quota prevent acceptance. Continue diagnostics of the official runtime, not token extraction.
+**Status:** BLOCKED. Antigravity ACP is diagnostic history only, not an acceptable final route. Wait for a Google-supported AI Plus partner OAuth/entitlement path or explicit user change of billing requirement. Do not substitute Gemini API/Vertex billing.
 
 Official references:
 - https://antigravity.google/docs/plans/
@@ -199,7 +199,7 @@ The local gateway should not expose a network listener by default. First impleme
 ## Implementation order
 
 1. **Freeze baseline and audit all existing provider paths.** Record exact package versions, current auth status, runtime entry points, and distinguish `openai-siwc`, `openai-codex` (excluded), `anthropic`, `deepseek-account`, and Antigravity ACP. No phone-side state changes.
-2. **Gemini.** Complete official Antigravity ACP source/runtime checks, DSH MCP round-trip, cross-provider history, and then real generation/stream/cancel/quota attribution only when service eligibility and quota permit. Do not use a raw token proxy or bypass region gates.
+2. **Gemini.** Keep BLOCKED until Google publishes/approves an AI Plus account-plan route for DSH that does not depend on Antigravity entitlement or its regional gate. Preserve prior Antigravity ACP/MCP source, CI and phone results as diagnostic history only. Do not continue it as the selected Gemini model-provider path, restore raw token proxying, bypass region gates, or substitute API billing.
 3. **ChatGPT Free.** Current OpenAI OSS SIWC docs do not document Free plan-backed inference; keep it blocked unless the direct scope is actually granted and a real Responses request succeeds. Identity-only sign-in must not trigger inference. Do not switch to Codex or consume Codex allowance.
 4. **Qwen Chat Free.** Keep blocked until Qwen publishes an official permitted third-party interface for its Free consumer account. Do not implement Qwen Code/Serve as a substitute; do not use consumer web cookies, private endpoints, browser automation, WebView, or API billing.
 5. **Claude.** Free Claude Chat has no Claude Code entitlement. Paid Claude Code via the official CLI supports print/stream-json, but DSH must first resolve Anthropic Commercial Terms for hosting/running the CLI in its product; preserve unmodified binary and user-owned login.
@@ -220,14 +220,14 @@ A provider is not "working" merely because browser OAuth succeeds or models appe
 
 ## Immediate next engineering task
 
-Complete the current Gemini implementation increment: run the packaged ARM64 runtime smoke for the full ACP→MCP→DSH tool round-trip and cross-provider history, then keep real generation/quota attribution separate from the synthetic result. After Gemini source/runtime checks are green, record ChatGPT Free as blocked unless OpenAI's direct scope proves otherwise; do not touch Codex. Then keep Claude Free blocked and evaluate paid Claude Code only after the Commercial Terms prerequisite. Qwen Chat remains blocked and DeepSeek consumer Free remains unproven.
+Gemini is BLOCKED; the packaged ACP→MCP synthetic smoke is historical technical evidence and does not satisfy the Google AI Plus objective. Do not continue Antigravity as the selected Gemini provider. Continue the other provider families independently: ChatGPT SIWC (Codex excluded), Qwen Chat Free, Claude only after Commercial Terms, and DeepSeek with consumer Free kept separate from prepaid Open Platform.
 
 
 ## Cross-provider constraints confirmed from current official documentation
 
 ### Gemini: do not switch to Gemini CLI for consumer plans
 
-Current Gemini CLI docs now state that free individual access and Google AI Pro/Ultra moved to Antigravity CLI on 18 June 2026; Gemini CLI is now for Enterprise Code Assist and does not support Google AI Plus. Its Google account auth and free quota therefore do not satisfy the user's consumer AI Plus target. Current Antigravity Terms explicitly prohibit using Antigravity OAuth credentials outside its runtime and repurposing the harness as a raw model proxy for an external inference loop, while explicitly permitting the unmodified harness through supported interfaces, including ACP UI wrapping and headless `agy -p` as a tool/subagent. The current DSH Antigravity LLM-provider plugin itself documents this ambiguity: it maps ACP into DSH's model provider and owns the outer loop. Do not silently call that route fully risk-free. Keep the existing route clearly experimental/terms-risk until its exact use is confirmed; safer alternative is a native Antigravity session/tool surface, not token extraction or raw proxying.
+Gemini CLI and Antigravity are not acceptable substitutes for the requested independent AI Plus route. Although Google documents supported ACP UI wrapping of the unmodified Antigravity runtime, that route still consumes Antigravity entitlement and is subject to Antigravity country eligibility and quota. DSH's observed BY 403 and quota 429 make it unusable for the target. Direct Antigravity/Gemini CLI token reuse is not an allowed workaround. Keep ACP evidence as historical diagnostics only; Gemini remains blocked pending an approved AI Plus partner entitlement path.
 
 Current official sources:
 - https://github.com/google-gemini/gemini-cli/blob/main/README.md
@@ -267,10 +267,10 @@ Current official sources:
 For strict "consumer account plan only, no developer API billing" the viable candidate set currently looks like:
 - Qwen Chat Free: blocked; Qwen Code Plus/Pro is a separate product and out of scope.
 - ChatGPT Free: SIWC identity sign-in may work, but current OSS plan-usage docs explicitly describe eligible Plus/Pro; Free plan inference not established. Codex is explicitly excluded.
-- Gemini Free/AI Plus: Antigravity runtime only; no raw credential adapter. Existing DSH ACP provider has a terms-risk boundary; prefer native runtime/tool UX until validated.
+- Gemini Free/AI Plus: no verified supported DSH inference route outside Antigravity. Antigravity ACP is not the target because it uses the wrong entitlement boundary and is blocked by the BY location gate/quota; preserve as diagnostic history only.
 - Claude: Free Claude Chat has no Claude Code entitlement; paid CLI supports print/stream-json, but DSH product hosting requires Commercial Terms and user-owned login.
 - DeepSeek: account auth route is prepaid Open Platform, not consumer free-plan quota; no documented consumer Chat OAuth integration.
 
 ## Next implementation candidate
 
-No Qwen Code/Serve proof of concept is planned. The requested Qwen Chat Free integration is blocked until an official permitted interface is published. The active implementation task is Gemini ACP/MCP runtime verification, followed by the supported ChatGPT Free and Claude Code paths under their separate entitlement and terms gates.
+No Qwen Code/Serve proof of concept is planned. The requested Qwen Chat Free integration is blocked until an official permitted interface is published. The Gemini ACP/MCP runtime verification is historical technical evidence only; Gemini remains BLOCKED until a Google-approved AI Plus account-plan route is available. Continue ChatGPT, Qwen Chat, Claude and DeepSeek work independently.
