@@ -245,7 +245,7 @@ try {
   const second = await collect(followup);
   assert.deepEqual(second.at(-1), { type: 'finish', reason: { kind: 'stop' } });
   const answer = second.filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('');
-  assert.match(answer, /DSH_TOOL_RESULT: report\\.txt contents/);
+  assert.match(answer, /DSH_TOOL_RESULT: report\.txt contents/);
   assert.equal(adapter.diagnostics().activeToolSessions, 0);
   console.log('ANTIGRAVITY_ACP_DSH_MCP_ROUNDTRIP_OK tool_roundtrip=true cross_provider_history=true');
 } finally {
