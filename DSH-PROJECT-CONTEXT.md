@@ -14,7 +14,13 @@
 
 ## Runtime-only packaged validation queued
 
-Commit `2871feae7c2bbd8b24a893c79b79b7612613307d` triggers DSH Go workflow #762 / run `48614688926` with `[runtime-only]`: validate the packaged ARM64 runtime and execute the new ACP→MCP→DSH round-trip smoke; APK packaging and publication are skipped. Also queued ACP validation #123 / `48614688918` and package inspection #127 / `48614689026`. Track these to completion before advancing to ChatGPT Free implementation.
+Commit `2871feae7c2bbd8b24a893c79b79b7612613307d` triggers DSH Go workflow #762 / run `48614688926` with `[runtime-only]`: validate the packaged ARM64 runtime and execute the new ACP→MCP→DSH round-trip smoke; APK packaging and publication are skipped. Also queued ACP validation #123 / `48614688918` and package inspection #127 / `48614689026`. Track these to completion; after Gemini, keep ChatGPT Free blocked unless direct-scope evidence emerges, and move to Claude only after its Commercial Terms prerequisite.
+
+## ChatGPT Free — актуальная eligibility correction (2026-12-10)
+
+Current OpenAI SIWC OSS cookbook and Quickstart explicitly document plan-backed inference for eligible Plus/Pro users. Help Center says anyone can sign in, but does not establish Free plan-backed inference for OSS tools. Therefore ChatGPT Free may be identity-only; DSH must keep inference disabled unless the token actually grants `chatgpt.tokens.use.direct` and a Responses request completes. The current Free plan route is BLOCKED / NOT ESTABLISHED. The primary first authorization-code `invalid_grant` remains unexplained. Full source update: `DSH-SIWC-FREE-ELIGIBILITY-CHECKPOINT-2026-12-07.md`, latest update commit `6e61323b66a884c6c66033df3c61d6417300eb17`.
+
+**Codex is explicitly excluded.** Do not build, launch, test, or use Codex CLI/app-server as a ChatGPT Free substitute. Do not spend Codex allowance.
 
 ## ТЕКУЩАЯ ЦЕЛЬ И ОБЯЗАТЕЛЬНЫЙ SCOPE (актуально на 2026-12-10)
 
