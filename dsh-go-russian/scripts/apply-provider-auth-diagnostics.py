@@ -208,10 +208,10 @@ replace_once(
       entry.value['observed'] = events.isNotEmpty;
       entry.value['lastEvent'] = last[entry.key];
       entry.value['lastFailureCategory'] = errors[entry.key];
-      entry.value['state'] = events.containsKey('generation_succeeded')
-          ? 'generation_observed'
-          : errors[entry.key] == 'quota_exhausted'
-              ? 'quota_exhausted'
+      entry.value['state'] = errors[entry.key] == 'quota_exhausted'
+          ? 'quota_exhausted'
+          : events.containsKey('generation_succeeded')
+              ? 'generation_observed'
               : events.containsKey('authentication_succeeded') && errors[entry.key] == null
                   ? 'authenticated_observed'
                   : events.containsKey('grant_saved') && errors[entry.key] == null
@@ -262,7 +262,29 @@ replace_once(
 
 replace_once(
     tests,
-    """    test('logs: masked, colour stripped, ordinary lines intact', () {""",
+    """    test('ACP background token-source warnings do not override successful authentication', () {
+      final snapshot = DiagnosticsSnapshot(
+        at: _at,
+        status: _status(crashed: false),
+        settings: const AppSettings(loaded: true),
+        engineLog: [
+          '[ACP_DIAG] server_token_source_warning count=60',
+          '[ACP_DIAG] server_authenticated count=2',
+        ],
+      );
+      final files = _unzip(DiagnosticsBundle.build(snapshot));
+      final report = files['providers.json']!;
+      final json = jsonDecode(report) as Map<String, dynamic>;
+      final gemini = (json['providers'] as Map<String, dynamic>)['gemini'] as Map;
+      expect(gemini['events'], containsPair('background_token_source_warning', 60));
+      expect(gemini['events'], containsPair('authentication_succeeded', 2));
+      expect(gemini['lastEvent'], 'authentication_succeeded');
+      expect(gemini['lastFailureCategory'], isNull);
+      expect(gemini['state'], 'authenticated_observed');
+      expect(gemini['events'], isNot(containsPair('provider_not_authenticated', 1)));
+    });
+
+    test('logs: masked, colour stripped, ordinary lines intact', () {""",
     """    test('provider report classifies all four providers without exporting raw log data', () {
       final snapshot = DiagnosticsSnapshot(
         at: _at,
