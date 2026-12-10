@@ -1565,7 +1565,7 @@ replace_once(model_sheet,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.login),
-              label: Text(_googleLoginBusy ? 'Проверяем Google…' : 'Проверить Google'),
+              label: Text(_googleLoginBusy ? 'Проверяем Google…' : 'Войти через Google (Antigravity)'),
             ),
           ),
         Padding(
@@ -1606,7 +1606,7 @@ for marker in (
     if marker not in build_text:
         raise SystemExit(f"missing login integration marker: {marker}")
 ui_text = model_sheet.read_text(encoding="utf-8")
-for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Проверить Google', 'activeConnectionProvider', "timeout: const Duration(minutes: 12)"):
+for marker in ('/antigravity-login', '/antigravity-login-finish', 'DSH_BROWSER_URL:', 'urlOpenerProvider', 'Войти через Google (Antigravity)', 'activeConnectionProvider', "timeout: const Duration(minutes: 12)"):
     if marker not in ui_text:
         raise SystemExit(f"missing model-picker login marker: {marker}")
 
@@ -1734,8 +1734,8 @@ class _GeminiAccountRowState extends ConsumerState<_GeminiAccountRow> {
     if (connection == null || !connection.isLocal) return const SizedBox.shrink();
     return ListPageRow(
       leading: const Monogram('Gemini'),
-      title: 'Gemini · Google',
-      subtitle: 'Официальный вход Google для моделей Gemini',
+      title: 'Gemini · Antigravity',
+      subtitle: 'Google OAuth через Antigravity; доступ Google AI Plus не подтверждается',
       trailing: LoginCapsule(
         onPressed: _busy ? null : _signIn,
         semanticLabel: 'Войти через Google для Gemini',
