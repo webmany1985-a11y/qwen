@@ -115,3 +115,16 @@ Qwen Chat Free существует. Не считать Qwen Code/Serve исс�
 Матрица → ChatGPT SIWC до результата/ясного технического блокера → Gemini → Qwen Chat → Claude → DeepSeek → единый Account Runtime Gateway. Gateway проектировать после подтверждения provider-native routes, не навязывать всем провайдерам общий OAuth/token format.
 
 Последнее обновление матрицы фиксировать в этой таблице и в `DSH-SESSION-LEDGER.md`. Не менять исторические evidence задним числом.
+
+
+---
+
+# UPDATE 2026-12-11 — Qwen Chat paid tiers and visible WebView route
+
+The App Store listing "Qwen - Alibaba AI Assistant" (app id 6757738627) shows Free plus paid Lite/Plus/Pro tiers and describes 400/2,000/10,500 monthly credits. Treat this as evidence for the Qwen mobile app listing only; do not silently assume its exact plan entitlement and catalog are identical to the chat.qwen.ai web experience. The Qwen Code Plus/Pro OAuth route remains a separate Code/Agent product and is not counted as Qwen Chat integration.
+
+A visible-browser candidate was inspected: yuga-hashimoto/qwen-chat-gateway main bb47eedfe97cb4590077c9ed02df00d592e782b2 (MIT, last commit 2026-06-02). It drives the Qwen Chat UI using a persistent browser profile and manual login, but its current source requires desktop Chrome/Edge, exposes a static model list, ignores the stream request flag, has no cancellation propagation, does not report account plan/quota, and does not prove current December 2026 selectors. It is a reference implementation, not a ready DSH adapter.
+
+DSH Android already has webview_flutter, JavaScriptChannel support and an OpenAI-compatible custom-provider transport. A DSH-native WebView + loopback HTTP/SSE bridge is technically plausible, provided the WebView remains user-visible for sign-in/challenges, session cookies never leave the WebView, the local server binds only to 127.0.0.1 with a random local bearer, and no stealth/CAPTCHA/WAF bypass or private web API is used.
+
+**Current Qwen evidence:** Free Chat product and a public visitor catalog snapshot are detected; paid mobile-app tiers are detected but web entitlement linkage is unverified; Qwen Chat DSH inference is not implemented. WebView bridge, live model picker, streaming, cancellation, session/history and quota attribution remain unverified. Full source audit: docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md.
