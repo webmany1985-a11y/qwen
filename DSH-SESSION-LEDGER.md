@@ -1343,3 +1343,18 @@ No application/runtime source code was changed. No CI workflow was started, no A
 - Next source issue already identified for focused follow-up: pending issued-client persistence uses `if (!selected && !newAccount)`, which skips persistence for explicit `newAccount: true`; fix to `if (!selected)` and add a regression test that asserts the pending record exists before token exchange.
 - No APK install, phone task, credential/account change, region/timezone/network/VPN change, or Codex request was made.
 
+
+
+## 2026-12-10T21:21:28.024Z — ChatGPT/SIWC regression suite green; pending binding recovery verified
+
+- Verified branch HEAD before checkpoint: `59ac56f65c2f75926e5d1490d9e45b80ee25cdb6`.
+- Test-only workflow #783 / run `48649737819`, commit `59ac56f65c2f75926e5d1490d9e45b80ee25cdb6`: **SUCCESS**. All 113 ordered patches applied; SIWC transformed-source guards passed.
+- Node 22 OAuth/bridge/SIWC suite: **88 tests, 87 passed, 0 failed, 1 skipped**. This includes the same-browser stale-callback fingerprint test, explicit new-account pending-client persistence, pending registration recovery after process restart, and reconnect/account-switch regression.
+- Node 24.22.1 runtime-parity suite: **24 tests passed**. Unified provider diagnostics: **24 tests passed**. Russian localization/regression suite: **131 tests passed**.
+- Verified SIWC-only isolation in run #783: Antigravity metadata regression and Antigravity ACP integration/runtime/CLI steps were **skipped**; Android runtime build, auth smoke, NDK/Gradle/APK build, APK verification and uploads were **skipped**. No Antigravity component was used or built for ChatGPT; no APK was produced.
+- Follow-up to failed run #781 / `48649193371`: its test exposed that an explicit account switch could overwrite the existing verified client binding with a pending new binding. Commit `9aa769e8bf9ee7549586e8a318e66de81d83681f` corrected preservation of the saved binding; run #783 confirms the reconnect/account-switch regression now passes. For a first registration with no prior binding, pending issued-client persistence and restart recovery both pass. This supersedes the earlier overly broad note that all explicit `newAccount` attempts should persist over an existing binding.
+- Earlier callback fingerprint regression remains green from run #779; now also green in #783. Raw OAuth `state` is never written to diagnostics; only SHA-256 fingerprints are emitted.
+- Root cause of the original live token endpoint `invalid_grant` is **still not established**. The fingerprint tests prove local stale/current-state handling in the simulated same-tab retry; they do not prove which state the real phone/browser sent. Live ChatGPT inference, streaming, cancellation and quota attribution remain unverified.
+- No APK build/install, device task, account/credential change, region/timezone/network/VPN change, or Codex request was made.
+- Next: inspect current read-only phone evidence and the exact token-endpoint diagnostic fields available there; do not claim new fingerprints exist on the installed R34 app unless the logs prove it. Continue source-level investigation of the initial `invalid_grant` independently of the retry callback fix.
+
