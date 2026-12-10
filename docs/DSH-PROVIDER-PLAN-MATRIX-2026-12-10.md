@@ -1,3 +1,11 @@
+# UPDATE 2026-12-10 20:17Z — Gemini route reclassification
+
+Google's official consumer-account deprecation (effective 2026-06-18) states Gemini CLI and Gemini Code Assist stopped serving consumer Gemini Code Assist Individual, Google AI Pro and Google AI Ultra accounts, and Login with Google was removed; users are directed to Antigravity: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals. The 2026-12-09 third-party coding-agent pilot is restricted to Google AI Ultra and named eligible apps; Google AI Plus and DSH are excluded: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/.
+
+**Updated Gemini status:** Free and AI Plus account-plan inference through Gemini CLI consumer OAuth is not a viable route after deprecation. AI Ultra partner pilot is not available to AI Plus and DSH is not an eligible app. Antigravity OAuth remains Antigravity entitlement/backend, not independent AI Plus. Gemini API key / Vertex remain separate developer billing and are not substitutes. **Independent Google AI Plus inference in DSH: technical blocker; no verified route.** Detailed audit: [docs/session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md](session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md).
+
+---
+
 # DSH — матрица провайдер × тариф
 Дата базового среза: 2026-12-10
 Рабочая ветка: `dsh-go-russian-integration`
