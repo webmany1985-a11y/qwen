@@ -4346,3 +4346,20 @@ This correction does NOT create a supported non-Antigravity route for AI Plus. G
 ## 2026-12-10 — Antigravity availability list confirms BY gate
 
 Current official Google Antigravity FAQ says Antigravity is unavailable outside its published country list; Belarus is not listed among the supported European countries. The user's latest ACP FetchConfig response explicitly detected BY and returned `PERMISSION_DENIED / location not eligible`. This aligns the observed server refusal with the published country availability policy; it is not an OAuth account-selection problem. Source: https://antigravity.google/docs/faq/ (section “What is Google Antigravity’s geographical availability?”). Do not alter the user's region, VPN, network, or device settings; do not bypass the service gate. Only Google can change service availability or correct a mistaken account-country classification through its official support process.
+
+
+## 2026-12-10 — Active direction: universal account-plan runtimes across providers
+
+This user-approved direction supersedes older single-Gemini-only framing: investigate Gemini, Qwen, Claude, ChatGPT, and DeepSeek using the user's own account authorization and the quota/entitlement of that account's plan, including Free tiers where they actually exist. Do not silently substitute developer API keys, separate API billing, or Cloud billing.
+
+Important distinction: a plan-backed official inference endpoint is not the same as API-key billing. OpenAI SIWC is an example: it uses the public Responses endpoint with a plan-authorized OAuth token, not an API key. If the requirement is literally no inference endpoints at all, only unmodified official CLI/agent runtimes are candidates; identity OAuth alone cannot generate model output.
+
+A new detailed research and implementation plan is in `DSH-ACCOUNT-PLAN-UNIVERSAL-ADAPTER-RESEARCH-2026-12-10.md`. It records:
+- ChatGPT: existing `openai-siwc` already implements OpenAI's dynamic-registration/PKCE plan-sharing scopes; debug it against the current spec. Separately evaluate official Codex app-server for ChatGPT Free/Go and paid plans.
+- Qwen: current official Qwen Code OAuth supports Qwen Plus/Pro, not the discontinued Free OAuth tier; `qwen --acp` is a stable integration boundary.
+- Claude: native Claude Code OAuth covers Free and paid subscriptions; keep login inside the unmodified CLI and evaluate its stream-json subprocess protocol. Product hosting terms need a separate prerequisite check.
+- Gemini: keep official Antigravity ACP; AI Plus/Free baseline quota exists but prior device logs showed both quota exhaustion and a BY location gate. Do not turn Antigravity credentials into a generic token proxy.
+- DeepSeek: existing official Harness account route uses account auth, but default model services require prepayment to DeepSeek Open Platform; do not describe it as the free DeepSeek consumer Chat plan.
+- Architecture: local DSH Account Runtime Gateway with adapters for ACP, Codex app-server JSON-RPC, Claude CLI stream-json, OpenAI SIWC, and the existing DeepSeek account route. No universal token conversion; each provider retains its own issuer, audience, scopes, login and quota semantics.
+
+Immediate next work: source-level differential audit of `openai-siwc` and existing Codex/Claude launchers, then a mock-tested generic ACP child adapter using Qwen Code as the first new provider. No phone-side changes or APK installation are authorized by this direction.
