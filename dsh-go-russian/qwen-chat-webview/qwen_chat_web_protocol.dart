@@ -40,7 +40,7 @@ class QwenChatWebProtocol {
       if (item is! Map) {
         throw const FormatException('each message must be an object');
       }
-      final role = item['role']?.toString();
+      final role = item['role']?.toString() ?? '';
       if (role != 'system' &&
           role != 'developer' &&
           role != 'user' &&
