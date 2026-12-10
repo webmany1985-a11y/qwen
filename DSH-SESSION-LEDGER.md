@@ -830,3 +830,14 @@ The direct OAuth-token-to-runtime approach is now explicitly in scope for techni
 Исключены подмены: Gemini Developer API/AI Studio API key, Vertex billing, Antigravity quota и другой тариф. Регион/VPN/сетевые/аккаунтные настройки не менять; APK без явного согласия не устанавливать. Значения токенов не печатать, не логировать, не коммитить и не включать в диагностику.
 
 Документация с полной целью и техническим планом внесена в DSH-PROJECT-CONTEXT.md и docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md. Эта запись фиксирует постановку задачи, а не подтверждает, что целевой AI Plus backend уже найден или реализован.
+
+
+## 2026-12-10 — Проверен официальный статус Google AI Plus token pass-through
+
+Сверены первичные источники Google: Gemini CLI FAQ запрещает сторонним приложениям извлекать/piggyback OAuth для доступа к backend services и предупреждает о suspension/termination; Antigravity FAQ запрещает использовать Antigravity OAuth entitlements вне официального runtime и repurpose harness как raw inference proxy; официальный Ultra partner pilot, объявленный 2026-12-09, явно исключает AI Plus и Pro и работает только для списка партнёрских приложений. Google AI Developers Forum также отвечает, что официального third-party API для потребительской подписочной квоты нет; AI Studio web allowance и Cloud API billing — отдельные продукты.
+
+Ссылки: https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md ; https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md ; https://antigravity.google/docs/faq/ ; https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/ ; https://discuss.ai.google.dev/t/question-official-way-for-a-third-party-desktop-app-to-use-a-users-google-ai-pro-ultra-subscription-with-gemini/199349 .
+
+Вывод: текущий файл antigravity-oauth-token и прямой adapter обслуживают Antigravity, а не AI Plus. Adapter обращается к daily-cloudcode-pa.googleapis.com, вызывает loadCodeAssist/streamGenerateContent и передаёт ideType ANTIGRAVITY. Его тесты доказывают только Antigravity inference. Такой путь не достигает поставленной цели и его нельзя публиковать как AI Plus integration. Не расширять raw OAuth reuse через Gemini CLI/Antigravity; оставить эксперимент неактивным/изолированным, сохранить официальный ACP baseline отдельно. Цель пользователя не меняется; статус — BLOCKED BY NO SUPPORTED GOOGLE AI PLUS THIRD-PARTY AUTHORIZATION INTERFACE, ожидать официальную программу или отдельное решение пользователя о другом биллинге.
+
+Отдельный CI fix: workflow #746 run 48566943184 commit 9e423625b83b543fbef09af114384d184c3ac20c прошёл 131 upstream tests, затем упал из-за неверной цепочки RUNTIME_REVISION r15->r18, после чего следующий patch ожидал r17. Исправлено commit 87e377293b7f8d9459c3856a9811eec56b76dedf (r15->r17); повторные validation workflows запущены, ожидают результата.
