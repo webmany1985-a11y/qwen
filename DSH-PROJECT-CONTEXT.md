@@ -4178,3 +4178,7 @@ This is the current controlling instruction for the Gemini work and supersedes n
 
 ### Updated engineering conclusion
 R34 likely reached Antigravity's Google-account-backed baseline quota path, and the 429 likely reflects the shared weekly Free/AI Plus cohort; however, server logs do not prove which plan tier was recognized. The separate 403 BY is an independent hard eligibility blocker for the current server-detected location. Therefore the next work is not to blindly rewrite OAuth or raise request timeouts: verify the current entitlement/region classification and quota from safe official surfaces, audit whether the existing DSH ACP wrapper conforms to supported ACP use, and make the UI clearly distinguish authentication, geo eligibility, quota exhaustion, and successful inference. Keep user location/account/VPN unchanged unless user explicitly authorizes a correction process.
+
+
+## Dedicated Gemini continuation document
+The controlling Gemini/Google AI Plus goal, R34 root-cause evidence, Google entitlement/policy research, route assessment, and next engineering checklist are also maintained in `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md`. Read it together with this file and `DSH-SESSION-LEDGER.md` before continuing.
