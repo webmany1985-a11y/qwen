@@ -192,11 +192,12 @@ The local gateway should not expose a network listener by default. First impleme
 
 ## Implementation order
 
-1. **Freeze baseline and audit all existing provider paths.** Record exact package versions, current auth status, runtime entry points, and the difference between `openai-codex`, `openai-siwc`, `anthropic`, `deepseek-account`, and Antigravity ACP. No phone-side state changes.
-2. **ChatGPT.** Differential-audit the existing SIWC implementation against current OpenAI docs; isolate region/network failures from callback, PKCE, client registration, and refresh bugs. Separately prototype Codex app-server as the account-native Free/paid runtime.
-3. **Qwen Chat.** Keep blocked until an official permitted third-party interface for the Free consumer account exists. Do not implement Qwen Code/Serve as a substitute; do not use consumer web cookies, private endpoints, browser automation, WebView, or API billing.
-4. **Claude.** Evaluate the unmodified official Claude Code stream-json adapter only after resolving the Commercial Terms prerequisite; verify Free and paid entitlements separately.
-5. **DeepSeek.** Separate consumer Free Chat from the existing Harness account route, which is tied to prepaid Open Platform balance. Do not treat it as consumer Free inference.
+1. **Freeze baseline and audit all existing provider paths.** Record exact package versions, current auth status, runtime entry points, and distinguish `openai-siwc`, `openai-codex` (excluded), `anthropic`, `deepseek-account`, and Antigravity ACP. No phone-side state changes.
+2. **Gemini.** Complete official Antigravity ACP source/runtime checks, DSH MCP round-trip, cross-provider history, and then real generation/stream/cancel/quota attribution only when service eligibility and quota permit. Do not use a raw token proxy or bypass region gates.
+3. **ChatGPT Free.** Continue the dedicated SIWC path and verify Free-plan inference entitlement and quota attribution. Do not switch to Codex or consume Codex allowance.
+4. **Qwen Chat Free.** Keep blocked until Qwen publishes an official permitted third-party interface for its Free consumer account. Do not implement Qwen Code/Serve as a substitute; do not use consumer web cookies, private endpoints, browser automation, WebView, or API billing.
+5. **Claude.** Evaluate the unmodified official Claude Code stream-json adapter only after resolving the Commercial Terms prerequisite; verify Free and paid entitlements separately.
+6. **DeepSeek.** Separate consumer Free Chat from the existing Harness account route, which is tied to prepaid Open Platform balance. Do not treat it as consumer Free inference.
 7. **Consolidate.** Once at least two native account runtimes pass end-to-end tests, extract the common Account Runtime Gateway contract and add the optional local API façade only if needed.
 
 ## Acceptance criteria per provider
