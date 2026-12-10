@@ -899,3 +899,16 @@ CI: ACP syntax validation #112 (run 48570160521) SUCCESS, including exact packag
 ## 2026-12-10 — Прямая официальная документация AI Studio уточняет границу подписки
 
 Открыта официальная документация Google AI Plans: https://ai.google.dev/gemini-api/docs/google-ai-plans . В ней прямо сказано: подписочные преимущества Google AI для developer usage доступны только в веб-интерфейсе Google AI Studio; прямое использование Gemini API, в том числе из внешних приложений, управляется отдельно через API keys/Cloud Billing. В таблице AI Studio subscription quota перечислены Free, AI Pro и AI Ultra; AI Plus не указан. Документация также говорит, что для API production usage нужны API keys и отдельное Cloud Billing. Это первичный источник, снимающий двусмысленность: обычный OAuth Google Account не переносит AI Studio/Gemini Apps subscription quota в DSH.
+
+
+## 2026-12-10 14:49Z — Проверка OAuth runtime isolation и CI #749
+
+- Повторно проверен HEAD ветки: `e83a579cac03bae8e11528f430d2e843fa8ba512`, commit message `[runtime-only] remove unsupported direct Antigravity token proxy from DSH runtime`.
+- Сравнение с parent `0aa52dac96ef7750ee567235e2e3abd500108783`: изменён только `dsh-go-russian/scripts/apply-antigravity-acp.py` (+4/-50). Убрано копирование `antigravity-oauth-token-store.mjs` и `antigravity-oauth-adapter.mjs` в runtime, удалён import `AntigravityOAuthAdapter`, регистрация provider `antigravity-oauth`, команда `antigravity-oauth-probe` и dispose hook. Эти два исходных файла пока остаются в репозитории как исторический эксперимент, но патчер больше не включает их в runtime и исключил их из runtime identity hash.
+- Проверено, что оставшийся `smoke-antigravity-oauth-file-store.mjs` проверяет переменные окружения официального Antigravity CLI для изолированного file storage/browser handoff; он не импортирует token-store и не доказывает прямое чтение токена DSH.
+- Проверка ACP syntax workflow #112, run `48570160521`, job `149235687615`: SUCCESS; все 11 рабочих шагов завершены, включая Flutter source analysis.
+- Pinned compaction inspection #115, run `48572092607`: SUCCESS.
+- Apply workflow #749, run `48572092569`, commit `e83a579...`: шаги до provider diagnostics прошли; step 20 unified provider diagnostics SUCCESS; step 21 Russian localization regression был IN_PROGRESS при последней проверке. Job `149242572027`. Шаги интеграции ACP/runtime build ещё pending; APK packaging для этого [runtime-only] commit намеренно пропускается условиями workflow. Предыдущий apply #747 был SKIPPED, потому что commit не содержал разрешающего marker/dispatch event.
+- Ни один новый APK пока не собран. Не путать успешные source tests #112/#115 с runtime build, APK build или тестом на телефоне.
+- Google-account архитектура: существующий `/antigravity-login` уже открывает официальный Google account OAuth внутри Antigravity CLI ACP, но inference backend остаётся Antigravity. Удаление прямого token proxy устраняет недопустимое повторное использование credentials; оно не меняет entitlement/region backend.
+- Следующий шаг: дождаться полного результата #749 и проверить packaged runtime artifacts/manifest; затем исправить любые regressions. После этого отдельно определить допустимый путь APK build и не называть его AI Plus entitlement solution без доказанного backend entitlement.
