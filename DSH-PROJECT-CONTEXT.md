@@ -4182,3 +4182,11 @@ R34 likely reached Antigravity's Google-account-backed baseline quota path, and 
 
 ## Dedicated Gemini continuation document
 The controlling Gemini/Google AI Plus goal, R34 root-cause evidence, Google entitlement/policy research, route assessment, and next engineering checklist are also maintained in `docs/GEMINI-GOOGLE-AI-PLUS-IMPLEMENTATION.md`. Read it together with this file and `DSH-SESSION-LEDGER.md` before continuing.
+
+
+### 2026-12-10 — уточнение по моделям и квоте Google AI Plus в Antigravity
+Официальная таблица моделей https://antigravity.google/docs/models/ и планы https://antigravity.google/docs/plans/ конкретизируют entitlement:
+- Для группы **Free & Google AI Plus** доступен Gemini 4 Hydrogen; Gemini 3.8 Flash был указан как доступный только до 30 ноября 2026 года, то есть на текущую дату 10 декабря он уже не входит в актуальный список Plus.
+- Gemini 4 Neon и Gemini 4 Carbon требуют оплаченный Google AI Pro (или Ultra); Orchestrator также не входит в AI Plus. AI Plus и Free делят одну недельную квоту Antigravity. Поэтому Plus не даёт в Antigravity более высокую квоту, чем Free, и не даёт перечисленные Pro/Ultra модели.
+- Для DSH с AI Plus целевая модель в Antigravity должна быть Gemini 4 Hydrogen/server-default; не показывать пользователю недоступные Pro/Ultra модели, если ACP каталог их неожиданно рекламирует. Сначала подтвердить фактическую структуру model selector на pinned CLI/аккаунте, затем при необходимости добавить entitlement-aware filtering без жёсткой привязки к устаревающим именам.
+- Это объясняет, почему Google AI Plus как подписка может быть активна, но Antigravity отвечает `Individual quota reached`: Plus quota weekly and shared with Free. Нельзя ожидать Pro-like 5-hour refresh или overage credits от AI Plus.
