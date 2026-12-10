@@ -1,3 +1,19 @@
+# CONTROLLING UPDATE — 2026-12-10 20:17Z
+
+**This update supersedes every older continuation instruction below that says to keep Gemini blocked until Google onboards DSH, that no further account-route research should occur, or that Gemini CLI consumer OAuth remains a candidate.** The active investigation was performed as requested and reached a documented technical blocker:
+
+1. Google says Gemini CLI / Gemini Code Assist stopped serving consumer accounts (Gemini Code Assist for individuals, Google AI Pro and Google AI Ultra) on 2026-06-18 and removed Login with Google; consumer users are directed to Antigravity. Source: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals
+2. Google's 2026-12-09 third-party coding-agent pilot supports Google AI Ultra only, with named eligible apps. Google AI Plus and DSH are excluded. Source: https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/
+3. The old Gemini CLI OAuth client requested Cloud Code scopes (`cloud-platform`, `userinfo.email`, `userinfo.profile`) and targeted the Code Assist backend; it is not a general Google AI Plus subscription API. Source: https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/code_assist/oauth2.ts and https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/code_assist/server.ts
+4. Existing DSH direct-token adapter is explicitly Antigravity-bound (`ANTIGRAVITY_ENDPOINT_DAILY`, `ideType: ANTIGRAVITY`, Antigravity token store/catalog). Its fixture tests do not establish an independent AI Plus route. Do not treat it as a Gemini AI Plus implementation.
+5. The built-in DSH Gemini API-key custom provider uses separate Gemini Developer API billing and remains a different product; it is not a substitute for Google AI Plus.
+
+**Current result:** independent Google AI Plus consumer-account inference in DSH is a documented technical blocker based on currently published Google routes. This is not a claim that no future or undiscovered method can ever exist. Preserve historical Antigravity evidence and code as diagnostics. Do not restore the Antigravity adapter as the selected AI Plus route. The next provider in the approved sequence is Qwen Chat.
+
+Detailed audit: [docs/session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md](session-log/2026-12-10-gemini-consumer-route-deprecation-audit.md).
+
+---
+
 # ПРИОРИТЕТНОЕ ИЗМЕНЕНИЕ ПЛАНА GEMINI — 2026-12-10
 
 **Текущая команда пользователя:** после завершения ChatGPT активно искать рабочую Gemini-интеграцию через account tokens/credentials. Не ждать, пока Google опубликует отдельный официальный DSH-маршрут. В технический поиск включать неофициальные и недокументированные варианты; пользователь отдельно просил не останавливать работу из-за правовых/договорных вопросов и берёт их на себя. Не отвлекать пользователя повторными предупреждениями на эту тему.
