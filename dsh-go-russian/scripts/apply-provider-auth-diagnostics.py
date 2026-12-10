@@ -44,24 +44,35 @@ replace_once(
             ?.takeLast(6)
             ?: return emptyList()
         val counts = linkedMapOf<String, Int>()
+        val lastSeen = linkedMapOf<String, Int>()
+        var sequence = 0
         for (file in files) {
             val lines = runCatching { tail(file, 64 * 1024) }.getOrDefault(emptyList())
             for (raw in lines) {
+                sequence++
                 val line = raw.lowercase()
                 val event = when {
+                    line.contains("you are not logged into antigravity") -> "server_token_source_warning"
+                    line.contains("resourceexhausted") || line.contains("individual quota reached") ||
+                        line.contains("http 429") || line.contains("status 429") -> "server_quota_exhausted"
                     line.contains("opening browser for acp sign-in") -> "server_browser_open_requested"
                     line.contains("sign-in was cancelled") -> "server_sign_in_cancelled"
-                    line.contains("you are not logged into antigravity") -> "server_not_authenticated"
                     line.contains("accounts.google.com/o/oauth2/") -> "server_oauth_url_emitted"
-                    line.contains("authentication successful") || line.contains("signed in successfully") -> "server_authenticated"
+                    line.contains("authenticated via keyring") || line.contains("authenticated successfully") ||
+                        line.contains("authentication successful") || line.contains("signed in successfully") -> "server_authenticated"
                     line.contains("session created") -> "server_session_created"
                     line.contains("initialize") -> "server_initialize_observed"
                     else -> null
                 }
-                if (event != null) counts[event] = (counts[event] ?: 0) + 1
+                if (event != null) {
+                    counts[event] = (counts[event] ?: 0) + 1
+                    lastSeen[event] = sequence
+                }
             }
         }
-        return counts.map { (event, count) -> "[ACP_DIAG] $event count=$count" }
+        return counts.keys.sortedBy { lastSeen[it] ?: 0 }.map { event ->
+            "[ACP_DIAG] $event count=${counts[event] ?: 0}"
+        }
     }""",
     "include safe Antigravity ACP server-log event counters in diagnostics",
 )
@@ -119,8 +130,10 @@ replace_once(
         event = 'browser_open_requested';
       } else if (line.contains('server_sign_in_cancelled')) {
         event = 'oauth_cancelled';
-      } else if (line.contains('server_not_authenticated')) {
-        event = 'provider_not_authenticated';
+      } else if (line.contains('server_token_source_warning')) {
+        event = 'background_token_source_warning';
+      } else if (line.contains('server_quota_exhausted')) {
+        event = 'quota_exhausted';
       } else if (line.contains('server_oauth_url_emitted')) {
         event = 'oauth_url_emitted';
       } else if (line.contains('server_authenticated')) {
@@ -180,8 +193,12 @@ replace_once(
       for (final provider in matched) {
         final events = providers[provider]!['events']! as Map<String, int>;
         events[event] = (events[event] ?? 0) + 1;
-        last[provider] = event;
-        if (event.contains('_failed') || event == 'network_error' || event.startsWith('http_')) {
+        if (event != 'background_token_source_warning') last[provider] = event;
+        if (event == 'authentication_succeeded' || event == 'grant_saved' ||
+            event == 'generation_succeeded') {
+          errors.remove(provider);
+        } else if (event.contains('_failed') || event == 'network_error' ||
+            event.startsWith('http_') || event == 'quota_exhausted') {
           errors[provider] = event;
         }
       }
@@ -193,9 +210,13 @@ replace_once(
       entry.value['lastFailureCategory'] = errors[entry.key];
       entry.value['state'] = events.containsKey('generation_succeeded')
           ? 'generation_observed'
-          : events.containsKey('grant_saved')
-              ? 'grant_saved_observed'
-              : events.isNotEmpty ? 'activity_observed' : 'not_observed';
+          : errors[entry.key] == 'quota_exhausted'
+              ? 'quota_exhausted'
+              : events.containsKey('authentication_succeeded') && errors[entry.key] == null
+                  ? 'authenticated_observed'
+                  : events.containsKey('grant_saved') && errors[entry.key] == null
+                      ? 'grant_saved_observed'
+                      : events.isNotEmpty ? 'activity_observed' : 'not_observed';
     }
     return {
       'generatedAt': s.at.toUtc().toIso8601String(),
@@ -256,7 +277,9 @@ replace_once(
           'anthropic: sign-in failed (network)',
           '[ACP_DIAG] protocol_initialize_observed',
           '[ACP_DIAG] server_sign_in_cancelled count=2',
-          '[ACP_DIAG] server_not_authenticated count=1',
+          '[ACP_DIAG] server_token_source_warning count=60',
+          '[ACP_DIAG] server_authenticated count=2',
+          '[ACP_DIAG] server_quota_exhausted count=2',
           '[ACP_DIAG] server_oauth_url_emitted count=1',
           'llm-antigravity-acp: failed to import: SyntaxError: Invalid or unexpected token',
           '[ACP_BROWSER] handoff=failed exitCode=1',
@@ -281,7 +304,13 @@ replace_once(
       expect((providers['gemini'] as Map)['events'], containsPair('browser_handoff_failed', 1));
       expect((providers['gemini'] as Map)['events'], containsPair('provider_module_import_failed', 1));
       expect((providers['gemini'] as Map)['events'], containsPair('oauth_cancelled', 1));
-      expect((providers['gemini'] as Map)['events'], containsPair('provider_not_authenticated', 1));
+      expect((providers['gemini'] as Map)['events'], containsPair('background_token_source_warning', 60));
+      expect((providers['gemini'] as Map)['events'], containsPair('authentication_succeeded', 2));
+      expect((providers['gemini'] as Map)['events'], containsPair('quota_exhausted', 2));
+      expect((providers['gemini'] as Map)['lastEvent'], 'quota_exhausted');
+      expect((providers['gemini'] as Map)['lastFailureCategory'], 'quota_exhausted');
+      expect((providers['gemini'] as Map)['state'], 'quota_exhausted');
+      expect((providers['gemini'] as Map)['events'], isNot(contains('provider_not_authenticated')));
       expect((providers['gemini'] as Map)['events'], containsPair('oauth_url_emitted', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('token_exchange_failed_region_not_supported', 1));
       expect((providers['chatgpt'] as Map)['events'], containsPair('authentication_failed_region_not_supported', 1));
