@@ -79,3 +79,13 @@ Google's Dec 9 2026 AI Ultra pilot is the first-party documented consumer-subscr
 Conclusion: do not ship the direct Antigravity token adapter as an AI Plus feature. Keep the official unmodified CLI through ACP as a separate supported integration baseline, with its entitlement/geo restrictions intact. The direct token adapter remains a negative research experiment and should be removed/disabled before any release APK unless a Google-supported AI Plus integration is documented. This addendum is a technical/policy comparison, not legal advice.
 
 Primary sources: https://antigravity.google/docs/faq/ ; https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/faq.md ; https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md ; https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/ .
+
+
+## CORRECTION — ACP UI permission is not permission to use Antigravity as a DSH model backend (2026-12-11)
+
+The 2026-12-09 Google support clarification on the Antigravity forum explicitly distinguishes a permitted whole-task Antigravity agent/subagent from a prohibited raw model gateway driving an external agent loop. The DSH implementation described above keeps DSH as UI/history owner, replays cross-provider history and uses ACP as the DSH model backend. It therefore must not be treated as an approved Gemini model-provider architecture.
+
+The older conclusion that the source looked structurally like an ACP UI wrapper was too broad. It only established that the Google binary remained unmodified and Google OAuth credentials were not copied into a DSH HTTP inference proxy. It did not establish that DSH's outer model loop and cross-provider history replay were permitted. The new primary-source clarification supersedes that interpretation:
+https://discuss.ai.google.dev/t/does-the-updated-antigravity-tos-permit-magpie-s-acp-based-integration-with-external-coding-agents/208315
+
+A future standalone DSH ACP screen could only be evaluated as an interactive ACP v1 client where the human directly authors prompts and Antigravity owns its agent history/tools. It must not be exposed as an OpenAI-compatible model provider or receive DSH's external conversation history/system prompt/tool loop. The observed BY eligibility denial remains a separate live blocker. The production workflow has been changed so the Antigravity provider and token-adapter files are not packaged; see docs/session-log/2026-12-11-gemini-account-route-final-audit.md.

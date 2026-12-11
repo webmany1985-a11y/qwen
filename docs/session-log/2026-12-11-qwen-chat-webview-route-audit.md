@@ -55,3 +55,13 @@ This is a candidate architecture only. No DSH source was changed in this audit, 
 - QwenCloud/ModelStudio: developer billing, not a consumer-plan substitute.
 
 Next implementation increment: add a DSH-native, loopback-only WebView bridge proof of concept with manual login, visible page, dynamic UI model discovery, true SSE, cancellation and explicit capability/usage status. First add source tests and a focused CI run; build one APK only after the package of changes is complete. Do not install it or alter the phone without explicit user approval.
+
+
+## CORRECTION — visible Qwen WebView gateway is research-only, not an implementation candidate (2026-12-11)
+
+The earlier recommendation for a DSH WebView + DOM/SSE bridge is superseded. The inspected yuga-hashimoto/qwen-chat-gateway automates the Qwen Chat UI and extracts generated model text from the page. Qwen's current Usage Policy expressly lists reverse engineering and model scraping among prohibited attempts to bypass safeguards/restrictions:
+https://chat.qwen.ai/legal-agreement/usage-policy
+
+Therefore do not implement that gateway's DOM extraction or automated response relay in DSH. The MIT license of the wrapper does not override Qwen's service policy. A plain user-operated browser surface that does not read/extract model output is a different product surface, not a DSH inference provider.
+
+The Qwen Chat Free product and mobile-app paid tiers remain detected, but no permitted DSH account-based inference route has been verified. Qwen Code/Serve remains a separate product and is not a substitute. Developer API billing is also separate from consumer Chat quota. Continue researching Qwen Chat for a documented/authorized account route; do not use private inference endpoints, browser-session scraping, model-output DOM extraction, or copied session credentials.

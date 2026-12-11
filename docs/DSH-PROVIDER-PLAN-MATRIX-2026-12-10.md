@@ -147,3 +147,20 @@ A visible-browser candidate was inspected: yuga-hashimoto/qwen-chat-gateway main
 DSH Android already has webview_flutter, JavaScriptChannel support and an OpenAI-compatible custom-provider transport. A DSH-native WebView + loopback HTTP/SSE bridge is technically plausible, provided the WebView remains user-visible for sign-in/challenges, session cookies never leave the WebView, the local server binds only to 127.0.0.1 with a random local bearer, and no stealth/CAPTCHA/WAF bypass or private web API is used.
 
 **Current Qwen evidence:** Free Chat product and a public visitor catalog snapshot are detected; paid mobile-app tiers are detected but web entitlement linkage is unverified; Qwen Chat DSH inference is not implemented. WebView bridge, live model picker, streaming, cancellation, session/history and quota attribution remain unverified. Full source audit: docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md.
+
+
+---
+
+## 2026-12-11 — Gemini route correction and Qwen WebView candidate rejection
+
+### Gemini
+Google's 2026-12-09 support clarification distinguishes a permitted human-driven interactive ACP client from using Antigravity as a raw model gateway for an external agent loop. The existing DSH ACP integration keeps DSH as conversation/history owner, replays cross-provider history, and uses ACP as the DSH model backend; it is therefore not the route to ship as a DSH Gemini model provider. The official FAQ/Terms permit an unmodified ACP UI wrapper but prohibit the raw-model-proxy architecture.
+
+The user's historical device evidence remains HTTP 403 PERMISSION_DENIED with detected location BY, plus a separate HTTP 429 Individual quota reached. Belarus is absent from the current Antigravity availability list. These results do not prove a successful generation and must not be bypassed by changing region/VPN/network/device settings.
+
+Google AI Ultra has a separate third-party pilot, but only eligible named partner apps may use their own official sign-in. DSH is not listed, and another partner's OAuth client/credentials must not be reused. AI Plus/Pro are not eligible for this pilot. Gemini API keys/Vertex remain separate developer billing, not consumer-plan quota.
+
+**Current DSH Gemini status:** no verified direct consumer-plan model provider; official Antigravity interactive ACP remains a distinct possible agent surface only in supported regions and under direct human control. The default release workflow has been corrected to exclude the Antigravity ACP provider and token adapter from production runtime packaging; a new CI run must pass before that exclusion is considered verified. Full audit: docs/session-log/2026-12-11-gemini-account-route-final-audit.md.
+
+### Qwen Chat
+The previously proposed Qwen WebView DOM/SSE bridge is now marked research-only and rejected for implementation: the inspected gateway automates the Qwen Chat UI and extracts model output, while Qwen's Usage Policy lists model scraping/reverse engineering as prohibited. Qwen Chat Free and paid mobile-app tiers remain detected, but the web entitlement linkage and a permitted DSH account-inference route remain unverified. Continue researching an authorized route; do not implement DOM scraping or private web inference calls.

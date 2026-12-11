@@ -1,4 +1,4 @@
-# DSH Go 1.4.1 ARM64 packaging workflow: ACP 0.3.8, provider diagnostics, and SIWC checks.
+# DSH Go 1.4.1 ARM64 packaging workflow: provider diagnostics and SIWC checks. Antigravity ACP remains validation-only and is not shipped as a Gemini model backend.
 name: DSH Go — применение русской локализации
 
 on:
@@ -484,24 +484,6 @@ jobs:
           test/settings/chat_suggestions_test.dart
           test/tavern/tavern_session_usage_test.dart
 
-      - name: Integrate official Antigravity ACP Android provider
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m py_compile localization/dsh-go-russian/scripts/apply-antigravity-acp.py
-          python localization/dsh-go-russian/scripts/apply-antigravity-acp.py upstream
-          mkdir -p upstream/runtime/tests upstream/runtime/scripts
-          cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-file-store.mjs upstream/runtime/tests/
-          cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-token-store.mjs upstream/runtime/tests/
-          cp localization/dsh-go-russian/tests/smoke-antigravity-oauth-adapter.mjs upstream/runtime/tests/
-          cp localization/dsh-go-russian/scripts/antigravity-oauth-token-store.mjs upstream/runtime/scripts/
-          cp localization/dsh-go-russian/scripts/antigravity-oauth-adapter.mjs upstream/runtime/scripts/
-          node --check upstream/runtime/scripts/antigravity-oauth-adapter.mjs
-          node --check upstream/runtime/tests/smoke-antigravity-oauth-adapter.mjs
-          bash -n upstream/runtime/build-runtime.sh
-          python3 -m py_compile upstream/runtime/lib/rtbuild.py
-
       - name: Upload integrated source tree
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         uses: actions/upload-artifact@v4
@@ -527,214 +509,38 @@ jobs:
         run: runtime/build-runtime.sh arm64-v8a
         timeout-minutes: 60
 
-      - name: Verify Antigravity ACP provider in Android runtime
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
+      # The consumer Antigravity ACP adapter is not a DSH model backend.
+      # Keep its synthetic protocol tests in antigravity-acp-validate.yml only.
+      - name: Ensure Antigravity model-provider runtime is excluded
+        if: \${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, pathlib, re, struct, tarfile
-          manifest_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/manifest.json")
-          manifest = json.loads(manifest_path.read_text())
-          if not manifest.get("runtimeVersion", "").startswith("r34-dsh0.2.2-rc.1-"):
-              raise SystemExit("runtime manifest does not identify the r34 Gemini ACP 0.3.8 recipe")
-          if manifest.get("antigravityAcp") != "0.3.8":
-              raise SystemExit("runtime manifest does not pin Antigravity ACP 0.3.8")
-          if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
-              raise SystemExit("runtime manifest does not identify destination-aware Gemini compaction routing")
-          if manifest.get("antigravityCli") != "1.5.27":
-              raise SystemExit("runtime manifest does not pin official Antigravity CLI 1.5.27")
-          required_upgrade_paths = {"usr/local/bin/xdg-open", "root/.gemini/config/agents/dsh-chat/agent.md", "opt/dsh"}
-          upgrade_path_list = manifest.get("upgrade", {}).get("paths", [])
-          upgrade_paths = set(upgrade_path_list)
-          expected_engine_suffix = [
-              "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
-              "usr/local/bin/npx", "usr/local/bin/corepack", "usr/local/bin/pnpm",
-              "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
-              "usr/local/bin/xdg-open", "root/.gemini/config/agents/dsh-chat/agent.md",
-          ]
-          if upgrade_path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
-              raise SystemExit("runtime engine-upgrade path order differs from Android ENGINE_PATHS")
-          if not required_upgrade_paths.issubset(upgrade_paths):
-              raise SystemExit(f"runtime engine-upgrade manifest omits ACP agent/browser paths: {sorted(required_upgrade_paths - upgrade_paths)}")
-          engine_upgrade_source = pathlib.Path("app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
-          engine_paths_match = re.search(r"internal val ENGINE_PATHS = listOf\((.*?)\n\)", engine_upgrade_source, re.S)
-          if not engine_paths_match:
-              raise SystemExit("Android ENGINE_PATHS declaration is missing")
-          android_engine_paths = re.findall(r'"([^"]+)"', engine_paths_match.group(1))
-          if upgrade_path_list != android_engine_paths:
-              raise SystemExit("runtime upgrade paths do not exactly match Android ENGINE_PATHS")
-          if not required_upgrade_paths.issubset(set(android_engine_paths)):
-              raise SystemExit("Android ENGINE_PATHS omits the ACP chat-agent or browser handoff path")
-          archive_path = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz")
-          with tarfile.open(archive_path, "r:xz") as archive:
-              def read(name):
-                  item = archive.extractfile(name)
-                  if item is None:
-                      raise SystemExit(f"missing runtime entry: {name}")
-                  return item.read()
-              package = json.loads(read("opt/dsh/node_modules/dsh-antigravity-acp/package.json"))
-              if package.get("version") != "0.3.8":
-                  raise SystemExit("wrong Antigravity ACP package in rootfs")
-              cli_elf = read("opt/dsh/antigravity-cli/antigravity")[:64]
-              if len(cli_elf) < 20 or cli_elf[:4] != bytes((127, 69, 76, 70)) or cli_elf[4] != 2 or struct.unpack_from("<H", cli_elf, 18)[0] != 183:
-                  raise SystemExit("official agy CLI is not an ELF64 AArch64 executable")
-              adapter = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/adapter.js").decode()
-              if "async beginLogin(signal)" not in adapter or "async finishLogin(signal)" not in adapter:
-                  raise SystemExit("two-phase Google login methods are missing from the packaged Antigravity adapter")
-              if "await client.selectThinkingLevel(session.sessionId, configOptions, options.reasoningEffort, options.signal)" not in adapter:
-                  raise SystemExit("adapter stream does not forward DSH reasoningEffort to ACP thought_level")
-              if "Gemini — проверить доступ" not in adapter:
-                  raise SystemExit("Gemini service-access verification placeholder is missing")
-              for marker in (
-                  "this.serviceAccessVerified = false",
-                  "this.serviceAccessVerified = true",
-                  "this.pendingCatalog = []",
-                  "const resolvedModel = this.serviceAccessVerified ? model : SERVER_DEFAULT",
-              ):
-                  if marker not in adapter:
-                      raise SystemExit(f"missing Gemini service-access gate marker: {marker}")
-              if "this.client.newSession(this.lifetime.signal, false)" in adapter:
-                  raise SystemExit("eager ACP session start during model discovery is still present")
-              client = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/client.js").decode()
-              installer = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/acp/installer.js").decode()
-              config = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/config.js").decode()
-              index = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/index.js").decode()
-              sessions = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/mcp/sessions.js").decode()
-              bridge = read("opt/dsh/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js").decode()
-              for marker in (
-                  "agentName",
-                  "this.agentName ? ['--agent', this.agentName]",
-                  "new AcpClient(config, runtime, warn, 'dsh-chat')",
-                  "new AcpClient(this.config, this.runtime, this.warn, 'dsh-chat')",
-                  "const borrowed = undefined;\n        const client = this.client;",
-              ):
-                  if marker not in client and marker not in adapter:
-                      raise SystemExit(f"missing custom ACP agent selection marker: {marker}")
-              for marker in (
-                  "createHash('sha256')",
-                  "mcpToolName(tool.name)",
-                  "new AcpClient(this.config, this.runtime, this.notify, agentName)",
-                  "name: ' + agentName",
-                  "tools:",
-                  "commandExecutionPolicy: off",
-              ):
-                  if marker not in sessions:
-                      raise SystemExit(f"missing DSH MCP-only agent marker: {marker}")
-              if "t.mcpName === candidate" not in bridge:
-                  raise SystemExit("packaged DSH MCP bridge cannot recognize ACP tool names without optional metadata")
-              for marker in (
-                  "[ACP_DIAG] failure stage=", "diagnostics()", "stage=oauth_authenticate",
-                  "oauth_url_emitted", "browser_fallback_start", "browser_url_received",
-                  "DSH_ACP_BROWSER_URL_FILE: this.browserUrlFile",
-                  "async beginLogin(signal)", "async waitForBrowserUrl(signal)",
-                  "async finishLogin(signal)", "ACP_BROWSER_URL_MISSING",
-                  "ACP_CANCEL_FAILED", "cancelFailure: this.lastCancelFailure ?? null",
-                  "[ACP_DIAG] cancel_failed code=ACP_CANCEL_FAILED", "async selectThinkingLevel",
-              ):
-                  if marker not in client:
-                      raise SystemExit(f"missing ACP client diagnostic/environment marker: {marker}")
-              if "OFFICIAL_SHA256" not in installer or "hash.digest('hex')" not in installer:
-                  raise SystemExit("ACP 0.3.8 official-server SHA-256 verification is missing")
-              for marker in (
-                  "reasoningEffort: o.reasoningEffort ?? null",
-                  "await client.selectThinkingLevel(session.sessionId, configOptions, o.reasoningEffort, b.controller.signal)",
-                  "if (b.cleanup)", "pending.resolve(unavailable())", "ACP_TOOL_TIMEOUT",
-                  "b.trustedAcpIds.add(u.toolCallId)", "b.trustedAcpIds.has(u.toolCallId)",
-              ):
-                  if marker not in sessions:
-                      raise SystemExit(f"missing MCP tool lifecycle/reasoning marker: {marker}")
-              if "this.onCall({" not in bridge or "const candidate = typeof call.name === 'string' ? call.name : call.title;" not in bridge:
-                  raise SystemExit("MCP bridge tool-call dispatch/ownership matching is incomplete")
-              if "default(3600000)" not in config:
-                  raise SystemExit("extended official server installation timeout is missing")
-              if "requestTimeoutMs: z.natural().default(120000)" not in config:
-                  raise SystemExit("extended Android ACP startup timeout is missing")
-              if "await adapter.beginLogin(signal)" not in index or "await adapter.finishLogin(signal)" not in index:
-                  raise SystemExit("Google login must use the app-mediated ACP browser handoff")
-              if "await adapter.listModels(resolved.provider)" not in index:
-                  raise SystemExit("Google login must refresh the provider model catalog")
-              patch = read("etc/dsh-app/dsh-web.patch.yml").decode()
-              for marker in ("llm-antigravity-acp", "antigravity-acp", "server-default", "/opt/dsh/antigravity-cli/antigravity", "autoInstall: false", "toolPolicy: bridge", "- acp"):
-                  if marker not in patch:
-                      raise SystemExit(f"missing Cordis provider row: {marker}")
-              opener = read("usr/local/bin/xdg-open").decode()
-              required_opener_markers = (
-                  "DSH_ACP_BROWSER_URL_FILE",
-                  "umask 077",
-                  "https://accounts.google.com/*",
-                  "dsh-android-browser-handoff.log",
-                  "event=url_queued",
-                  "event=missing_target",
-                  "event=write_failed",
-              )
-              missing_opener_markers = [marker for marker in required_opener_markers if marker not in opener]
-              if missing_opener_markers:
-                  raise SystemExit(f"Android browser handoff environment/diagnostics missing: {missing_opener_markers}")
-              if "[ACP_BROWSER]" not in client or "browserHandoff:" not in client:
-                  raise SystemExit("sanitized ACP browser handoff diagnostics are missing")
-              if "AGY_CLI_DISABLE_AUTO_UPDATE: '1'" not in client:
-                  raise SystemExit("official agy CLI auto-update is not disabled in ACP subprocess env")
-          print("ANTIGRAVITY_ACP_ROOTFS_OK package=0.3.8 cli=1.5.27 http_mcp=bridge")
-          PY
-
-      - name: Smoke-test Android browser shim without launching a browser
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
-        working-directory: upstream
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - "$RUNNER_TEMP/xdg-open-android-smoke" <<'PY'
-          import pathlib, sys, tarfile
-          archive = pathlib.Path("runtime/out/arm64-v8a/assets/runtime/rootfs-arm64-v8a.tar.xz")
+          import json, pathlib, tarfile
+          runtime = pathlib.Path("runtime/out/arm64-v8a/assets/runtime")
+          manifest = json.loads((runtime / "manifest.json").read_text(encoding="utf-8"))
+          for key in ("antigravityAcp", "antigravityCli"):
+              if manifest.get(key):
+                  raise SystemExit(f"release runtime must not declare {key}: {manifest[key]}")
+          archive = runtime / manifest["rootfs"]
+          forbidden = []
           with tarfile.open(archive, "r:xz") as rootfs:
-              item = rootfs.extractfile("usr/local/bin/xdg-open")
-              if item is None:
-                  raise SystemExit("packaged Android xdg-open shim is missing")
-              pathlib.Path(sys.argv[1]).write_bytes(item.read())
-          print("ANDROID_BROWSER_SHIM_EXTRACTED")
+              for member in rootfs:
+                  name = member.name.removeprefix("./").rstrip("/")
+                  if (
+                      name == "opt/dsh/antigravity-cli/antigravity"
+                      or name.startswith("opt/dsh/node_modules/dsh-antigravity-acp")
+                      or "antigravity-oauth-adapter" in name
+                      or "antigravity-oauth-token-store" in name
+                      or name.startswith("root/.gemini/config/agents/dsh-chat")
+                  ):
+                      forbidden.append(name)
+          if forbidden:
+              raise SystemExit("unsupported Antigravity model-provider files found in release rootfs: " + ", ".join(sorted(forbidden)))
+          print("ANTIGRAVITY_MODEL_PROVIDER_EXCLUDED_OK")
           PY
-          node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-android-browser-shim.mjs" "$RUNNER_TEMP/xdg-open-android-smoke"
-
-      - name: Smoke-test official Antigravity CLI ACP initialization
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') }}
-        working-directory: upstream
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          version=1.5.27
-          archive="$RUNNER_TEMP/agy_cli_linux_x64.tar.gz"
-          release_json="$RUNNER_TEMP/agy-cli-release.json"
-          cli_dir="$RUNNER_TEMP/agy-cli-x64"
-          curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 \
-            -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/tags/$version" -o "$release_json"
-          sha="$(python3 - "$release_json" "$version" agy_cli_linux_x64.tar.gz <<'PY'
-          import json, re, sys
-          release = json.load(open(sys.argv[1], encoding="utf-8"))
-          version, asset_name = sys.argv[2:]
-          if release.get("tag_name") != version or release.get("draft") or release.get("prerelease"):
-              raise SystemExit("unexpected official Antigravity CLI release metadata")
-          asset = next((item for item in release.get("assets", []) if item.get("name") == asset_name), None)
-          match = re.fullmatch(r"sha256:([0-9a-f]{64})", (asset or {}).get("digest") or "")
-          if not match:
-              raise SystemExit(f"GitHub release API has no SHA-256 digest for {asset_name}")
-          print(match.group(1))
-          PY
-          )"
-          curl -fL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 "https://github.com/google-antigravity/antigravity-cli/releases/download/$version/agy_cli_linux_x64.tar.gz" -o "$archive"
-          echo "$sha  $archive" | sha256sum -c -
-          mkdir -p "$cli_dir"
-          tar -xzf "$archive" -C "$cli_dir" --no-same-owner
-          agy_bin="$(find "$cli_dir" \( -type f -o -type l \) -name antigravity -print -quit)"
-          test -n "$agy_bin"
-          chmod 0755 "$agy_bin"
-          "$agy_bin" --version | grep -F "$version"
-          AGY_CLI_DISABLE_AUTO_UPDATE=1 node "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/smoke-agy-acp.mjs" "$agy_bin"
 
       - name: Install host-architecture DSH for auth smoke
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
@@ -915,90 +721,6 @@ jobs:
           fi
           echo "Running Android regression suite: :app:$TASK"
           ./gradlew ":app:$TASK" --no-daemon
-
-      - name: Verify packaged ACP browser handoff runtime
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[qwen-integration]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
-        working-directory: upstream
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import hashlib, io, json, lzma, pathlib, re, tarfile, zipfile
-          apk = pathlib.Path("app/build/app/outputs/flutter-apk/app-arm64-release.apk")
-          required_upgrade_paths = {"usr/local/bin/xdg-open", "root/.gemini/config/agents/dsh-chat/agent.md", "opt/dsh"}
-          required_rootfs_files = {"usr/local/bin/xdg-open", "root/.gemini/config/agents/dsh-chat/agent.md", "opt/dsh/antigravity-cli/antigravity", "opt/dsh/node_modules/dsh-antigravity-acp/dist/mcp/bridge.js", "etc/dsh-app/dsh-web.patch.yml"}
-          with zipfile.ZipFile(apk) as bundle:
-              manifest = json.loads(bundle.read("assets/runtime/manifest.json"))
-              version = manifest.get("runtimeVersion", "")
-              if not version.startswith("r34-dsh0.2.2-rc.1-"):
-                  raise SystemExit(f"unexpected packaged runtime version: {version}")
-              if manifest.get("antigravityAcp") != "0.3.8":
-                  raise SystemExit("packaged runtime manifest does not identify Antigravity ACP 0.3.8")
-              if manifest.get("compactionSwitchRoute") != "gemini-destination-v1":
-                  raise SystemExit("packaged runtime does not identify destination-aware Gemini compaction routing")
-              if manifest.get("antigravityCli") != "1.5.27":
-                  raise SystemExit("packaged runtime manifest omits official Antigravity CLI 1.5.27")
-              path_list = manifest.get("upgrade", {}).get("paths", [])
-              engine_source = pathlib.Path("app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/EngineUpgrade.kt").read_text()
-              engine_paths_match = re.search(r"internal val ENGINE_PATHS = listOf\((.*?)\n\)", engine_source, re.S)
-              if not engine_paths_match:
-                  raise SystemExit("packaged APK validation cannot find Android ENGINE_PATHS")
-              android_engine_paths = re.findall(r'"([^"]+)"', engine_paths_match.group(1))
-              if path_list != android_engine_paths:
-                  raise SystemExit("packaged upgrade paths do not exactly match Android ENGINE_PATHS")
-              paths = set(path_list)
-              expected_engine_suffix = [
-                  "usr/local/bin/dsh", "usr/local/bin/node", "usr/local/bin/npm",
-                  "usr/local/bin/npx", "usr/local/bin/corepack", "usr/local/bin/pnpm",
-                  "usr/local/bin/pnpx", "usr/local/bin/pn", "usr/local/bin/pnx",
-                  "usr/local/bin/xdg-open", "root/.gemini/config/agents/dsh-chat/agent.md",
-              ]
-              if path_list[-len(expected_engine_suffix):] != expected_engine_suffix:
-                  raise SystemExit("packaged engine-upgrade path order differs from Android ENGINE_PATHS")
-              if not required_upgrade_paths.issubset(paths):
-                  raise SystemExit(f"packaged upgrade descriptor omits ACP agent/runtime paths: {sorted(required_upgrade_paths - paths)}")
-              asset = "assets/runtime/" + manifest["rootfs"]
-              payload = bundle.read(asset)
-              digest = hashlib.sha256(payload).hexdigest()
-              if digest != manifest["rootfsSha256"]:
-                  raise SystemExit("packaged rootfs SHA-256 does not match manifest")
-              found = {}
-              runtime_info_bytes = None
-              patch_config = None
-              with tarfile.open(fileobj=lzma.LZMAFile(io.BytesIO(payload)), mode="r|") as archive:
-                  for member in archive:
-                      if member.name == "etc/dsh-app/runtime.json":
-                          runtime_info_bytes = archive.extractfile(member).read()
-                      if member.name == "etc/dsh-app/dsh-web.patch.yml":
-                          patch_config = archive.extractfile(member).read().decode("utf-8")
-                      if member.name in required_rootfs_files:
-                          found[member.name] = member
-                          if member.name == "usr/local/bin/xdg-open":
-                              content = archive.extractfile(member).read().decode("utf-8")
-                              for marker in ("DSH_ACP_BROWSER_URL_FILE", "umask 077", "https://accounts.google.com/*", "event=url_queued"):
-                                  if marker not in content:
-                                      raise SystemExit("packaged private Google URL handoff is missing: " + marker)
-                          if member.name == "root/.gemini/config/agents/dsh-chat/agent.md":
-                              content = archive.extractfile(member).read().decode("utf-8")
-                              for marker in ("name: dsh-chat", "tools: []", "mainAgent: true", "subagent: false", "commandExecutionPolicy: off"):
-                                  if marker not in content:
-                                      raise SystemExit("packaged DSH chat agent is missing: " + marker)
-              if runtime_info_bytes is None:
-                  raise SystemExit("packaged rootfs omits etc/dsh-app/runtime.json")
-              runtime_info = json.loads(runtime_info_bytes)
-              if runtime_info.get("runtimeVersion") != version or runtime_info.get("upgrade") != manifest.get("upgrade"):
-                  raise SystemExit("packaged rootfs runtime.json does not exactly match APK manifest")
-              if not patch_config or "toolPolicy: bridge" not in patch_config:
-                  raise SystemExit("packaged APK does not enable the authenticated DSH HTTP MCP bridge")
-              if set(found) != required_rootfs_files:
-                  raise SystemExit(f"packaged rootfs omits ACP handoff entries: {sorted(required_rootfs_files - set(found))}")
-              if not found["usr/local/bin/xdg-open"].isfile() or found["usr/local/bin/xdg-open"].mode & 0o111 == 0:
-                  raise SystemExit("packaged xdg-open is not an executable regular file")
-              cli_member = found["opt/dsh/antigravity-cli/antigravity"]
-              if not (cli_member.isfile() or cli_member.issym()) or cli_member.mode & 0o111 == 0:
-                  raise SystemExit("packaged official Antigravity CLI is not executable")
-          print(f"APK_ACP_BROWSER_HANDOFF_OK runtimeVersion={version} rootfsSha256={digest}")
-          PY
 
       - name: Verify APK and calculate SHA-256
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
