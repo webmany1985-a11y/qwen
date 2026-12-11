@@ -1627,3 +1627,17 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Added a new CI step in commit `82ce321907fb12a1dc1612c39fad1c1e09030a96` to probe POM and binary/AAR integrity for four representative Maven Central dependencies on Aliyun Central and Google Cloud Storage Maven Central. This is diagnostic only and will establish which mirror actually contains the missing modules before changing Gradle repository policy.
 - No APK artifact was produced by #853; no device changes or installation occurred.
 - Next: inspect the new mirror probe output; if mirrors contain the artifacts, fix the Gradle repository selection/ownership so these modules resolve through them; if a mirror lacks an artifact, use a validated alternative mirror. Keep direct Maven Central as last fallback only, then rebuild and verify the full APK gates.
+
+
+## 2026-12-11 — Root cause of Maven mirror bypass and settings-mode fix
+
+- Inspected the exact pinned upstream files:
+  - `app/android/settings.gradle.kts` declares plugin repositories and only conditionally adds Aliyun mirrors when `DSH_MAVEN_MIRRORS != 0`.
+  - `app/android/build.gradle.kts` declares normal dependency repositories inside `allprojects { repositories { ... } }`; the Aliyun mirrors are also conditional, followed by `google()`, `mavenCentral()`, and JitPack.
+- CI sets `DSH_MAVEN_MIRRORS=0`, so the upstream project-level repository list contains Google Maven, direct Maven Central, and JitPack, but no Aliyun Central mirror.
+- The CI init script had added Aliyun Central and Google Cloud Maven Central only to `settings.dependencyResolutionManagement.repositories`. It had not selected a settings-preferred repository mode. Gradle's default `RepositoriesMode.PREFER_PROJECT` makes project-level repositories override settings-level repositories. This exactly explains why normal dependency failures named `repo.maven.apache.org` even though mirrors appeared in the injected settings list. Verified against Gradle's official documentation: `https://docs.gradle.org/current/userguide/securing_repositories.html` and `https://docs.gradle.org/current/userguide/centralizing_repositories.html`.
+- Corrected the init script in commit `3775b0bc68453666d788c4eb0a2941eba906c334`: explicitly set `RepositoriesMode.PREFER_SETTINGS`; keep Aliyun Google, Aliyun Central, Google Cloud Storage Maven Central, Google endpoints, and Aliyun Gradle Plugin in the settings repository list; preserve JitPack for upstream `libadb-android`; retain direct `mavenCentral()` only as the last fallback.
+- This is a confirmed configuration root cause and a committed fix, but its build effect remains unverified until a new CI run resolves dependencies.
+- Workflow #854 / `48765609740`, job `149916421222`, head `82ce321907fb12a1dc1612c39fad1c1e09030a96` is still running the preceding diagnostic and will probe four Maven Central artifacts on Aliyun Central and Google Cloud Storage.
+- Workflow #855 / `48765874893`, job `149917325334`, was triggered by the settings-mode fix commit and is in progress.
+- Next: use #854 probe results to verify mirror artifact availability, then inspect #855's Gradle resolution trace/build outcome. No APK is yet confirmed and no device was modified.
