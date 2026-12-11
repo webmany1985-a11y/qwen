@@ -370,3 +370,15 @@ The first runtime build completed, but the added contract test initially failed 
 - Detailed evidence: `docs/session-log/2026-12-11-chatgpt-post-consent-fresh-archive.md` (commit `91ec71c0ca940ba5d09fde095003d42b178f0336`).
 - No source/test/build/APK/device/account/plan/settings changes during the phone poll. No further diagnostic APK is warranted; do not repeat the same authorization attempt.
 - Next: preserve fail-closed inference scopes; keep Free plan-use blocker documented; continue only independent source review of ChatGPT. Plus/Pro live inference, streaming, cancellation, sessions and quota attribution remain unverified.
+
+## 2026-12-11 — заменить HTML-навигацию SIWC retry на native HTTP redirect
+
+- Исходная точка перед изменением: `9da39dc71af0689fc03bf7c2cb991c591d228de4` (branch HEAD был повторно проверен перед созданием патчей; source-patch series имел 114 файлов).
+- Наблюдение: свежий device archive `dsh-go-diagnostics-20261211-211746.zip` подтверждает, что после двух token-exchange HTTP 400 `invalid_grant` DSH отдавал retry HTML, response finish фиксировался, но следующий callback не появлялся. Это не доказывает первопричину, но показывает зависимость перехода от meta-refresh/JavaScript.
+- Изменения: patch `0108-siwc-retry-html-navigation-fallback.patch` теперь оставляет retry ответу status `302`, проверяет `Content-Type: text/plain` и отсутствие HTML/JS навигации. Patch `0109-siwc-single-http-redirect-for-retry.patch` фиксирует комментарий о native HTTP redirect. В runtime OAuth exchange, scopes, token parsing и fail-closed entitlement guard не вносились изменения.
+- Commits: `5d6f2e3584a0efdcf73c49712fbae8cb0e172671` (0108), `c8112ea5269aef722928772a58ecb0d066151248` (0109), `04c6299a434615c60df1ab05c0c7d73a228c5d2a` (test marker), `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a` (исправлен hunk count).
+- Неудачная проверка: workflow #867 / `48870204181` на SHA `04c6299a434615c60df1ab05c0c7d73a228c5d2a` завершился failure на patch 0108:12, `corrupt patch`; причина — неверный unified-diff hunk count (объявлено 6/8 вместо фактических 5/7 строк). Исправлено в `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a`, hunk count теперь 5/7.
+- Workflow #868 / `48870310244` запущен tests-only по marker `[siwc-tests]` на SHA `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a`; на момент записи queued/in progress, результат patch application и тестов ещё не получен.
+- APK не собирался и не устанавливался; телефон, аккаунт, тариф, сеть и настройки не менялись.
+- Статус: изменение patch series внесено, но не подтверждено CI; live Android callback и inference не подтверждены. Не объявлять исправленным до успешного CI и отдельной проверки на устройстве.
+- Следующий шаг: дождаться #868; при успехе проверить Node 22/24 SIWC, Flutter diagnostics/localization; при ошибке прочитать точный log и исправить выявленный дефект. После зелёного CI — подготовить production APK по плану, без установки на устройство.
