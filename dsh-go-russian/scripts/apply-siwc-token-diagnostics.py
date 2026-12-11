@@ -189,31 +189,14 @@ replace_once(
 replace_once(
     oauth,
     """function redirectReply(res, url) {
-  // Keep this as a renderable 200 HTML response; a 303 body is not executed.
-  const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-  const scriptTarget = JSON.stringify(url).replace(/</g, '\\\\u003c')
-  const page = '<!doctype html><html><head><meta charset="utf-8">' +
-    '<meta name="referrer" content="no-referrer">' +
-    '<meta http-equiv="refresh" content="0;url=' + target + '">' +
-    '<title>Continue ChatGPT authorization</title></head><body>' +
-    '<p>Continuing ChatGPT authorization.</p><p><a href="' + target + '">Continue</a></p>' +
-    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
-  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
+  // Use native HTTP redirect so browser navigation does not depend on page scripts.
+  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
 }""",
     """function redirectReply(res, url) {
-  const target = url.replace(/[&"<>]/g, (character) => ({
-    '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;',
-  })[character])
-  const scriptTarget = JSON.stringify(url).replace(/</g, '\\\\u003c')
-  const page = '<!doctype html><html><head><meta charset="utf-8">' +
-    '<meta name="referrer" content="no-referrer">' +
-    '<meta http-equiv="refresh" content="0;url=' + target + '">' +
-    '<title>Continue ChatGPT authorization</title></head><body>' +
-    '<p>Continuing ChatGPT authorization.</p><p><a href="' + target + '">Continue</a></p>' +
-    '<script>window.location.replace(' + scriptTarget + ')</script></body></html>'
-  reply(res, 200, page, { 'Content-Type': 'text/html; charset=utf-8' })
+  // Use native HTTP redirect so browser navigation does not depend on page scripts.
+  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
 }""",
-    "provide HTML fallback for same-tab OAuth retry",
+    "verify native HTTP redirect for same-tab OAuth retry",
 )
 
 replace_once(
@@ -238,14 +221,9 @@ test = """test('token endpoint diagnostics retain only status, error shape, code
       auths.push(first)
       browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
-        assert.equal(firstReply.status, 200)
-        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))
-        assert.equal(firstReply.headers.location, undefined)
-        assert.ok(firstReply.text.includes('http-equiv=\"refresh\"'))
-        assert.ok(firstReply.text.includes('<a href='))
-        const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
-        assert.ok(navigation, 'retry page must include a script navigation fallback')
-        const retry = new URL(JSON.parse(navigation[1]))
+        assert.equal(firstReply.status, 302)
+        assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
+        const retry = new URL(firstReply.headers.location)
         auths.push(retry)
         await hit(callbackOf(retry, {}))
       })()
@@ -275,14 +253,9 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
       auths.push(first)
       browserFlow = (async () => {
         const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
-        assert.equal(firstReply.status, 200)
-        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))
-        assert.equal(firstReply.headers.location, undefined)
-        assert.ok(firstReply.text.includes('http-equiv=\"refresh\"'))
-        assert.ok(firstReply.text.includes('<a href='))
-        const navigation = firstReply.text.match(/window\\.location\\.replace\\((.+?)\\)<\\/script>/)
-        assert.ok(navigation, 'retry page must include a script navigation fallback')
-        const retry = new URL(JSON.parse(navigation[1]))
+        assert.equal(firstReply.status, 302)
+        assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
+        const retry = new URL(firstReply.headers.location)
         auths.push(retry)
         const secondReply = await hit(callbackOf(retry, {}))
         assert.equal(secondReply.status, 200)
@@ -298,7 +271,11 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
 
 """
 
-test += "test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session', async () => {\n  const diagnostics = []\n  const auths = []\n  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })\n  let browserFlow\n  await assert.rejects(f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const first = new URL(url)\n      auths.push(first)\n      browserFlow = (async () => {\n        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))\n        assert.equal(firstReply.status, 200)\n        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))\n        assert.equal(firstReply.headers.location, undefined)\n        const navigationStart = firstReply.text.indexOf('window.location.replace(')\n        assert.notEqual(navigationStart, -1, 'retry response must navigate the same browser tab')\n        const targetStart = navigationStart + 'window.location.replace('.length\n        const navigationEnd = firstReply.text.indexOf(')</script>', targetStart)\n        assert.notEqual(navigationEnd, -1, 'retry response must contain a complete navigation target')\n        const retry = new URL(JSON.parse(firstReply.text.slice(targetStart, navigationEnd)))\n        auths.push(retry)\n        assert.equal(retry.searchParams.get('redirect_uri'), first.searchParams.get('redirect_uri'))\n        const staleState = first.searchParams.get('state')\n        const staleReply = await hit(callbackOf(retry, { state: staleState, client_id: CLIENT }))\n        assert.equal(staleReply.status, 400, 'stale first-attempt state must not consume the retry listener')\n        const acceptedReply = await hit(callbackOf(retry, {}))\n        assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')\n      })()\n    },\n  }), { code: 'siwc_invalid_grant' })\n  await browserFlow\n  assert.equal(auths.length, 2)\n  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')\n  const first = fingerprint(auths[0])\n  const retry = fingerprint(auths[1])\n  assert.notEqual(first, retry)\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))\n  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))\n  assert.ok(diagnostics.includes('callback_retry_redirect'))\n  assert.equal(f.calls.length, 2)\n})\n\n"
+test += "test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session', async () => {\n  const diagnostics = []\n  const auths = []\n  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })\n  let browserFlow\n  await assert.rejects(f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const first = new URL(url)\n      auths.push(first)\n      browserFlow = (async () => {\n        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
+        assert.equal(firstReply.status, 302)
+        assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
+        const retry = new URL(firstReply.headers.location)
+        auths.push(retry)\n        assert.equal(retry.searchParams.get('redirect_uri'), first.searchParams.get('redirect_uri'))\n        const staleState = first.searchParams.get('state')\n        const staleReply = await hit(callbackOf(retry, { state: staleState, client_id: CLIENT }))\n        assert.equal(staleReply.status, 400, 'stale first-attempt state must not consume the retry listener')\n        const acceptedReply = await hit(callbackOf(retry, {}))\n        assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')\n      })()\n    },\n  }), { code: 'siwc_invalid_grant' })\n  await browserFlow\n  assert.equal(auths.length, 2)\n  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')\n  const first = fingerprint(auths[0])\n  const retry = fingerprint(auths[1])\n  assert.notEqual(first, retry)\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))\n  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))\n  assert.ok(diagnostics.includes('callback_retry_redirect'))\n  assert.equal(f.calls.length, 2)\n})\n\n"
 test += """test('region rejection diagnostics retain safe HTTP status and request ID', async () => {
   const diagnostics = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
@@ -383,7 +360,7 @@ source = source.replace(
 )
 tests.write_text(source)
 
-for marker in ("id_token_hint", "login_hint", 'http-equiv="refresh"', "window.location.replace(", '<a href="'):
+for marker in ("id_token_hint", "login_hint", "reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })"):
     if marker not in oauth.read_text():
         raise SystemExit(f"missing SIWC reauthorization/retry marker: {marker}")
 print("SIWC safe token endpoint diagnostics applied and source/test anchors verified.")
