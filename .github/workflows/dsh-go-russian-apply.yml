@@ -44,6 +44,7 @@ jobs:
       NOTO_CJK_UPSTREAM_COMMIT: f8d157532fbfaeda587e826d4cd5b21a49186f7c
       NOTO_EMOJI_VERSION: v2.051
       DSH_MAVEN_MIRRORS: "0"
+      GRADLE_OPTS: "-Dorg.gradle.logging.level=info"
       DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
       DSH_QWEN_SUBSCRIPTION_ENABLED: ${{ contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
     steps:
@@ -693,14 +694,22 @@ jobs:
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           path="com/android/tools/build/gradle/9.1.0/gradle-9.1.0.pom"
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
           for base in \
             "https://maven.google.com" \
             "https://dl.google.com/dl/android/maven2" \
             "https://maven.aliyun.com/repository/google"; do
-            code=$(curl -L -sS -o /dev/null -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$path" || true)
-            echo "AGP_MIRROR_PROBE $base status=$code"
+            code=$(curl -L -sS -o "$tmp" -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$path" || true)
+            if [ "$code" = "200" ] && grep -q '<project' "$tmp" && grep -q '<artifactId>gradle</artifactId>' "$tmp"; then
+              echo "AGP_MIRROR_PROBE $base status=200 pom=valid"
+            else
+              echo "AGP_MIRROR_PROBE $base status=$code pom=invalid-or-unavailable"
+              head -c 240 "$tmp" | tr '\n' ' '
+              echo
+            fi
           done
 
       - name: Build release arm64 APK with transient-network retries
