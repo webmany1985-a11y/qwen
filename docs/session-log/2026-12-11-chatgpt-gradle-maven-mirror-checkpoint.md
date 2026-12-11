@@ -109,3 +109,13 @@ Immediate technical objective: produce a diagnostic side-by-side ARM64 APK conta
 - Upstream source artifact ID `16516163598` (456,971,878 bytes) uploaded successfully.
 - Branch HEAD advanced through documentation-only commits after run trigger; #857 remains pinned to SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`.
 - No APK from #857 is confirmed yet. #854 remains a separately verified candidate from the prior SHA; no device installation or account login occurred.
+
+
+## Final result — corrected run #857 succeeded and produced ARM64 APK
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`; overall job conclusion SUCCESS, completed 2026-12-11T11:49:14Z.
+- Confirmed root cause of #855: `RepositoriesMode.PREFER_SETTINGS` suppressed Flutter Gradle plugin's project-level SDK Maven repository, so `io.flutter:arm64_v8a_release` and `io.flutter:flutter_embedding_release` were unresolved. Corrective commit `22e0b90cfc137db988d07fb687debb3b60023108` enabled upstream project-level Aliyun mirrors and removed the repository mode override. #857 logs explicitly show successful downloads from `https://storage.googleapis.com/download.flutter.io` and `BUILD SUCCESSFUL`.
+- Runtime build and contract passed: 16 managed paths; `usr/local/bin/xdg-open` present. Host DSH/AuthBridge smoke passed. Android runtime engine-upgrade regression passed.
+- Release APK built (229.3 MB), SHA-256 `0c052e646b0e52b8b9e6f0e9b874a2aa219d73405615955b3ac878a2b964381c`. SIWC source payload and retry handler verified inside APK with hashes recorded in the session ledger. APK artifact upload passed.
+- Artifact ID `16518866818`, ZIP digest `sha256:c8e5d4c7db19098177f1eec661273a820b57eb6d745e409ae6b8fc97bd42ac0f`, direct artifact URL `https://github.com/webmany1985-a11y/qwen/actions/runs/48772834116/artifacts/16518866818`.
+- Diagnostic-only build correctly skipped direct release publication. No device installation, ChatGPT sign-in or model request. Thus CI packaging is confirmed; live SIWC token exchange, account entitlement, model generation and streaming are still open.
