@@ -1884,3 +1884,12 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - #863 failure (corrupt patch at line 35 due stale hunk count) remains preserved; #864 is the corrected successful run.
 - Progress append commit: `b621928c8155c92e1f0b1b508d72d5f9128d6f76`.
 - Next: verify current HEAD, exact changed paths and read-back of both journals; then continue ChatGPT source audit without another APK build. Live Plus/Pro generation and all streaming/session/quota E2E checks remain open.
+
+
+## 2026-12-11 — post-consent-screen device ZIP poll queued
+
+- Inspected phone-channel branch `webmany1985-a11y/telefon-kanal` main at `df45d16af339492021b5f4232c4276753762df48`; no newer poll result than the 16:39Z prior task was present.
+- Created task `dsh-chatgpt-after-consent-screen-readonly-20261211-1848` at `ochered/20261211T184800Z-dsh-chatgpt-after-consent-screen-readonly.json`; task commit `3987c45479009d11a6bb5870918c7793b2771195`, blob `4f3d380036cb8176bbb80364b310365d508c0bfe`. Re-read the task file and verified `menyaet=false`.
+- Bounded task reads latest ZIP metadata/hash/integrity, safe summary fields and event names only. No login, install, settings change, app-data mutation or secret extraction.
+- Progress append commit: `7d2105211961941db76fc3f4840b8bf2bf02af3c`.
+- Next: match the result by task ID in `gotovo/`; if archive predates screenshots, callback result remains unknown. No repeated authorization attempt requested.
