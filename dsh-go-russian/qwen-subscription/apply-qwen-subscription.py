@@ -36,6 +36,7 @@ def bridge(root):
 """    for (const id of Object.keys(PROVIDERS)) {
       if (id === QWEN_PROVIDER) {
         const qwen = this.#qwen()
+        if (!qwen) continue
         let status = { signedIn: false }
         if (qwen) {
           try { status = await qwen.status({ refreshProfile: true }) }
