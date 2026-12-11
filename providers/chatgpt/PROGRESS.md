@@ -50,3 +50,12 @@
 - Workflow: marker `[diagnostic-apk]` запускает ARM64 runtime/APK build и upload artifact; не публикует GitHub Release (для публикации нужен отдельный `[final-apk]`). Build script использует `--side`, package suffix `.test`, свежий build-minute versionCode. Предыдущий run #772 подтвердил `PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED`, но его APK не использовать: тот run включал старую Antigravity integration. В новом candidate workflow проверяет исключение Antigravity из release rootfs. Установка и любые действия с телефоном не выполняются.
 - Неудачная попытка: generic GitHub fetch для URL приватного `telefon-kanal` вернул HTTP 400 `GitHub Fetch URL is not an allowed public GitHub repository or search endpoint`; нужный результат получен через доступный GitHub connector.
 - Следующий шаг: запустить один `[diagnostic-apk]` build с текущим ChatGPT source; проверить полный workflow, APK SHA-256, package/versionCode, подпись и наличие SIWC state/token diagnostics. После сборки предоставить артефакт для пользовательской проверки; не устанавливать APK и не менять устройство без явного согласия.
+
+
+## 2026-12-11 — Installed retry source audit
+
+- Read-only phone audit confirms installed app versionCode `12101931` still contains HTTP 303 + `Location` and a meta-refresh-only body; it lacks the tested JS fallback and manual Continue link. This explains the missing second callback on the old installed runtime, not the first token endpoint `invalid_grant`.
+- Current source fix: HTTP 200 HTML, meta refresh, `window.location.replace`, visible Continue link, no Location header. CI #771 (`48642829089`, commit `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`) passed Node 22/24 SIWC tests, provider diagnostics, patch application and localization; APK build was skipped.
+- Current HEAD `c4acbfb4eda166f3a4d2d3e610240905daa23123` differs from tested code-bearing commit `6a7c8b94b8e7f0b14a0776bc6784ab703207d4d1` only by documentation commits.
+- Initial HTTP 400 `invalid_grant` remains unclassified. Next: add APK content assertions for the corrected retry handler, build an R35 side-by-side artifact only, do not install or publish a direct release.
+- Full evidence and correction of the earlier commit description: `docs/session-log/2026-12-11-chatgpt-siwc-installed-runtime-audit.md`.
