@@ -1789,3 +1789,12 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - First focused device extraction failed because `python3` is unavailable in device shell; corrected by using grep/unzip only. No device data/settings changed. No APK built or installed during this audit.
 - Current official OpenAI docs checked: SIWC Quickstart says eligible Plus/Pro plan use for open-source clients; identity-only uses `openid profile email`; Help Center says anyone can sign in but plan use requires eligible Go/Plus/Pro/Business in supported apps; Errors & Recovery distinguishes plan/region 403 from OAuth code-exchange `invalid_grant`. Free plan inference is not eligible/documented for this route, but this does not prove it caused the separate 400. Identity-only DSH UX is not implemented. Sources are linked in the new session log.
 - Detailed checkpoint: `docs/session-log/2026-12-11-chatgpt-post-update-device-diagnostics.md`. Next: read-only design review of identity-only Free sign-in; wait for/obtain a fresh post-update callback-bearing attempt before judging retry behavior. No further diagnostic APK build.
+
+
+## 2026-12-11T16:31Z — ChatGPT identity-only Free path design review
+
+- Read-only review of the #862 packaged OAuth/AuthBridge source (artifact SHA-256 `fcfec5c0602460149599e154b2009fea0ea5c101c0212cfa644999211f2d9da6`; build source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`). No source/test/build/device changes.
+- Effective OAuth `SCOPE` is fixed to identity plus plan-use scopes. `parseTokenSet()` requires an access token and expiry; `accountStatus()` only reports signed-in for a token grant; identity-only ID-token response/state is not implemented. `access()` correctly fails closed when plan scopes are missing. Bridge status already exports `signedIn` and `planEnabled`.
+- If identity-only sign-in is desired, it must be an explicit separate flow (identity scopes only), distinct persisted identity record, ID-token verification, `signedIn=true/planEnabled=false`, inference route disabled, safe sign-out, and tests. Do not silently downgrade scopes after `invalid_grant`.
+- This does not enable Free model inference and does not explain the historical HTTP 400 `invalid_grant`. No code changes made. Design note: `docs/session-log/2026-12-11-chatgpt-identity-only-design-review.md`.
+- Next: use the latest device ZIP poll to see whether a new post-update callback-bearing attempt exists; otherwise keep the retry-flow result unverified. No more diagnostic APK builds.
