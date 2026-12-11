@@ -219,3 +219,13 @@ The first runtime build completed, but the added contract test initially failed 
 - #861 (run 48790308202, SHA 01a95f3fe7f52275174c6f81ce00ad831751fb50) failed at \`:gradle:compileKotlin\` after three retries because Maven Central returned HTTP 429 for Kotlin 2.2.21 / Kotlin Gradle Plugin 2.0.0 / kotlinx serialization.
 - Mirror probes returned valid HTTP 200 artifacts. Confirmed cause: Flutter 3.47.7's included Gradle build uses settings-level \`FAIL_ON_PROJECT_REPOS\` and only Google Maven + Maven Central; the CI init script had not injected mirrors into that included build's \`dependencyResolutionManagement.repositories\`.
 - Next: add mirror-first settings repositories in \`beforeSettings\`, keep project repositories untouched for the Flutter included build, and rerun diagnostic APK packaging. No APK or device validation from #861.
+
+
+## 2026-12-11 — Post-VPN R35 archive checked
+
+- Newest device archive: \`dsh-go-diagnostics-20261211-162937.zip\`, generated 16:29:37 +03, SHA-256 \`3c47c138a9cc8a16047c3c026ae8dec02c94a046dd3ba50d4b05e586e7f58bed\`; all six ZIP entries pass integrity.
+- Device still runs \`1.4.1+12111930\` / runtime r15; runtime is healthy and local engine connected.
+- Raw SIWC log: 6 callback/token exchanges; five HTTP 400 \`invalid_grant\` with unclassified reason and five retry pages; one separate region_not_supported event; zero HTTP 403 markers, successful token exchanges, successful authentications, or OpenAI model requests. The five latest browser prompts timed out before callback, so VPN success is not proven. The installed build predates new HTTP 403/request-ID instrumentation.
+- \`providers.json\` aggregates (16 exchanges, 5 region errors) disagree with raw bounded engine log (6 exchanges, 1 region error); unresolved.
+- Two app-errors are Codex usage-limit errors, not ChatGPT failures. No device settings or app data changed.
+- Diagnostic APK run #862 is in progress after adding settings-level mirrors for Flutter's included Gradle build.
