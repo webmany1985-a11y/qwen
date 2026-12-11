@@ -349,3 +349,11 @@ The first runtime build completed, but the added contract test initially failed 
 - The revised UI message now says the invalid_grant cause is unknown and does not prove missing ChatGPT plan access; regression assertions check this distinction. This is a verified copy correction only, not a fix for the OAuth exchange failure or plan eligibility.
 - Earlier failed #863 remains recorded: malformed patch hunk at line 35; corrected in #864. No need to rerun #863.
 - Next: perform final branch/source diff and journal read-back. Keep Free plan-use blocker and historical invalid_grant separate; no new device attempt is available from the stale archive. Plus/Pro live inference, streaming, cancellation, sessions and quota attribution remain unverified.
+
+
+## 2026-12-11 — fresh read-only phone poll queued after consent screenshots
+
+- Rechecked `webmany1985-a11y/telefon-kanal` main; latest known device-channel commit before new task was `df45d16af339492021b5f4232c4276753762df48`, the prior poll result. No later device result was present in the latest channel head.
+- Queued read-only task `dsh-chatgpt-after-consent-screen-readonly-20261211-1848`: `telefon-kanal/ochered/20261211T184800Z-dsh-chatgpt-after-consent-screen-readonly.json`, task-file commit `3987c45479009d11a6bb5870918c7793b2771195`, file blob `4f3d380036cb8176bbb80364b310365d508c0bfe`.
+- Task checks the newest diagnostic ZIP, timestamp/hash/ZIP integrity, safe summary fields, and event names only. `menyaet=false`; it does not initiate login, export credentials, change device settings, or modify app data.
+- Next: read the matching result in `telefon-kanal/gotovo/` by task ID; compare ZIP generation time with screenshot window 18:16:41Z–18:17:27Z. If unchanged/stale, retain callback result as unknown and do not repeat a login attempt.
