@@ -657,6 +657,14 @@ jobs:
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
               gradlePluginPortal()
               }
+              // Flutter's included build uses FAIL_ON_PROJECT_REPOS and resolves its
+              // compile classpath only from dependencyResolutionManagement. Inject mirrors
+              // here (not at project scope) so the Flutter build keeps that policy intact.
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              }
               // AGP's marker POM can be absent or rate-limited even when the real
               // com.android.tools.build:gradle module is available from Google Maven.
               settings.pluginManagement.resolutionStrategy.eachPlugin { details ->
