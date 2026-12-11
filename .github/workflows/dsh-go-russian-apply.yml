@@ -928,3 +928,5 @@ jobs:
 
 # Rebuild trigger for SIWC single HTTP redirect on same-tab retry 0109 (both unified diff hunk lengths corrected)
 # Rebuild trigger for SIWC safe token endpoint diagnostics 0110 (strict source transform (regex callsite correction))
+
+# Rebuild trigger after restoring Flutter SDK local Maven repository and enabling Aliyun project mirrors [diagnostic-apk]
