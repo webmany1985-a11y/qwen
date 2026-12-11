@@ -29,6 +29,8 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  assert.deepEqual(await waitFor(bridge, attemptId, phase('failed')), {
 +    phase: 'failed', error: ERRORS.invalidGrant,
 +  })
++  assert.match(ERRORS.invalidGrant, /Причина пока не установлена/)
++  assert.match(ERRORS.invalidGrant, /не подтверждает отсутствие доступа к плану ChatGPT/)
 +})
 +
  test('device code notices map to the device phase', async () => {
