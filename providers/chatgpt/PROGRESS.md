@@ -169,3 +169,8 @@ The first runtime build completed, but the added contract test initially failed 
 
 - On source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`, ARM64 runtime build (step 27), Android/runtime upgrade-path contract (step 28, including xdg-open), and Antigravity runtime exclusion (step 29) passed.
 - Host-architecture DSH install for AuthBridge smoke (step 30) is active. Gradle mirror probes and APK build are not yet run.
+
+
+## #857 AuthBridge smoke passed
+
+- Host-architecture DSH installation (step 30) and AuthBridge smoke against the real DSH runtime (step 31) passed on source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`. Pinned Android NDK installation (step 32) is active; Gradle/APK stages remain pending.
