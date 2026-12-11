@@ -647,14 +647,15 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-              // Resolve plugin artifacts from mirrors before the Plugin Portal can redirect to rate-limited repo1.
+              // Match upstream's mirror-first policy: AGP lives in Google's Maven
+              // repository, so probe Aliyun's Google mirror before direct Google hosts.
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
+              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              gradlePluginPortal()
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
               maven { url = uri("https://maven.google.com") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
+              gradlePluginPortal()
               }
               // AGP's marker POM can be absent or rate-limited even when the real
               // com.android.tools.build:gradle module is available from Google Maven.
@@ -664,21 +665,21 @@ jobs:
                   }
               }
               settings.dependencyResolutionManagement.repositories {
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
               maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               maven { url = uri("https://maven.google.com") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories {
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              maven { url = uri("https://maven.aliyun.com/repository/google") }
               maven { url = uri("https://maven.aliyun.com/repository/central") }
+              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               maven { url = uri("https://maven.google.com") }
               maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               project.configurations.configureEach {
@@ -699,9 +700,9 @@ jobs:
           tmp=$(mktemp)
           trap 'rm -f "$tmp"' EXIT
           for base in \
+            "https://maven.aliyun.com/repository/google" \
             "https://maven.google.com" \
-            "https://dl.google.com/dl/android/maven2" \
-            "https://maven.aliyun.com/repository/google"; do
+            "https://dl.google.com/dl/android/maven2"; do
             code=$(curl -L -sS -o "$tmp" -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$path" || true)
             if [ "$code" = "200" ] && grep -q '<project' "$tmp" && grep -q '<artifactId>gradle</artifactId>' "$tmp"; then
               echo "AGP_MIRROR_PROBE $base status=200 pom=valid"
