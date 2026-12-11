@@ -465,7 +465,7 @@ jobs:
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         run: |
           set -euo pipefail
-          archive="$GITHUB_WORKSPACE/dsh-go-russian/inbox/qwen-subscription-prototype-20261211.tar.gz"
+          archive="$GITHUB_WORKSPACE/localization/dsh-go-russian/inbox/qwen-subscription-prototype-20261211.tar.gz"
           echo "c9be136baf0972bb6fc32299b3c192e8b1d203585adf90715b749d220b1355bd  $archive" | sha256sum -c -
           work="$RUNNER_TEMP/qwen-subscription-prototype"
           rm -rf "$work"
