@@ -65,3 +65,16 @@ Immediate technical objective: produce a diagnostic side-by-side ARM64 APK conta
 - **Confirmed:** CI had mirror order inconsistent with pinned upstream mirror-first policy; corrected in commit `acb9846...`.
 - **In progress:** #851 APK packaging; #853 full validation with corrected mirror order and POM/JAR probe.
 - **Not confirmed:** corrected APK build, runtime upgrade on device, initial SIWC token exchange, live ChatGPT generation/streaming/history/quota attribution.
+
+
+## Addendum — 2026-12-11 run #853 result and next diagnostic
+
+- #853 / `48759911200`, job `149896854438`, source SHA `21a01c68c33164ba88333c6096a7061ff71c9a5f`: completed failure at APK build step 36.
+- The AGP POM+JAR probe passed on Aliyun Google Maven, Google Maven, and dl.google.com. Each returned a valid POM and a valid 12,671,948-byte JAR.
+- Gradle then failed on Maven Central artifacts (Kotlin Stdlib, ONNX Runtime Android, XZ, Shizuku API and 31 more) because requests to `repo.maven.apache.org` returned HTTP 429 Too Many Requests on each retry.
+- Aliyun Central and Google Cloud Storage Maven Central were present ahead of direct Maven Central in the injected Gradle repository configuration, but exact artifact availability there has not yet been checked and Gradle's final failure URL shows the direct central host. Do not yet conclude the mirrors themselves are broken or that Gradle is skipping them.
+- #851 also ended in failure at its Android debug/native-assets compile step; that older run is separate from #853's explicit Maven 429.
+- New CI diagnostic step committed as `82ce321907fb12a1dc1612c39fad1c1e09030a96`: probe POM plus JAR/AAR for Kotlin Stdlib 2.4.0, ONNX Runtime Android 1.27.0, XZ 1.10, and Shizuku API 13.1.5 against Aliyun Central and Google Cloud Storage Maven Central.
+- Latest branch HEAD at this addendum: `82ce321907fb12a1dc1612c39fad1c1e09030a96`.
+- Next: wait for the triggered diagnostic run; read exact `MAVEN_CENTRAL_MIRROR_PROBE` output. If mirrors serve artifacts, correct Gradle resolution/metadata ownership. If not, choose a mirror that passes POM and binary checks. Rebuild only after evidence-based change.
+- No APK produced; no device install or user-data/settings changes.
