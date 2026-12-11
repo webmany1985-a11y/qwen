@@ -1,11 +1,11 @@
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -258,5 +258,7 @@
-     const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
-     assert.equal(firstReply.status, 302)
-+    assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
-+    assert.doesNotMatch(firstReply.text, /window\.location|http-equiv="refresh"/)
-     const retry = new URL(firstReply.headers.location)
-     auths.push(retry)
-     const secondReply = await hit(callbackOf(retry, {}))
+@@ -256,5 +256,7 @@
+       const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
+       assert.equal(firstReply.status, 302)
++      assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
++      assert.doesNotMatch(firstReply.text, /window\.location|http-equiv="refresh"/)
+       const retry = new URL(firstReply.headers.location)
+       auths.push(retry)
+       const secondReply = await hit(callbackOf(retry, {}))
