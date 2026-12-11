@@ -1803,3 +1803,15 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 ## 2026-12-11T16:24Z — no newer device archive
 
 - Read-only poll task `dsh-chatgpt-poll-latest-device-zip-20261211-194500` completed `ok` at `2026-12-11T16:24:15.169367Z`. No ZIP newer than `dsh-go-diagnostics-20261211-191113.zip` exists in the device diagnostics folder. SHA-256 and archive integrity unchanged; app remains `1.4.1+12112201`, runtime r15 healthy/local connected. The latest attempt was still pending in the archive; no new callback-bearing evidence. No device changes.
+
+
+## 2026-12-11 — ChatGPT Free plan upsell observation and fresh device poll
+
+- Пользователь сообщил: браузер остаётся на странице OpenAI, затем предлагает перейти к выбору/смене тарифа. Это новая фактическая пользовательская информация; связь с отсутствием callback вероятна, но свежим ZIP после этого действия ещё не подтверждена.
+- Актуальная статья OpenAI Help Center (2026-12-11): любой пользователь может войти через ChatGPT; использование плана ChatGPT в поддерживаемых приложениях доступно для Go/Plus/Pro/Business при выполнении условий; поддерживаемые open-source tools доступны всем пользователям. Sign-in и plan-use entitlement — разные возможности. https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+- SIWC Errors & Recovery: если OAuth exchange успешен, но нет chatgpt.tokens.use.direct, сохранить identity-only sign-in и отключить inference. https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
+- Текущий #862 APK не имеет отдельного identity-only flow и запрашивает полный scope set. Это gap реализации, но не доказательство, что upsell UI вызван только scope set.
+- Исторический HTTP 400 invalid_grant после уже принятого callback остаётся отдельным неизвестным дефектом; Free entitlement не доказывает его причину.
+- Создан read-only device task dsh-chatgpt-after-plan-screen-readonly-20261211 в telefon-kanal/ochered/dsh-chatgpt-after-plan-screen-readonly-20261211.json; task-file commit 505109e911ff9499eda2680cb9043560df0f5ed7. Она читает только свежий ZIP и безопасные SIWC event lines, не меняет устройство и не экспортирует URL query/credentials.
+- Никаких исходников, APK, аккаунта, тарифа или настроек устройства не меняли. Платный план ради диагностики не покупать.
+- Следующий шаг: получить и разобрать результат задачи; только затем определить точное исправление plan consent / identity-only sign-in. Новый diagnostic APK пока не собирать.
