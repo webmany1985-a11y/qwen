@@ -283,3 +283,10 @@ The first runtime build completed, but the added contract test initially failed 
 - Read-only task поставлена в webmany1985-a11y/telefon-kanal: ochered/dsh-chatgpt-after-plan-screen-readonly-20261211.json, task ID dsh-chatgpt-after-plan-screen-readonly-20261211, commit 505109e911ff9499eda2680cb9043560df0f5ed7. Она проверит самый свежий ZIP и безопасную последовательность SIWC-событий без query/credentials.
 - Никаких изменений кода, устройства, аккаунта, тарифа или настроек не выполнялось. Не выбирать и не покупать платный тариф ради диагностики.
 - Следующий шаг: получить результат read-only task, сопоставить время события с authorization_state_fingerprint, callback_state_accepted, token_exchange_started и ошибками; затем решить, нужен ли явный identity-only sign-in UI/flow или исправление поведения plan consent. Не строить новый diagnostic APK до source-level решения.
+
+
+## 2026-12-11T16:38Z — read-only poll task expired; replacement queued
+
+- First task `dsh-chatgpt-after-plan-screen-readonly-20261211` was moved to `gotovo/` with result `prosrocheno` at `2026-12-11T16:38:20.009577Z`: runner reports task expired and did not execute. Причина: initial `sozdano` timestamp was set to midnight UTC and was already stale when picked up. No device command ran; no state changed.
+- Corrected by creating a fresh read-only task with current timestamp: `dsh-chatgpt-after-plan-screen-readonly-20261211b`, path `ochered/dsh-chatgpt-after-plan-screen-readonly-20261211b.json`, commit `a0bcbf8fc7649b4f23e045b7cf00ba1367828baa`. Same bounded safe ZIP/event inspection; no secrets or URL query.
+- Следующий шаг: read `gotovo/dsh-chatgpt-after-plan-screen-readonly-20261211b.json` after runner execution. Do not repeat the expired task or claim it ran.
