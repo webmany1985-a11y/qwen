@@ -4588,3 +4588,12 @@ Current verified branch checkpoint: `b2fc76f521323494ff1252e79e8dcf6139d5f616`. 
 ## R35 diagnostic APK result — 2026-12-11
 
 Workflow #844 / run `48737922472` completed successfully on source SHA `b2fc76f521323494ff1252e79e8dcf6139d5f616`. The ARM64 diagnostic side-build APK was uploaded as artifact `16499335919`. The APK contains the corrected SIWC retry handler (HTTP 200 HTML, meta refresh, JS same-tab navigation, visible Continue link; no 303 or Location header) and required OAuth/AuthBridge diagnostic markers. This proves packaging of the tested handler, not successful live OAuth or ChatGPT inference. APK SHA-256: `3dd0e923b01454dac8f7ec6baaf04d93167c5c0159e1722ed1ff74b47ad8b98b`. Continue ChatGPT live SIWC diagnosis; do not advance other providers.
+
+
+## 2026-12-11 — Current ChatGPT build checkpoint after #854/#855
+
+The active provider remains ChatGPT SIWC only. Run #854 (`48765609740`, source SHA `82ce321907fb12a1dc1612c39fad1c1e09030a96`) produced a verified diagnostic ARM64 side-by-side APK (artifact `16516595300`, APK SHA-256 `f92e0141dcb6cbeb62af3ac77fa946ce0f4f7294f2b54305d18a402328c5db18`). The packaged runtime manifest and embedded runtime descriptor both contain the 16-path upgrade contract including `usr/local/bin/xdg-open`; the rootfs includes its expected symlink. SIWC OAuth diagnostics and the HTTP 200 same-tab retry handler are present and independently inspected. This is a packaged candidate only; it has not been installed or tested on a device.
+
+Run #855 (`48765874893`, SHA `3775b0bc68453666d788c4eb0a2941eba906c334`) failed because `PREFER_SETTINGS` hid the Flutter Gradle plugin's project-level local Maven repository, leaving the two `io.flutter` engine artifacts unresolved. Corrective workflow commit `22e0b90cfc137db988d07fb687debb3b60023108` enables upstream project-level Aliyun mirrors with `DSH_MAVEN_MIRRORS=1` and removes the settings-mode override. A fresh diagnostic build on this exact correction remains pending.
+
+The initial ChatGPT token endpoint `invalid_grant` remains unclassified. No live SIWC token exchange, ChatGPT generation, streaming/cancellation or independent quota attribution has been proven. Do not use Codex as a substitute. No APK install or device/account/network/region/timezone change was performed.
