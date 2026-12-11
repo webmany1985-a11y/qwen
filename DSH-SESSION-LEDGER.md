@@ -1457,3 +1457,16 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Created docs/session-log/2026-12-11-gemini-account-route-final-audit.md; amended DSH-ANTIGRAVITY-ACP-TERMS-AUDIT-2026-12-10.md, docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md, and docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md to reflect the corrected boundaries.
 - No phone interaction, APK installation, live Google/Qwen inference, account sign-in, quota consumption, credential access, or settings/network change occurred during this work.
 - Next: resume Qwen Chat research under the approved roadmap, starting with official account/entitlement documentation and authorized integration paths. If no permitted account route exists, record a precise blocker and proceed to Claude as ordered; do not revive the rejected WebView scraping candidate.
+
+
+## 2026-12-11T06:20:09.302Z — создана структура раздельных папок AI-провайдеров
+
+- По прямому запросу пользователя создан каталог `providers/` в репозитории `webmany1985-a11y/qwen`, ветка `dsh-go-russian-integration`.
+- Добавлен индекс `providers/README.md` и отдельные папки `chatgpt/`, `gemini/`, `qwen-chat/`, `claude/`, `deepseek/`.
+- В каждой папке созданы `README.md` с профильной выжимкой текущего состояния и ссылками на исходные документы, а также отдельный append-only `PROGRESS.md` с исходной фиксацией и шаблоном будущих записей.
+- План `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` скопирован без изменений в `providers/chatgpt/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`; побайтное сравнение содержимого через GitHub fetch подтвердило совпадение.
+- Новые файлы созданы последовательными GitHub commits: `e929396f16f6b1992752e63ef1e7ed9e19db3432`, `ad93a8f3f1a6636a3a602729daa6152fdf7c9f04`, `55935bb8c3592505347c9d37a516cda0a32237c7`, `5599d933a1ba3bfb61457e96c9b7cf6eb69dda09`, `b8532ef99cb8e1d2ce4da0bb88e35ff2f1510a2e`, `5ac8b5f0f7292f3e6a638a199a6e05b310268902`, `f0f72a54af7ec08e9587a4398b2ad4dfea82e4a0`, `f43afb5e277f4b7867641ef0e921a64ac2b1a855`, `b1c77b321d217c241f1ad96b90b61db0fc8486d1`, `e41f75451415b3004f042f85581dc4edd7af4035`, `95684e18b81ff8e1ce3a1e0ba44f770612df58f3`, `c4963eeabeec57df7689f1ebbb927d7fa1ad37b3`.
+- После создания всех 12 файлов каждый путь повторно прочитан из GitHub: все 12 доступны. HEAD ветки на момент проверки: `c4963eeabeec57df7689f1ebbb927d7fa1ad37b3`.
+- Это организационное разделение документации и перенос ранее сохранённых сведений; новая реализация или повторная техническая проверка Gemini/Qwen Chat/Claude/DeepSeek не выполнялась.
+- Очерёдность по текущему прямому указанию пользователя сохранена: активная цель — только ChatGPT. Создание папок следующих провайдеров не означает переход к их реализации.
+- Следующий шаг: продолжить ChatGPT строго по `providers/chatgpt/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`, сверив актуальный HEAD и предыдущие незакрытые пункты.
