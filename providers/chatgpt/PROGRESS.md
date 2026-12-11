@@ -307,3 +307,11 @@ The first runtime build completed, but the added contract test initially failed 
 
 ### Timestamp clarification for the preceding screenshot entry
 - The heading `2026-12-11T18:2xZ` was a placeholder, not a recorded action timestamp. Do not interpret it as UTC time. Exact screenshot capture window is `18:16:41Z–18:17:27Z`; task completion is `16:39:09.193513Z`. The Git commit order is the authoritative ordering for documentation writes.
+
+
+## 2026-12-11 — workflow/release baseline after consent-screen evidence
+
+- Rechecked branch HEAD: `c702a9e29dbbd59fb124ecea3911980c7e02be5a`. This HEAD contains only the evidence/progress/ledger documentation commits after source HEAD `5e760fef7aa855266a085e0d45c8872fd381f1d8`; no SIWC source or test files changed.
+- Latest successful DSH Go workflow in the branch run list remains #862 / run `48796970695`, source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`, created `2026-12-11T13:55:58Z`; it is a diagnostic APK build, not live inference evidence. No workflow run is associated with the current docs-only HEAD.
+- Latest published GitHub release in the checked list remains tag `dsh-go-1.4.1-russian-48532415773` (2026-12-08); #862 is a workflow artifact, not a published release. No new APK was built or installed.
+- Do not rerun unchanged source tests merely because documentation changed. Next source change must use tests-only `[siwc-tests]` workflow before any APK packaging.
