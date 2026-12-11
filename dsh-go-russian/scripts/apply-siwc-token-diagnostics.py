@@ -302,12 +302,14 @@ test += """test('region rejection diagnostics retain safe HTTP status and reques
   const f = fixture({ exchange: () => new Response(JSON.stringify({
     error: 'Country, region, or territory not supported',
   }), { status: 403, headers: { 'openai-request-id': 'req_region-403' } }) })
+  let callbackRequest
   await assert.rejects(f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
     notify: async (url) => {
-      await hit(callbackOf(new URL(url), { client_id: CLIENT }))
+      callbackRequest = hit(callbackOf(new URL(url), { client_id: CLIENT }))
     },
   }), { code: 'siwc_region_not_supported' })
+  assert.equal((await callbackRequest).status, 200)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_403_shape_string_code_unknown_reason_unclassified_request_req_region-403'))
   assert.doesNotMatch(diagnostics.join(' '), /Country, region, or territory not supported|mock-code|code_verifier|access_token/)
 })
