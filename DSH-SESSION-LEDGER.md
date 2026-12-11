@@ -1848,3 +1848,16 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Branch workflow list: latest successful run #862 / ID `48796970695`, source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`, created `2026-12-11T13:55:58Z`. This is diagnostic APK build evidence only, not live ChatGPT inference. No workflow run is associated with current docs-only HEAD.
 - Checked releases: latest listed published tag is `dsh-go-1.4.1-russian-48532415773` (created 2026-12-08); #862 is an Actions artifact and was not published as a release. No APK was built or installed in this continuation.
 - Avoid rerunning unchanged source tests for documentation-only commits. Next source change should trigger tests-only `[siwc-tests]` workflow first; APK only after a verified source fix and required test evidence.
+
+
+## 2026-12-11 — resumed ChatGPT audit and corrected branch baseline
+
+- Rechecked GitHub branch `dsh-go-russian-integration`: HEAD at start of this continuation `54f4cf1ef350297695980abcc48195dba265e145`.
+- Compare API from source baseline `5e760fef7aa855266a085e0d45c8872fd381f1d8` to current HEAD: 7 commits ahead, 0 behind; exactly three documentation paths changed (this ledger, ChatGPT plan-consent evidence note, ChatGPT PROGRESS). No source/test path changed.
+- This supersedes the earlier workflow-baseline entry that recorded `c702a9e29dbbd59fb124ecea3911980c7e02be5a`; historical entry retained as-is. Do not mistake old SHA for current HEAD.
+- Latest checked workflow remains #862 / `48796970695`, SUCCESS on source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`; diagnostic APK build only. Latest checked published release remains `dsh-go-1.4.1-russian-48532415773`. No new build, release, or install.
+- The three screenshots confirm account identity but denied plan-use consent for the selected workspace/plan; profile shows Free. The screenshot does not isolate the precise policy predicate. The available device ZIP predates the screenshot sequence, so callback result remains unknown.
+- Free plan-use eligibility and historical HTTP 400 `invalid_grant` are separate. Preserve fail-closed inference scope checks; no fabricated token or entitlement workaround.
+- No source, test, build, APK, device, account, plan, region, network, or settings changes in this continuation.
+- Progress journal append commit: `ec1832514fdaabbacd8442bbd76837f641e98791`.
+- Next: continue read-only ChatGPT source audit for an independently provable defect; seek a fresh device export only when a new user-authorized callback attempt exists. Do not ask the user to repeat already captured screenshots or purchase a plan.
