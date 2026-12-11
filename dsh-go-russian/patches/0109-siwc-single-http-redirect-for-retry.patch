@@ -3,6 +3,6 @@ diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc
 +++ b/app/assets/engine/auth/siwc/oauth.mjs
 @@ -108,3 +108,4 @@
  function redirectReply(res, url) {
-+  // Keep this as a renderable 200 HTML response; a 303 body is not executed.
-   const target = url.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-   const scriptTarget = JSON.stringify(url).replace(/</g, '\\u003c')
++  // Use native HTTP redirect so browser navigation does not depend on page scripts.
++  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
+ }
