@@ -338,3 +338,14 @@ The first runtime build completed, but the added contract test initially failed 
 - Run #864 / `48850696439` is tests-only via `[siwc-tests]`; patch application and transformed invalid_grant guard passed, localization validation passed; Flutter setup was still in progress at last poll. All build/APK/device steps are configured to skip for this marker.
 - No APK was built or installed; no device/account/plan/settings changed.
 - Next: inspect #864 through completion, including Node 22/24 SIWC bridge tests; if green, record exact SHA/run and proceed to next ChatGPT gap. If red, inspect logs and correct the actual failure without repeating unchanged attempts.
+
+
+## 2026-12-11 — tests-only run #864 passed for neutral invalid_grant diagnostic
+
+- Workflow #864 / run `48850696439`, job `150215021914`, exact source SHA `bba4e8927add2c6021afe0728a106112488894bc`: SUCCESS, completed `2026-12-11T18:47:25Z`.
+- Patch application: all 114 patches applied; transformed SIWC invalid_grant error-mapping guard passed. Russian resource validation passed.
+- Node 22 OAuth bridge/SIWC/usage suite: 88 passed, 0 failed, 1 skipped. Node 24.22.1 parity suite step also passed. Unified provider diagnostics Flutter tests: 24 passed. Russian localization/regression Flutter suite: 131 passed.
+- All runtime/APK/package/signing/upload/release steps were skipped as intended by `[siwc-tests]`; no APK was built or installed.
+- The revised UI message now says the invalid_grant cause is unknown and does not prove missing ChatGPT plan access; regression assertions check this distinction. This is a verified copy correction only, not a fix for the OAuth exchange failure or plan eligibility.
+- Earlier failed #863 remains recorded: malformed patch hunk at line 35; corrected in #864. No need to rerun #863.
+- Next: perform final branch/source diff and journal read-back. Keep Free plan-use blocker and historical invalid_grant separate; no new device attempt is available from the stale archive. Plus/Pro live inference, streaming, cancellation, sessions and quota attribution remain unverified.
