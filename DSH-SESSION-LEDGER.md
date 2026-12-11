@@ -1840,3 +1840,11 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 
 ### Timestamp clarification for the preceding consent-screen checkpoint
 - The heading `2026-12-11T18:xxZ` was a placeholder, not a recorded action timestamp. Do not interpret it as UTC time. Exact screenshot capture window is `18:16:41Z–18:17:27Z`; task completion is `16:39:09.193513Z`. No exact UTC wall-clock timestamp was captured for the documentation write actions; commit order establishes their sequence.
+
+
+## 2026-12-11 — workflow and release baseline rechecked after screenshot audit
+
+- Current branch HEAD verified: `c702a9e29dbbd59fb124ecea3911980c7e02be5a`. It is documentation-only relative to the previously verified source HEAD `5e760fef7aa855266a085e0d45c8872fd381f1d8`; no source or tests changed.
+- Branch workflow list: latest successful run #862 / ID `48796970695`, source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`, created `2026-12-11T13:55:58Z`. This is diagnostic APK build evidence only, not live ChatGPT inference. No workflow run is associated with current docs-only HEAD.
+- Checked releases: latest listed published tag is `dsh-go-1.4.1-russian-48532415773` (created 2026-12-08); #862 is an Actions artifact and was not published as a release. No APK was built or installed in this continuation.
+- Avoid rerunning unchanged source tests for documentation-only commits. Next source change should trigger tests-only `[siwc-tests]` workflow first; APK only after a verified source fix and required test evidence.
