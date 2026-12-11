@@ -159,7 +159,7 @@ def dart(root):
  ("      account: asString(json['account']),\n      planEnabled: switch (json['planEnabled']) {\n        final bool value => value,\n        _ => null,\n      },","      account: asString(json['account']),\n      plan: asString(json['plan']),\n      planEnabled: switch (json['planEnabled']) {\n        final bool value => value,\n        _ => null,\n      },","plan json"),
  ])
  patch(root/"app/lib/state/subscriptions_state.dart","Subscription.qwen => 'Qwen'",[
- ("    Subscription.claude => 'Claude',","    Subscription.claude => 'Claude',\n    Subscription.qwen => 'Qwen',","label")])
+ ("  Subscription.claude => 'Claude',","  Subscription.claude => 'Claude',\n  Subscription.qwen => 'Qwen',","label")])
  patch(root/"app/lib/ui/providers/subscription_sheet.dart","Subscription.qwen => 'Q'",[
  ("    Subscription.claude => 'C',","    Subscription.claude => 'A',\n    Subscription.qwen => 'Q',","monogram")])
  page=root/"app/lib/ui/providers/subscription_page.dart"
