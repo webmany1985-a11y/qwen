@@ -1798,3 +1798,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - If identity-only sign-in is desired, it must be an explicit separate flow (identity scopes only), distinct persisted identity record, ID-token verification, `signedIn=true/planEnabled=false`, inference route disabled, safe sign-out, and tests. Do not silently downgrade scopes after `invalid_grant`.
 - This does not enable Free model inference and does not explain the historical HTTP 400 `invalid_grant`. No code changes made. Design note: `docs/session-log/2026-12-11-chatgpt-identity-only-design-review.md`.
 - Next: use the latest device ZIP poll to see whether a new post-update callback-bearing attempt exists; otherwise keep the retry-flow result unverified. No more diagnostic APK builds.
+
+
+## 2026-12-11T16:24Z — no newer device archive
+
+- Read-only poll task `dsh-chatgpt-poll-latest-device-zip-20261211-194500` completed `ok` at `2026-12-11T16:24:15.169367Z`. No ZIP newer than `dsh-go-diagnostics-20261211-191113.zip` exists in the device diagnostics folder. SHA-256 and archive integrity unchanged; app remains `1.4.1+12112201`, runtime r15 healthy/local connected. The latest attempt was still pending in the archive; no new callback-bearing evidence. No device changes.
