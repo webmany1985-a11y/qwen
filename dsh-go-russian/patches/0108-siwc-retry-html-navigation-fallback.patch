@@ -1,7 +1,7 @@
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
-@@ -258,6 +258,8 @@
+@@ -258,5 +258,7 @@
      const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
      assert.equal(firstReply.status, 302)
 +    assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
