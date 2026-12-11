@@ -99,3 +99,13 @@ Immediate technical objective: produce a diagnostic side-by-side ARM64 APK conta
 - Corrected in commit `22e0b90cfc137db988d07fb687debb3b60023108`: set `DSH_MAVEN_MIRRORS=1` to enable Aliyun in upstream project-level repositories, and remove the settings-level dependency repository mode override. This retains Flutter's local project repository while putting the validated Aliyun mirrors before Google/Maven Central in the upstream project repository list.
 - Branch HEAD at this addendum: `22e0b90cfc137db988d07fb687debb3b60023108`. A new diagnostic build is still required; no APK exists from #855. The #854 APK is a verified candidate from the prior SHA, not a build of #855 or the current correction.
 - No APK install, phone/account/network/region/timezone changes or live ChatGPT login were performed.
+
+
+## Addendum — corrected run #857 reached APK packaging
+
+- Run #857 / `48772834116`, job `149941103567`, workflow/source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`.
+- Passed: patch and SIWC regression checks, localization, integrated source artifact upload, ARM64 runtime build, runtime upgrade contract (including `xdg-open`), Antigravity runtime exclusion, host DSH/AuthBridge smoke, NDK and signing setup, resilient Gradle configuration, AGP mirror probe, and Maven dependency mirror probe.
+- APK build step 37 is active at latest poll; steps 38–42 (Android regression, SHA, SIWC payload, retry handler and artifact upload) are pending. No failures reported yet.
+- Upstream source artifact ID `16516163598` (456,971,878 bytes) uploaded successfully.
+- Branch HEAD advanced through documentation-only commits after run trigger; #857 remains pinned to SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`.
+- No APK from #857 is confirmed yet. #854 remains a separately verified candidate from the prior SHA; no device installation or account login occurred.
