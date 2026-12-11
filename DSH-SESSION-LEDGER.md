@@ -1700,3 +1700,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 ## 2026-12-11 — Documentation update attempt note
 
 - First attempt to append the #857 packaging-stage checkpoint through the orchestration script failed locally with `SyntaxError: Unexpected number` due to unescaped backticks in a JavaScript template literal. The script stopped before any GitHub write; repository state was unchanged by the failed attempt. Reissued using ordinary quoted strings; the subsequent append-only updates to `DSH-PROJECT-CONTEXT.md` and the Gradle checkpoint succeeded.
+
+
+## 2026-12-11 — #857 live build log retrieval still unavailable
+
+- Retried workflow job log retrieval for #857 / job `149941103567` after the ARM64 APK build step had remained active. GitHub returned HTTP 404 `BlobNotFound` at `2026-12-11T11:32:21.4086609Z`; no log content was returned. Job step summaries still show step 37 active and no failed steps. Do not retry log retrieval unchanged until the job completes; continue step polling.
