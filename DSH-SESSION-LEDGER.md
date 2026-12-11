@@ -1596,3 +1596,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Workflow #851 / run `48758426642`, head `e6e51fa81db3b4b26d3ae5c94bac21e1df9c0b2c`, remained in progress at step 36 (APK build) at last inspection; its logs are not available through the connector until the job finishes. Its runtime path contract and AuthBridge smoke passed; no APK artifact has been confirmed.
 - Compared branch changes from prior HEAD `d40f75abb154490259e0da17cdf1099ba6a23ef3` to `21a01c68c33164ba88333c6096a7061ff71c9a5f`: four commits, only the expected workflow, append-only session ledger, and ChatGPT progress file changed. No provider/runtime source files changed.
 - Current status: mirror-first configuration change is committed and read back, but not yet build-verified. Next: inspect #853's POM/JAR probe lines, then Gradle `--info` trace; identify whether failure is missing/invalid AGP artifact or a transitive dependency/repository issue. Complete APK gates and verify corrected runtime upgrade path before offering an APK. No device changes or installation.
+
+
+## 2026-12-11 — Local mirror probe limitation
+
+- Independently ran `bash -n` against the exact AGP POM/JAR probe body committed for run #853; result: `BASH_SYNTAX_OK`.
+- Attempted direct local `curl` GETs for the AGP 9.1.0 POM from `maven.google.com`, `dl.google.com`, and `maven.aliyun.com/repository/google`. All failed before HTTP with `curl: (6) Could not resolve host`; reported status `000`, zero-byte responses. This confirms the local execution container has no working DNS/network route to these hosts; it does not indicate mirror availability or failure on the GitHub runner.
+- Therefore real POM/JAR availability must be read from workflow #853 logs, not inferred from local network attempts. The shell syntax check is local-only; CI remains the authoritative artifact probe.
