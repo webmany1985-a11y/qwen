@@ -1,8 +1,16 @@
 diff --git a/runtime/lib/rtbuild.py b/runtime/lib/rtbuild.py
 --- a/runtime/lib/rtbuild.py
 +++ b/runtime/lib/rtbuild.py
-@@ -42 +42 @@
+@@ -39,4 +39,4 @@
+ ENGINE_PATHS = [
+     "opt/dsh", "opt/node", "opt/dsh-go", "etc/dsh-app",
+     "etc/profile.d/dsh-app.sh", "usr/local/lib/node_modules/pnpm",
 -] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]
 +] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)] + ["usr/local/bin/xdg-open"]
-@@ -1042,0 +1043 @@
+@@ -1039,5 +1039,6 @@
+     s("usr/local/bin/node", "../../../opt/node/bin/node")
+     s("usr/local/bin/npm", "../../../opt/node/bin/npm")
+     s("usr/local/bin/npx", "../../../opt/node/bin/npx")
+     s("usr/local/bin/corepack", "../../../opt/node/bin/corepack")
 +    s("usr/local/bin/xdg-open", "../../../opt/dsh/node_modules/open/xdg-open")
+     # `dsh web` (the app's launch) preloads the boot cache: proot makes each path lookup costly
