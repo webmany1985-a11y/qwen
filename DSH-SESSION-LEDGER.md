@@ -1861,3 +1861,14 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - No source, test, build, APK, device, account, plan, region, network, or settings changes in this continuation.
 - Progress journal append commit: `ec1832514fdaabbacd8442bbd76837f641e98791`.
 - Next: continue read-only ChatGPT source audit for an independently provable defect; seek a fresh device export only when a new user-authorized callback attempt exists. Do not ask the user to repeat already captured screenshots or purchase a plan.
+
+
+## 2026-12-11 — SIWC invalid_grant copy correction and CI attempts
+
+- Found a factual UI-copy defect in patch 0113: the `invalid_grant` message suggested ChatGPT Free plan eligibility might explain the token exchange rejection, but available evidence does not establish this. Free plan-use denial occurs at a separate consent/entitlement stage; historical HTTP 400 `invalid_grant` is post-callback token exchange and remains unclassified.
+- Updated `dsh-go-russian/patches/0113-surface-siwc-invalid-grant-diagnostic.patch` to state the cause is unknown and that this error alone does not prove missing plan access; added regression assertions. No auth scopes, entitlement guards, token exchange or inference behavior changed.
+- Failed attempt retained: commit `5d6167922b561f5be0c5a68dd8e1bbed71b9bf8a`, workflow #863 / `48850642368`, failed at step 5 with exact error `corrupt patch at .../0113-surface-siwc-invalid-grant-diagnostic.patch:35`. The first edit updated the declared unified-diff hunk count without adding the intended test lines. No tests executed.
+- Corrected patch in commit `bba4e8927add2c6021afe0728a106112488894bc`, blob `af3d88e86926e60f4429bb9f66f8933c318cf098`. Manual hunk accounting confirms all three hunks' old/new line counts match.
+- Tests-only workflow #864 / `48850696439` on exact SHA `bba4e8927add2c6021afe0728a106112488894bc`: patch application and transformed SIWC error guard passed; localization validation passed; Flutter setup was in progress at last poll. No APK/runtime/device steps should execute under `[siwc-tests]`.
+- Progress append commit: `45150f308e53f787d2a742f9f968cf8dc185b12e`.
+- Next: monitor #864 to completion and read job logs. Do not treat the failed #863 as a source test result and do not repeat it unchanged.
