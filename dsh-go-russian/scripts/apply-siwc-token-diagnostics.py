@@ -311,6 +311,7 @@ test += """test('region rejection diagnostics retain safe HTTP status and reques
   assert.ok(diagnostics.includes('token_endpoint_failure_status_403_shape_string_code_unknown_reason_unclassified_request_req_region-403'))
   assert.doesNotMatch(diagnostics.join(' '), /Country, region, or territory not supported|mock-code|code_verifier|access_token/)
 })
+"""
 
 needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
 replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression tests")
