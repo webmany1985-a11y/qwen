@@ -78,3 +78,13 @@ Immediate technical objective: produce a diagnostic side-by-side ARM64 APK conta
 - Latest branch HEAD at this addendum: `82ce321907fb12a1dc1612c39fad1c1e09030a96`.
 - Next: wait for the triggered diagnostic run; read exact `MAVEN_CENTRAL_MIRROR_PROBE` output. If mirrors serve artifacts, correct Gradle resolution/metadata ownership. If not, choose a mirror that passes POM and binary checks. Rebuild only after evidence-based change.
 - No APK produced; no device install or user-data/settings changes.
+
+
+## Addendum — confirmed Gradle repository precedence issue
+
+- Pinned upstream `app/android/build.gradle.kts` puts normal dependency repositories in `allprojects.repositories`; the Aliyun entries are conditional on `DSH_MAVEN_MIRRORS != 0`. CI explicitly sets this variable to `0`.
+- The CI init script added mirrors only to `settings.dependencyResolutionManagement.repositories`. Because upstream does not set `repositoriesMode`, Gradle's default is `PREFER_PROJECT`: the project-level list (Google, Maven Central, JitPack) overrides the settings-level mirror list. This matches the direct `repo.maven.apache.org` 429 failures from #853.
+- Fixed the init script in commit `3775b0bc68453666d788c4eb0a2941eba906c334`: set `RepositoriesMode.PREFER_SETTINGS`; retain Aliyun Google/Central and Google Cloud Central mirrors; include JitPack (needed by upstream libadb-android); put direct Maven Central last as fallback.
+- Official Gradle docs used to verify precedence: `https://docs.gradle.org/current/userguide/securing_repositories.html` and `https://docs.gradle.org/current/userguide/centralizing_repositories.html`.
+- Run #854 / `48765609740` on prior commit `82ce321907fb12a1dc1612c39fad1c1e09030a96` is running the new four-artifact mirror probe. Run #855 / `48765874893` on fix commit `3775b0bc68453666d788c4eb0a2941eba906c334` is in progress.
+- The repository-mode fix is committed but not yet validated by a successful APK build. No APK artifact confirmed; no device changes.
