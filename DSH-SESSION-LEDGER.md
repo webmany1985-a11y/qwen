@@ -1933,3 +1933,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Commit `c342db177c512f3b5069a3b32c139394f17ba5b9` triggered full diagnostic workflow #875 / `48875472400`, job `150302893175`. All 114 patches and ARB/XML checks passed; Flutter setup was in progress at last inspection. APK build/package still pending.
 - Diagnostic build is configured to upload a side-by-side artifact only; it does not publish direct release and does not install on the phone.
 - Live Android browser callback, live token exchange, invalid_grant root cause, and ChatGPT plan entitlement remain unverified.
+
+### Дополнение — root cause build-transform regression in APK #862
+- Compared `dsh-go-russian/scripts/apply-siwc-token-diagnostics.py` at APK #862 SHA `68fd6da65847b23deaa2ec924e0031fe716e9181` with current branch: the old transform replaced the native HTTP 302 retry handler with a HTTP 200 HTML page using `meta-refresh` and `window.location.replace`; the current transform verifies the native `302 Location` helper instead. The device archive generated `2026-12-11T18:17:46Z` explicitly records retry HTML, confirming the packaged behavior.
+- Confirmed cause of source/package mismatch in #862. This does not yet prove that Android Chrome will complete the next callback after the native redirect; it removes the known packaging transform regression.
+- Workflow #875: Node 22 SIWC/OAuth success; Node 24 SIWC/OAuth success; unified provider diagnostics success; Russian localization success; integrated source tree artifact uploaded. Step 27 `Build arm64 Android runtime` was in progress; APK packaging steps not yet reached.
