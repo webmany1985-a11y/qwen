@@ -1,3 +1,15 @@
+diff --git a/app/assets/engine/auth/siwc/oauth.mjs b/app/assets/engine/auth/siwc/oauth.mjs
+--- a/app/assets/engine/auth/siwc/oauth.mjs
++++ b/app/assets/engine/auth/siwc/oauth.mjs
+@@ -260,6 +260,8 @@
+         }
+         heldResponse = undefined
+         report('callback_retry_redirect')
++        response.once('finish', () => report('callback_retry_response_finished'))
+         redirectReply(response, url)
++        report('callback_retry_page_sent')
+       }
+       report('manual_prompt_pending')
 diff --git a/app/tool/engine_auth/siwc-oauth.test.mjs b/app/tool/engine_auth/siwc-oauth.test.mjs
 --- a/app/tool/engine_auth/siwc-oauth.test.mjs
 +++ b/app/tool/engine_auth/siwc-oauth.test.mjs
