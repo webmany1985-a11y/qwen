@@ -1916,3 +1916,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Workflow #868 (`48870310244`) tests-only on SHA `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a` was queued/in progress at time of journal update; do not claim pass until completion.
 - No APK build/install and no device/account/plan/settings changes. Progress details appended in `providers/chatgpt/PROGRESS.md`, commit `4cd313d4a5c9b3aa8e069fa1cd55f0bd0976f2b4`.
 - Next: inspect #868 exact patch-application and Node 22/24/Flutter results; correct any failure, then plan a production build only after green tests. Live Android retry and end-to-end inference remain unverified.
+
+### Дополнение — #868 patch-context failure и повторный tests-only запуск
+- #868 / `48870310244` failed на patch 0108 с `patch failed: app/tool/engine_auth/siwc-oauth.test.mjs:258; patch does not apply`; hunk count уже был валиден, но неверно указана позиция контекста.
+- Сверен pinned upstream test и hunk patch 0107; блок `firstReply` начинается на строке 256. Patch 0108 изменён на hunk `-256,5 +256,7`.
+- Исправление commit `cee3b3c2796d378903f29362a5cde676e74f6fb7`; workflow #869 / `48870566438` tests-only выполняется на этом SHA. Результат ожидается; не считать source patch подтверждённым.
