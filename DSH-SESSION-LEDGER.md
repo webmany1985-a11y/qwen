@@ -1683,3 +1683,9 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: step 27 `Build arm64 Android runtime` SUCCESS; step 28 `Verify Android and packaged runtime upgrade path contract` SUCCESS; step 29 Antigravity runtime exclusion SUCCESS.
 - The corrected build has therefore passed the runtime packaging and xdg-open upgrade-path contract after restoring project-level Flutter repositories. This does not yet prove APK dependency resolution; Gradle steps 34–37 are still pending.
 - Step 30 `Install host-architecture DSH for auth smoke` is active; step 31 AuthBridge smoke and all Android packaging steps remain pending.
+
+
+## 2026-12-11 — #857 real-runtime AuthBridge smoke passed
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: step 30 host-architecture DSH install SUCCESS; step 31 `Smoke-test auth bridge against real DSH runtime` SUCCESS.
+- Step 32 pinned Android NDK installation is active. Persistent signing setup, Gradle mirror config/probes, APK build, runtime regression, APK SHA/SIWC/retry guards and artifact upload remain pending.
