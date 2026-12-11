@@ -78,19 +78,31 @@ replace_once(
 )
 replace_once(
     oauth,
-    """    if (tokenGrant && body?.error === 'invalid_client') {
+    """    const providerError = typeof body?.error === 'string'
+      ? body.error
+      : [body?.error?.code, body?.error?.message, body?.error_description].filter((value) => typeof value === 'string').join(' ')
+    if (response.status === 403 && /country, region, or territory not supported/i.test(providerError)) {
+      throw error('region_not_supported', 'OpenAI does not support authorization from this region.')
+    }
+    if (tokenGrant && body?.error === 'invalid_client') {
       throw error('invalid_client', 'OpenAI rejected the registered client.')
     }
     if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(body?.error)) throw sessionExpired()
     if (tokenGrant === 'authorization_code' && body?.error === 'invalid_grant') {""",
     """    if (tokenGrant) reportTokenEndpointFailure(diagnostic, response, body)
+    const providerError = typeof body?.error === 'string'
+      ? body.error
+      : [body?.error?.code, body?.error?.message, body?.error_description].filter((value) => typeof value === 'string').join(' ')
+    if (response.status === 403 && /country, region, or territory not supported/i.test(providerError)) {
+      throw error('region_not_supported', 'OpenAI does not support authorization from this region.')
+    }
     const oauthError = typeof body?.error === 'string' ? body.error : isObject(body?.error) ? body.error.code : undefined
     if (tokenGrant && oauthError === 'invalid_client') {
       throw error('invalid_client', 'OpenAI rejected the registered client.')
     }
     if (tokenGrant === 'refresh_token' && UNUSABLE_REFRESH.has(oauthError)) throw sessionExpired()
     if (tokenGrant === 'authorization_code' && oauthError === 'invalid_grant') {""",
-    "retain safe token endpoint error code",
+    "retain safe token endpoint error code and diagnose region rejections",
 )
 replace_once(
     oauth,
@@ -285,6 +297,21 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
 """
 
 test += "test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session', async () => {\n  const diagnostics = []\n  const auths = []\n  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })\n  let browserFlow\n  await assert.rejects(f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const first = new URL(url)\n      auths.push(first)\n      browserFlow = (async () => {\n        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))\n        assert.equal(firstReply.status, 200)\n        assert.ok(firstReply.headers['content-type'].startsWith('text/html'))\n        assert.equal(firstReply.headers.location, undefined)\n        const navigationStart = firstReply.text.indexOf('window.location.replace(')\n        assert.notEqual(navigationStart, -1, 'retry response must navigate the same browser tab')\n        const targetStart = navigationStart + 'window.location.replace('.length\n        const navigationEnd = firstReply.text.indexOf(')</script>', targetStart)\n        assert.notEqual(navigationEnd, -1, 'retry response must contain a complete navigation target')\n        const retry = new URL(JSON.parse(firstReply.text.slice(targetStart, navigationEnd)))\n        auths.push(retry)\n        assert.equal(retry.searchParams.get('redirect_uri'), first.searchParams.get('redirect_uri'))\n        const staleState = first.searchParams.get('state')\n        const staleReply = await hit(callbackOf(retry, { state: staleState, client_id: CLIENT }))\n        assert.equal(staleReply.status, 400, 'stale first-attempt state must not consume the retry listener')\n        const acceptedReply = await hit(callbackOf(retry, {}))\n        assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')\n      })()\n    },\n  }), { code: 'siwc_invalid_grant' })\n  await browserFlow\n  assert.equal(auths.length, 2)\n  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')\n  const first = fingerprint(auths[0])\n  const retry = fingerprint(auths[1])\n  assert.notEqual(first, retry)\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))\n  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))\n  assert.ok(diagnostics.includes('callback_retry_redirect'))\n  assert.equal(f.calls.length, 2)\n})\n\n"
+test += """test('region rejection diagnostics retain safe HTTP status and request ID', async () => {
+  const diagnostics = []
+  const f = fixture({ exchange: () => new Response(JSON.stringify({
+    error: 'Country, region, or territory not supported',
+  }), { status: 403, headers: { 'openai-request-id': 'req_region-403' } }) })
+  await assert.rejects(f.oauth.signIn({
+    diagnostic: (event) => diagnostics.push(event),
+    notify: async (url) => {
+      await hit(callbackOf(new URL(url), { client_id: CLIENT }))
+    },
+  }), { code: 'siwc_region_not_supported' })
+  assert.ok(diagnostics.includes('token_endpoint_failure_status_403_shape_string_code_unknown_reason_unclassified_request_req_region-403'))
+  assert.doesNotMatch(diagnostics.join(' '), /Country, region, or territory not supported|mock-code|code_verifier|access_token/)
+})
+
 needle = "test('incomplete or denied registration never exchanges a code or echoes provider data', async (t) => {"
 replace_once(tests, needle, test + needle, "add safe token endpoint diagnostics regression tests")
 
