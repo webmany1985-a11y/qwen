@@ -153,7 +153,7 @@ def index(root):
  ])
 def dart(root):
  api=root/"packages/dsh_client/lib/src/subscriptions_api.dart"
- patch(api,"final String? plan;",[
+ patch(api,"qwen('qwen-subscription')",[
  ("  chatgptOfficial('openai-siwc');","  chatgptOfficial('openai-siwc'),\n  qwen('qwen-subscription');","enum"),
  ("    this.account,\n    this.planEnabled,","    this.account,\n    this.plan,\n    this.planEnabled,","plan ctor"),
  ("  final String? account;\n\n  /// Whether the official ChatGPT grant permits subscription inference.\n  /// Omitted for older bridges and legacy subscriptions.\n  final bool? planEnabled;","  final String? account;\n\n  /// Account plan label reported by the provider, when available.\n  final String? plan;\n\n  /// Whether the account plan permits subscription inference.\n  /// Omitted for older bridges and legacy subscriptions.\n  final bool? planEnabled;","plan field"),
