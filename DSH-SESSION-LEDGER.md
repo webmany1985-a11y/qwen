@@ -1668,3 +1668,11 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Ran local `jarsigner -verify -certs` on `/mnt/data/DSH-Go-1.4.1-RUN854-ARM64.apk`: output says `jar verified` and exit code 0. Java reports the signer certificate chain is not trusted because the DSH release certificate is self-signed (PKIX path cannot build to a trusted root); this is expected for a privately managed app-signing certificate and is not an APK payload-integrity failure.
 - Extracted signer certificate with `keytool -printcert -jarfile`: subject/issuer `CN=DSH Go Release, OU=Android, O=DSH Go, C=NL`; SHA-256 fingerprint `9E:26:C3:C1:57:96:0F:E9:04:A0:36:63:61:4B:47:8A:F7:29:C4:19:CA:43:89:20:AE:1D:B8:62:79:BF:74:43`.
 - `apksigner` is not installed in this runtime, so APK v2/v3 signature schemes were not independently checked. CI's APK verification step and APK SHA-256 passed; do not overstate this as independent v2/v3 verification.
+
+
+## 2026-12-11 — #857 reached ARM64 runtime build
+
+- Latest step poll for run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: 22 steps completed successfully, 4 expected skips, no failed steps. Patch application, SIWC Node 22/24 tests, provider diagnostics, and localization passed; integrated source-tree artifact upload and runtime-download cache completed.
+- The active step is now `Build arm64 Android runtime` (#27). Runtime upgrade path contract (#28), AuthBridge smoke, Gradle mirror configuration/probes (#34–36), APK build (#37), and APK validation/upload (#38–42) are pending.
+- Source-tree artifact already uploaded: ID `16516163598`, name `dsh-go-russian-upstream-integrated`, size 456,971,878 bytes.
+- A second job-log retrieval attempt while the job was still active returned HTTP 404 `BlobNotFound` at 2026-12-11T11:28:32Z. Treat as logs not yet published, not as a workflow failure. Continue with step summaries; retrieve logs after job completion.
