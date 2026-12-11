@@ -134,3 +134,10 @@ The first runtime build completed, but the added contract test initially failed 
 - **Not yet confirmed:** whether Aliyun Central / Google Cloud Storage Maven Central serve these exact dependencies and why Gradle's final reported URL is direct Maven Central despite mirror repositories being configured first.
 - Added exact POM + JAR/AAR mirror probes in commit `82ce321907fb12a1dc1612c39fad1c1e09030a96`; new diagnostic workflow run will provide the evidence needed for the next correction.
 - No corrected APK artifact yet. Patch 0114 runtime path contract and AuthBridge smoke passed in #853, but the APK itself did not build.
+
+
+## 2026-12-11 — Confirmed why project dependencies bypassed Maven mirrors
+
+- **Confirmed root cause:** upstream declares project-level repositories in `allprojects.repositories`; CI sets `DSH_MAVEN_MIRRORS=0`, disabling the project's Aliyun mirrors. The CI init script only added mirrors to `settings.dependencyResolutionManagement`. Gradle defaults to `RepositoriesMode.PREFER_PROJECT`, so the project-level list overrides the settings list and sends dependency requests directly to Maven Central.
+- Fixed in commit `3775b0bc68453666d788c4eb0a2941eba906c334`: use `RepositoriesMode.PREFER_SETTINGS`, preserve JitPack, and leave direct Maven Central last as fallback.
+- **Not yet build-verified:** workflow #855 (`48765874893`) is running on the fix commit. Workflow #854 (`48765609740`) is independently checking whether Aliyun Central and Google Cloud Storage mirrors contain the four failing dependencies.
