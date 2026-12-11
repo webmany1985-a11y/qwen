@@ -315,3 +315,15 @@ The first runtime build completed, but the added contract test initially failed 
 - Latest successful DSH Go workflow in the branch run list remains #862 / run `48796970695`, source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`, created `2026-12-11T13:55:58Z`; it is a diagnostic APK build, not live inference evidence. No workflow run is associated with the current docs-only HEAD.
 - Latest published GitHub release in the checked list remains tag `dsh-go-1.4.1-russian-48532415773` (2026-12-08); #862 is a workflow artifact, not a published release. No new APK was built or installed.
 - Do not rerun unchanged source tests merely because documentation changed. Next source change must use tests-only `[siwc-tests]` workflow before any APK packaging.
+
+
+## 2026-12-11 — continuation resumed; branch baseline corrected
+
+- User-facing continuation was resumed without asking for another “continue” prompt. Rechecked branch via GitHub API: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, current HEAD at audit start `54f4cf1ef350297695980abcc48195dba265e145`.
+- Compared source baseline `5e760fef7aa855266a085e0d45c8872fd381f1d8` to current HEAD: 7 commits ahead, 0 behind; exactly 3 changed paths, all documentation-only: `DSH-SESSION-LEDGER.md`, `docs/session-log/2026-12-11-chatgpt-plan-consent-screen-evidence.md`, `providers/chatgpt/PROGRESS.md`. No SIWC source or test files changed.
+- The previous baseline note naming `c702a9e29dbbd59fb124ecea3911980c7e02be5a` is superseded by the directly rechecked HEAD above; retain the historical note unchanged.
+- Latest workflow list still shows #862 / run `48796970695`, SUCCESS on source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`; no later workflow run appears in the checked latest-10 list. It remains diagnostic APK evidence only, not live authentication or inference.
+- Latest checked published release remains `dsh-go-1.4.1-russian-48532415773`; no new APK was built or installed.
+- Current blocker remains split: Free plan-use permission unavailable in the observed consent flow; historical HTTP 400 `invalid_grant` after earlier callbacks remains independently unclassified. The stale ZIP predates the screenshot flow and cannot identify its callback result.
+- No source, tests, build, APK, device, account, plan, or settings changed in this continuation.
+- Next: continue read-only source/CI audit for a concrete ChatGPT defect; do not weaken the plan-scope fail-closed guard. Fresh device evidence is needed only to correlate a later callback attempt, not to repeat the already-confirmed Free consent screen.
