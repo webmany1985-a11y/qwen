@@ -327,3 +327,14 @@ The first runtime build completed, but the added contract test initially failed 
 - Current blocker remains split: Free plan-use permission unavailable in the observed consent flow; historical HTTP 400 `invalid_grant` after earlier callbacks remains independently unclassified. The stale ZIP predates the screenshot flow and cannot identify its callback result.
 - No source, tests, build, APK, device, account, plan, or settings changed in this continuation.
 - Next: continue read-only source/CI audit for a concrete ChatGPT defect; do not weaken the plan-scope fail-closed guard. Fresh device evidence is needed only to correlate a later callback attempt, not to repeat the already-confirmed Free consent screen.
+
+
+## 2026-12-11 — corrected speculative SIWC invalid_grant UI copy; tests-only CI started
+
+- Concrete defect found in `dsh-go-russian/patches/0113-surface-siwc-invalid-grant-diagnostic.patch`: its Russian `invalid_grant` message mentioned ChatGPT Free plan in a way that could imply a causal link. Evidence does not support that: the Free plan-use consent denial is a separate authorization/entitlement stage; historical HTTP 400 `invalid_grant` occurs during token exchange after callback and remains unclassified.
+- Changed the message to state that the cause is unknown and that `invalid_grant` alone does not prove missing ChatGPT-plan access. Added regression assertions for both statements. No scope, entitlement, callback, token, or inference behavior was changed.
+- First commit `5d6167922b561f5be0c5a68dd8e1bbed71b9bf8a` triggered run #863 / `48850642368`; it failed at patch application with exact error: `corrupt patch ... 0113-surface-siwc-invalid-grant-diagnostic.patch:35`. Cause: the unified-diff hunk count was not updated after changing the test block. No tests ran in #863.
+- Corrected the hunk count and added the two test lines; manually counted all three unified-diff hunks (old/new line counts match exactly). Corrective commit `bba4e8927add2c6021afe0728a106112488894bc`; patch blob `af3d88e86926e60f4429bb9f66f8933c318cf098`.
+- Run #864 / `48850696439` is tests-only via `[siwc-tests]`; patch application and transformed invalid_grant guard passed, localization validation passed; Flutter setup was still in progress at last poll. All build/APK/device steps are configured to skip for this marker.
+- No APK was built or installed; no device/account/plan/settings changed.
+- Next: inspect #864 through completion, including Node 22/24 SIWC bridge tests; if green, record exact SHA/run and proceed to next ChatGPT gap. If red, inspect logs and correct the actual failure without repeating unchanged attempts.
