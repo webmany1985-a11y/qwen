@@ -1495,3 +1495,17 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Выбран следующий шаг: один ARM64 `[diagnostic-apk]` candidate build с текущими SIWC fixes; upload artifact без GitHub Release. Не использовать старый #772 APK (включал Antigravity); не устанавливать новый APK и не менять устройство без явного согласия.
 - Неудачная попытка: GitHub generic fetch private URL для `telefon-kanal` отклонён HTTP 400; данные прочитаны через GitHub connector.
 - Следующий шаг: проверить сборку, tests, APK hash/signature/package/versionCode и embedded SIWC diagnostics; затем передать артефакт для пользовательского решения об установке.
+
+
+## 2026-12-11T07:16:02.396Z — ChatGPT SIWC installed retry source audit
+
+- Repositories: `webmany1985-a11y/qwen` branch `dsh-go-russian-integration`; phone channel `webmany1985-a11y/telefon-kanal` branch `main`.
+- Queued read-only phone task `dsh-siwc-installed-retry-source-audit-20261211-0714` (queue commit `0ff1bee57e71a0eb2b4285b746cb1273fc8b510b`); result `gotovo/dsh-siwc-installed-retry-source-audit-20261211-0714.json`, commit `ff61ec160e1c8eebda224d8fe16591f6c5f8b71c`, completed `2026-12-11T07:13:39.090450Z`, status `ok`.
+- Read-only findings: installed package versionCode `12101931`; SIWC oauth.mjs returns 303 with Location and a meta-refresh-only HTML body. It has no JS fallback or manual Continue link. oauth.mjs SHA-256 `ed6f2f9816e103985f53614ea30da76c708af3ff51b0202dcd75e3bea91d8524`; bridge.mjs SHA-256 `28abf328ff447cd6dcd1fb66b88112c89b7cbda13025ce07b4d57f1303ff588d`.
+- Earlier phone audit `gotovo/dsh-siwc-current-safe-log-audit-202612102035.json`: 10 HTTP 400 invalid_grant markers among 44 token-exchange markers. Sampled retry sequences end after page response finished, with no second callback. This is consistent with the installed 303 handler; it does not identify the first invalid_grant cause.
+- Current source path: pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`; `auth/index.mjs` passes globalThis.fetch; OAuth uses POST form-urlencoded, URLSearchParams, redirect:error. Android process clears inherited environment before adding manifest/guest env. Store bridge is local encrypted storage, not token transport. No Android-specific fetch wrapper found in audited SIWC path.
+- Correction to prior session-log wording: commit `6e7b540234e61b6572030c8a8ca37cd54c7a10c1` changed patch 0109 from 200 HTML to 303 + Location. Commit `14a90e40778569afbb1f426f684bcd129c652021` changed final transform to 200 HTML with meta refresh, JS navigation and Continue link. Commit `8dde9e2af30fbdb43d6de014dbc80a1813627f1a` aligned transform anchor and tests.
+- CI #771 / run `48642829089`, head `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`: SUCCESS; 113 patches, SIWC/OAuth Node 22 and Node 24.22.1 tests, provider diagnostics and localization passed; APK/runtime build/upload skipped. Current HEAD `c4acbfb4eda166f3a4d2d3e610240905daa23123` has only documentation changes after tested code baseline `6a7c8b94b8e7f0b14a0776bc6784ab703207d4d1`.
+- No source code, APK, device settings, account, region, timezone, VPN, network, or provider quota changed. No sign-in/model request performed.
+- Next: add workflow APK-content assertions for 200 HTML, JS fallback, manual link, and no 303/Location; build an R35 side-by-side artifact only. Do not install or publish a direct release. Initial invalid_grant remains unclassified.
+- Detailed checkpoint: `docs/session-log/2026-12-11-chatgpt-siwc-installed-runtime-audit.md`.
