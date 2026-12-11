@@ -696,20 +696,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          path="com/android/tools/build/gradle/9.1.0/gradle-9.1.0.pom"
-          tmp=$(mktemp)
-          trap 'rm -f "$tmp"' EXIT
+          pom_path="com/android/tools/build/gradle/9.1.0/gradle-9.1.0.pom"
+          jar_path="com/android/tools/build/gradle/9.1.0/gradle-9.1.0.jar"
+          tmp_dir=$(mktemp -d)
+          trap 'rm -rf "$tmp_dir"' EXIT
           for base in \
             "https://maven.aliyun.com/repository/google" \
             "https://maven.google.com" \
             "https://dl.google.com/dl/android/maven2"; do
-            code=$(curl -L -sS -o "$tmp" -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$path" || true)
-            if [ "$code" = "200" ] && grep -q '<project' "$tmp" && grep -q '<artifactId>gradle</artifactId>' "$tmp"; then
-              echo "AGP_MIRROR_PROBE $base status=200 pom=valid"
-            else
-              echo "AGP_MIRROR_PROBE $base status=$code pom=invalid-or-unavailable"
-              head -c 240 "$tmp" | tr '\n' ' '
-              echo
+            pom_file="$tmp_dir/agp.pom"
+            jar_file="$tmp_dir/agp.jar"
+            pom_code=$(curl -L -sS -o "$pom_file" -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$pom_path" || true)
+            jar_code=$(curl -L -sS -o "$jar_file" -w '%{http_code}' --connect-timeout 15 --max-time 90 "$base/$jar_path" || true)
+            pom_valid=false
+            jar_valid=false
+            if [ "$pom_code" = "200" ] && grep -q '<project' "$pom_file" && grep -q '<artifactId>gradle</artifactId>' "$pom_file"; then
+              pom_valid=true
+            fi
+            if [ "$jar_code" = "200" ] && unzip -tq "$jar_file" >/dev/null 2>&1; then
+              jar_valid=true
+            fi
+            echo "AGP_MIRROR_PROBE $base pom_status=$pom_code pom_valid=$pom_valid jar_status=$jar_code jar_valid=$jar_valid jar_bytes=$(wc -c < "$jar_file")"
+            if [ "$pom_valid" != "true" ]; then
+              echo "AGP_POM_RESPONSE_PREFIX $(head -c 240 "$pom_file" | tr '\n' ' ')"
             fi
           done
 
