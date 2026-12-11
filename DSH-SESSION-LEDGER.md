@@ -1836,3 +1836,7 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Detailed note: `docs/session-log/2026-12-11-chatgpt-plan-consent-screen-evidence.md`, created in commit `c061055b5a5d2dfb5e7b422ceac1286c07eb30c3`.
 - No source, test, build, APK, device, account, plan, region, or network setting changes.
 - Next: keep Free plan-backed inference blocked on current documented route; decide whether to implement an explicit identity-only UX (clearly no inference) or surface plan-use-unavailable without that extra mode. Obtain a fresh diagnostic ZIP after a later user-authorized attempt before diagnosing its callback. Keep historical `invalid_grant` investigation distinct.
+
+
+### Timestamp clarification for the preceding consent-screen checkpoint
+- The heading `2026-12-11T18:xxZ` was a placeholder, not a recorded action timestamp. Do not interpret it as UTC time. Exact screenshot capture window is `18:16:41Z–18:17:27Z`; task completion is `16:39:09.193513Z`. No exact UTC wall-clock timestamp was captured for the documentation write actions; commit order establishes their sequence.
