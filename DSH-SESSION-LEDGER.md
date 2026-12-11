@@ -1872,3 +1872,15 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Tests-only workflow #864 / `48850696439` on exact SHA `bba4e8927add2c6021afe0728a106112488894bc`: patch application and transformed SIWC error guard passed; localization validation passed; Flutter setup was in progress at last poll. No APK/runtime/device steps should execute under `[siwc-tests]`.
 - Progress append commit: `45150f308e53f787d2a742f9f968cf8dc185b12e`.
 - Next: monitor #864 to completion and read job logs. Do not treat the failed #863 as a source test result and do not repeat it unchanged.
+
+
+## 2026-12-11 — #864 SIWC tests-only verification passed
+
+- Workflow #864 / run `48850696439`, job `150215021914`, source SHA `bba4e8927add2c6021afe0728a106112488894bc`: SUCCESS at `2026-12-11T18:47:25Z`.
+- All 114 ordered patches applied; transformed SIWC invalid_grant error-mapping guard passed; ARB/XML validation passed.
+- Node 22 OAuth bridge/SIWC/usage: 88 passed, 0 failed, 1 skipped. Node 24.22.1 parity test step passed. Flutter diagnostics: 24 passed. Russian localization/regression Flutter suite: 131 passed.
+- Tests-only behavior confirmed: runtime build, APK packaging, signature/hash, upload and release publication steps all skipped. No APK/device/account actions.
+- Revised patch 0113 user-facing invalid_grant copy and two assertions passed the tests-only workflow. This resolves the misleading wording only; it does not classify the historical token endpoint 400 or make Free plan inference available.
+- #863 failure (corrupt patch at line 35 due stale hunk count) remains preserved; #864 is the corrected successful run.
+- Progress append commit: `b621928c8155c92e1f0b1b508d72d5f9128d6f76`.
+- Next: verify current HEAD, exact changed paths and read-back of both journals; then continue ChatGPT source audit without another APK build. Live Plus/Pro generation and all streaming/session/quota E2E checks remain open.
