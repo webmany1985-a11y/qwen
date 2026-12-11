@@ -664,13 +664,22 @@ jobs:
                       details.useModule("com.android.tools.build:gradle:${details.requested.version}")
                   }
               }
-              settings.dependencyResolutionManagement.repositories {
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://maven.google.com") }
-              maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+              settings.dependencyResolutionManagement {
+                  // The upstream build declares project-level repositories. Gradle defaults
+                  // to PREFER_PROJECT, which would silently override this mirror list.
+                  repositoriesMode.set(org.gradle.api.initialization.resolve.RepositoriesMode.PREFER_SETTINGS)
+                  repositories {
+                      maven { url = uri("https://maven.aliyun.com/repository/google") }
+                      maven { url = uri("https://maven.aliyun.com/repository/central") }
+                      maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                      maven { url = uri("https://maven.google.com") }
+                      maven { url = uri("https://dl.google.com/dl/android/maven2") }
+                      maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                      // Upstream libadb-android dependency is published on JitPack.
+                      maven { url = uri("https://jitpack.io") }
+                      // Direct Maven Central is last-resort fallback after mirrors.
+                      mavenCentral()
+                  }
               }
           }
           gradle.beforeProject { project ->
