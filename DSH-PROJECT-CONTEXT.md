@@ -4565,3 +4565,14 @@ This section supersedes earlier provider-next-step statements in this context fi
 Текущая удалённая точка: `webmany1985-a11y/qwen`, ветка `dsh-go-russian-integration`, HEAD до candidate-build trigger `c4acbfb4eda166f3a4d2d3e610240905daa23123`. Первичный SIWC token endpoint HTTP 400 `invalid_grant` остаётся не классифицированным. Исправление same-tab retry и state-fingerprint diagnostics прошло tests-only CI; реальная Android-проверка нового source ещё не выполнялась. Старый R34 log не содержит новых fingerprints и после retry показывает `state_mismatch`/`wrong_path`.
 
 Следующий этап — один side-test ARM64 APK candidate build по marker `[diagnostic-apk]`; это не публикация релиза и не установка на телефон. Проверить артефакт и передать пользователю. Установка, вход в аккаунт и любые изменения устройства — только после отдельного явного согласия. Не объявлять ChatGPT готовым: live token exchange, generation, streaming, cancellation и quota attribution пока не подтверждены.
+
+
+## 2026-12-11 — ChatGPT SIWC installed retry source audit
+
+Phone channel `webmany1985-a11y/telefon-kanal` read-only task `dsh-siwc-installed-retry-source-audit-20261211-0714` completed OK at 2026-12-11T07:13:39Z (result commit `ff61ec160e1c8eebda224d8fe16591f6c5f8b71c`). Installed app versionCode `12101931` still has SIWC `redirectReply` returning HTTP 303 with a Location header and only a meta-refresh HTML body; no JS fallback or manual Continue link. Installed oauth.mjs SHA-256 `ed6f2f9816e103985f53614ea30da76c708af3ff51b0202dcd75e3bea91d8524`. This explains the missing second callback on the installed old runtime, not the initial token endpoint HTTP 400 `invalid_grant`.
+
+Current tested source returns HTTP 200 HTML with meta refresh, JavaScript `window.location.replace`, visible Continue link, and no Location header. CI run #771 (`48642829089`, commit `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`) completed SUCCESS; patch application, Node 22/24 SIWC tests, provider diagnostics and localization passed; APK build was skipped. Current HEAD `c4acbfb4eda166f3a4d2d3e610240905daa23123` contains only documentation changes after the tested code baseline.
+
+Correction: commit `6e7b540234e61b6572030c8a8ca37cd54c7a10c1` changed the 0109 patch to HTTP 303; it did not preserve the HTML response as stated in the earlier session log. The 200 HTML fix was introduced by `14a90e40778569afbb1f426f684bcd129c652021` and aligned by `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`. Detailed evidence: `docs/session-log/2026-12-11-chatgpt-siwc-installed-runtime-audit.md`.
+
+Next: add a workflow APK-content guard for 200 HTML + JS + manual link and absence of 303/Location; build an R35 side-by-side artifact only. Do not install or publish a direct release. The initial `invalid_grant` cause remains unknown until a successful token exchange and real ChatGPT generation are observed.
