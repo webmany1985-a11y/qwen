@@ -387,3 +387,8 @@ The first runtime build completed, but the added contract test initially failed 
 - Workflow #868 / `48870310244` завершился failure на применении patch 0108: `patch failed: app/tool/engine_auth/siwc-oauth.test.mjs:258`; `patch does not apply`. Это уже не corrupt hunk; hunk count исправлен, но стартовая строка/контекст не совпали с результатом patch 0107.
 - Проверен pinned upstream test и patch 0107: нужный блок `firstReply` начинается на строке 256 после предыдущего patch. Patch 0108 исправлен на `@@ -256,5 +256,7 @@` с точным контекстом.
 - Новый tests-only workflow #869 / `48870566438`, SHA `cee3b3c2796d378903f29362a5cde676e74f6fb7`, на момент записи выполняется. Результат ещё не подтверждён.
+
+### Дополнение — #869: 0108 применился, ошибка перенеслась на 0109
+- Workflow #869 / `48870566438` подтвердил, что patch 0108 теперь успешно проходит. Применение остановилось на patch 0109: `corrupt patch ... 0109-siwc-single-http-redirect-for-retry.patch:9`.
+- Причина: patch 0109 ошибочно повторно добавлял существующую строку `reply(res, 302, ...)` вместе с комментарием, при hunk count, рассчитанном на одну добавленную строку. Исправлено: patch 0109 теперь добавляет только комментарий, а строка HTTP 302 остаётся контекстом.
+- Correction commit `17549df38ad6bf745cc53e33293e74be9f7d5dbd`. Workflow #870 / `48870720844` tests-only запущен на этом SHA; на момент записи queued.
