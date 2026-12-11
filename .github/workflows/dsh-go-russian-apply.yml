@@ -722,6 +722,42 @@ jobs:
             fi
           done
 
+      - name: Probe Maven Central dependency mirrors
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp_dir=$(mktemp -d)
+          trap 'rm -rf "$tmp_dir"' EXIT
+          while IFS='|' read -r artifact pom_path jar_path; do
+            for base in \
+              "https://maven.aliyun.com/repository/central" \
+              "https://maven-central.storage-download.googleapis.com/maven2"; do
+              pom_file="$tmp_dir/dependency.pom"
+              jar_file="$tmp_dir/dependency.jar"
+              pom_code=$(curl -L -sS -o "$pom_file" -w '%{http_code}' --connect-timeout 15 --max-time 45 "$base/$pom_path" || true)
+              jar_code=$(curl -L -sS -o "$jar_file" -w '%{http_code}' --connect-timeout 15 --max-time 90 "$base/$jar_path" || true)
+              pom_valid=false
+              jar_valid=false
+              expected_id="${artifact##*:}"
+              if [ "$pom_code" = "200" ] && grep -q '<project' "$pom_file" && grep -q "<artifactId>$expected_id</artifactId>" "$pom_file"; then
+                pom_valid=true
+              fi
+              if [ "$jar_code" = "200" ] && unzip -tq "$jar_file" >/dev/null 2>&1; then
+                jar_valid=true
+              fi
+              echo "MAVEN_CENTRAL_MIRROR_PROBE artifact=$artifact base=$base pom_status=$pom_code pom_valid=$pom_valid jar_status=$jar_code jar_valid=$jar_valid jar_bytes=$(wc -c < "$jar_file")"
+              if [ "$pom_valid" != "true" ]; then
+                echo "MAVEN_CENTRAL_POM_PREFIX artifact=$artifact base=$base response=$(head -c 180 "$pom_file" | tr '\n' ' ')"
+              fi
+            done
+          done <<'ARTIFACTS'
+          org.jetbrains.kotlin:kotlin-stdlib|org/jetbrains/kotlin/kotlin-stdlib/2.4.0/kotlin-stdlib-2.4.0.pom|org/jetbrains/kotlin/kotlin-stdlib/2.4.0/kotlin-stdlib-2.4.0.jar
+          com.microsoft.onnxruntime:onnxruntime-android|com/microsoft/onnxruntime/onnxruntime-android/1.27.0/onnxruntime-android-1.27.0.pom|com/microsoft/onnxruntime/onnxruntime-android/1.27.0/onnxruntime-android-1.27.0.aar
+          org.tukaani:xz|org/tukaani/xz/1.10/xz-1.10.pom|org/tukaani/xz/1.10/xz-1.10.jar
+          dev.rikka.shizuku:api|dev/rikka/shizuku/api/13.1.5/api-13.1.5.pom|dev/rikka/shizuku/api/13.1.5/api-13.1.5.aar
+          ARTIFACTS
+
       - name: Build release arm64 APK with transient-network retries
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
