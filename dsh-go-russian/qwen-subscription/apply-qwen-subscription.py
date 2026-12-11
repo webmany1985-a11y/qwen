@@ -152,16 +152,16 @@ def index(root):
  ])
 def dart(root):
  api=root/"packages/dsh_client/lib/src/subscriptions_api.dart"
- patch(api,"plan: json['plan'] as String?",[
- ("  claude('anthropic');","  claude('anthropic'),\n  qwen('qwen-subscription');","enum"),
+ patch(api,"plan: asString(json['plan'])",[
+ ("  chatgptOfficial('openai-siwc');","  chatgptOfficial('openai-siwc'),\n  qwen('qwen-subscription');","enum"),
  ("    this.account,\n    this.planEnabled,","    this.account,\n    this.plan,\n    this.planEnabled,","plan ctor"),
- ("  final String? account;\n  final bool? planEnabled;","  final String? account;\n  final String? plan;\n  final bool? planEnabled;","plan field"),
- ("      account: json['account'] as String?,\n      planEnabled: json['planEnabled'] as bool?,","      account: json['account'] as String?,\n      plan: json['plan'] as String?,\n      planEnabled: json['planEnabled'] as bool?,","plan json"),
+ ("  final String? account;\n\n  /// Whether the official ChatGPT grant permits subscription inference.\n  /// Omitted for older bridges and legacy subscriptions.\n  final bool? planEnabled;","  final String? account;\n\n  /// Account plan label reported by the provider, when available.\n  final String? plan;\n\n  /// Whether the account plan permits subscription inference.\n  /// Omitted for older bridges and legacy subscriptions.\n  final bool? planEnabled;","plan field"),
+ ("      account: asString(json['account']),\n      planEnabled: switch (json['planEnabled']) {\n        final bool value => value,\n        _ => null,\n      },","      account: asString(json['account']),\n      plan: asString(json['plan']),\n      planEnabled: switch (json['planEnabled']) {\n        final bool value => value,\n        _ => null,\n      },","plan json"),
  ])
  patch(root/"app/lib/state/subscriptions_state.dart","Subscription.qwen => 'Qwen'",[
  ("    Subscription.claude => 'Claude',","    Subscription.claude => 'Claude',\n    Subscription.qwen => 'Qwen',","label")])
  patch(root/"app/lib/ui/providers/subscription_sheet.dart","Subscription.qwen => 'Q'",[
- ("    Subscription.claude => 'A',","    Subscription.claude => 'A',\n    Subscription.qwen => 'Q',","monogram")])
+ ("    Subscription.claude => 'C',","    Subscription.claude => 'A',\n    Subscription.qwen => 'Q',","monogram")])
  page=root/"app/lib/ui/providers/subscription_page.dart"
  patch(page,"l10n.engineQwenPlanNotEnabled",[
  ("  bool get _official => widget.subscription == Subscription.chatgptOfficial;","  bool get _official => widget.subscription == Subscription.chatgptOfficial;\n  bool get _qwen => widget.subscription == Subscription.qwen;","qwen flag"),
