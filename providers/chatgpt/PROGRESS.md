@@ -266,3 +266,9 @@ The first runtime build completed, but the added contract test initially failed 
 - Safe design if requested: explicit identity-only choice using exactly `openid profile email`; separate ID-token-only record with verified identity and issued client ID; no fabricated access/refresh tokens; `signedIn=true` / `planEnabled=false`; inference route disabled; sign-out clears identity record. Add parser/storage/status/no-inference/sign-out and Plus/Pro regression tests.
 - This is not a fix for Free plan inference (not eligible/documented for the open-source SIWC route) and does not explain the separate historical HTTP 400 `invalid_grant`. No source code, tests, build, install or device state changed.
 - Design note: `docs/session-log/2026-12-11-chatgpt-identity-only-design-review.md`.
+
+
+## 2026-12-11T16:24Z — latest device ZIP poll
+
+- A second read-only poll of `/storage/emulated/0/Download/DSH-Go` found no archive newer than `dsh-go-diagnostics-20261211-191113.zip` (same SHA-256 `17b6a3f552fd4350add1b68c32bc4639e7fa5d5b5be894b38e6ef3c64c800e3f`, app `1.4.1+12112201`, healthy r15 runtime).
+- The latest attempt in that archive remains pending at export; no later callback-bearing evidence is available yet. No device changes.
