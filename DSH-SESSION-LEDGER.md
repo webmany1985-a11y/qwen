@@ -1759,3 +1759,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - \`providers.json\` still reports different aggregate counts (16 exchanges, 5 region failures) than the raw bounded \`engine.log\` (6 exchanges, 1 region failure); source/scope mismatch remains unresolved. Do not treat providers.json aggregates as per-attempt ground truth.
 - \`app-errors.json\` contains two \`Codex error: The usage limit has been reached\` entries at 13:28:31Z and 13:28:48Z; these are Codex errors, not ChatGPT SIWC failures. No credentials were exported or inspected; no device settings/app data were changed.
 - The post-VPN attempt-sequence extraction was completed by read-only task \`dsh-chatgpt-post-vpn-attempt-sequence-20261211t135730z\`. Updated HTTP 403/request-ID instrumentation has passed source tests (#860) but is not yet on device. Diagnostic APK run #862 is in progress after fixing the Flutter included-build Maven mirror scope.
+
+
+## 2026-12-11 — Post-VPN delta against 15:44 archive
+
+- Compared raw SIWC attempt IDs from the 15:44 archive sequence (\`dsh-chatgpt-r35-siwc-sequence-20261211t130448z\`) with the 16:29 archive. The earlier log retained 8 unique attempts; the newer log retains 10 and has four additional attempts: \`8ff34429-ba35-465c-ab7a-0419909a903d\`, \`834f804b-1535-4fe7-b177-045702b80731\`, \`14144bd3-b5e2-4fd1-ba2a-096a107d3952\`, \`4eedd3c2-28d9-4907-ba58-a559c0853629\`.
+- All four new attempts delivered the browser authorization notice and entered \`manual_prompt_pending\`; three ended with \`attempt_failed code=timeout\`, and the newest was still pending at the 16:29 archive capture. None recorded \`callback_state_accepted\`, \`browser_callback_received\`, or \`token_exchange_started\`.
+- Therefore the new post-15:44 VPN attempts did not reach the OAuth token endpoint. No new region rejection or invalid_grant was recorded for these four attempts, but that is not proof the VPN fixed region eligibility: the callback stage was not reached. The single raw \`region_not_supported\` event and five HTTP 400 \`invalid_grant\` events belong to earlier callback-bearing attempts in the retained log.
