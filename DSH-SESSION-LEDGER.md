@@ -1559,3 +1559,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Additional archive inspection: `/opt/dsh/node_modules/open/xdg-open` exists, but `/usr/local/bin/xdg-open` does not. Therefore the fix must both add the path to the runtime descriptor and create the intended relative symlink, not merely change the manifest list.
 - Prepared focused patch 0114 to synchronize Python runtime ownership with Android and package `usr/local/bin/xdg-open -> ../../../opt/dsh/node_modules/open/xdg-open`. Added a CI contract test to compare Android and Python path lists, check every managed path exists in the rootfs, validate the xdg-open symlink target, and compare embedded/runtime manifest descriptors.
 - Status: root cause confirmed from APK and source; patch prepared, awaiting CI verification. Device runtime and user data remain untouched.
+
+
+## 2026-12-11 — R35 manifest fix CI follow-up
+
+- Commits `7b6b5089`, `e22a9d9a`, `5788048f`, `7ec60a4f` contained successive failed attempts to author/apply patch 0114. Run #845 rejected malformed hunk counts (`corrupt patch`); #846 and #847 rejected hunk context/zero-context application; #848 rejected whitespace-mismatched context. Each failure was preserved in GitHub Actions logs; patch 0114 is now routed through the workflow's exact-context patch applier. Run #849 confirmed all 114 patches apply and the SIWC/Node 22+24/provider/localization regression gates pass.
+- Runtime build completed, but the new contract guard exposed a test-harness bug: it attempted to read `runtime.json` after the `TarFile` context had closed (`OSError: TarFile is closed`). This is a test-only failure, not a runtime build failure. Moving the read inside the open archive context; rerun required.
+- Current source/runtime fix remains unverified until the contract guard and subsequent APK gates pass.

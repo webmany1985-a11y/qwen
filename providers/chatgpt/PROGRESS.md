@@ -96,3 +96,8 @@
 ## R35 follow-up — runtime upgrade manifest (2026-12-11)
 
 The diagnostic archive identified `runtime_upgrade_blocked:manifest`. APK inspection confirmed a path-list contract bug: Android patch 0111 added `usr/local/bin/xdg-open` to the strict engine allowlist, while the runtime builder omitted it from both the upgrade descriptor and archive. The archive does contain `/opt/dsh/node_modules/open/xdg-open`, so patch 0114 adds the managed symlink and aligns the builder list. A CI contract test checks Android/Python list equality, archive presence, symlink target, and embedded descriptor equality. The original R35 APK is not suitable for upgrading the existing r34 environment. No reset or data deletion is appropriate.
+
+
+### CI follow-up — runtime upgrade path contract
+
+The first runtime build completed, but the added contract test initially failed because it read the embedded runtime.json after closing the tar archive. The test is being corrected to read the file within the open archive context. This is a test harness defect; runtime path synchronization still requires a passing contract guard.

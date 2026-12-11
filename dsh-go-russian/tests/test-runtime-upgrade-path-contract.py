@@ -43,8 +43,8 @@ with tarfile.open(archive_path, "r:xz") as archive:
         raise SystemExit(f"unexpected xdg-open link target: {link.linkname!r} -> {resolved!r}")
     if resolved not in members or not members[resolved].isfile():
         raise SystemExit(f"xdg-open link target is missing from rootfs: {resolved}")
+    runtime_info = json.loads(archive.extractfile("etc/dsh-app/runtime.json").read())
 
-runtime_info = json.loads(archive.extractfile("etc/dsh-app/runtime.json").read())
 if runtime_info.get("upgrade") != manifest.get("upgrade"):
     raise SystemExit("embedded runtime.json upgrade descriptor differs from APK manifest")
 
