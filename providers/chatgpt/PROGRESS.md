@@ -195,3 +195,12 @@ The first runtime build completed, but the added contract test initially failed 
 ## Documentation correction — #857 progress wording
 
 - The preceding #857 entry contains a typographical fragment `Steps 1–6, 8–6? See full run`. Correct interpretation: every applicable job step passed; steps 7, 13, 22, 24 and 43 were skipped by their configured conditions. No test failure is implied by those skips.
+
+
+## 2026-12-11 — R35 installed diagnostics ZIP checked
+
+- Archive \`dsh-go-diagnostics-20261211-154410.zip\` passes ZIP integrity; SHA-256 \`19b72dd5805e46017cadfa893bb96a20c09ee46a8b5e8342241fbb7daa43cf88\`.
+- App \`1.4.1+12111930\` is running on matching bundled/installed r15 runtime, TAWC engine active, local connection connected, no runtime error/safe-mode strikes.
+- Raw log shows five HTTP 400 \`invalid_grant\` exchanges with unclassified reason and request IDs; five retry pages were sent but no retry callback arrived before timeout. One distinct \`region_not_supported\` failure is present. No successful token exchange/authentication or model request is evidenced by this archive.
+- \`providers.json\` aggregate counters (16 token exchanges, 7 region failures) do not match raw \`engine.log\` (6 exchanges, 1 region failure); aggregation scope is unresolved. Forty generic app \`OtherError\` records have empty stacks and cannot be attributed to ChatGPT.
+- Runtime health does not prove ChatGPT functionality. Initial invalid_grant root cause remains unknown; Free/Plus/Pro entitlement is not inferred.
