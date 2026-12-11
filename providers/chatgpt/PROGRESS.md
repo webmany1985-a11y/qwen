@@ -180,3 +180,13 @@ The first runtime build completed, but the added contract test initially failed 
 
 - NDK install, signing configuration, resilient Gradle repository configuration, AGP mirror probe and Maven dependency mirror probe all passed (steps 32–36) on source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`.
 - ARM64 APK build step 37 is active. Final mirror-probe values and APK gates remain to be checked from logs/step results.
+
+
+## #857 diagnostic APK — built and uploaded successfully
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: overall SUCCESS. Steps 1–6, 8–6? See full run; all applicable tests and packaging gates passed. Qwen Account prototype tests were intentionally skipped as unrelated.
+- Flutter SDK Maven repository is preserved by removing `PREFER_SETTINGS`; logs confirm Flutter engine artifacts download from `storage.googleapis.com/download.flutter.io`. The #855 failure was caused by hiding Flutter's project-level SDK repository, not by Maven Central 429.
+- Confirmed: 114 patches applied; SIWC/OAuth tests on Node 22 and 24; unified provider diagnostics; Russian localization tests; ARM64 runtime; 16-path runtime upgrade contract with `xdg-open`; Antigravity exclusion; host DSH/AuthBridge smoke; Android runtime engine-upgrade regression; APK verification; SIWC diagnostic source and retry-handler payload guards.
+- APK: DSH Go 1.4.1 ARM64, 229.3 MB (219 MiB); SHA-256 `0c052e646b0e52b8b9e6f0e9b874a2aa219d73405615955b3ac878a2b964381c`.
+- Artifact `16518866818`, `dsh-go-1.4.1-russian-arm64-apk`; ZIP digest `sha256:c8e5d4c7db19098177f1eec661273a820b57eb6d745e409ae6b8fc97bd42ac0f`; available at `https://github.com/webmany1985-a11y/qwen/actions/runs/48772834116/artifacts/16518866818`.
+- This confirms CI packaging, not installation or live ChatGPT account/model behavior. No device changes or login were performed. Initial `invalid_grant` remains unknown; Plus/Pro entitlement and successful generation/streaming remain unproven.
