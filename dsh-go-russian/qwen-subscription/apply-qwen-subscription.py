@@ -161,7 +161,7 @@ def dart(root):
  patch(root/"app/lib/state/subscriptions_state.dart","Subscription.qwen => 'Qwen'",[
  ("  Subscription.claude => 'Claude',","  Subscription.claude => 'Claude',\n  Subscription.qwen => 'Qwen',","label")])
  patch(root/"app/lib/ui/providers/subscription_sheet.dart","Subscription.qwen => 'Q'",[
- ("    Subscription.claude => 'C',","    Subscription.claude => 'A',\n    Subscription.qwen => 'Q',","monogram")])
+ ("  Subscription.claude => 'C',","  Subscription.claude => 'C',\n  Subscription.qwen => 'Q',","monogram")])
  page=root/"app/lib/ui/providers/subscription_page.dart"
  patch(page,"l10n.engineQwenPlanNotEnabled",[
  ("  bool get _official => widget.subscription == Subscription.chatgptOfficial;","  bool get _official => widget.subscription == Subscription.chatgptOfficial;\n  bool get _qwen => widget.subscription == Subscription.qwen;","qwen flag"),
