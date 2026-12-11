@@ -357,3 +357,16 @@ The first runtime build completed, but the added contract test initially failed 
 - Queued read-only task `dsh-chatgpt-after-consent-screen-readonly-20261211-1848`: `telefon-kanal/ochered/20261211T184800Z-dsh-chatgpt-after-consent-screen-readonly.json`, task-file commit `3987c45479009d11a6bb5870918c7793b2771195`, file blob `4f3d380036cb8176bbb80364b310365d508c0bfe`.
 - Task checks the newest diagnostic ZIP, timestamp/hash/ZIP integrity, safe summary fields, and event names only. `menyaet=false`; it does not initiate login, export credentials, change device settings, or modify app data.
 - Next: read the matching result in `telefon-kanal/gotovo/` by task ID; compare ZIP generation time with screenshot window 18:16:41Z–18:17:27Z. If unchanged/stale, retain callback result as unknown and do not repeat a login attempt.
+
+
+## 2026-12-11 — fresh post-consent device archive correlates screenshot flow
+
+- New read-only phone task `dsh-chatgpt-after-consent-screen-readonly-20261211-1848` completed `ok` at `2026-12-11T18:49:11.534370Z`; result `telefon-kanal/gotovo/dsh-chatgpt-after-consent-screen-readonly-20261211-1848.json`.
+- Fresh archive: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261211-211746.zip`; generated `2026-12-11T18:17:46.874513Z`, 25,882 bytes, SHA-256 `0b629700979912afeaa1af8ea364199b419c00d7bad801a486d36e521053b471`; ZIP integrity passed. It was generated 19 seconds after the last screenshot. Installed app is #862 / `1.4.1+12112201`; runtime running, error null, local engine connected.
+- Safe events: two callback-bearing attempts reached accepted callback/token exchange, then HTTP 400 `invalid_grant` with body shape `string`, reason `unclassified`. Both emitted retry redirect/page sent/response finished; no follow-up accepted callback is recorded after either retry.
+- Later browser attempts reached notification delivered/manual prompt pending; five include the #862 state-fingerprint marker. No later callback acceptance or token exchange appears in the bounded event sequence. Per-event timestamps/attempt IDs were not included, so exact screenshot-to-attempt mapping is not proven; timing and ordering strongly correlate the latest pending attempts with the screenshot flow.
+- Updated interpretation: retry HTML handler is confirmed exercised on-device and returns a finished response; the missing callback persists. The immediate Free flow blocker is strongly supported to be the external plan-use consent gate (identity recognized, plan permission unavailable, Continue disabled), not a missing listener. The exact policy predicate (Free vs workspace) remains unisolated.
+- Historical `invalid_grant` remains unknown and separate from plan-use denial. Do not attribute those HTTP 400s to Free eligibility.
+- Detailed evidence: `docs/session-log/2026-12-11-chatgpt-post-consent-fresh-archive.md` (commit `91ec71c0ca940ba5d09fde095003d42b178f0336`).
+- No source/test/build/APK/device/account/plan/settings changes during the phone poll. No further diagnostic APK is warranted; do not repeat the same authorization attempt.
+- Next: preserve fail-closed inference scopes; keep Free plan-use blocker documented; continue only independent source review of ChatGPT. Plus/Pro live inference, streaming, cancellation, sessions and quota attribution remain unverified.
