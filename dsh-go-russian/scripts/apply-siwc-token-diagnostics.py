@@ -271,11 +271,47 @@ test += """test('string invalid_grant diagnostics verify the same-tab retry redi
 
 """
 
-test += "test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session', async () => {\n  const diagnostics = []\n  const auths = []\n  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })\n  let browserFlow\n  await assert.rejects(f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const first = new URL(url)\n      auths.push(first)\n      browserFlow = (async () => {\n        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
+test += """test('callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session', async () => {
+  const diagnostics = []
+  const auths = []
+  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })
+  let browserFlow
+  await assert.rejects(f.oauth.signIn({
+    diagnostic: (event) => diagnostics.push(event),
+    notify: async (url) => {
+      const first = new URL(url)
+      auths.push(first)
+      browserFlow = (async () => {
+        const firstReply = await hit(callbackOf(first, { client_id: CLIENT }))
         assert.equal(firstReply.status, 302)
         assert.equal(firstReply.headers['content-type'], 'text/plain; charset=utf-8')
         const retry = new URL(firstReply.headers.location)
-        auths.push(retry)\n        assert.equal(retry.searchParams.get('redirect_uri'), first.searchParams.get('redirect_uri'))\n        const staleState = first.searchParams.get('state')\n        const staleReply = await hit(callbackOf(retry, { state: staleState, client_id: CLIENT }))\n        assert.equal(staleReply.status, 400, 'stale first-attempt state must not consume the retry listener')\n        const acceptedReply = await hit(callbackOf(retry, {}))\n        assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')\n      })()\n    },\n  }), { code: 'siwc_invalid_grant' })\n  await browserFlow\n  assert.equal(auths.length, 2)\n  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')\n  const first = fingerprint(auths[0])\n  const retry = fingerprint(auths[1])\n  assert.notEqual(first, retry)\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))\n  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))\n  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))\n  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))\n  assert.ok(diagnostics.includes('callback_retry_redirect'))\n  assert.equal(f.calls.length, 2)\n})\n\n"
+        auths.push(retry)
+        assert.equal(retry.searchParams.get('redirect_uri'), first.searchParams.get('redirect_uri'))
+        const staleState = first.searchParams.get('state')
+        const staleReply = await hit(callbackOf(retry, { state: staleState, client_id: CLIENT }))
+        assert.equal(staleReply.status, 400, 'stale first-attempt state must not consume the retry listener')
+        const acceptedReply = await hit(callbackOf(retry, {}))
+        assert.equal(acceptedReply.status, 200, 'the current retry state must be accepted')
+      })()
+    },
+  }), { code: 'siwc_invalid_grant' })
+  await browserFlow
+  assert.equal(auths.length, 2)
+  const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')
+  const first = fingerprint(auths[0])
+  const retry = fingerprint(auths[1])
+  assert.notEqual(first, retry)
+  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + first))
+  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + retry))
+  assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + retry + '_received_' + first))
+  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + first + '_received_' + first))
+  assert.ok(diagnostics.includes('callback_state_accepted_expected_' + retry + '_received_' + retry))
+  assert.ok(diagnostics.includes('callback_retry_redirect'))
+  assert.equal(f.calls.length, 2)
+})
+
+"""
 test += """test('region rejection diagnostics retain safe HTTP status and request ID', async () => {
   const diagnostics = []
   const f = fixture({ exchange: () => new Response(JSON.stringify({
