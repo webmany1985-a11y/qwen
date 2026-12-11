@@ -1,5 +1,7 @@
 from pathlib import Path
 
+# The tested token-endpoint diagnostics preserve safe HTTP 403/request-ID evidence before region mapping.
+
 root = Path("upstream")
 oauth = root / "app/assets/engine/auth/siwc/oauth.mjs"
 tests = root / "app/tool/engine_auth/siwc-oauth.test.mjs"
