@@ -82,3 +82,12 @@
 - APK artifact was copied to `/mnt/data/DSH-1.4.1-R35-diagnostic-arm64.apk`; hash independently matches CI. Certificate was extracted and fingerprint recorded in the session ledger, but local apksigner is unavailable; cryptographic APK signature verification is not claimed.
 - No install or device/account/settings changes. No real SIWC login or ChatGPT inference was performed.
 - Remaining blocker: first token endpoint HTTP 400 `invalid_grant` is still unclassified. Live generation, streaming, cancellation, sessions/history and quota attribution remain unverified. Continue ChatGPT only.
+
+
+## Source-side invalid_grant diagnostic review — 2026-12-11
+
+- Independently inspected the extracted APK's actual `oauth.mjs`, not only CI marker assertions. The packaged `reportTokenEndpointFailure()` records HTTP status, response shape, safe OAuth error code, a bounded reason category (`pkce`, `redirect_uri`, `client_id`, `code_reused`, `code_expired`, `authorization_code`, or `unclassified`), and a validated OpenAI/X request ID when present.
+- The classifier reads the server's description only in memory to choose a category; it does not write the raw description to diagnostics. It does not record authorization code, PKCE verifier, token, or full body.
+- For HTTP 5xx, the helper reports status with fallback shape `server_error`; if an error body cannot be parsed, category falls back to unknown/unclassified. Category matching is heuristic and only as good as the provider's returned text; an `unclassified` result is not a root cause.
+- Existing effective-source differential audit documents the core request as materially aligned with the official OSS flow; code-preservation, duplicate callback, concurrent sign-in, PKCE scope, Node Fetch serialization and Node 24 parity have regression coverage. No source-side defect explaining the first 400 has been established.
+- Next evidence needed is one controlled real-device exchange with this APK, correlating the safe diagnostic event and request ID locally. This requires explicit user approval to install/use the side-by-side APK; no such action has been taken.
