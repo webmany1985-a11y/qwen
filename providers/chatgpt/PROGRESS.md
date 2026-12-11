@@ -118,3 +118,10 @@ The first runtime build completed, but the added contract test initially failed 
 - Run #852 was skipped because its commit lacked `[diagnostic-apk]`; no test result is inferred from it.
 - Run #853 (`48759911200`, head `21a01c68c33164ba88333c6096a7061ff71c9a5f`) is queued/in progress. Run #851 (`48758426642`) is still in progress at APK packaging, with no confirmed artifact yet.
 - Mirror correction and JAR probe are committed but remain unverified until #853 reaches the APK build and its result is inspected.
+
+
+## 2026-12-11 — Run #853 runtime validation passed
+
+- On run #853 (`48759911200`, source SHA `21a01c68c33164ba88333c6096a7061ff71c9a5f`), ARM64 runtime build and runtime upgrade path contract passed; Antigravity exclusion and real-runtime AuthBridge smoke also passed.
+- CI completed the POM/JAR mirror probe step, but individual POM/JAR validity output is not available until the full job logs can be retrieved.
+- APK build is in progress. APK hash, Android upgrade regression, SIWC payload, packaged retry handler and artifact upload remain pending.
