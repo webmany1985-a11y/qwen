@@ -1613,3 +1613,17 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - The POM/JAR probe step's process conclusion is success, but its per-mirror output is still unavailable because the overall job remains in progress. Do not infer that Aliyun or Google POM/JAR was valid merely from the step's success; the script intentionally logs validity and continues so Gradle can provide its own resolution trace.
 - Current active step: `Build release arm64 APK with transient-network retries` (step 36). Android engine-upgrade regression, APK hash, SIWC diagnostics payload, packaged retry handler, and artifact upload are pending.
 - Earlier run #851 / `48758426642` remains in progress at its own step 36; logs are not yet available. No APK has been confirmed from either run.
+
+
+## 2026-12-11 — Run #853: AGP mirrors validated; Maven Central rate limit isolated
+
+- Workflow #853 / run `48759911200`, job `149896854438`, head `21a01c68c33164ba88333c6096a7061ff71c9a5f` completed with failure at step 36 (release APK build). The workflow's POM+JAR probe passed for all three Google Maven endpoints:
+  - Aliyun Google Maven: POM HTTP 200 and valid; JAR HTTP 200, valid ZIP, 12,671,948 bytes.
+  - Google Maven and dl.google.com: same valid POM and JAR, same JAR size.
+- Therefore AGP 9.1.0 is present and valid on the tested Google Maven endpoints. The prior AGP resolution failure is no longer the active failure.
+- APK build retries failed while resolving ordinary Maven Central dependencies, including `org.jetbrains.kotlin:kotlin-stdlib:2.4.0`, `com.microsoft.onnxruntime:onnxruntime-android:1.27.0`, `org.tukaani:xz:1.10`, and `dev.rikka.shizuku:api:13.1.5`. Gradle reported requests to `https://repo.maven.apache.org/maven2/...` returning HTTP 429 Too Many Requests; the log states 31 additional failures with identical causes. This is a repository/network throttling failure, not an application compile error.
+- The CI init script visibly injects Aliyun Central and Google Cloud Storage Maven Central ahead of the direct repositories for dependency resolution and buildscript resolution. However, the failure output only shows Maven Central as the final attempted URL. We have not yet established whether the mirror endpoints return 404 for these exact dependencies, whether Gradle skips them due repository ownership/sticky metadata, or whether another repository declaration supersedes the init script.
+- Run #851 / `48758426642` also completed failure, but at step 37 (`compileFlutterBuildArm64Debug` / native assets) on its older source head. It is not evidence against the #853 mirror change.
+- Added a new CI step in commit `82ce321907fb12a1dc1612c39fad1c1e09030a96` to probe POM and binary/AAR integrity for four representative Maven Central dependencies on Aliyun Central and Google Cloud Storage Maven Central. This is diagnostic only and will establish which mirror actually contains the missing modules before changing Gradle repository policy.
+- No APK artifact was produced by #853; no device changes or installation occurred.
+- Next: inspect the new mirror probe output; if mirrors contain the artifacts, fix the Gradle repository selection/ownership so these modules resolve through them; if a mirror lacks an artifact, use a validated alternative mirror. Keep direct Maven Central as last fallback only, then rebuild and verify the full APK gates.
