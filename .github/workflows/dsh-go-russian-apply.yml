@@ -35,7 +35,7 @@ permissions:
 jobs:
   apply-russian-patches:
     # Explicit markers separate provider-only regression runs, Qwen subscription prototype tests, runtime-only checks, diagnostic APK releases, and final APK releases. The former Qwen WebView candidate marker is retired.
-    # [diagnostic-apk] publishes a side-by-side test release; [runtime-only] skips APK packaging.
+    # [diagnostic-apk] builds/uploads a side-by-side artifact only; [final-apk] publishes a direct test release; [runtime-only] skips APK packaging.
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
     env:
@@ -804,6 +804,36 @@ jobs:
                       raise SystemExit(f"SIWC diagnostic markers missing from APK {name}: {missing}")
                   import hashlib
                   print(f"SIWC_DIAGNOSTICS_APK_OK {name} sha256={hashlib.sha256(data).hexdigest()}")
+          PY
+
+      - name: Verify packaged ChatGPT retry navigation handler
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, zipfile
+          apk = "app/build/app/outputs/flutter-apk/app-arm64-release.apk"
+          member = "assets/flutter_assets/assets/engine/auth/siwc/oauth.mjs"
+          with zipfile.ZipFile(apk) as archive:
+              data = archive.read(member)
+          start = data.find(b"function redirectReply(res, url) {")
+          end = data.find(b"\\n}", start)
+          if start < 0 or end < 0:
+              raise SystemExit("SIWC retry handler missing from packaged OAuth source")
+          handler = data[start:end + 2]
+          required = (
+              b"reply(res, 200, page",
+              b'http-equiv="refresh"',
+              b"window.location.replace(",
+              b'<a href="',
+          )
+          missing = [marker.decode("utf-8") for marker in required if marker not in handler]
+          forbidden = [marker.decode("utf-8") for marker in (b"reply(res, 303", b"Location:") if marker in handler]
+          if missing or forbidden:
+              raise SystemExit(f"SIWC retry handler is not the tested renderable response; missing={missing}, forbidden={forbidden}")
+          print(f"SIWC_RETRY_HANDLER_APK_OK sha256={hashlib.sha256(handler).hexdigest()}")
           PY
 
       - name: Upload Russian DSH Go APK
