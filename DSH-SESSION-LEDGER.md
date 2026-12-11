@@ -1823,3 +1823,16 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Replacement read-only task: `dsh-chatgpt-after-plan-screen-readonly-20261211b`, `telefon-kanal/ochered/dsh-chatgpt-after-plan-screen-readonly-20261211b.json`, task-file commit `a0bcbf8fc7649b4f23e045b7cf00ba1367828baa`. Same bounded safe ZIP/event inspection.
 - No source/APK/device/account/tariff/settings changes.
 - Next: wait for and read the replacement task result; do not treat the expired task as evidence.
+
+
+## 2026-12-11T18:xxZ — ChatGPT plan-use consent screenshots and stale ZIP correlation
+
+- Source baseline rechecked: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, HEAD before evidence note `5e760fef7aa855266a085e0d45c8872fd381f1d8`. No source changes or local worktree edits were made.
+- Visually inspected user screenshots: `Screenshot_2026-12-11-21-16-41-239_com.android.chrome.jpg`, `Screenshot_2026-12-11-21-17-04-834_com.android.chrome.jpg`, `Screenshot_2026-12-11-21-17-27-924_com.android.chrome.jpg`. OpenAI page recognizes DSH Go and the account identity, but the separate permission to spend ChatGPT plan limits is unavailable for the selected workspace/plan; Continue is disabled. Pricing page shows Free £0, Go £7, Plus £20. Final profile shows Free. PII deliberately omitted.
+- Interpretation: immediate blocker in this exact flow is plan-use consent/eligibility, not proof of a missing browser listener. Screenshot does not isolate Free plan versus workspace policy. No callback result is visible.
+- Read replacement phone task result `telefon-kanal/gotovo/dsh-chatgpt-after-plan-screen-readonly-20261211b.json`: task `ok`, completed `2026-12-11T16:39:09.193513Z`. It found only ZIP `dsh-go-diagnostics-20261211-191113.zip`, generated `2026-12-11T16:11:13.032770Z`, local mtime 19:11:14 +03, SHA-256 `17b6a3f552fd4350add1b68c32bc4639e7fa5d5b5be894b38e6ef3c64c800e3f`. Archive predates screenshot flow at 18:16:41–18:17:27Z; cannot correlate callback/error with it. Historical invalid_grant and earlier callback events are not evidence for this screenshot attempt.
+- Re-read pinned upstream SIWC source at `ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`: fixed scope set includes identity and plan-use scopes; parser requires access token; `access()` denies inference without plan scopes. Do not weaken this guard or fabricate inference credentials.
+- Official SIWC Quickstart: eligible Plus/Pro plan usage for open-source apps; identity scopes are separate. Errors & Recovery: no inference without `chatgpt.tokens.use.direct`; identity-only sign-in may be retained after successful exchange without that permission. This does not enable Free plan inference.
+- Detailed note: `docs/session-log/2026-12-11-chatgpt-plan-consent-screen-evidence.md`, created in commit `c061055b5a5d2dfb5e7b422ceac1286c07eb30c3`.
+- No source, test, build, APK, device, account, plan, region, or network setting changes.
+- Next: keep Free plan-backed inference blocked on current documented route; decide whether to implement an explicit identity-only UX (clearly no inference) or surface plan-use-unavailable without that extra mode. Obtain a fresh diagnostic ZIP after a later user-authorized attempt before diagnosing its callback. Keep historical `invalid_grant` investigation distinct.
