@@ -163,3 +163,9 @@ The first runtime build completed, but the added contract test initially failed 
 - #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: patch application, SIWC Node 22/24 tests, unified provider diagnostics and localization passed; integrated source-tree upload and runtime download cache completed. Four expected skips; no failed steps.
 - Active step #27 is ARM64 Android runtime build. Runtime contract, AuthBridge smoke, Gradle mirrors, APK build, APK verification and upload are pending. Upstream-integrated artifact ID `16516163598` uploaded.
 - Job logs are still unavailable during execution (`BlobNotFound` on retrieval); this is not a failure. Continue polling step summaries.
+
+
+## #857 runtime and upgrade contract passed
+
+- On source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`, ARM64 runtime build (step 27), Android/runtime upgrade-path contract (step 28, including xdg-open), and Antigravity runtime exclusion (step 29) passed.
+- Host-architecture DSH install for AuthBridge smoke (step 30) is active. Gradle mirror probes and APK build are not yet run.
