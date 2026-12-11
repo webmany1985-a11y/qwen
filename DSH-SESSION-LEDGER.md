@@ -1906,3 +1906,13 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Detailed evidence note commit: `91ec71c0ca940ba5d09fde095003d42b178f0336`.
 - Progress append commit: `1cb56281fe01e9dbfab6b5bedb86e6c26387aa18`.
 - Next: preserve the plan-scope fail-closed guard; continue only independent ChatGPT source review. Plus/Pro live inference and streaming/cancellation/session/quota E2E remain unverified.
+
+## 2026-12-11 — SIWC retry: HTML navigation заменена native HTTP 302
+
+- Свежий архив устройства показал два invalid_grant token exchanges, после которых retry HTML завершал HTTP response, но следующий callback не фиксировался. Причина отсутствия callback окончательно не доказана.
+- Изменены patch-файлы `dsh-go-russian/patches/0108-siwc-retry-html-navigation-fallback.patch` и `0109-siwc-single-http-redirect-for-retry.patch`: повторная авторизация теперь должна переходить через стандартный HTTP 302 Location, без зависимости от meta-refresh/JavaScript. Регрессионный тест проверяет status 302, text/plain и отсутствие HTML/JS навигации. Token exchange, scopes, entitlement guard и runtime source не ослаблялись.
+- Изменения: commits `5d6f2e3584a0efdcf73c49712fbae8cb0e172671`, `c8112ea5269aef722928772a58ecb0d066151248`, `04c6299a434615c60df1ab05c0c7d73a228c5d2a`, correction `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a`.
+- Workflow #867 (`48870204181`) failed at patch 0108 line 12 with `corrupt patch`; cause was incorrect unified-diff hunk counts. Corrected in SHA `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a`.
+- Workflow #868 (`48870310244`) tests-only on SHA `9fef4b0c7acb5177b9fb3961bf7d89da2c0f754a` was queued/in progress at time of journal update; do not claim pass until completion.
+- No APK build/install and no device/account/plan/settings changes. Progress details appended in `providers/chatgpt/PROGRESS.md`, commit `4cd313d4a5c9b3aa8e069fa1cd55f0bd0976f2b4`.
+- Next: inspect #868 exact patch-application and Node 22/24/Flutter results; correct any failure, then plan a production build only after green tests. Live Android retry and end-to-end inference remain unverified.
