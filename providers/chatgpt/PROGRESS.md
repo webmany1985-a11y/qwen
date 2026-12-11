@@ -150,3 +150,9 @@ The first runtime build completed, but the added contract test initially failed 
 - **Confirmed, independently inspected:** artifact ID `16516595300`, APK SHA-256 `f92e0141dcb6cbeb62af3ac77fa946ce0f4f7294f2b54305d18a402328c5db18`. Manifest/runtime.json descriptors match (16 upgrade paths); xdg-open managed symlink exists in packaged ARM64 rootfs. SIWC OAuth/AuthBridge sources and the HTTP 200 + JS + manual-link retry handler are present with expected hashes. This proves packaging and static/runtime contract checks, not real device installation, successful token exchange, ChatGPT generation, streaming, cancellation or quota attribution.
 - Corrected workflow commit `22e0b90cfc137db988d07fb687debb3b60023108`: enable upstream project-level Aliyun mirrors with `DSH_MAVEN_MIRRORS=1`; remove `PREFER_SETTINGS` because Flutter engine artifacts are resolved through a project-level local Maven repository. A fresh diagnostic build on this correction is still required.
 - Current ChatGPT acceptance remains open. Initial `invalid_grant` cause is still unknown and must not be attributed to Free entitlement. No APK was installed; no device/account/network/region/timezone settings changed; no Codex substitution was used.
+
+
+## Corrected Gradle build #857 — running
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081` is active with the corrected mirror setup. At last poll, localization step 14 was running; APK packaging and final gates remain pending.
+- A live job-log fetch returned `BlobNotFound` while the job was active. This is not a build failure; continue polling step summaries and retrieve logs after completion.
