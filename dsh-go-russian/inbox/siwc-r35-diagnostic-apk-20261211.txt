@@ -1,0 +1,10 @@
+# ChatGPT SIWC candidate APK build trigger
+
+UTC: 2026-12-11T07:12:59.170Z
+Repository: webmany1985-a11y/qwen
+Branch: dsh-go-russian-integration
+Base HEAD: c4acbfb4eda166f3a4d2d3e610240905daa23123
+
+Purpose: build one ARM64 side-test APK from the already-tested ChatGPT SIWC retry-navigation and state-fingerprint changes. Run the normal regression gates, build the Android runtime and APK, verify the embedded SIWC diagnostics, and upload the workflow artifact.
+
+This trigger intentionally uses the [diagnostic-apk] workflow marker, not [final-apk]. Do not publish a GitHub Release. No [qwen-subscription-tests] marker is present. Do not install the APK, start a sign-in attempt, or modify the user's device/account/settings/network.

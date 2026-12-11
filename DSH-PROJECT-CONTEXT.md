@@ -4556,3 +4556,12 @@ This section supersedes earlier provider-next-step statements in this context fi
 - Inspected yuga-hashimoto/qwen-chat-gateway main bb47eedfe97cb4590077c9ed02df00d592e782b2. It is an MIT visible-browser UI gateway, but is stale (2026-06-02), desktop-only, static-model, non-streaming and has no cancellation or plan/quota reporting. DSH Android has webview_flutter and JS channels, so a native WebView + loopback SSE bridge is the next implementation candidate.
 - Full audit: docs/session-log/2026-12-11-qwen-chat-webview-route-audit.md. No DSH code, phone, account, credential, network, region, timezone or APK was changed in this research step. No live Qwen prompt was sent.
 - Next: prototype the DSH-native visible WebView bridge. Keep WebView cookies inside Android WebView; do not extract tokens/cookies, call private inference endpoints, evade challenges, or expose the bridge beyond loopback. Add tests for SSE, cancellation, model discovery, account status and error handling before one complete build.
+
+ 
+## Актуальный приоритет и checkpoint — 2026-12-11T07:12:59.170Z
+
+По прямому указанию пользователя активная техническая задача — только интеграция ChatGPT. Старые записи о переходе к Gemini или Qwen сохраняются как история и не являются текущим поручением. Контролирующий порядок провайдеров — утверждённая roadmap; до завершения ChatGPT другие провайдеры не продвигать.
+
+Текущая удалённая точка: `webmany1985-a11y/qwen`, ветка `dsh-go-russian-integration`, HEAD до candidate-build trigger `c4acbfb4eda166f3a4d2d3e610240905daa23123`. Первичный SIWC token endpoint HTTP 400 `invalid_grant` остаётся не классифицированным. Исправление same-tab retry и state-fingerprint diagnostics прошло tests-only CI; реальная Android-проверка нового source ещё не выполнялась. Старый R34 log не содержит новых fingerprints и после retry показывает `state_mismatch`/`wrong_path`.
+
+Следующий этап — один side-test ARM64 APK candidate build по marker `[diagnostic-apk]`; это не публикация релиза и не установка на телефон. Проверить артефакт и передать пользователю. Установка, вход в аккаунт и любые изменения устройства — только после отдельного явного согласия. Не объявлять ChatGPT готовым: live token exchange, generation, streaming, cancellation и quota attribution пока не подтверждены.

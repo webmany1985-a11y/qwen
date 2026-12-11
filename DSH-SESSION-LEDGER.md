@@ -1481,3 +1481,17 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Попытка получить HEAD через поиск commits только с qualifier вернула GitHub API 422; поиск с поисковым термином не дал достоверного branch HEAD. Поэтому исходный HEAD до этих документационных изменений не заявляется. Коммиты двух последовательных изменений и содержимое файлов подтверждены непосредственно ответами GitHub и read-back.
 - Workflow, source tests, APK, телефон, аккаунты и provider inference не запускались/не изменялись. Это изменение процесса фиксации, не техническое продвижение интеграции.
 - Активной целью остаётся только ChatGPT. Следующий технический этап — сначала установить актуальный HEAD и состояние workflows/source по плану ChatGPT; другие провайдеры не начинать.
+
+
+## 2026-12-11T07:12:59.170Z — ChatGPT/SIWC: аудит и подготовка одного Android candidate build
+
+- Активный приоритет подтверждён прямым указанием пользователя: только ChatGPT; более ранние записи о переходе к Gemini/Qwen остаются историей и не меняют текущую задачу.
+- Исходное состояние: `webmany1985-a11y/qwen`, `dsh-go-russian-integration`, HEAD `c4acbfb4eda166f3a4d2d3e610240905daa23123`; tree `455e22f67189e4a93dea0a0a5f3c341207e4f253`. Локальная рабочая директория недоступна через текущие инструменты, поэтому её clean/dirty status не заявляется. GitHub branch HEAD получен непосредственно через branch endpoint.
+- Compare `6a7c8b94b8e7f0b14a0776bc6784ab703207d4d1...c4acbfb4eda166f3a4d2d3e610240905daa23123`: последующие commits содержат только документационные изменения; ChatGPT source/patches/transforms не изменялись. Текущий HEAD не имеет собственного CI run.
+- Проверен tests-only workflow #487121 / run `48712132692` на `6a7c8b94...`: 113 patches + SIWC transforms + invalid_grant guard прошли; Node 22 87/0/1 skip; Node 24.22.1 87/0/1 skip; provider diagnostics 9 pass; Qwen subscription tests 2 pass; Flutter/localization 131 pass. APK build/package skipped. Run включал отдельный Qwen subscription test flag; он не доказывает Qwen readiness и не меняет текущий ChatGPT приоритет.
+- Повторно прочитаны safe device result и исторические retry logs. R34 (versionCode 12101931, runtime r34 Node 24.22.1) возвращал HTTP 400 string `invalid_grant`, reason `unclassified`. После retry были `state_mismatch` и `wrong_path` callback requests. R34 предшествует state-fingerprint и HTML retry fixes; его логи нельзя использовать как проверку нового source.
+- Source audit: SIWC factory получает `globalThis.fetch`; token exchange сериализуется через URLSearchParams, использует callback-issued client ID и exact redirect URI; Android host UUID стабилен и сохраняется в noBackupFilesDir. OHOS-only network preload не применяется к Android. Явный client-side root cause для первичного invalid_grant не найден.
+- Root cause первичного HTTP 400 остаётся неизвестным; Free eligibility нельзя выдавать за доказанную причину. Paid Plus/Pro live generation, streaming и quota attribution не подтверждены.
+- Выбран следующий шаг: один ARM64 `[diagnostic-apk]` candidate build с текущими SIWC fixes; upload artifact без GitHub Release. Не использовать старый #772 APK (включал Antigravity); не устанавливать новый APK и не менять устройство без явного согласия.
+- Неудачная попытка: GitHub generic fetch private URL для `telefon-kanal` отклонён HTTP 400; данные прочитаны через GitHub connector.
+- Следующий шаг: проверить сборку, tests, APK hash/signature/package/versionCode и embedded SIWC diagnostics; затем передать артефакт для пользовательского решения об установке.
