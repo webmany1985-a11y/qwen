@@ -512,7 +512,7 @@ jobs:
       # The consumer Antigravity ACP adapter is not a DSH model backend.
       # Keep its synthetic protocol tests in antigravity-acp-validate.yml only.
       - name: Ensure Antigravity model-provider runtime is excluded
-        if: \${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-chat-tests]') }}
         working-directory: upstream
         shell: bash
         run: |
