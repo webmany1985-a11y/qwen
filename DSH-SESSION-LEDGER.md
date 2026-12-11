@@ -1921,3 +1921,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - #868 / `48870310244` failed на patch 0108 с `patch failed: app/tool/engine_auth/siwc-oauth.test.mjs:258; patch does not apply`; hunk count уже был валиден, но неверно указана позиция контекста.
 - Сверен pinned upstream test и hunk patch 0107; блок `firstReply` начинается на строке 256. Patch 0108 изменён на hunk `-256,5 +256,7`.
 - Исправление commit `cee3b3c2796d378903f29362a5cde676e74f6fb7`; workflow #869 / `48870566438` tests-only выполняется на этом SHA. Результат ожидается; не считать source patch подтверждённым.
+
+### Дополнение — #869: patch 0108 прошёл, исправлен malformed patch 0109
+- Workflow #869 / `48870566438` успешно применил patch 0108; затем завершился failure на `corrupt patch ... 0109-siwc-single-http-redirect-for-retry.patch:9`.
+- Причина: patch 0109 дублировал уже существующую строку HTTP 302 вместо того, чтобы оставить её контекстом; hunk count не соответствовал содержимому. Исправление commit `17549df38ad6bf745cc53e33293e74be9f7d5dbd` — добавляется только комментарий, reply остаётся контекстной строкой.
+- Workflow #870 / `48870720844` запущен tests-only на этом SHA; результат ожидается.
