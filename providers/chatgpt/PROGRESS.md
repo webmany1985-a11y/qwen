@@ -382,3 +382,8 @@ The first runtime build completed, but the added contract test initially failed 
 - APK не собирался и не устанавливался; телефон, аккаунт, тариф, сеть и настройки не менялись.
 - Статус: изменение patch series внесено, но не подтверждено CI; live Android callback и inference не подтверждены. Не объявлять исправленным до успешного CI и отдельной проверки на устройстве.
 - Следующий шаг: дождаться #868; при успехе проверить Node 22/24 SIWC, Flutter diagnostics/localization; при ошибке прочитать точный log и исправить выявленный дефект. После зелёного CI — подготовить production APK по плану, без установки на устройство.
+
+### Дополнение — точная ошибка #868 и корректировка patch context
+- Workflow #868 / `48870310244` завершился failure на применении patch 0108: `patch failed: app/tool/engine_auth/siwc-oauth.test.mjs:258`; `patch does not apply`. Это уже не corrupt hunk; hunk count исправлен, но стартовая строка/контекст не совпали с результатом patch 0107.
+- Проверен pinned upstream test и patch 0107: нужный блок `firstReply` начинается на строке 256 после предыдущего patch. Patch 0108 исправлен на `@@ -256,5 +256,7 @@` с точным контекстом.
+- Новый tests-only workflow #869 / `48870566438`, SHA `cee3b3c2796d378903f29362a5cde676e74f6fb7`, на момент записи выполняется. Результат ещё не подтверждён.
