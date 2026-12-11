@@ -156,3 +156,10 @@ The first runtime build completed, but the added contract test initially failed 
 
 - Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081` is active with the corrected mirror setup. At last poll, localization step 14 was running; APK packaging and final gates remain pending.
 - A live job-log fetch returned `BlobNotFound` while the job was active. This is not a build failure; continue polling step summaries and retrieve logs after completion.
+
+
+## #857 runtime build stage
+
+- #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: patch application, SIWC Node 22/24 tests, unified provider diagnostics and localization passed; integrated source-tree upload and runtime download cache completed. Four expected skips; no failed steps.
+- Active step #27 is ARM64 Android runtime build. Runtime contract, AuthBridge smoke, Gradle mirrors, APK build, APK verification and upload are pending. Upstream-integrated artifact ID `16516163598` uploaded.
+- Job logs are still unavailable during execution (`BlobNotFound` on retrieval); this is not a failure. Continue polling step summaries.
