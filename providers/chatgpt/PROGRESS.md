@@ -256,3 +256,13 @@ The first runtime build completed, but the added contract test initially failed 
 - A first focused extraction failed because device shell has no `python3`; a grep/unzip-only read-only retry succeeded. No device settings/data changed, no APK built, no source changes.
 - Full evidence: `docs/session-log/2026-12-11-chatgpt-post-update-device-diagnostics.md`.
 - Next: read-only design review for explicit identity-only Free sign-in without inference; obtain a fresh post-update callback-bearing attempt before evaluating retry navigation. Do not build another diagnostic APK.
+
+
+## 2026-12-11 — identity-only Free sign-in design review (no changes)
+
+- Re-read the exact #862 packaged OAuth/AuthBridge assets. Effective OAuth scope is fixed to `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`; there is no explicit identity-only mode.
+- `parseTokenSet()` requires a bearer access token, positive expiry, scopes and first-sign-in ID token, so an ID-token-only response is rejected. `accountStatus()` only reports signed-in when a token grant exists; a registration-only record is not an identity-only signed-in state.
+- `access()` already fails closed when `chatgpt.tokens.use.direct` or `resource.invoke` is absent. Preserve this guard. Bridge status exposes `signedIn` and `planEnabled`, which can support a future explicit identity-only status, but route/UI behavior needs design.
+- Safe design if requested: explicit identity-only choice using exactly `openid profile email`; separate ID-token-only record with verified identity and issued client ID; no fabricated access/refresh tokens; `signedIn=true` / `planEnabled=false`; inference route disabled; sign-out clears identity record. Add parser/storage/status/no-inference/sign-out and Plus/Pro regression tests.
+- This is not a fix for Free plan inference (not eligible/documented for the open-source SIWC route) and does not explain the separate historical HTTP 400 `invalid_grant`. No source code, tests, build, install or device state changed.
+- Design note: `docs/session-log/2026-12-11-chatgpt-identity-only-design-review.md`.
