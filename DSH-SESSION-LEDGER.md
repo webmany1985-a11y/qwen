@@ -1926,3 +1926,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Workflow #869 / `48870566438` успешно применил patch 0108; затем завершился failure на `corrupt patch ... 0109-siwc-single-http-redirect-for-retry.patch:9`.
 - Причина: patch 0109 дублировал уже существующую строку HTTP 302 вместо того, чтобы оставить её контекстом; hunk count не соответствовал содержимому. Исправление commit `17549df38ad6bf745cc53e33293e74be9f7d5dbd` — добавляется только комментарий, reply остаётся контекстной строкой.
 - Workflow #870 / `48870720844` запущен tests-only на этом SHA; результат ожидается.
+
+## 2026-12-11 — CI #874 passed; diagnostic APK build #875 started
+- CI #874 / `48871562854` on `bfb2e22ca5223e1abde7a7578438c4172bc7bfc9`: success. 114 patches applied; Node 22 and Node 24 each 88 passed, 0 failed, 1 skipped of 89; Flutter 131 passed; provider diagnostics and localization passed. Log confirms `a disconnected browser callback cannot receive a same-tab invalid_grant retry` and `invalid_grant retries through a redirect in the same browser tab`.
+- Strengthened patch 0108 regression assertions: retry response content-type text/plain, cache-control no-store, redirect preserves original authorize origin and path. This adds tests, not runtime logic.
+- Commit `c342db177c512f3b5069a3b32c139394f17ba5b9` triggered full diagnostic workflow #875 / `48875472400`, job `150302893175`. All 114 patches and ARB/XML checks passed; Flutter setup was in progress at last inspection. APK build/package still pending.
+- Diagnostic build is configured to upload a side-by-side artifact only; it does not publish direct release and does not install on the phone.
+- Live Android browser callback, live token exchange, invalid_grant root cause, and ChatGPT plan entitlement remain unverified.
