@@ -212,3 +212,10 @@ The first runtime build completed, but the added contract test initially failed 
 - #858 and #859 exposed two test-harness mistakes (unterminated Python test string, then callback/notify timing). Both are recorded in the append-only ledger and corrected.
 - #860 (run 48789714536, SHA e8de776f366c868b27446116da18ec01332cc549) passed overall: 88/89 Node 22 tests, zero failures, one skip; Node 24 SIWC tests, region diagnostic regression, unified provider diagnostics and Russian localization passed.
 - #860 was tests-only and did not build an APK. A diagnostic ARM64 build is now queued from the tested source. The change captures evidence; it does not fix the upstream region rejection or establish the cause of invalid_grant.
+
+
+## 2026-12-11 — Diagnostic APK #861 blocked by included Flutter build repository scope
+
+- #861 (run 48790308202, SHA 01a95f3fe7f52275174c6f81ce00ad831751fb50) failed at \`:gradle:compileKotlin\` after three retries because Maven Central returned HTTP 429 for Kotlin 2.2.21 / Kotlin Gradle Plugin 2.0.0 / kotlinx serialization.
+- Mirror probes returned valid HTTP 200 artifacts. Confirmed cause: Flutter 3.47.7's included Gradle build uses settings-level \`FAIL_ON_PROJECT_REPOS\` and only Google Maven + Maven Central; the CI init script had not injected mirrors into that included build's \`dependencyResolutionManagement.repositories\`.
+- Next: add mirror-first settings repositories in \`beforeSettings\`, keep project repositories untouched for the Flutter included build, and rerun diagnostic APK packaging. No APK or device validation from #861.
