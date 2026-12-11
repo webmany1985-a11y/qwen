@@ -43,7 +43,7 @@ jobs:
       NOTO_CJK_VERSION: 1:20230817+repack1-3
       NOTO_CJK_UPSTREAM_COMMIT: f8d157532fbfaeda587e826d4cd5b21a49186f7c
       NOTO_EMOJI_VERSION: v2.051
-      DSH_MAVEN_MIRRORS: "0"
+      DSH_MAVEN_MIRRORS: "1"
       GRADLE_OPTS: "-Dorg.gradle.logging.level=info"
       DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
       DSH_QWEN_SUBSCRIPTION_ENABLED: ${{ contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
@@ -664,23 +664,9 @@ jobs:
                       details.useModule("com.android.tools.build:gradle:${details.requested.version}")
                   }
               }
-              settings.dependencyResolutionManagement {
-                  // The upstream build declares project-level repositories. Gradle defaults
-                  // to PREFER_PROJECT, which would silently override this mirror list.
-                  repositoriesMode.set(org.gradle.api.initialization.resolve.RepositoriesMode.PREFER_SETTINGS)
-                  repositories {
-                      maven { url = uri("https://maven.aliyun.com/repository/google") }
-                      maven { url = uri("https://maven.aliyun.com/repository/central") }
-                      maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-                      maven { url = uri("https://maven.google.com") }
-                      maven { url = uri("https://dl.google.com/dl/android/maven2") }
-                      maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-                      // Upstream libadb-android dependency is published on JitPack.
-                      maven { url = uri("https://jitpack.io") }
-                      // Direct Maven Central is last-resort fallback after mirrors.
-                      mavenCentral()
-                  }
-              }
+              // Do not set dependencyResolutionManagement.repositoriesMode here.
+              // Flutter's Gradle plugin registers a local SDK Maven repository at project
+              // scope for io.flutter:* engine artifacts. PREFER_SETTINGS hides that repo.
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories {
