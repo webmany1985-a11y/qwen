@@ -71,3 +71,14 @@
 - Initial token endpoint HTTP 400 `invalid_grant` remains unclassified. Retry navigation source fix is not yet confirmed inside a built APK or on-device. Live ChatGPT generation, streaming, cancellation, sessions and quota attribution remain unverified.
 - No device/account changes and no APK installation.
 - Next: finish and inspect workflow #844, then deliver only a verified side-by-side APK artifact for optional user installation. Do not begin other providers.
+
+
+## 2026-12-11 — R35 diagnostic APK built and inspected
+
+- Workflow #844 / run `48737922472` completed SUCCESS on source SHA `b2fc76f521323494ff1252e79e8dcf6139d5f616`.
+- All primary gates passed: 113 patch application, SIWC/OAuth Node 22 and 24 suites, provider diagnostics, localization, ARM64 runtime, Antigravity exclusion, real-runtime AuthBridge smoke, Android engine-upgrade regression, ARM64 APK build, APK hash, SIWC diagnostics payload guard, packaged retry-handler guard, artifact upload.
+- Artifact `16499335919`, `dsh-go-1.4.1-russian-arm64-apk`; version 1.4.1, build number `12111542`, side-by-side package `dsh_app.test`, ARM64. APK SHA-256 `3dd0e923b01454dac8f7ec6baaf04d93167c5c0159e1722ed1ff74b47ad8b98b`; size 229,317,757 bytes.
+- Downloaded and independently inspected APK ZIP: packaged OAuth and bridge assets are present; retry handler has HTTP 200/meta refresh/JS replace/manual link and lacks 303/Location. Packaged oauth.mjs SHA-256 `b28bfad2ce5f1b0241787152950172fb189a674eba307d8ccc619e4aaaa3f77f`; bridge.mjs SHA-256 `28abf328ff447cd6dcd1fb66b88112c89b7cbda13025ce07b4d57f1303ff588d`; retry handler SHA-256 `94699bb4943f42ab95720ecb6b18fd8e62507834f343f70cabd4ec73ecc5b64e`.
+- APK artifact was copied to `/mnt/data/DSH-1.4.1-R35-diagnostic-arm64.apk`; hash independently matches CI. Certificate was extracted and fingerprint recorded in the session ledger, but local apksigner is unavailable; cryptographic APK signature verification is not claimed.
+- No install or device/account/settings changes. No real SIWC login or ChatGPT inference was performed.
+- Remaining blocker: first token endpoint HTTP 400 `invalid_grant` is still unclassified. Live generation, streaming, cancellation, sessions/history and quota attribution remain unverified. Continue ChatGPT only.

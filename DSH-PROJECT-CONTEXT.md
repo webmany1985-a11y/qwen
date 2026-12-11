@@ -4583,3 +4583,8 @@ Next: add a workflow APK-content guard for 200 HTML + JS + manual link and absen
 The uploaded approved provider roadmap dated 2026-12-10 and the ChatGPT execution plan dated 2026-12-11 were reopened and read in full. They control over earlier historical notes in this file. The only active provider is ChatGPT. Do not advance Gemini, Qwen Chat, Claude, DeepSeek, or Account Runtime Gateway until ChatGPT reaches the documented closure criteria or a documented technical blocker. Older statements in this file that designate Gemini or Qwen Chat as active remain historical and are superseded. Do not use Codex as a substitute or consume Codex quota.
 
 Current verified branch checkpoint: `b2fc76f521323494ff1252e79e8dcf6139d5f616`. Workflow #844 / run `48737922472` is still in progress on that exact SHA. See the appended session ledger and `providers/chatgpt/PROGRESS.md` for current CI state. No APK artifact or live ChatGPT inference has yet been confirmed.
+
+
+## R35 diagnostic APK result — 2026-12-11
+
+Workflow #844 / run `48737922472` completed successfully on source SHA `b2fc76f521323494ff1252e79e8dcf6139d5f616`. The ARM64 diagnostic side-build APK was uploaded as artifact `16499335919`. The APK contains the corrected SIWC retry handler (HTTP 200 HTML, meta refresh, JS same-tab navigation, visible Continue link; no 303 or Location header) and required OAuth/AuthBridge diagnostic markers. This proves packaging of the tested handler, not successful live OAuth or ChatGPT inference. APK SHA-256: `3dd0e923b01454dac8f7ec6baaf04d93167c5c0159e1722ed1ff74b47ad8b98b`. Continue ChatGPT live SIWC diagnosis; do not advance other providers.

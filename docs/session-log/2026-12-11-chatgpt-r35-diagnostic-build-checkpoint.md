@@ -47,3 +47,14 @@ No APK has been installed. No device/account/settings/network/region/timezone/VP
 ## Next action
 
 Poll run #844. After completion, inspect final step conclusions and logs, verify the APK artifact metadata, download the artifact ZIP if supported, and inspect its contents/signature/hash. Append the actual result to this log, ChatGPT progress and session ledger. Do not install the APK without explicit user consent. Continue ChatGPT SIWC diagnosis; do not advance another provider.
+
+
+## 2026-12-11T08:20:00Z — Build completed; artifact downloaded and inspected
+
+Run #844 / `48737922472` finished SUCCESS on `b2fc76f521323494ff1252e79e8dcf6139d5f616`. APK artifact ID `16499335919` uploaded successfully. DSH Go 1.4.1, build number `12111542`, side-by-side `dsh_app.test`, ARM64. APK SHA-256 `3dd0e923b01454dac8f7ec6baaf04d93167c5c0159e1722ed1ff74b47ad8b98b`, size 229,317,757 bytes. Artifact ZIP SHA-256 `8e5672ebd713d181f7a546781cabab2abe93d71545d4560da4ce99c674a38fc7`.
+
+Downloaded ZIP and independently extracted APK. Confirmed ARM64 native payload and OAuth/AuthBridge assets. Packaged SIWC retry handler hash `94699bb4943f42ab95720ecb6b18fd8e62507834f343f70cabd4ec73ecc5b64e`; it contains HTTP 200 HTML, meta refresh, JS replace and manual Continue link, with no 303/Location. OAuth asset hash `b28bfad2ce5f1b0241787152950172fb189a674eba307d8ccc619e4aaaa3f77f`; bridge hash `28abf328ff447cd6dcd1fb66b88112c89b7cbda13025ce07b4d57f1303ff588d`.
+
+Certificate was extracted; subject/issuer is DSH Go Release and SHA-256 fingerprint `9E:26:C3:C1:57:96:0F:E9:04:A0:36:63:61:4B:47:8A:F7:29:C4:19:CA:43:89:20:AE:1D:B8:62:79:BF:74:43`. `apksigner` is unavailable locally, so cryptographic APK signature verification remains unperformed. No device install.
+
+Still not proven: first token exchange success, ChatGPT generation, streaming, cancellation, session/history and quota attribution. Initial HTTP 400 `invalid_grant` remains unclassified. Continue ChatGPT-only work.
