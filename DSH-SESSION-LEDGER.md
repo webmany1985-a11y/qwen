@@ -1654,3 +1654,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Downloaded files are present in this session: `/mnt/data/DSH-Go-1.4.1-RUN854-ARM64.apk` and `/mnt/data/dsh-go-1.4.1-russian-arm64-apk-run854.zip`. These are a verified side-by-side diagnostic candidate from SHA `82ce321...`, not the failed #855 commit. No install or device changes were made.
 - Corrective workflow commit `22e0b90cfc137db988d07fb687debb3b60023108`: changed `DSH_MAVEN_MIRRORS` from `0` to `1` so upstream project-level Aliyun mirrors are enabled, and removed the settings-level dependency-resolution mode override that hid Flutter's project-local Maven repository. The settings mirror list is no longer forced over project repositories. Branch HEAD at this update: `22e0b90cfc137db988d07fb687debb3b60023108`.
 - Next: trigger a new `[diagnostic-apk]` build from this corrected workflow, verify the same gates and artifact on its exact SHA, then resume the ChatGPT SIWC live-device diagnosis only with explicit install/login approval. Initial `invalid_grant` remains unclassified; no live ChatGPT generation is proven.
+
+
+## 2026-12-11 — Corrected mirror build #857 started
+
+- Triggered run #857 / `48772834116` on corrected workflow SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`; job `149941103567`. The trigger-only commit follows correction commit `22e0b90cfc137db988d07fb687debb3b60023108`.
+- At latest step poll, patch verification and early localization setup had progressed; step 14 was active. APK build step 37 and all packaging gates were still pending.
+- Attempted to retrieve live job logs at 2026-12-11T11:25:45Z; GitHub returned HTTP 404 `BlobNotFound` while the job was still running. This is a log-availability limitation, not a workflow failure. Do not repeat unchanged log retrieval until job completion; poll step summaries meanwhile.
