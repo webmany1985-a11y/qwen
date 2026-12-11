@@ -204,3 +204,11 @@ The first runtime build completed, but the added contract test initially failed 
 - Raw log shows five HTTP 400 \`invalid_grant\` exchanges with unclassified reason and request IDs; five retry pages were sent but no retry callback arrived before timeout. One distinct \`region_not_supported\` failure is present. No successful token exchange/authentication or model request is evidenced by this archive.
 - \`providers.json\` aggregate counters (16 token exchanges, 7 region failures) do not match raw \`engine.log\` (6 exchanges, 1 region failure); aggregation scope is unresolved. Forty generic app \`OtherError\` records have empty stacks and cannot be attributed to ChatGPT.
 - Runtime health does not prove ChatGPT functionality. Initial invalid_grant root cause remains unknown; Free/Plus/Pro entitlement is not inferred.
+
+
+## 2026-12-11 — SIWC region-diagnostic tests passed
+
+- Safe HTTP 403/request-ID diagnostics are now captured before region-specific error mapping; raw provider response text and credentials remain excluded.
+- #858 and #859 exposed two test-harness mistakes (unterminated Python test string, then callback/notify timing). Both are recorded in the append-only ledger and corrected.
+- #860 (run 48789714536, SHA e8de776f366c868b27446116da18ec01332cc549) passed overall: 88/89 Node 22 tests, zero failures, one skip; Node 24 SIWC tests, region diagnostic regression, unified provider diagnostics and Russian localization passed.
+- #860 was tests-only and did not build an APK. A diagnostic ARM64 build is now queued from the tested source. The change captures evidence; it does not fix the upstream region rejection or establish the cause of invalid_grant.
