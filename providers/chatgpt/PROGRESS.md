@@ -303,3 +303,7 @@ The first runtime build completed, but the added contract test initially failed 
 - Evidence note: `docs/session-log/2026-12-11-chatgpt-plan-consent-screen-evidence.md` (commit `c061055b5a5d2dfb5e7b422ceac1286c07eb30c3`).
 - No source code, tests, build, APK, device, account, plan, region, or network settings changed.
 - Next: keep Free plan-use status blocked unless new official eligibility evidence appears; preserve Plus/Pro route for future live verification. Decide source-level UX for a separate identity-only sign-in versus a clear plan-use-unavailable status. Obtain a fresh post-18:17Z diagnostic export before attributing callback behavior to this screen. Keep historical `invalid_grant` separate.
+
+
+### Timestamp clarification for the preceding screenshot entry
+- The heading `2026-12-11T18:2xZ` was a placeholder, not a recorded action timestamp. Do not interpret it as UTC time. Exact screenshot capture window is `18:16:41Z–18:17:27Z`; task completion is `16:39:09.193513Z`. The Git commit order is the authoritative ordering for documentation writes.
