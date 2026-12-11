@@ -1689,3 +1689,9 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 
 - Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: step 30 host-architecture DSH install SUCCESS; step 31 `Smoke-test auth bridge against real DSH runtime` SUCCESS.
 - Step 32 pinned Android NDK installation is active. Persistent signing setup, Gradle mirror config/probes, APK build, runtime regression, APK SHA/SIWC/retry guards and artifact upload remain pending.
+
+
+## 2026-12-11 — #857 Gradle mirror checks passed; APK build active
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: pinned NDK install (step 32) and persistent signing configuration (step 33) passed. Corrected Gradle repository configuration (step 34), AGP mirror probe (step 35), and Maven Central mirror probe (step 36) all passed.
+- APK build step 37 is now active; no failed steps reported. Android runtime regression, APK SHA-256, SIWC payload, retry handler and artifact upload are pending. The exact Gradle mirror output still needs to be read from final job logs to confirm individual POM/JAR validity for this run.
