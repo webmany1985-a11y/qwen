@@ -229,3 +229,9 @@ The first runtime build completed, but the added contract test initially failed 
 - \`providers.json\` aggregates (16 exchanges, 5 region errors) disagree with raw bounded engine log (6 exchanges, 1 region error); unresolved.
 - Two app-errors are Codex usage-limit errors, not ChatGPT failures. No device settings or app data changed.
 - Diagnostic APK run #862 is in progress after adding settings-level mirrors for Flutter's included Gradle build.
+
+
+## 2026-12-11 — Post-VPN attempt delta clarified
+
+- Comparing the 15:44 and 16:29 raw log sequences shows four additional SIWC attempts after the earlier archive. All four stopped before OAuth callback/token exchange: three timed out while waiting for the browser callback and the latest was still pending at export.
+- No new region rejection was recorded in these four attempts, but VPN success is unproven because the token endpoint was never reached. The one region rejection and five invalid_grant responses are from earlier attempts.
