@@ -299,6 +299,19 @@ jobs:
           PY
           git -C "$GITHUB_WORKSPACE/upstream" diff --check
 
+      - name: Apply Qwen Account Plus/Pro provider integration
+        if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
+        run: |
+          set -euo pipefail
+          archive="$GITHUB_WORKSPACE/localization/dsh-go-russian/inbox/qwen-subscription-prototype-20261211.tar.gz"
+          echo "c9be136baf0972bb6fc32299b3c192e8b1d203585adf90715b749d220b1355bd  $archive" | sha256sum -c -
+          work="$RUNNER_TEMP/qwen-subscription-prototype"
+          rm -rf "$work"
+          mkdir -p "$work"
+          tar -xzf "$archive" -C "$work"
+          echo "QWEN_PROTO_DIR=$work" >> "$GITHUB_ENV"
+          QWEN_SUBSCRIPTION_ARCHIVE="$archive" DSH_UPSTREAM_ROOT="$GITHUB_WORKSPACE/upstream" python "$GITHUB_WORKSPACE/localization/dsh-go-russian/qwen-subscription/apply-qwen-subscription.py"
+
       - name: Validate ARB and Android XML resources
         shell: bash
         run: |
@@ -461,18 +474,13 @@ jobs:
         working-directory: upstream/app
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
 
-      - name: Run Qwen Account Subscription OAuth/proxy prototype tests
+      - name: Run Qwen Account OAuth, proxy and AuthBridge tests
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         run: |
           set -euo pipefail
-          archive="$GITHUB_WORKSPACE/localization/dsh-go-russian/inbox/qwen-subscription-prototype-20261211.tar.gz"
-          echo "c9be136baf0972bb6fc32299b3c192e8b1d203585adf90715b749d220b1355bd  $archive" | sha256sum -c -
-          work="$RUNNER_TEMP/qwen-subscription-prototype"
-          rm -rf "$work"
-          mkdir -p "$work"
-          tar -xzf "$archive" -C "$work"
-          node --check "$work/qwen-subscription.mjs"
-          node --test "$work/qwen-subscription.test.mjs"
+          node --check "$QWEN_PROTO_DIR/qwen-subscription.mjs"
+          node --test "$QWEN_PROTO_DIR/qwen-subscription.test.mjs"
+          node --test "$GITHUB_WORKSPACE/upstream/app/tool/engine_auth/qwen-subscription-bridge.test.mjs"
 
       - name: Run Russian localization regression tests
         working-directory: upstream/app
@@ -487,6 +495,11 @@ jobs:
           test/settings/media_settings_test.dart
           test/settings/chat_suggestions_test.dart
           test/tavern/tavern_session_usage_test.dart
+
+      - name: Run Qwen subscription Flutter model test
+        if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
+        working-directory: upstream/app
+        run: flutter test test/providers/qwen_subscription_test.dart
 
       - name: Upload integrated source tree
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
