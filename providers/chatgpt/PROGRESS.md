@@ -272,3 +272,14 @@ The first runtime build completed, but the added contract test initially failed 
 
 - A second read-only poll of `/storage/emulated/0/Download/DSH-Go` found no archive newer than `dsh-go-diagnostics-20261211-191113.zip` (same SHA-256 `17b6a3f552fd4350add1b68c32bc4639e7fa5d5b5be894b38e6ef3c64c800e3f`, app `1.4.1+12112201`, healthy r15 runtime).
 - The latest attempt in that archive remains pending at export; no later callback-bearing evidence is available yet. No device changes.
+
+
+## 2026-12-11 — пользователь сообщил об экране выбора тарифа OpenAI во время SIWC
+
+- Наблюдение пользователя: после открытия внешнего браузера он остаётся на странице OpenAI; далее OpenAI предлагает перейти к выбору/смене тарифа. Это объясняет отсутствие callback в части последних попыток как возможное незавершение/блокировку authorize UX на шаге plan upsell; пока это гипотеза, так как свежий ZIP после этого конкретного действия ещё не прочитан.
+- Важное различие: по актуальной статье OpenAI Help Center любой пользователь может выполнить Sign in with ChatGPT, но использование плана ChatGPT в поддерживаемых приложениях требует Go/Plus/Pro/Business; OpenAI отдельно указывает, что поддерживаемые open-source tools доступны всем пользователям. Это не означает, что Free получает plan-backed inference. Источник: https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites (проверено 2026-12-11).
+- Документация SIWC требует после успешного обмена без chatgpt.tokens.use.direct сохранить identity-only sign-in и отключить inference. Текущий #862 DSH flow не реализует identity-only режим и запрашивает plan-use scopes; это отдельный gap. Источник: https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery.
+- Нельзя пока связывать исторический HTTP 400 invalid_grant с Free: это происходит на token exchange после callback и остаётся отдельной неразобранной ошибкой. Экран выбора тарифа может объяснять более поздние попытки, где callback не был достигнут.
+- Read-only task поставлена в webmany1985-a11y/telefon-kanal: ochered/dsh-chatgpt-after-plan-screen-readonly-20261211.json, task ID dsh-chatgpt-after-plan-screen-readonly-20261211, commit 505109e911ff9499eda2680cb9043560df0f5ed7. Она проверит самый свежий ZIP и безопасную последовательность SIWC-событий без query/credentials.
+- Никаких изменений кода, устройства, аккаунта, тарифа или настроек не выполнялось. Не выбирать и не покупать платный тариф ради диагностики.
+- Следующий шаг: получить результат read-only task, сопоставить время события с authorization_state_fingerprint, callback_state_accepted, token_exchange_started и ошибками; затем решить, нужен ли явный identity-only sign-in UI/flow или исправление поведения plan consent. Не строить новый diagnostic APK до source-level решения.
