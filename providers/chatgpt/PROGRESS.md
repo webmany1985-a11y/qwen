@@ -125,3 +125,12 @@ The first runtime build completed, but the added contract test initially failed 
 - On run #853 (`48759911200`, source SHA `21a01c68c33164ba88333c6096a7061ff71c9a5f`), ARM64 runtime build and runtime upgrade path contract passed; Antigravity exclusion and real-runtime AuthBridge smoke also passed.
 - CI completed the POM/JAR mirror probe step, but individual POM/JAR validity output is not available until the full job logs can be retrieved.
 - APK build is in progress. APK hash, Android upgrade regression, SIWC payload, packaged retry handler and artifact upload remain pending.
+
+
+## 2026-12-11 — Build status after run #853
+
+- **Confirmed:** AGP 9.1.0 POM and JAR are valid on Aliyun Google Maven, Google Maven, and dl.google.com.
+- **Confirmed:** #853 failed during APK dependency resolution, with Maven Central returning HTTP 429 for Kotlin Stdlib 2.4.0, ONNX Runtime Android 1.27.0, XZ 1.10, Shizuku API 13.1.5, and 31 further artifacts.
+- **Not yet confirmed:** whether Aliyun Central / Google Cloud Storage Maven Central serve these exact dependencies and why Gradle's final reported URL is direct Maven Central despite mirror repositories being configured first.
+- Added exact POM + JAR/AAR mirror probes in commit `82ce321907fb12a1dc1612c39fad1c1e09030a96`; new diagnostic workflow run will provide the evidence needed for the next correction.
+- No corrected APK artifact yet. Patch 0114 runtime path contract and AuthBridge smoke passed in #853, but the APK itself did not build.
