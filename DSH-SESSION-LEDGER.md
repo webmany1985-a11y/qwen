@@ -1676,3 +1676,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - The active step is now `Build arm64 Android runtime` (#27). Runtime upgrade path contract (#28), AuthBridge smoke, Gradle mirror configuration/probes (#34–36), APK build (#37), and APK validation/upload (#38–42) are pending.
 - Source-tree artifact already uploaded: ID `16516163598`, name `dsh-go-russian-upstream-integrated`, size 456,971,878 bytes.
 - A second job-log retrieval attempt while the job was still active returned HTTP 404 `BlobNotFound` at 2026-12-11T11:28:32Z. Treat as logs not yet published, not as a workflow failure. Continue with step summaries; retrieve logs after job completion.
+
+
+## 2026-12-11 — #857 ARM64 runtime and upgrade contract passed
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: step 27 `Build arm64 Android runtime` SUCCESS; step 28 `Verify Android and packaged runtime upgrade path contract` SUCCESS; step 29 Antigravity runtime exclusion SUCCESS.
+- The corrected build has therefore passed the runtime packaging and xdg-open upgrade-path contract after restoring project-level Flutter repositories. This does not yet prove APK dependency resolution; Gradle steps 34–37 are still pending.
+- Step 30 `Install host-architecture DSH for auth smoke` is active; step 31 AuthBridge smoke and all Android packaging steps remain pending.
