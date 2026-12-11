@@ -174,3 +174,9 @@ The first runtime build completed, but the added contract test initially failed 
 ## #857 AuthBridge smoke passed
 
 - Host-architecture DSH installation (step 30) and AuthBridge smoke against the real DSH runtime (step 31) passed on source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`. Pinned Android NDK installation (step 32) is active; Gradle/APK stages remain pending.
+
+
+## #857 Gradle configuration and mirror probes passed
+
+- NDK install, signing configuration, resilient Gradle repository configuration, AGP mirror probe and Maven dependency mirror probe all passed (steps 32–36) on source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`.
+- ARM64 APK build step 37 is active. Final mirror-probe values and APK gates remain to be checked from logs/step results.
