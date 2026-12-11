@@ -101,3 +101,11 @@ The diagnostic archive identified `runtime_upgrade_blocked:manifest`. APK inspec
 ### CI follow-up — runtime upgrade path contract
 
 The first runtime build completed, but the added contract test initially failed because it read the embedded runtime.json after closing the tar archive. The test is being corrected to read the file within the open archive context. This is a test harness defect; runtime path synchronization still requires a passing contract guard.
+
+
+## 2026-12-11 — Gradle/Maven mirror-order audit
+
+- Confirmed the pinned upstream Android settings already prefer Aliyun's Google Maven mirror, but CI disables that upstream block with `DSH_MAVEN_MIRRORS=0`.
+- CI's injected plugin repositories previously placed `maven.aliyun.com/repository/google` last. Complete #850 logs show Gradle could not resolve AGP 9.1.0 even after searching it; the old HTTP-200-only probe was insufficient to establish valid artifact availability.
+- Reordered CI plugin, dependency-resolution, and buildscript repositories to try Aliyun Google Maven first (commit `acb98465ae6e66e784d56c88d4f4eab455362d7d`). This is a confirmed configuration correction, not yet a confirmed build fix.
+- Workflow #851 (`48758426642`, head `e6e51fa81db3b4b26d3ae5c94bac21e1df9c0b2c`) was still packaging at last check; runtime path contract and AuthBridge smoke had passed. A new packaging run is required for the reordered mirror config.
