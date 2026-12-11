@@ -235,3 +235,10 @@ The first runtime build completed, but the added contract test initially failed 
 
 - Comparing the 15:44 and 16:29 raw log sequences shows four additional SIWC attempts after the earlier archive. All four stopped before OAuth callback/token exchange: three timed out while waiting for the browser callback and the latest was still pending at export.
 - No new region rejection was recorded in these four attempts, but VPN success is unproven because the token endpoint was never reached. The one region rejection and five invalid_grant responses are from earlier attempts.
+
+
+## 2026-12-11 — Diagnostic APK #862 verified
+
+- Workflow #862 / run `48796970695`, job `150024580664`, source SHA `68fd6da65847b23deaa2ec924e0031fe716e9181`: SUCCESS. Mirror probes, ARM64 build, runtime upgrade regression, SIWC payload guard, packaged retry-navigation guard and artifact upload all passed; direct publication was skipped for diagnostic mode.
+- Artifact `16528619723`; ZIP SHA-256 `c4e2f53f6d3ce3356e95f803762680c63c90cac6ffe7aeb1a84e16e7a056abd8`. Extracted APK size 229,320,723 bytes; SHA-256 `fcfec5c0602460149599e154b2009fea0ea5c101c0212cfa644999211f2d9da6`, matching embedded SHA256SUMS. ZIP/APK integrity checks passed; OAuth and bridge assets present. Local independent APK signature verification remains unconfirmed because `apksigner` is unavailable.
+- No device installation or real ChatGPT auth/model test. The initial `invalid_grant` and VPN/region question remain unresolved. Next evidence requires a fresh controlled device attempt with this build, only after user approval to install/use it.
