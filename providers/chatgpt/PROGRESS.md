@@ -190,3 +190,8 @@ The first runtime build completed, but the added contract test initially failed 
 - APK: DSH Go 1.4.1 ARM64, 229.3 MB (219 MiB); SHA-256 `0c052e646b0e52b8b9e6f0e9b874a2aa219d73405615955b3ac878a2b964381c`.
 - Artifact `16518866818`, `dsh-go-1.4.1-russian-arm64-apk`; ZIP digest `sha256:c8e5d4c7db19098177f1eec661273a820b57eb6d745e409ae6b8fc97bd42ac0f`; available at `https://github.com/webmany1985-a11y/qwen/actions/runs/48772834116/artifacts/16518866818`.
 - This confirms CI packaging, not installation or live ChatGPT account/model behavior. No device changes or login were performed. Initial `invalid_grant` remains unknown; Plus/Pro entitlement and successful generation/streaming remain unproven.
+
+
+## Documentation correction — #857 progress wording
+
+- The preceding #857 entry contains a typographical fragment `Steps 1–6, 8–6? See full run`. Correct interpretation: every applicable job step passed; steps 7, 13, 22, 24 and 43 were skipped by their configured conditions. No test failure is implied by those skips.
