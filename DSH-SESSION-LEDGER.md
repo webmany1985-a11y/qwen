@@ -1705,3 +1705,15 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 ## 2026-12-11 — #857 live build log retrieval still unavailable
 
 - Retried workflow job log retrieval for #857 / job `149941103567` after the ARM64 APK build step had remained active. GitHub returned HTTP 404 `BlobNotFound` at `2026-12-11T11:32:21.4086609Z`; no log content was returned. Job step summaries still show step 37 active and no failed steps. Do not retry log retrieval unchanged until the job completes; continue step polling.
+
+
+## 2026-12-11 — #857 ARM64 diagnostic APK build completed successfully
+
+- Run #857 / `48772834116`, job `149941103567`, source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081`: all 87 job steps completed; overall conclusion SUCCESS.
+- The Flutter repository correction is confirmed by logs: Gradle resolved `io.flutter:*` engine artifacts from `https://storage.googleapis.com/download.flutter.io`; `BUILD SUCCESSFUL` at 2026-12-11T11:48:57Z. This closes the #855 `PREFER_SETTINGS` regression; the original Maven Central 429 is no longer the blocker.
+- Steps 27–31 passed: ARM64 runtime build; runtime upgrade-path contract `RUNTIME_UPGRADE_PATH_CONTRACT_OK paths=16 xdg-open=present`; Antigravity runtime exclusion; host DSH install; AuthBridge smoke.
+- Steps 37–42 passed: ARM64 release APK build (229.3 MB), Android runtime engine-upgrade regression, APK SHA-256, SIWC payload guard, packaged retry-handler guard, APK artifact upload. Step 43 direct release publication was skipped by diagnostic-only marker.
+- APK SHA-256: `0c052e646b0e52b8b9e6f0e9b874a2aa219d73405615955b3ac878a2b964381c`; APK size 219 MiB. Artifact ID `16518866818`, name `dsh-go-1.4.1-russian-arm64-apk`, ZIP size 228,066,529 bytes, ZIP digest `sha256:c8e5d4c7db19098177f1eec661273a820b57eb6d745e409ae6b8fc97bd42ac0f`, retention until 2027-01-10.
+- Packaged SIWC sources verified: oauth.mjs SHA-256 `b28bfad2ce5f1b0241787152950172fb189a674eba307d8ccc619e4aaaa3f77f`; bridge.mjs SHA-256 `28abf328ff447cd6dcd1fb66b88112c89b7cbda13025ce07b4d57f1303ff588d`; retry handler SHA-256 `94699bb4943f42ab95720ecb6b18fd8e62507834f343f70cabd4ec73ecc5b64e`.
+- APK artifact download URL: `https://github.com/webmany1985-a11y/qwen/actions/runs/48772834116/artifacts/16518866818`. Artifact is uploaded and available; no local binary extraction or device install was performed in this step.
+- No phone/account/network/region/timezone settings changed; no ChatGPT sign-in/model request performed. Initial real-world `invalid_grant` cause remains unclassified; Plus/Pro live ChatGPT generation/streaming is not yet proven.
