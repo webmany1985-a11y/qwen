@@ -1893,3 +1893,16 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Bounded task reads latest ZIP metadata/hash/integrity, safe summary fields and event names only. No login, install, settings change, app-data mutation or secret extraction.
 - Progress append commit: `7d2105211961941db76fc3f4840b8bf2bf02af3c`.
 - Next: match the result by task ID in `gotovo/`; if archive predates screenshots, callback result remains unknown. No repeated authorization attempt requested.
+
+
+## 2026-12-11 — fresh device evidence after OpenAI plan-use consent screen
+
+- Read-only phone task `dsh-chatgpt-after-consent-screen-readonly-20261211-1848` completed `ok` at `2026-12-11T18:49:11.534370Z`; result path `gotovo/dsh-chatgpt-after-consent-screen-readonly-20261211-1848.json` in `webmany1985-a11y/telefon-kanal`.
+- Archive `dsh-go-diagnostics-20261211-211746.zip`, generated `2026-12-11T18:17:46.874513Z`, device-local mtime 21:17:47 +03, size 25,882 bytes, SHA-256 `0b629700979912afeaa1af8ea364199b419c00d7bad801a486d36e521053b471`; ZIP integrity passed. Generation is 19 seconds after screenshot window end. App #862 versionCode 12112201; runtime running, error null, local connection connected.
+- Two callback-bearing token exchanges ended HTTP 400 `invalid_grant`, shape string, reason unclassified. Both retry handlers sent the HTML page and recorded response finish; no subsequent accepted callback followed either retry.
+- Multiple later browser attempts reached `manual_prompt_pending`; five carry the new one-way state fingerprint. No later callback acceptance/token exchange is present in the safe event sequence. Exact attempt-to-screenshot match is not provable because the bounded result omits per-event timestamps and IDs.
+- Confirmed: #862 retry navigation is exercised on-device; it still does not yield a callback. Strongly supported: the immediate Free flow is blocked at OpenAI's plan-use consent gate (identity recognized, plan-use permission unavailable, Continue disabled), not by a missing local callback listener. The exact policy predicate remains unknown.
+- The earlier HTTP 400 `invalid_grant` remains unclassified and separate; do not attribute it to Free entitlement. Do not build another diagnostic APK or repeat the same login attempt.
+- Detailed evidence note commit: `91ec71c0ca940ba5d09fde095003d42b178f0336`.
+- Progress append commit: `1cb56281fe01e9dbfab6b5bedb86e6c26387aa18`.
+- Next: preserve the plan-scope fail-closed guard; continue only independent ChatGPT source review. Plus/Pro live inference and streaming/cancellation/session/quota E2E remain unverified.
