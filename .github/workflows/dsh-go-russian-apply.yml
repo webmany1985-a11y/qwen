@@ -890,15 +890,14 @@ jobs:
               raise SystemExit("SIWC retry handler missing from packaged OAuth source")
           handler = data[start:end + 2]
           required = (
-              b"reply(res, 200, page",
-              b'http-equiv="refresh"',
-              b"window.location.replace(",
-              b'<a href="',
+              b"reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })",
           )
           missing = [marker.decode("utf-8") for marker in required if marker not in handler]
-          forbidden = [marker.decode("utf-8") for marker in (b"reply(res, 303", b"Location:") if marker in handler]
+          forbidden = [marker.decode("utf-8") for marker in (
+              b"reply(res, 200", b"reply(res, 303", b"http-equiv=", b"window.location.replace(", b"<a href=",
+          ) if marker in handler]
           if missing or forbidden:
-              raise SystemExit(f"SIWC retry handler is not the tested renderable response; missing={missing}, forbidden={forbidden}")
+              raise SystemExit(f"SIWC retry handler is not the tested native HTTP redirect; missing={missing}, forbidden={forbidden}")
           print(f"SIWC_RETRY_HANDLER_APK_OK sha256={hashlib.sha256(handler).hexdigest()}")
           PY
 
