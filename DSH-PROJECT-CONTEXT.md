@@ -4576,3 +4576,10 @@ Current tested source returns HTTP 200 HTML with meta refresh, JavaScript `windo
 Correction: commit `6e7b540234e61b6572030c8a8ca37cd54c7a10c1` changed the 0109 patch to HTTP 303; it did not preserve the HTML response as stated in the earlier session log. The 200 HTML fix was introduced by `14a90e40778569afbb1f426f684bcd129c652021` and aligned by `8dde9e2af30fbdb43d6de014dbc80a1813627f1a`. Detailed evidence: `docs/session-log/2026-12-11-chatgpt-siwc-installed-runtime-audit.md`.
 
 Next: add a workflow APK-content guard for 200 HTML + JS + manual link and absence of 303/Location; build an R35 side-by-side artifact only. Do not install or publish a direct release. The initial `invalid_grant` cause remains unknown until a successful token exchange and real ChatGPT generation are observed.
+
+
+## Correction — active provider priority, 2026-12-11T07:47:43Z
+
+The uploaded approved provider roadmap dated 2026-12-10 and the ChatGPT execution plan dated 2026-12-11 were reopened and read in full. They control over earlier historical notes in this file. The only active provider is ChatGPT. Do not advance Gemini, Qwen Chat, Claude, DeepSeek, or Account Runtime Gateway until ChatGPT reaches the documented closure criteria or a documented technical blocker. Older statements in this file that designate Gemini or Qwen Chat as active remain historical and are superseded. Do not use Codex as a substitute or consume Codex quota.
+
+Current verified branch checkpoint: `b2fc76f521323494ff1252e79e8dcf6139d5f616`. Workflow #844 / run `48737922472` is still in progress on that exact SHA. See the appended session ledger and `providers/chatgpt/PROGRESS.md` for current CI state. No APK artifact or live ChatGPT inference has yet been confirmed.

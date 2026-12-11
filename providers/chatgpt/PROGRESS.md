@@ -59,3 +59,15 @@
 - Current HEAD `c4acbfb4eda166f3a4d2d3e610240905daa23123` differs from tested code-bearing commit `6a7c8b94b8e7f0b14a0776bc6784ab703207d4d1` only by documentation commits.
 - Initial HTTP 400 `invalid_grant` remains unclassified. Next: add APK content assertions for the corrected retry handler, build an R35 side-by-side artifact only, do not install or publish a direct release.
 - Full evidence and correction of the earlier commit description: `docs/session-log/2026-12-11-chatgpt-siwc-installed-runtime-audit.md`.
+
+
+## 2026-12-11T07:47:43.235Z — R35 diagnostic APK workflow checkpoint
+
+- Current branch HEAD at audit start: `b2fc76f521323494ff1252e79e8dcf6139d5f616`; workflow #844 / run `48737922472` is running against this exact SHA.
+- Regression/source/runtime gates through step 34 passed, including all 113 patches, SIWC error mapping guard, Node 22 and Node 24.22.1 SIWC suites, provider diagnostics, localization, ARM64 runtime build, Antigravity exclusion, and AuthBridge smoke against the real DSH runtime.
+- ARM64 APK build is still in progress at step 35. APK verification/hash, SIWC diagnostic payload guard, packaged retry-handler guard and APK artifact upload have not run yet. Direct release publication is intentionally excluded by the `[diagnostic-apk]` marker.
+- Artifact ID `16498115720` is only the 456,971,855-byte integrated source-tree artifact (SHA-256 `3411d1d2088c5dd7080d3a47bb0e241ad310e0275f345585f37c23929a54238b`), not an APK.
+- The packaged handler guard in workflow blob `290be6f2f1acdd693260bf928b69467ea474eed3` checks the HTTP 200 HTML + meta refresh + JS navigation + manual link and rejects 303/Location. The trigger commit fixes the guard's newline parser.
+- Initial token endpoint HTTP 400 `invalid_grant` remains unclassified. Retry navigation source fix is not yet confirmed inside a built APK or on-device. Live ChatGPT generation, streaming, cancellation, sessions and quota attribution remain unverified.
+- No device/account changes and no APK installation.
+- Next: finish and inspect workflow #844, then deliver only a verified side-by-side APK artifact for optional user installation. Do not begin other providers.
