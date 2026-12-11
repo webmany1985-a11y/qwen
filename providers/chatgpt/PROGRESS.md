@@ -91,3 +91,8 @@
 - For HTTP 5xx, the helper reports status with fallback shape `server_error`; if an error body cannot be parsed, category falls back to unknown/unclassified. Category matching is heuristic and only as good as the provider's returned text; an `unclassified` result is not a root cause.
 - Existing effective-source differential audit documents the core request as materially aligned with the official OSS flow; code-preservation, duplicate callback, concurrent sign-in, PKCE scope, Node Fetch serialization and Node 24 parity have regression coverage. No source-side defect explaining the first 400 has been established.
 - Next evidence needed is one controlled real-device exchange with this APK, correlating the safe diagnostic event and request ID locally. This requires explicit user approval to install/use the side-by-side APK; no such action has been taken.
+
+
+## R35 follow-up — runtime upgrade manifest (2026-12-11)
+
+The diagnostic archive identified `runtime_upgrade_blocked:manifest`. APK inspection confirmed a path-list contract bug: Android patch 0111 added `usr/local/bin/xdg-open` to the strict engine allowlist, while the runtime builder omitted it from both the upgrade descriptor and archive. The archive does contain `/opt/dsh/node_modules/open/xdg-open`, so patch 0114 adds the managed symlink and aligns the builder list. A CI contract test checks Android/Python list equality, archive presence, symlink target, and embedded descriptor equality. The original R35 APK is not suitable for upgrading the existing r34 environment. No reset or data deletion is appropriate.

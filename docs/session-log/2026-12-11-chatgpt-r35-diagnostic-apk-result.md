@@ -55,3 +55,13 @@ Continue ChatGPT-only diagnosis. A fresh device attempt with the diagnostic buil
 - For HTTP 5xx, the helper reports status with fallback shape `server_error`; if an error body cannot be parsed, category falls back to unknown/unclassified. Category matching is heuristic and only as good as the provider's returned text; an `unclassified` result is not a root cause.
 - Existing effective-source differential audit documents the core request as materially aligned with the official OSS flow; code-preservation, duplicate callback, concurrent sign-in, PKCE scope, Node Fetch serialization and Node 24 parity have regression coverage. No source-side defect explaining the first 400 has been established.
 - Next evidence needed is one controlled real-device exchange with this APK, correlating the safe diagnostic event and request ID locally. This requires explicit user approval to install/use the side-by-side APK; no such action has been taken.
+
+
+## 2026-12-11 — R35 runtime manifest failure investigation
+
+- User-provided diagnostic archive: `dsh-go-diagnostics-20261211-122204.zip` (generated 2026-12-11T09:22:04.310151Z); inspected `summary.json`, `providers.json`, and `engine.log`.
+- Confirmed app version 1.4.1+12111542, bundled runtime r15, installed runtime r34, error `runtime_upgrade_blocked:manifest`; no reset was performed.
+- Independently inspected the exact R35 APK and its compressed rootfs. Android patch 0111 adds `usr/local/bin/xdg-open` to `ENGINE_PATHS`, but runtime builder `runtime/lib/rtbuild.py` still omitted that path from its descriptor and archive. R35 `assets/runtime/manifest.json` and embedded `etc/dsh-app/runtime.json` both omit it. The Android validator compares path lists strictly, so its own bundled manifest is rejected before the existing runtime base compatibility check.
+- Additional archive inspection: `/opt/dsh/node_modules/open/xdg-open` exists, but `/usr/local/bin/xdg-open` does not. Therefore the fix must both add the path to the runtime descriptor and create the intended relative symlink, not merely change the manifest list.
+- Prepared focused patch 0114 to synchronize Python runtime ownership with Android and package `usr/local/bin/xdg-open -> ../../../opt/dsh/node_modules/open/xdg-open`. Added a CI contract test to compare Android and Python path lists, check every managed path exists in the rootfs, validate the xdg-open symlink target, and compare embedded/runtime manifest descriptors.
+- Status: root cause confirmed from APK and source; patch prepared, awaiting CI verification. Device runtime and user data remain untouched.

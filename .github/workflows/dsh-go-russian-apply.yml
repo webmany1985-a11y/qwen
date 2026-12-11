@@ -80,7 +80,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 113 patches in order
+      - name: Verify and apply all 114 patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -99,7 +99,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 113); do
+          for number in $(seq -f "%04g" 1 114); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -525,6 +525,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: runtime/build-runtime.sh arm64-v8a
         timeout-minutes: 60
+
+      - name: Verify Android and packaged runtime upgrade path contract
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/localization/dsh-go-russian/tests/test-runtime-upgrade-path-contract.py" "$GITHUB_WORKSPACE/upstream"
 
       # The consumer Antigravity ACP adapter is not a DSH model backend.
       # Keep its synthetic protocol tests in antigravity-acp-validate.yml only.
