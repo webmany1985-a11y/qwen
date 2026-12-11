@@ -109,3 +109,12 @@ The first runtime build completed, but the added contract test initially failed 
 - CI's injected plugin repositories previously placed `maven.aliyun.com/repository/google` last. Complete #850 logs show Gradle could not resolve AGP 9.1.0 even after searching it; the old HTTP-200-only probe was insufficient to establish valid artifact availability.
 - Reordered CI plugin, dependency-resolution, and buildscript repositories to try Aliyun Google Maven first (commit `acb98465ae6e66e784d56c88d4f4eab455362d7d`). This is a confirmed configuration correction, not yet a confirmed build fix.
 - Workflow #851 (`48758426642`, head `e6e51fa81db3b4b26d3ae5c94bac21e1df9c0b2c`) was still packaging at last check; runtime path contract and AuthBridge smoke had passed. A new packaging run is required for the reordered mirror config.
+
+
+## 2026-12-11 — AGP mirror validation run
+
+- CI mirror order now prefers Aliyun Google Maven first; commit `acb98465ae6e66e784d56c88d4f4eab455362d7d`.
+- Added direct POM and JAR integrity checks (valid Maven XML and ZIP archive) and committed with the diagnostic trigger marker: `21a01c68c33164ba88333c6096a7061ff71c9a5f`.
+- Run #852 was skipped because its commit lacked `[diagnostic-apk]`; no test result is inferred from it.
+- Run #853 (`48759911200`, head `21a01c68c33164ba88333c6096a7061ff71c9a5f`) is queued/in progress. Run #851 (`48758426642`) is still in progress at APK packaging, with no confirmed artifact yet.
+- Mirror correction and JAR probe are committed but remain unverified until #853 reaches the APK build and its result is inspected.
