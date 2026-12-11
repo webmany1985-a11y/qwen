@@ -1603,3 +1603,13 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Independently ran `bash -n` against the exact AGP POM/JAR probe body committed for run #853; result: `BASH_SYNTAX_OK`.
 - Attempted direct local `curl` GETs for the AGP 9.1.0 POM from `maven.google.com`, `dl.google.com`, and `maven.aliyun.com/repository/google`. All failed before HTTP with `curl: (6) Could not resolve host`; reported status `000`, zero-byte responses. This confirms the local execution container has no working DNS/network route to these hosts; it does not indicate mirror availability or failure on the GitHub runner.
 - Therefore real POM/JAR availability must be read from workflow #853 logs, not inferred from local network attempts. The shell syntax check is local-only; CI remains the authoritative artifact probe.
+
+
+## 2026-12-11 — Run #853 runtime and AuthBridge gates passed
+
+- Workflow #853 / run `48759911200`, head `21a01c68c33164ba88333c6096a7061ff71c9a5f`, job `149896854438`.
+- Confirmed successful steps: build ARM64 Android runtime; verify Android/runtime upgrade path contract; verify Antigravity model-provider exclusion; install host-architecture DSH; smoke-test AuthBridge against the real DSH runtime; install pinned Android NDK; configure persistent signing key; configure resilient Maven repositories; execute the POM/JAR mirror probe.
+- The runtime path contract passing on this run confirms the patch 0114 builder/Android manifest alignment and xdg-open managed symlink contract on the same source revision now being packaged.
+- The POM/JAR probe step's process conclusion is success, but its per-mirror output is still unavailable because the overall job remains in progress. Do not infer that Aliyun or Google POM/JAR was valid merely from the step's success; the script intentionally logs validity and continues so Gradle can provide its own resolution trace.
+- Current active step: `Build release arm64 APK with transient-network retries` (step 36). Android engine-upgrade regression, APK hash, SIWC diagnostics payload, packaged retry handler, and artifact upload are pending.
+- Earlier run #851 / `48758426642` remains in progress at its own step 36; logs are not yet available. No APK has been confirmed from either run.
