@@ -1815,3 +1815,11 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Создан read-only device task dsh-chatgpt-after-plan-screen-readonly-20261211 в telefon-kanal/ochered/dsh-chatgpt-after-plan-screen-readonly-20261211.json; task-file commit 505109e911ff9499eda2680cb9043560df0f5ed7. Она читает только свежий ZIP и безопасные SIWC event lines, не меняет устройство и не экспортирует URL query/credentials.
 - Никаких исходников, APK, аккаунта, тарифа или настроек устройства не меняли. Платный план ради диагностики не покупать.
 - Следующий шаг: получить и разобрать результат задачи; только затем определить точное исправление plan consent / identity-only sign-in. Новый diagnostic APK пока не собирать.
+
+
+## 2026-12-11T16:38Z — device poll expired and was requeued
+
+- Task `dsh-chatgpt-after-plan-screen-readonly-20261211` completed with status `prosrocheno` at `2026-12-11T16:38:20.009577Z`; runner explicitly says command expired and did not run. Cause: its `sozdano` timestamp was midnight UTC and stale. No device operation occurred.
+- Replacement read-only task: `dsh-chatgpt-after-plan-screen-readonly-20261211b`, `telefon-kanal/ochered/dsh-chatgpt-after-plan-screen-readonly-20261211b.json`, task-file commit `a0bcbf8fc7649b4f23e045b7cf00ba1367828baa`. Same bounded safe ZIP/event inspection.
+- No source/APK/device/account/tariff/settings changes.
+- Next: wait for and read the replacement task result; do not treat the expired task as evidence.
