@@ -819,7 +819,7 @@ jobs:
           with zipfile.ZipFile(apk) as archive:
               data = archive.read(member)
           start = data.find(b"function redirectReply(res, url) {")
-          end = data.find(b"\\n}", start)
+          end = data.find(b"\n}", start)
           if start < 0 or end < 0:
               raise SystemExit("SIWC retry handler missing from packaged OAuth source")
           handler = data[start:end + 2]
