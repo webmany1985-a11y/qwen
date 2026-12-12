@@ -6,7 +6,7 @@ This directory contains protocol parsing primitives extracted from the pinned Da
 
 - `DeltaApplier`: JSON-patch-style `add`, `replace`, implicit `append`, `truncate`, `remove`, patch batches, and path-cursor restoration.
 - `extractReplyText`: follows the reference rule: use the first text part when the author is `assistant` or author metadata is absent; reject explicit non-assistant roles.
-- `readSse` / `readJsonFrames`: incremental UTF-8 SSE framing, CRLF handling, `[DONE]` termination, and tolerant JSON-frame parsing.
+- `readSse` / `readJsonFrames`: incremental UTF-8 SSE framing, LF/CRLF/bare-CR handling, `[DONE]` termination, and tolerant JSON-frame parsing.
 - `protocol.test.mjs`: deterministic Node tests for the above behavior.
 
 ## Deliberately not implemented
