@@ -2007,3 +2007,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 
 - Создан `docs/session-log/2026-12-12-chatgpt-siwc-checkpoint.md`, commit `0c9959d40e9127d88736ef12aec8a65ae056937d`.
 - Содержит текущую цель, repo/branch/HEAD, tested SHA, source state, full request IDs/attempt UUIDs, archive facts, изменения, CI, неудачные попытки, блокеры и следующий шаг. Текст первого сообщения для новой сессии включён.
+
+
+## 2026-12-12T04:11:40.219Z — checkpoint refresh
+
+- Refreshed `docs/session-log/2026-12-12-chatgpt-siwc-checkpoint.md` in commit `d02603f1c0a80f14505431ac680ce339a61fb1ce`; current live branch HEAD must be fetched on resume. Source validation remains #886 on SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`; subsequent commits are documentation-only.
