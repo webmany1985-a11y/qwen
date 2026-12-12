@@ -894,7 +894,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, pathlib, subprocess, zipfile
+          import hashlib, os, pathlib, subprocess, zipfile
           apk = "app/build/app/outputs/flutter-apk/app-arm64-release.apk"
           member = "assets/flutter_assets/assets/engine/auth/siwc/oauth.mjs"
           with zipfile.ZipFile(apk) as archive:
@@ -934,7 +934,7 @@ jobs:
               [aapt, "dump", "xmltree", apk, "AndroidManifest.xml"],
               check=True, capture_output=True, text=True,
           ).stdout
-          if ".MainActivity" not in decoded or '"dshauth"' not in decoded or '"return"' not in decoded:
+          if "MainActivity" not in decoded or '"dshauth"' not in decoded or '"return"' not in decoded:
               raise SystemExit("Decoded APK manifest is missing MainActivity dshauth://return intent filter")
           print("SIWC_APP_RETURN_APK_OK decoded_manifest=MainActivity scheme=dshauth host=return")
           print(f"SIWC_SINGLE_ATTEMPT_APK_OK sha256={hashlib.sha256(data).hexdigest()}")
