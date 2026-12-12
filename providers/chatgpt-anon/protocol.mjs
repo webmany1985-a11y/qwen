@@ -82,7 +82,7 @@ export class DeltaApplier {
     let node = this.document;
     for (let i = 0; i < segments.length - 1; i++) {
       const segment = segments[i];
-      const nextIsIndex = /^\\d+$/.test(segments[i + 1]);
+      const nextIsIndex = /^\d+$/.test(segments[i + 1]);
       if (Array.isArray(node)) {
         const index = Number(segment);
         if (!Number.isSafeInteger(index) || index < 0) return undefined;
@@ -168,7 +168,7 @@ export async function* readSse(chunks) {
   let ended = false;
 
   const consumeLine = function* (line) {
-    if (line.endsWith('\\r')) line = line.slice(0, -1);
+    if (line.endsWith('\r')) line = line.slice(0, -1);
     if (line === '') {
       event = undefined;
       return;
@@ -193,7 +193,7 @@ export async function* readSse(chunks) {
       ? chunk
       : decoder.decode(chunk, { stream: true });
     let newline;
-    while (!ended && (newline = buffer.indexOf('\\n')) !== -1) {
+    while (!ended && (newline = buffer.indexOf('\n')) !== -1) {
       const line = buffer.slice(0, newline);
       buffer = buffer.slice(newline + 1);
       yield* consumeLine(line);
