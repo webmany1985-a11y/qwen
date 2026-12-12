@@ -796,3 +796,13 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Read-only result `dsh-app-vpn-route-uid-152000`: DSH package UID `10406`, versionCode `12121926`; active VPN package `com.fast.free.unblock.secure.vpn` UID `10393`, version `4.4.5`. Route lookup for DSH UID 10406 resolves `1.1.1.1` via `tun0`, table `tun0`, source `172.16.0.1`. This confirms DSH's selected route is through the VPN tunnel.
 - Correction: the VPN package UID 10393 is also inside the VPN network's listed UID ranges; do not state that it is excluded. Its protected underlying transport is separate from this simple route lookup and has not been independently traced.
 - Germany egress is consistent with DSH traffic using this VPN. It does not establish physical location or SIWC eligibility/entitlement. No settings changed, no OAuth retry, no source changes.
+
+ 
+## 2026-12-12T15:21Z — DSH prompt UI path audited
+ 
+- Read pinned upstream UI source at `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`: `app/lib/state/subscriptions_state.dart` and `app/lib/ui/providers/subscription_sheet.dart`.
+- `LoginSession` starts the bridge attempt, polls `appAuth/poll` every 1 second, resets missed-poll count on success, and exposes each returned `LoginStep` to listeners. Prompt answers call `appAuth/answer` immediately and then poll again. It gives up after 3 consecutive poll errors; no such UI poll failure is established by current phone logs.
+- The subscription sheet's state listener opens the authorize URL on `LoginPhase.open`; `LoginPhase.prompt` renders `_PromptBody` with the supplied placeholder, a text field, paste action, and confirm button. Confirm calls the session answer method. This confirms the pinned app source contains a complete UI path for the manual callback prompt.
+- Therefore the source design does not omit the manual prompt UI. The remaining unknown is runtime behavior: whether the sheet stayed mounted/foregrounded and actually displayed the prompt during the recorded attempt, and whether an answer RPC was sent. Existing logs show prompt pending then timeout but do not record a UI phase snapshot or answer event. No root cause assigned.
+- Route evidence from the 15:20 task: installed DSH UID 10406; `ip route get 1.1.1.1 uid 10406` resolves via `tun0`. VPN package UID 10393; app version 4.4.5. This confirms DSH UID is covered by the active tunnel route. Do not claim VPN app UID excluded.
+- No source edit/build/install/OAuth retry or device setting change.
