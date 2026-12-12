@@ -2055,3 +2055,15 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Old #862 retry navigation defect is separate from the first token-endpoint rejection. #887 package validation remains pending.
 - Full report: `docs/session-log/2026-12-12-public-github-siwc-invalid-grant-research.md`.
 - Next: finish #887; at most one device validation of the documented retained-client reauthorization if APK package guards pass. No speculative parameter changes or repeated cycles.
+
+
+## 2026-12-12 — #887 APK package verification completed
+
+- Run `48931689382`, job `150495246561`, source `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`: overall SUCCESS; all steps completed.
+- Package pipeline applied all 114 patches; SIWC callback trace and single-attempt transforms passed. Log markers confirm one initial callback is acknowledged and exchanged once. Source guards confirmed SIWC diagnostics in oauth.mjs/bridge.mjs and distinct invalid_grant mapping.
+- ARM64 runtime, runtime-upgrade regression, host DSH auth-bridge smoke, APK build, APK hash, SIWC diagnostics-in-APK, packaged single-attempt guard, and artifact upload all succeeded. Node 22/24 OAuth/SIWC, unified diagnostics, Russian localization tests succeeded. Qwen-specific tests and direct release publish skipped by configuration.
+- Artifact `16599151714`, ZIP digest `21e7b138c55d7b4c8541bf543931f14c9e29356e5ddd68b51ab01b04f81a2937`; downloaded ZIP independently hashed to same value.
+- APK SHA-256 independently verified against embedded SHA256SUMS: `25e6a045bb27ee8fa82cee7516c614d7e37dfa0d7fc9d8ac3f9ef294ee5e7c30`. Local verified APK: `/mnt/data/DSH-Go-1.4.1-Russian-arm64-#887.apk`.
+- Scope: diagnostic APK only; no proof of successful token exchange, entitlement, inference or streaming. Initial `invalid_grant` root cause remains unknown. No phone install, OAuth attempt, or settings/account change.
+- No OpenAI contact of any kind.
+- Next: user-controlled device validation of initial authorization-code exchange; preserve safe diagnostics and investigate the first exchange if rejected. No automatic retry loop.
