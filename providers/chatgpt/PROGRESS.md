@@ -480,3 +480,10 @@ The first runtime build completed, but the added contract test initially failed 
 - Node 22 OAuth/SIWC suite: 89 tests, 88 passed, 0 failed, 1 skipped. Node 24.22.1 OAuth/SIWC suite: step success. Flutter diagnostics: 24 passed. Russian localization/regression: 131 passed.
 - Tests-only: build/runtime/APK/package/artifact steps skipped. Новый APK не создан. Это source/test confirmation, не проверка на Android и не исправление серверного invalid_grant.
 - #884 был неудачным из-за helper anchor с комментарием; исправление подтверждено #886. Не повторять старую ошибку.
+
+
+## 2026-12-12T04:09:54Z — evidence packet для server-side invalid_grant correlation
+
+- Создан `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md` (commit `b007b0e60084e2a06ece9efb489922607b830621`). Содержит два полных request ID и attempt UUID, точную последовательность callback→token exchange→400 invalid_grant, provenance ZIP, client-side contract audit и список вопросов для серверной корреляции.
+- В документе нет raw code, verifier, access/refresh tokens, cookies или account identifiers. Указано, что per-event timestamps отсутствуют и точная причина пока неизвестна.
+- Это evidence packet, не отправленный support ticket. У OpenAI backend logs из этого окружения нет доступа.
