@@ -46,3 +46,23 @@ Branch: `dsh-go-russian-integration`
 ## Следующий шаг
 
 Запустить tests-only workflow `[siwc-tests]` на текущем HEAD `c3961141f538e6df93213ea3339ed78acbbcced4`; проверить patch application, Python transform, Node 22/24 SIWC suite, Flutter diagnostics/localization и exact logs. Если tests fail — исправить конкретную ошибку и повторить только после изменения исходников. Не собирать новый APK на этой гипотезе.
+
+
+## Update 2026-12-12T04:03:36Z — CI #880 result and #876 closeout
+
+### Tests-only #880
+- Run: `48928297711`; job: `150484062000`; source SHA: `d06d0b46b1bd2b5dd81b13ea2c8b5c16fa7ecf31`; conclusion: SUCCESS.
+- Transform printed `SIWC_SINGLE_ATTEMPT_OK; initial callback is exchanged once and invalid_grant is surfaced.`
+- Node 22: 89 tests, 88 passed, 0 failed, 1 skipped.
+- Node 24.22.1: 89 tests, 88 passed, 0 failed, 1 skipped.
+- Flutter diagnostics bundle: 24 passed; Russian localization/regression: 131 passed.
+- Tests-only run skipped integrated source upload, runtime build, APK build, package verification and artifact upload. No APK was built.
+
+### Old diagnostic APK #876
+- Run `48926325227`; job `150477603812`; source SHA `60aa058b5d10ec7e0de6ac97711408feddd36210`; all build/runtime/package/upload steps success.
+- APK versionCode `12121144`, size 229.3 MB, SHA-256 `32fce5222280430bda9b513d2e76c2ee83c74312ff4a4cf43fcc6333c4934712`; artifact ID `16595679981`, artifact ZIP digest `ca2fd26b5d87496bdcd03ee72a1a625e4760bf28ddf459a611b657a099904663`.
+- Packaged retry handler hash `611785fc4466a55c4252d2a1d59510b707a57be5fdcf4583baf32c1b0f5730dd`; this artifact predates the single-attempt transform and is not suitable for current device verification. No install or direct publish.
+
+### Follow-up archive extraction
+- Read-only task 0401 found the latest archive correctly but searched `engine.log` for the event strings and got 0; task 0403 searched `app-evidence.json` and also got 0. Both attempts failed to locate the event source; no data was changed.
+- Task 0404 is scanning all archive members for the safe event markers and request IDs. It does not launch authorization or alter the phone.
