@@ -582,7 +582,7 @@ jobs:
           PY
 
       - name: Install host-architecture DSH for auth smoke
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && (!inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]')) }}
         working-directory: upstream
         shell: bash
         run: |
@@ -598,7 +598,7 @@ jobs:
             --userconfig "$RUNNER_TEMP/empty-user-npmrc" --globalconfig "$RUNNER_TEMP/empty-global-npmrc"
 
       - name: Smoke-test auth bridge against real DSH runtime
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && (!inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]')) }}
         working-directory: upstream
         shell: bash
         run: |
@@ -606,6 +606,7 @@ jobs:
           dsh_dir="$RUNNER_TEMP/dsh-host-prefix/node_modules/@deepseek-ai/dsh"
           test -f "$dsh_dir/lib/bin.js"
           node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
+          DSH_TEST_PREFIX="$RUNNER_TEMP/dsh-host-prefix" node --test app/tool/engine_auth/siwc-provider.test.mjs
 
       - name: Install pinned Android NDK
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
