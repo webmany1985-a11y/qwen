@@ -750,3 +750,12 @@ The first runtime build completed, but the added contract test initially failed 
 - Active-job log fetch failed with `404 BlobNotFound` at 11:22:32Z; job step summaries still accessible. Treat as log retrieval limitation, not workflow failure.
 - Official list includes France, not Belarus; SIWC docs separate plan scope, serving-region admission, route/eligibility and quota errors. Existing phone egress evidence is BY; coarse chat location does not verify handset egress.
 - No OAuth attempt or device/settings change. Next: poll run `48968179842` and independently verify its APK artifact when completed.
+
+
+## 2026-12-12T11:27:41.669Z — Region and Free plan entitlement cross-check
+
+Historical Germany/VPN/timezone notes in the project ledger concern Gemini/Antigravity; they do not prove a successful ChatGPT SIWC attempt through Germany. ChatGPT's own handset evidence records seven distinct `region_not_supported` token exchanges and a direct OpenAI API 403 `unsupported_country_region_territory`. The last measured phone egress was `46.216.90.70`, Cloudflare `loc=BY`, LTE/MTS `rmnet_data2`, `NOT_VPN`, `warp=off`. OpenAI's current supported-country list includes Germany/France but not Belarus. Later unauthenticated 401/200 responses varied by POP/method and do not establish successful auth or inference. No newer phone egress result was found after 2026-12-12 10:00Z.
+
+The screenshots show a Free account whose separate ChatGPT plan-use consent was unavailable (Continue disabled). The exact policy predicate remains unknown. Current SIWC docs require no inference without `chatgpt.tokens.use.direct`; identity-only sign-in does not provide inference. DSH's fail-closed permission guard is correct. The historical initial HTTP 400 `invalid_grant` remains separate and unclassified; do not attribute it to Free or region.
+
+Existing run `48968179842` / job `150612664249` / SHA `229a1de1da51c63f55f79f137e45476a8b9589ef` was still running at this update: 32 successful steps, 0 failures, APK build active, 12 pending. User requested allowing this run to finish; no duplicate run started. No install or device/account/network/settings changes. See `docs/session-log/2026-12-12-chatgpt-region-free-crosscheck.md`.
