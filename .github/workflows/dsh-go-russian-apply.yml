@@ -963,3 +963,5 @@ jobs:
 # [siwc-tests] validate one-shot initial token exchange and invalid_grant diagnostics
 
 # [siwc-tests] validate removal of same-tab retry machinery and immediate initial callback response
+
+# [siwc-tests] verify immediate callback acknowledgement and removal of retry-only browser state
