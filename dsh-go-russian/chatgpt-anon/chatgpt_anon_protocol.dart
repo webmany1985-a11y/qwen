@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 class ChatGptAnonModel {
   const ChatGptAnonModel({required this.id, required this.name, this.contextWindow, this.reasoningType, this.enabledTools = const []});
@@ -144,6 +145,29 @@ class ChatGptAnonProtocol {
       'stream': true,
       if (conversationId != null) 'conversation_id': conversationId,
     };
+  }
+
+  static Future<String> readBoundedUtf8(
+    Stream<List<int>> chunks, {
+    required int maxBytes,
+    Duration? idleTimeout,
+  }) async {
+    if (maxBytes < 0) throw ArgumentError.value(maxBytes, 'maxBytes');
+    final builder = BytesBuilder(copy: false);
+    var size = 0;
+    final source = idleTimeout == null ? chunks : chunks.timeout(idleTimeout);
+    await for (final chunk in source) {
+      size += chunk.length;
+      if (size > maxBytes) {
+        throw const ChatGptAnonProtocolException('request_too_large', 'request body exceeds the configured byte limit');
+      }
+      builder.add(chunk);
+    }
+    try {
+      return utf8.decode(builder.takeBytes());
+    } on FormatException catch (error) {
+      throw ChatGptAnonProtocolException('invalid_utf8', error.toString());
+    }
   }
 
   static Map<String, Object?> modelsResponse(List<ChatGptAnonModel> models) => {
