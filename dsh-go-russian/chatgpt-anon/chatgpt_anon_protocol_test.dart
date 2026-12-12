@@ -88,6 +88,29 @@ void main() {
       expect(frames.single.data, '{"text":"café"}');
     });
 
+    test('bounded request body preserves split UTF-8 and rejects oversized streams', () async {
+      final bytes = utf8.encode('hello café');
+      final decoded = await ChatGptAnonProtocol.readBoundedUtf8(
+        Stream.fromIterable([bytes.sublist(0, 7), bytes.sublist(7)]),
+        maxBytes: 32,
+      );
+      expect(decoded, 'hello café');
+      await expectLater(
+        ChatGptAnonProtocol.readBoundedUtf8(
+          Stream.fromIterable([List<int>.filled(8, 65), List<int>.filled(8, 66)]),
+          maxBytes: 12,
+        ),
+        throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'request_too_large')),
+      );
+    });
+
+    test('bounded request body rejects invalid UTF-8', () async {
+      await expectLater(
+        ChatGptAnonProtocol.readBoundedUtf8(Stream.value([0xff, 0xfe]), maxBytes: 8),
+        throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'invalid_utf8')),
+      );
+    });
+
   group('ChatGptAnonClient', () {
     const deviceId = '123e4567-e89b-42d3-a456-426614174000';
 
@@ -155,6 +178,28 @@ void main() {
         ).toList();
         expect(events.first.text, 'DSH adapter works');
         expect(events.last.actualModel, 'gpt-test');
+      } finally {
+        client.close();
+      }
+    });
+
+    test('malformed JSON SSE frames fail explicitly instead of being silently dropped', () async {
+      final mock = MockClient((request) async => http.Response(
+        'data: this-is-not-json\\n\\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      ));
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        await expectLater(
+          client.send(
+            deviceId: deviceId,
+            model: 'gpt-test',
+            prompt: 'hello',
+            abortTrigger: Completer<void>().future,
+          ).toList(),
+          throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'malformed_json_frame')),
+        );
       } finally {
         client.close();
       }
