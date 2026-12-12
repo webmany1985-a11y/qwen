@@ -1947,3 +1947,14 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Commit `60aa058b5d10ec7e0de6ac97711408feddd36210` updates `.github/workflows/dsh-go-russian-apply.yml`: force `bcprov-jdk15to18:1.81` as well as bcutil to eliminate the dynamic range selector, and add exact bcprov 1.81 POM/JAR to the mirror preflight. This is a targeted mitigation; success is not claimed until the next workflow proves it.
 - Progress record appended to `providers/chatgpt/PROGRESS.md` in commit `3fa9466f658d3348d4abec879536ad0cf210a96f`. APK remains unbuilt; no device installation or settings changes.
 - Next: inspect the workflow run triggered by `60aa058b5d10ec7e0de6ac97711408feddd36210`; confirm both mirrors serve valid bcprov 1.81 POM/JAR, then confirm Gradle build, runtime regression, APK SHA-256, SIWC diagnostics, native HTTP 302 handler, and upload. Continue documenting any failure without erasing this attempt.
+
+
+## 2026-12-12T04:00:07Z — ChatGPT SIWC: возвращение к первому token exchange
+
+- Исходный HEAD: `ce65a662b5dbc4b6273c1856608ded421430d63a`; текущий после изменений: `c3961141f538e6df93213ea3339ed78acbbcced4`. Compare от `60aa058...` до `ce65a662...` подтвердил только два doc-only commit; локальный worktree status недоступен.
+- Прочитаны pinned upstream `oauth.mjs`, patch 0107, token diagnostics transform, callback trace transform, workflow и свежий phone result. Два callback-bearing первичных запроса завершились HTTP 400 `invalid_grant`; request IDs `ba4d585a` и `d7864518`. Причина не установлена.
+- Изменения: добавлен `apply-siwc-single-attempt.py` (commit `a567e2afc4c4d1bb7cd4f62cddef3a9a86e25bbc`), workflow invocation/source guard (commit `52d0bf7de3976cf6d5b022da3636cd9c1cb0f3bd`), APK one-shot guard (commit `c3961141f538e6df93213ea3339ed78acbbcced4`). Автоматический retry после первого invalid_grant отключается; OAuth request fields/scopes/PKCE/state validation и fail-closed guard не меняются.
+- Новый transform CI ещё не проверен. Старый #876 использует SHA `60aa058...`; не считать его проверкой нового кода. Job log retrieval вернул 404 `BlobNotFound`; это не меняет статуса build step, который на последнем poll был success, а Android runtime test ещё выполнялся.
+- Телефон/аккаунт/план/регион/сеть не менялись; APK не устанавливался; новые login attempts не выполнялись.
+- Детали: `docs/session-log/2026-12-12-chatgpt-single-attempt-diagnostic.md`.
+- Следующий шаг: запустить tests-only `[siwc-tests]` на текущем HEAD; после результата дополнить журнал точными CI run/job/SHA и всеми ошибками.
