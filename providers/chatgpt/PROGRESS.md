@@ -579,3 +579,11 @@ The first runtime build completed, but the added contract test initially failed 
 - Corrected transform to anchor after `res.end(text)`, update all four callbackReply assertions, expect five Location assertions, and align workflow source/package guards. Current validation/build run #891: run `48950266832`, job `150555541795`, source SHA `df694d239771a26f9dd3c901545031ef50e5bed1`; at journal time checkout was in progress. Do not claim fix passes until Node 22/24 tests, Android build, packaged manifest and APK guards complete.
 - No phone changes, app installation, account/region/network changes or OpenAI contact. No email/ticket/support request sent.
 - Next: finish #891; if it fails, inspect exact failing step and correct. If successful, build artifact is an app-return fix candidate, not another diagnostic-only source change. Then explain that Free plan cannot grant ChatGPT plan usage; a supported eligible plan is required for actual inference. After eligible consent, validate token exchange separately because historical initial `invalid_grant` remains unresolved.
+
+
+## 2026-12-12 — #891 app-return transform self-check correction
+
+- Workflow #891 run `48950266832`, job `150555541795`, source `df694d239771a26f9dd3c901545031ef50e5bed1` failed in `Verify and apply all 114 patches in order`, after patch application and the prior SIWC transforms succeeded.
+- Exact failure: `success and provider-denial callbacks must return to the Android host`. The self-check counted the function declaration plus two call sites; expected count was mistakenly 2 instead of 3. No Node/Flutter tests or APK build ran.
+- Corrected the assertion to 3 in script commit `7fb42b4bdff16be582388aa20e13f324cc45b818`. This is a validation-script correction, not an OAuth behavior change.
+- Next triggered run must verify transform, Node 22/24 tests, Android compile/package, compiled manifest `dshauth` marker, and APK guards.
