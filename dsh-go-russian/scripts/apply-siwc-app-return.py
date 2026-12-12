@@ -14,13 +14,14 @@ def replace_once(path, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
-reply_block = """function reply(res, status, text) {
+reply_block = """function reply(res, status, text, headers = {}) {
   res.writeHead(status, {
     'Content-Type': 'text/plain; charset=utf-8',
     'Cache-Control': 'no-store',
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
     Connection: 'close',
+    ...headers,
   })
   res.end(text)
 }"""
@@ -44,48 +45,15 @@ replace_once(oauth, reply_block, return_helper, "add fixed Android app-return re
 
 replace_once(
     oauth,
-    """    if (params.getAll('error').length > 1 || params.getAll('code').length > 1 || params.getAll('client_id').length > 1 ||
-        (params.has('error') && (!providerError || params.has('code')))) {
-      reply(res, 400, 'Invalid authorization callback.')
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
-    } else if (providerError) {""",
-    """    if (params.getAll('error').length > 1 || params.getAll('code').length > 1 || params.getAll('client_id').length > 1 ||
-        (params.has('error') && (!providerError || params.has('code')))) {
-      returnToAppReply(res)
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
-    } else if (providerError) {""",
-    "return to Android after a state-valid malformed callback",
-)
-
-replace_once(
-    oauth,
-    """    } else if (providerError) {
-      reply(res, 400, 'Authorization was not completed. Return to the app.')
-      failed(providerError === 'access_denied'""",
-    """    } else if (providerError) {
-      returnToAppReply(res)
-      failed(providerError === 'access_denied'""",
+    "      reply(res, 400, 'Authorization was not completed. Return to the app.')",
+    "      returnToAppReply(res)",
     "return to Android after a state-valid provider denial",
 )
 
 replace_once(
     oauth,
-    """    } else if (!nonEmpty(code) || (selected
-      ? params.has('client_id') && client !== selected.clientId
-      : !issuedClient(client))) {
-      reply(res, 400, 'Invalid authorization callback.')
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
-    } else {
-      reply(res, 200, 'Authorization response received. Return to the app.')
-      received({""",
-    """    } else if (!nonEmpty(code) || (selected
-      ? params.has('client_id') && client !== selected.clientId
-      : !issuedClient(client))) {
-      returnToAppReply(res)
-      failed(error('invalid_callback', 'OpenAI returned a malformed authorization callback.'))
-    } else {
-      returnToAppReply(res)
-      received({""",
+    "      reply(res, 200, 'Authorization response received. Return to the app.')",
+    "      returnToAppReply(res)",
     "return to Android after the validated authorization callback",
 )
 
@@ -102,8 +70,16 @@ replace_once(manifest, manifest_marker, manifest_filter, "register SIWC app-retu
 
 source = tests.read_text(encoding="utf-8")
 
-replace_once(
-    tests,
+
+def replace_text_once(source, old, new, label):
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: expected exactly one match, found {count}")
+    return source.replace(old, new, 1)
+
+
+source = replace_text_once(
+    source,
     "  assert.equal(callbackResponse.status, 200)",
     "  assert.equal(callbackResponse.status, 302)\n  assert.equal(callbackResponse.headers.location, 'dshauth://return')",
     "assert immediate Android return after callback",
@@ -118,8 +94,8 @@ if count != 3:
     raise SystemExit(f"update invalid_grant callback assertions: expected 3 matches, found {count}")
 source = source.replace(old_callback_assert, new_callback_assert)
 
-replace_once(
-    tests,
+source = replace_text_once(
+    source,
     "        assert.equal(acceptedReply.status, 200)",
     "        assert.equal(acceptedReply.status, 302)\n        assert.equal(acceptedReply.headers.location, 'dshauth://return')",
     "assert Android return for accepted initial callback after stale callback",
@@ -130,14 +106,16 @@ tests.write_text(source, encoding="utf-8")
 oauth_source = oauth.read_text(encoding="utf-8")
 manifest_source = manifest.read_text(encoding="utf-8")
 test_source = tests.read_text(encoding="utf-8")
-if oauth_source.count("returnToAppReply(res)") != 4:
-    raise SystemExit("all four state-valid callback outcomes must return to the Android host")
+if oauth_source.count("returnToAppReply(res)") != 2:
+    raise SystemExit("success and provider-denial callbacks must return to the Android host")
 if "Location: 'dshauth://return'" not in oauth_source:
     raise SystemExit("fixed app-return Location is missing")
 if 'android:scheme="dshauth" android:host="return"' not in manifest_source:
     raise SystemExit("Android MainActivity does not declare dshauth://return")
-if "callbackResponse.headers.location, 'dshauth://return'" not in test_source:
-    raise SystemExit("SIWC callback tests do not assert the Android return target")
+if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 4:
+    raise SystemExit("SIWC success and invalid_grant tests do not assert the Android return target")
+if "acceptedReply.headers.location, 'dshauth://return'" not in test_source:
+    raise SystemExit("stale-state regression does not assert app return for accepted callback")
 if "reply(res, 200, 'Authorization response received. Return to the app.')" in oauth_source:
     raise SystemExit("plain-text callback response still leaves the browser in front")
-print("SIWC_APP_RETURN_OK; every state-valid callback redirects to the exported Android host without carrying OAuth data.")
+print("SIWC_APP_RETURN_OK; success and provider-denial callbacks redirect to the exported Android host without carrying OAuth data.")
