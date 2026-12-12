@@ -192,15 +192,15 @@ export async function* readSse(chunks) {
     while (!ended) {
       let boundary = -1;
       for (let i = 0; i < buffer.length; i++) {
-        if (buffer[i] === '\\n' || buffer[i] === '\\r') {
-          if (buffer[i] === '\\r' && i === buffer.length - 1 && !final) return;
+        if (buffer[i] === '\n' || buffer[i] === '\r') {
+          if (buffer[i] === '\r' && i === buffer.length - 1 && !final) return;
           boundary = i;
           break;
         }
       }
       if (boundary === -1) break;
       const line = buffer.slice(0, boundary);
-      const separatorLength = buffer[boundary] === '\\r' && buffer[boundary + 1] === '\\n' ? 2 : 1;
+      const separatorLength = buffer[boundary] === '\r' && buffer[boundary + 1] === '\n' ? 2 : 1;
       buffer = buffer.slice(boundary + separatorLength);
       yield* consumeLine(line);
     }
