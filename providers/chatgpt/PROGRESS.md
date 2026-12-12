@@ -500,3 +500,8 @@ The first runtime build completed, but the added contract test initially failed 
 - Создан самодостаточный checkpoint `docs/session-log/2026-12-12-chatgpt-siwc-checkpoint.md`, commit `0c9959d40e9127d88736ef12aec8a65ae056937d`.
 - В нём зафиксированы repo/branch/HEAD, исходное состояние, точные request IDs и attempt UUID, archive evidence, все изменения, CI #886, ограничения, незавершённые вопросы и следующий шаг.
 - Первый текст для продолжения в новом чате находится в конце checkpoint. Текущий кодовый SHA, проверенный CI: `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`; последующие изменения только документационные.
+
+
+## 2026-12-12T04:11:40.219Z — checkpoint refreshed
+
+- Checkpoint updated in commit `d02603f1c0a80f14505431ac680ce339a61fb1ce`; it now distinguishes last tested source SHA from later documentation-only HEAD changes and instructs the next session to fetch the live branch HEAD.
