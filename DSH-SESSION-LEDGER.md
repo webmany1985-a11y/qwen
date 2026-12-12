@@ -2108,3 +2108,14 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - #897 run `48952861348` uses superseded SHA `1b9d6f0...`; do not rely on it. #899 run `48952902988`, job `150564079259`, uses corrected SHA `d4b9e34...`; awaiting build/runtime/package checks and artifact upload.
 - Created `docs/session-log/2026-12-12-apk-completion-procedure.md` in commit `d3e26fa5c370750e8eed97810276bd869fddab28`. Procedure requires continuous polling within the active work session; on failure, log exact first failing step, repair only proven cause, trigger on new SHA; after success independently verify artifact ZIP digest, APK checksum/signature/package identity, SIWC payload and decoded AXML; then append evidence and deliver exact artifact.
 - No installation, phone/account/settings changes, or OpenAI contact. No provider eligibility or live inference conclusion is implied by APK packaging.
+
+
+## 2026-12-12 — #899 APK finalization and local integrity verification
+
+- Inspected workflow job `150564079259` for run `48952902988`: all 43 primary steps completed successfully, including APK build, Android runtime regression, SHA verification, packaged SIWC guard and release publication.
+- Exact source SHA: `d4b9e34e9ce977ff59e03b31d6a9e55df51fe6fc`; branch `dsh-go-russian-integration`.
+- CI verified compiled AndroidManifest using `aapt dump xmltree`; log confirms `MainActivity`, scheme `dshauth`, host `return`. CI verified single-attempt SIWC exchange and no retry markers in packaged JS.
+- Downloaded artifact `16608871873` (228,066,212 bytes). GitHub digest and local archive SHA-256 match: `e6129a8587b282f5517969997ed81b5eb47a232e75601579fb938f3689be9637`.
+- APK extracted: 229,320,208 bytes. SHA256SUMS and independent local SHA-256 match: `d1c1b07ea3e3e4b7d469241576e7a7574c3dfa89cf5350c61f48cebd1016cfca`; ZIP integrity test passed. Local signature verification not performed (apksigner unavailable in environment); CI signing configuration succeeded.
+- Published release URL: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-48952902988
+- No APK installation or device/account setting change. Packaging success does not establish successful live OpenAI authorization or plan-use entitlement.
