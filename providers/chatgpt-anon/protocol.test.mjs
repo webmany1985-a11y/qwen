@@ -81,7 +81,7 @@ test('SSE reader handles split UTF-8, CRLF, event labels and [DONE]', async () =
 });
 
 test('SSE reader accepts bare CR and CRLF split across chunks', async () => {
-  const chunks = ['event: bare\\rdata: one\\r\\r', 'event: split\\r', '\ndata: two\\r\\n\\r\\n'];
+  const chunks = ['event: bare\rdata: one\r\r', 'event: split\r', '\ndata: two\r\n\r\n'];
   const frames = [];
   for await (const frame of readSse(chunks)) frames.push(frame);
   assert.deepEqual(frames, [
