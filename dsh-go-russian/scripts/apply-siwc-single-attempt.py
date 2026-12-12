@@ -116,7 +116,7 @@ replace_once(
 )
 replace_once(
     oauth,
-    "    canRedirect() { return heldResponse !== undefined && !manualUsed },\n",
+    "    canRedirect() { return heldResponse !== undefined && !heldResponse.destroyed && !heldResponse.writableEnded && !manualUsed },\n",
     "",
     "remove retry-only canRedirect API",
 )
