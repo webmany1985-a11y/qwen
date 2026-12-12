@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 root = Path("upstream")
 oauth = root / "app/assets/engine/auth/siwc/oauth.mjs"
@@ -78,12 +79,14 @@ source = replace_text_once(
     "assert immediate Android return after callback",
 )
 
-source = replace_text_once(
+source, dynamic_reply_count = re.subn(
+    r"(?m)^(\s*)assert\.equal\(reply\.status, 200\)$",
+    lambda match: match.group(1) + "assert.equal(reply.status, 302)\n" + match.group(1) + "assert.equal(reply.headers.location, 'dshauth://return')",
     source,
-    "    assert.equal(reply.status, 200)",
-    "    assert.equal(reply.status, 302)\n    assert.equal(reply.headers.location, 'dshauth://return')",
-    "assert Android return after the valid dynamic-registration callback",
+    count=1,
 )
+if dynamic_reply_count != 1:
+    raise SystemExit(f"dynamic registration callback assertion: expected one match, found {dynamic_reply_count}")
 
 old_callback_assert = "  assert.equal((await callbackReply).status, 200)"
 new_callback_assert = """  const callbackResponse = await callbackReply
