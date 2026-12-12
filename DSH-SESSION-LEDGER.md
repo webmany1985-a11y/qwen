@@ -2098,3 +2098,13 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Implemented fixed `dshauth://return` 302 for state-valid success/provider denial plus Android MainActivity intent filter; URI carries no OAuth material. This only handles a callback that arrives; it cannot bypass a disabled provider consent screen.
 - CI #896 run `48950656106`, job `150556800114`, SHA `0da7053ec89e7b1fa0488780747e46c42743571c`: patch transforms, Node 22/24 SIWC tests, diagnostics/localization, ARM64 runtime and host auth smoke succeeded; APK build in progress; package guard/artifact not yet verified.
 - No OpenAI contact, no phone/account/settings changes by assistant. Next: finish #896, then handle consent-denied UX; no identity-only workaround misrepresented as inference.
+
+
+## 2026-12-12 — APK completion algorithm; #896 package gate failure and repair
+
+- Exact source point at start: branch `dsh-go-russian-integration`, HEAD `263072ff4672673fdbf59cc7ad3bc20c94fa7bc0`; #896 run `48950656106`, job `150556800114`, source `0da7053ec89e7b1fa0488780747e46c42743571c`.
+- #896 log: ARM64 APK build, Android runtime regression, APK SHA calculation and SIWC asset checks succeeded. Final package guard failed only on raw-byte search `b"dshauth"` against compiled AndroidManifest AXML; error was `Packaged Android manifest is missing the dshauth://return activity filter`. This check was technically invalid for binary XML; absence of UTF-8 bytes is not evidence that the manifest filter is missing.
+- Workflow `.github/workflows/dsh-go-russian-apply.yml` corrected to call Android SDK `aapt dump xmltree` and check decoded MainActivity/scheme/host. Commit sequence: `1b9d6f0d3f27f9532d934d87d95283deb473bcad` (first attempt, missing `os` import); `eb4dfccd721ce818ea192dc44334648ef49d64ce` (import and MainActivity match corrected); `d4b9e34e9ce977ff59e03b31d6a9e55df51fe6fc` (final `[final-apk]` workflow trigger with verifier comment).
+- #897 run `48952861348` uses superseded SHA `1b9d6f0...`; do not rely on it. #899 run `48952902988`, job `150564079259`, uses corrected SHA `d4b9e34...`; awaiting build/runtime/package checks and artifact upload.
+- Created `docs/session-log/2026-12-12-apk-completion-procedure.md` in commit `d3e26fa5c370750e8eed97810276bd869fddab28`. Procedure requires continuous polling within the active work session; on failure, log exact first failing step, repair only proven cause, trigger on new SHA; after success independently verify artifact ZIP digest, APK checksum/signature/package identity, SIWC payload and decoded AXML; then append evidence and deliver exact artifact.
+- No installation, phone/account/settings changes, or OpenAI contact. No provider eligibility or live inference conclusion is implied by APK packaging.
