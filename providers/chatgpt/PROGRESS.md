@@ -759,3 +759,12 @@ Historical Germany/VPN/timezone notes in the project ledger concern Gemini/Antig
 The screenshots show a Free account whose separate ChatGPT plan-use consent was unavailable (Continue disabled). The exact policy predicate remains unknown. Current SIWC docs require no inference without `chatgpt.tokens.use.direct`; identity-only sign-in does not provide inference. DSH's fail-closed permission guard is correct. The historical initial HTTP 400 `invalid_grant` remains separate and unclassified; do not attribute it to Free or region.
 
 Existing run `48968179842` / job `150612664249` / SHA `229a1de1da51c63f55f79f137e45476a8b9589ef` was still running at this update: 32 successful steps, 0 failures, APK build active, 12 pending. User requested allowing this run to finish; no duplicate run started. No install or device/account/network/settings changes. See `docs/session-log/2026-12-12-chatgpt-region-free-crosscheck.md`.
+
+
+## 2026-12-12T14:50Z — current-source diagnostic APK verified
+
+Run `48968179842` / job `150612664249` completed successfully for source SHA `229a1de1da51c63f55f79f137e45476a8b9589ef`. ChatGPT-relevant regression and packaging gates passed, including Node 22/24 OAuth/SIWC tests, provider diagnostics, localization, arm64 runtime/APK build, DSH auth bridge smoke, embedded SIWC diagnostics, and one-shot callback/app-return/token-exchange contract. Qwen Account Plus/Pro and Qwen OAuth steps were skipped by design; no provider priority change.
+
+APK artifact `16615221289`; integrated source artifact `16614261630`. ZIP SHA-256 `9e735cd0bf37db0ba55f9c07b4a13812fc86930078fcd2e651f34b86f9c74ba3`, archive test passed. Extracted APK SHA-256 `69523ae8e175a8d3b9e7472747c034926a11597460594c5f07d766d7fe68a6fe` matches embedded `SHA256SUMS`. APK and ZIP are available in `/mnt/data` under the corresponding artifact names. `jarsigner` check was invoked, but complete final summary was not captured; apksigner/v2-v3 remains unverified.
+
+Phone task `20261212T092500Z-dsh-post-899-installed-full-diagnostic.json` remains in `telefon-kanal/ochered`; no matching new result found in `gotovo`. Do not duplicate. No install or device/account/network setting changes. No fresh handset egress and no live inference success. Next: wait for that read-only task, inspect result and then decide whether a controlled SIWC attempt is warranted from the measured ordinary egress.
