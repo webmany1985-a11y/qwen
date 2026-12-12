@@ -96,6 +96,13 @@ source = source.replace(old_callback_assert, new_callback_assert)
 
 source = replace_text_once(
     source,
+    "  assert.equal((await callbackRequest).status, 200)",
+    "  const callbackResponse = await callbackRequest\n  assert.equal(callbackResponse.status, 302)\n  assert.equal(callbackResponse.headers.location, 'dshauth://return')",
+    "assert Android return after region-rejection token exchange callback",
+)
+
+source = replace_text_once(
+    source,
     "        assert.equal(acceptedReply.status, 200)",
     "        assert.equal(acceptedReply.status, 302)\n        assert.equal(acceptedReply.headers.location, 'dshauth://return')",
     "assert Android return for accepted initial callback after stale callback",
@@ -112,7 +119,7 @@ if "Location: 'dshauth://return'" not in oauth_source:
     raise SystemExit("fixed app-return Location is missing")
 if 'android:scheme="dshauth" android:host="return"' not in manifest_source:
     raise SystemExit("Android MainActivity does not declare dshauth://return")
-if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 5:
+if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 6:
     raise SystemExit("SIWC success and invalid_grant tests do not assert the Android return target")
 if "acceptedReply.headers.location, 'dshauth://return'" not in test_source:
     raise SystemExit("stale-state regression does not assert app return for accepted callback")
