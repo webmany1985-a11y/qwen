@@ -894,12 +894,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, zipfile
+          import hashlib, pathlib, subprocess, zipfile
           apk = "app/build/app/outputs/flutter-apk/app-arm64-release.apk"
           member = "assets/flutter_assets/assets/engine/auth/siwc/oauth.mjs"
           with zipfile.ZipFile(apk) as archive:
               data = archive.read(member)
-              manifest = archive.read("AndroidManifest.xml")
           source = data.decode("utf-8")
           required = (
               "for (let attempt = 0; attempt < 1; attempt++) {",
@@ -924,8 +923,20 @@ jobs:
           present = [marker for marker in forbidden if marker in source]
           if missing or present:
               raise SystemExit(f"Packaged SIWC must perform one initial exchange only; missing={missing}, forbidden={present}")
-          if b"dshauth" not in manifest:
-              raise SystemExit("Packaged Android manifest is missing the dshauth://return activity filter")
+          # AndroidManifest.xml inside an APK is compiled AXML, not UTF-8 XML.
+          # Decode it with the Android SDK's aapt tool before asserting the deep link.
+          build_tools = pathlib.Path(os.environ["ANDROID_HOME"]) / "build-tools"
+          aapt_candidates = sorted(build_tools.glob("*/aapt"))
+          if not aapt_candidates:
+              raise SystemExit(f"Android aapt not found under {build_tools}")
+          aapt = str(aapt_candidates[-1])
+          decoded = subprocess.run(
+              [aapt, "dump", "xmltree", apk, "AndroidManifest.xml"],
+              check=True, capture_output=True, text=True,
+          ).stdout
+          if ".MainActivity" not in decoded or '"dshauth"' not in decoded or '"return"' not in decoded:
+              raise SystemExit("Decoded APK manifest is missing MainActivity dshauth://return intent filter")
+          print("SIWC_APP_RETURN_APK_OK decoded_manifest=MainActivity scheme=dshauth host=return")
           print(f"SIWC_SINGLE_ATTEMPT_APK_OK sha256={hashlib.sha256(data).hexdigest()}")
           print("SIWC_APP_RETURN_APK_OK")
           PY
