@@ -34,3 +34,13 @@ This integration passed its first runtime-only Flutter/ARM64 CI run (49025020789
 The one-shot `chatgpt_anon_live_probe.dart` performs exactly one GET to `/backend-anon/models` with a freshly generated DSH UUID. It runs only with `[chatgpt-anon-live-probe]`. CI run `49025020789` returned HTTP 200 and five models (`gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`) from the runner; this does not prove Android or inference access.
 
 The one-shot `chatgpt_anon_generation_probe.dart` sends a single short text prompt with DSH identity only. It runs only with `[chatgpt-anon-generation-probe]`, has no retry, and reports 403/429 distinctly. The first run returned HTTP 403 `Unusual activity has been detected from your device` (server correlation id `6fbd9bc6-546d-4ca9-819f-279e2902e709`). Do not rerun or change network/identity to evade this refusal. The catalogue GET remains HTTP 200; anonymous inference is blocked and no account-plan quota attribution is available.
+
+## Local bridge regression coverage
+
+The Flutter test suite now exercises the actual loopback HTTP server with a mocked upstream client:
+- bearer-key enforcement and live model-list projection;
+- distinct upstream 403 and 429 propagation;
+- rejection of function tools before any upstream conversation POST;
+- SSE assistant text translated into OpenAI Chat Completions chunks and [DONE].
+
+These tests do not contact the anonymous endpoint. The one live POST attempt returned HTTP 403 with an unusual-activity message; do not retry or attempt identity/network evasion. The model-list GET had returned HTTP 200 with five models from the CI runner. Live generation remains blocked/unconfirmed.
