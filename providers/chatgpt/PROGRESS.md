@@ -607,3 +607,15 @@ The first runtime build completed, but the added contract test initially failed 
 - Run #897 `48952861348` checks out the earlier verifier commit `1b9d6f0...`; it is superseded and must not be used as proof. Run #899 `48952902988`, job `150564079259`, checks out corrected SHA `d4b9e34e9ce977ff59e03b31d6a9e55df51fe6fc`; APK/package gates and artifact upload are pending.
 - Added durable procedure `docs/session-log/2026-12-12-apk-completion-procedure.md` (commit `d3e26fa5c370750e8eed97810276bd869fddab28`): poll the same run while active; on failure fetch logs, fix demonstrated cause, rerun on new SHA; verify artifact ZIP digest, APK checksum/signature/package identity, packaged SIWC source and decoded AXML; update journal and only then deliver.
 - Current work remains APK packaging and verification only. No APK installed; no phone/account/region/network settings changed; no OpenAI contact. Live ChatGPT consent and token exchange remain separate unverified requirements.
+
+
+## 2026-12-12 — Final APK #899 published and independently checksum-verified
+
+- Workflow run: #899, run ID `48952902988`; job ID `150564079259`; conclusion success; checked-out source SHA `d4b9e34e9ce977ff59e03b31d6a9e55df51fe6fc` on `dsh-go-russian-integration`.
+- All 43 main steps succeeded: ARM64 runtime build, Android runtime regression, APK SHA calculation, SIWC packaged asset checks, packaged single-attempt callback/app-return/token-exchange guard, artifact upload and direct release publication.
+- Packaged SIWC JS SHA-256: `b47f82b97a9b3820c929034f405d0992991cfd7c1fe3251f5dc58eae7960661c`. CI decoded compiled AXML with Android `aapt dump xmltree` and confirmed MainActivity scheme `dshauth`, host `return`.
+- Artifact ID `16608871873`, name `dsh-go-1.4.1-russian-arm64-apk`, 228,066,212 bytes; GitHub ZIP digest `e6129a8587b282f5517969997ed81b5eb47a232e75601579fb938f3689be9637`. Downloaded archive independently hashes to the same digest.
+- Extracted APK `app-arm64-release.apk`, 229,320,208 bytes; embedded SHA256SUMS and independent local SHA-256 agree: `d1c1b07ea3e3e4b7d469241576e7a7574c3dfa89cf5350c61f48cebd1016cfca`. APK ZIP integrity test passed. APK signing was configured in CI; local apksigner was not available, so no separate local signature verification claimed.
+- Release: https://github.com/webmany1985-a11y/qwen/releases/tag/dsh-go-1.4.1-russian-48952902988
+- Artifact: https://github.com/webmany1985-a11y/qwen/actions/runs/48952902988/artifacts/16608871873
+- This proves packaging and CI guards, not live OpenAI OAuth/token exchange, plan entitlement, inference, streaming, cancellation or session continuity. User device was not modified and APK was not installed.
