@@ -2280,3 +2280,8 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - `jarsigner -verify -verbose -certs` was run; certificate validity date shown as 2054-04-15. Overall verifier summary was not captured in the inspected tail; Android apksigner/v2-v3 validation remains unverified. Do not claim full Android signing verification.
 - Existing phone diagnostic task `telefon-kanal/ochered/20261212T092500Z-dsh-post-899-installed-full-diagnostic.json` is still present in queue; no corresponding new `gotovo` result was found. Do not create a duplicate. No fresh handset egress result yet.
 - No install, OAuth attempt, or device/account/network/VPN/DNS/region/time change. Live ChatGPT inference remains unverified. Next: await existing read-only phone diagnostic, inspect its result and fresh ordinary-network egress; do not rebuild or repeat OAuth blindly.
+
+
+### Follow-up verification — APK v1 signature
+
+A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/data/dsh-go-1.4.1-russian-arm64-16615221289.apk` explicitly ended with `jar verified.` and identified signer `CN=DSH Go Release, OU=Android, O=DSH Go, C=NL`. This confirms the JAR/v1 signature. It does not substitute for Android apksigner verification of v2/v3; `apksigner` is not available in this runtime. Local `aapt` is also unavailable, although the workflow's Android manifest/package verification step succeeded.
