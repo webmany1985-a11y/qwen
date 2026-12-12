@@ -2303,3 +2303,12 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Interpretation: the latest phone log's `manual_prompt_pending → timeout` matches an unanswered/withdrawn prompt lifecycle, but available evidence does not tell whether the app rendered the prompt, whether the user supplied a value, or whether the answer RPC reached the bridge. Do not assign root cause yet.
 - Queued read-only tunnel-owner inspection `ochered/20261212T151900-dsh-tun0-owner-inspect.json`, ID `dsh-tun0-owner-inspect-20261212t151900`, command commit `12ad2d1f4a4a7e083354b49b5ec4341241c1ab3c`. Await response before any duplicate.
 - No source change, new build, APK install, OAuth attempt, or device/account/network/VPN/DNS/region/time change. Historical region denial, Free plan-use consent, `invalid_grant`, and current callback prompt timeout remain distinct.
+
+ 
+## 2026-12-12T15:20Z — VPN owner and DSH UID route confirmed; correction
+ 
+- Follow-up phone task `dsh-app-vpn-route-uid-152000` completed `ok` at `2026-12-12T15:20:12.486825Z`. Package Manager reports DSH package `io.github.ccch1mneyyy.dsh_app.test` UID `10406`, versionCode `12121926`, versionName `1.4.1`; VPN package `com.fast.free.unblock.secure.vpn` UID `10393`, versionCode `202610120`, versionName `4.4.5`.
+- `ip route get 1.1.1.1 uid 10406` returns `dev tun0 table tun0 src 172.16.0.1`. Thus the DSH app UID is positively covered by the active tunnel route. The VPN network's Android UID range reported in `dumpsys connectivity` includes UID 10406 (and also 10393); do not say the VPN app UID is excluded from that UID set. Android's protected underlying tunnel socket behavior is not established by this route lookup alone.
+- Correction to the immediately preceding 15:19 chat wording: the earlier statement that the VPN client itself is excluded from the route was unsupported and is withdrawn. What is confirmed is the active VPN owner/package and that DSH UID 10406 resolves via `tun0`.
+- The observed Germany egress is therefore consistent with DSH traffic being routed through this active VPN. It is not evidence of physical device location or that every Android app uses that path.
+- No settings changed; no install, OAuth attempt, or source-code change.
