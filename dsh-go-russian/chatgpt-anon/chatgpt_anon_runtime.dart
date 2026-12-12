@@ -12,13 +12,16 @@ import '../state/providers_state.dart';
 import 'chatgpt_anon_client.dart';
 import 'chatgpt_anon_protocol.dart';
 
+typedef ChatGptAnonClientFactory = ChatGptAnonClient Function();
+
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
 
 /// Local OpenAI Chat Completions bridge for the anonymous Android endpoint.
 /// It uses a DSH-owned device id and never impersonates the official Android
 /// package or manufactures a Play Integrity result.
 class ChatGptAnonRuntime extends ChangeNotifier {
-  ChatGptAnonRuntime(this._ref) {
+  ChatGptAnonRuntime(this._ref, {ChatGptAnonClientFactory? clientFactory})
+      : _clientFactory = clientFactory ?? ChatGptAnonClient.new {
     _ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
       if (next?.isLocal == true) {
         unawaited(restoreIfConfigured());
@@ -30,6 +33,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     unawaited(restoreIfConfigured());
   }
   final Ref _ref;
+  final ChatGptAnonClientFactory _clientFactory;
 
   HttpServer? _server;
   StreamSubscription<HttpRequest>? _subscription;
@@ -82,7 +86,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         await preferences.setString('chatgpt_anon_device_id', _deviceId!);
       }
       _localKey = ChatGptAnonProtocol.newLocalKey();
-      _client = ChatGptAnonClient();
+      _client = _clientFactory();
       // This is a real model-list request, not an assumed/static catalogue.
       // An honest-client rejection is surfaced and never bypassed.
       _models = await _client!.models(_deviceId!);
