@@ -173,6 +173,41 @@ void main() {
     });
   }
 
+  test('loopback bridge rejects function tools before calling upstream', () async {
+    var conversationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      conversationCalls++;
+      return http.Response('unexpected', 500);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final body = {
+        ..._chatBody(),
+        'tools': [
+          {'type': 'function', 'function': {'name': 'unsafe_to_execute'}},
+        ],
+      };
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(body),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('function tools'));
+      expect(conversationCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('loopback bridge converts upstream SSE to OpenAI chat completion chunks', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
