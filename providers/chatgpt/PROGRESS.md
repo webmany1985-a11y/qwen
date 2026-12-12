@@ -923,3 +923,13 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Diagnostic APK run `49011017735` built and uploaded an artifact; no phone installation or device/account/network/VPN/timezone change was performed.
 - ChatGPT status: Free plan inference **blocked by current account eligibility**; paid Plus/Pro live route **unverified**; real inference/streaming/cancel/session/quota **not confirmed**. ChatGPT is not marked ready. The current Free route is closed to a clear blocker; next provider by approved sequence is Gemini, then Qwen Chat.
 - Anonymous endpoint remains parser-only research; no transport, endpoint request, static attestation spoof, provider registration or live generation.
+
+
+## 2026-12-12T20:31:42.000Z — ChatGPT anonymous request/transport/session foundation
+
+- Added `providers/chatgpt-anon/request.mjs`, `api.mjs`, `transport.mjs`, `session.mjs`, `index.mjs`, and `adapter.test.mjs`; expanded `.github/workflows/chatgpt-anon-protocol-tests.yml` to cover every module/test. Detailed report: `docs/session-log/2026-12-12-chatgpt-anon-adapter-transport-session.md`.
+- Request body follows the pinned Dart reference's verified DTO subset; unsupported generation parameters are not invented. Model/limit parsing preserves missing values. Session implements first-turn prompt, conversation continuation, history staging/rollback, assistant-only text extraction and no overlapping turns.
+- Fetch transport is pinned to HTTPS `android.chat.openai.com/backend-anon`, streams bytes, supports AbortSignal, timeouts and bounded error details. It sends only a DSH-generated device id and ordinary protocol headers; it does not send official-app identity headers, static Sentinel payload or fabricated Play Integrity. No automatic POST retry.
+- Local Node 22.16.0: 13 passed, 0 failed. GitHub Actions run `49022427677` on exact HEAD `dfd475cc4c5db7c0f734af0c967480098531b507`: SUCCESS. Node 22 job `150787003070`: 25/25; Node 24 job `150787002552`: 25/25; zero failures/skips.
+- All six new module/test files and updated workflow/README were read back from GitHub and matched the submitted content. No live endpoint request, provider registration, Android build/install, or device/account/network setting change.
+- Status: parser + request/transport/session foundation implemented and CI-verified. Still not a DSH provider: loopback bridge/UI registration and live endpoint acceptance remain unimplemented/unverified. Next: implement local OpenAI-compatible bridge and wire it to DSH custom-provider profile, with honest identity and fail-closed behavior on any server challenge.
