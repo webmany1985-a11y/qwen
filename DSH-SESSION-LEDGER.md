@@ -2001,3 +2001,9 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 
 - В evidence packet добавлен copy/paste support request для корреляции request IDs `ba4d585a-f8c9-4c80-ac49-876a9ab3389c` и `d7864518-c2e9-4c52-94f4-ed92cd9e5123`; commit `7c7e92bfb12b8ca9fca3fab2d6f62d45306f65e8`.
 - Обращение не отправлялось; серверные логи OpenAI недоступны из текущих инструментов. Причина invalid_grant пока неизвестна.
+
+
+## 2026-12-12T04:11:12.080Z — self-contained checkpoint
+
+- Создан `docs/session-log/2026-12-12-chatgpt-siwc-checkpoint.md`, commit `0c9959d40e9127d88736ef12aec8a65ae056937d`.
+- Содержит текущую цель, repo/branch/HEAD, tested SHA, source state, full request IDs/attempt UUIDs, archive facts, изменения, CI, неудачные попытки, блокеры и следующий шаг. Текст первого сообщения для новой сессии включён.
