@@ -242,6 +242,7 @@ jobs:
                   "token_endpoint_failure_status_",
                   " + '_reason_' + reason",
                   "for (let attempt = 0; attempt < 1; attempt++) {",
+                  "reply(res, 200, 'Authorization response received. Return to the app.')",
                   "callback_listener_starting",
                   "callback_listener_ready",
                   "callback_state_accepted",
@@ -272,7 +273,11 @@ jobs:
               if missing:
                   raise SystemExit(f"SIWC diagnostic patch missing from {filename}: {missing}")
               if filename.endswith("/siwc/oauth.mjs"):
-                  forbidden = ["token_exchange_invalid_grant_retry", "selected ??= { clientId }", "for (let attempt = 0; ; attempt++) {"]
+                  forbidden = [
+                      "token_exchange_invalid_grant_retry", "selected ??= { clientId }", "for (let attempt = 0; ; attempt++) {",
+                      "function redirectReply(res, url)", "heldResponse", "canRedirect()", "callback_retry_redirect",
+                      "callback_retry_page_sent", "callback_retry_response_finished", "callback_response_disconnected",
+                  ]
                   present = [marker for marker in forbidden if marker in content]
                   if present:
                       raise SystemExit(f"SIWC automatic retry must remain disabled: {present}")
@@ -879,7 +884,7 @@ jobs:
                   print(f"SIWC_DIAGNOSTICS_APK_OK {name} sha256={hashlib.sha256(data).hexdigest()}")
           PY
 
-      - name: Verify packaged ChatGPT single-attempt token exchange
+      - name: Verify packaged ChatGPT single-attempt callback and token exchange
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
@@ -895,11 +900,19 @@ jobs:
           required = (
               "for (let attempt = 0; attempt < 1; attempt++) {",
               "report('token_exchange_failed_' + code)",
+              "reply(res, 200, 'Authorization response received. Return to the app.')",
           )
           forbidden = (
               "for (let attempt = 0; ; attempt++) {",
               "report('token_exchange_invalid_grant_retry')",
               "selected ??= { clientId }",
+              "function redirectReply(res, url)",
+              "heldResponse",
+              "canRedirect()",
+              "callback_retry_redirect",
+              "callback_retry_page_sent",
+              "callback_retry_response_finished",
+              "callback_response_disconnected",
           )
           missing = [marker for marker in required if marker not in source]
           present = [marker for marker in forbidden if marker in source]
@@ -948,3 +961,5 @@ jobs:
 # Rebuild trigger for SIWC initial token exchange diagnosis without automatic reauthorization
 
 # [siwc-tests] validate one-shot initial token exchange and invalid_grant diagnostics
+
+# [siwc-tests] validate removal of same-tab retry machinery and immediate initial callback response
