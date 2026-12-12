@@ -517,3 +517,15 @@ The first runtime build completed, but the added contract test initially failed 
 - Цель APK: проверить упакованный код с одним первоначальным callback и одним token exchange; retry lifecycle удалён. Не утверждать, что это исправляет серверный `invalid_grant`.
 - APK не устанавливался; новые OAuth попытки не выполнялись; телефон/аккаунт/настройки не менялись.
 - Следующий шаг: дождаться #887, проверить все тесты, APK SHA-256, SIWC diagnostics и single-attempt package guard; отдельно убедиться, что read-only compaction run #135 завершился без изменений.
+
+
+## 2026-12-12T04:39:09Z — #887 source/tests green; Android runtime build underway
+
+- Current branch HEAD before this journal append: `24b18deb4f3c68bf348ff6455ba5aca31e5bc203`; diagnostic workflow source SHA remains `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`.
+- #887 run `48931689382`, job `150495246561`: all 114 patches applied; SIWC invalid_grant mapping guard passed; ARB/XML validation passed; Node 22 OAuth/SIWC tests passed; Node 24.22.1 OAuth/SIWC tests passed; unified provider diagnostics passed; Russian localization/regression passed. Qwen subscription-specific tests were skipped (flag disabled). Exact test counts await accessible logs.
+- Integrated source tree artifact uploaded: ID `16597574598`, size 456,970,018 bytes, SHA-256 `660d2973b8240ebf94eda25f0740e40967e8e835f95154423796ab36748bb092`.
+- Android runtime build step 27 is in progress; no APK result yet. Subsequent engine-upgrade, APK SHA, SIWC diagnostics and packaged single-attempt guards remain pending.
+- Two attempts to retrieve active job logs returned GitHub API `404 BlobNotFound` (at 04:37:51Z and 04:38:07Z); this is a log retrieval failure, not a test failure. Do not retry until job completion.
+- Separate compaction inspection #135 (run `48931689365`, job `150495246705`) completed SUCCESS; it was read-only and did not modify source/device state.
+- No installation or live OAuth attempt; no device/account/settings changes.
+- Next: continue polling #887 through runtime build, APK hash, package guards and artifact upload.
