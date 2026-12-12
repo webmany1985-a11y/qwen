@@ -499,6 +499,12 @@ jobs:
         working-directory: upstream/app
         run: flutter test test/providers/chatgpt_anon_protocol_test.dart test/providers/chatgpt_anon_runtime_test.dart
 
+      - name: Probe anonymous ChatGPT model catalogue with DSH identity only
+        if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-live-probe]') }}
+        timeout-minutes: 2
+        working-directory: upstream/app
+        run: dart run tool/chatgpt_anon_live_probe.dart
+
       - name: Run Qwen Account OAuth, proxy and AuthBridge tests
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         run: |
