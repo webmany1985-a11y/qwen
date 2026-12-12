@@ -29,3 +29,13 @@ Tests:
 - No APK has been built or installed for this change.
 - The local bridge's streaming/cancellation behavior has not been exercised on an Android device.
 - No official-app identity spoofing or fabricated attestation is included.
+
+
+## 2026-12-12 — first runtime-only CI and follow-up corrections
+
+- Workflow run 49023740471 on source HEAD 423c810d7652aab19e2c94b99c53bbfd1bf72609 completed SUCCESS.
+- Installer applied the Dart files to the pinned DSH source tree. Both ChatGPT anonymous Flutter test steps passed (the workflow accidentally contained a duplicate step; the duplicate has since been removed). Russian localization tests, Node 22/24 OAuth tests, diagnostics tests, ARM64 runtime build, runtime-upgrade contract and real DSH auth-bridge smoke also passed.
+- APK build/install was skipped by runtime-only. No APK was installed and no device/account/network/VPN/timezone settings were changed.
+- Follow-up code correction after that run: local SSE response headers are now delayed until the first upstream text event, preserving an upstream HTTP 401/403/429 as an HTTP status rather than prematurely returning local HTTP 200.
+- Follow-up test correction: Flutter runtime smoke test now imports ProvidersPage itself, so the injected card/import is compiled, not just the standalone page/runtime.
+- Workflow duplicate Flutter test step removed. These follow-up changes require a fresh CI run on the new HEAD before they can be called verified.
