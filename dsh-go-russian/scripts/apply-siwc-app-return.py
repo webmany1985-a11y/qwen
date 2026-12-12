@@ -99,7 +99,7 @@ tests.write_text(source, encoding="utf-8")
 oauth_source = oauth.read_text(encoding="utf-8")
 manifest_source = manifest.read_text(encoding="utf-8")
 test_source = tests.read_text(encoding="utf-8")
-if oauth_source.count("returnToAppReply(res)") != 2:
+if oauth_source.count("returnToAppReply(res)") != 3:
     raise SystemExit("success and provider-denial callbacks must return to the Android host")
 if "Location: 'dshauth://return'" not in oauth_source:
     raise SystemExit("fixed app-return Location is missing")
