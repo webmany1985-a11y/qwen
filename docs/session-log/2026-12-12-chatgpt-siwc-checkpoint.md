@@ -10,7 +10,7 @@ Complete the ChatGPT provider integration in DSH Go. Current active provider rem
 
 - Main repository: `webmany1985-a11y/qwen`
 - Branch: `dsh-go-russian-integration`
-- Current branch HEAD: `b4f5668b7cd0d71a0adfa624b33fffc8967f003f`
+- Branch HEAD at the time of this checkpoint's first creation: `b4f5668b7cd0d71a0adfa624b33fffc8967f003f`. Later documentation-only commits advanced the branch; latest known HEAD before this refresh: `4a76f0ea48aa33f327ad219e02ce7ac94bc73c06`. Always fetch the live branch HEAD before resuming or editing.
 - Last tested source/workflow SHA: `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`
 - Compare `10cc4f5...` → current HEAD `b4f5668...`: documentation-only changes in `DSH-SESSION-LEDGER.md`, `providers/chatgpt/PROGRESS.md`, and session-log documents. No source/workflow changes after the successful test run.
 - GitHub remote state inspected. Local git worktree status is unavailable in this session and is not claimed.
@@ -129,3 +129,9 @@ The screenshots show ChatGPT plan-use consent unavailable/Continue disabled. Thi
 ## First message for a new continuation
 
 “Продолжаем DSH по checkpoint `docs/session-log/2026-12-12-chatgpt-siWC-checkpoint.md`. Сначала проверь текущий HEAD/ветку и прочитай checkpoint, затем продолжай с server-side correlation двух полных OpenAI request IDs. Не повторяй старый аудит, не запускай повторную авторизацию и не собирай APK без конкретной причины.”
+
+
+## Checkpoint refresh — 2026-12-12T04:12Z
+
+- The OpenAI support request draft was appended to `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md` in commit `7c7e92bfb12b8ca9fca3fab2d6f62d45306f65e8`; it has not been sent.
+- Tests-only #886 remains the final source validation; later commits are documentation-only. Fetch the live branch HEAD when resuming.
