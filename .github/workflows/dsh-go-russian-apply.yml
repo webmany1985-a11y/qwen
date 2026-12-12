@@ -179,6 +179,7 @@ jobs:
           done
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-callback-trace.py"
+          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-single-attempt.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
           if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
@@ -240,9 +241,7 @@ jobs:
                   "token_exchange_failed_",
                   "token_endpoint_failure_status_",
                   " + '_reason_' + reason",
-                  "token_exchange_invalid_grant_retry",
-                  "callback_retry_redirect",
-                  "callback_retry_page_sent",
+                  "for (let attempt = 0; attempt < 1; attempt++) {",
                   "callback_listener_starting",
                   "callback_listener_ready",
                   "callback_state_accepted",
@@ -272,6 +271,11 @@ jobs:
               missing = [marker for marker in markers if marker not in content]
               if missing:
                   raise SystemExit(f"SIWC diagnostic patch missing from {filename}: {missing}")
+              if filename.endswith("/siwc/oauth.mjs"):
+                  forbidden = ["token_exchange_invalid_grant_retry", "selected ??= { clientId }", "for (let attempt = 0; ; attempt++) {"]
+                  present = [marker for marker in forbidden if marker in content]
+                  if present:
+                      raise SystemExit(f"SIWC automatic retry must remain disabled: {present}")
               print(f"SIWC_DIAGNOSTICS_SOURCE_OK {filename}")
           PY
 
@@ -877,7 +881,7 @@ jobs:
                   print(f"SIWC_DIAGNOSTICS_APK_OK {name} sha256={hashlib.sha256(data).hexdigest()}")
           PY
 
-      - name: Verify packaged ChatGPT retry navigation handler
+      - name: Verify packaged ChatGPT single-attempt token exchange
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
@@ -889,21 +893,21 @@ jobs:
           member = "assets/flutter_assets/assets/engine/auth/siwc/oauth.mjs"
           with zipfile.ZipFile(apk) as archive:
               data = archive.read(member)
-          start = data.find(b"function redirectReply(res, url) {")
-          end = data.find(b"\n}", start)
-          if start < 0 or end < 0:
-              raise SystemExit("SIWC retry handler missing from packaged OAuth source")
-          handler = data[start:end + 2]
+          source = data.decode("utf-8")
           required = (
-              b"reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })",
+              "for (let attempt = 0; attempt < 1; attempt++) {",
+              "report('token_exchange_failed_' + code)",
           )
-          missing = [marker.decode("utf-8") for marker in required if marker not in handler]
-          forbidden = [marker.decode("utf-8") for marker in (
-              b"reply(res, 200", b"reply(res, 303", b"http-equiv=", b"window.location.replace(", b"<a href=",
-          ) if marker in handler]
-          if missing or forbidden:
-              raise SystemExit(f"SIWC retry handler is not the tested native HTTP redirect; missing={missing}, forbidden={forbidden}")
-          print(f"SIWC_RETRY_HANDLER_APK_OK sha256={hashlib.sha256(handler).hexdigest()}")
+          forbidden = (
+              "for (let attempt = 0; ; attempt++) {",
+              "report('token_exchange_invalid_grant_retry')",
+              "selected ??= { clientId }",
+          )
+          missing = [marker for marker in required if marker not in source]
+          present = [marker for marker in forbidden if marker in source]
+          if missing or present:
+              raise SystemExit(f"Packaged SIWC must perform one initial exchange only; missing={missing}, forbidden={present}")
+          print(f"SIWC_SINGLE_ATTEMPT_APK_OK sha256={hashlib.sha256(data).hexdigest()}")
           PY
 
       - name: Upload Russian DSH Go APK
@@ -942,3 +946,5 @@ jobs:
 # Rebuild trigger for SIWC safe token endpoint diagnostics 0110 (strict source transform (regex callsite correction))
 
 # Rebuild trigger after restoring Flutter SDK local Maven repository and enabling Aliyun project mirrors [diagnostic-apk]
+
+# Rebuild trigger for SIWC initial token exchange diagnosis without automatic reauthorization
