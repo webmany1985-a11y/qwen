@@ -537,3 +537,17 @@ The first runtime build completed, but the added contract test initially failed 
 - Completed successfully in run `48931689382`, job `150495246561`: ARM64 Android runtime build; Android/runtime upgrade-path contract; Antigravity runtime exclusion; host DSH install; real DSH auth-bridge smoke; pinned NDK install; signing-key configuration; resilient Maven repository setup; Android Gradle Plugin mirror probe; Maven Central mirror probe.
 - Current step 37, release arm64 APK build with transient-network retries, is still `in_progress`. APK, SHA-256, Android unit tests, packaged SIWC diagnostics and single-attempt package guard are not yet confirmed.
 - No installation or OAuth attempt on the user's phone. No device/account/settings changes.
+
+
+## 2026-12-12 — Public SIWC invalid_grant prior-art research
+
+- User instruction: no email, support ticket, or contact with OpenAI. None sent.
+- Read current official SIWC registration/sign-in guide and compared official DevKit plus public implementations/issues.
+- Confirmed current OpenAI guide explicitly says: after authorization-code `invalid_grant`, discard that code and start a fresh authorization using the issued client ID retained for that attempt. This is one bounded recovery, not an unbounded retry.
+- Confirmed DSH Go pinned source `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` already implements exactly one retry with the callback-issued `oaiapp_…` ID, no second use of `dynamic_agent_client`, and no repeated loop.
+- Public prior art: OpenAI DevKit issue #5 and Codegraff #1422 report refresh-token `invalid_grant`, not initial code-exchange failure. Pi's live capture on #5 shows a fresh authorization-code exchange HTTP 200 followed by refresh HTTP 400; do not conflate stages.
+- Close initial-exchange match: OpenShell issue #19 recorded two first-time authorization-code exchanges rejected with HTTP 400 `invalid_grant`; its fallback using `dynamic_agent_client` returned `invalid_client`. Follow-up #24 proposed reauthorizing with retained issued client ID, but has no recorded successful outcome.
+- DSH #862 archive still shows two callback-accepted initial exchanges returning HTTP 400 `invalid_grant`, request IDs `ba4d585a-f8c9-4c80-ac49-876a9ab3389c` and `d7864518-c2e9-4c52-94f4-ed92cd9e5123`; safe reason remains unclassified. The old retry navigation packaging defect is separate.
+- No root cause for DSH's first exchange established. Account/plan eligibility is not proven to cause token endpoint invalid_grant.
+- Research report: `docs/session-log/2026-12-12-public-github-siwc-invalid-grant-research.md`.
+- Next: complete #887 APK/package validation; if it passes, only one device check of the documented issued-client-ID reauthorization. No further retries after that failure without new evidence.
