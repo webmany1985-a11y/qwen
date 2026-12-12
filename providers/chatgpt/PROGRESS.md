@@ -529,3 +529,11 @@ The first runtime build completed, but the added contract test initially failed 
 - Separate compaction inspection #135 (run `48931689365`, job `150495246705`) completed SUCCESS; it was read-only and did not modify source/device state.
 - No installation or live OAuth attempt; no device/account/settings changes.
 - Next: continue polling #887 through runtime build, APK hash, package guards and artifact upload.
+
+
+## 2026-12-12 — #887 Android runtime and pre-Gradle checks passed
+
+- Branch HEAD before this append: `f61f2e685212d512a80eed19890ca5e08849ed97`; workflow #887 still uses source SHA `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`.
+- Completed successfully in run `48931689382`, job `150495246561`: ARM64 Android runtime build; Android/runtime upgrade-path contract; Antigravity runtime exclusion; host DSH install; real DSH auth-bridge smoke; pinned NDK install; signing-key configuration; resilient Maven repository setup; Android Gradle Plugin mirror probe; Maven Central mirror probe.
+- Current step 37, release arm64 APK build with transient-network retries, is still `in_progress`. APK, SHA-256, Android unit tests, packaged SIWC diagnostics and single-attempt package guard are not yet confirmed.
+- No installation or OAuth attempt on the user's phone. No device/account/settings changes.
