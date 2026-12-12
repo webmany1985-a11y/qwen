@@ -888,3 +888,14 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - One failed edit-script attempt (incorrect expected backslash count) made no repository change; corrected exact escape normalization was committed and read back.
 - Deliberately not implemented: HTTP transport, provider registration, official-app identity spoofing, static Sentinel payload or fabricated Play Integrity. The anonymous server's genuine DSH identity/attestation contract remains undocumented and unverified. No endpoint requests, APK build/install, or device/account/network changes.
 - Status: parser foundation implemented and locally tested; remote CI pending; live inference and provider integration remain unverified. Next: read back workflow result, then establish a documented non-impersonating server contract before considering transport registration.
+
+
+## 2026-12-12T20:06:04.886Z — Проверка ChatGPT anonymous parser CI и текущего статуса
+
+- Исходный HEAD рабочей ветки: `c64326a6348f9deb805e69ed1dd178e1a9c1b5b8` (проверен непосредственно перед записью).
+- Проверенные файлы: `providers/chatgpt-anon/README.md`, `protocol.mjs`, `protocol.test.mjs`, `.github/workflows/chatgpt-anon-protocol-tests.yml`, `docs/session-log/2026-12-12-chatgpt-anon-protocol-parser-foundation.md`, `providers/chatgpt/README.md`, `providers/chatgpt/PROGRESS.md`, `DSH-SESSION-LEDGER.md`.
+- GitHub Actions run `49019988416`, workflow **ChatGPT anonymous protocol parser tests**, source SHA `d302ded7ad05b4ef0454ee004683f1a95dcba3b6`, завершён `success` в `2026-12-12T20:04:48Z`. Jobs `150779051300` (Node 22) и `150779051597` (Node 24) оба прошли syntax-check и `node --test providers/chatgpt-anon/protocol.test.mjs`.
+- Текущий HEAD `c64326a6348f9deb805e69ed1dd178e1a9c1b5b8` — последующий commit `Index research-only ChatGPT anonymous parser`; parser, tests и workflow в этом commit не менялись. Поэтому run относится к точному коду parser/test/workflow на `d302ded7ad05b4ef0454ee004683f1a95dcba3b6`, а не является live provider validation.
+- Parser implementation остаётся research-only: нет HTTP transport, endpoint request, account inference, model catalog, quota evidence, DSH provider registration или Android build. Это не working ChatGPT provider.
+- No device/account/network/VPN/timezone changes; no APK build/install; no Codex use.
+- Следующий шаг: завершить differential audit parser against pinned Dart source, затем изучить реальный DSH provider/engine registration seam и продолжить ChatGPT SIWC/identity-only route согласно execution plan. Не регистрировать анонимный endpoint без подтверждённого допустимого server contract.
