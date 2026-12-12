@@ -27,3 +27,8 @@ This is the next integration layer after the isolated Node protocol parser, tran
 ## Status and limitations
 
 This code has not yet passed Flutter CI or a real endpoint request. The runtime deliberately fails if the endpoint rejects DSH's honest identity. It does not attempt to bypass attestation or anti-abuse checks. The upstream model catalogue, quota and actual inference are unknown until a non-impersonating request succeeds. The app integration is source-only until the workflow applies it and the resulting tests pass; no APK has been installed.
+
+
+## Read-only endpoint probe
+
+The one-shot tool chatgpt_anon_live_probe.dart performs exactly one GET to /backend-anon/models with a freshly generated DSH UUID. It is installed into app/tool by the installer and can be run only through the opt-in workflow marker [chatgpt-anon-live-probe]. It does not POST a conversation, consume inference quota, or send official app identity/attestation fields. The probe's HTTP result is the next required evidence before any live-generation claim.
