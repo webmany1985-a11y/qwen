@@ -493,3 +493,10 @@ The first runtime build completed, but the added contract test initially failed 
 
 - В `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md` добавлен copy/paste support request с двумя полными request IDs, attempt UUID, endpoint, наблюдаемым ответом и вопросами для backend correlation (commit `7c7e92bfb12b8ca9fca3fab2d6f62d45306f65e8`).
 - Черновик не отправлялся. Никакие OAuth secrets или raw tokens не включены. Дальнейшее установление причины зависит от серверной корреляции OpenAI; из клиентского ответа reason не извлекается.
+
+
+## 2026-12-12T04:11:12.080Z — checkpoint сохранён
+
+- Создан самодостаточный checkpoint `docs/session-log/2026-12-12-chatgpt-siwc-checkpoint.md`, commit `0c9959d40e9127d88736ef12aec8a65ae056937d`.
+- В нём зафиксированы repo/branch/HEAD, исходное состояние, точные request IDs и attempt UUID, archive evidence, все изменения, CI #886, ограничения, незавершённые вопросы и следующий шаг.
+- Первый текст для продолжения в новом чате находится в конце checkpoint. Текущий кодовый SHA, проверенный CI: `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`; последующие изменения только документационные.
