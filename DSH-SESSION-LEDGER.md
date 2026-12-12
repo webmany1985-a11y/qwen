@@ -1988,3 +1988,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Node 22: 88 passed, 0 failed, 1 skipped из 89. Node 24: test step success. Flutter diagnostics: 24 passed. Localization/regression: 131 passed.
 - #886 был tests-only; все Android runtime/APK/package/artifact steps skipped. Новый APK не собран и на телефон ничего не устанавливалось.
 - Это подтверждает source transform и regression suite, но не server-side cause `invalid_grant`, не live inference и не device behavior.
+
+
+## 2026-12-12T04:09:54Z — evidence packet для OpenAI invalid_grant
+
+- Создан `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md`, commit `b007b0e60084e2a06ece9efb489922607b830621`.
+- Пакет сохраняет два полных request IDs и attempt UUID, raw event sequence, архив SHA/mtime, source-level audit и конкретные вопросы для backend correlation. Секреты и raw OAuth values не включены.
+- Ticket не отправлялся; серверные OpenAI logs недоступны из инструментов DSH. Точная причина invalid_grant остаётся неизвестной.
