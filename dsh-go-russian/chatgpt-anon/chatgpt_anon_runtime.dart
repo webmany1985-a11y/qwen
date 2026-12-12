@@ -20,7 +20,12 @@ final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((r
 class ChatGptAnonRuntime extends ChangeNotifier {
   ChatGptAnonRuntime(this._ref) {
     _ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
-      if (next?.isLocal == true) unawaited(restoreIfConfigured());
+      if (next?.isLocal == true) {
+        unawaited(restoreIfConfigured());
+      } else {
+        _providerEnabled = false;
+        unawaited(_stopServer());
+      }
     });
     unawaited(restoreIfConfigured());
   }
@@ -37,6 +42,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   Map<String, dynamic>? _limits;
   bool _active = false;
   bool _starting = false;
+  bool _restoring = false;
   bool _providerEnabled = false;
   int _activeRequests = 0;
   String? _error;
@@ -157,17 +163,30 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
 
   Future<void> restoreIfConfigured() async {
-    if (_active || _starting) return;
-    final backend = _ref.read(providerBackendProvider);
-    if (backend == null || !backend.isLocal) return;
+    if (_restoring || _starting) return;
+    _restoring = true;
     try {
+      final backend = _ref.read(providerBackendProvider);
+      if (backend == null || !backend.isLocal) {
+        if (_active) await _stopServer();
+        _providerEnabled = false;
+        return;
+      }
       final snapshot = await _ref.read(customProvidersProvider.future);
       final existing = _findProvider(snapshot);
-      if (existing == null) return;
-      await start();
+      if (existing == null) {
+        if (_active) await _stopServer();
+        _providerEnabled = false;
+        return;
+      }
+      if (!_active) await start();
+      // Rewrites a stale loopback port/key after engine or app restart.
       await _saveProvider(existing: existing);
     } catch (error) {
       _error = 'Не удалось восстановить ChatGPT Anonymous: ' + _describeError(error);
+      notifyListeners();
+    } finally {
+      _restoring = false;
       notifyListeners();
     }
   }
