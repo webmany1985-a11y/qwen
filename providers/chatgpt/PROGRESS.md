@@ -551,3 +551,16 @@ The first runtime build completed, but the added contract test initially failed 
 - No root cause for DSH's first exchange established. Account/plan eligibility is not proven to cause token endpoint invalid_grant.
 - Research report: `docs/session-log/2026-12-12-public-github-siwc-invalid-grant-research.md`.
 - Next: complete #887 APK/package validation; if it passes, only one device check of the documented issued-client-ID reauthorization. No further retries after that failure without new evidence.
+
+
+## 2026-12-12 — #887 APK built, package guards passed, artifact verified
+
+- Workflow #887: run `48931689382`, job `150495246561`, source SHA `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`; all job steps completed, overall job SUCCESS.
+- 114 patches applied. SIWC callback trace and single-attempt transform passed. Exact log markers: `SIWC_CALLBACK_TRACE_OK`; `SIWC_SINGLE_ATTEMPT_OK; one initial callback is acknowledged immediately and exchanged once.`; `SIWC_DIAGNOSTICS_SOURCE_OK` for oauth.mjs and bridge.mjs; transformed invalid_grant guard passed.
+- Node 22 OAuth/SIWC tests, Node 24.22.1 OAuth/SIWC tests, unified provider diagnostics, Russian localization regression, ARM64 runtime build, Android runtime upgrade contract, host DSH install/auth-bridge smoke, release ARM64 APK build, Android runtime regression, APK SHA calculation, SIWC diagnostics inside release APK, packaged ChatGPT single-attempt callback/token-exchange guard, and artifact upload all SUCCESS. Qwen-specific tests and direct release publish were skipped by workflow configuration.
+- APK artifact: ID `16599151714`, name `dsh-go-1.4.1-russian-arm64-apk`, 228,066,193 bytes, artifact ZIP digest `21e7b138c55d7b4c8541bf543931f14c9e29356e5ddd68b51ab01b04f81a2937`.
+- Downloaded ZIP digest independently recomputed and matches GitHub artifact digest. Embedded APK SHA-256 from `SHA256SUMS`: `25e6a045bb27ee8fa82cee7516c614d7e37dfa0d7fc9d8ac3f9ef294ee5e7c30`; independently streamed APK hash recomputed and matches. APK extracted to `/mnt/data/DSH-Go-1.4.1-Russian-arm64-#887.apk` in the active conversation runtime.
+- This is a diagnostic/intermediate APK with the ChatGPT single-initial-attempt path and diagnostics. It does NOT prove that the initial token exchange succeeds, does not fix the unknown cause of HTTP 400 `invalid_grant`, and does not prove Free/Plus/Pro entitlement or live inference/streaming. No phone installation or live OAuth attempt was performed; no device/account/settings changes.
+- User explicitly prohibited contacting OpenAI; no email, ticket, or support request was sent.
+- Current branch HEAD before this append: `2923324b525113a2c27c934191538bfca01f4dec`.
+- Next: use this verified APK for one controlled device test of the initial authorization-code exchange; capture fresh diagnostics including request correlation and safe request-shape evidence. Do not silently restore retry or loop. If the first exchange again returns `invalid_grant`, preserve exact evidence and investigate that initial exchange. No installation performed by assistant.
