@@ -946,3 +946,5 @@ jobs:
 # Rebuild trigger after restoring Flutter SDK local Maven repository and enabling Aliyun project mirrors [diagnostic-apk]
 
 # Rebuild trigger for SIWC initial token exchange diagnosis without automatic reauthorization
+
+# [siwc-tests] validate one-shot initial token exchange and invalid_grant diagnostics
