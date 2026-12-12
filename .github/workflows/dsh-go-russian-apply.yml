@@ -21,6 +21,7 @@ on:
       - 'dsh-go-russian/patches/**'
       - 'dsh-go-russian/inbox/**'
       - 'dsh-go-russian/scripts/**'
+      - 'dsh-go-russian/chatgpt-anon/**'
       - 'dsh-go-russian/qwen-subscription/**'
       - 'dsh-go-russian/tests/**'
       - '.github/workflows/dsh-go-russian-apply.yml'
@@ -183,6 +184,8 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-app-return.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-region-error.py"
+          python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-chatgpt-anon.py"
+          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-chatgpt-anon.py" "$GITHUB_WORKSPACE/upstream"
           if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py" "$GITHUB_WORKSPACE/upstream"
@@ -487,6 +490,11 @@ jobs:
         timeout-minutes: 14
         working-directory: upstream/app
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
+
+      - name: Run ChatGPT anonymous bridge protocol and integration compile tests
+        timeout-minutes: 10
+        working-directory: upstream/app
+        run: flutter test test/providers/chatgpt_anon_protocol_test.dart test/providers/chatgpt_anon_runtime_test.dart
 
       - name: Run Qwen Account OAuth, proxy and AuthBridge tests
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
