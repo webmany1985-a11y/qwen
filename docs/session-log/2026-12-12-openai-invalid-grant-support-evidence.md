@@ -60,3 +60,25 @@ Please determine whether either authorization code was rejected because it was e
 - SIWC errors and recovery: https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery
 
 The errors/recovery guide says to preserve HTTP status, response-body shape, error code and request ID. This evidence packet contains those fields without exposing OAuth secrets.
+
+
+## Copy/paste support request draft (not sent)
+
+Hello OpenAI Support,
+
+We are integrating Sign in with ChatGPT in the open-source Android application DSH Go. Two authorization-code token exchange requests returned HTTP 400 `invalid_grant`, with no useful error description in the response body. Could you correlate these request IDs in the authentication service logs and identify the server-side rejection reason?
+
+- `ba4d585a-f8c9-4c80-ac49-876a9ab3389c` — attempt `0f1c679e-fe51-4d11-919d-7dabe3223cdc`
+- `d7864518-c2e9-4c52-94f4-ed92cd9e5123` — attempt `99e1f350-f19c-4c47-b3ed-3bf3fafb33c4`
+
+Endpoint: `POST https://auth.openai.com/api/accounts/oauth/token`  
+Archive date/time reference: 2026-12-11 around 18:17:47 UTC (the archive records no per-request timestamps).  
+Observed response: HTTP 400; response body shape was a string; error code `invalid_grant`; no classifiable reason was present.
+
+The local diagnostic log confirms that each browser callback was accepted and the token exchange began. The source-level implementation uses the issued client ID returned by the callback, the authorization code, the original PKCE verifier, the same loopback redirect URI, and the documented resource. We have not retained raw authorization codes, PKCE verifiers, access/refresh tokens, cookies, or account identifiers.
+
+Please confirm whether the authorization code was expired or already consumed, whether the PKCE verifier, issued client ID, or redirect URI failed validation, or whether another server-side condition caused the rejection.
+
+Thank you.
+
+*This draft has not been submitted. The exact server-side cause remains unknown.*
