@@ -66,3 +66,14 @@ Branch: `dsh-go-russian-integration`
 ### Follow-up archive extraction
 - Read-only task 0401 found the latest archive correctly but searched `engine.log` for the event strings and got 0; task 0403 searched `app-evidence.json` and also got 0. Both attempts failed to locate the event source; no data was changed.
 - Task 0404 is scanning all archive members for the safe event markers and request IDs. It does not launch authorization or alter the phone.
+
+
+## Update 2026-12-12T04:08:14Z — exact raw SIWC correlation and second cleanup attempt
+
+- Corrected read-only scan task 0407 read `engine.log` directly and succeeded. Earlier attempts failed for specific reasons: wrong grep target/filename, `unzip -Z1` unsupported on device, and storing full 344 KB engine.log in shell variable caused `printf: Argument list too long`. The archive was not modified.
+- Archive #862: `dsh-go-diagnostics-20261211-211746.zip`, SHA-256 `0b629700979912afeaa1af8ea364199b419c00d7bad801a486d36e521053b471`, mtime 2026-12-11 21:17:47.859 +0300. Individual event lines contain no timestamps; only archive mtime is available.
+- Raw counts: 2 callback_state_accepted, 2 callback_code_accepted, 2 browser_callback_received, 2 token_exchange_started, 2 token_endpoint_failure_status_400, 2 token_exchange_invalid_grant_retry, 2 callback_retry_redirect, 2 callback_retry_page_sent, 2 callback_retry_response_finished; 5 authorization_state_fingerprint.
+- Attempt `0f1c679e-fe51-4d11-919d-7dabe3223cdc` returned request ID `ba4d585a-f8c9-4c80-ac49-876a9ab3389c`; attempt `99e1f350-f19c-4c47-b3ed-3bf3fafb33c4` returned request ID `d7864518-c2e9-4c52-94f4-ed92cd9e5123`. Both initial callbacks were accepted and each initial token exchange returned 400 `invalid_grant` with unclassified reason. Each retry redirect response finished, but no subsequent callback was logged.
+- Seven later authorization attempts were launched but had no accepted callback and no token exchange. Five included state fingerprint events. They are not token-exchange failures.
+- Run #884 failed because the new transform expected a redirect helper without its existing comment. Exact fix: update the helper anchor to include the comment; commit `0156454fb1cb5e6af55327d95db7117e72b8b1e3`.
+- The cleanup transform now also removes redirect helper, held callback response, second notify branch, retry-only state and finish logic, and restores immediate 200 on the initial callback. Run #886 on SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` was in progress at the unified provider diagnostics regression step.
