@@ -1,14 +1,218 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../lib/state/provider_backend.dart';
+import '../../lib/state/providers_state.dart';
+import '../../lib/providers/chatgpt_anon_client.dart';
 import '../../lib/providers/chatgpt_anon_runtime.dart';
 import '../../lib/ui/providers/chatgpt_anon_page.dart';
 import '../../lib/ui/providers/providers_page.dart';
+
+class _FakeProviderBackend implements ProviderBackend {
+  @override
+  bool get isLocal => true;
+  @override
+  String get hostLabel => 'test-local';
+  @override
+  Stream<void> get changes => const Stream<void>.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeProviderActions extends ProviderActions {
+  _FakeProviderActions(Ref ref, this.onSave) : super(ref);
+  final void Function(ProviderDraft draft) onSave;
+
+  @override
+  Future<String> save(ProviderDraft draft, {CustomProvider? existing}) async {
+    onSave(draft);
+    return 'custom-chatgpt-anonymous-dsh';
+  }
+
+  @override
+  Future<int> test(CustomProvider provider) async => 1;
+
+  @override
+  Future<void> delete(CustomProvider provider) async {}
+}
+
+Future<({
+  ProviderContainer container,
+  ChatGptAnonRuntime runtime,
+  http.Client localClient,
+  ProviderDraft Function() draft,
+})> _startHarness(MockClient upstream) async {
+  SharedPreferences.setMockInitialValues({});
+  late ProvidersSnapshot snapshot;
+  ProviderDraft? capturedDraft;
+  snapshot = const ProvidersSnapshot(supported: true, local: true);
+  final container = ProviderContainer(overrides: [
+    providerBackendProvider.overrideWithValue(_FakeProviderBackend()),
+    customProvidersProvider.overrideWith((ref) async => snapshot),
+    providerActionsProvider.overrideWith((ref) => _FakeProviderActions(ref, (draft) {
+      capturedDraft = draft;
+      snapshot = ProvidersSnapshot(
+        supported: true,
+        local: true,
+        providers: [
+          CustomProvider(
+            id: 'custom-chatgpt-anonymous-dsh',
+            displayName: 'ChatGPT Anonymous (DSH)',
+            api: draft.api,
+            baseUrl: draft.baseUrl,
+            models: draft.models,
+            apiKeyEnv: 'CHATGPT_ANON_TEST_KEY',
+          ),
+        ],
+      );
+    })),
+    chatGptAnonRuntimeProvider.overrideWith((ref) => ChatGptAnonRuntime(
+      ref,
+      clientFactory: () => ChatGptAnonClient(client: upstream),
+    )),
+  ]);
+  final runtime = container.read(chatGptAnonRuntimeProvider);
+  await runtime.enableProvider();
+  final localClient = http.Client();
+  return (
+    container: container,
+    runtime: runtime,
+    localClient: localClient,
+    draft: () => capturedDraft ?? (throw StateError('provider draft was not saved')),
+  );
+}
+
+Future<void> _stopHarness((
+  ProviderContainer container,
+  ChatGptAnonRuntime runtime,
+  http.Client localClient,
+  ProviderDraft Function() draft,
+) harness) async {
+  await harness.runtime.disableProvider();
+  harness.localClient.close();
+  harness.container.dispose();
+}
+
+Map<String, Object?> _chatBody() => {
+  'model': 'auto',
+  'stream': true,
+  'messages': [
+    {'role': 'user', 'content': 'Return a short confirmation.'},
+  ],
+};
 
 void main() {
   test('ChatGPT anonymous runtime and provider page are wired into Flutter', () {
     expect(chatGptAnonRuntimeProvider, isNotNull);
     expect(const ChatGptAnonPage(), isA<Widget>());
     expect(const ProvidersPage(), isA<Widget>());
+  });
+
+  test('loopback bridge requires its generated bearer key and lists real models', () async {
+    final upstream = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/backend-anon/models');
+      return http.Response(jsonEncode({
+        'models': [{'slug': 'auto', 'title': 'Auto'}],
+      }), 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final base = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/models');
+      final denied = await harness.localClient.get(base);
+      expect(denied.statusCode, HttpStatus.unauthorized);
+      final allowed = await harness.localClient.get(base, headers: {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+      });
+      expect(allowed.statusCode, HttpStatus.ok);
+      expect(jsonDecode(allowed.body)['data'][0]['id'], 'auto');
+      expect(harness.draft().baseUrl, matches(RegExp(r'^http://127\.0\.0\.1:\d+/v1$')));
+      expect(harness.runtime.providerEnabled, isTrue);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  for (final entry in {403: 'unusual activity', 429: 'rate limit'}.entries) {
+    test('loopback bridge preserves upstream HTTP ${entry.key}', () async {
+      final upstream = MockClient((request) async {
+        if (request.url.path == '/backend-anon/models') {
+          return http.Response(jsonEncode({
+            'models': [{'slug': 'auto', 'title': 'Auto'}],
+          }), 200);
+        }
+        expect(request.url.path, '/backend-anon/conversation');
+        expect(request.headers['OAI-Device-Id'], isNotEmpty);
+        final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(names.intersection({
+          'oai-package-name', 'oai-client-type', 'x-device-tier', 'x-sentinel-payload',
+        }), isEmpty);
+        return http.Response(jsonEncode({'detail': entry.value}), entry.key);
+      });
+      final harness = await _startHarness(upstream);
+      try {
+        final response = await harness.localClient.post(
+          Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+          headers: {
+            'Authorization': 'Bearer ${harness.draft().apiKey}',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(_chatBody()),
+        );
+        expect(response.statusCode, entry.key);
+        expect(response.body, contains(entry.value));
+      } finally {
+        await _stopHarness(harness);
+      }
+    });
+  }
+
+  test('loopback bridge converts upstream SSE to OpenAI chat completion chunks', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['DSH bridge stream OK']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(_chatBody()),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.headers['content-type'], contains('text/event-stream'));
+      expect(response.body, contains('DSH bridge stream OK'));
+      expect(response.body, contains('[DONE]'));
+    } finally {
+      await _stopHarness(harness);
+    }
   });
 }
