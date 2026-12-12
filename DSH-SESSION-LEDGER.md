@@ -2082,3 +2082,10 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Corrected script/workflow source SHA `df694d239771a26f9dd3c901545031ef50e5bed1`; #891 run `48950266832`, job `150555541795` in progress at time of entry.
 - No device/account/settings changes, no app install by assistant, no OpenAI contact.
 - Next: verify #891 end-to-end. After app-return fix, plan eligibility remains a real blocker for Free; eligible plan consent and initial token exchange must be verified separately.
+
+
+## 2026-12-12 — #891 transform self-check failed and corrected
+
+- #891 run `48950266832`, job `150555541795`, SHA `df694d239771a26f9dd3c901545031ef50e5bed1`: patch apply and earlier SIWC transforms passed; app-return script stopped at self-check `success and provider-denial callbacks must return to the Android host` because expected count 2 omitted the function declaration. No tests or APK.
+- Corrected expected source marker count to 3; commit `7fb42b4bdff16be582388aa20e13f324cc45b818`.
+- Next: verify triggered workflow end-to-end. No device change or OpenAI contact.
