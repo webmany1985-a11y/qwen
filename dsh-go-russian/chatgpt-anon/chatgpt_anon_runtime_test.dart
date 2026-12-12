@@ -134,6 +134,8 @@ void main() {
       expect(jsonDecode(allowed.body)['data'][0]['id'], 'auto');
       expect(harness.draft().baseUrl, matches(RegExp(r'^http://127\.0\.0\.1:\d+/v1$')));
       expect(harness.runtime.providerEnabled, isTrue);
+      expect(harness.runtime.hasSuccessfulTurn, isFalse);
+      expect(harness.runtime.statusLabel, contains('генерация ещё не проверена'));
     } finally {
       await _stopHarness(harness);
     }
@@ -167,6 +169,9 @@ void main() {
         );
         expect(response.statusCode, entry.key);
         expect(response.body, contains(entry.value));
+        expect(harness.runtime.error, contains(entry.value));
+        expect(harness.runtime.statusLabel, contains('завершилась ошибкой'));
+        expect(harness.runtime.hasSuccessfulTurn, isFalse);
       } finally {
         await _stopHarness(harness);
       }
@@ -244,6 +249,9 @@ void main() {
       expect(response.headers['content-type'], contains('text/event-stream'));
       expect(response.body, contains('DSH bridge stream OK'));
       expect(response.body, contains('[DONE]'));
+      expect(harness.runtime.hasSuccessfulTurn, isTrue);
+      expect(harness.runtime.statusLabel, contains('генерация прошла успешно'));
+      expect(harness.runtime.error, isNull);
     } finally {
       await _stopHarness(harness);
     }
