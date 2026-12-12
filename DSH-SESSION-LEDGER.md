@@ -2383,3 +2383,13 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Checked pinned upstream DSH Go `app/pubspec.yaml`: it includes `webview_flutter ^4.14.1` and ordinary `http ^1.6.0`, but no Play Integrity/attestation dependency. The qwen integration repository tree contains no existing Play Integrity implementation. No source modifications made.
 - Safe next direction: if the user still wants to evaluate anonymous endpoint feasibility, investigate a genuine Play Integrity integration only against a documented/authorized server contract; do not assume the reverse-engineered endpoint accepts genuine tokens. In parallel, continue the permitted first-party ChatGPT WebView route already present in DSH. Do not add the unofficial anonymous endpoint as a production provider until authorization, integrity contract, quota, streaming, cancellation, and session behavior are verified.
 - No HTTP requests were sent to the anonymous endpoint; no credentials, tokens, cookies or attestation payloads were generated or collected. No build, install, or device/account/network setting changes.
+
+
+## 2026-12-12T20:06:04.886Z — ChatGPT anonymous parser CI verification and progress checkpoint
+
+- Branch `dsh-go-russian-integration` was rechecked before the previous progress-log write at HEAD `c64326a6348f9deb805e69ed1dd178e1a9c1b5b8`. The provider progress append was committed as `10d0657877fa9901c0bfdbe3f7fb6ffa2da4ff0f`; read-back confirmed the new entry and blob `89ea2d6f5e979fd4d30a46d516f988b8f435241c`.
+- GitHub Actions run `49019988416` for parser source SHA `d302ded7ad05b4ef0454ee004683f1a95dcba3b6` completed SUCCESS at `2026-12-12T20:04:48Z`. Node 22 job `150779051300` and Node 24 job `150779051597` passed both syntax-check and parser regression tests.
+- Current branch had advanced to `10d0657877fa9901c0bfdbe3f7fb6ffa2da4ff0f` during this checkpoint. The later commit only indexes the research-only parser in `providers/README.md`; it does not change parser/test/workflow code. No CI run is claimed for a different code state.
+- Parser scope remains research-only. There is no live HTTP transport, endpoint call, account inference, model catalog, quota evidence, provider registration, APK build/install, or device-side validation. The successful workflow proves only parser syntax and deterministic parser tests.
+- No device/account/network/VPN/timezone settings changed; no Codex use.
+- Next: perform a differential source audit against the pinned Dart reference and inspect the actual DSH engine/provider registration seam. Continue ChatGPT as the only active provider under the approved execution plan; do not claim the anonymous parser is a working provider.
