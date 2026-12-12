@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,13 @@ import '../../lib/providers/chatgpt_anon_client.dart';
 import '../../lib/providers/chatgpt_anon_runtime.dart';
 import '../../lib/ui/providers/chatgpt_anon_page.dart';
 import '../../lib/ui/providers/providers_page.dart';
+
+typedef _Harness = ({
+  ProviderContainer container,
+  ChatGptAnonRuntime runtime,
+  http.Client localClient,
+  ProviderDraft Function() draft,
+});
 
 class _FakeProviderBackend implements ProviderBackend {
   @override
@@ -44,12 +52,7 @@ class _FakeProviderActions extends ProviderActions {
   Future<void> delete(CustomProvider provider) async {}
 }
 
-Future<({
-  ProviderContainer container,
-  ChatGptAnonRuntime runtime,
-  http.Client localClient,
-  ProviderDraft Function() draft,
-})> _startHarness(MockClient upstream) async {
+Future<_Harness> _startHarness(MockClient upstream) async {
   SharedPreferences.setMockInitialValues({});
   late ProvidersSnapshot snapshot;
   ProviderDraft? capturedDraft;
@@ -90,12 +93,7 @@ Future<({
   );
 }
 
-Future<void> _stopHarness((
-  ProviderContainer container,
-  ChatGptAnonRuntime runtime,
-  http.Client localClient,
-  ProviderDraft Function() draft,
-) harness) async {
+Future<void> _stopHarness(_Harness harness) async {
   await harness.runtime.disableProvider();
   harness.localClient.close();
   harness.container.dispose();
