@@ -1958,3 +1958,12 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Телефон/аккаунт/план/регион/сеть не менялись; APK не устанавливался; новые login attempts не выполнялись.
 - Детали: `docs/session-log/2026-12-12-chatgpt-single-attempt-diagnostic.md`.
 - Следующий шаг: запустить tests-only `[siwc-tests]` на текущем HEAD; после результата дополнить журнал точными CI run/job/SHA и всеми ошибками.
+
+
+## 2026-12-12T04:03:36Z — подтверждение SIWC one-attempt transform и завершение старого #876
+
+- #880 tests-only: run `48928297711`, job `150484062000`, SHA `d06d0b46b1bd2b5dd81b13ea2c8b5c16fa7ecf31`, SUCCESS. Transform output `SIWC_SINGLE_ATTEMPT_OK`; Node 22: 88 passed/0 failed/1 skipped из 89; Node 24.22.1: 88/0/1 из 89; Flutter diagnostics 24 passed; localization/regression 131 passed. APK/runtime/package/upload steps skipped. Это source/test evidence, не device/live token exchange.
+- Старый #876 завершён SUCCESS: run `48926325227`, job `150477603812`, SHA `60aa058b5d10ec7e0de6ac97711408feddd36210`. APK versionCode `12121144`, SHA-256 `32fce5222280430bda9b513d2e76c2ee83c74312ff4a4cf43fcc6333c4934712`, artifact ID `16595679981`; в нём старый retry handler, поэтому не использовать/не устанавливать. Direct publish skipped.
+- Read-only task 0401 выбрал правильный архив, но искал события в engine.log (0 matches); task 0403 искал в app-evidence.json (0 matches). Оба — неудачные попытки извлечения, архив не менялся. Task 0404 сканирует все members; ожидается ответ.
+- Phone archive #862 продолжает подтверждать два первичных callback и два HTTP 400 invalid_grant, request IDs `ba4d585a` и `d7864518`; server root cause неизвестен.
+- Никаких OAuth повторов, установок APK или изменений телефона/аккаунта/сети/региона не было.
