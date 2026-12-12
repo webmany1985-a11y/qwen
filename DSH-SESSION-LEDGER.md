@@ -2035,3 +2035,11 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Read-only compaction workflow #135 run `48931689365` completed SUCCESS; no source or device changes.
 - No device installation, OAuth attempt, or account/settings changes.
 - Next: poll #887 to final package verification and artifact upload.
+
+
+## 2026-12-12 — #887 runtime and pre-APK validation
+
+- HEAD before append: `f61f2e685212d512a80eed19890ca5e08849ed97`; workflow #887 source SHA `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`.
+- Successful steps in run `48931689382` / job `150495246561`: ARM64 Android runtime build, runtime upgrade contract, Antigravity runtime exclusion, host DSH installation, real DSH auth bridge smoke, NDK install, signing config, resilient Maven config, AGP mirror probe, Maven Central mirror probe.
+- Step 37 release arm64 APK build remains in progress; no APK/hash/package guard/device evidence yet.
+- No device installation or OAuth attempt; no user device/account/settings changes.
