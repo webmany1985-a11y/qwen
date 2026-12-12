@@ -48,12 +48,14 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   bool _starting = false;
   bool _restoring = false;
   bool _providerEnabled = false;
+  bool _hasSuccessfulTurn = false;
   int _activeRequests = 0;
   String? _error;
 
   bool get isActive => _active;
   bool get isStarting => _starting;
   bool get providerEnabled => _providerEnabled;
+  bool get hasSuccessfulTurn => _hasSuccessfulTurn;
   int get activeRequests => _activeRequests;
   int? get port => _port;
   String? get error => _error;
@@ -63,8 +65,13 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   String get statusLabel {
     if (_starting) return 'Подключение к ChatGPT anonymous…';
     if (!_active) return 'Не запущено';
+    if (_error != null && _providerEnabled) return 'Маршрут DSH зарегистрирован; последняя генерация завершилась ошибкой';
     if (_error case final error? when error.isNotEmpty) return error;
-    if (_providerEnabled) return 'Подключено к локальному DSH engine';
+    if (_providerEnabled) {
+      return _hasSuccessfulTurn
+          ? 'Последняя генерация прошла успешно'
+          : 'Маршрут DSH зарегистрирован; генерация ещё не проверена';
+    }
     return 'Модели получены; осталось включить маршрут DSH';
   }
 
@@ -89,6 +96,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       _client = _clientFactory();
       // This is a real model-list request, not an assumed/static catalogue.
       // An honest-client rejection is surfaced and never bypassed.
+      _hasSuccessfulTurn = false;
       _models = await _client!.models(_deviceId!);
       if (_models.isEmpty) throw const ChatGptAnonProtocolException('empty_catalog', 'anonymous endpoint returned no models');
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -162,6 +170,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     if (count < 1) throw StateError('Local ChatGPT anonymous bridge returned no models to DSH.');
     _providerId = id;
     _providerEnabled = true;
+    _hasSuccessfulTurn = false;
     _error = null;
     notifyListeners();
   }
@@ -201,6 +210,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     if (existing != null) await _ref.read(providerActionsProvider).delete(existing);
     _providerEnabled = false;
     _providerId = null;
+    _hasSuccessfulTurn = false;
     await _stopServer();
     notifyListeners();
   }
@@ -349,7 +359,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       } else {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output));
       }
+      _hasSuccessfulTurn = true;
+      _error = null;
     } catch (error) {
+      _hasSuccessfulTurn = false;
+      _error = _describeError(error);
+      notifyListeners();
       if (!abort.isCompleted) abort.complete();
       if (streamMode && responseStarted) {
         try {
