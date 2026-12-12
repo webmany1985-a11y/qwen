@@ -137,7 +137,7 @@ class ChatGptAnonProtocol {
       'force_paragen': false,
       'supported_encodings': ['v1'],
       'supports_buffering': true,
-      'timezone_offset_min': 0,
+      'timezone_offset_min': DateTime.now().timeZoneOffset.inMinutes,
       'system_hints': <String>[],
       'is_onboarding_conversation': false,
       'client_prepare_state': 'none',
