@@ -87,3 +87,10 @@ Branch: `dsh-go-russian-integration`
 - Node 22: 89 tests, 88 passed, 0 failed, 1 skipped. Node 24.22.1 OAuth/SIWC test step passed. Flutter diagnostics: 24 passed. Russian localization/regression: 131 passed.
 - Tests-only run skipped Android runtime/APK/package/artifact stages. No APK was built. This confirms transformed source and tests only; it does not establish a fix for OpenAI's server-side invalid_grant.
 - The #884 anchor mismatch was fixed by including the existing comment in the redirect helper anchor; #886 passed with the correction.
+
+
+## Update 2026-12-12T04:09:54Z — support correlation evidence packet
+
+- Added `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md`, commit `b007b0e60084e2a06ece9efb489922607b830621`.
+- It contains the two full request IDs and attempt UUIDs, endpoint, exact observed event sequence, archive provenance, source-level protocol audit and investigation questions. It excludes authorization codes, PKCE verifier, tokens, cookies and account identifiers.
+- This is a prepared evidence packet only. No support ticket was sent; OpenAI backend log access is unavailable through current tools. Root cause remains unknown.
