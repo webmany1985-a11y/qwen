@@ -78,6 +78,13 @@ source = replace_text_once(
     "assert immediate Android return after callback",
 )
 
+source = replace_text_once(
+    source,
+    "    const reply = await hit(callback)\n    assert.equal(reply.status, 200)\n    assert.equal(reply.headers['cache-control'], 'no-store')",
+    "    const reply = await hit(callback)\n    assert.equal(reply.status, 302)\n    assert.equal(reply.headers.location, 'dshauth://return')\n    assert.equal(reply.headers['cache-control'], 'no-store')",
+    "assert Android return after the valid dynamic-registration callback",
+)
+
 old_callback_assert = "  assert.equal((await callbackReply).status, 200)"
 new_callback_assert = """  const callbackResponse = await callbackReply
   assert.equal(callbackResponse.status, 302)
@@ -109,6 +116,8 @@ if test_source.count("callbackResponse.headers.location, 'dshauth://return'") !=
     raise SystemExit("SIWC success and invalid_grant tests do not assert the Android return target")
 if "acceptedReply.headers.location, 'dshauth://return'" not in test_source:
     raise SystemExit("stale-state regression does not assert app return for accepted callback")
+if "reply.headers.location, 'dshauth://return'" not in test_source:
+    raise SystemExit("dynamic-registration regression does not assert Android app return")
 if "reply(res, 200, 'Authorization response received. Return to the app.')" in oauth_source:
     raise SystemExit("plain-text callback response still leaves the browser in front")
 print("SIWC_APP_RETURN_OK; success and provider-denial callbacks redirect to the exported Android host without carrying OAuth data.")
