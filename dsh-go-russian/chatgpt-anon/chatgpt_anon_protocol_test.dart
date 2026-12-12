@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
+import '../../lib/providers/chatgpt_anon_client.dart';
 import '../../lib/providers/chatgpt_anon_protocol.dart';
 
 void main() {
@@ -83,5 +87,91 @@ void main() {
       expect(frames.single.event, 'delta');
       expect(frames.single.data, '{"text":"café"}');
     });
+
+  group('ChatGptAnonClient', () {
+    const deviceId = '123e4567-e89b-42d3-a456-426614174000';
+
+    test('model discovery sends DSH device id only and parses live model shape', () async {
+      final mock = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/backend-anon/models');
+        expect(request.headers['OAI-Device-Id'], deviceId);
+        final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(names.intersection({
+          'oai-package-name', 'oai-client-type', 'x-device-tier',
+          'x-sentinel-payload', 'x-openai-target-path',
+        }), isEmpty);
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'gpt-test', 'title': 'Test model', 'max_tokens': 32000}],
+        }), 200, headers: {'content-type': 'application/json'});
+      });
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final models = await client.models(deviceId);
+        expect(models, hasLength(1));
+        expect(models.single.id, 'gpt-test');
+        expect(models.single.contextWindow, 32000);
+      } finally {
+        client.close();
+      }
+    });
+
+    test('conversation request uses the anonymous DTO and streams assistant text', () async {
+      final mock = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/backend-anon/conversation');
+        expect(request.headers['OAI-Device-Id'], deviceId);
+        final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(names.intersection({
+          'oai-package-name', 'oai-client-type', 'x-device-tier',
+          'x-sentinel-payload', 'x-openai-target-path',
+        }), isEmpty);
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['action'], 'next');
+        expect(body['model'], 'gpt-test');
+        expect(body['force_use_sse'], isTrue);
+        final frame = {
+          'o': 'replace',
+          'p': '/message',
+          'v': {
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'gpt-test'},
+            'content': {'parts': ['DSH adapter works']},
+          },
+        };
+        return http.Response(
+          'data: ' + jsonEncode(frame) + '\r\n\r\ndata: [DONE]\r\n\r\n',
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      });
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final events = await client.send(
+          deviceId: deviceId,
+          model: 'gpt-test',
+          prompt: 'Return a short confirmation.',
+          abortTrigger: Completer<void>().future,
+        ).toList();
+        expect(events.first.text, 'DSH adapter works');
+        expect(events.last.actualModel, 'gpt-test');
+      } finally {
+        client.close();
+      }
+    });
+
+    test('403 and 429 are reported as distinct server outcomes', () async {
+      for (final entry in {403: 'forbidden_or_ineligible', 429: 'rate_limited'}.entries) {
+        final client = ChatGptAnonClient(client: MockClient((request) async => http.Response('blocked', entry.key)));
+        try {
+          await expectLater(client.models(deviceId), throwsA(isA<ChatGptAnonHttpException>()
+            .having((error) => error.status, 'status', entry.key)
+            .having((error) => error.code, 'code', entry.value)));
+        } finally {
+          client.close();
+        }
+      }
+    });
+  });
   });
 }
