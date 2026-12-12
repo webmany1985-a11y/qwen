@@ -487,3 +487,9 @@ The first runtime build completed, but the added contract test initially failed 
 - Создан `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md` (commit `b007b0e60084e2a06ece9efb489922607b830621`). Содержит два полных request ID и attempt UUID, точную последовательность callback→token exchange→400 invalid_grant, provenance ZIP, client-side contract audit и список вопросов для серверной корреляции.
 - В документе нет raw code, verifier, access/refresh tokens, cookies или account identifiers. Указано, что per-event timestamps отсутствуют и точная причина пока неизвестна.
 - Это evidence packet, не отправленный support ticket. У OpenAI backend logs из этого окружения нет доступа.
+
+
+## 2026-12-12T04:10:35.013Z — support correlation draft подготовлен
+
+- В `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md` добавлен copy/paste support request с двумя полными request IDs, attempt UUID, endpoint, наблюдаемым ответом и вопросами для backend correlation (commit `7c7e92bfb12b8ca9fca3fab2d6f62d45306f65e8`).
+- Черновик не отправлялся. Никакие OAuth secrets или raw tokens не включены. Дальнейшее установление причины зависит от серверной корреляции OpenAI; из клиентского ответа reason не извлекается.
