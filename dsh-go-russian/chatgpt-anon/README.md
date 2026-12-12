@@ -44,3 +44,10 @@ The Flutter test suite now exercises the actual loopback HTTP server with a mock
 - SSE assistant text translated into OpenAI Chat Completions chunks and [DONE].
 
 These tests do not contact the anonymous endpoint. The one live POST attempt returned HTTP 403 with an unusual-activity message; do not retry or attempt identity/network evasion. The model-list GET had returned HTTP 200 with five models from the CI runner. Live generation remains blocked/unconfirmed.
+
+
+## Latest CI and status
+
+- Runtime-only CI run 49027507510 passed on source SHA fde6fb5146e5820f8e493b9b7390240a712473b6. The Flutter protocol and loopback bridge suite passed 21/21 tests; ARM64 Android runtime build and runtime-upgrade contract passed. APK packaging was intentionally skipped.
+- The local provider route is now labelled as "generation not yet verified" until a successful turn. Upstream 403/429 failures are surfaced in the DSH status; a later successful mocked turn clears the error.
+- The one live anonymous conversation POST was rejected with HTTP 403 unusual activity. No retry or identity/network evasion. Live generation remains blocked/unconfirmed.
