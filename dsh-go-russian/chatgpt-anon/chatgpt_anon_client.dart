@@ -83,8 +83,15 @@ class ChatGptAnonClient {
     var title = <String, String>{};
     await for (final frame in ChatGptAnonProtocol.readSse(response.stream.timeout(idleTimeout))) {
       final Object? decoded;
-      try { decoded = jsonDecode(frame.data); } on FormatException { continue; }
-      if (decoded is! Map) continue;
+      if (frame.data.isEmpty) continue;
+      try {
+        decoded = jsonDecode(frame.data);
+      } on FormatException catch (error) {
+        throw ChatGptAnonProtocolException('malformed_json_frame', error.toString());
+      }
+      if (decoded is! Map) {
+        throw const ChatGptAnonProtocolException('invalid_json_frame', 'SSE data frame must contain a JSON object');
+      }
       final value = Map<String, dynamic>.from(decoded);
       final type = value['type'];
       if (type is String) {
