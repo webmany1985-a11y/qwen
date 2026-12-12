@@ -83,8 +83,8 @@ new_callback_assert = """  const callbackResponse = await callbackReply
   assert.equal(callbackResponse.status, 302)
   assert.equal(callbackResponse.headers.location, 'dshauth://return')"""
 count = source.count(old_callback_assert)
-if count != 3:
-    raise SystemExit(f"update invalid_grant callback assertions: expected 3 matches, found {count}")
+if count != 4:
+    raise SystemExit(f"update invalid_grant callback assertions: expected 4 matches, found {count}")
 source = source.replace(old_callback_assert, new_callback_assert)
 
 source = replace_text_once(
@@ -105,7 +105,7 @@ if "Location: 'dshauth://return'" not in oauth_source:
     raise SystemExit("fixed app-return Location is missing")
 if 'android:scheme="dshauth" android:host="return"' not in manifest_source:
     raise SystemExit("Android MainActivity does not declare dshauth://return")
-if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 4:
+if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 5:
     raise SystemExit("SIWC success and invalid_grant tests do not assert the Android return target")
 if "acceptedReply.headers.location, 'dshauth://return'" not in test_source:
     raise SystemExit("stale-state regression does not assert app return for accepted callback")
