@@ -55,3 +55,14 @@ Tests:
 ## Live probe queued
 
 This commit will run one read-only model-catalog GET using DSH identity only. No chat generation or account authentication is included.
+
+
+## 2026-12-12T21:02:30Z — honest model catalogue probe and hardened Flutter bridge
+
+- Runtime-only workflow `49025020789` on exact source SHA `e6344fa4dc8e38f2b29fa332eae6035a2782e2ca` completed SUCCESS. ChatGPT anonymous Flutter protocol/integration test passed; ARM64 runtime build passed; APK packaging steps were skipped as requested by the `[runtime-only]` marker.
+- The opt-in one-shot GET probe returned `probe=anonymous_models http_status=200 model_count=5`. Exact model IDs returned: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. The request used only a newly generated DSH device UUID and ordinary headers. This confirms anonymous model-catalogue access from the GitHub runner; it does not prove Android-device access, POST inference, account-plan entitlement, quota attribution or streaming.
+- Added bounded UTF-8 request-body reading to the local loopback bridge: 2 MiB maximum, 30-second idle timeout, explicit 413 for oversized bodies, 408 for incomplete/idle requests, and explicit invalid-UTF-8 handling. Added tests for split UTF-8, oversized body and invalid UTF-8. SSE JSON frames that are malformed or not JSON objects now fail explicitly instead of being silently dropped; added regression test. Source commits: `2ccc029e3cbc4301f41568dd25730a4c1a6a467b`, `bca5f9d77b689c04b9ec6c72cf1543f1f8b9399e`, `0d2c2e470cd9234c295bb67a81edf0b009c6a303`, `a026e1176d8196aeb335eecde24fcdb044253886`, fixture correction `e519bfab0a5206161aafcfdad3c68976eca89e6e`.
+- Added opt-in single-message generation probe `chatgpt_anon_generation_probe.dart`, installer mapping and workflow step guarded by `[chatgpt-anon-generation-probe]`. It sends one short text prompt using DSH identity only, no account credentials, official-app identity, static Sentinel payload or fabricated attestation. HTTP 403/429 are reported as blockers; there is no retry. Installer/workflow commits: `9df22ac0895c56345e6eb884f02948fa0f0921b3`, `800896150df3a603d91ae5832f4dc7b6028f8b3a`, `7ab3b1c149569fb0f7d049e92ded3a553445c4b3`.
+- Existing follow-up commit `87aed99a6f30b1abce994f03c6847f28cc1b8aaa` changed `timezone_offset_min` from hard-coded zero to the device's current offset; this change was after the successful catalogue probe and is included in the next CI run.
+- Current branch HEAD before the next trigger commit: `7ab3b1c149569fb0f7d049e92ded3a553445c4b3`. The generation probe has not yet run. No APK installed and no device/account/network/VPN/timezone settings changed. No Codex usage.
+- Next: trigger a fresh runtime-only workflow containing `[chatgpt-anon-generation-probe]`; inspect actual POST status and stream. A 200 catalog response is not evidence that POST inference is allowed. If POST is rejected, preserve the exact status/category and stop without impersonation or retry.
