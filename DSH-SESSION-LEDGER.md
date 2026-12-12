@@ -1995,3 +1995,9 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Создан `docs/session-log/2026-12-12-openai-invalid-grant-support-evidence.md`, commit `b007b0e60084e2a06ece9efb489922607b830621`.
 - Пакет сохраняет два полных request IDs и attempt UUID, raw event sequence, архив SHA/mtime, source-level audit и конкретные вопросы для backend correlation. Секреты и raw OAuth values не включены.
 - Ticket не отправлялся; серверные OpenAI logs недоступны из инструментов DSH. Точная причина invalid_grant остаётся неизвестной.
+
+
+## 2026-12-12T04:10:35.013Z — подготовлен, но не отправлен запрос в OpenAI Support
+
+- В evidence packet добавлен copy/paste support request для корреляции request IDs `ba4d585a-f8c9-4c80-ac49-876a9ab3389c` и `d7864518-c2e9-4c52-94f4-ed92cd9e5123`; commit `7c7e92bfb12b8ca9fca3fab2d6f62d45306f65e8`.
+- Обращение не отправлялось; серверные логи OpenAI недоступны из текущих инструментов. Причина invalid_grant пока неизвестна.
