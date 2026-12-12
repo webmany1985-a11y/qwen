@@ -2089,3 +2089,12 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - #891 run `48950266832`, job `150555541795`, SHA `df694d239771a26f9dd3c901545031ef50e5bed1`: patch apply and earlier SIWC transforms passed; app-return script stopped at self-check `success and provider-denial callbacks must return to the Android host` because expected count 2 omitted the function declaration. No tests or APK.
 - Corrected expected source marker count to 3; commit `7fb42b4bdff16be582388aa20e13f324cc45b818`.
 - Next: verify triggered workflow end-to-end. No device change or OpenAI contact.
+
+
+## 2026-12-12 — consent permission gate and app-return implementation; #896 pending
+
+- Screenshot evidence: ChatGPT identity recognized; separate plan-use permission unavailable for selected workspace/plan and Continue disabled; account UI shows Free. This is not a token-loss signal.
+- Latest #887 phone archive SHA-256 `488028642cb3f4c6e852c234f82c286938a70d9e86cf3dd20d0c403150ef8ff1`; attempt `c23f1137-3e44-4115-a030-2ad3ccd11bf1` has browser authorize notice but no callback, no code, no token exchange. Historical `invalid_grant` attempts are distinct.
+- Implemented fixed `dshauth://return` 302 for state-valid success/provider denial plus Android MainActivity intent filter; URI carries no OAuth material. This only handles a callback that arrives; it cannot bypass a disabled provider consent screen.
+- CI #896 run `48950656106`, job `150556800114`, SHA `0da7053ec89e7b1fa0488780747e46c42743571c`: patch transforms, Node 22/24 SIWC tests, diagnostics/localization, ARM64 runtime and host auth smoke succeeded; APK build in progress; package guard/artifact not yet verified.
+- No OpenAI contact, no phone/account/settings changes by assistant. Next: finish #896, then handle consent-denied UX; no identity-only workaround misrepresented as inference.
