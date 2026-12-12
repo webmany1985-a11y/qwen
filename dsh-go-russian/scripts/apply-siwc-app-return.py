@@ -14,19 +14,8 @@ def replace_once(path, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
-reply_block = """function reply(res, status, text, headers = {}) {
-  res.writeHead(status, {
-    'Content-Type': 'text/plain; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'Referrer-Policy': 'no-referrer',
-    'X-Content-Type-Options': 'nosniff',
-    Connection: 'close',
-    ...headers,
-  })
-  res.end(text)
-}"""
-
-return_helper = reply_block + """
+return_helper = """  res.end(text)
+}
 
 // A validated loopback callback must bring the Android host back to foreground.
 // This fixed URI carries no OAuth code, state, token, or account data.
@@ -40,8 +29,12 @@ function returnToAppReply(res) {
   })
   res.end()
 }"""
-
-replace_once(oauth, reply_block, return_helper, "add fixed Android app-return response")
+replace_once(
+    oauth,
+    "  res.end(text)\n}",
+    return_helper,
+    "add fixed Android app-return response",
+)
 
 replace_once(
     oauth,
