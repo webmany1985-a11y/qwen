@@ -768,3 +768,8 @@ Run `48968179842` / job `150612664249` completed successfully for source SHA `22
 APK artifact `16615221289`; integrated source artifact `16614261630`. ZIP SHA-256 `9e735cd0bf37db0ba55f9c07b4a13812fc86930078fcd2e651f34b86f9c74ba3`, archive test passed. Extracted APK SHA-256 `69523ae8e175a8d3b9e7472747c034926a11597460594c5f07d766d7fe68a6fe` matches embedded `SHA256SUMS`. APK and ZIP are available in `/mnt/data` under the corresponding artifact names. `jarsigner` check was invoked, but complete final summary was not captured; apksigner/v2-v3 remains unverified.
 
 Phone task `20261212T092500Z-dsh-post-899-installed-full-diagnostic.json` remains in `telefon-kanal/ochered`; no matching new result found in `gotovo`. Do not duplicate. No install or device/account/network setting changes. No fresh handset egress and no live inference success. Next: wait for that read-only task, inspect result and then decide whether a controlled SIWC attempt is warranted from the measured ordinary egress.
+
+
+### Follow-up verification — APK v1 signature
+
+A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/data/dsh-go-1.4.1-russian-arm64-16615221289.apk` explicitly ended with `jar verified.` and identified signer `CN=DSH Go Release, OU=Android, O=DSH Go, C=NL`. This confirms the JAR/v1 signature. It does not substitute for Android apksigner verification of v2/v3; `apksigner` is not available in this runtime. Local `aapt` is also unavailable, although the workflow's Android manifest/package verification step succeeded.
