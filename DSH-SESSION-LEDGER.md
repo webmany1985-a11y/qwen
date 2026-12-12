@@ -2012,3 +2012,14 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 ## 2026-12-12T04:11:40.219Z — checkpoint refresh
 
 - Refreshed `docs/session-log/2026-12-12-chatgpt-siwc-checkpoint.md` in commit `d02603f1c0a80f14505431ac680ce339a61fb1ce`; current live branch HEAD must be fetched on resume. Source validation remains #886 on SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`; subsequent commits are documentation-only.
+
+
+## 2026-12-12T04:36:50Z — single-attempt ChatGPT diagnostic APK run initiated
+
+- Live HEAD before trigger: `97a59a14489757b3b8338b96f9970c9d6a6d4d4e`; trigger commit: `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`.
+- Compared last tested source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` with trigger commit: only docs/checkpoint updates and `dsh-go-russian/tests/chatgpt-single-attempt-diagnostic.trigger`; no source/workflow changes since successful #886.
+- #886 run `48928882686`, job `150485977939`, SUCCESS. Node 22 88/0/1 (89 total); Node 24 step success; Flutter diagnostics 24 passed; localization 131 passed. Tests-only; no APK.
+- Triggered diagnostic APK workflow #887: run `48931689382`, job `150495246561`, source SHA `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`. At first poll it was checking out pinned source; no APK/package result yet.
+- Side effect: same path filter also started read-only compaction inspection workflow #135, run `48931689365`, job `150495246705`. Inspected `.github/workflows/compaction-package-inspect.yml`: permissions are contents:read and steps perform checkout, package tests and source inspection only. No project write or device action. Future build triggers should use inbox path to avoid this workflow.
+- No APK install, OAuth attempt, or device/account/settings changes.
+- Next: poll #887 and #135; verify APK hash and single-attempt package guard; record final evidence.
