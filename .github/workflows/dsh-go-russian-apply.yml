@@ -499,11 +499,6 @@ jobs:
         working-directory: upstream/app
         run: flutter test test/providers/chatgpt_anon_protocol_test.dart test/providers/chatgpt_anon_runtime_test.dart
 
-      - name: Run ChatGPT anonymous bridge protocol and integration compile tests
-        timeout-minutes: 10
-        working-directory: upstream/app
-        run: flutter test test/providers/chatgpt_anon_protocol_test.dart test/providers/chatgpt_anon_runtime_test.dart
-
       - name: Run Qwen Account OAuth, proxy and AuthBridge tests
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         run: |
