@@ -80,8 +80,8 @@ source = replace_text_once(
 
 source = replace_text_once(
     source,
-    "    const reply = await hit(callback)\n    assert.equal(reply.status, 200)\n    assert.equal(reply.headers['cache-control'], 'no-store')",
-    "    const reply = await hit(callback)\n    assert.equal(reply.status, 302)\n    assert.equal(reply.headers.location, 'dshauth://return')\n    assert.equal(reply.headers['cache-control'], 'no-store')",
+    "    assert.equal(reply.status, 200)",
+    "    assert.equal(reply.status, 302)\n    assert.equal(reply.headers.location, 'dshauth://return')",
     "assert Android return after the valid dynamic-registration callback",
 )
 
