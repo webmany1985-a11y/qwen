@@ -3,7 +3,7 @@
 Checkpoint time: 2026-12-12T21:28:00Z  
 Repository: webmany1985-a11y/qwen  
 Branch: dsh-go-russian-integration  
-Current HEAD: 721a81d81b195257d961874285f669cba280ebac  
+Current HEAD: df531bd0c775b378805b9a8c7730a17f1f8adc4f  
 Latest source/CI-tested code SHA: fde6fb5146e5820f8e493b9b7390240a712473b6
 
 ## Goal and scope
@@ -78,4 +78,12 @@ Do not conflate their failures. The anonymous route has a live POST 403 unusual-
 
 ## First message for a new continuation
 
-Continue DSH ChatGPT integration from repository webmany1985-a11y/qwen, branch dsh-go-russian-integration, current HEAD 721a81d81b195257d961874285f669cba280ebac. First verify branch HEAD and read this checkpoint plus the latest DSH-SESSION-LEDGER.md and dsh-go-russian/chatgpt-anon/PROGRESS.md. Do not repeat completed tests. The local anonymous DSH bridge and ARM64 runtime passed CI, but live anonymous POST is blocked by HTTP 403 unusual activity; SIWC consent is blocked before callback and DSH's supported open-source partner status is unverified. Continue with official SIWC partner eligibility and any independent source-level work; do not retry anonymous POST or use identity/attestation/network evasion.
+Continue DSH ChatGPT integration from repository webmany1985-a11y/qwen, branch dsh-go-russian-integration, current HEAD df531bd0c775b378805b9a8c7730a17f1f8adc4f. First verify branch HEAD and read this checkpoint plus the latest DSH-SESSION-LEDGER.md and dsh-go-russian/chatgpt-anon/PROGRESS.md. Do not repeat completed tests. The local anonymous DSH bridge and ARM64 runtime passed CI, but live anonymous POST is blocked by HTTP 403 unusual activity; SIWC consent is blocked before callback and DSH's supported open-source partner status is unverified. Continue with official SIWC partner eligibility and any independent source-level work; do not retry anonymous POST or use identity/attestation/network evasion.
+
+## Final note — official DevKit comparison
+
+The OpenAI public sign-in-with-ChatGPT DevKit was inspected. Its local SDK confirms the same dynamic client registration, stable host ID, issued client persistence, PKCE, scope validation, and Responses API completion pattern already present in DSH. The DevKit package is a private workspace package under a Noncommercial license; no source was copied or vendored. DSH's custom implementation remains in place and has passed its regression suite.
+
+The current OpenAI Help Center distinguishes commercial plan use from supported open-source tools, while the public open-source directory lists OpenClaw, OpenCode, Pi, and T3; DSH is not listed. The developer quickstart says plan use is available to open-source partners and selected private clients. DSH's partner/support eligibility is therefore not confirmed. The observed consent-screen denial still has no callback/token exchange, so its exact cause is unknown.
+
+Final checkpoint branch HEAD: df531bd0c775b378805b9a8c7730a17f1f8adc4f.
