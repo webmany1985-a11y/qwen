@@ -50,3 +50,8 @@ Scope: read-only repository/device-evidence review plus current public OpenAI do
 - APK v1/JAR signature check was run with `jarsigner -verify -verbose -certs`; the certificate validity date is 2054-04-15. The captured tail did not include the final overall verifier summary, and Android apksigner/v2-v3 verification was not performed. Do not overstate this as full Android signing verification.
 - Phone channel: `telefon-kanal/ochered/20261212T092500Z-dsh-post-899-installed-full-diagnostic.json` remains present in the queue; no corresponding new result was found in the inspected `gotovo` directory. Do not enqueue a duplicate. The task is read-only and selects the latest diagnostics ZIP by mtime when executed. Therefore no fresh handset egress or post-build installed-app evidence is available yet.
 - No APK installation, OAuth attempt, account/network/VPN/DNS/region/time change, or support contact. Live ChatGPT inference remains unverified. Next: wait for the already queued phone diagnostic to produce a result; then inspect it, and only use a fresh ordinary-network egress observation to decide whether one controlled SIWC attempt is appropriate.
+
+
+### Follow-up verification — APK v1 signature
+
+A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/data/dsh-go-1.4.1-russian-arm64-16615221289.apk` explicitly ended with `jar verified.` and identified signer `CN=DSH Go Release, OU=Android, O=DSH Go, C=NL`. This confirms the JAR/v1 signature. It does not substitute for Android apksigner verification of v2/v3; `apksigner` is not available in this runtime. Local `aapt` is also unavailable, although the workflow's Android manifest/package verification step succeeded.
