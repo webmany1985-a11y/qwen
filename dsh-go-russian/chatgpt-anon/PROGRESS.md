@@ -50,3 +50,8 @@ Tests:
 - The live probe performs only GET `/backend-anon/models` with a freshly generated DSH device UUID and ordinary headers. It does not send an official app identity, Sentinel blob or fabricated attestation, and it does not generate a message or consume inference quota. It runs only when commit message contains `[chatgpt-anon-live-probe]`.
 - No live endpoint request has been made yet; endpoint acceptance remains unknown. No APK installed and no device/account/network/VPN/timezone settings changed.
 - Next: run a fresh runtime-only workflow with the opt-in live model-list probe; inspect the exact HTTP result, then decide whether a genuine server-supported DSH identity/attestation path exists. Do not retry or impersonate on a 403.
+
+
+## Live probe queued
+
+This commit will run one read-only model-catalog GET using DSH identity only. No chat generation or account authentication is included.
