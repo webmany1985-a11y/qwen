@@ -18,7 +18,12 @@ final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((r
 /// It uses a DSH-owned device id and never impersonates the official Android
 /// package or manufactures a Play Integrity result.
 class ChatGptAnonRuntime extends ChangeNotifier {
-  ChatGptAnonRuntime(this._ref);
+  ChatGptAnonRuntime(this._ref) {
+    _ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
+      if (next?.isLocal == true) unawaited(restoreIfConfigured());
+    });
+    unawaited(restoreIfConfigured());
+  }
   final Ref _ref;
 
   HttpServer? _server;
