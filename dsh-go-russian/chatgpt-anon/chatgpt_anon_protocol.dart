@@ -1,0 +1,348 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+class ChatGptAnonModel {
+  const ChatGptAnonModel({required this.id, required this.name, this.contextWindow, this.reasoningType, this.enabledTools = const []});
+  final String id;
+  final String name;
+  final int? contextWindow;
+  final String? reasoningType;
+  final List<String> enabledTools;
+
+  static ChatGptAnonModel? fromJson(Object? raw) {
+    if (raw is! Map || raw['slug'] is! String) return null;
+    final slug = raw['slug'] as String;
+    return ChatGptAnonModel(
+      id: slug,
+      name: raw['title'] is String ? raw['title'] as String : slug,
+      contextWindow: raw['max_tokens'] is int ? raw['max_tokens'] as int : null,
+      reasoningType: raw['reasoning_type']?.toString(),
+      enabledTools: raw['enabled_tools'] is List ? (raw['enabled_tools'] as List).map((e) => e.toString()).toList() : const [],
+    );
+  }
+}
+
+class ChatGptAnonProtocolException implements Exception {
+  const ChatGptAnonProtocolException(this.code, this.message);
+  final String code;
+  final String message;
+  @override
+  String toString() => 'ChatGptAnonProtocolException($code): $message';
+}
+
+class ChatGptAnonFrame {
+  const ChatGptAnonFrame(this.event, this.data);
+  final String? event;
+  final String data;
+}
+
+class ChatGptAnonTextDelta {
+  const ChatGptAnonTextDelta(this.text, {this.isReset = false, this.actualModel, this.title, this.conversationId});
+  final String text;
+  final bool isReset;
+  final String? actualModel;
+  final String? title;
+  final String? conversationId;
+}
+
+class ChatGptAnonProtocol {
+  ChatGptAnonProtocol._();
+
+  static String newDeviceId([Random? random]) {
+    final rng = random ?? Random.secure();
+    final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return hex.substring(0, 8) + '-' + hex.substring(8, 12) + '-' + hex.substring(12, 16) + '-' + hex.substring(16, 20) + '-' + hex.substring(20);
+  }
+
+  static String newLocalKey([Random? random]) {
+    final rng = random ?? Random.secure();
+    final bytes = List<int>.generate(32, (_) => rng.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  static bool authorized(String? header, String key) => key.isNotEmpty && header == 'Bearer $key';
+
+  static String normalizeMessages(Object? raw) {
+    if (raw is! List) throw const FormatException('messages must be an array');
+    final lines = <String>[
+      'SYSTEM:\nThis ChatGPT anonymous bridge supports text only and cannot invoke external DSH function tools. Answer directly in text.',
+    ];
+    var hasUser = false;
+    for (final item in raw) {
+      if (item is! Map) throw const FormatException('each message must be an object');
+      final role = item['role']?.toString() ?? '';
+      if (!const ['system', 'developer', 'user', 'assistant', 'tool'].contains(role)) {
+        throw FormatException('unsupported message role: $role');
+      }
+      if (item.containsKey('tool_calls') || item.containsKey('function_call')) {
+        throw const FormatException('function calling is not supported by this bridge');
+      }
+      final content = _textContent(item['content']);
+      if (role == 'user') hasUser = true;
+      final label = role == 'tool' ? 'TOOL RESULT' : role.toUpperCase();
+      lines.add('$label:\n$content');
+    }
+    if (!hasUser) throw const FormatException('at least one user message is required');
+    return lines.join('\n\n');
+  }
+
+  static String _textContent(Object? value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is List) {
+      final parts = <String>[];
+      for (final part in value) {
+        if (part is Map && part['type'] == 'text' && part['text'] is String) {
+          parts.add(part['text'] as String);
+        } else {
+          throw const FormatException('ChatGPT anonymous bridge currently supports text-only messages');
+        }
+      }
+      return parts.join();
+    }
+    throw const FormatException('ChatGPT anonymous bridge currently supports text-only messages');
+  }
+
+  static Map<String, Object?> buildConversationBody({
+    required String message,
+    required String model,
+    required String id,
+    String? conversationId,
+    String? parentMessageId,
+  }) {
+    if (message.trim().isEmpty) throw const FormatException('message must not be empty');
+    if (model.trim().isEmpty) throw const FormatException('model must not be empty');
+    return {
+      'action': 'next',
+      'parent_message_id': parentMessageId ?? newDeviceId(),
+      'messages': [
+        {
+          'id': id,
+          'author': {'role': 'user'},
+          'content': {'content_type': 'text', 'parts': [message]},
+          'status': 'finished_successfully',
+          'recipient': 'all',
+          'metadata': {'model_slug': model, 'default_model_slug': model},
+        },
+      ],
+      'model': model,
+      'history_and_training_disabled': false,
+      'fork_from_shared_post': false,
+      'enable_message_followups': true,
+      'force_use_sse': true,
+      'force_paragen': false,
+      'supported_encodings': ['v1'],
+      'supports_buffering': true,
+      'timezone_offset_min': 0,
+      'system_hints': <String>[],
+      'is_onboarding_conversation': false,
+      'client_prepare_state': 'none',
+      'stream': true,
+      if (conversationId != null) 'conversation_id': conversationId,
+    };
+  }
+
+  static Map<String, Object?> modelsResponse(List<ChatGptAnonModel> models) => {
+    'object': 'list',
+    'data': [
+      for (final model in models)
+        {
+          'id': model.id,
+          'object': 'model',
+          'created': 0,
+          'owned_by': 'chatgpt-anonymous',
+          'name': model.name,
+          if (model.contextWindow != null) 'context_window': model.contextWindow,
+        },
+    ],
+  };
+
+  static Map<String, Object?> chunk({
+    required String id,
+    required String model,
+    required Map<String, Object?> delta,
+    String? finishReason,
+  }) => {
+    'id': id,
+    'object': 'chat.completion.chunk',
+    'created': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    'model': model,
+    'choices': [
+      {'index': 0, 'delta': delta, 'finish_reason': finishReason},
+    ],
+  };
+
+  static Map<String, Object?> completion({required String id, required String model, required String text}) => {
+    'id': id,
+    'object': 'chat.completion',
+    'created': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    'model': model,
+    'choices': [
+      {'index': 0, 'message': {'role': 'assistant', 'content': text}, 'finish_reason': 'stop'},
+    ],
+  };
+
+  static String sseFrame(Object? data) => 'data: ' + jsonEncode(data) + '\n\n';
+
+  static String stripPuaMarkers(String text) {
+    final structured = RegExp(r'\uE200([^\uE202]*)\uE202([\s\S]*?)\uE201');
+    return text.replaceAll(structured, '').replaceAll(RegExp(r'[\uE000-\uF8FF]'), '');
+  }
+
+  static String extractReplyText(Map<String, dynamic> document) {
+    final message = document['message'];
+    if (message is! Map) return '';
+    final author = message['author'];
+    final role = author is Map ? author['role'] : null;
+    if (role is String && role != 'assistant') return '';
+    final content = message['content'];
+    if (content is! Map || content['parts'] is! List || (content['parts'] as List).isEmpty) return '';
+    final first = (content['parts'] as List).first;
+    return first is String ? first : '';
+  }
+
+  static Stream<ChatGptAnonFrame> readSse(Stream<List<int>> bytes) async* {
+    String? event;
+    try {
+      await for (final line in bytes.transform(const Utf8Decoder()).transform(const LineSplitter())) {
+        if (line.isEmpty) {
+          event = null;
+          continue;
+        }
+        if (line.startsWith('event:')) {
+          event = line.substring(6).trim();
+          continue;
+        }
+        if (!line.startsWith('data:')) continue;
+        final data = line.substring(5).trim();
+        if (data == '[DONE]') return;
+        yield ChatGptAnonFrame(event, data);
+        event = null;
+      }
+    } on FormatException catch (error) {
+      throw ChatGptAnonProtocolException('malformed_sse', error.toString());
+    }
+  }
+}
+
+class ChatGptAnonDeltaApplier {
+  Map<String, dynamic> document = {};
+  String lastPath = '';
+
+  void apply(Map<String, dynamic> delta) {
+    final op = (delta['o'] ?? delta['operation'] ?? '').toString().toLowerCase();
+    final rawPath = delta['p'] ?? delta['path'];
+    final value = delta.containsKey('v') ? delta['v'] : delta['value'];
+    if (op == 'patch' || (op.isEmpty && value is List && rawPath == null)) {
+      final saved = lastPath;
+      try {
+        for (final item in value as List) {
+          if (item is Map) apply(Map<String, dynamic>.from(item));
+        }
+      } finally {
+        lastPath = saved;
+      }
+      return;
+    }
+    final path = rawPath == null ? lastPath : rawPath.toString();
+    if (rawPath != null) lastPath = path;
+    final parts = path.split('/').where((part) => part.isNotEmpty).toList();
+    if (parts.any((part) => const {'__proto__', 'prototype', 'constructor'}.contains(part))) return;
+    final current = _read(parts);
+    switch (op.isEmpty ? 'append' : op) {
+      case 'add':
+      case 'replace':
+        _write(parts, value);
+        break;
+      case 'append':
+        if (current is String && value is String) {
+          _write(parts, current + value);
+        } else if (current is List) {
+          _write(parts, [...current, if (value is List) ...value else value]);
+        } else if (current is Map && value is Map) {
+          _write(parts, {...current, ...value});
+        } else {
+          _write(parts, value);
+        }
+        break;
+      case 'truncate':
+        if (value is int && value >= 0 && current is String && value <= current.length) {
+          _write(parts, current.substring(0, value));
+        } else if (value is int && value >= 0 && current is List && value <= current.length) {
+          _write(parts, current.take(value).toList());
+        }
+        break;
+      case 'remove':
+        _remove(parts);
+        break;
+    }
+  }
+
+  dynamic _read(List<String> parts) {
+    dynamic node = document;
+    for (final part in parts) {
+      if (node is List) {
+        final index = int.tryParse(part);
+        if (index == null || index < 0 || index >= node.length) return null;
+        node = node[index];
+      } else if (node is Map && node.containsKey(part)) {
+        node = node[part];
+      } else {
+        return null;
+      }
+    }
+    return node;
+  }
+
+  dynamic _parent(List<String> parts) {
+    dynamic node = document;
+    for (var i = 0; i < parts.length - 1; i++) {
+      final part = parts[i];
+      final nextIsIndex = int.tryParse(parts[i + 1]) != null;
+      if (node is List) {
+        final index = int.parse(part);
+        while (node.length <= index) { node.add(nextIsIndex ? <dynamic>[] : <String, dynamic>{}); }
+        node = node[index];
+      } else if (node is Map) {
+        node[part] ??= nextIsIndex ? <dynamic>[] : <String, dynamic>{};
+        node = node[part];
+      } else {
+        return null;
+      }
+    }
+    return node;
+  }
+
+  void _write(List<String> parts, dynamic value) {
+    if (parts.isEmpty) {
+      if (value is Map) document = Map<String, dynamic>.from(value);
+      return;
+    }
+    final parent = _parent(parts);
+    final key = parts.last;
+    if (parent is List) {
+      final index = int.tryParse(key);
+      if (index == null || index < 0) return;
+      while (parent.length <= index) { parent.add(null); }
+      parent[index] = value;
+    } else if (parent is Map) {
+      parent[key] = value;
+    }
+  }
+
+  void _remove(List<String> parts) {
+    if (parts.isEmpty) return;
+    final parent = _parent(parts);
+    final key = parts.last;
+    if (parent is List) {
+      final index = int.tryParse(key);
+      if (index != null && index >= 0 && index < parent.length) parent.removeAt(index);
+    } else if (parent is Map) {
+      parent.remove(key);
+    }
+  }
+}
