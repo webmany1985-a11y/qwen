@@ -178,6 +178,51 @@ void main() {
     });
   }
 
+  test('successful generation clears a previous upstream refusal in the status UI', () async {
+    var conversationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      conversationCalls++;
+      if (conversationCalls == 1) {
+        return http.Response(jsonEncode({'detail': 'unusual activity'}), 403);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'content': {'parts': ['Recovered']},
+        },
+      };
+      return http.Response('data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n', 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+      };
+      final rejected = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      expect(rejected.statusCode, HttpStatus.forbidden);
+      expect(harness.runtime.error, contains('unusual activity'));
+      expect(harness.runtime.hasSuccessfulTurn, isFalse);
+
+      final recovered = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      expect(recovered.statusCode, HttpStatus.ok);
+      expect(recovered.body, contains('Recovered'));
+      expect(harness.runtime.error, isNull);
+      expect(harness.runtime.hasSuccessfulTurn, isTrue);
+      expect(harness.runtime.statusLabel, contains('генерация прошла успешно'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('loopback bridge rejects function tools before calling upstream', () async {
     var conversationCalls = 0;
     final upstream = MockClient((request) async {
