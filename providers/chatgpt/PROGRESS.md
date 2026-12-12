@@ -899,3 +899,15 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Parser implementation остаётся research-only: нет HTTP transport, endpoint request, account inference, model catalog, quota evidence, DSH provider registration или Android build. Это не working ChatGPT provider.
 - No device/account/network/VPN/timezone changes; no APK build/install; no Codex use.
 - Следующий шаг: завершить differential audit parser against pinned Dart source, затем изучить реальный DSH provider/engine registration seam и продолжить ChatGPT SIWC/identity-only route согласно execution plan. Не регистрировать анонимный endpoint без подтверждённого допустимого server contract.
+
+
+## 2026-12-12T20:08:49.983Z — SSE line-ending differential fix and CI result
+
+- Исходный HEAD: `774b10b18a349ebaa4025c3ebc797a19695a52dc`.
+- Differential comparison with pinned Dart `lordmacu/chatgpt_free@ad21eea487783c56574202aa4140d2ae5b782c2f`: `DeltaApplier` operation/path handling and root replacement align for tested JSON values; `extractReplyText` matches the reference rule (assistant or absent author accepted, explicit other role rejected). JavaScript additionally rejects prototype-pollution path segments as a deliberate hardening difference. Dart `LineSplitter` accepts LF, CRLF and bare CR; previous JS SSE reader only split on LF, so bare-CR streams were not equivalent.
+- Changed `providers/chatgpt-anon/protocol.mjs`: incremental SSE framing now accepts LF, CRLF and bare CR, including CRLF split between chunks. It holds a terminal CR until the next chunk resolves whether it begins CRLF.
+- Changed `providers/chatgpt-anon/protocol.test.mjs`: added regression test for bare CR and CRLF split across chunks. Total suite is now 11 tests.
+- Failed attempts retained: workflow runs `49020297125`, `49020302011`, and `49020337086` failed in parser tests while the new fixture's escape sequences were being corrected. The failure output showed the test input contained literal backslash sequences rather than line terminators; the fixture was rewritten using exact JavaScript escape literals. No failure was hidden or removed.
+- Final workflow run `49020340694` on exact HEAD `774b10b18a349ebaa4025c3ebc797a19695a52dc` completed SUCCESS. Node 22 job `150780202035`: 11 passed, 0 failed, 0 skipped. Node 24 job `150780202370`: 11 passed, 0 failed, 0 skipped. Syntax-check and parser regression steps both passed.
+- This remains parser-only research work: no HTTP transport, no endpoint request, no account-plan inference, no quota attribution, no DSH registration, no Android build/install, and no live generation.
+- Следующий шаг: inspect DSH's actual engine/provider integration seam and continue the controlling ChatGPT execution plan. The anonymous endpoint is not registered without an established non-impersonating server contract.
