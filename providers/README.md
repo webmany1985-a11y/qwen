@@ -4,6 +4,7 @@
 
 ## Папки
 - [ChatGPT](chatgpt/README.md)
+  - Anonymous Android protocol parser: [research-only](chatgpt-anon/README.md); not registered as a live provider.
 - [Gemini](gemini/README.md)
 - [Qwen Chat](qwen-chat/README.md)
 - [Claude](claude/README.md)
