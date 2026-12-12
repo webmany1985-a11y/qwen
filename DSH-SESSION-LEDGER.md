@@ -2023,3 +2023,15 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Side effect: same path filter also started read-only compaction inspection workflow #135, run `48931689365`, job `150495246705`. Inspected `.github/workflows/compaction-package-inspect.yml`: permissions are contents:read and steps perform checkout, package tests and source inspection only. No project write or device action. Future build triggers should use inbox path to avoid this workflow.
 - No APK install, OAuth attempt, or device/account/settings changes.
 - Next: poll #887 and #135; verify APK hash and single-attempt package guard; record final evidence.
+
+
+## 2026-12-12T04:39:09Z — #887 test gates and integrated source artifact
+
+- Branch HEAD before this entry: `24b18deb4f3c68bf348ff6455ba5aca31e5bc203`; #887 source SHA: `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`.
+- #887 run `48931689382`, job `150495246561`: 114 patches, SIWC error mapping guard, ARB/XML, Node 22 OAuth/SIWC, Node 24.22.1 OAuth/SIWC, unified diagnostics, Russian localization/regression all success. Qwen-specific tests skipped by workflow flag. Exact counts not yet retrieved.
+- Source artifact ID `16597574598`, name `dsh-go-russian-upstream-integrated`, size 456,970,018 bytes, digest `sha256:660d2973b8240ebf94eda25f0740e40967e8e835f95154423796ab36748bb092`.
+- Runtime build step 27 in progress; APK/hash/package guards/artifact not yet confirmed.
+- Active job-log retrieval failed twice with exact GitHub API 404 `BlobNotFound` at 04:37:51Z and 04:38:07Z; do not retry unchanged until job finishes.
+- Read-only compaction workflow #135 run `48931689365` completed SUCCESS; no source or device changes.
+- No device installation, OAuth attempt, or account/settings changes.
+- Next: poll #887 to final package verification and artifact upload.
