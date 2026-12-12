@@ -22,3 +22,9 @@
 ChatGPT — единственная активная цель. Не начинать другие provider до закрытия ChatGPT. Codex не использовать как замену ChatGPT и не расходовать его квоту.
 
 Новые действия записывать в [PROGRESS.md](PROGRESS.md).
+
+
+## Текущее уточнение — 2026-12-12
+
+- [Closeout текущего Free account и границ доказательств](../../docs/session-log/2026-12-12-chatgpt-current-account-closeout.md)
+- Free plan inference через текущий SIWC route заблокирован для показанного аккаунта; paid Plus/Pro inference не проверен. ChatGPT не объявлен готовым.
