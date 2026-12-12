@@ -80,6 +80,16 @@ test('SSE reader handles split UTF-8, CRLF, event labels and [DONE]', async () =
   assert.deepEqual(frames, [{ event: 'delta', data: '{"text":"café"}' }]);
 });
 
+test('SSE reader accepts bare CR and CRLF split across chunks', async () => {
+  const chunks = ['event: bare\\rdata: one\\r\\r', 'event: split\\r', '\ndata: two\\r\\n\\r\\n'];
+  const frames = [];
+  for await (const frame of readSse(chunks)) frames.push(frame);
+  assert.deepEqual(frames, [
+    { event: 'bare', data: 'one' },
+    { event: 'split', data: 'two' },
+  ]);
+});
+
 test('JSON frame reader ignores malformed and non-object frames', async () => {
   const chunks = ['data: nope\n\ndata: []\n\ndata: {"ok":true}\n\n'];
   const frames = [];
