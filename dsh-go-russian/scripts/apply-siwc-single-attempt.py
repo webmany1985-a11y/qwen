@@ -47,10 +47,9 @@ replace_once(
 replace_once(
     oauth,
     """function redirectReply(res, url) {
+  // Use native HTTP redirect so browser navigation does not depend on page scripts.
   reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
-}
-
-""",
+}""",
     "",
     "remove same-tab retry redirect helper",
 )
