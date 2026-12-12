@@ -69,3 +69,10 @@ This commit will run one read-only model-catalog GET using DSH identity only. No
 
 
 Generation probe trigger: one POST only, DSH identity only, no retry. Workflow commit marker: `[runtime-only] [chatgpt-anon-generation-probe]`.
+
+
+## 2026-12-12T21:06:10Z — generation probe workflow and Dart status-constant correction
+
+- Before the queued runtime-only run compiled, reviewed the current Dart `dart:io HttpStatus` API and found the new 413 branch used `payloadTooLarge`, which is not the `dart:io` constant name. Corrected it to `HttpStatus.requestEntityTooLarge` (Dart's 413 constant). Source commit `9a16766363b153f61d22ccb0a56b098839c98e4f`; read-back matched.
+- The first generation-probe run `49026033285` is queued on pre-correction SHA `d735452946af8be89e2903edfdde51190a9d6ecc`; it cannot contain this correction. Preserve its outcome as a separate validation attempt. A fresh runtime-only workflow is triggered from this commit to compile the corrected source and execute the single POST probe.
+- The generation probe sends one fixed, harmless text request with DSH UUID identity only; it does not use account credentials or official app identity/attestation headers and has no retry. It may consume one anonymous endpoint turn. A 403/429 or other rejection is surfaced as-is; no bypass is attempted.
