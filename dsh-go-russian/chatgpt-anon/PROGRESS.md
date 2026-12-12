@@ -66,3 +66,6 @@ This commit will run one read-only model-catalog GET using DSH identity only. No
 - Existing follow-up commit `87aed99a6f30b1abce994f03c6847f28cc1b8aaa` changed `timezone_offset_min` from hard-coded zero to the device's current offset; this change was after the successful catalogue probe and is included in the next CI run.
 - Current branch HEAD before the next trigger commit: `7ab3b1c149569fb0f7d049e92ded3a553445c4b3`. The generation probe has not yet run. No APK installed and no device/account/network/VPN/timezone settings changed. No Codex usage.
 - Next: trigger a fresh runtime-only workflow containing `[chatgpt-anon-generation-probe]`; inspect actual POST status and stream. A 200 catalog response is not evidence that POST inference is allowed. If POST is rejected, preserve the exact status/category and stop without impersonation or retry.
+
+
+Generation probe trigger: one POST only, DSH identity only, no retry. Workflow commit marker: `[runtime-only] [chatgpt-anon-generation-probe]`.
