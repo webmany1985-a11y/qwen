@@ -2449,3 +2449,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Existing follow-up commit `87aed99a6f30b1abce994f03c6847f28cc1b8aaa` changed `timezone_offset_min` from hard-coded zero to the device's current offset; this change was after the successful catalogue probe and is included in the next CI run.
 - Current branch HEAD before the next trigger commit: `7ab3b1c149569fb0f7d049e92ded3a553445c4b3`. The generation probe has not yet run. No APK installed and no device/account/network/VPN/timezone settings changed. No Codex usage.
 - Next: trigger a fresh runtime-only workflow containing `[chatgpt-anon-generation-probe]`; inspect actual POST status and stream. A 200 catalog response is not evidence that POST inference is allowed. If POST is rejected, preserve the exact status/category and stop without impersonation or retry.
+
+
+## 2026-12-12T21:06:10Z — generation probe workflow and Dart status-constant correction
+
+- Before the queued runtime-only run compiled, reviewed the current Dart `dart:io HttpStatus` API and found the new 413 branch used `payloadTooLarge`, which is not the `dart:io` constant name. Corrected it to `HttpStatus.requestEntityTooLarge` (Dart's 413 constant). Source commit `9a16766363b153f61d22ccb0a56b098839c98e4f`; read-back matched.
+- The first generation-probe run `49026033285` is queued on pre-correction SHA `d735452946af8be89e2903edfdde51190a9d6ecc`; it cannot contain this correction. Preserve its outcome as a separate validation attempt. A fresh runtime-only workflow is triggered from this commit to compile the corrected source and execute the single POST probe.
+- The generation probe sends one fixed, harmless text request with DSH UUID identity only; it does not use account credentials or official app identity/attestation headers and has no retry. It may consume one anonymous endpoint turn. A 403/429 or other rejection is surfaced as-is; no bypass is attempted.
