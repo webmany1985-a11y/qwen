@@ -24,6 +24,7 @@ Future<void> main() async {
       prompt: 'Reply with exactly: DSH anonymous generation probe passed.',
       abortTrigger: Completer<void>().future,
     ).timeout(const Duration(seconds: 120))) {
+      if (event.isReset) output.clear();
       if (event.text.isNotEmpty) output.write(event.text);
       if (event.actualModel != null && event.actualModel != model.id) {
         stdout.writeln('resolved_model=' + event.actualModel!);
