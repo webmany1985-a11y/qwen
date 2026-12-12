@@ -1,0 +1,372 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show ChangeNotifierProvider;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../state/providers_state.dart';
+import 'chatgpt_anon_client.dart';
+import 'chatgpt_anon_protocol.dart';
+
+final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
+
+/// Local OpenAI Chat Completions bridge for the anonymous Android endpoint.
+/// It uses a DSH-owned device id and never impersonates the official Android
+/// package or manufactures a Play Integrity result.
+class ChatGptAnonRuntime extends ChangeNotifier {
+  ChatGptAnonRuntime(this._ref);
+  final Ref _ref;
+
+  HttpServer? _server;
+  StreamSubscription<HttpRequest>? _subscription;
+  ChatGptAnonClient? _client;
+  String? _deviceId;
+  String? _localKey;
+  String? _providerId;
+  int? _port;
+  List<ChatGptAnonModel> _models = const [];
+  Map<String, dynamic>? _limits;
+  bool _active = false;
+  bool _starting = false;
+  bool _providerEnabled = false;
+  int _activeRequests = 0;
+  String? _error;
+
+  bool get isActive => _active;
+  bool get isStarting => _starting;
+  bool get providerEnabled => _providerEnabled;
+  int get activeRequests => _activeRequests;
+  int? get port => _port;
+  String? get error => _error;
+  List<ChatGptAnonModel> get models => List.unmodifiable(_models);
+  Map<String, dynamic>? get limitsSnapshot => _limits == null ? null : Map<String, dynamic>.from(_limits!);
+
+  String get statusLabel {
+    if (_starting) return 'Подключение к ChatGPT anonymous…';
+    if (!_active) return 'Не запущено';
+    if (_error case final error? when error.isNotEmpty) return error;
+    if (_providerEnabled) return 'Подключено к локальному DSH engine';
+    return 'Модели получены; осталось включить маршрут DSH';
+  }
+
+  Future<void> start() async {
+    if (_active) return;
+    if (_starting) throw StateError('ChatGPT anonymous bridge is already starting.');
+    final backend = _ref.read(providerBackendProvider);
+    if (backend == null || !backend.isLocal) {
+      throw StateError('ChatGPT anonymous bridge requires the local DSH engine.');
+    }
+    _starting = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      _deviceId = preferences.getString('chatgpt_anon_device_id');
+      if (_deviceId == null || _deviceId!.length < 16) {
+        _deviceId = ChatGptAnonProtocol.newDeviceId();
+        await preferences.setString('chatgpt_anon_device_id', _deviceId!);
+      }
+      _localKey = ChatGptAnonProtocol.newLocalKey();
+      _client = ChatGptAnonClient();
+      // This is a real model-list request, not an assumed/static catalogue.
+      // An honest-client rejection is surfaced and never bypassed.
+      _models = await _client!.models(_deviceId!);
+      if (_models.isEmpty) throw const ChatGptAnonProtocolException('empty_catalog', 'anonymous endpoint returned no models');
+      _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      _port = _server!.port;
+      _subscription = _server!.listen(
+        (request) => unawaited(_handleRequest(request)),
+        onError: (Object error) { _error = 'Локальный ChatGPT bridge: $error'; notifyListeners(); },
+      );
+      _active = true;
+    } catch (error) {
+      await _stopServer();
+      _error = _describeError(error);
+      rethrow;
+    } finally {
+      _starting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> refreshLimits() async {
+    final client = _client;
+    final deviceId = _deviceId;
+    if (client == null || deviceId == null) throw StateError('ChatGPT anonymous bridge is not running.');
+    try {
+      _limits = await client.limits(deviceId);
+      _error = null;
+    } catch (error) {
+      _error = _describeError(error);
+      rethrow;
+    }
+    notifyListeners();
+  }
+
+  Future<void> enableProvider() async {
+    if (!_active) await start();
+    final backend = _ref.read(providerBackendProvider);
+    if (backend == null || !backend.isLocal) throw StateError('Only the local DSH engine can use this loopback bridge.');
+    final snapshot = await _ref.read(customProvidersProvider.future);
+    await _saveProvider(existing: _findProvider(snapshot));
+  }
+
+  Future<void> _saveProvider({CustomProvider? existing}) async {
+    final port = _port;
+    final key = _localKey;
+    if (port == null || key == null) throw StateError('Local ChatGPT bridge has not started.');
+    final specs = [
+      for (final model in _models)
+        ProviderModelSpec(
+          id: model.id,
+          name: model.name == model.id ? null : model.name,
+          contextWindow: model.contextWindow,
+          input: const ['text'],
+        ),
+    ];
+    final actions = _ref.read(providerActionsProvider);
+    final id = await actions.save(
+      ProviderDraft(
+        name: 'ChatGPT Anonymous (DSH)',
+        api: ProviderApi.openaiCompletions,
+        baseUrl: 'http://127.0.0.1:$port/v1',
+        apiKey: key,
+        models: specs,
+      ),
+      existing: existing,
+    );
+    _ref.invalidate(customProvidersProvider);
+    final snapshot = await _ref.read(customProvidersProvider.future);
+    final provider = snapshot?.byId(id);
+    if (provider == null) throw StateError('DSH did not return the ChatGPT anonymous route.');
+    final count = await actions.test(provider);
+    if (count < 1) throw StateError('Local ChatGPT anonymous bridge returned no models to DSH.');
+    _providerId = id;
+    _providerEnabled = true;
+    _error = null;
+    notifyListeners();
+  }
+
+  Future<void> restoreIfConfigured() async {
+    if (_active || _starting) return;
+    final backend = _ref.read(providerBackendProvider);
+    if (backend == null || !backend.isLocal) return;
+    try {
+      final snapshot = await _ref.read(customProvidersProvider.future);
+      final existing = _findProvider(snapshot);
+      if (existing == null) return;
+      await start();
+      await _saveProvider(existing: existing);
+    } catch (error) {
+      _error = 'Не удалось восстановить ChatGPT Anonymous: ' + _describeError(error);
+      notifyListeners();
+    }
+  }
+
+  Future<void> disableProvider() async {
+    final snapshot = await _ref.read(customProvidersProvider.future);
+    final existing = _findProvider(snapshot);
+    if (existing != null) await _ref.read(providerActionsProvider).delete(existing);
+    _providerEnabled = false;
+    _providerId = null;
+    await _stopServer();
+    notifyListeners();
+  }
+
+  CustomProvider? _findProvider(ProvidersSnapshot? snapshot) {
+    if (snapshot == null) return null;
+    for (final provider in snapshot.providers) {
+      if (provider.displayName == 'ChatGPT Anonymous (DSH)') return provider;
+    }
+    return null;
+  }
+
+  Future<void> _handleRequest(HttpRequest request) async {
+    final response = request.response;
+    try {
+      if (request.method == 'OPTIONS') {
+        response.statusCode = HttpStatus.noContent;
+        response.headers.set('Access-Control-Allow-Origin', 'http://127.0.0.1');
+        response.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+        response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        await response.close();
+        return;
+      }
+      if (request.method == 'GET' && request.uri.path == '/health') {
+        await _sendJson(response, HttpStatus.ok, {'status': _active ? 'ready' : 'stopped', 'models': _models.length, 'active_requests': _activeRequests});
+        return;
+      }
+      if (!ChatGptAnonProtocol.authorized(request.headers.value(HttpHeaders.authorizationHeader), _localKey ?? '')) {
+        await _sendJson(response, HttpStatus.unauthorized, {'error': {'message': 'Local ChatGPT bridge authorization failed.'}});
+        return;
+      }
+      if (request.method == 'GET' && request.uri.path == '/v1/models') {
+        await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.modelsResponse(_models));
+        return;
+      }
+      if (request.method == 'POST' && request.uri.path == '/v1/chat/completions') {
+        await _handleChat(request);
+        return;
+      }
+      await _sendJson(response, HttpStatus.notFound, {'error': {'message': 'Unknown local ChatGPT bridge route.'}});
+    } catch (error) {
+      try { await _sendJson(response, HttpStatus.internalServerError, {'error': {'message': _describeError(error)}}); } catch (_) {}
+    }
+  }
+
+  Future<void> _handleChat(HttpRequest request) async {
+    final response = request.response;
+    Map<String, dynamic> body;
+    try {
+      if (request.contentLength > 2 * 1024 * 1024) throw const FormatException('request body exceeds 2 MiB');
+      final raw = await utf8.decoder.bind(request).join();
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) throw const FormatException('request body must be an object');
+      body = Map<String, dynamic>.from(decoded);
+    } catch (error) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'Invalid chat request: $error'}});
+      return;
+    }
+
+    final String prompt;
+    final responseFormat = body['response_format'];
+    try {
+      final messages = ChatGptAnonProtocol.normalizeMessages(body['messages']);
+      prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
+          ? messages + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
+          : messages;
+    } catch (error) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});
+      return;
+    }
+    final tools = body['tools'];
+    final toolChoice = body['tool_choice'];
+    if ((tools is List && tools.isNotEmpty) || (toolChoice != null && toolChoice != 'none') ||
+        (responseFormat != null && !(responseFormat is Map && responseFormat['type'] == 'json_object'))) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; function tools and this response_format are not supported.'}});
+      return;
+    }
+    final model = body['model'] is String ? body['model'] as String : 'auto';
+    if (model != 'auto' && !_models.any((entry) => entry.id == model)) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'Unknown ChatGPT anonymous model: ' + model}});
+      return;
+    }
+    final client = _client;
+    final deviceId = _deviceId;
+    if (client == null || deviceId == null) {
+      await _sendJson(response, HttpStatus.serviceUnavailable, {'error': {'message': 'ChatGPT anonymous bridge is not active.'}});
+      return;
+    }
+
+    final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
+    final streamMode = body['stream'] == true;
+    final abort = Completer<void>();
+    var responseStarted = false;
+    var output = '';
+    var actualModel = model;
+    _activeRequests++;
+    notifyListeners();
+    unawaited(response.done.then<void>((_) {}, onError: (Object _) {
+      if (!abort.isCompleted) abort.complete();
+    }));
+    try {
+      if (streamMode) {
+        response.statusCode = HttpStatus.ok;
+        response.headers.contentType = ContentType('text', 'event-stream', charset: 'utf-8');
+        response.headers.set('Cache-Control', 'no-cache');
+        response.headers.set('Connection', 'keep-alive');
+        response.bufferOutput = false;
+        responseStarted = true;
+        response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: model, delta: const {'role': 'assistant'})));
+        await response.flush();
+      }
+      await for (final event in client.send(deviceId: deviceId, model: model, prompt: prompt, abortTrigger: abort.future)) {
+        if (event.actualModel != null) actualModel = event.actualModel!;
+        if (event.isReset) {
+          if (output.isNotEmpty) throw const ChatGptAnonProtocolException('response_rewritten', 'upstream rewrote already-streamed text; OpenAI deltas cannot retract prior tokens');
+          output = event.text;
+          if (streamMode && output.isNotEmpty) {
+            response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': output})));
+            await response.flush();
+          }
+        } else if (event.text.isNotEmpty) {
+          output += event.text;
+          if (streamMode) {
+            response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': event.text})));
+            await response.flush();
+          }
+        }
+      }
+      if (output.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'ChatGPT anonymous returned no assistant text');
+      if (streamMode) {
+        response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: const {}, finishReason: 'stop')));
+        response.write('data: [DONE]\n\n');
+        await response.close();
+        responseStarted = true;
+      } else {
+        await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output));
+      }
+    } catch (error) {
+      if (!abort.isCompleted) abort.complete();
+      if (streamMode && responseStarted) {
+        try {
+          response.write(ChatGptAnonProtocol.sseFrame({'error': {'message': _describeError(error)}}));
+          response.write('data: [DONE]\n\n');
+          await response.close();
+        } catch (_) {}
+      } else if (!responseStarted) {
+        final status = error is ChatGptAnonHttpException ? switch (error.status) {
+          401 => HttpStatus.unauthorized,
+          403 => HttpStatus.forbidden,
+          429 => HttpStatus.tooManyRequests,
+          422 => HttpStatus.badRequest,
+          _ => HttpStatus.badGateway,
+        } : HttpStatus.badGateway;
+        try { await _sendJson(response, status, {'error': {'message': _describeError(error)}}); } catch (_) {}
+      }
+    } finally {
+      if (!abort.isCompleted) abort.complete();
+      _activeRequests--;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _sendJson(HttpResponse response, int status, Object body) async {
+    response.statusCode = status;
+    response.headers.contentType = ContentType.json;
+    response.write(jsonEncode(body));
+    await response.close();
+  }
+
+  String _describeError(Object error) {
+    if (error is ChatGptAnonHttpException) {
+      if (error.status == 403) return 'Endpoint rejected the honest DSH client (HTTP 403). No official-app identity or attestation spoofing is attempted. ' + error.detail;
+      if (error.status == 429) return 'Anonymous endpoint rate limit (HTTP 429). ' + error.detail;
+      return 'Anonymous endpoint HTTP ' + error.status.toString() + ' (' + error.code + '). ' + error.detail;
+    }
+    if (error is ChatGptAnonProtocolException) return error.code + ': ' + error.message;
+    return error.toString();
+  }
+
+  Future<void> _stopServer() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    await _server?.close(force: true);
+    _server = null;
+    _port = null;
+    _localKey = null;
+    _active = false;
+    _client?.close();
+    _client = null;
+  }
+
+  @override
+  void dispose() {
+    unawaited(_stopServer());
+    super.dispose();
+  }
+}
