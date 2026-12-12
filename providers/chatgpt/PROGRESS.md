@@ -470,3 +470,13 @@ The first runtime build completed, but the added contract test initially failed 
 - После этих двух попыток в журнале ещё 7 browser authorization starts с notification_delivered и manual_prompt_pending, но без callback_state_accepted и без token_exchange_started: `e1d5c3cf-0af5-44e4-8610-aae0311395b4`, `8ff34429-ba35-465c-ab7a-0419909a903d`, `834f804b-1535-4fe7-b177-045702b80731`, `14144bd3-b5e2-4fd1-ba2a-096a107d3952`, `4eedd3c2-28d9-4907-ba58-a559c0853629`, `15af68b7-7d3b-4712-8f40-0891860d4805`, `aab075ae-e3e8-4aba-9fdd-aa2a3deb6a33`. Пять из них имеют state fingerprint. Их нельзя считать token exchange failures.
 - Дополнительно: workflow #884 failed на transform step из-за несовпадения anchor для удаления `redirectReply` (в исходном helper был комментарий о native HTTP redirect). Исправлено в commit `0156454fb1cb5e6af55327d95db7117e72b8b1e3`; следующий run #886 на SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` выполняет повторную проверку; на момент записи дошёл до unified provider diagnostics regression tests.
 - Теперь transform убирает также held HTTP response, redirect helper, второй notify branch и retry-only browser state, восстанавливая immediate HTTP 200 на первом callback. Итог #886 ещё не подтверждён.
+
+
+## 2026-12-12T04:09:14Z — полное удаление retry callback lifecycle подтверждено CI #886
+
+- Workflow #886: run `48928882686`, job `150485977939`, source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`, conclusion SUCCESS.
+- Transform output: `SIWC_SINGLE_ATTEMPT_OK; one initial callback is acknowledged immediately and exchanged once.` Static source checks подтвердили отсутствие `redirectReply`, `heldResponse`, `canRedirect()`, `callback_retry_redirect`, `callback_retry_page_sent`, `callback_retry_response_finished`, `callback_response_disconnected`, бесконечного retry loop и повторного `selected ??= { clientId }`.
+- В callback handler восстановлен немедленный HTTP 200 `Authorization response received. Return to the app.`; второй notify/authorize branch удалён; при первом invalid_grant token exchange завершается и ошибка surfaced.
+- Node 22 OAuth/SIWC suite: 89 tests, 88 passed, 0 failed, 1 skipped. Node 24.22.1 OAuth/SIWC suite: step success. Flutter diagnostics: 24 passed. Russian localization/regression: 131 passed.
+- Tests-only: build/runtime/APK/package/artifact steps skipped. Новый APK не создан. Это source/test confirmation, не проверка на Android и не исправление серверного invalid_grant.
+- #884 был неудачным из-за helper anchor с комментарием; исправление подтверждено #886. Не повторять старую ошибку.
