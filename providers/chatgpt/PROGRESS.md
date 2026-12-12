@@ -433,3 +433,29 @@ The first runtime build completed, but the added contract test initially failed 
 - Tests-only CI нового transform ещё не запускался. #876 — старый build на SHA `60aa058b5d10ec7e0de6ac97711408feddd36210`, не подтверждает one-shot изменения; APK не устанавливался. Попытка чтения job logs #876 вернула 404 `BlobNotFound`.
 - Детальная append-only запись: `docs/session-log/2026-12-12-chatgpt-single-attempt-diagnostic.md`.
 - Следующий шаг: запустить `[siwc-tests]` на новом HEAD и проверить Node 22/24, Flutter и transform guards; не собирать новый APK до зелёных тестов и установленного дефекта.
+
+
+## 2026-12-12T04:03:36Z — SIWC one-attempt transform подтверждён tests-only CI #880
+
+- Workflow #880: run `48928297711`, job `150484062000`, source SHA `d06d0b46b1bd2b5dd81b13ea2c8b5c16fa7ecf31`, conclusion SUCCESS.
+- Transform output: `SIWC_SINGLE_ATTEMPT_OK; initial callback is exchanged once and invalid_grant is surfaced.` Static source guard подтвердил отсутствие unbounded retry loop, `token_exchange_invalid_grant_retry` и `selected ??= { clientId }`.
+- Node 22 OAuth/SIWC suite: 89 tests, 88 passed, 0 failed, 1 skipped.
+- Node 24.22.1 OAuth/SIWC suite: 89 tests, 88 passed, 0 failed, 1 skipped.
+- Flutter diagnostics bundle: 24 tests passed. Russian localization/regression suite: 131 tests passed.
+- Workflow #880 был tests-only: шаги integrated source upload, runtime/APK build, APK package checks и artifact upload skipped. Никакой новый APK не собран.
+- Это подтверждает source transform и regression tests, но не реальный token exchange на устройстве и не устранение серверного invalid_grant.
+
+## 2026-12-12T04:03:36Z — завершение старого workflow #876 (не использовать для проверки one-attempt)
+
+- Run `48926325227`, job `150477603812`, source SHA `60aa058b5d10ec7e0de6ac97711408feddd36210`, conclusion SUCCESS.
+- Release ARM64 APK build, Android runtime engine-upgrade tests, APK SHA verification, SIWC diagnostics package verification, old retry-navigation guard и artifact upload прошли.
+- APK: versionCode `12121144`, размер 229.3 MB, SHA-256 `32fce5222280430bda9b513d2e76c2ee83c74312ff4a4cf43fcc6333c4934712`. Artifact ID `16595679981`; artifact ZIP SHA-256 `ca2fd26b5d87496bdcd03ee72a1a625e4760bf28ddf459a611b657a099904663`.
+- В APK #876 подтверждён прежний retry handler (внутренний helper SHA `611785fc4466a55c4252d2a1d59510b707a57be5fdcf4583baf32c1b0f5730dd`). Это сборка до commit `a567e2a...`; не устанавливать и не использовать для проверки нового one-attempt поведения.
+- Direct release publish был skipped. Установка на телефон не выполнялась.
+
+## 2026-12-12T04:03:36Z — read-only archive extraction follow-up
+
+- Task `dsh-siwc-log-correlation-readonly-20261212-0401` завершился ok и подтвердил тот же самый свежий архив #862, mtime `2026-12-11 21:17:47.859 +0300`, SHA-256 `0b629700979912afeaa1af8ea364199b419c00d7bad801a486d36e521053b471`; однако grep по `engine.log` вернул 0 событий — неверно выбран источник событий.
+- Task `dsh-siwc-app-evidence-events-readonly-20261212-0403` также не нашёл SIWC markers в `app-evidence.json`. Причина пока не установлена; это ошибки извлечения, не изменение архива.
+- Запущен task `dsh-siwc-all-archive-members-marker-scan-readonly-20261212-0404` для поиска event markers во всех JSON members. Он read-only, не запускает OAuth и не меняет устройство.
+- Уже подтверждённые два request IDs первоначальных token exchange остаются `ba4d585a` и `d7864518`; точная причина `invalid_grant` не установлена.
