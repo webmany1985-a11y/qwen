@@ -421,3 +421,15 @@ The first runtime build completed, but the added contract test initially failed 
 - Это не ошибка Kotlin/исходников DSH и не доказательство проблемы авторизации: Gradle не смог получить metadata для транзитивной версии BouncyCastle. Existing Gradle init script принудительно фиксировал только `bcutil-jdk15to18:1.81`, но не `bcprov`; mirror probe также не включал bcprov.
 - Точечная коррекция workflow внесена commit `60aa058b5d10ec7e0de6ac97711408feddd36210`: зафиксирован `bcprov-jdk15to18:1.81` вместе с bcutil, чтобы избежать dynamic range metadata lookup; в Maven mirror preflight добавлена проверка POM/JAR bcprov 1.81. Это техническая мера, ещё не подтверждённая новой сборкой.
 - Новый запуск diagnostic APK workflow инициирован этим commit. Следующий шаг — проверить его CI, особенно bcprov mirror probe и release APK build; затем APK integrity, SIWC diagnostics и native HTTP 302 handler. Установки на телефон не было.
+
+
+## 2026-12-12T04:00:07Z — возврат к первоначальному SIWC token exchange, отключение автоматического retry
+
+- По свежему телефону архиву #862 подтверждено: два первоначальных callback были приняты, после каждого token exchange получил HTTP 400 `invalid_grant`. OpenAI request IDs: `ba4d585a`, `d7864518`. Причина ответа остаётся неизвестной; Free consent blocker не смешивать с этим 400.
+- Аудит pinned upstream показал: исходный `oauth.mjs` уже содержал автоматический цикл после `invalid_grant`; patch 0107 перевёл повтор на same-tab HTTP 302. Это отдельная recovery-механика, не часть первоначального callback.
+- Сверка request contract с текущим SIWC sign-in guide: issued `client_id`, code, verifier, исходный redirect URI и resource совпадают с ожидаемой структурой; явного source mismatch в этих параметрах не найдено. Фактический wire request на телефоне отдельно не захвачен.
+- Добавлен transform `dsh-go-russian/scripts/apply-siwc-single-attempt.py` (commit `a567e2afc4c4d1bb7cd4f62cddef3a9a86e25bbc`): ограничивает flow одной authorize попыткой, при первом invalid_grant возвращает ошибку, заменяет retry tests на one-shot/request-ID/state regressions.
+- Workflow source guard и invocation: commit `52d0bf7de3976cf6d5b022da3636cd9c1cb0f3bd`; packaged guard: `c3961141f538e6df93213ea3339ed78acbbcced4`. Текущий HEAD на момент записи: `c3961141f538e6df93213ea3339ed78acbbcced4`.
+- Tests-only CI нового transform ещё не запускался. #876 — старый build на SHA `60aa058b5d10ec7e0de6ac97711408feddd36210`, не подтверждает one-shot изменения; APK не устанавливался. Попытка чтения job logs #876 вернула 404 `BlobNotFound`.
+- Детальная append-only запись: `docs/session-log/2026-12-12-chatgpt-single-attempt-diagnostic.md`.
+- Следующий шаг: запустить `[siwc-tests]` на новом HEAD и проверить Node 22/24, Flutter и transform guards; не собирать новый APK до зелёных тестов и установленного дефекта.
