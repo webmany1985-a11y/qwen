@@ -137,3 +137,15 @@ ChatGPT можно пометить завершённым только когд
 
 ## 6. Команда восстановления контекста
 > Продолжай строго по `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`. Активная цель — только ChatGPT. Сверь GitHub HEAD и session ledger, затем выполни следующий незакрытый этап. Не переходи к другим провайдерам.
+
+
+## 2026-12-12T20:19:47.977Z — ChatGPT current Free-account route closeout
+
+- Detailed closeout: `docs/session-log/2026-12-12-chatgpt-current-account-closeout.md` (created in commit `c8c99dc3f6b4453c0a5a245da1f2921c9a6e3251`).
+- Current Free account evidence: 11-Dec screenshots show Free and the plan-use consent unavailable/Continue disabled. SIWC identity scopes and plan-use scopes are separate. Free identity-only is not plan inference.
+- Phone evidence: `dsh-post-899-chatgpt-success-markers-20261212-1008.json` reports zero token_exchange_succeeded, identity_verified, grant_saved, model_catalog_loaded, generation_started and generation_succeeded markers in the captured log. The 15:00:59Z fast diagnostic reports 23 auth attempts, 12 token-exchange starts, 3 region-not-supported, 9 token-exchange failures and 20 timeouts. These are aggregate markers, not one root cause.
+- The two 11-Dec `invalid_grant` exchanges remain unclassified (request IDs `ba4d585a-f8c9-4c80-ac49-876a9ab3389c`, `d7864518-c2e9-4c52-94f4-ed92cd9e5123`). Do not attribute them to Free eligibility or conflate them with later region/timeout failures.
+- SIWC tests-only run `49010659142` on `9ca4e823b652ca5bc08d272d80cd6dc873ff74c3`: SUCCESS; Node 22 and 24.22.1 each 89 tests, 88 pass, 0 fail, 1 skipped; provider diagnostics 48 pass; Flutter/localization and host auth bridge smoke steps succeeded. Compare to current HEAD showed no subsequent SIWC patch/script/workflow source changes.
+- Diagnostic APK run `49011017735` built and uploaded an artifact; no phone installation or device/account/network/VPN/timezone change was performed.
+- ChatGPT status: Free plan inference **blocked by current account eligibility**; paid Plus/Pro live route **unverified**; real inference/streaming/cancel/session/quota **not confirmed**. ChatGPT is not marked ready. The current Free route is closed to a clear blocker; next provider by approved sequence is Gemini, then Qwen Chat.
+- Anonymous endpoint remains parser-only research; no transport, endpoint request, static attestation spoof, provider registration or live generation.
