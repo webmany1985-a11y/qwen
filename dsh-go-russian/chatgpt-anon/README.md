@@ -26,9 +26,11 @@ This is the next integration layer after the isolated Node protocol parser, tran
 
 ## Status and limitations
 
-This code has not yet passed Flutter CI or a real endpoint request. The runtime deliberately fails if the endpoint rejects DSH's honest identity. It does not attempt to bypass attestation or anti-abuse checks. The upstream model catalogue, quota and actual inference are unknown until a non-impersonating request succeeds. The app integration is source-only until the workflow applies it and the resulting tests pass; no APK has been installed.
+This integration passed its first runtime-only Flutter/ARM64 CI run (49025020789). The opt-in model-list GET returned HTTP 200 with five models from the GitHub runner. This does not yet prove POST inference, streaming, quota attribution or Android-device operation. The runtime deliberately fails if the endpoint rejects DSH's honest identity; it does not bypass attestation or anti-abuse checks. No APK has been installed.
 
 
 ## Read-only endpoint probe
 
-The one-shot tool chatgpt_anon_live_probe.dart performs exactly one GET to /backend-anon/models with a freshly generated DSH UUID. It is installed into app/tool by the installer and can be run only through the opt-in workflow marker [chatgpt-anon-live-probe]. It does not POST a conversation, consume inference quota, or send official app identity/attestation fields. The probe's HTTP result is the next required evidence before any live-generation claim.
+The one-shot `chatgpt_anon_live_probe.dart` performs exactly one GET to `/backend-anon/models` with a freshly generated DSH UUID. It runs only with `[chatgpt-anon-live-probe]`. CI run `49025020789` returned HTTP 200 and five models (`gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`) from the runner; this does not prove Android or inference access.
+
+The one-shot `chatgpt_anon_generation_probe.dart` sends a single short text prompt with DSH identity only. It runs only with `[chatgpt-anon-generation-probe]`, has no retry, and reports 403/429 distinctly. This can consume one anonymous inference request; it does not establish consumer account-plan quota attribution.
