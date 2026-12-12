@@ -505,3 +505,15 @@ The first runtime build completed, but the added contract test initially failed 
 ## 2026-12-12T04:11:40.219Z — checkpoint refreshed
 
 - Checkpoint updated in commit `d02603f1c0a80f14505431ac680ce339a61fb1ce`; it now distinguishes last tested source SHA from later documentation-only HEAD changes and instructs the next session to fetch the live branch HEAD.
+
+
+## 2026-12-12T04:36:50Z — запуск side-by-side APK с однократным первоначальным SIWC flow
+
+- Проверенный live branch HEAD перед запуском: `97a59a14489757b3b8338b96f9970c9d6a6d4d4e`; текущий trigger commit: `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`.
+- Compare от последнего успешно протестированного source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` до trigger commit подтвердил только документационные изменения и новый trigger-файл; SIWC source/workflow не менялись после #886.
+- CI #886 (run `48928882686`, job `150485977939`) остаётся последней source validation: SUCCESS; Node 22 88 passed/0 failed/1 skipped из 89; Node 24 OAuth/SIWC step success; Flutter diagnostics 24 passed; Russian localization/regression 131 passed. Он не собирал APK.
+- Создан `dsh-go-russian/tests/chatgpt-single-attempt-diagnostic.trigger`; commit message содержит `[diagnostic-apk]`. Запущен workflow #887, run `48931689382`, job `150495246561`, source SHA `9f91a2677d13a2af590b049cdd2dbe3b8f2ed505`. На первом poll выполнялся checkout pinned DSH source; сборка, SHA и package guards ещё не завершены.
+- Неожиданный побочный запуск: compaction inspection workflow #135, run `48931689365`, job `150495246705`. Причина: trigger-файл в `dsh-go-russian/tests/**` совпал с path filter второго workflow. Его workflow read-only (permissions contents:read; только checkout, тесты и inspection), исходники/артефакты проекта не меняет. Зафиксировано как ошибка выбора trigger path; в дальнейшем для main workflow использовать `dsh-go-russian/inbox/**`, чтобы не задевать compaction workflow.
+- Цель APK: проверить упакованный код с одним первоначальным callback и одним token exchange; retry lifecycle удалён. Не утверждать, что это исправляет серверный `invalid_grant`.
+- APK не устанавливался; новые OAuth попытки не выполнялись; телефон/аккаунт/настройки не менялись.
+- Следующий шаг: дождаться #887, проверить все тесты, APK SHA-256, SIWC diagnostics и single-attempt package guard; отдельно убедиться, что read-only compaction run #135 завершился без изменений.
