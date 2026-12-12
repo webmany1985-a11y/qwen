@@ -1967,3 +1967,14 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Read-only task 0401 выбрал правильный архив, но искал события в engine.log (0 matches); task 0403 искал в app-evidence.json (0 matches). Оба — неудачные попытки извлечения, архив не менялся. Task 0404 сканирует все members; ожидается ответ.
 - Phone archive #862 продолжает подтверждать два первичных callback и два HTTP 400 invalid_grant, request IDs `ba4d585a` и `d7864518`; server root cause неизвестен.
 - Никаких OAuth повторов, установок APK или изменений телефона/аккаунта/сети/региона не было.
+
+
+## 2026-12-12T04:08:14Z — точные SIWC event counts, request IDs и корреляция retry
+
+- Корректный read-only scan 0407: тот же ZIP #862, SHA-256 `0b629700979912afeaa1af8ea364199b419c00d7bad801a486d36e521053b471`. Точные timestamps в engine.log отсутствуют; mtime архива `2026-12-11 21:17:47.859 +0300`.
+- Event counts: 2 accepted state, 2 accepted code, 2 browser callbacks, 2 token exchanges, 2 HTTP 400 invalid_grant, 2 retry redirects/page sends/response finishes. Ни одного второго callback после retry redirect.
+- Attempt/request ID pairs: `0f1c679e-fe51-4d11-919d-7dabe3223cdc` → `ba4d585a-f8c9-4c80-ac49-876a9ab3389c`; `99e1f350-f19c-4c47-b3ed-3bf3fafb33c4` → `d7864518-c2e9-4c52-94f4-ed92cd9e5123`. В обоих случаях initial callback принят, token endpoint вернул 400 invalid_grant, reason unclassified.
+- Ещё 7 browser authorization starts не дошли до callback/token exchange; не считать их invalid_grant. Пять имели state fingerprint.
+- Ошибки extraction: task 0401 искал в engine.log неверным шаблоном; 0403 искал app-evidence; 0404 использовал неподдерживаемый unzip -Z1; 0406 сохранял весь log в shell variable и получил Argument list too long. Исправленный task 0407 использовал прямой pipeline и завершился ok. Все задачи read-only.
+- #884 transform failed: helper anchor не учитывал комментарий в redirectReply. Исправление commit `0156454fb1cb5e6af55327d95db7117e72b8b1e3`; #886 source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` в процессе, дошёл до unified provider diagnostics test.
+- Новая версия transform удаляет весь retry-only browser lifecycle и возвращает immediate HTTP 200 на первом callback; CI ещё не завершён.
