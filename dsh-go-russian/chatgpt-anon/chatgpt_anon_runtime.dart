@@ -279,7 +279,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (!abort.isCompleted) abort.complete();
     }));
     try {
-      if (streamMode) {
+      Future<void> beginStream() async {
+        if (responseStarted) return;
         response.statusCode = HttpStatus.ok;
         response.headers.contentType = ContentType('text', 'event-stream', charset: 'utf-8');
         response.headers.set('Cache-Control', 'no-cache');
@@ -295,12 +296,14 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           if (output.isNotEmpty) throw const ChatGptAnonProtocolException('response_rewritten', 'upstream rewrote already-streamed text; OpenAI deltas cannot retract prior tokens');
           output = event.text;
           if (streamMode && output.isNotEmpty) {
+            await beginStream();
             response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': output})));
             await response.flush();
           }
         } else if (event.text.isNotEmpty) {
           output += event.text;
           if (streamMode) {
+            await beginStream();
             response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': event.text})));
             await response.flush();
           }
