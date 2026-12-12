@@ -41,6 +41,113 @@ replace_once(
 )
 
 
+# The retry implementation also changed the first callback response lifecycle.
+# Restore the original immediate 200 response and remove the now-unneeded
+# same-tab redirect state entirely.
+replace_once(
+    oauth,
+    """function redirectReply(res, url) {
+  reply(res, 302, 'Continuing ChatGPT authorization.', { Location: url })
+}
+
+""",
+    "",
+    "remove same-tab retry redirect helper",
+)
+replace_once(
+    oauth,
+    "  let redirect, pending, heldResponse, opened = false, closed = false, manualUsed = false",
+    "  let redirect, pending, closed = false",
+    "remove retry-only browser session state",
+)
+replace_once(
+    oauth,
+    """      // Hold the response through token exchange so invalid_grant can redirect
+      // the same browser tab to a new authorization request.
+      heldResponse = res
+      res.once('close', () => {
+        if (!res.writableEnded && heldResponse === res) {
+          heldResponse = undefined
+          report('callback_response_disconnected')
+        }
+      })
+      current.resolve({""",
+    """      reply(res, 200, 'Authorization response received. Return to the app.')
+      current.resolve({""",
+    "restore immediate initial callback response",
+)
+replace_once(
+    oauth,
+    """      if (!opened) {
+        opened = true
+        const notified = (async () => {
+          try { await notify(url) } catch {
+            throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
+          }
+        })()
+        await waitFor(notified, attempt, failure)
+        report('notification_delivered')
+      } else {
+        const response = heldResponse
+        if (!response || manualUsed) {
+          pending = undefined
+          throw error('callback_unavailable', 'The previous browser response cannot be redirected.')
+        }
+        heldResponse = undefined
+        report('callback_retry_redirect')
+        response.once('finish', () => report('callback_retry_response_finished'))
+        redirectReply(response, url)
+        report('callback_retry_page_sent')
+      }""",
+    """      const notified = (async () => {
+        try { await notify(url) } catch {
+          throw error('notification_failed', 'The OpenAI sign-in URL could not be delivered.')
+        }
+      })()
+      await waitFor(notified, attempt, failure)
+      report('notification_delivered')""",
+    "remove second authorize navigation branch",
+)
+replace_once(
+    oauth,
+    "        manualUsed = true\n",
+    "",
+    "remove retry-only manual-used state",
+)
+replace_once(
+    oauth,
+    "    canRedirect() { return heldResponse !== undefined && !manualUsed },\n",
+    "",
+    "remove retry-only canRedirect API",
+)
+replace_once(
+    oauth,
+    """    finish(success) {
+      if (closed) return
+      closed = true
+      pending?.reject(cancelled())
+      pending = undefined
+      if (heldResponse) {
+        reply(
+          heldResponse,
+          200,
+          success ? 'Authorization completed. Return to the app.' : 'Authorization could not be completed. Return to the app.',
+        )
+        heldResponse = undefined
+      }
+      server.close()
+    },""",
+    """    finish() {
+      if (closed) return
+      closed = true
+      pending?.reject(cancelled())
+      pending = undefined
+      server.close()
+    },""",
+    "simplify browser session finish after immediate callback response",
+)
+
+
 def replace_test(source, old_name, replacement):
     pattern = r"(?ms)^test\('" + re.escape(old_name) + r"', async \(\) => \{\n.*?^\}\)\n"
     updated, count = re.subn(pattern, replacement.rstrip() + "\n", source, count=1)
@@ -50,6 +157,12 @@ def replace_test(source, old_name, replacement):
 
 
 source = tests.read_text(encoding="utf-8")
+
+source = replace_test(
+    source,
+    "a disconnected browser callback cannot receive a same-tab invalid_grant retry",
+    "test('the initial callback is acknowledged before token exchange completes and invalid_grant does not restart authorization', async () => {\n  const diagnostics = []\n  const auths = []\n  let callbackReply, releaseExchange, exchangeStartedResolve\n  const exchangeStarted = new Promise((resolve) => { exchangeStartedResolve = resolve })\n  const f = fixture({ exchange: () => {\n    exchangeStartedResolve()\n    return new Promise((resolve) => { releaseExchange = resolve })\n  } })\n  const flow = f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const auth = new URL(url)\n      auths.push(auth)\n      callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))\n    },\n  })\n  await exchangeStarted\n  const callbackResponse = await Promise.race([\n    callbackReply,\n    new Promise((_, reject) => setTimeout(() => reject(new Error('initial callback response remained held during token exchange')), 1_000)),\n  ])\n  assert.equal(callbackResponse.status, 200)\n  assert.equal(auths.length, 1)\n  releaseExchange(new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 }))\n  await assert.rejects(flow, { code: 'siwc_invalid_grant' })\n  assert.equal(auths.length, 1)\n  assert.ok(diagnostics.includes('token_exchange_failed_invalid_grant'))\n  assert.ok(!diagnostics.includes('token_exchange_invalid_grant_retry'))\n})",
+)
 
 source = replace_test(
     source,
@@ -176,12 +289,22 @@ tests.write_text(source, encoding="utf-8")
 oauth_source = oauth.read_text(encoding="utf-8")
 if oauth_source.count("for (let attempt = 0; attempt < 1; attempt++) {") != 1:
     raise SystemExit("SIWC must contain exactly one bounded authorization attempt")
-if "for (let attempt = 0; ; attempt++) {" in oauth_source:
-    raise SystemExit("unbounded SIWC authorization retry loop remains")
-if "report('token_exchange_invalid_grant_retry')" in oauth_source:
-    raise SystemExit("automatic invalid_grant retry diagnostic remains")
-if "selected ??= { clientId }" in oauth_source:
-    raise SystemExit("automatic retry still reuses the issued client ID")
+for forbidden in (
+    "for (let attempt = 0; ; attempt++) {",
+    "report('token_exchange_invalid_grant_retry')",
+    "selected ??= { clientId }",
+    "function redirectReply(res, url)",
+    "heldResponse",
+    "canRedirect()",
+    "callback_retry_redirect",
+    "callback_retry_page_sent",
+    "callback_retry_response_finished",
+    "callback_response_disconnected",
+):
+    if forbidden in oauth_source:
+        raise SystemExit(f"SIWC retry behavior must be absent: {forbidden}")
+if "reply(res, 200, 'Authorization response received. Return to the app.')" not in oauth_source:
+    raise SystemExit("initial callback must be acknowledged immediately with HTTP 200")
 if "report('token_exchange_failed_' + code)" not in oauth_source:
     raise SystemExit("initial token exchange failure is not surfaced")
-print("SIWC_SINGLE_ATTEMPT_OK; initial callback is exchanged once and invalid_grant is surfaced.")
+print("SIWC_SINGLE_ATTEMPT_OK; one initial callback is acknowledged immediately and exchanged once.")
