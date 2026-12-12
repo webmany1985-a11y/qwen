@@ -741,3 +741,12 @@ The first runtime build completed, but the added contract test initially failed 
 - Current source validation remains tests-only run `48960628389` at SHA `330eec108210a8876b289c195c44f41ace73959e`; region-specific adapter mapping is not packaged into a newer APK. Branch HEAD at journal append: `229a1de1da51c63f55f79f137e45476a8b9589ef`.
 - Fresh official docs: France is on the supported-country list; Belarus is absent. SIWC errors/recovery separately identifies missing direct-plan scope/declined consent, direct-route region admission 403, Responses entitlement/route errors and usage-limit errors. Last device egress evidence remains BY; current chat's coarse location estimate in France is not evidence of phone egress. Need a fresh read-only probe on the handset's ordinary network before another OAuth attempt.
 - No source logic change, OAuth attempt, support contact, APK install, or device/network/VPN/region/time setting change. Next: read-only handset egress probe; then one controlled attempt only if egress is supported. Independently secure a genuine Actions dispatch or normal push to package the tested region-error mapping.
+
+
+## 2026-12-12T11:24Z — current-source diagnostic APK run active
+
+- Push workflow run `48968179842`, job `150612664249`, source SHA `229a1de1da51c63f55f79f137e45476a8b9589ef` is now visible. Earlier immediate poll returned no run; later poll discovered it. Do not duplicate.
+- At last check: 7 steps successful; Flutter stable setup step #9 in progress; 37 steps pending; zero failed. Run includes current region-error transform and package verification gates.
+- Active-job log fetch failed with `404 BlobNotFound` at 11:22:32Z; job step summaries still accessible. Treat as log retrieval limitation, not workflow failure.
+- Official list includes France, not Belarus; SIWC docs separate plan scope, serving-region admission, route/eligibility and quota errors. Existing phone egress evidence is BY; coarse chat location does not verify handset egress.
+- No OAuth attempt or device/settings change. Next: poll run `48968179842` and independently verify its APK artifact when completed.
