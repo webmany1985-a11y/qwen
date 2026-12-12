@@ -168,7 +168,6 @@ export async function* readSse(chunks) {
   let ended = false;
 
   const consumeLine = function* (line) {
-    if (line.endsWith('\r')) line = line.slice(0, -1);
     if (line === '') {
       event = undefined;
       return;
@@ -187,21 +186,41 @@ export async function* readSse(chunks) {
     event = undefined;
   };
 
+  // Dart's LineSplitter accepts LF, CRLF and bare CR. Hold a CR at the end
+  // of a chunk until the next chunk tells us whether it begins CRLF.
+  const drainLines = function* (final = false) {
+    while (!ended) {
+      let boundary = -1;
+      for (let i = 0; i < buffer.length; i++) {
+        if (buffer[i] === '\\n' || buffer[i] === '\\r') {
+          if (buffer[i] === '\\r' && i === buffer.length - 1 && !final) return;
+          boundary = i;
+          break;
+        }
+      }
+      if (boundary === -1) break;
+      const line = buffer.slice(0, boundary);
+      const separatorLength = buffer[boundary] === '\\r' && buffer[boundary + 1] === '\\n' ? 2 : 1;
+      buffer = buffer.slice(boundary + separatorLength);
+      yield* consumeLine(line);
+    }
+    if (final && !ended && buffer.length > 0) {
+      const line = buffer;
+      buffer = '';
+      yield* consumeLine(line);
+    }
+  };
+
   for await (const chunk of chunks) {
     if (ended) break;
     buffer += typeof chunk === 'string'
       ? chunk
       : decoder.decode(chunk, { stream: true });
-    let newline;
-    while (!ended && (newline = buffer.indexOf('\n')) !== -1) {
-      const line = buffer.slice(0, newline);
-      buffer = buffer.slice(newline + 1);
-      yield* consumeLine(line);
-    }
+    yield* drainLines(false);
   }
   if (!ended) {
     buffer += decoder.decode();
-    if (buffer.length) yield* consumeLine(buffer);
+    yield* drainLines(true);
   }
 }
 
