@@ -887,6 +887,7 @@ jobs:
                   print(f"SIWC_DIAGNOSTICS_APK_OK {name} sha256={hashlib.sha256(data).hexdigest()}")
           PY
 
+      # Final APK gate: decode compiled Android binary XML with aapt; never grep raw AXML bytes.
       - name: Verify packaged ChatGPT single-attempt callback, app return, and token exchange
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
