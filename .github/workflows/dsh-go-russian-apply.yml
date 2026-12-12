@@ -182,6 +182,7 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-single-attempt.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-app-return.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
+          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-region-error.py"
           if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py" "$GITHUB_WORKSPACE/upstream"
