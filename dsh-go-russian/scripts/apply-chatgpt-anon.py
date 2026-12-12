@@ -19,6 +19,7 @@ copies = {
     'chatgpt_anon_page.dart': app / 'lib/ui/providers/chatgpt_anon_page.dart',
     'chatgpt_anon_protocol_test.dart': app / 'test/providers/chatgpt_anon_protocol_test.dart',
     'chatgpt_anon_runtime_test.dart': app / 'test/providers/chatgpt_anon_runtime_test.dart',
+    'chatgpt_anon_live_probe.dart': app / 'tool/chatgpt_anon_live_probe.dart',
 }
 for name, target in copies.items():
     src = source / name
