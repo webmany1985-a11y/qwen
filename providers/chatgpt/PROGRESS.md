@@ -789,3 +789,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Full routing output confirms `ip route get 1.1.1.1` via `tun0` (table `tun0`, source `172.16.0.1`) and policy rules route several local UID ranges through `tun0`. Tunnel owner and actual DSH process route remain unknown. A read-only owner inspection is queued as `dsh-tun0-owner-inspect-20261212t151900`; do not duplicate.
 - Source lifecycle review: patch 0101 starts manual callback fallback after 15 seconds and validates the pasted callback URL/state/client/code before accepting. Pinned upstream bridge `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` exposes the prompt in the app's auth state, accepts it through `appAuth/answer`, and defaults to a 10-minute attempt TTL. The 15:00:59 ZIP's `manual_prompt_pending → timeout` is therefore consistent with an unanswered/withdrawn pending prompt, but does not prove whether UI rendering or user submission failed.
 - No source change, build, install, OAuth attempt, or device/account/network setting change. Next: identify the `tun0` owner from the queued result, then inspect DSH's prompt polling/render/answer path against installed source/logs. ChatGPT remains the sole active provider; live inference unverified.
+
+ 
+## 2026-12-12T15:20Z — DSH UID confirmed inside active VPN route
+ 
+- Read-only result `dsh-app-vpn-route-uid-152000`: DSH package UID `10406`, versionCode `12121926`; active VPN package `com.fast.free.unblock.secure.vpn` UID `10393`, version `4.4.5`. Route lookup for DSH UID 10406 resolves `1.1.1.1` via `tun0`, table `tun0`, source `172.16.0.1`. This confirms DSH's selected route is through the VPN tunnel.
+- Correction: the VPN package UID 10393 is also inside the VPN network's listed UID ranges; do not state that it is excluded. Its protected underlying transport is separate from this simple route lookup and has not been independently traced.
+- Germany egress is consistent with DSH traffic using this VPN. It does not establish physical location or SIWC eligibility/entitlement. No settings changed, no OAuth retry, no source changes.
