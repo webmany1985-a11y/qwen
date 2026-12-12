@@ -1,0 +1,36 @@
+name: ChatGPT anonymous protocol parser tests
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'providers/chatgpt-anon/**'
+      - '.github/workflows/chatgpt-anon-protocol-tests.yml'
+  pull_request:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'providers/chatgpt-anon/**'
+      - '.github/workflows/chatgpt-anon-protocol-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Syntax-check isolated parser
+        run: node --check providers/chatgpt-anon/protocol.mjs
+      - name: Run parser regression tests
+        run: node --test providers/chatgpt-anon/protocol.test.mjs
