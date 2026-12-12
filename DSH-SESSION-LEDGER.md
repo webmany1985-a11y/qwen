@@ -1978,3 +1978,13 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Ошибки extraction: task 0401 искал в engine.log неверным шаблоном; 0403 искал app-evidence; 0404 использовал неподдерживаемый unzip -Z1; 0406 сохранял весь log в shell variable и получил Argument list too long. Исправленный task 0407 использовал прямой pipeline и завершился ok. Все задачи read-only.
 - #884 transform failed: helper anchor не учитывал комментарий в redirectReply. Исправление commit `0156454fb1cb5e6af55327d95db7117e72b8b1e3`; #886 source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` в процессе, дошёл до unified provider diagnostics test.
 - Новая версия transform удаляет весь retry-only browser lifecycle и возвращает immediate HTTP 200 на первом callback; CI ещё не завершён.
+
+
+## 2026-12-12T04:09:14Z — #886 подтверждает полный возврат к первоначальному callback
+
+- Run `48928882686`, job `150485977939`, source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`, SUCCESS.
+- `SIWC_SINGLE_ATTEMPT_OK`: immediate HTTP 200 на первом callback; ровно один token exchange; при invalid_grant ошибка возвращается без повторной авторизации.
+- Удалены из итогового преобразованного oauth.mjs retry helper `redirectReply`, `heldResponse`, `canRedirect`, второй notify branch, retry response events и retry-only state.
+- Node 22: 88 passed, 0 failed, 1 skipped из 89. Node 24: test step success. Flutter diagnostics: 24 passed. Localization/regression: 131 passed.
+- #886 был tests-only; все Android runtime/APK/package/artifact steps skipped. Новый APK не собран и на телефон ничего не устанавливалось.
+- Это подтверждает source transform и regression suite, но не server-side cause `invalid_grant`, не live inference и не device behavior.
