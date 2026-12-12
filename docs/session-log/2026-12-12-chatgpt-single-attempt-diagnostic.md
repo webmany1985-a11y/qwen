@@ -77,3 +77,13 @@ Branch: `dsh-go-russian-integration`
 - Seven later authorization attempts were launched but had no accepted callback and no token exchange. Five included state fingerprint events. They are not token-exchange failures.
 - Run #884 failed because the new transform expected a redirect helper without its existing comment. Exact fix: update the helper anchor to include the comment; commit `0156454fb1cb5e6af55327d95db7117e72b8b1e3`.
 - The cleanup transform now also removes redirect helper, held callback response, second notify branch, retry-only state and finish logic, and restores immediate 200 on the initial callback. Run #886 on SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d` was in progress at the unified provider diagnostics regression step.
+
+
+## Update 2026-12-12T04:09:14Z — #886 SUCCESS: retry lifecycle fully removed
+
+- Run `48928882686`, job `150485977939`, source SHA `10cc4f5291fd5f264efdeb6c27605b04c75aa00d`, conclusion SUCCESS.
+- Transform printed `SIWC_SINGLE_ATTEMPT_OK; one initial callback is acknowledged immediately and exchanged once.`
+- Final transformed `oauth.mjs` no longer contains `redirectReply`, `heldResponse`, `canRedirect()`, the second notify branch, retry redirect/page/response-finished events, callback-disconnect retry event, or automatic retry loop. The first accepted callback is immediately answered with HTTP 200 before token exchange resolves.
+- Node 22: 89 tests, 88 passed, 0 failed, 1 skipped. Node 24.22.1 OAuth/SIWC test step passed. Flutter diagnostics: 24 passed. Russian localization/regression: 131 passed.
+- Tests-only run skipped Android runtime/APK/package/artifact stages. No APK was built. This confirms transformed source and tests only; it does not establish a fix for OpenAI's server-side invalid_grant.
+- The #884 anchor mismatch was fixed by including the existing comment in the redirect helper anchor; #886 passed with the correction.
