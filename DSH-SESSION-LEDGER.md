@@ -2067,3 +2067,18 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Scope: diagnostic APK only; no proof of successful token exchange, entitlement, inference or streaming. Initial `invalid_grant` root cause remains unknown. No phone install, OAuth attempt, or settings/account change.
 - No OpenAI contact of any kind.
 - Next: user-controlled device validation of initial authorization-code exchange; preserve safe diagnostics and investigate the first exchange if rejected. No automatic retry loop.
+
+
+## 2026-12-12 — phone ZIP #887 and browser-return root cause
+
+- Latest archive found on phone by mtime per `KONTEXT_ZIP_DIAGNOSTICS.md`: `/storage/emulated/0/Download/DSH-Go/dsh-go-diagnostics-20261212-105309.zip`, mtime 10:53:10 +0300, 26,009 bytes, SHA-256 `488028642cb3f4c6e852c234f82c286938a70d9e86cf3dd20d0c403150ef8ff1`; all six ZIP members pass `unzip -t`.
+- Installed app versionCode 12121242 / version 1.4.1+12121242 matches #887. Runtime r15 bundled=installed, tawcroot running, no runtime error, local connection connected, phone bridge/accessibility connected.
+- Latest attempt `c23f1137-3e44-4115-a030-2ad3ccd11bf1`: callback listener ready, browser authorize notice delivered, manual prompt pending; no state callback, no code callback, no token exchange. This current attempt did not lose a token; no token exchange occurred.
+- Older attempt IDs `0f1c679e-fe51-4d11-919d-7dabe3223cdc` and `99e1f350-f19c-4c47-b3ed-3bf3fafb33c4` did receive callbacks and returned HTTP 400 string `invalid_grant`, followed by old retry events/timeouts. Historical only; separate from current no-callback attempt.
+- Cumulative provider counters are not a per-attempt sequence: 21 auth attempts, 44 authorize notices, 48 callbacks, 12 exchanges, 9 exchange failures, 17 timeouts. Latest aggregate event browser_authorize_notice.
+- Screenshots show Free plan and disabled Continue for ChatGPT plan permission. Current Help Center eligibility is Go/Plus/Pro/Business in participating apps subject to eligibility; OSS SIWC quickstart explicitly names Plus/Pro. Free cannot grant plan-use scope. This likely blocks current consent before callback; it is not evidence of token loss and is separate from historical invalid_grant.
+- Confirmed source defect: state-valid callback currently returns HTTP 200 text and has no Android app-return URI. Fix in progress: 302 to fixed `dshauth://return` plus MainActivity intent filter; no OAuth data in URI; invalid state remains rejected.
+- CI failed attempts retained: #888 run `48950106770` exact error `add fixed Android app-return response: expected exactly one match, found 0`; #889 run `48950161208` exact error `update invalid_grant callback assertions: expected 3 matches, found 4`; #890 run `48950212710` same test-count failure. All stopped before tests/APK.
+- Corrected script/workflow source SHA `df694d239771a26f9dd3c901545031ef50e5bed1`; #891 run `48950266832`, job `150555541795` in progress at time of entry.
+- No device/account/settings changes, no app install by assistant, no OpenAI contact.
+- Next: verify #891 end-to-end. After app-return fix, plan eligibility remains a real blocker for Free; eligible plan consent and initial token exchange must be verified separately.
