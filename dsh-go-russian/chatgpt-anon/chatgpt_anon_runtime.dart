@@ -246,13 +246,21 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final response = request.response;
     Map<String, dynamic> body;
     try {
-      if (request.contentLength > 2 * 1024 * 1024) throw const FormatException('request body exceeds 2 MiB');
-      final raw = await utf8.decoder.bind(request).join();
+      final raw = await ChatGptAnonProtocol.readBoundedUtf8(
+        request,
+        maxBytes: 2 * 1024 * 1024,
+        idleTimeout: const Duration(seconds: 30),
+      );
       final decoded = jsonDecode(raw);
       if (decoded is! Map) throw const FormatException('request body must be an object');
       body = Map<String, dynamic>.from(decoded);
     } catch (error) {
-      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'Invalid chat request: $error'}});
+      final status = error is TimeoutException
+          ? HttpStatus.requestTimeout
+          : error is ChatGptAnonProtocolException && error.code == 'request_too_large'
+              ? HttpStatus.payloadTooLarge
+              : HttpStatus.badRequest;
+      await _sendJson(response, status, {'error': {'message': 'Invalid chat request: $error'}});
       return;
     }
 
