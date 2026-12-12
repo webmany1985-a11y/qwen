@@ -185,7 +185,7 @@ void main() {
 
     test('malformed JSON SSE frames fail explicitly instead of being silently dropped', () async {
       final mock = MockClient((request) async => http.Response(
-        'data: this-is-not-json\\n\\n',
+        'data: this-is-not-json\n\n',
         200,
         headers: {'content-type': 'text/event-stream'},
       ));
