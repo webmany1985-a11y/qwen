@@ -1,0 +1,137 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'chatgpt_anon_protocol.dart';
+
+class ChatGptAnonHttpException implements Exception {
+  const ChatGptAnonHttpException(this.status, this.code, this.detail);
+  final int status;
+  final String code;
+  final String detail;
+  @override
+  String toString() => 'ChatGPT anonymous HTTP $status ($code): $detail';
+}
+
+class ChatGptAnonClient {
+  ChatGptAnonClient({http.Client? client, this.connectTimeout = const Duration(seconds: 10), this.idleTimeout = const Duration(seconds: 60)}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+  final Duration connectTimeout;
+  final Duration idleTimeout;
+
+  Map<String, String> _headers(String deviceId) => {
+    'OAI-Device-Id': deviceId,
+    'Accept': 'application/json',
+  };
+
+  Future<List<ChatGptAnonModel>> models(String deviceId) async {
+    final response = await _client.get(Uri.https('android.chat.openai.com', '/backend-anon/models'), headers: _headers(deviceId)).timeout(idleTimeout);
+    if (response.statusCode != 200) throw _error(response.statusCode, response.body);
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map || decoded['models'] is! List) throw const ChatGptAnonProtocolException('invalid_models', 'models response must contain a models array');
+    return [for (final item in decoded['models'] as List) if (ChatGptAnonModel.fromJson(item) case final model?) model];
+  }
+
+  Future<Map<String, dynamic>> limits(String deviceId) async {
+    final response = await _client.post(
+      Uri.https('android.chat.openai.com', '/backend-anon/conversation/init'),
+      headers: {..._headers(deviceId), 'Content-Type': 'application/json'},
+      body: jsonEncode({'conversation_mode_kind': 'primary_assistant'}),
+    ).timeout(idleTimeout);
+    if (response.statusCode != 200) throw _error(response.statusCode, response.body);
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) throw const ChatGptAnonProtocolException('invalid_limits', 'limits response must be an object');
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  Stream<ChatGptAnonTextDelta> send({
+    required String deviceId,
+    required String model,
+    required String prompt,
+    required Future<void> abortTrigger,
+  }) async* {
+    final body = ChatGptAnonProtocol.buildConversationBody(
+      message: prompt,
+      model: model,
+      id: ChatGptAnonProtocol.newDeviceId(),
+    );
+    final request = http.AbortableRequest('POST', Uri.https('android.chat.openai.com', '/backend-anon/conversation'), abortTrigger: abortTrigger)
+      ..headers.addAll({
+        ..._headers(deviceId),
+        'Accept': 'text/event-stream, application/json',
+        'Cache-Control': 'no-cache',
+        'Content-Type': 'application/json',
+      })
+      ..body = jsonEncode(body);
+    final http.StreamedResponse response;
+    try {
+      response = await _client.send(request).timeout(connectTimeout);
+    } on TimeoutException {
+      throw const ChatGptAnonProtocolException('connect_timeout', 'no response headers before timeout');
+    } on http.RequestAbortedException {
+      throw const ChatGptAnonProtocolException('cancelled', 'request cancelled');
+    }
+    if (response.statusCode != 200) {
+      final excerpt = await response.stream.transform(utf8.decoder).take(1).join();
+      throw _error(response.statusCode, excerpt);
+    }
+    final applier = ChatGptAnonDeltaApplier();
+    var emitted = '';
+    var actualModel = model;
+    var title = <String, String>{};
+    await for (final frame in ChatGptAnonProtocol.readSse(response.stream.timeout(idleTimeout))) {
+      final Object? decoded;
+      try { decoded = jsonDecode(frame.data); } on FormatException { continue; }
+      if (decoded is! Map) continue;
+      final value = Map<String, dynamic>.from(decoded);
+      final type = value['type'];
+      if (type is String) {
+        if (type == 'resume_conversation_token' && value['conversation_id'] is String) {
+          title['conversationId'] = value['conversation_id'] as String;
+        } else if (type == 'title_generation' && value['title'] is String) {
+          title['title'] = value['title'] as String;
+        }
+        continue;
+      }
+      if (value['error'] != null) throw ChatGptAnonProtocolException('server_error', value['error'].toString());
+      applier.apply(value);
+      final message = applier.document['message'];
+      if (message is Map && message['author'] is Map && (message['author'] as Map)['role'] == 'assistant') {
+        final metadata = message['metadata'];
+        if (metadata is Map) {
+          final slug = metadata['model_slug'] ?? metadata['resolved_model_slug'];
+          if (slug is String && slug.isNotEmpty) actualModel = slug;
+        }
+      }
+      final clean = ChatGptAnonProtocol.stripPuaMarkers(ChatGptAnonProtocol.extractReplyText(applier.document));
+      if (clean != emitted) {
+        final reset = !clean.startsWith(emitted);
+        final delta = reset ? clean : clean.substring(emitted.length);
+        emitted = clean;
+        if (delta.isNotEmpty || reset) {
+          yield ChatGptAnonTextDelta(delta, isReset: reset, actualModel: actualModel,
+            title: title.remove('title'), conversationId: title.remove('conversationId'));
+        }
+      }
+    }
+    if (emitted.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'endpoint completed without assistant text');
+    yield ChatGptAnonTextDelta('', actualModel: actualModel,
+      title: title.remove('title'), conversationId: title.remove('conversationId'));
+  }
+
+  ChatGptAnonHttpException _error(int status, String body) {
+    final code = switch (status) {
+      401 => 'unauthorized',
+      403 => 'forbidden_or_ineligible',
+      429 => 'rate_limited',
+      422 => 'invalid_request',
+      >= 500 => 'server_error',
+      _ => 'http_error',
+    };
+    return ChatGptAnonHttpException(status, code, body.substring(0, body.length.clamp(0, 300).toInt()));
+  }
+
+  void close() => _client.close();
+}
