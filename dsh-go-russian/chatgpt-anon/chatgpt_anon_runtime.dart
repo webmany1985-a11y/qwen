@@ -258,7 +258,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       final status = error is TimeoutException
           ? HttpStatus.requestTimeout
           : error is ChatGptAnonProtocolException && error.code == 'request_too_large'
-              ? HttpStatus.payloadTooLarge
+              ? HttpStatus.requestEntityTooLarge
               : HttpStatus.badRequest;
       await _sendJson(response, status, {'error': {'message': 'Invalid chat request: $error'}});
       return;
