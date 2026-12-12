@@ -39,3 +39,14 @@ Tests:
 - Follow-up code correction after that run: local SSE response headers are now delayed until the first upstream text event, preserving an upstream HTTP 401/403/429 as an HTTP status rather than prematurely returning local HTTP 200.
 - Follow-up test correction: Flutter runtime smoke test now imports ProvidersPage itself, so the injected card/import is compiled, not just the standalone page/runtime.
 - Workflow duplicate Flutter test step removed. These follow-up changes require a fresh CI run on the new HEAD before they can be called verified.
+
+
+## 2026-12-12T20:54:20Z — DSH Flutter bridge integration CI checkpoint
+
+- Workflow run `49024368566` on exact source HEAD `97ea05bf8269903f91fe4a51c408925c7b1a9077` completed SUCCESS.
+- Confirmed: ChatGPT anonymous Flutter protocol/runtime/provider-page compile test passed (one step, after duplicate cleanup); Russian localization regression passed; ARM64 Android runtime build passed; runtime-upgrade contract passed; Antigravity provider exclusion passed; real DSH auth-bridge smoke passed. APK build/package/install steps were skipped by `[runtime-only]`.
+- The workflow installer copied the Dart protocol/client/runtime/page/tests into the pinned DSH source tree and patched ProvidersPage. The runtime smoke test imported ProvidersPage, so the injected card and imports compiled.
+- Follow-up changes after that run are not yet CI-verified: lifecycle auto-restore across engine reconnects (`6d1abb2...`), one-shot read-only live model-list probe (`781f5ec...`), installer mapping (`2e47a85...`), opt-in workflow probe step (`b2ecc13...`), and mocked HTTP client contract tests (`7553364...`).
+- The live probe performs only GET `/backend-anon/models` with a freshly generated DSH device UUID and ordinary headers. It does not send an official app identity, Sentinel blob or fabricated attestation, and it does not generate a message or consume inference quota. It runs only when commit message contains `[chatgpt-anon-live-probe]`.
+- No live endpoint request has been made yet; endpoint acceptance remains unknown. No APK installed and no device/account/network/VPN/timezone settings changed.
+- Next: run a fresh runtime-only workflow with the opt-in live model-list probe; inspect the exact HTTP result, then decide whether a genuine server-supported DSH identity/attestation path exists. Do not retry or impersonate on a 403.
