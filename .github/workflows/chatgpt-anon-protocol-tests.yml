@@ -1,4 +1,4 @@
-name: ChatGPT anonymous protocol parser tests
+name: ChatGPT anonymous adapter tests
 
 on:
   push:
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  parser-tests:
+  adapter-tests:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Syntax-check isolated parser
-        run: node --check providers/chatgpt-anon/protocol.mjs
-      - name: Run parser regression tests
-        run: node --test providers/chatgpt-anon/protocol.test.mjs
+      - name: Syntax-check adapter modules
+        run: for file in providers/chatgpt-anon/*.mjs; do node --check "$file"; done
+      - name: Run adapter regression tests
+        run: node --test providers/chatgpt-anon/*.test.mjs
