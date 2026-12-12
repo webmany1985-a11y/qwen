@@ -686,7 +686,11 @@ jobs:
               maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               project.configurations.configureEach {
+                  // bcutil 1.81 declares bcprov as the dynamic range [1.81,1.82).
+                  // Pin both modules so Gradle does not request Maven Central version metadata
+                  // (which intermittently returns HTTP 429 on hosted runners).
                   resolutionStrategy.force("org.bouncycastle:bcutil-jdk15to18:1.81")
+                  resolutionStrategy.force("org.bouncycastle:bcprov-jdk15to18:1.81")
               }
           }
           GRADLE
@@ -758,6 +762,7 @@ jobs:
           org.jetbrains.kotlin:kotlin-stdlib|org/jetbrains/kotlin/kotlin-stdlib/2.4.0/kotlin-stdlib-2.4.0.pom|org/jetbrains/kotlin/kotlin-stdlib/2.4.0/kotlin-stdlib-2.4.0.jar
           com.microsoft.onnxruntime:onnxruntime-android|com/microsoft/onnxruntime/onnxruntime-android/1.27.0/onnxruntime-android-1.27.0.pom|com/microsoft/onnxruntime/onnxruntime-android/1.27.0/onnxruntime-android-1.27.0.aar
           org.tukaani:xz|org/tukaani/xz/1.10/xz-1.10.pom|org/tukaani/xz/1.10/xz-1.10.jar
+          org.bouncycastle:bcprov-jdk15to18|org/bouncycastle/bcprov-jdk15to18/1.81/bcprov-jdk15to18-1.81.pom|org/bouncycastle/bcprov-jdk15to18/1.81/bcprov-jdk15to18.jar
           dev.rikka.shizuku:api|dev/rikka/shizuku/api/13.1.5/api-13.1.5.pom|dev/rikka/shizuku/api/13.1.5/api-13.1.5.aar
           ARTIFACTS
 
