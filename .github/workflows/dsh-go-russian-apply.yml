@@ -180,6 +180,7 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-token-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-callback-trace.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-single-attempt.py"
+          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-app-return.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
           if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
@@ -884,7 +885,7 @@ jobs:
                   print(f"SIWC_DIAGNOSTICS_APK_OK {name} sha256={hashlib.sha256(data).hexdigest()}")
           PY
 
-      - name: Verify packaged ChatGPT single-attempt callback and token exchange
+      - name: Verify packaged ChatGPT single-attempt callback, app return, and token exchange
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
@@ -896,11 +897,14 @@ jobs:
           member = "assets/flutter_assets/assets/engine/auth/siwc/oauth.mjs"
           with zipfile.ZipFile(apk) as archive:
               data = archive.read(member)
+              manifest = archive.read("AndroidManifest.xml")
           source = data.decode("utf-8")
           required = (
               "for (let attempt = 0; attempt < 1; attempt++) {",
               "report('token_exchange_failed_' + code)",
-              "reply(res, 200, 'Authorization response received. Return to the app.')",
+              "function returnToAppReply(res)",
+              "Location: 'dshauth://return'",
+              "returnToAppReply(res)",
           )
           forbidden = (
               "for (let attempt = 0; ; attempt++) {",
@@ -918,7 +922,10 @@ jobs:
           present = [marker for marker in forbidden if marker in source]
           if missing or present:
               raise SystemExit(f"Packaged SIWC must perform one initial exchange only; missing={missing}, forbidden={present}")
+          if b"dshauth" not in manifest:
+              raise SystemExit("Packaged Android manifest is missing the dshauth://return activity filter")
           print(f"SIWC_SINGLE_ATTEMPT_APK_OK sha256={hashlib.sha256(data).hexdigest()}")
+          print("SIWC_APP_RETURN_APK_OK")
           PY
 
       - name: Upload Russian DSH Go APK

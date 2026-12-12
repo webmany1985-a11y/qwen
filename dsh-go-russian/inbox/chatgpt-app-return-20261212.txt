@@ -1,0 +1,1 @@
+ChatGPT SIWC fix build trigger: validated callback now returns to Android MainActivity through dshauth://return; single authorization attempt is preserved.
