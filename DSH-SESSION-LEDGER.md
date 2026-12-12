@@ -2043,3 +2043,15 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 - Successful steps in run `48931689382` / job `150495246561`: ARM64 Android runtime build, runtime upgrade contract, Antigravity runtime exclusion, host DSH installation, real DSH auth bridge smoke, NDK install, signing config, resilient Maven config, AGP mirror probe, Maven Central mirror probe.
 - Step 37 release arm64 APK build remains in progress; no APK/hash/package guard/device evidence yet.
 - No device installation or OAuth attempt; no user device/account/settings changes.
+
+
+## 2026-12-12 — Public GitHub SIWC prior-art investigation
+
+- No OpenAI email/support request/issue/form was sent, per user instruction.
+- Official current SIWC guide explicitly documents a single fresh authorization using the retained issued client ID after authorization-code `invalid_grant`. DSH Go source already implements this bounded one-time recovery.
+- Official DevKit issue #5 and Codegraff #1422 concern refresh-token `invalid_grant`, not initial authorization-code exchange. DevKit/Pi live evidence recorded initial code exchange HTTP 200 followed by refresh HTTP 400.
+- OpenShell #19 is a close first-code-exchange failure (two first-time attempts HTTP 400 invalid_grant); its fallback with `dynamic_agent_client` returned invalid_client. #24 suggests retry with retained issued client ID, but no successful resolution is recorded.
+- DSH #862 device archive records two accepted callbacks and two initial code-exchange failures with request IDs `ba4d585a-f8c9-4c80-ac49-876a9ab3389c` and `d7864518-c2e9-4c52-94f4-ed92cd9e5123`; safe classifier unclassified. Root cause remains unknown.
+- Old #862 retry navigation defect is separate from the first token-endpoint rejection. #887 package validation remains pending.
+- Full report: `docs/session-log/2026-12-12-public-github-siwc-invalid-grant-research.md`.
+- Next: finish #887; at most one device validation of the documented retained-client reauthorization if APK package guards pass. No speculative parameter changes or repeated cycles.
