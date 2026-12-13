@@ -1001,3 +1001,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - During review of run `49091054304`, found that five pre-exchange callback assertions still expected HTTP 200 even though the app-return transform changes successful callbacks to HTTP 302 with `dshauth://return`.
 - Updated those assertions to validate the final 302 status and fixed callback URI. No production OAuth logic changed.
 - Next: verify on the new exact HEAD; then complete Node 22/24 and remaining SIWC tests.
+
+
+## 2026-12-13T09:10Z — callback return count guard corrected
+
+- Run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` failed in the static app-return test guard. The named first callback variable is `initialCallbackResponse` with capital C, so it was not included in the case-sensitive count for `callbackResponse.headers.location`.
+- Corrected the expected count to six for five callbackReply plus one region callback and added a separate explicit assertion that the first callback's initialCallbackResponse has the fixed return URI.
+- The current branch also contains the separate pre-exchange assertion fix; next CI run will validate both.

@@ -2567,3 +2567,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Pre-test review found the five assertions executed inside mocked token-exchange callbacks still expected HTTP 200. The app-return transform changes accepted callbacks to HTTP 302 with `Location: dshauth://return`; those assertions would therefore fail after transformation even if the transform completed.
 - Corrective change: assert HTTP 302 and the fixed data-free app-return URI for each callback before the mocked exchange. This preserves the separate four/five transformed post-flow assertions and avoids altering OAuth production code.
 - Run `49091054304` result is tracked separately; next tests-only run uses the new commit.
+
+
+## 2026-12-13 — SIWC retry CI attempt 7 failed at app-return assertion count guard
+
+- Workflow run `49091054304`, source SHA `f7c187aafd8bfd88f082081db26503e5871955bf`, failed in step 5 after the acceptedReply regex ran; exact error: `SIWC success and invalid_grant tests do not assert the Android return target`.
+- Root cause: the static guard counted the substring `callbackResponse.headers.location` case-sensitively. The first test's dedicated variable is `initialCallbackResponse` (capital C), so it is not included in that count. The five callbackReply assertions plus the region callback yield six, not seven.
+- Corrective change: require six callbackReply/region location assertions and separately require `initialCallbackResponse.headers.location`. This preserves all seven distinct callback checks without relying on a case-insensitive substring assumption.
+- Next tests-only run includes the pre-exchange status fix from commit `0422d5fa3f719c4ea100f6e4c8f5df2bd8a2ff56` and this guard correction.

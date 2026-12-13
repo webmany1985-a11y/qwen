@@ -123,8 +123,10 @@ if "Location: 'dshauth://return'" not in oauth_source:
     raise SystemExit("fixed app-return Location is missing")
 if 'android:scheme="dshauth" android:host="return"' not in manifest_source:
     raise SystemExit("Android MainActivity does not declare dshauth://return")
-if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 7:
-    raise SystemExit("SIWC success and invalid_grant tests do not assert the Android return target")
+if test_source.count("callbackResponse.headers.location, 'dshauth://return'") != 6:
+    raise SystemExit("SIWC callbackReply and region tests do not assert the Android return target")
+if "initialCallbackResponse.headers.location, 'dshauth://return'" not in test_source:
+    raise SystemExit("first fresh-authorization callback does not assert the Android return target")
 if "acceptedReply.headers.location, 'dshauth://return'" not in test_source:
     raise SystemExit("stale-state regression does not assert app return for accepted callback")
 if "reply.headers.location, 'dshauth://return'" not in test_source:

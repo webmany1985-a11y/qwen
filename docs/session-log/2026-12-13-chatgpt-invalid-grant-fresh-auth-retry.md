@@ -63,3 +63,8 @@ Run `49090996033` on SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7` was in progr
 ## CI attempt 7 — pre-exchange app-return assertion correction
 
 While run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` was in progress, code review found that the five assertions executed inside mocked token exchange callbacks still expected status 200. Since the app-return transform redirects accepted callbacks with status 302 and `Location: dshauth://return`, these pre-exchange assertions now validate the actual final callback response instead.
+
+
+## CI attempt 7 — callback return count guard corrected
+
+Run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` failed at `SIWC success and invalid_grant tests do not assert the Android return target`. The guard counted lowercase `callbackResponse` occurrences, while the first test uses `initialCallbackResponse` (capital C). It therefore correctly counted six other assertions, not seven. The guard now expects six and separately checks the initialCallbackResponse return location.
