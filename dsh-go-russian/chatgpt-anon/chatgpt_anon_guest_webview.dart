@@ -159,7 +159,7 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
               }
               if (messageType == 'needsInteraction') {
                 status.setStatus('needs-interaction');
-                ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
+                ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true);
               }
               if (messageType == 'started') status.setStatus('generating');
               if (messageType == 'done') status.setStatus('ready');
