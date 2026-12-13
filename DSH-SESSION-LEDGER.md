@@ -2512,3 +2512,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Confirmed the DSH transform `dsh-go-russian/scripts/apply-siwc-single-attempt.py` had intentionally removed that recovery loop during diagnosis. This isolated the initial token exchange but left the documented recovery path disabled.
 - Restored a single bounded fresh-authorization retry using a new callback listener and fresh state/nonce/PKCE verifier, retaining only the issued client ID. Removed the obsolete same-tab redirect/held-response logic. Updated regression tests and workflow source/APK guards.
 - Detailed change record: `docs/session-log/2026-12-13-chatgpt-invalid-grant-fresh-auth-retry.md`. Commit SHA and exact tests-only workflow result will be appended after validation.
+
+
+## 2026-12-13 — SIWC retry CI attempt 1 failed at app-return transform
+
+- Workflow run `49090581230`, source SHA `701eeeaa85dd8dd3710d78c3220dffa13b7286e0`, failed in step 5 `Verify and apply all 114 patches in order` after the fresh-retry transform itself printed `SIWC_FRESH_AUTH_RETRY_OK`.
+- Exact error from job log: `assert immediate Android return after callback: expected exactly one match, found 0`. The app-return transform expected the prior test harness's named `callbackResponse.status` assertion; the rewritten fresh-retry test had only the awaited `callbackReply` assertion. This is a transform/test-fixture compatibility failure, not an OAuth runtime failure.
+- Corrective change: preserve the named callbackResponse assertion in the first fresh-retry test while retaining the four callbackReply assertions required by the app-return test transform. No production runtime code changed in this correction.
+- Failed run preserved; next CI run on the new HEAD must verify all transforms and Node 22/24 tests.

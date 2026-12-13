@@ -26,3 +26,10 @@ Base HEAD: ad6aeb1a6d861b6b802ce496b1b36ebfee0c7c97
 ## Next step
 
 Inspect the tests-only workflow on the exact new HEAD. If it passes, determine whether the user wants/needs a controlled interactive browser retry; do not launch an OAuth flow or install an APK autonomously.
+
+
+## CI attempt 1 — failed transform, corrective action
+
+Workflow `49090581230` on `701eeeaa85dd8dd3710d78c3220dffa13b7286e0` failed in the patch-application step. The fresh-retry transform itself completed and printed `SIWC_FRESH_AUTH_RETRY_OK`; the subsequent Android app-return transform failed because its existing test rewrite expected one named `callbackResponse.status` assertion that the newly rewritten first test no longer contained. This was a test-transform compatibility failure, not a Node regression or live OAuth failure.
+
+Corrected the first fresh-retry test to retain the named callbackResponse assertion while preserving all four callbackReply assertions needed by the app-return transform. The corrective source commit is recorded in GitHub; the next tests-only run is authoritative.

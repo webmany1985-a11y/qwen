@@ -181,6 +181,8 @@ source = replace_test(
     },
   })
   assert.deepEqual(status, IN)
+  const callbackResponse = await callbackReply
+  assert.equal(callbackResponse.status, 200)
   assert.equal((await callbackReply).status, 200)
   assert.equal(auths.length, 2)
   assert.deepEqual(auths.map((auth) => auth.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])

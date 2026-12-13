@@ -953,3 +953,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Restored exactly one fresh authorization retry: new loopback listener, state, nonce and PKCE verifier; issued client ID retained; token exchange remains bound to that attempt's exact redirect URI. Removed the fragile same-tab held-response redirect path.
 - Replaced one-shot tests with regression coverage for immediate callback acknowledgement, bounded retry, client ID retention, fresh state/nonce/PKCE, and sanitized diagnostics. Updated source and packaged-APK workflow guards accordingly.
 - Source commit SHA and tests-only CI result are recorded in `docs/session-log/2026-12-13-chatgpt-invalid-grant-fresh-auth-retry.md` after workflow completion. Live device OAuth remains unverified; original invalid_grant root cause remains unknown.
+
+
+## 2026-12-13T09:05Z — retry transform CI correction
+
+- First tests-only run `49090581230` on `701eeeaa85dd8dd3710d78c3220dffa13b7286e0` failed before tests: app-return transform could not find its expected named callbackResponse assertion after the fresh-retry test rewrite.
+- Corrected the generated test fixture to retain both the named callbackResponse assertion and the four callbackReply assertions consumed by the existing Android app-return transform. No production OAuth logic changed in this corrective commit.
+- Next: rerun tests-only on the new exact HEAD and verify patch application, app-return transform, SIWC tests on Node 22/24, and workflow guards.
