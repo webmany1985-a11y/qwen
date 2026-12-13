@@ -548,7 +548,9 @@ jobs:
 
       - name: Run ChatGPT anonymous DSH session-header seam tests
         working-directory: localization/dsh-go-russian/chatgpt-anon
-        run: node --test dsh_session_header_test.mjs
+        run: |
+          node --check guest_web_driver.js
+          node --test dsh_session_header_test.mjs guest_web_driver_test.mjs
 
       - name: Run ChatGPT anonymous bridge protocol and integration compile tests
         timeout-minutes: 10
