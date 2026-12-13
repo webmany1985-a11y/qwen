@@ -90,3 +90,8 @@ Correction committed in dsh-go-russian/qwen-subscription/apply-qwen-subscription
 ## Smoke-fixture patch iteration — 2026-12-13
 
 Run 49096629926 on commit d9b8c8315e9820ed9c811dc827883e8b8d1fadd3 failed during transform step 7, before tests or packaging. Exact error: `assert Qwen module mounted: expected one anchor, found 0`. The pinned upstream smoke script uses single-quoted console.log('== appAuth/list on a fresh home'), while the first transform anchor expected template-literal backticks; the patch tuple was also malformed during the first correction attempt. Both were corrected in apply-qwen-subscription.py using the exact upstream anchor and a three-element patch tuple. No upstream or device state was changed by the failed run. Next, a source-only Qwen test run will validate transform anchors/idempotence before another APK build.
+
+
+## Smoke overlay correction validated — 2026-12-13
+
+Source-only run 49096762543 on commit 86a90d92ef846125e4c09886b56547c8316ef23e completed SUCCESS. Qwen integration transform (including smoke-real-dsh.mjs patch) applied successfully; Node OAuth/proxy/AuthBridge suite passed; Russian localization tests passed; Qwen Flutter model test passed. The smoke itself is intentionally not executed in tests-only mode. Next action is the full [qwen-subscription-apk] run to exercise the corrected real-DSH smoke and package the arm64 APK. No live Qwen account or device actions.
