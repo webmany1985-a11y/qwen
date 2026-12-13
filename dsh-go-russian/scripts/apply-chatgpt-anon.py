@@ -101,6 +101,20 @@ if 'ref.read(chatGptAnonRuntimeProvider);' not in app_text:
     if startup_anchor not in app_text:
         raise SystemExit('app.dart initState anchor changed; refusing partial integration')
     app_text = app_text.replace(startup_anchor, startup_anchor + startup_line, 1)
+app_guest_import_anchor = "import 'providers/chatgpt_anon_runtime.dart';\n"
+app_guest_import = "import 'providers/chatgpt_anon_guest_webview.dart';\n"
+if 'import \'providers/chatgpt_anon_guest_webview.dart\';' not in app_text:
+    if app_guest_import_anchor not in app_text:
+        raise SystemExit('app.dart guest WebView import anchor changed; refusing partial host registration')
+    app_text = app_text.replace(app_guest_import_anchor, app_guest_import_anchor + app_guest_import, 1)
+stack_anchor = '                  const LaunchLayer(),\n'
+stack_host = '                  const ChatGptAnonGuestWebViewHost(),\n'
+if 'const ChatGptAnonGuestWebViewHost(),' not in app_text:
+    if stack_anchor not in app_text:
+        raise SystemExit('app.dart root Stack anchor changed; refusing unmounted guest WebView host')
+    app_text = app_text.replace(stack_anchor, stack_anchor + stack_host, 1)
+app_entry.write_text(app_text)
+
 app_entry.write_text(app_text)
 
 page = app / 'lib/ui/providers/providers_page.dart'
