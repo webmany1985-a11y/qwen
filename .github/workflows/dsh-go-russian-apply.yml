@@ -384,42 +384,6 @@ jobs:
         working-directory: upstream/app
         run: flutter pub get
 
-      - name: Set up Gradle 9.3.1 for Android source compilation
-        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with:
-          gradle-version: 9.3.1
-
-      - name: Compile Android Kotlin sources (no APK packaging)
-        working-directory: upstream/app/android
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdk_dir="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          test -n "$sdk_dir"
-          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$sdk_dir" > local.properties
-          python3 - "$FLUTTER_ROOT/packages/flutter_tools/gradle/settings.gradle.kts" <<'PY'
-          from pathlib import Path
-          import sys
-          path = Path(sys.argv[1])
-          source = path.read_text(encoding='utf-8')
-          if 'pluginManagement {' not in source:
-              anchor = 'dependencyResolutionManagement {'
-              if anchor not in source:
-                  raise SystemExit('Flutter Gradle settings anchor changed; refusing repository injection')
-              block = '''pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-
-          '''
-              source = source.replace(anchor, block + anchor, 1)
-              path.write_text(source, encoding='utf-8')
-          PY
-          gradle :app:compileArm64DebugKotlin --no-daemon
-        timeout-minutes: 20
 
       - name: Restore cached Noto CJK test fonts
         id: cache-fonts
@@ -481,6 +445,42 @@ jobs:
         working-directory: upstream/app
         run: python3 tool/l10n_merge.py --locale ru
 
+      - name: Set up Gradle 9.3.1 for Android source compilation
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: 9.3.1
+
+      - name: Compile Android Kotlin sources (no APK packaging)
+        working-directory: upstream/app/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_dir="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk_dir"
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$sdk_dir" > local.properties
+          python3 - "$FLUTTER_ROOT/packages/flutter_tools/gradle/settings.gradle.kts" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding='utf-8')
+          if 'pluginManagement {' not in source:
+              anchor = 'dependencyResolutionManagement {'
+              if anchor not in source:
+                  raise SystemExit('Flutter Gradle settings anchor changed; refusing repository injection')
+              block = '''pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+
+          '''
+              source = source.replace(anchor, block + anchor, 1)
+              path.write_text(source, encoding='utf-8')
+          PY
+          gradle :app:compileArm64DebugKotlin --no-daemon
+        timeout-minutes: 20
       - name: Run Antigravity exact model metadata contract regression
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
         run: |
