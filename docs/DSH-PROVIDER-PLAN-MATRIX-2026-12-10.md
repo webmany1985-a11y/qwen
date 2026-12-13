@@ -176,3 +176,15 @@ The previously proposed Qwen WebView DOM/SSE bridge is now marked research-only 
 - Diagnostic APK run `49011017735` built and uploaded an artifact; no phone installation or device/account/network/VPN/timezone change was performed.
 - ChatGPT status: Free plan inference **blocked by current account eligibility**; paid Plus/Pro live route **unverified**; real inference/streaming/cancel/session/quota **not confirmed**. ChatGPT is not marked ready. The current Free route is closed to a clear blocker; next provider by approved sequence is Gemini, then Qwen Chat.
 - Anonymous endpoint remains parser-only research; no transport, endpoint request, static attestation spoof, provider registration or live generation.
+
+
+---
+
+# UPDATE 2026-12-13 — SIWC fresh invalid_grant recovery source/tests green
+
+- Current tested source HEAD: `bfe7f99405d4e63d284d59399f11ead7f542ef40`; tests-only workflow `49091361446` completed SUCCESS.
+- DSH now has one bounded fresh-authorization retry after `invalid_grant`: discard the one-time code, retain the issued client ID, use fresh state/nonce/PKCE, and use the exact redirect URI for that attempt. Same-tab held-response retry has been removed.
+- Node 22 and Node 24.22.1 OAuth/SIWC suites: each 89 tests, 88 pass, 0 fail, 1 skipped. Provider diagnostics 24 passed; anonymous bridge protocol/runtime compile 21 passed; localization 131 passed; host auth smoke 48 passed.
+- The effective transform durably journals `pendingRegistration` with issued client ID before the first token exchange; regression tests cover successful persistence and fail-closed storage errors.
+- Evidence remains source/CI only. The original device `invalid_grant` root cause is unclassified; Free plan inference is blocked by current eligibility; paid Plus/Pro live inference and streaming/cancel/session/quota are unverified. No APK was built/installed in this tests-only run.
+- Next: diagnostic APK build and packaged source/manifest verification; no installation or device/account/network changes.

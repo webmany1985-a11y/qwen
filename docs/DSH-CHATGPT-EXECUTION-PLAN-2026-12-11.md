@@ -149,3 +149,15 @@ ChatGPT можно пометить завершённым только когд
 - Diagnostic APK run `49011017735` built and uploaded an artifact; no phone installation or device/account/network/VPN/timezone change was performed.
 - ChatGPT status: Free plan inference **blocked by current account eligibility**; paid Plus/Pro live route **unverified**; real inference/streaming/cancel/session/quota **not confirmed**. ChatGPT is not marked ready. The current Free route is closed to a clear blocker; next provider by approved sequence is Gemini, then Qwen Chat.
 - Anonymous endpoint remains parser-only research; no transport, endpoint request, static attestation spoof, provider registration or live generation.
+
+
+## 2026-12-13 — SIWC bounded fresh-authorization retry: tests-only validation passed
+
+- Source HEAD: `bfe7f99405d4e63d284d59399f11ead7f542ef40` on `dsh-go-russian-integration`.
+- Workflow `49091361446` (workflow `433099624`, tests-only) completed SUCCESS against this exact SHA. Patch application and all 114 ordered patches passed; the SIWC diagnostic source guard passed.
+- Node 22 OAuth bridge + SIWC suite: 89 tests, 88 passed, 0 failed, 1 skipped. Node 24.22.1 same suite: 89 tests, 88 passed, 0 failed, 1 skipped.
+- Unified provider diagnostics: 24 passed. ChatGPT anonymous bridge protocol/runtime compile tests: 21 passed. Russian localization regression suite: 131 passed. Host DSH auth smoke suite: 48 passed.
+- Anonymous catalogue/generation probes, Qwen Account tests, Qwen subscription model test, APK build, packaged APK checks, APK upload and device installation were skipped as intended in tests-only mode. No live ChatGPT OAuth or inference request was made by this run.
+- Confirmed the effective SIWC transform already persists a minimal `pendingRegistration` containing the issued client ID before the first token exchange; tests include durable journal-before-exchange and fail-closed storage cases. On `invalid_grant`, exactly one fresh authorization uses the issued client ID and fresh state/nonce/PKCE; no same-tab held-response redirect remains.
+- Remaining: original device HTTP 400 `invalid_grant` root cause is still unknown; Free plan inference remains blocked by account eligibility; paid Plus/Pro live inference, streaming, cancellation, session and quota attribution remain unverified.
+- Next: build a diagnostic arm64 APK from this tested source, validate the packaged OAuth retry and `dshauth://return` manifest, upload the artifact only. Do not install it or change the device/account/network settings without explicit user consent.

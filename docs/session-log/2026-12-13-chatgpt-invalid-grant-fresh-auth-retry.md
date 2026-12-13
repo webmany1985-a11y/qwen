@@ -78,3 +78,22 @@ Run `49091203669` on SHA `1a35435d6c1770cd5f904d504e075c8207a9a044` failed becau
 ## Packaged runtime guard audit
 
 After updating the workflow source marker and packaged-step label, a second scan found the release-APK diagnostics guard still required the old one-shot loop. This is not executed in tests-only mode, but would block a later APK build. It now requires the bounded retry loop, retry diagnostic marker, and retained issued client ID. No APK was built or installed.
+
+
+## Tests-only validation — SUCCESS
+
+Exact source: `bfe7f99405d4e63d284d59399f11ead7f542ef40`.
+Workflow: `49091361446`, workflow `433099624`, tests-only, SUCCESS.
+
+- 114 ordered patches applied; SIWC diagnostics guard passed.
+- Node 22 OAuth bridge/SIWC tests: 89 total, 88 pass, 0 fail, 1 skipped.
+- Node 24.22.1 OAuth bridge/SIWC tests: 89 total, 88 pass, 0 fail, 1 skipped.
+- Provider diagnostics: 24 passed.
+- ChatGPT anonymous bridge protocol/runtime compile tests: 21 passed.
+- Russian localization tests: 131 passed.
+- Host DSH auth smoke: 48 passed.
+- Anonymous live catalogue/generation probes, Qwen tests, APK build/package checks and device install were skipped. No live ChatGPT OAuth/inference occurred.
+
+The transformed SIWC code persists `pendingRegistration` with issued client ID before the first token exchange, and the fresh retry path is bounded to one new authorization with fresh state/nonce/PKCE and the retained client ID. Tests prove the source behavior only. Device `invalid_grant` root cause remains unknown; Free inference remains ineligible; paid inference and the rest of the live lifecycle remain unverified.
+
+Next step: diagnostic APK build from tested source; verify packaged retry and deep-link manifest; upload artifact only. No installation.
