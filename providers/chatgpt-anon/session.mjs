@@ -88,6 +88,9 @@ export class ChatGptAnonSession {
         const messageNode = applier.document?.message;
         const author = messageNode?.author;
         const role = author && typeof author === 'object' ? author.role : null;
+        if (role === 'assistant' && typeof messageNode?.id === 'string') {
+          this.parentMessageId = messageNode.id;
+        }
         if (role === 'assistant' && messageNode?.metadata && typeof messageNode.metadata === 'object') {
           const slug = messageNode.metadata.model_slug ?? messageNode.metadata.resolved_model_slug;
           if (typeof slug === 'string' && slug.length > 0) actualModel = slug;
