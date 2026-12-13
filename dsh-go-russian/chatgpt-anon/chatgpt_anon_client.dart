@@ -51,11 +51,15 @@ class ChatGptAnonClient {
     required String model,
     required String prompt,
     required Future<void> abortTrigger,
+    String? conversationId,
+    String? parentMessageId,
   }) async* {
     final body = ChatGptAnonProtocol.buildConversationBody(
       message: prompt,
       model: model,
       id: ChatGptAnonProtocol.newDeviceId(),
+      conversationId: conversationId,
+      parentMessageId: parentMessageId,
     );
     final request = http.AbortableRequest('POST', Uri.https('android.chat.openai.com', '/backend-anon/conversation'), abortTrigger: abortTrigger)
       ..headers.addAll({
@@ -80,6 +84,7 @@ class ChatGptAnonClient {
     final applier = ChatGptAnonDeltaApplier();
     var emitted = '';
     var actualModel = model;
+    String? assistantMessageId;
     var title = <String, String>{};
     await for (final frame in ChatGptAnonProtocol.readSse(response.stream.timeout(idleTimeout))) {
       final Object? decoded;
@@ -106,6 +111,9 @@ class ChatGptAnonClient {
       applier.apply(value);
       final message = applier.document['message'];
       if (message is Map && message['author'] is Map && (message['author'] as Map)['role'] == 'assistant') {
+        if (message['id'] is String && (message['id'] as String).isNotEmpty) {
+          assistantMessageId = message['id'] as String;
+        }
         final metadata = message['metadata'];
         if (metadata is Map) {
           final slug = metadata['model_slug'] ?? metadata['resolved_model_slug'];
@@ -119,13 +127,13 @@ class ChatGptAnonClient {
         emitted = clean;
         if (delta.isNotEmpty || reset) {
           yield ChatGptAnonTextDelta(delta, isReset: reset, actualModel: actualModel,
-            title: title.remove('title'), conversationId: title.remove('conversationId'));
+            title: title.remove('title'), conversationId: title.remove('conversationId'), assistantMessageId: assistantMessageId);
         }
       }
     }
     if (emitted.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'endpoint completed without assistant text');
     yield ChatGptAnonTextDelta('', actualModel: actualModel,
-      title: title.remove('title'), conversationId: title.remove('conversationId'));
+      title: title.remove('title'), conversationId: title.remove('conversationId'), assistantMessageId: assistantMessageId);
   }
 
   ChatGptAnonHttpException _error(int status, String body) {
