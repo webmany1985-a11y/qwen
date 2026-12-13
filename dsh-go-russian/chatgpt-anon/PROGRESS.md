@@ -153,3 +153,13 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Workflow run 49165589975 (#998), exact source HEAD 659b9984847f8bcb8a649bc5ee90554e5f8bf62a, completed SUCCESS. Anonymous Flutter bridge protocol/integration compile tests passed; ARM64 Android runtime build passed; runtime-upgrade contract passed; real DSH host auth-bridge smoke passed. 114 patches, Node 22/24 OAuth regressions, provider diagnostics and Russian localization regressions passed.
 - Anonymous live catalogue and generation probes were SKIPPED. No live inference confirmed. APK packaging, APK checksum, upload and release were SKIPPED by [runtime-only]. No APK/device validation was performed.
 - Next: source-level audit and alternative Anonymous-compatible access paths; only run live probes when supported by documented legitimate DSH identity/eligibility. Do not treat source tests/runtime build as live-provider validation.
+
+
+## 2026-12-14 — Anonymous primary-route wiring
+
+- Source audit confirmed the prior Anonymous implementation only registered a separate custom provider when the Providers page was opened; it did not set the DSH new-chat default.
+- The runtime now attempts to select the Anonymous route as the new-chat default only after the current DSH model catalog confirms that exact route/model. It records a local one-time flag only after engine settings read-back confirms the selection; later user model choices are not overwritten.
+- The installer now initializes the runtime from `DshApp.initState`, so a previously configured loopback route can restore when the local DSH backend becomes ready, without requiring the user to visit Providers first.
+- Files changed: `chatgpt_anon_runtime.dart`, `scripts/apply-chatgpt-anon.py`. Commits: `76a57dd3b17c4c35b281b6fcc3c549ddd46553da`, `bf081a13e1cd4a4e617b14ca979bc81f8c4c8187`.
+- First CI run `49166702100` was skipped because its commit message lacked the required `[runtime-only]` marker. This is a workflow condition, not a test failure.
+- Next: trigger runtime-only validation against this source; live generation remains unconfirmed and no endpoint POST was made in this stage.
