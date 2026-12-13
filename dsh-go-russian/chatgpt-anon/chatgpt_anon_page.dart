@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/chatgpt_anon_runtime.dart';
+import '../../providers/chatgpt_anon_guest_webview.dart';
 
 class ChatGptAnonPage extends ConsumerStatefulWidget {
   const ChatGptAnonPage({super.key});
@@ -35,6 +36,8 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
   @override
   Widget build(BuildContext context) {
     final runtime = ref.watch(chatGptAnonRuntimeProvider);
+    final guestBrowser = ref.watch(chatGptAnonGuestWebViewControllerProvider);
+    final guestBrowserStatus = ref.watch(chatGptAnonGuestWebViewStatusProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('ChatGPT Anonymous')),
       body: ListView(
@@ -43,6 +46,36 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
           Text(runtime.statusLabel, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           const Text('Отдельный анонимный маршрут ChatGPT. Он использует собственный DSH device id и не подменяет официальное Android-приложение или Play Integrity. Подключение подтверждает только каталог моделей; доступность генерации показывается отдельно после успешного ответа.'),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Гостевой браузер ChatGPT', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 6),
+                  Text('Изолированный профиль Android WebView: его cookies и хранилище отделены от остальных WebView приложения. Страница загружается в фоне; если потребуется проверка, открой её здесь и пройди её обычным способом.'),
+                  const SizedBox(height: 8),
+                  Text('Статус: $guestBrowserStatus'),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: guestBrowser == null ? null : () {
+                      ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
+                    },
+                    icon: const Icon(Icons.open_in_browser),
+                    label: const Text('Открыть гостевую страницу'),
+                  ),
+                  TextButton(
+                    onPressed: guestBrowser == null ? null : () => _run(() async {
+                      await guestBrowser.clearGuestData();
+                    }),
+                    child: const Text('Очистить только гостевой профиль'),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _busy ? null : () => _run(runtime.providerEnabled ? runtime.disableProvider : runtime.enableProvider),
