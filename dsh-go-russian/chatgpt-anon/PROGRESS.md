@@ -242,3 +242,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Full APK workflow `49168983411`, job `151255091151`, source SHA `431b9f42c62a16a081be8c2433313987def186b7`; last observed steps 1–21 success, step 22 in progress. Re-query; do not assume completion. No APK artifact was available at last query.
 - Live generation remains unconfirmed because the previous upstream request returned HTTP 403 unusual activity. No device install or live retry in this stage.
 - Continue from the checkpoint and append further evidence here and to `DSH-SESSION-LEDGER.md`.
+
+
+## 2026-12-14 — Legacy endpoint retirement evidence
+
+- The real legacy `/backend-anon/conversation` probe previously returned 403 `Unusual activity`. Public issue `realasfngl/ChatGPT#5` reports the same failure for legacy `/backend-anon/f/conversation` since 2026-03-24; this is external community evidence, not an official cause statement.
+- Current `xtekky/gpt4free` source says the classic anonymous endpoint no longer serves unauthenticated requests and describes the replacement guest `unauth-mweb` surface (requirements prepare/finalize, conversation prepare, conversation updates). The replacement returns an HTML partial update, not the old JSON SSE stream. It is reverse-engineered community code, not an official contract.
+- DSH includes `webview_flutter` 4.14.1. Next candidate: browser-backed guest flow where ChatGPT's own page executes its guest/challenge logic; do not reproduce the third-party challenge solver. Need test whether actual page can be integrated with DSH chat and what streaming is available. Old endpoint not retried.
+- Exact root cause of our one 403 remains unproven; endpoint retirement is a strong hypothesis.
