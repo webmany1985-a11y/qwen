@@ -72,6 +72,18 @@ void main() {
       expect(ChatGptAnonProtocol.extractReplyText(applier.document), '');
     });
 
+    test('delta applier ignores negative and excessive array indices safely', () {
+      final applier = ChatGptAnonDeltaApplier();
+      applier.apply({'o': 'replace', 'p': '/message/content/parts', 'v': ['safe']});
+      expect(() => applier.apply({
+        'o': 'replace', 'p': '/message/content/parts/-1/text', 'v': 'bad',
+      }), returnsNormally);
+      expect(() => applier.apply({
+        'o': 'replace', 'p': '/message/content/parts/100001/text', 'v': 'bad',
+      }), returnsNormally);
+      expect(applier.document['message']['content']['parts'], ['safe']);
+    });
+
     test('reply extraction rejects user echo and strips private markers', () {
       expect(ChatGptAnonProtocol.extractReplyText({'message': {
         'author': {'role': 'user'}, 'content': {'parts': ['echo']},
