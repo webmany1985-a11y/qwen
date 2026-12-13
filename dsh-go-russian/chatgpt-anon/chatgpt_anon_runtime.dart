@@ -311,7 +311,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
 
   _ChatGptAnonSessionState? _sessionFor(String? rawId) {
-    if (rawId == null || rawId.isEmpty || rawId.length > 128 || RegExp(r'[\\r\\n\\0]').hasMatch(rawId)) return null;
+    if (rawId == null || rawId.isEmpty || rawId.length > 128 || RegExp(r'[\r\n\0]').hasMatch(rawId)) return null;
     final existing = _sessions.remove(rawId);
     final state = existing ?? _ChatGptAnonSessionState();
     _sessions[rawId] = state;
@@ -389,7 +389,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final continuing = session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
     final String prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
-        ? selectedPrompt + '\\n\\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
+        ? selectedPrompt + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
         : selectedPrompt;
     final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
     final streamMode = body['stream'] == true;
