@@ -25,6 +25,16 @@ void main() {
       expect(prompt, contains('TOOL RESULT:\nTool output'));
     });
 
+    test('extracts only the newest user turn for an established session', () {
+      final messages = [
+        {'role': 'user', 'content': 'first prompt'},
+        {'role': 'assistant', 'content': 'first answer'},
+        {'role': 'user', 'content': [{'type': 'text', 'text': 'second prompt'}]},
+      ];
+      expect(ChatGptAnonProtocol.lastUserMessage(messages), 'second prompt');
+      expect(() => ChatGptAnonProtocol.lastUserMessage([{'role': 'assistant', 'content': 'no user'}]), throwsFormatException);
+    });
+
     test('accepts text content arrays and rejects multimodal parts', () {
       final prompt = ChatGptAnonProtocol.normalizeMessages([
         {'role': 'user', 'content': [
