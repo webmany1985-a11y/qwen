@@ -137,3 +137,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Verification: workflow `49165420347`, exact HEAD `f872dfe04d7d9aae28fede267b57a8444a0ce1fd`, SUCCESS on Node 22 and Node 24. Node 24 protocol suite: 26/26 passed; both matrix jobs completed successfully.
 - No live anonymous endpoint requests were made. The previously documented single POST 403 remains the only live generation evidence. Flutter runtime, ARM64 build, APK and Android-device behavior were not re-run by this Node-only workflow.
 - Next: audit the remaining Dart/Flutter delta-applier edge cases and the Android runtime lifecycle; do not retry the blocked anonymous POST absent a legitimate server-side eligibility change.
+
+## 2026-12-14 — Flutter delta-applier bounds
+
+- Source audit found that `ChatGptAnonDeltaApplier._parent()` used `int.parse` for intermediate list path segments. A negative index could throw `RangeError`; a very large index could expand a list excessively before any response-level validation.
+- Added safe integer parsing and an explicit maximum delta array index of 100000 in intermediate and terminal list writes. Invalid/negative/excessive indexes are ignored safely.
+- Added Flutter regression test for negative and excessive nested array indexes.
+- Source commits: `2955bd029d0e4fae10cdf53febb9b8a2572c4147` and `5189cb1febeb53fca4b299d29876f67fbb4e70b0`.
+- Validation pending: a runtime-only DSH workflow is being triggered from the documentation checkpoint commit; it must apply the source installer, run Flutter tests and ARM64 runtime build. This is not an APK build or device test.
