@@ -13,3 +13,9 @@ Integration regressions:
 - `qwen_subscription_test.dart`: provider wire ID and plan-status parsing.
 
 The marker `[qwen-subscription-tests]` is test-only: it applies the transform and runs Node/Flutter tests but skips APK packaging. No live Qwen account sign-in or inference has been performed. The public OAuth client ID identifies Qwen Code; no DSH-specific OAuth registration or live DSH client acceptance is established.
+
+## Resumption checkpoint — 2026-12-13
+
+The Qwen Account Plus/Pro prototype is being resumed as the active engineering task, separate from the ChatGPT SIWC diagnostic branch of work. The exact starting state and artifact hashes are recorded in `docs/session-log/2026-12-13-qwen-account-subscription-resumption.md`.
+
+Next validation is intentionally test-only: verify the pinned-upstream transform, archive checksum, Node OAuth/proxy/AuthBridge suite and Flutter wire-model test. This marker must not package or publish an APK. Passing these tests will establish source integration only; it will not establish that Qwen accepts DSH as an OAuth client or that live account inference works.
