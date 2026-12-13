@@ -62,6 +62,29 @@ if 'lib/chatgpt-anon-session-header.js' not in package_text:
     package_text = package_text.replace(package_anchor, package_anchor + package_entry, 1)
 bridge_package.write_text(package_text, encoding='utf-8')
 
+# Add a dedicated Android WebView with an isolated ChatGPT guest profile.
+webview_source = source / 'android/ChatGptGuestWebViewPlugin.kt'
+webview_target = app / 'android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/chatgpt/ChatGptGuestWebViewPlugin.kt'
+if not webview_source.is_file():
+    raise SystemExit(f'missing Android guest WebView source: {webview_source}')
+webview_target.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(webview_source, webview_target)
+engine_entry = app / 'android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt'
+engine_text = engine_entry.read_text(encoding='utf-8')
+engine_import_anchor = 'import io.github.ccch1mneyyy.dsh_app.voice.VoicePlugin\n'
+engine_import = 'import io.github.ccch1mneyyy.dsh_app.chatgpt.ChatGptGuestWebViewPlugin\n'
+if 'import io.github.ccch1mneyyy.dsh_app.chatgpt.ChatGptGuestWebViewPlugin' not in engine_text:
+    if engine_import_anchor not in engine_text:
+        raise SystemExit('DshFlutterEngine import anchor changed; refusing partial guest WebView registration')
+    engine_text = engine_text.replace(engine_import_anchor, engine_import_anchor + engine_import, 1)
+engine_plugin_anchor = '            engine.plugins.add(VoicePlugin())\n'
+engine_plugin = '            engine.plugins.add(ChatGptGuestWebViewPlugin())\n'
+if 'engine.plugins.add(ChatGptGuestWebViewPlugin())' not in engine_text:
+    if engine_plugin_anchor not in engine_text:
+        raise SystemExit('DshFlutterEngine plugin anchor changed; refusing unregistered guest WebView')
+    engine_text = engine_text.replace(engine_plugin_anchor, engine_plugin_anchor + engine_plugin, 1)
+engine_entry.write_text(engine_text, encoding='utf-8')
+
 # Keep the loopback route alive from app startup, not only after opening Providers.
 app_entry = app / 'lib/app.dart'
 app_text = app_entry.read_text()
