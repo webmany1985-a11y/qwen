@@ -265,6 +265,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     _providerEnabled = false;
     _providerId = null;
     _hasSuccessfulTurn = false;
+    _sessions.clear();
     await _stopServer();
     notifyListeners();
   }
