@@ -29,3 +29,8 @@ The test-only workflow now uploads the exact adapter module extracted from the p
 ## Recovery hardening
 
 The transform now persists a completed device-code token pair before the membership/userinfo lookup. If userinfo is temporarily unavailable, the grant remains available for a later status refresh; the recovered membership update is guarded by the current access token and persists the account subject. Failed model-catalog route setup stops the loopback proxy. Dedicated Node regressions cover both cases.
+
+
+## Android package validation
+
+The workflow marker [qwen-subscription-apk] applies the same Qwen Account Plus/Pro adapter, runs the Qwen OAuth/proxy/AuthBridge and Flutter model regressions, builds the arm64 APK, and verifies that the Qwen adapter is present in the packaged Flutter assets. It uploads a CI artifact only: it does not publish a release or install anything on a device.
