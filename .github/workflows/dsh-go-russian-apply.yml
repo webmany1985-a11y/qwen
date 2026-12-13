@@ -336,6 +336,7 @@ jobs:
           tar -xzf "$archive" -C "$work"
           echo "QWEN_PROTO_DIR=$work" >> "$GITHUB_ENV"
           QWEN_SUBSCRIPTION_ARCHIVE="$archive" DSH_UPSTREAM_ROOT="$GITHUB_WORKSPACE/upstream" python "$GITHUB_WORKSPACE/localization/dsh-go-russian/qwen-subscription/apply-qwen-subscription.py"
+          git -C "$GITHUB_WORKSPACE/upstream" diff --check
 
       - name: Upload extracted Qwen subscription adapter for source audit
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
