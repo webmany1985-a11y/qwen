@@ -188,6 +188,62 @@ def main():
     (extracted/name).write_bytes(source.read())
   module=(extracted/"qwen-subscription.mjs").read_text(encoding="utf-8")
   module=once(module,"    if (status.planEnabled) await this.proxy.routeProfile();\n    else await this.proxy.stop();\n    return status;","    if (!status.planEnabled) await this.proxy.stop();\n    return status;","defer proxy startup to route registration")
+  module=once(module,
+"""    const tokens = await this.oauth.pollForToken(device, { signal });
+    const user = await this.oauth.getUserInfo(tokens.accessToken, signal);
+    const payload = {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresAt: tokens.expiresAt,
+      scope: tokens.scope,
+      subject: user.subject,
+      name: user.name,
+      email: user.email,
+      memberType: user.memberType,
+      planEnabled: user.planEnabled,
+      models: undefined,
+      modelsUpdatedAt: undefined,
+    };
+    await this.#write(payload);
+    return this.statusFrom(user);""",
+"""    const tokens = await this.oauth.pollForToken(device, { signal });
+    const payload = {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresAt: tokens.expiresAt,
+      scope: tokens.scope,
+      models: undefined,
+      modelsUpdatedAt: undefined,
+    };
+    // Persist the completed OAuth grant before membership lookup. A temporary
+    // userinfo failure must not discard a valid device-code authorization.
+    await this.#write(payload);
+    const user = await this.oauth.getUserInfo(tokens.accessToken, signal);
+    await this.credentials.modifyRecord(this.recordKey, (current) => {
+      if (current?.kind !== QWEN_CREDENTIAL_KIND || current.payload?.accessToken !== tokens.accessToken) return current;
+      return { kind: QWEN_CREDENTIAL_KIND, payload: { ...current.payload, subject: user.subject, name: user.name, email: user.email, memberType: user.memberType, planEnabled: user.planEnabled } };
+    });
+    return this.statusFrom(user);""",
+"persist OAuth grant before membership lookup")
+  module=once(module,
+"""      if (current?.kind !== QWEN_CREDENTIAL_KIND || current.payload?.subject !== user.subject) return current;""",
+"""      if (current?.kind !== QWEN_CREDENTIAL_KIND || current.payload?.accessToken !== token) return current;""",
+"guard membership update by current access token")
+  module=once(module,
+"""    return this.proxy.routeProfile();
+  }
+
+  async signOut(signal) {""",
+"""    try {
+      return await this.proxy.routeProfile();
+    } catch (error) {
+      await this.proxy.stop().catch(() => undefined);
+      throw error;
+    }
+  }
+
+  async signOut(signal) {""",
+"stop proxy when route setup fails")
   auth=root/"app/assets/engine/auth/qwen";auth.mkdir(parents=True,exist_ok=True)
   (auth/"qwen-subscription.mjs").write_text(module,encoding="utf-8")
  node=root/"app/tool/engine_auth";node.mkdir(parents=True,exist_ok=True)
