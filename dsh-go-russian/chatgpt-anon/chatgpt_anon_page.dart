@@ -55,14 +55,19 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
                 children: [
                   Text('Гостевой браузер ChatGPT', style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 6),
-                  Text('Изолированный профиль Android WebView: его cookies и хранилище отделены от остальных WebView приложения. Страница загружается в фоне; если потребуется проверка, открой её здесь и пройди её обычным способом.'),
+                  Text('Изолированный профиль Android WebView: его cookies и хранилище отделены от остальных WebView приложения. Страница открывается только после нажатия. Если потребуется проверка, пройди её в этом окне обычным способом. Пока это отдельная браузерная основа; отправка сообщений DSH через неё ещё не подключена.'),
                   const SizedBox(height: 8),
                   Text('Статус: $guestBrowserStatus'),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
-                    onPressed: guestBrowser == null ? null : () {
+                    onPressed: guestBrowser == null ? null : () => _run(() async {
                       ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
-                    },
+                      final currentUrl = await guestBrowser.currentUrl;
+                      if (currentUrl == null || currentUrl.isEmpty) {
+                        ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'loading';
+                        await guestBrowser.loadGuest();
+                      }
+                    }),
                     icon: const Icon(Icons.open_in_browser),
                     label: const Text('Открыть гостевую страницу'),
                   ),
