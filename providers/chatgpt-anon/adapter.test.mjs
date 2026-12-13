@@ -139,9 +139,9 @@ test('session sends the system prompt once and carries conversation id to next t
 
 test('JSON frame reader rejects malformed and non-object SSE payloads', async () => {
   const { readJsonFrames } = await import('./protocol.mjs');
-  const malformed = new TextEncoder().encode('data: not-json\\n\\ndata: [DONE]\\n\\n');
+  const malformed = new TextEncoder().encode('data: not-json\n\ndata: [DONE]\n\n');
   await assert.rejects(Array.fromAsync(readJsonFrames([malformed])), /invalid JSON in ChatGPT anonymous SSE frame/);
-  const scalar = new TextEncoder().encode('data: 42\\n\\ndata: [DONE]\\n\\n');
+  const scalar = new TextEncoder().encode('data: 42\n\ndata: [DONE]\n\n');
   await assert.rejects(Array.fromAsync(readJsonFrames([scalar])), /must contain a JSON object/);
 });
 
