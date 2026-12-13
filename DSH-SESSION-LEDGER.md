@@ -2722,3 +2722,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - No APK artifact has been confirmed for run `49168983411`; no SHA-256 available yet. No APK installed and no phone/device settings or data changed.
 - Current immediate next action: continue polling run `49168983411` / job `151255091151`; when complete, inspect all test/build steps, artifact contents, APK SHA-256 and publication link. If APK build fails, diagnose exact failing step and fix source/workflow; do not claim APK is ready. Then resume legitimate alternate Anonymous access investigation if live 403 persists.
 - Important distinction for handoff: a green CI runtime-only build is not an APK; a generated APK is not proof of working server inference; successful mock/bridge tests are not live Anonymous generation; no device validation has occurred.
+
+
+## 2026-12-14 — Durable checkpoint for Anonymous APK work
+
+- Owner requested that current decisions and progress be recorded in the project to avoid repeating project context in a new chat.
+- Created self-contained checkpoint: `docs/checkpoints/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md`.
+- Checkpoint commit: `301ffe415c850578e099c6a25866683ab615effd`.
+- It records repository/branch/pinned upstream SHA, owner strategy (Anonymous primary, SIWC deprioritized), route-substitution source commit and blob SHA, architecture, prior confirmed tests, current workflow run/job, exact last-observed step statuses, known HTTP 403, unverified APK/device status, and ordered next steps.
+- Last branch HEAD before checkpoint creation was `cd7ba7161c4797949a0060a279f25777925dce95`; route-substitution source commit `431b9f42c62a16a081be8c2433313987def186b7` is an ancestor. The 7 intervening commits were documentation-only (ledger, Anonymous progress, README).
+- Workflow `49168983411` / job `151255091151` was last observed as in progress, exact source SHA `431b9f42c62a16a081be8c2433313987def186b7`; steps 1–21 succeeded, step 22 unified provider diagnostics was in progress. This status timestamp may be stale; re-query before continuing. No APK artifact was listed at the last query.
+- Next chat should open the checkpoint first, then verify current branch HEAD and workflow status. Do not repeat already-recorded investigation.
