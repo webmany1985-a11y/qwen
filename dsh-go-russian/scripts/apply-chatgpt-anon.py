@@ -63,6 +63,22 @@ if 'lib/chatgpt-anon-session-header.js' not in package_text:
     package_text = package_text.replace(package_anchor, package_anchor + package_entry, 1)
 bridge_package.write_text(package_text, encoding='utf-8')
 
+guest_driver_source = source / 'guest_web_driver.js'
+guest_driver_target = app / 'assets/chatgpt_anon_guest_driver.js'
+if not guest_driver_source.is_file():
+    raise SystemExit(f'missing guest browser driver source: {guest_driver_source}')
+guest_driver_target.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(guest_driver_source, guest_driver_target)
+pubspec = app / 'pubspec.yaml'
+pubspec_text = pubspec.read_text(encoding='utf-8')
+pubspec_anchor = '    - assets/engine/auth/siwc/\n'
+pubspec_asset = '    - assets/chatgpt_anon_guest_driver.js\n'
+if 'assets/chatgpt_anon_guest_driver.js' not in pubspec_text:
+    if pubspec_anchor not in pubspec_text:
+        raise SystemExit('pubspec.yaml assets anchor changed; refusing unbundled browser driver')
+    pubspec_text = pubspec_text.replace(pubspec_anchor, pubspec_anchor + pubspec_asset, 1)
+pubspec.write_text(pubspec_text, encoding='utf-8')
+
 # Add a dedicated Android WebView with an isolated ChatGPT guest profile.
 webview_source = source / 'android/ChatGptGuestWebViewPlugin.kt'
 webview_target = app / 'android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/chatgpt/ChatGptGuestWebViewPlugin.kt'
