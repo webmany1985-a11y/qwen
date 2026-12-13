@@ -205,6 +205,47 @@ void main() {
       }
     });
 
+    test('continues an upstream conversation with its prior assistant message id', () async {
+      final mock = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['conversation_id'], 'conversation-1');
+        expect(body['parent_message_id'], 'assistant-1');
+        final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-1'};
+        final frame = {
+          'o': 'replace',
+          'p': '/message',
+          'v': {
+            'id': 'assistant-2',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'gpt-test'},
+            'content': {'parts': ['Second turn']},
+          },
+        };
+        return http.Response(
+          'data: ' + jsonEncode(resume) + '\\n\\ndata: ' + jsonEncode(frame) + '\\n\\ndata: [DONE]\\n\\n',
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      });
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final events = await client.send(
+          deviceId: deviceId,
+          model: 'gpt-test',
+          prompt: 'second prompt',
+          conversationId: 'conversation-1',
+          parentMessageId: 'assistant-1',
+          abortTrigger: Completer<void>().future,
+        ).toList();
+        expect(events.first.text, 'Second turn');
+        expect(events.first.conversationId, 'conversation-1');
+        expect(events.first.assistantMessageId, 'assistant-2');
+        expect(events.last.assistantMessageId, 'assistant-2');
+      } finally {
+        client.close();
+      }
+    });
+
     test('malformed JSON SSE frames fail explicitly instead of being silently dropped', () async {
       final mock = MockClient((request) async => http.Response(
         'data: this-is-not-json\n\n',
