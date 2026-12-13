@@ -384,6 +384,11 @@ jobs:
         working-directory: upstream/app
         run: flutter pub get
 
+      - name: Compile Android Kotlin sources (no APK packaging)
+        working-directory: upstream/app/android
+        run: ./gradlew :app:compileArm64DebugKotlin
+        timeout-minutes: 20
+
       - name: Restore cached Noto CJK test fonts
         id: cache-fonts
         uses: actions/cache/restore@v4
