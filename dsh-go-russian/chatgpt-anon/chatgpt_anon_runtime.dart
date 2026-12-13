@@ -59,6 +59,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   bool _restoring = false;
   bool _providerEnabled = false;
   bool _hasSuccessfulTurn = false;
+  bool _hasGenerationError = false;
   int _activeRequests = 0;
   String? _error;
 
@@ -75,7 +76,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   String get statusLabel {
     if (_starting) return 'Подключение к ChatGPT anonymous…';
     if (!_active) return 'Не запущено';
-    if (_error != null && _providerEnabled) return 'Маршрут DSH зарегистрирован; последняя генерация завершилась ошибкой';
+    if (_hasGenerationError && _providerEnabled) return 'Маршрут DSH зарегистрирован; последняя генерация завершилась ошибкой';
     if (_error case final error? when error.isNotEmpty) return error;
     if (_providerEnabled) {
       return _hasSuccessfulTurn
@@ -94,6 +95,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
     _starting = true;
     _error = null;
+    _hasGenerationError = false;
     notifyListeners();
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -181,6 +183,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     _providerId = id;
     _providerEnabled = true;
     _hasSuccessfulTurn = false;
+    _hasGenerationError = false;
     _error = null;
     final defaultSelected = await _ensurePrimaryModel(id);
     if (!defaultSelected && _error == null) {
@@ -465,6 +468,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         session.parentMessageId = null;
       }
       _hasSuccessfulTurn = true;
+      _hasGenerationError = false;
       _error = null;
     } catch (error) {
       if (session != null) {
@@ -472,6 +476,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         session.parentMessageId = null;
       }
       _hasSuccessfulTurn = false;
+      _hasGenerationError = true;
       _error = _describeError(error);
       notifyListeners();
       if (!abort.isCompleted) abort.complete();
