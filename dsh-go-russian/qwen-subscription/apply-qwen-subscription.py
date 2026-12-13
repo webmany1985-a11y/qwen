@@ -161,8 +161,8 @@ def smoke(root):
   "JSON.stringify({ providers: [{ id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }, { id: 'qwen-subscription', signedIn: false }] })",
   "expect Qwen subscription provider on fresh home"),
  ("  console.log('== appAuth/list on a fresh home')\n  const fresh = await value('appAuth/list')",
-  "  console.log(`== appAuth/list on a fresh home`)\n  check(existsSync(join(guest, 'qwen', 'qwen-subscription.mjs')), 'Qwen adapter module mounted for static import')\n  const fresh = await value('appAuth/list')",
-  "  console.log('== appAuth/list on a fresh home')\n  check(existsSync(join(guest, 'qwen', 'qwen-subscription.mjs')), 'Qwen adapter module mounted for static import')\n  const fresh = await value('appAuth/list')","assert Qwen module mounted"),
+  "  console.log('== appAuth/list on a fresh home')\n  check(existsSync(join(guest, 'qwen', 'qwen-subscription.mjs')), 'Qwen adapter module mounted for static import')\n  const fresh = await value('appAuth/list')",
+  "assert Qwen module mounted"),
  ])
 def dart(root):
  api=root/"packages/dsh_client/lib/src/subscriptions_api.dart"
