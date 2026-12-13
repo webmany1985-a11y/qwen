@@ -185,3 +185,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Live model catalogue/generation probes were skipped. APK build/signing/package/upload/release steps were skipped. No physical device action. Live inference remains unconfirmed; last live generation result remains HTTP 403.
 - Source audit limitation: Flutter bridge forwards the complete DSH message history as a flattened text prompt, but each request starts a new anonymous upstream conversation; native server-side conversation ID/parent-message continuity is not currently maintained. Tools and multimodal parts are explicitly unsupported.
 - Next: determine whether DSH exposes a stable thread ID in its OpenAI-compatible request. Implement per-thread session continuity only if safely keyable; otherwise preserve stateless full-history semantics. Add tests, rerun runtime-only CI, then continue alternative route research.
+
+
+## 2026-12-14 — Session identity research
+
+- Inspected pinned upstream DSH Go `chat_state.dart` and `chat_screen.dart`: the UI owns a durable `sessionId`, but it is not visible in the custom-provider OpenAI request body in the checked Dart sources.
+- Investigated `xiaohai-78/dsh-request-params` v0.3.2 (MIT). Its fetch hook uses `x-deepseek-harness-session-id` when present; otherwise it derives a 16-hex session key from the first non-system message and supports injecting `session_id` into matching request bodies via `{{session}}`. Tests cover both the header and fallback behavior.
+- This is a concrete option, but the fallback hashes only the opening message and can collide for separate conversations with identical first prompts. Plugin is third-party and not installed. No code/config change or live request made.
+- Next: inspect exact `llm-pi-ai` request construction and official DSH session header propagation. Only implement per-thread upstream conversation state if a collision-safe stable key is available; otherwise keep full-history stateless requests.
