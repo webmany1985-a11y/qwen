@@ -165,3 +165,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Next: trigger runtime-only validation against this source; live generation remains unconfirmed and no endpoint POST was made in this stage.
 
 - Runtime-only validation trigger prepared on this tracked path after confirming the workflow path filter excludes the root session ledger. Source files are unchanged by this trigger commit.
+
+
+## 2026-12-14 — CI failure: primary-route test harness isolation
+
+- Workflow `49166825632` on SHA `b7cfe5c3cbc5c62611f4a35ffd604c1b4923ff7a`: patch application/resource checks/L10n/Node 22+24/provider diagnostics passed; Anonymous Flutter test step failed with 16 passed, 6 failed.
+- Exact failure: tests reached the real `modelCatalogProvider` through primary-route setup, which instantiated host connection/native EventChannel without a Flutter test binding (`Binding has not yet been initialized`). This is a test harness isolation problem.
+- Added an explicit null `modelCatalogProvider` override to the bridge-only runtime test harness; production still uses the real live catalog. Commit `ce06f5d6b35e8720b5c604398d4913a582669afe`.
+- Revalidation pending. No live Anonymous POST or device test.
