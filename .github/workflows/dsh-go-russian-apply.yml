@@ -397,6 +397,27 @@ jobs:
           sdk_dir="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           test -n "$sdk_dir"
           printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_ROOT" "$sdk_dir" > local.properties
+          python3 - "$FLUTTER_ROOT/packages/flutter_tools/gradle/settings.gradle.kts" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding='utf-8')
+          if 'pluginManagement {' not in source:
+              anchor = 'dependencyResolutionManagement {'
+              if anchor not in source:
+                  raise SystemExit('Flutter Gradle settings anchor changed; refusing repository injection')
+              block = '''pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+
+          '''
+              source = source.replace(anchor, block + anchor, 1)
+              path.write_text(source, encoding='utf-8')
+          PY
           gradle :app:compileArm64DebugKotlin --no-daemon
         timeout-minutes: 20
 
