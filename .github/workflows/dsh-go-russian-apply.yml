@@ -39,7 +39,7 @@ jobs:
     # Explicit markers separate provider-only regression runs, Qwen subscription prototype tests, runtime-only checks, diagnostic APK releases, and final APK releases. The former Qwen WebView candidate marker is retired.
     # [diagnostic-apk] builds/uploads a side-by-side artifact only; [final-apk] publishes a direct test release; [runtime-only] skips APK packaging.
     # 2026-12-13: verify the bounded SIWC fresh-authorization retry in packaged assets; artifact only, no device installation.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -49,7 +49,7 @@ jobs:
       DSH_MAVEN_MIRRORS: "1"
       GRADLE_OPTS: "-Dorg.gradle.logging.level=info"
       DSH_SIWC_TESTS_ONLY: ${{ inputs.tests_only || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
-      DSH_QWEN_SUBSCRIPTION_ENABLED: ${{ contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
+      DSH_QWEN_SUBSCRIPTION_ENABLED: ${{ contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') }}
     steps:
       - name: Checkout localization package
         uses: actions/checkout@v4
@@ -982,6 +982,39 @@ jobs:
           print("SIWC_APP_RETURN_APK_OK decoded_manifest=MainActivity scheme=dshauth host=return")
           print(f"SIWC_FRESH_AUTH_RETRY_APK_OK sha256={hashlib.sha256(data).hexdigest()}")
           print("SIWC_APP_RETURN_APK_OK")
+          PY
+
+      - name: Verify Qwen Account Subscription module inside release APK
+        if: ${{ contains(github.event.head_commit.message, '[qwen-subscription-apk]') }}
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, zipfile
+          apk = "app/build/app/outputs/flutter-apk/app-arm64-release.apk"
+          member = "assets/flutter_assets/assets/engine/auth/qwen/qwen-subscription.mjs"
+          required = (
+              "https://auth.qwen.ai",
+              "https://api.qwen.ai/compatible-mode/v1",
+              "qwen-code-cli",
+              "model:invoke profile:read",
+              "async signIn(",
+              "getUserInfo(",
+              "async routeProfile(",
+              "redirect: 'error'",
+              "X-DSH-Subscription",
+          )
+          with zipfile.ZipFile(apk) as archive:
+              names = set(archive.namelist())
+              if member not in names:
+                  raise SystemExit(f"Qwen Account adapter missing from APK: {member}")
+              data = archive.read(member)
+          source = data.decode("utf-8")
+          missing = [marker for marker in required if marker not in source]
+          if missing:
+              raise SystemExit(f"Qwen Account adapter markers missing from APK: {missing}")
+          print(f"QWEN_SUBSCRIPTION_APK_OK sha256={hashlib.sha256(data).hexdigest()} bytes={len(data)}")
           PY
 
       - name: Upload Russian DSH Go APK
