@@ -967,3 +967,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Tests-only run `49090632763` on SHA `7ec0031c0102f05ce319df616637ffe389642c0f` reached the app-return transform and failed because it expected four callbackReply assertions but the generated regression suite contains five.
 - Updated the transform to rewrite all five assertions and verify seven app-return location assertions after transformation. This is a transform/test count correction; no production OAuth behavior changed.
 - Next: rerun on the new exact HEAD and inspect the first Node 22/24 test results.
+
+
+## 2026-12-13T09:07Z — callbackResponse variable collision prevented
+
+- After CI run `49090717110` confirmed the app-return transform needed five callbackReply assertions, updated the transform counts to 5 and 7.
+- During review of that correction, identified a possible duplicate `const callbackResponse` declaration in the first rewritten test. Renamed the dedicated first-callback variable to `initialCallbackResponse` and adjusted the app-return transform accordingly, before treating the test suite as validated.
+- Next: verify this corrected transform in the next exact-HEAD tests-only run.

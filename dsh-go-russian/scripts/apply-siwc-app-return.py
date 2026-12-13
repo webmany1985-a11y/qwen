@@ -74,8 +74,8 @@ def replace_text_once(source, old, new, label):
 
 source = replace_text_once(
     source,
-    "  assert.equal(callbackResponse.status, 200)",
-    "  assert.equal(callbackResponse.status, 302)\n  assert.equal(callbackResponse.headers.location, 'dshauth://return')",
+    "  assert.equal(initialCallbackResponse.status, 200)",
+    "  assert.equal(initialCallbackResponse.status, 302)\n  assert.equal(initialCallbackResponse.headers.location, 'dshauth://return')",
     "assert immediate Android return after callback",
 )
 

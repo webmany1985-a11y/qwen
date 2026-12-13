@@ -2528,3 +2528,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Exact error: `update invalid_grant callback assertions: expected 4 matches, found 5`. The pinned upstream/earlier retry regression suite contributes one additional callbackReply assertion beyond the four explicitly rewritten tests. The app-return transform's expected count was stale.
 - Corrective change: align the app-return transform to update all five callbackReply assertions and expect seven total callbackResponse location assertions after including the named first callback and the separate region callback. No production OAuth logic changed in this correction.
 - Failed run preserved; next CI run on new HEAD is authoritative.
+
+
+## 2026-12-13 — SIWC retry CI attempt 3 exposed duplicate callbackResponse declaration risk
+
+- Workflow run `49090717110`, source SHA `47b5e9c34985c8fd9048acdde7074931b8073f7b`, failed in step 5 after fresh retry and the app-return test rewrite both progressed to the callback assertion count check.
+- Exact error: `update invalid_grant callback assertions: expected 4 matches, found 5`. The app-return transform was updated to 5/7 counts in commit `9e04889809a77cae40707351ac43ac99bbf16198`.
+- A follow-up review identified a second structural issue before relying on the next run: the named callbackResponse assertion in the first test could collide with the variable introduced by the callbackReply rewrite. Renamed that first variable to `initialCallbackResponse` and updated the app-return transform to preserve it separately.
+- Next tests-only run on the new HEAD must confirm the complete transform sequence before Node tests.
