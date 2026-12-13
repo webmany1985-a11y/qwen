@@ -1,0 +1,117 @@
+# DSH checkpoint — ChatGPT Anonymous route replacement
+
+Date: 2026-12-14
+
+## Goal and owner decision
+
+The active goal is a working DSH Android APK in which ChatGPT Anonymous replaces the normal ChatGPT route for new chats. Anonymous is the primary ChatGPT implementation. SIWC has been investigated by the owner and is considered a dead end; do not make SIWC the primary route or spend the main engineering effort trying to revive it. Existing inherited SIWC tests in CI may still run, but they are not the product direction.
+
+The owner asked for autonomous work and durable project records. Do not ask the owner to repeat known project context. Keep the append-only ledger and this checkpoint current after material work.
+
+## Repository state
+
+- Repository: `webmany1985-a11y/qwen`
+- Working branch: `dsh-go-russian-integration`
+- Pinned upstream DSH Go source used by the workflow: `ccch1mneyyy/dsh-go`, commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`
+- Branch HEAD at checkpoint creation: `cd7ba7161c4797949a0060a279f25777925dce95`
+- The branch is 7 commits ahead of route-substitution source commit `431b9f42c62a16a081be8c2433313987def186b7`; the intervening commits are documentation-only updates to the ledger, Anonymous progress file and README. The route-substitution source commit is therefore included in the current branch HEAD.
+- Do not assume the previous working tree state: fetch branch HEAD, inspect status/diff and current workflow before new edits.
+
+## Architecture and current implementation
+
+Anonymous integration files include:
+- `dsh-go-russian/chatgpt-anon/chatgpt_anon_protocol.dart`
+- `dsh-go-russian/chatgpt-anon/chatgpt_anon_client.dart`
+- `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime.dart`
+- `dsh-go-russian/chatgpt-anon/chatgpt_anon_page.dart`
+- Flutter protocol/runtime tests under `dsh-go-russian/chatgpt-anon/`
+- Node adapter under `providers/chatgpt-anon/`
+- Installer: `dsh-go-russian/scripts/apply-chatgpt-anon.py`
+
+The integration registers an OpenAI-compatible local loopback route in DSH. It uses DSH's normal model catalog and model-default setting. It does not replace the DSH transport globally or fabricate Android identity/attestation. The goal is that the ordinary DSH new-chat path resolves to the Anonymous model.
+
+### Latest route-substitution change
+
+File changed:
+`dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime.dart`
+
+Commit:
+`431b9f42c62a16a081be8c2433313987def186b7`
+
+Blob SHA:
+`4de9517c12454342c14fdd28725822d7a1f09cba`
+
+Change:
+- Removed the one-time SharedPreferences guard `chatgpt_anon_primary_route_selected` from `ChatGptAnonRuntime._ensurePrimaryModel`.
+- After the Anonymous local provider is registered and its models are present in DSH's live catalog, the runtime reapplies the Anonymous model as the new-chat default and verifies the setting by reading it back.
+- This is intended to keep normal new chats routed through Anonymous after each local-engine restore, without asking the user to select it manually after every restart.
+- Registration and model-default selection diagnostics are retained; a failed write/readback must not be reported as a successful route replacement.
+- Review whether reasserting the default can override an intentional later user-selected model. The owner's requested product behavior is Anonymous as the primary ChatGPT route, but any override should be explicit and tested rather than accidental.
+
+Important: source-level route substitution is not equivalent to successful upstream generation. The previous real Anonymous generation probe returned HTTP 403 with an `unusual activity` response. Do not claim working inference until a real request succeeds and text is returned. Do not spoof identity or invent device attestation. Investigate legitimate alternative access paths if the 403 persists.
+
+## Latest CI / APK workflow evidence
+
+Workflow:
+- Run ID: `49168983411`
+- Run number: `1031`
+- Workflow: `.github/workflows/dsh-go-russian-apply.yml`
+- Exact workflow source SHA: `431b9f42c62a16a081be8c2433313987def186b7`
+- Job ID: `151255091151`
+
+Last observed run state:
+- GitHub Actions API reported `in_progress`, conclusion null.
+- Job steps API showed steps 1–21 completed successfully, step 22 (`Run unified provider diagnostics regression tests`) in progress; later Anonymous Flutter tests, ARM64 runtime, release APK build, checksum, artifact upload and direct download publication were pending.
+- The API's last updated timestamp was `2026-12-13T21:54:33Z`; this may be stale. Re-query the run and job before assuming it is still running.
+- No artifacts were listed at the last query.
+- Initial attempt to fetch logs while the job was starting returned HTTP 404 `BlobNotFound`; that was a log-availability timing/tool error, not evidence of a workflow failure.
+- Steps already confirmed successful in that run: checkout of pinned DSH source; restore of patches 0001–0009; verification/application of all 114 patches; ARB/XML validation; Flutter stable setup; Flutter dependency resolution; L10n generation; Antigravity metadata contract regression; OAuth/SIWC regression on Node 22 and Node 24.
+- Do not call this run green until it has a terminal conclusion. Do not call an APK built until the release APK step succeeds and the artifact is present. Verify APK SHA-256 from the workflow output/artifact.
+- This workflow run is pinned to source SHA `431b9f...`; the later 7 commits to branch HEAD are documentation-only. If source code changes after that SHA, trigger and verify a new run for the new source SHA.
+
+## Prior confirmed engineering baseline
+
+Prior CI run `49165589975` succeeded on source SHA `659b9984847f8bcb8a649bc5ee90554e5f8bf62a`:
+- 114 patches applied;
+- ARB/XML validation and L10n generation;
+- Node 22 and Node 24 OAuth/SIWC tests;
+- provider diagnostics;
+- Anonymous bridge protocol/integration compile tests;
+- Russian localization regression;
+- ARM64 Android runtime build;
+- runtime-upgrade contract;
+- exclusion of Antigravity runtime;
+- host DSH auth-bridge smoke.
+The run was runtime-only: APK packaging, NDK/signing/Gradle/APK build/upload were skipped. It is not proof of an APK or device validation.
+
+Earlier Anonymous Flutter protocol/local bridge tests passed 21/21 on a prior SHA. Node adapter tests and parser tests also passed on their recorded prior SHAs. These are historical baselines, not a substitute for tests on the latest source.
+
+## Live inference status and limitations
+
+- Anonymous local bridge/provider registration: implemented in source.
+- Model catalogue: earlier catalogue probe was successful on its recorded SHA.
+- Real Anonymous generation: NOT CONFIRMED; previously returned HTTP 403 unusual activity.
+- Streaming, multi-turn continuity, cancellation, retry and actual Android app behavior: must be verified end-to-end after the upstream route accepts generation.
+- No APK has been confirmed by the evidence in this checkpoint.
+- No APK has been installed on a device and no device settings/data were changed.
+- No live generation request was repeated during the latest route-substitution change.
+
+## Next steps — execute in order, do not ask owner to repeat context
+
+1. Re-query run `49168983411`, job `151255091151`, logs and artifacts. Determine terminal result and exact failed step if any.
+2. If the run succeeds, download/inspect the release ARM64 APK artifact, verify package metadata and SHA-256, then publish/record the exact artifact URL. Do not install it on the user's device without explicit consent.
+3. If the run fails, diagnose the exact failed step and make the narrowest source/workflow fix. Record each failure and retry on the new exact SHA.
+4. Audit the patched DSH runtime path: confirm that new-chat submission reads the persisted Anonymous default and that it cannot silently fall back to native ChatGPT. Add a regression test that exercises the actual host model-default lookup after runtime restore, not only the runtime's local helper.
+5. Check whether a user's intentional manual model selection is overwritten on every restore. Align this behavior with the owner's explicit Anonymous-primary requirement and document/test it.
+6. Verify real Anonymous generation only through the supported route with DSH identity. If 403 persists, classify it separately from token refresh, entitlement, quota, network, streaming and client parser errors. Do not loop identical probes without a meaningful change.
+7. Pursue legitimate alternate access methods compatible with Anonymous; do not revive SIWC as the main path.
+8. Once generation succeeds, verify stream completion, multi-turn parent/conversation continuity, cancellation, error recovery, model catalogue and honest quota/availability reporting.
+9. Re-run the full relevant CI on the exact final source SHA; build APK, verify artifact and checksum. Only then call the APK build complete. Real-device validation remains separate.
+
+## Append-only records
+
+Detailed chronology and previous fixes:
+- `DSH-SESSION-LEDGER.md`
+- `dsh-go-russian/chatgpt-anon/PROGRESS.md`
+
+The latest route-substitution action was appended to both files. Continue appending; do not rewrite historical entries.
