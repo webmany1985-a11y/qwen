@@ -2625,3 +2625,9 @@ Live generation remains blocked by the previously recorded HTTP 403 unusual-acti
 ## 2026-12-14T21:24Z — Flutter Anonymous delta-path hardening
 
 Source review found a concrete malformed-delta edge case in `dsh-go-russian/chatgpt-anon/chatgpt_anon_protocol.dart`: an intermediate negative list index reached `int.parse` and could throw; an excessive index could cause unbounded list expansion. Added safe parsing and a 100000 index cap, plus a regression test covering negative and excessive nested indexes. Commits: 2955bd029d0e4fae10cdf53febb9b8a2572c4147 and 5189cb1febeb53fca4b299d29876f67fbb4e70b0. Runtime-only workflow validation pending; no APK packaging, device installation or live endpoint call in this step.
+
+## 2026-12-14T21:26Z — Anonymous Flutter CI checkpoint
+
+Workflow `49165589975` (job `151244241552`, source SHA `659b9984847f8bcb8a649bc5ee90554e5f8bf62a`) has completed successfully through source restoration and application of all 114 patches, Flutter dependency resolution, L10n generation, SIWC/OAuth regression suites on Node 22 and Node 24, unified provider diagnostics, ChatGPT Anonymous bridge protocol/integration compile tests, Russian localization tests, and source-tree artifact upload. The ARM64 runtime build step is still in progress; the overall workflow is not complete. Anonymous model-catalogue and live-generation probes were explicitly skipped by workflow conditions, so this run does not establish a successful live endpoint request. No APK build, install or device test is underway in this runtime-only run.
+
+Current observation from source: anonymous Flutter bridge protocol/client/runtime are separate from SIWC. The current branch contains the bounded delta-array path change and its regression test. The next verification gate is completion of the ARM64 runtime build and remaining runtime contract steps, then inspect exact CI logs and artifact metadata.
