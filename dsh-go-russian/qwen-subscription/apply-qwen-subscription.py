@@ -248,6 +248,7 @@ def main():
   (auth/"qwen-subscription.mjs").write_text(module,encoding="utf-8")
  node=root/"app/tool/engine_auth";node.mkdir(parents=True,exist_ok=True)
  shutil.copy2(script_dir/"qwen-subscription-bridge.test.mjs",node/"qwen-subscription-bridge.test.mjs")
+ shutil.copy2(script_dir/"qwen-subscription-hardening.test.mjs",node/"qwen-subscription-hardening.test.mjs")
  dartdir=root/"app/test/providers";dartdir.mkdir(parents=True,exist_ok=True)
  shutil.copy2(script_dir/"qwen_subscription_test.dart",dartdir/"qwen_subscription_test.dart")
  bridge(root);index(root);dart(root)
