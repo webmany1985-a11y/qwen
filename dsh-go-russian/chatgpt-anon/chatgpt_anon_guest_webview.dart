@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -108,14 +109,49 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
         status.state = 'loading';
       case 'pageFinished':
         status.state = 'page-loaded';
+        unawaited(_installDriver());
       case 'pageError':
       case 'httpError':
       case 'sslError':
       case 'rendererGone':
         status.state = 'error: $type';
       case 'bridgeMessage':
-        // Browser-driver messages are consumed by the Anonymous runtime later.
+        final raw = event['data'];
+        if (raw is String) {
+          try {
+            final message = jsonDecode(raw);
+            if (message is Map) {
+              final messageType = message['type']?.toString() ?? '';
+              if (messageType == 'driverReady') status.state = 'driver-ready';
+              if (messageType == 'driverStatus') {
+                final challenge = message['challenge'] == true;
+                status.state = challenge ? 'needs-interaction' : (message['ready'] == true ? 'ready' : 'page-loaded');
+                if (challenge) ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
+              }
+              if (messageType == 'needsInteraction') {
+                status.state = 'needs-interaction';
+                ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
+              }
+              if (messageType == 'started') status.state = 'generating';
+              if (messageType == 'done') status.state = 'ready';
+              if (messageType == 'error') status.state = 'error: ${message['code'] ?? 'browser'}';
+            }
+          } catch (_) {
+            status.state = 'driver-message-error';
+          }
+        }
         break;
+    }
+  }
+
+  Future<void> _installDriver() async {
+    final controller = ref.read(chatGptAnonGuestWebViewControllerProvider);
+    if (controller == null) return;
+    try {
+      final script = await rootBundle.loadString('assets/chatgpt_anon_guest_driver.js');
+      await controller.evaluate(script);
+    } catch (error) {
+      if (mounted) ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'driver-error: $error';
     }
   }
 
