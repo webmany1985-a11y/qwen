@@ -127,3 +127,14 @@ The latest route-substitution action was appended to both files. Continue append
 - First attempt of run 49169337270 failed during runner setup before checkout/tests: "Unable to resolve action subosito/flutter-action@v2, unable to find version v2". This is an external GitHub Action resolution/runner setup failure, not a source/test failure.
 - Retried failed job via GitHub Actions; run 49169337270 attempt 2 was queued at last check, on exact source SHA a3b5be6551067a283605779b320e0bbe8f2f7b6e, new job ID 151256325746. Re-query it; do not assume success.
 - APK is still not confirmed. Real upstream Anonymous generation remains unconfirmed (historical HTTP 403 unusual activity).
+
+
+## Addendum — Flutter Action pin, retry workflow and Anonymous MWeb alternative
+
+- The two retries of run 49169337270 both failed before checkout, with the exact runner error: Unable to resolve action subosito/flutter-action@v2, unable to find version v2. This was an external action-reference resolution failure.
+- Public GitHub Releases for subosito/flutter-action show v2.23.0 as the latest release. GitHub API confirms tag commit 1a449444c387b1966244ae4d4f8c696479add0b2 and its commit signature as verified. Workflow now pins this exact commit instead of the floating v2 reference.
+- Workflow file changed: .github/workflows/dsh-go-russian-apply.yml. Commit 02d87804dd2b93d7209f6f816a72b8b0f7a2f317.
+- New diagnostic APK workflow run 49169473065 is in_progress on exact SHA 02d87804dd2b93d7209f6f816a72b8b0f7a2f317; job 151256679553. Last observed: runner setup and localization checkout passed; pinned upstream DSH checkout in progress. No artifact yet. Re-query.
+- New MWeb alternative research has been appended to the project ledger: the legacy backend-anon conversation route is reported by third-party community sources to have stopped accepting unauthenticated traffic; xtekky/gpt4free documents an unauth-mweb guest flow returning HTML partial updates rather than legacy JSON SSE. This is a strong migration candidate, not an official API contract or proven cause of our specific 403.
+- DSH includes webview_flutter 4.14.1. Next Anonymous alternative is a browser-backed guest flow where the official ChatGPT page executes its own guest/challenge flow; do not implement a challenge solver or fabricate proof tokens. Allow manual completion of any challenge. Need inspect WebView lifecycle, guest session persistence, DOM/HTML partial-update parsing, per-DSH-chat isolation, and whether streaming is available. If only complete HTML responses are exposed, report streaming unavailable.
+- The old legacy POST was not retried. Exact root cause of our 403 remains unproven. The new APK workflow still does not prove live generation.
