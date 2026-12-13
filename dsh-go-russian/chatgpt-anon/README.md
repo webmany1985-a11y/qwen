@@ -69,3 +69,10 @@ The updated startup/default-route integration is now validated by workflow `4916
 The run skipped live Anonymous model and generation probes, APK packaging/signing/release, and all device operations. Its source-tree artifact is not an APK. The previous single HTTP 403 remains the only live inference evidence.
 
 Current adapter behavior: each DSH OpenAI-compatible request contains the full message history, which is normalized into a single text transcript. The Flutter adapter starts a fresh upstream Anonymous conversation for each request. Context is therefore forwarded, but native upstream conversation ID/assistant-parent continuity is not persisted. Function tools and multimodal message parts are explicitly rejected. Next engineering step is to inspect whether DSH exposes a stable thread ID; only then should per-thread upstream session state be added, to avoid mixing separate chats.
+
+
+## Per-session conversation continuity — 2026-12-14
+
+The loopback provider now receives the DSH-owned Session id through the official `llm-pi-ai/request-headers` waterfall in the bundled `dsh-go-bridge`. The listener is restricted to the local `127.0.0.1:<port>/v1` route and preserves an explicitly supplied header. The Flutter bridge keeps at most 128 in-memory upstream session states, keyed by DSH Session id. A new session sends the complete message history; later turns send only the newest user message with the upstream conversation id and previous assistant message id. Concurrent requests within one DSH Session are rejected with 409 rather than mixed; failures/cancellation clear upstream state so a later request safely restarts from the full DSH history. Disabling the provider clears the map.
+
+This path passed runtime-only workflow `49168458909` on source SHA `136fbe0ff2565827035e10e36cb8fecdd80108f0`: Node header tests 3/3, Flutter Anonymous tests 25/25, localization 131/131, host DSH auth bridge smoke/SIWC tests 48/48, and ARM64 runtime build. Live Anonymous generation was not probed and remains unconfirmed (last real result HTTP 403). APK packaging and device testing were skipped.
