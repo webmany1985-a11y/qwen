@@ -39,12 +39,13 @@ class ChatGptAnonFrame {
 }
 
 class ChatGptAnonTextDelta {
-  const ChatGptAnonTextDelta(this.text, {this.isReset = false, this.actualModel, this.title, this.conversationId});
+  const ChatGptAnonTextDelta(this.text, {this.isReset = false, this.actualModel, this.title, this.conversationId, this.assistantMessageId});
   final String text;
   final bool isReset;
   final String? actualModel;
   final String? title;
   final String? conversationId;
+  final String? assistantMessageId;
 }
 
 class ChatGptAnonProtocol {
@@ -89,6 +90,19 @@ class ChatGptAnonProtocol {
     }
     if (!hasUser) throw const FormatException('at least one user message is required');
     return lines.join('\n\n');
+  }
+
+  static String lastUserMessage(Object? raw) {
+    if (raw is! List) throw const FormatException('messages must be an array');
+    for (final item in raw.reversed) {
+      if (item is! Map) throw const FormatException('each message must be an object');
+      if (item['role']?.toString() == 'user') {
+        final content = _textContent(item['content']);
+        if (content.trim().isEmpty) throw const FormatException('last user message must not be empty');
+        return content;
+      }
+    }
+    throw const FormatException('at least one user message is required');
   }
 
   static String _textContent(Object? value) {
