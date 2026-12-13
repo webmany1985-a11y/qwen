@@ -313,6 +313,8 @@ source = replace_test(
       const staleReply = await hit(callbackOf(auth, { state: 'stale-state', client_id: CLIENT }))
       assert.equal(staleReply.status, 400, 'a stale state must not consume the pending callback')
       callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))
+      const acceptedReply = await callbackReply
+      assert.equal(acceptedReply.status, 200)
     },
   })
   assert.deepEqual(status, IN)

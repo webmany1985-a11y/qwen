@@ -43,3 +43,8 @@ Workflow `49090632763` on `7ec0031c0102f05ce319df616637ffe389642c0f` failed in t
 ## CI attempt 3 — variable collision prevention
 
 Workflow `49090717110` on SHA `47b5e9c34985c8fd9048acdde7074931b8073f7b` failed at the app-return transform count check (`expected 4 matches, found 5`). The transform count was updated to five callbackReply assertions and seven resulting app-return location assertions. Before the next CI, review found that a first-test variable named `callbackResponse` could collide with the variable injected by the callbackReply rewrite; it is now renamed to `initialCallbackResponse`, with the app-return transform updated to preserve that variable.
+
+
+## CI attempt 4 — stale-state test app-return assertion restored
+
+Run `49090796344` on `9e04889809a77cae40707351ac43ac99bbf16198` failed at `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The test rewrite had removed the named acceptedReply assertion required by the app-return transform. The stale-state test now awaits callbackReply into acceptedReply and asserts the callback status explicitly; the transform can then replace that assertion with HTTP 302 plus the fixed app-return URI.

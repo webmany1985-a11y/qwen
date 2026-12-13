@@ -974,3 +974,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - After CI run `49090717110` confirmed the app-return transform needed five callbackReply assertions, updated the transform counts to 5 and 7.
 - During review of that correction, identified a possible duplicate `const callbackResponse` declaration in the first rewritten test. Renamed the dedicated first-callback variable to `initialCallbackResponse` and adjusted the app-return transform accordingly, before treating the test suite as validated.
 - Next: verify this corrected transform in the next exact-HEAD tests-only run.
+
+
+## 2026-12-13T09:07Z — stale-state callback assertion restored
+
+- Run `49090796344` on SHA `9e04889809a77cae40707351ac43ac99bbf16198` passed the retry transform and callbackReply count rewrite, then failed because the app-return transform could not find the explicit `acceptedReply.status` assertion in the rewritten stale-state test.
+- Restored the named acceptedReply response/assertion while keeping the callbackReply promise available to the mocked token exchange. This is test-transform compatibility only.
+- Next: rerun on the new exact HEAD and continue through Node 22/24 tests.

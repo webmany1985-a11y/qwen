@@ -2536,3 +2536,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Exact error: `update invalid_grant callback assertions: expected 4 matches, found 5`. The app-return transform was updated to 5/7 counts in commit `9e04889809a77cae40707351ac43ac99bbf16198`.
 - A follow-up review identified a second structural issue before relying on the next run: the named callbackResponse assertion in the first test could collide with the variable introduced by the callbackReply rewrite. Renamed that first variable to `initialCallbackResponse` and updated the app-return transform to preserve it separately.
 - Next tests-only run on the new HEAD must confirm the complete transform sequence before Node tests.
+
+
+## 2026-12-13 — SIWC retry CI attempt 4 failed at stale-state app-return assertion
+
+- Workflow run `49090796344`, source SHA `9e04889809a77cae40707351ac43ac99bbf16198`, failed in step 5 after retry transform and the callback assertion count rewrite passed.
+- Exact error: `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The rewritten stale-state regression had replaced the explicit `acceptedReply` variable/assertion with a promise stored in `callbackReply`; the app-return transform still validates the explicit accepted callback response.
+- Corrective change: retain `acceptedReply = await callbackReply` and assert its HTTP status in the stale-state test, allowing the app-return transform to assert the dshauth://return location. This does not change production OAuth behavior.
+- Next CI run must pass all transforms before tests can be considered.
