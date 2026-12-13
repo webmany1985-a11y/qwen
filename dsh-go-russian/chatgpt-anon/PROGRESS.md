@@ -163,3 +163,5 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Files changed: `chatgpt_anon_runtime.dart`, `scripts/apply-chatgpt-anon.py`. Commits: `76a57dd3b17c4c35b281b6fcc3c549ddd46553da`, `bf081a13e1cd4a4e617b14ca979bc81f8c4c8187`.
 - First CI run `49166702100` was skipped because its commit message lacked the required `[runtime-only]` marker. This is a workflow condition, not a test failure.
 - Next: trigger runtime-only validation against this source; live generation remains unconfirmed and no endpoint POST was made in this stage.
+
+- Runtime-only validation trigger prepared on this tracked path after confirming the workflow path filter excludes the root session ledger. Source files are unchanged by this trigger commit.
