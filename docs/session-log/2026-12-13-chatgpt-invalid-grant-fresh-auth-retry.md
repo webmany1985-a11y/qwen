@@ -97,3 +97,8 @@ Workflow: `49091361446`, workflow `433099624`, tests-only, SUCCESS.
 The transformed SIWC code persists `pendingRegistration` with issued client ID before the first token exchange, and the fresh retry path is bounded to one new authorization with fresh state/nonce/PKCE and the retained client ID. Tests prove the source behavior only. Device `invalid_grant` root cause remains unknown; Free inference remains ineligible; paid inference and the rest of the live lifecycle remain unverified.
 
 Next step: diagnostic APK build from tested source; verify packaged retry and deep-link manifest; upload artifact only. No installation.
+
+
+## Diagnostic APK trigger
+
+The documentation-only commit `56328e6d42fcf73c95f02e30ff5819344d06ddfd` did not trigger the workflow because `on.push.paths` excludes docs-only changes. Added a narrow workflow comment so the next `[diagnostic-apk]` commit triggers the full build and packaged checks. The intended output is an artifact only; no installation or direct release.

@@ -2602,3 +2602,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Confirmed the effective SIWC transform already persists a minimal `pendingRegistration` containing the issued client ID before the first token exchange; tests include durable journal-before-exchange and fail-closed storage cases. On `invalid_grant`, exactly one fresh authorization uses the issued client ID and fresh state/nonce/PKCE; no same-tab held-response redirect remains.
 - Remaining: original device HTTP 400 `invalid_grant` root cause is still unknown; Free plan inference remains blocked by account eligibility; paid Plus/Pro live inference, streaming, cancellation, session and quota attribution remain unverified.
 - Next: build a diagnostic arm64 APK from this tested source, validate the packaged OAuth retry and `dshauth://return` manifest, upload the artifact only. Do not install it or change the device/account/network settings without explicit user consent.
+
+
+## 2026-12-13 — diagnostic APK build trigger path correction
+
+- Documentation/result commit `56328e6d42fcf73c95f02e30ff5819344d06ddfd` recorded the green tests-only result but did not start a build: the workflow's push path filter excludes docs-only changes. This is expected workflow behavior, not a CI failure.
+- To trigger the planned diagnostic APK package verification, added a narrow workflow comment under the existing `[diagnostic-apk]` marker and will push with that marker. No build was claimed from the docs-only commit.
+- Intended scope: full source/Android build, packaged SIWC retry and app-return manifest checks, artifact upload only; no APK installation or direct release.
