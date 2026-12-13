@@ -7,6 +7,7 @@ const SERVICE_TIERS = new Set(['standard', 'priority']);
 export function buildConversationBody({
   message, model = 'auto', options = {}, conversationId, parentMessageId,
   fileTexts = [], systemPrompt, retractJsonMode = false, idFactory = randomUUID,
+  timezoneOffsetMin = -new Date().getTimezoneOffset(),
 } = {}) {
   if (typeof message !== 'string' || message.trim().length === 0) throw new TypeError('message must be a non-empty string');
   if (typeof model !== 'string' || model.trim().length === 0) throw new TypeError('model must be a non-empty string');
@@ -43,7 +44,7 @@ export function buildConversationBody({
     force_paragen: false,
     supported_encodings: ['v1'],
     supports_buffering: true,
-    timezone_offset_min: 0,
+    timezone_offset_min: timezoneOffsetMin,
     system_hints: [],
     is_onboarding_conversation: false,
     client_prepare_state: 'none',
