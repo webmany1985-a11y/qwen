@@ -2609,3 +2609,15 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Documentation/result commit `56328e6d42fcf73c95f02e30ff5819344d06ddfd` recorded the green tests-only result but did not start a build: the workflow's push path filter excludes docs-only changes. This is expected workflow behavior, not a CI failure.
 - To trigger the planned diagnostic APK package verification, added a narrow workflow comment under the existing `[diagnostic-apk]` marker and will push with that marker. No build was claimed from the docs-only commit.
 - Intended scope: full source/Android build, packaged SIWC retry and app-return manifest checks, artifact upload only; no APK installation or direct release.
+
+## 2026-12-14T21:22Z — ChatGPT Anonymous Node adapter follow-up
+
+Scope was limited to the research-only Node adapter `providers/chatgpt-anon/`. No Flutter production bridge source, device, account, network or live endpoint was touched.
+
+Fixed three verified consistency defects: local timezone offset was hard-coded to zero; session continuation did not propagate the assistant message ID into the next request's `parent_message_id`; malformed/non-object SSE JSON frames were silently ignored despite the Flutter client failing explicitly. Added deterministic regressions for all three.
+
+Commits: d454c8b53cb8fc52527b28f0455b7a914fd94386; 0d5d24a4ae27570216410e5cb5993b1d99c82c4c; 5ef2117ebfc57ff633b45cc0a7c12534c465baa5; ac653151b70cd9e27fb73a3d2f7dabeb7b9e6aae; c83749b0e7bb645d38d3bd0571f6f48995c09404; 0afb6b3d25772b5facf597f1a998de87c5f2770b; f872dfe04d7d9aae28fede267b57a8444a0ce1fd.
+
+Failed attempts retained: Actions 49165230679 (old protocol test expected ignore behavior), 49165315100 (incorrectly escaped SSE fixture strings), and 49165376854 (same fixture escaping error in adapter test). Final Actions run 49165420347 passed on Node 22 and Node 24; Node 24 protocol test output reports 26/26. The Node workflow is not evidence of Flutter/Android runtime or live generation.
+
+Live generation remains blocked by the previously recorded HTTP 403 unusual-activity response. No retry or identity/network workaround was attempted. Next: audit Flutter delta-applier edge cases and lifecycle, then decide if source-only tests/build are needed.
