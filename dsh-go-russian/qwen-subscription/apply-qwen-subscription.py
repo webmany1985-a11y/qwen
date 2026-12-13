@@ -155,7 +155,7 @@ def smoke(root):
  p=root/"app/tool/engine_auth/smoke-real-dsh.mjs"
  patch(p,"Qwen module and provider are included in real-DSH smoke overlay",[
  ("for (const name of ['index.mjs', 'bridge.mjs']) copyFileSync(join(BRIDGE, name), join(guest, name))",
-  "for (const name of ['index.mjs', 'bridge.mjs']) copyFileSync(join(BRIDGE, name), join(guest, name))\nconst qwenGuest = join(guest, 'qwen')\nmkdirSync(qwenGuest, { recursive: true })\ncopyFileSync(join(BRIDGE, 'qwen', 'qwen-subscription.mjs'), join(qwenGuest, 'qwen-subscription.mjs'))",
+  "for (const name of ['index.mjs', 'bridge.mjs']) copyFileSync(join(BRIDGE, name), join(guest, name))\n// Qwen module and provider are included in real-DSH smoke overlay.\nconst qwenGuest = join(guest, 'qwen')\nmkdirSync(qwenGuest, { recursive: true })\ncopyFileSync(join(BRIDGE, 'qwen', 'qwen-subscription.mjs'), join(qwenGuest, 'qwen-subscription.mjs'))",
   "copy Qwen module required by static index import"),
  ("JSON.stringify({ providers: [{ id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }] })",
   "JSON.stringify({ providers: [{ id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }, { id: 'qwen-subscription', signedIn: false }] })",
