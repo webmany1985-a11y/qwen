@@ -40,3 +40,6 @@ The real-DSH auth smoke overlay also mounts the Qwen adapter module required by 
 
 
 The smoke-fixture copy and fresh-provider expectation are validated in the source-only run before another APK build.
+
+
+Rebuild the Android arm64 artifact after the smoke-overlay correction; the source-only transform validation passed.
