@@ -278,3 +278,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Installer now copies the Kotlin plugin and Dart host, registers the native plugin in `DshFlutterEngine`, mounts the host in `DshApp`, and preserves the existing Anonymous API bridge. AndroidX WebKit 1.15.0 is already pinned in upstream `app/android/app/build.gradle.kts`.
 - Added CI step `:app:compileArm64DebugKotlin` (no APK packaging/signing) to compile the native plugin. Runtime-only workflow will also run installer idempotence, Node header tests, Flutter Anonymous tests, ARM64 runtime build and host smoke. Validation pending.
 - Next after compile: implement the browser driver using the real guest page DOM and JS message channel. It must not synthesize/solve Turnstile or proof tokens; any challenge remains visible for the user to complete. Confirm whether the page exposes streaming; if not, use final-response mode honestly. Do not retry legacy `backend-anon` POST.
+
+
+## 2026-12-14 — Android Kotlin compile attempt: runner command correction
+
+- Workflow `49170015705` on SHA `c2e2c758a6614d3cbd0a3b238b1d10d243255950` failed at the newly added Android compile step before Gradle started: exact shell error `/home/runner/.../upstream/app/android: ./gradlew: No such file or directory`, exit 127. Pinned DSH source tracks `gradle/wrapper/gradle-wrapper.properties` but does not track the wrapper script; this is a CI invocation error, not a Kotlin source compile result.
+- Corrected workflow to install pinned Gradle 9.3.1 through `gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a`, generate transient `local.properties` from `FLUTTER_ROOT` and Android SDK path, and run `gradle :app:compileArm64DebugKotlin --no-daemon`. This remains compile-only; no APK packaging/signing/device action.
+- Revalidation pending. Do not mark the Kotlin plugin compile-verified until the new run completes.
