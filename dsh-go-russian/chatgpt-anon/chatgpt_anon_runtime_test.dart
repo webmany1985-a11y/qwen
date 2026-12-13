@@ -140,6 +140,7 @@ void main() {
       expect(harness.runtime.providerEnabled, isTrue);
       expect(harness.runtime.hasSuccessfulTurn, isFalse);
       expect(harness.runtime.statusLabel, contains('основной маршрут не выбран'));
+      expect(harness.runtime.statusLabel, isNot(contains('завершилась ошибкой')));
     } finally {
       await _stopHarness(harness);
     }
