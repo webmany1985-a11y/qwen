@@ -127,6 +127,7 @@ void main() {
     });
     final harness = await _startHarness(upstream);
     try {
+      expect(harness.runtime.error, contains('основной маршрут не выбран'));
       final base = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/models');
       final denied = await harness.localClient.get(base);
       expect(denied.statusCode, HttpStatus.unauthorized);
