@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../lib/state/provider_backend.dart';
+import '../../lib/state/models_state.dart';
 import '../../lib/state/providers_state.dart';
 import '../../lib/providers/chatgpt_anon_client.dart';
 import '../../lib/providers/chatgpt_anon_runtime.dart';
@@ -60,6 +61,8 @@ Future<_Harness> _startHarness(MockClient upstream) async {
   final container = ProviderContainer(overrides: [
     providerBackendProvider.overrideWithValue(_FakeProviderBackend()),
     customProvidersProvider.overrideWith((ref) async => snapshot),
+    // Keep the route-registration tests isolated from the real host connection.
+    modelCatalogProvider.overrideWith((ref) async => null),
     providerActionsProvider.overrideWith((ref) => _FakeProviderActions(ref, (draft) {
       capturedDraft = draft;
       snapshot = ProvidersSnapshot(
