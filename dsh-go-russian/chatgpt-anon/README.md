@@ -51,3 +51,12 @@ These tests do not contact the anonymous endpoint. The one live POST attempt ret
 - Runtime-only CI run 49027507510 passed on source SHA fde6fb5146e5820f8e493b9b7390240a712473b6. The Flutter protocol and loopback bridge suite passed 21/21 tests; ARM64 Android runtime build and runtime-upgrade contract passed. APK packaging was intentionally skipped.
 - The local provider route is now labelled as "generation not yet verified" until a successful turn. Upstream 403/429 failures are surfaced in the DSH status; a later successful mocked turn clears the error.
 - The one live anonymous conversation POST was rejected with HTTP 403 unusual activity. No retry or identity/network evasion. Live generation remains blocked/unconfirmed.
+
+
+## Primary-route integration update — 2026-12-14
+
+The installer now initializes the Anonymous runtime at app startup. When the local DSH engine becomes available, an already configured Anonymous bridge is restored and its loopback provider endpoint is refreshed. After the provider's route appears in the live DSH model catalog, the runtime attempts a one-time new-chat default selection through the host's `agent-default-model` settings. It marks that selection complete only after reading the chosen provider/model back from the host. A later manual model choice is not overwritten.
+
+This is still a custom OpenAI-compatible route inside DSH, not a replacement of the native ChatGPT OAuth/account identity. The route becomes the default model route for new chats; existing sessions retain their own model selection. If the host model catalog or settings cannot confirm the selection, the provider remains registered and can be selected manually.
+
+Validation pending: the runtime-only workflow must apply the updated installer and compile/test the Flutter integration. No new live inference probe was made. The previously observed single HTTP 403 remains the only live generation evidence.
