@@ -105,14 +105,13 @@ source = replace_text_once(
 )
 
 source, accepted_reply_count = re.subn(
-    r"(?m)^(\\s*)assert\\.equal\\(acceptedReply\\.status, 200\\)$",
-    lambda match: match.group(1) + "assert.equal(acceptedReply.status, 302)\\n" + match.group(1) + "assert.equal(acceptedReply.headers.location, 'dshauth://return')",
+    r"(?m)^(\s*)assert\.equal\(acceptedReply\.status, 200\)$",
+    lambda match: match.group(1) + "assert.equal(acceptedReply.status, 302)\n" + match.group(1) + "assert.equal(acceptedReply.headers.location, 'dshauth://return')",
     source,
     count=1,
 )
 if accepted_reply_count != 1:
     raise SystemExit(f"accepted callback assertion: expected one match, found {accepted_reply_count}")
-
 tests.write_text(source, encoding="utf-8")
 
 oauth_source = oauth.read_text(encoding="utf-8")

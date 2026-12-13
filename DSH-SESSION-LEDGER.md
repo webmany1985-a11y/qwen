@@ -2552,3 +2552,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Exact error: `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The app-return transform expected eight leading spaces, but the new acceptedReply assertion is nested at six spaces inside the notify callback. The assertion exists; only the transform's whitespace-sensitive matcher was stale.
 - Corrective change: replace the exact-string matcher with a bounded regex that accepts the existing indentation and still requires exactly one acceptedReply assertion. This does not alter production OAuth behavior.
 - Next CI run must pass the full patch/app-return transform chain before tests.
+
+
+## 2026-12-13 — SIWC retry CI attempt 6: regex escape correction
+
+- Run `49090996033` on SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7` was in patch-application step 5 when a source review found the newly added Python regex block had doubled backslashes in a raw string and a doubled newline escape in the replacement string.
+- Corrective change: write the Python regex with single raw-regex escapes and the replacement newline as a single `\n` escape. This makes the matcher recognize the existing acceptedReply assertion regardless of indentation and insert a real newline.
+- This was caught by code review while the workflow was running; the outcome of run `49090996033` remains separately recorded from its final status.

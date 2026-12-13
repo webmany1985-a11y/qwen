@@ -53,3 +53,8 @@ Run `49090796344` on `9e04889809a77cae40707351ac43ac99bbf16198` failed at `asser
 ## CI attempt 5 — indentation-safe acceptedReply rewrite
 
 Run `49090917884` on SHA `0592717338d679ec91f375f6b52b572cbb49f0c0` failed at `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The named assertion exists but has six-space indentation, not the eight spaces hard-coded in the app-return transform. The transform now uses a single-match indentation-aware regular expression, preserving the status and fixed return-URI assertions.
+
+
+## CI attempt 6 — acceptedReply regex escaping correction
+
+Run `49090996033` on SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7` was in progress when code review found the Python raw regex used doubled backslashes and the replacement string encoded a literal backslash-n. The app-return transform now uses a correctly escaped raw regex and a real newline escape; this is required for the acceptedReply matcher to work.

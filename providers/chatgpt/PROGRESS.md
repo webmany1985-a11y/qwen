@@ -988,3 +988,9 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Run `49090917884` on SHA `0592717338d679ec91f375f6b52b572cbb49f0c0` failed in patch application because the acceptedReply assertion was indented six spaces inside notify while the transform expected eight.
 - The assertion is present; this was a whitespace-sensitive transform matcher. Replaced it with a single-match indentation-aware regex, retaining the exact assertion count and app-return URL check.
 - Next: verify transforms and then the Node 22/24 regression suites on the new HEAD.
+
+
+## 2026-12-13T09:09Z — acceptedReply regex escaping corrected
+
+- During review of run `49090996033` (SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7`), found that the Python regex had doubled backslashes inside a raw string and the replacement used a literal backslash-n rather than a newline.
+- Corrected the Python source to use single regex escapes and a real newline escape in the replacement. This is a transform implementation correction; run result will be recorded separately.
