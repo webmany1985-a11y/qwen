@@ -139,7 +139,7 @@ void main() {
       expect(harness.draft().baseUrl, matches(RegExp(r'^http://127\.0\.0\.1:\d+/v1$')));
       expect(harness.runtime.providerEnabled, isTrue);
       expect(harness.runtime.hasSuccessfulTurn, isFalse);
-      expect(harness.runtime.statusLabel, contains('генерация ещё не проверена'));
+      expect(harness.runtime.statusLabel, contains('основной маршрут не выбран'));
     } finally {
       await _stopHarness(harness);
     }
