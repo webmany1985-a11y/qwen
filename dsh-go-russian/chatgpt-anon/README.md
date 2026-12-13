@@ -60,3 +60,12 @@ The installer now initializes the Anonymous runtime at app startup. When the loc
 This is still a custom OpenAI-compatible route inside DSH, not a replacement of the native ChatGPT OAuth/account identity. The route becomes the default model route for new chats; existing sessions retain their own model selection. If the host model catalog or settings cannot confirm the selection, the provider remains registered and can be selected manually.
 
 Validation pending: the runtime-only workflow must apply the updated installer and compile/test the Flutter integration. No new live inference probe was made. The previously observed single HTTP 403 remains the only live generation evidence.
+
+
+## Runtime-only validation — 2026-12-14
+
+The updated startup/default-route integration is now validated by workflow `49167091154` on source SHA `35ca1acb983d8422ced8214902c6f9b5f530aafc` (SUCCESS). The installer applied, 22/22 Anonymous protocol/runtime Flutter tests passed, 131/131 localization/regression tests passed, 48/48 real DSH auth-bridge smoke tests passed, and the ARM64 runtime built successfully as `r15-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-e9c64e99b09f`. The runtime upgrade contract and exclusion of Antigravity runtime also passed.
+
+The run skipped live Anonymous model and generation probes, APK packaging/signing/release, and all device operations. Its source-tree artifact is not an APK. The previous single HTTP 403 remains the only live inference evidence.
+
+Current adapter behavior: each DSH OpenAI-compatible request contains the full message history, which is normalized into a single text transcript. The Flutter adapter starts a fresh upstream Anonymous conversation for each request. Context is therefore forwarded, but native upstream conversation ID/assistant-parent continuity is not persisted. Function tools and multimodal message parts are explicitly rejected. Next engineering step is to inspect whether DSH exposes a stable thread ID; only then should per-thread upstream session state be added, to avoid mixing separate chats.
