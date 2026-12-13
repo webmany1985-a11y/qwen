@@ -250,3 +250,13 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Current `xtekky/gpt4free` source says the classic anonymous endpoint no longer serves unauthenticated requests and describes the replacement guest `unauth-mweb` surface (requirements prepare/finalize, conversation prepare, conversation updates). The replacement returns an HTML partial update, not the old JSON SSE stream. It is reverse-engineered community code, not an official contract.
 - DSH includes `webview_flutter` 4.14.1. Next candidate: browser-backed guest flow where ChatGPT's own page executes its guest/challenge logic; do not reproduce the third-party challenge solver. Need test whether actual page can be integrated with DSH chat and what streaming is available. Old endpoint not retried.
 - Exact root cause of our one 403 remains unproven; endpoint retirement is a strong hypothesis.
+
+
+## 2026-12-14 — Status-label regression fix and diagnostic APK retry
+
+- Run 49168983411 failed one Flutter test: route registration/default-model selection warning was incorrectly rendered as a generation failure.
+- Root cause: statusLabel inferred generation failure from generic _error != null, but _error also stores route-selection and runtime setup warnings.
+- Fix commit 6b41368d47239efaa8862bd11ec88c08484497d5: dedicated _hasGenerationError set only in upstream generation failure handler, cleared on start and successful generation. Route selection warning remains a distinct status.
+- Test commits 343da9479c764d7755bb417414b2da95e2e4f184 and a3b5be6551067a283605779b320e0bbe8f2f7b6e: assert honest route-selection warning and ensure it is not labelled as generation failure.
+- Diagnostic APK run 49169337270 attempt 1 failed before checkout because runner could not resolve subosito/flutter-action@v2. Retried failed job; attempt 2 queued on exact SHA a3b5be6551067a283605779b320e0bbe8f2f7b6e, job 151256325746.
+- APK not confirmed; live upstream generation remains unconfirmed (historical HTTP 403); no device touched.
