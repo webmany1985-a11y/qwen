@@ -212,3 +212,12 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Exact source commit: `431b9f42c62a16a081be8c2433313987def186b7` (runtime file blob `4de9517c12454342c14fdd28725822d7a1f09cba`).
 - Full diagnostic APK workflow: `49168983411` / #1031, exact source SHA above; started, not yet complete when recorded. It includes Flutter tests, ARM64 runtime, release APK build, checksum, and artifact upload.
 - This is route substitution/default selection, not proof of server generation. The previously observed Anonymous HTTP 403 `unusual activity` remains unresolved. No device install or device-setting change.
+
+
+## 2026-12-14 — Per-DSH-session Anonymous continuity CI passed
+
+- Workflow `49168458909` on source SHA `136fbe0ff2565827035e10e36cb8fecdd80108f0`: SUCCESS, no failed steps.
+- Installer applied twice; DSH session-header helper tests 3/3 passed; Anonymous Flutter protocol/runtime tests 25/25 passed, including two-turn conversation continuity and cross-session isolation; localization/regression 131/131 passed; DSH auth bridge smoke and SIWC provider tests 48/48 passed; Node 22/24 OAuth and unified diagnostics passed.
+- ARM64 runtime build passed: `r15-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-264a6313fb3e`, 835 ELF objects, 0 wrong-architecture objects, 0 warnings. Runtime-upgrade contract and Antigravity runtime exclusion passed.
+- Source artifact ID `16698663854`, SHA-256 `351c0b89fe278e090e423f421276f02fae5719b104fa4f648148e16950e72a5c`; not an APK. Live model/generation probes and APK/device stages skipped.
+- Real inference remains unconfirmed; last live result is HTTP 403. Next: reset/expiry lifecycle and separate supported generation alternatives.
