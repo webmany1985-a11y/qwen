@@ -337,6 +337,15 @@ jobs:
           echo "QWEN_PROTO_DIR=$work" >> "$GITHUB_ENV"
           QWEN_SUBSCRIPTION_ARCHIVE="$archive" DSH_UPSTREAM_ROOT="$GITHUB_WORKSPACE/upstream" python "$GITHUB_WORKSPACE/localization/dsh-go-russian/qwen-subscription/apply-qwen-subscription.py"
 
+      - name: Upload extracted Qwen subscription adapter for source audit
+        if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-subscription-source-${{ github.sha }}
+          path: upstream/app/assets/engine/auth/qwen/qwen-subscription.mjs
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Validate ARB and Android XML resources
         shell: bash
         run: |
