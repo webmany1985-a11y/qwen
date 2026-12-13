@@ -115,3 +115,15 @@ Detailed chronology and previous fixes:
 - `dsh-go-russian/chatgpt-anon/PROGRESS.md`
 
 The latest route-substitution action was appended to both files. Continue appending; do not rewrite historical entries.
+
+
+## Addendum — CI failure diagnosis and corrective change (2026-12-14)
+
+- Diagnostic APK run 49168983411 / #1031 completed FAILURE on exact source SHA 431b9f42c62a16a081be8c2433313987def186b7. The failure was not in compilation or the Anonymous protocol tests; it was one assertion in chatgpt_anon_runtime_test.dart.
+- Exact failing assertion: expected status label to contain "генерация ещё не проверена"; actual label was "Маршрут DSH зарегистрирован; последняя генерация завершилась ошибкой". Test harness deliberately returns a null live model catalog, so default-route selection fails and sets a setup warning. Runtime incorrectly interpreted any non-null _error as a generation failure. The route-selection warning was therefore mislabeled in the UI.
+- Corrective source commit 6b41368d47239efaa8862bd11ec88c08484497d5: added a dedicated _hasGenerationError flag. Only the actual generation request catch path sets it; successful generation and runtime start clear it. statusLabel now distinguishes upstream generation failures from route-registration/default-selection warnings.
+- Test commit 343da9479c764d7755bb417414b2da95e2e4f184: changed the isolated route-registration test to expect the truthful default-selection warning.
+- Trigger commit a3b5be6551067a283605779b320e0bbe8f2f7b6e adds a negative assertion that the route-selection warning must not be labelled as a generation failure. This commit starts the diagnostic APK workflow.
+- First attempt of run 49169337270 failed during runner setup before checkout/tests: "Unable to resolve action subosito/flutter-action@v2, unable to find version v2". This is an external GitHub Action resolution/runner setup failure, not a source/test failure.
+- Retried failed job via GitHub Actions; run 49169337270 attempt 2 was queued at last check, on exact source SHA a3b5be6551067a283605779b320e0bbe8f2f7b6e, new job ID 151256325746. Re-query it; do not assume success.
+- APK is still not confirmed. Real upstream Anonymous generation remains unconfirmed (historical HTTP 403 unusual activity).
