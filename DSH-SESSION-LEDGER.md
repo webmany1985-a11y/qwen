@@ -2652,3 +2652,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Первый push CI run `49166702100` завершился `skipped`: workflow требует маркер `[runtime-only]` в сообщении commit; это условие обнаружено в workflow YAML. Это не тестовый отказ и не подтверждение сборки.
 - Следующая проверка: запустить runtime-only workflow на HEAD с маркером `[runtime-only]`; он должен применить installer к pinned upstream и выполнить Flutter protocol/runtime tests плюс ARM64 runtime build. APK/device этапы не запускать.
 - Live generation по-прежнему не подтверждена: ранее единственный POST получил HTTP 403. В этой серии live probes не запускались; не менять идентичность/сеть и не повторять POST для обхода отказа.
+
+
+## 2026-12-14 — Anonymous primary-route CI failure and test isolation correction
+
+- Runtime-only workflow `49166825632` on exact source SHA `b7cfe5c3cbc5c62611f4a35ffd604c1b4923ff7a` applied all 114 patches successfully, validated resources, generated L10n, and passed Antigravity metadata, Node 22/24 OAuth and unified provider diagnostics.
+- The ChatGPT Anonymous Flutter integration test step failed: 16 passed, 6 failed. All six failures came from the existing runtime harness reaching the real `modelCatalogProvider` during the new primary-route selection path. That instantiated the real host connection/native EventChannel in a plain unit test; the observed exception was `Binding has not yet been initialized`. This is a test isolation defect introduced by the new default-selection lookup, not evidence of an upstream Anonymous endpoint failure or Dart compilation failure.
+- Corrective change: `chatgpt_anon_runtime_test.dart` now overrides `modelCatalogProvider` with a null catalog for bridge-only tests, preventing real host/native channels from being created. The production route still checks the live catalog; a missing catalog safely leaves manual selection available.
+- Test correction commit: `ce06f5d6b35e8720b5c604398d4913a582669afe`.
+- Next: rerun the runtime-only workflow on the corrected source. Do not mark the change validated until the Anonymous Flutter test step passes. No live endpoint POST, APK build or device action occurred.
