@@ -203,3 +203,12 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Protocol/client now expose the last user turn and assistant message ID; tests cover last-turn extraction, upstream conversation/parent propagation, per-session isolation, and fresh-session fallback. Installer also patches the pinned DSH bridge to register the official header hook.
 - Changed: `chatgpt_anon_protocol.dart`, `chatgpt_anon_client.dart`, `chatgpt_anon_runtime.dart`, corresponding Flutter tests, `dsh_session_header.mjs`, `dsh_session_header_test.mjs`, `apply-chatgpt-anon.py`, and workflow test step.
 - Validation pending on next runtime-only workflow: Python installer applies twice idempotently; Node session-header tests; Flutter Anonymous protocol/runtime tests; ARM64 runtime build; DSH auth bridge smoke. No live Anonymous generation probe and no APK/device operation in this stage.
+
+
+## 2026-12-13 — Anonymous becomes the DSH default ChatGPT route
+
+- Removed the one-time `chatgpt_anon_primary_route_selected` short-circuit from `ChatGptAnonRuntime._ensurePrimaryModel`.
+- On every local-engine restore, after the local Anonymous OpenAI-compatible route is registered and appears in the live model catalog, DSH now re-applies the Anonymous model as the new-chat default and verifies the setting by reading it back. This makes normal new chats use Anonymous without requiring the user to select the provider manually after every restart.
+- Exact source commit: `431b9f42c62a16a081be8c2433313987def186b7` (runtime file blob `4de9517c12454342c14fdd28725822d7a1f09cba`).
+- Full diagnostic APK workflow: `49168983411` / #1031, exact source SHA above; started, not yet complete when recorded. It includes Flutter tests, ARM64 runtime, release APK build, checksum, and artifact upload.
+- This is route substitution/default selection, not proof of server generation. The previously observed Anonymous HTTP 403 `unusual activity` remains unresolved. No device install or device-setting change.
