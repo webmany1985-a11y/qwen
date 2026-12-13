@@ -2753,3 +2753,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - New diagnostic APK run 49169337270 attempt 1 failed before checkout at runner setup: GitHub could not resolve subosito/flutter-action@v2 ("Unable to resolve action ... unable to find version v2"). Not a source failure.
 - Retried failed job. Attempt 2 queued on SHA a3b5be6551067a283605779b320e0bbe8f2f7b6e, job 151256325746. Must inspect final result and logs.
 - No APK artifact confirmed; no device installation. Anonymous live generation still not confirmed (previous HTTP 403).
+
+
+## 2026-12-14 — Flutter Action pin and new diagnostic APK workflow
+
+- Two attempts of run 49169337270 failed before checkout because GitHub runner could not resolve subosito/flutter-action@v2 ("unable to find version v2"). This is external action resolution, not a Flutter test/source failure.
+- Checked the upstream public release page and GitHub API. Latest release found: v2.23.0; exact tag commit 1a449444c387b1966244ae4d4f8c696479add0b2; GitHub reports the commit signature verified.
+- Updated .github/workflows/dsh-go-russian-apply.yml to pin subosito/flutter-action to that immutable full commit SHA. Commit 02d87804dd2b93d7209f6f816a72b8b0f7a2f317.
+- New diagnostic APK run 49169473065 on exact SHA 02d87804dd2b93d7209f6f816a72b8b0f7a2f317. Job 151256679553. Last observed in progress: setup and localization checkout succeeded; pinned upstream DSH checkout in progress. No APK artifact yet.
+- MWeb guest flow research recorded: legacy backend-anon generation endpoint has community reports of 403 unusual activity since 2026-03-24; third-party gpt4free code describes unauth-mweb requirements/conversation-prepare/updates flow with HTML partial-update responses, not old JSON SSE. This supports a migration hypothesis, not official contract/root-cause proof. DSH already includes webview_flutter 4.14.1.
+- Next: inspect DSH WebView lifecycle and assess browser-backed official guest flow, session persistence, HTML partial updates and DSH per-chat continuity. Do not copy third-party challenge solver/proof-token logic; let official page handle its own flow and allow manual challenge completion. Do not retry old POST unchanged.
