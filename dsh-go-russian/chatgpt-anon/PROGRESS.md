@@ -285,3 +285,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Workflow `49170015705` on SHA `c2e2c758a6614d3cbd0a3b238b1d10d243255950` failed at the newly added Android compile step before Gradle started: exact shell error `/home/runner/.../upstream/app/android: ./gradlew: No such file or directory`, exit 127. Pinned DSH source tracks `gradle/wrapper/gradle-wrapper.properties` but does not track the wrapper script; this is a CI invocation error, not a Kotlin source compile result.
 - Corrected workflow to install pinned Gradle 9.3.1 through `gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a`, generate transient `local.properties` from `FLUTTER_ROOT` and Android SDK path, and run `gradle :app:compileArm64DebugKotlin --no-daemon`. This remains compile-only; no APK packaging/signing/device action.
 - Revalidation pending. Do not mark the Kotlin plugin compile-verified until the new run completes.
+
+
+## 2026-12-14 — Gradle source compile: Flutter included-build repository correction
+
+- Workflow `49170289522` on SHA `02e9a78c65607d99b199a8c38264d15eca726fd0` reached Gradle 9.3.1 and began configuring the Android project, but failed before Kotlin compilation. Exact cause: Flutter SDK included build `packages/flutter_tools/gradle` resolved Kotlin DSL dependencies only from `plugins.gradle.org`; `kotlin-stdlib`, `kotlin-gradle-plugin`, and `kotlin-gradle-plugins-bom` 2.2.21 were not found there. This is repository resolution for Flutter's included Gradle build, not a Kotlin source error.
+- Corrected workflow to add `pluginManagement.repositories { google(); mavenCentral(); gradlePluginPortal() }` to the ephemeral Flutter SDK `packages/flutter_tools/gradle/settings.gradle.kts` when absent, after verifying the exact `dependencyResolutionManagement` anchor. No Flutter SDK or app source is modified in the repository by this CI-only shim.
+- Revalidation pending. Next run must reach `:app:compileArm64DebugKotlin` and report actual Kotlin diagnostics or success; do not mark native code compile-verified yet.
