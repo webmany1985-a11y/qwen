@@ -17,6 +17,12 @@ import 'chatgpt_anon_protocol.dart';
 
 typedef ChatGptAnonClientFactory = ChatGptAnonClient Function();
 
+class _ChatGptAnonSessionState {
+  String? conversationId;
+  String? parentMessageId;
+  bool busy = false;
+}
+
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
 
 /// Local OpenAI Chat Completions bridge for the anonymous Android endpoint.
@@ -46,6 +52,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   String? _providerId;
   int? _port;
   List<ChatGptAnonModel> _models = const [];
+  final Map<String, _ChatGptAnonSessionState> _sessions = {};
   Map<String, dynamic>? _limits;
   bool _active = false;
   bool _starting = false;
@@ -303,6 +310,25 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
   }
 
+  _ChatGptAnonSessionState? _sessionFor(String? rawId) {
+    if (rawId == null || rawId.isEmpty || rawId.length > 128 || RegExp(r'[\\r\\n\\0]').hasMatch(rawId)) return null;
+    final existing = _sessions.remove(rawId);
+    final state = existing ?? _ChatGptAnonSessionState();
+    _sessions[rawId] = state;
+    while (_sessions.length > 128) {
+      String? oldest;
+      for (final entry in _sessions.entries) {
+        if (!entry.value.busy && entry.key != rawId) {
+          oldest = entry.key;
+          break;
+        }
+      }
+      if (oldest == null) break;
+      _sessions.remove(oldest);
+    }
+    return state;
+  }
+
   Future<void> _handleChat(HttpRequest request) async {
     final response = request.response;
     Map<String, dynamic> body;
@@ -325,13 +351,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return;
     }
 
-    final String prompt;
+    final String fullPrompt;
+    final String lastUserMessage;
     final responseFormat = body['response_format'];
     try {
-      final messages = ChatGptAnonProtocol.normalizeMessages(body['messages']);
-      prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
-          ? messages + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
-          : messages;
+      fullPrompt = ChatGptAnonProtocol.normalizeMessages(body['messages']);
+      lastUserMessage = ChatGptAnonProtocol.lastUserMessage(body['messages']);
     } catch (error) {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});
       return;
@@ -355,6 +380,17 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return;
     }
 
+    final session = _sessionFor(request.headers.value('x-deepseek-harness-session-id'));
+    if (session?.busy == true) {
+      await _sendJson(response, HttpStatus.conflict, {'error': {'message': 'A request is already active for this DSH conversation.'}});
+      return;
+    }
+    if (session != null) session.busy = true;
+    final continuing = session?.conversationId != null && session?.parentMessageId != null;
+    final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
+    final String prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
+        ? selectedPrompt + '\\n\\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
+        : selectedPrompt;
     final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
     final streamMode = body['stream'] == true;
     final abort = Completer<void>();
@@ -378,7 +414,18 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: model, delta: const {'role': 'assistant'})));
         await response.flush();
       }
-      await for (final event in client.send(deviceId: deviceId, model: model, prompt: prompt, abortTrigger: abort.future)) {
+      await for (final event in client.send(
+        deviceId: deviceId,
+        model: model,
+        prompt: prompt,
+        abortTrigger: abort.future,
+        conversationId: continuing ? session?.conversationId : null,
+        parentMessageId: continuing ? session?.parentMessageId : null,
+      )) {
+        if (session != null) {
+          if (event.conversationId != null) session.conversationId = event.conversationId;
+          if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
+        }
         if (event.actualModel != null) actualModel = event.actualModel!;
         if (event.isReset) {
           if (output.isNotEmpty) throw const ChatGptAnonProtocolException('response_rewritten', 'upstream rewrote already-streamed text; OpenAI deltas cannot retract prior tokens');
@@ -406,9 +453,17 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       } else {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output));
       }
+      if (session != null && (session.conversationId == null || session.parentMessageId == null)) {
+        session.conversationId = null;
+        session.parentMessageId = null;
+      }
       _hasSuccessfulTurn = true;
       _error = null;
     } catch (error) {
+      if (session != null) {
+        session.conversationId = null;
+        session.parentMessageId = null;
+      }
       _hasSuccessfulTurn = false;
       _error = _describeError(error);
       notifyListeners();
@@ -430,6 +485,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         try { await _sendJson(response, status, {'error': {'message': _describeError(error)}}); } catch (_) {}
       }
     } finally {
+      if (session != null) session.busy = false;
       if (!abort.isCompleted) abort.complete();
       _activeRequests--;
       notifyListeners();
