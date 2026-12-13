@@ -981,3 +981,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Run `49090796344` on SHA `9e04889809a77cae40707351ac43ac99bbf16198` passed the retry transform and callbackReply count rewrite, then failed because the app-return transform could not find the explicit `acceptedReply.status` assertion in the rewritten stale-state test.
 - Restored the named acceptedReply response/assertion while keeping the callbackReply promise available to the mocked token exchange. This is test-transform compatibility only.
 - Next: rerun on the new exact HEAD and continue through Node 22/24 tests.
+
+
+## 2026-12-13T09:08Z — app-return matcher made indentation-safe
+
+- Run `49090917884` on SHA `0592717338d679ec91f375f6b52b572cbb49f0c0` failed in patch application because the acceptedReply assertion was indented six spaces inside notify while the transform expected eight.
+- The assertion is present; this was a whitespace-sensitive transform matcher. Replaced it with a single-match indentation-aware regex, retaining the exact assertion count and app-return URL check.
+- Next: verify transforms and then the Node 22/24 regression suites on the new HEAD.

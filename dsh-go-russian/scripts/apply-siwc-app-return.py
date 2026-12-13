@@ -104,12 +104,14 @@ source = replace_text_once(
     "assert Android return after region-rejection token exchange callback",
 )
 
-source = replace_text_once(
+source, accepted_reply_count = re.subn(
+    r"(?m)^(\\s*)assert\\.equal\\(acceptedReply\\.status, 200\\)$",
+    lambda match: match.group(1) + "assert.equal(acceptedReply.status, 302)\\n" + match.group(1) + "assert.equal(acceptedReply.headers.location, 'dshauth://return')",
     source,
-    "        assert.equal(acceptedReply.status, 200)",
-    "        assert.equal(acceptedReply.status, 302)\n        assert.equal(acceptedReply.headers.location, 'dshauth://return')",
-    "assert Android return for accepted initial callback after stale callback",
+    count=1,
 )
+if accepted_reply_count != 1:
+    raise SystemExit(f"accepted callback assertion: expected one match, found {accepted_reply_count}")
 
 tests.write_text(source, encoding="utf-8")
 

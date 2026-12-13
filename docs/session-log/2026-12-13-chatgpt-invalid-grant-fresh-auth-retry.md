@@ -48,3 +48,8 @@ Workflow `49090717110` on SHA `47b5e9c34985c8fd9048acdde7074931b8073f7b` failed 
 ## CI attempt 4 — stale-state test app-return assertion restored
 
 Run `49090796344` on `9e04889809a77cae40707351ac43ac99bbf16198` failed at `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The test rewrite had removed the named acceptedReply assertion required by the app-return transform. The stale-state test now awaits callbackReply into acceptedReply and asserts the callback status explicitly; the transform can then replace that assertion with HTTP 302 plus the fixed app-return URI.
+
+
+## CI attempt 5 — indentation-safe acceptedReply rewrite
+
+Run `49090917884` on SHA `0592717338d679ec91f375f6b52b572cbb49f0c0` failed at `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The named assertion exists but has six-space indentation, not the eight spaces hard-coded in the app-return transform. The transform now uses a single-match indentation-aware regular expression, preserving the status and fixed return-URI assertions.

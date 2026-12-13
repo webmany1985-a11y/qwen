@@ -2544,3 +2544,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Exact error: `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The rewritten stale-state regression had replaced the explicit `acceptedReply` variable/assertion with a promise stored in `callbackReply`; the app-return transform still validates the explicit accepted callback response.
 - Corrective change: retain `acceptedReply = await callbackReply` and assert its HTTP status in the stale-state test, allowing the app-return transform to assert the dshauth://return location. This does not change production OAuth behavior.
 - Next CI run must pass all transforms before tests can be considered.
+
+
+## 2026-12-13 — SIWC retry CI attempt 5 failed on acceptedReply indentation
+
+- Workflow run `49090917884`, source SHA `0592717338d679ec91f375f6b52b572cbb49f0c0`, failed in step 5 after retry transform and callbackReply assertion rewrites passed.
+- Exact error: `assert Android return for accepted initial callback after stale callback: expected exactly one match, found 0`. The app-return transform expected eight leading spaces, but the new acceptedReply assertion is nested at six spaces inside the notify callback. The assertion exists; only the transform's whitespace-sensitive matcher was stale.
+- Corrective change: replace the exact-string matcher with a bounded regex that accepts the existing indentation and still requires exactly one acceptedReply assertion. This does not alter production OAuth behavior.
+- Next CI run must pass the full patch/app-return transform chain before tests.
