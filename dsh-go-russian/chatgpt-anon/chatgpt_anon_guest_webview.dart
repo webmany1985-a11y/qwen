@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final chatGptAnonGuestWebViewControllerProvider =
     StateProvider<ChatGptAnonGuestWebViewController?>((ref) => null);
 final chatGptAnonGuestWebViewVisibleProvider = StateProvider<bool>((ref) => false);
-final chatGptAnonGuestWebViewStatusProvider = StateProvider<String>((ref) => 'starting');
+final chatGptAnonGuestWebViewStatusProvider = StateProvider<String>((ref) => 'idle');
 
 class ChatGptAnonGuestWebViewController {
   ChatGptAnonGuestWebViewController._(int viewId)
@@ -94,16 +94,8 @@ class ChatGptAnonGuestWebViewHost extends ConsumerStatefulWidget {
 }
 
 class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWebViewHost> {
-  bool _loadStarted = false;
-
   void _onControllerCreated(ChatGptAnonGuestWebViewController controller) {
     ref.read(chatGptAnonGuestWebViewControllerProvider.notifier).state = controller;
-    if (_loadStarted) return;
-    _loadStarted = true;
-    ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'loading';
-    unawaited(controller.loadGuest().catchError((Object error) {
-      if (mounted) ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'unavailable: $error';
-    }));
   }
 
   void _onEvent(Map<String, Object?> event) {
@@ -111,9 +103,7 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
     final status = ref.read(chatGptAnonGuestWebViewStatusProvider.notifier);
     switch (type) {
       case 'capabilities':
-        if (event['ready'] != true) {
-          status.state = 'unsupported';
-        }
+        status.state = event['ready'] == true ? 'ready' : 'unsupported';
       case 'pageStarted':
         status.state = 'loading';
       case 'pageFinished':
