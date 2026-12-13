@@ -224,14 +224,16 @@ export async function* readSse(chunks) {
   }
 }
 
-/** Parse protocol data frames, ignoring malformed/non-object JSON frames. */
+/** Parse protocol data frames; malformed or non-object frames fail closed. */
 export async function* readJsonFrames(chunks) {
   for await (const frame of readSse(chunks)) {
+    let value;
     try {
-      const value = JSON.parse(frame.data);
-      if (isRecord(value)) yield { event: frame.event, value };
-    } catch {
-      // The reference parser ignores malformed JSON frames.
+      value = JSON.parse(frame.data);
+    } catch (error) {
+      throw new SyntaxError('invalid JSON in ChatGPT anonymous SSE frame: ' + error.message);
     }
+    if (!isRecord(value)) throw new TypeError('ChatGPT anonymous SSE frame must contain a JSON object');
+    yield { event: frame.event, value };
   }
 }
