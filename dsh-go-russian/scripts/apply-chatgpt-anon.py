@@ -29,6 +29,23 @@ for name, target in copies.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, target)
 
+# Keep the loopback route alive from app startup, not only after opening Providers.
+app_entry = app / 'lib/app.dart'
+app_text = app_entry.read_text()
+app_import_anchor = "import 'state/app_info.dart';\\n"
+app_import_line = "import 'providers/chatgpt_anon_runtime.dart';\\n"
+if "import 'providers/chatgpt_anon_runtime.dart';" not in app_text:
+    if app_import_anchor not in app_text:
+        raise SystemExit('app.dart import anchor changed; refusing partial integration')
+    app_text = app_text.replace(app_import_anchor, app_import_anchor + app_import_line, 1)
+startup_anchor = "    super.initState();\\n"
+startup_line = "    // Restore the Anonymous route whenever the local DSH engine becomes ready.\\n    ref.read(chatGptAnonRuntimeProvider);\\n"
+if 'ref.read(chatGptAnonRuntimeProvider);' not in app_text:
+    if startup_anchor not in app_text:
+        raise SystemExit('app.dart initState anchor changed; refusing partial integration')
+    app_text = app_text.replace(startup_anchor, startup_anchor + startup_line, 1)
+app_entry.write_text(app_text)
+
 page = app / 'lib/ui/providers/providers_page.dart'
 text = page.read_text()
 import_anchor = "import 'provider_form_page.dart';\n"
