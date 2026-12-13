@@ -9,6 +9,9 @@ import 'package:flutter_riverpod/legacy.dart' show ChangeNotifierProvider;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../state/providers_state.dart';
+import '../state/engine_settings_state.dart';
+import '../state/model_defaults_state.dart';
+import '../state/models_state.dart';
 import 'chatgpt_anon_client.dart';
 import 'chatgpt_anon_protocol.dart';
 
@@ -168,11 +171,49 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     if (provider == null) throw StateError('DSH did not return the ChatGPT anonymous route.');
     final count = await actions.test(provider);
     if (count < 1) throw StateError('Local ChatGPT anonymous bridge returned no models to DSH.');
+    await _ensurePrimaryModel(id);
     _providerId = id;
     _providerEnabled = true;
     _hasSuccessfulTurn = false;
     _error = null;
     notifyListeners();
+  }
+
+  /// Makes Anonymous the new-chat default once, but only after DSH's live
+  /// model catalog confirms that the just-registered local route is selectable.
+  /// A later user choice is never overwritten on subsequent app launches.
+  Future<void> _ensurePrimaryModel(String routeId) async {
+    final preferences = await SharedPreferences.getInstance();
+    if (preferences.getBool('chatgpt_anon_primary_route_selected') == true) return;
+
+    _ref.invalidate(modelCatalogProvider);
+    final catalog = await _ref.read(modelCatalogProvider.future);
+    if (catalog == null) return;
+    final candidates = catalog.models.where((model) => model.provider == routeId).toList();
+    if (candidates.isEmpty) return;
+    final model = candidates.where((entry) => entry.id == 'auto').firstOrNull ?? candidates.first;
+    final selection = ModelSelection(
+      provider: model.provider,
+      model: model.id,
+      reasoningEffort: startingEffort(model),
+    );
+
+    final settings = await _ref.read(engineSettingsProvider.future);
+    if (settings == null || !canEditDefaultModel(settings)) return;
+    final editor = _ref.read(engineSettingsProvider.notifier).edit(settings);
+    if (!editor.active) return;
+    final ok = await editor.write(
+      defaultModelSettingsNs,
+      defaultModelOps(selection),
+      fields: defaultModelSelectionFields,
+    );
+    if (!ok || !editor.active) return;
+    await _ref.read(engineSettingsProvider.notifier).refresh();
+    final confirmed = _ref.read(engineSettingsProvider).value;
+    if (confirmed == null ||
+        defaultModelSelection(confirmed)?.provider != routeId ||
+        defaultModelSelection(confirmed)?.model != model.id) return;
+    await preferences.setBool('chatgpt_anon_primary_route_selected', true);
   }
 
   Future<void> restoreIfConfigured() async {
