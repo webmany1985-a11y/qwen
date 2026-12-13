@@ -33,3 +33,8 @@ Inspect the tests-only workflow on the exact new HEAD. If it passes, determine w
 Workflow `49090581230` on `701eeeaa85dd8dd3710d78c3220dffa13b7286e0` failed in the patch-application step. The fresh-retry transform itself completed and printed `SIWC_FRESH_AUTH_RETRY_OK`; the subsequent Android app-return transform failed because its existing test rewrite expected one named `callbackResponse.status` assertion that the newly rewritten first test no longer contained. This was a test-transform compatibility failure, not a Node regression or live OAuth failure.
 
 Corrected the first fresh-retry test to retain the named callbackResponse assertion while preserving all four callbackReply assertions needed by the app-return transform. The corrective source commit is recorded in GitHub; the next tests-only run is authoritative.
+
+
+## CI attempt 2 — app-return assertion count corrected
+
+Workflow `49090632763` on `7ec0031c0102f05ce319df616637ffe389642c0f` failed in the same patch-application step, now later in `apply-siwc-app-return.py`: it found five callbackReply assertions while the transform expected four. This is a stale test-transform cardinality, not a production source or live OAuth failure. The transform now expects and rewrites five callbackReply assertions and checks seven total app-return Location assertions.

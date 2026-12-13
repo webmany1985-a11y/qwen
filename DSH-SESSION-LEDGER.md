@@ -2520,3 +2520,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Exact error from job log: `assert immediate Android return after callback: expected exactly one match, found 0`. The app-return transform expected the prior test harness's named `callbackResponse.status` assertion; the rewritten fresh-retry test had only the awaited `callbackReply` assertion. This is a transform/test-fixture compatibility failure, not an OAuth runtime failure.
 - Corrective change: preserve the named callbackResponse assertion in the first fresh-retry test while retaining the four callbackReply assertions required by the app-return test transform. No production runtime code changed in this correction.
 - Failed run preserved; next CI run on the new HEAD must verify all transforms and Node 22/24 tests.
+
+
+## 2026-12-13 — SIWC retry CI attempt 2 failed at callback assertion cardinality
+
+- Workflow run `49090632763`, source SHA `7ec0031c0102f05ce319df616637ffe389642c0f`, failed in step 5 `Verify and apply all 114 patches in order` after the app-return transform found the named `callbackResponse.status` assertion and the fresh-retry transform succeeded.
+- Exact error: `update invalid_grant callback assertions: expected 4 matches, found 5`. The pinned upstream/earlier retry regression suite contributes one additional callbackReply assertion beyond the four explicitly rewritten tests. The app-return transform's expected count was stale.
+- Corrective change: align the app-return transform to update all five callbackReply assertions and expect seven total callbackResponse location assertions after including the named first callback and the separate region callback. No production OAuth logic changed in this correction.
+- Failed run preserved; next CI run on new HEAD is authoritative.

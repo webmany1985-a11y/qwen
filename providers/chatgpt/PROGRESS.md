@@ -960,3 +960,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - First tests-only run `49090581230` on `701eeeaa85dd8dd3710d78c3220dffa13b7286e0` failed before tests: app-return transform could not find its expected named callbackResponse assertion after the fresh-retry test rewrite.
 - Corrected the generated test fixture to retain both the named callbackResponse assertion and the four callbackReply assertions consumed by the existing Android app-return transform. No production OAuth logic changed in this corrective commit.
 - Next: rerun tests-only on the new exact HEAD and verify patch application, app-return transform, SIWC tests on Node 22/24, and workflow guards.
+
+
+## 2026-12-13T09:06Z — retry app-return transform cardinality correction
+
+- Tests-only run `49090632763` on SHA `7ec0031c0102f05ce319df616637ffe389642c0f` reached the app-return transform and failed because it expected four callbackReply assertions but the generated regression suite contains five.
+- Updated the transform to rewrite all five assertions and verify seven app-return location assertions after transformation. This is a transform/test count correction; no production OAuth behavior changed.
+- Next: rerun on the new exact HEAD and inspect the first Node 22/24 test results.
