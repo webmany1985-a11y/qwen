@@ -115,8 +115,6 @@ if 'const ChatGptAnonGuestWebViewHost(),' not in app_text:
     app_text = app_text.replace(stack_anchor, stack_anchor + stack_host, 1)
 app_entry.write_text(app_text)
 
-app_entry.write_text(app_text)
-
 page = app / 'lib/ui/providers/providers_page.dart'
 text = page.read_text()
 import_anchor = "import 'provider_form_page.dart';\n"
