@@ -91,8 +91,8 @@ test('SSE reader accepts bare CR and CRLF split across chunks', async () => {
 });
 
 test('JSON frame reader rejects malformed and non-object frames', async () => {
-  const malformed = ['data: nope\\n\\ndata: [DONE]\\n\\n'];
+  const malformed = ['data: nope\n\ndata: [DONE]\n\n'];
   await assert.rejects(Array.fromAsync(readJsonFrames(malformed)), /invalid JSON in ChatGPT anonymous SSE frame/);
-  const scalar = ['data: 42\\n\\ndata: [DONE]\\n\\n'];
+  const scalar = ['data: 42\n\ndata: [DONE]\n\n'];
   await assert.rejects(Array.fromAsync(readJsonFrames(scalar)), /must contain a JSON object/);
 });
