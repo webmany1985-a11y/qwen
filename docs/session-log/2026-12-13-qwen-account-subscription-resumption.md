@@ -37,3 +37,25 @@ Pre-change HEAD: `e2c86f48f71a5027e51e8f50c1092ae2635b5409`
 ## Следующий шаг
 
 Запустить отдельный test-only CI с `[qwen-subscription-tests]`. Проверить archive SHA, применение transform к pinned upstream, Node OAuth/proxy/AuthBridge tests, Flutter provider model test и отсутствие упаковки APK. Затем исследовать OAuth client registration/entitlement boundary и только после успешных тестов решать вопрос о production integration. Не заявлять live Qwen sign-in/inference до реальной проверки.
+
+
+## Дополнительная проверка официального протокола Qwen — 2026-12-13
+
+После успешного test-only CI сверены текущие официальные исходники и design doc QwenLM/qwen-code:
+
+- docs/design/qwen-subscription.md
+- packages/core/src/qwen/subscription-oauth-client.ts
+- packages/core/src/qwen/oauth-config.ts
+- packages/core/src/qwen/subscription-content-generator.ts
+- packages/core/src/qwen/subscription-request.ts
+- packages/core/src/qwen/subscription-session.ts
+
+**Подтверждённое расхождение версий протокола:** текущая официальная Qwen Account Subscription реализация документирует отдельный auth origin https://auth.qwen.ai, client ID qwen-code-cli, device/token/userinfo/revoke routes /api/oauth/device/code, /api/oauth/token, /api/oauth/userinfo, /api/oauth/revoke; inference gateway закреплён на https://api.qwen.ai/compatible-mode/v1. OAuth scope — model:invoke profile:read; membership проверяется через userinfo и поле member_type; Plus/Pro — eligible plans. Для inference официальная реализация добавляет Bearer token на транспортной границе, запрещает redirects и повторяет запрос только один раз после 401 с token refresh. Каталог моделей загружается с gateway. Источник: официальный Qwen Code repository, текущие файлы перечислены выше.
+
+Ранее DSH audit от 2026-12-10 описывал legacy Qwen Code OAuth (chat.qwen.ai/api/v1/oauth2/device/code, client ID f0304373b74a44d2b584a3fb70ca9e56, scope openid profile email model.completion) и DashScope/resource_url path. Это не совпадает с текущим официальным subscription design. README прототипа DSH подтверждает, что он использует Qwen Account device-code OAuth и OpenAI-compatible account endpoint, но не раскрывает конкретные маршруты в самом README.
+
+**Результат:** успешные тесты на 676c2a77a7cc234b9e72f1afe08c75561ecdf9c8 доказывают работу mock/regression контракта прототипа, но не актуальность его production endpoints. До реального sign-in/inference требуется извлечь и сопоставить qwen-subscription.mjs из архива qwen-subscription-prototype-20261211.tar.gz с текущим официальным design, затем перенести актуальный протокол и его тесты в DSH. Не использовать legacy Qwen Code OAuth как доказательство совместимости нового Subscription API и не называть это Qwen Chat Free.
+
+CI evidence: run 49094536310, job 151018391022, SUCCESS; archive SHA-256 проверен (OK); transform применён; Node prototype suite 9/9, AuthBridge suite 2/2, Flutter Qwen model test 1/1; локализация 131 passed. APK/runtime/package steps intentionally skipped.
+
+Неудачная попытка извлечения архива через текущий Code Mode runtime: atob is not defined, затем DecompressionStream is not defined; причина — отсутствие этих Web APIs в isolate, а не повреждение архива. Это не меняло репозиторий. Следующий шаг — получить распакованное содержимое через workflow artifact/log extraction либо другой поддерживаемый файловый путь, затем проверить и обновить adapter по актуальному официальному контракту.
