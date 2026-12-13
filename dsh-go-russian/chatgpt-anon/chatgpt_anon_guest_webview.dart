@@ -7,10 +7,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final chatGptAnonGuestWebViewControllerProvider =
-    StateProvider<ChatGptAnonGuestWebViewController?>((ref) => null);
-final chatGptAnonGuestWebViewVisibleProvider = StateProvider<bool>((ref) => false);
-final chatGptAnonGuestWebViewStatusProvider = StateProvider<String>((ref) => 'idle');
+class ChatGptAnonGuestWebViewControllerNotifier extends Notifier<ChatGptAnonGuestWebViewController?> {
+  @override
+  ChatGptAnonGuestWebViewController? build() => null;
+
+  void setController(ChatGptAnonGuestWebViewController? value) => state = value;
+}
+
+class ChatGptAnonGuestWebViewVisibleNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setVisible(bool value) => state = value;
+}
+
+class ChatGptAnonGuestWebViewStatusNotifier extends Notifier<String> {
+  @override
+  String build() => 'idle';
+
+  void setStatus(String value) => state = value;
+}
+
+final chatGptAnonGuestWebViewControllerProvider = NotifierProvider<
+    ChatGptAnonGuestWebViewControllerNotifier, ChatGptAnonGuestWebViewController?>(
+  ChatGptAnonGuestWebViewControllerNotifier.new,
+);
+final chatGptAnonGuestWebViewVisibleProvider = NotifierProvider<
+    ChatGptAnonGuestWebViewVisibleNotifier, bool>(
+  ChatGptAnonGuestWebViewVisibleNotifier.new,
+);
+final chatGptAnonGuestWebViewStatusProvider = NotifierProvider<
+    ChatGptAnonGuestWebViewStatusNotifier, String>(
+  ChatGptAnonGuestWebViewStatusNotifier.new,
+);
 
 class ChatGptAnonGuestWebViewController {
   ChatGptAnonGuestWebViewController._(int viewId)
@@ -96,7 +125,7 @@ class ChatGptAnonGuestWebViewHost extends ConsumerStatefulWidget {
 
 class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWebViewHost> {
   void _onControllerCreated(ChatGptAnonGuestWebViewController controller) {
-    ref.read(chatGptAnonGuestWebViewControllerProvider.notifier).state = controller;
+    ref.read(chatGptAnonGuestWebViewControllerProvider.notifier).setController(controller);
   }
 
   void _onEvent(Map<String, Object?> event) {
@@ -104,17 +133,17 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
     final status = ref.read(chatGptAnonGuestWebViewStatusProvider.notifier);
     switch (type) {
       case 'capabilities':
-        status.state = event['ready'] == true ? 'ready' : 'unsupported';
+        status.setStatus(event['ready'] == true ? 'ready' : 'unsupported');
       case 'pageStarted':
-        status.state = 'loading';
+        status.setStatus('loading');
       case 'pageFinished':
-        status.state = 'page-loaded';
+        status.setStatus('page-loaded');
         unawaited(_installDriver());
       case 'pageError':
       case 'httpError':
       case 'sslError':
       case 'rendererGone':
-        status.state = 'error: $type';
+        status.setStatus('error: $type');
       case 'bridgeMessage':
         final raw = event['data'];
         if (raw is String) {
@@ -122,22 +151,22 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
             final message = jsonDecode(raw);
             if (message is Map) {
               final messageType = message['type']?.toString() ?? '';
-              if (messageType == 'driverReady') status.state = 'driver-ready';
+              if (messageType == 'driverReady') status.setStatus('driver-ready');
               if (messageType == 'driverStatus') {
                 final challenge = message['challenge'] == true;
-                status.state = challenge ? 'needs-interaction' : (message['ready'] == true ? 'ready' : 'page-loaded');
-                if (challenge) ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
+                status.setStatus(challenge ? 'needs-interaction' : (message['ready'] == true ? 'ready' : 'page-loaded'));
+                if (challenge) ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true);
               }
               if (messageType == 'needsInteraction') {
-                status.state = 'needs-interaction';
+                status.setStatus('needs-interaction');
                 ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
               }
-              if (messageType == 'started') status.state = 'generating';
-              if (messageType == 'done') status.state = 'ready';
-              if (messageType == 'error') status.state = 'error: ${message['code'] ?? 'browser'}';
+              if (messageType == 'started') status.setStatus('generating');
+              if (messageType == 'done') status.setStatus('ready');
+              if (messageType == 'error') status.setStatus('error: ${message['code'] ?? 'browser'}');
             }
           } catch (_) {
-            status.state = 'driver-message-error';
+            status.setStatus('driver-message-error');
           }
         }
         break;
@@ -151,7 +180,7 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
       final script = await rootBundle.loadString('assets/chatgpt_anon_guest_driver.js');
       await controller.evaluate(script);
     } catch (error) {
-      if (mounted) ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'driver-error: $error';
+      if (mounted) ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).setStatus('driver-error: $error');
     }
   }
 
