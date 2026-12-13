@@ -14,14 +14,9 @@ def replace_once(path, old, new, label):
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 
 
-# Keep the original callback -> one token exchange path while diagnosing the
-# first invalid_grant. Do not silently start a second authorization attempt.
-replace_once(
-    oauth,
-    "for (let attempt = 0; ; attempt++) {",
-    "for (let attempt = 0; attempt < 1; attempt++) {",
-    "limit SIWC sign-in to one authorization attempt",
-)
+# OpenAI's current OSS SIWC contract requires one fresh authorization after
+# invalid_grant. Keep it bounded to exactly one retry, retaining only the
+# newly issued client ID; each loop creates fresh state, nonce, PKCE and listener.
 replace_once(
     oauth,
     """          if (cause.code !== 'siwc_invalid_grant' || attempt !== 0 || !browser.canRedirect()) {
@@ -33,11 +28,16 @@ replace_once(
           report('token_exchange_invalid_grant_retry')
           selected ??= { clientId }
           continue""",
-    """          const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
-            ? cause.code.slice(5) : 'unknown'
-          report('token_exchange_failed_' + code)
-          throw cause""",
-    "fail the initial token exchange without automatic reauthorization",
+    """          if (cause.code !== 'siwc_invalid_grant' || attempt !== 0) {
+            const code = typeof cause?.code === 'string' && /^siwc_[a-z0-9_]+$/.test(cause.code)
+              ? cause.code.slice(5) : 'unknown'
+            report('token_exchange_failed_' + code)
+            throw cause
+          }
+          report('token_exchange_invalid_grant_retry')
+          selected ??= { clientId }
+          continue""",
+    "retry invalid_grant once with a fresh authorization and retained issued client ID",
 )
 
 
@@ -160,17 +160,51 @@ source = tests.read_text(encoding="utf-8")
 source = replace_test(
     source,
     "a disconnected browser callback cannot receive a same-tab invalid_grant retry",
-    "test('the initial callback is acknowledged before token exchange completes and invalid_grant does not restart authorization', async () => {\n  const diagnostics = []\n  const auths = []\n  let callbackReply, releaseExchange, exchangeStartedResolve\n  const exchangeStarted = new Promise((resolve) => { exchangeStartedResolve = resolve })\n  const f = fixture({ exchange: () => {\n    exchangeStartedResolve()\n    return new Promise((resolve) => { releaseExchange = resolve })\n  } })\n  const flow = f.oauth.signIn({\n    diagnostic: (event) => diagnostics.push(event),\n    notify: async (url) => {\n      const auth = new URL(url)\n      auths.push(auth)\n      callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))\n    },\n  })\n  await exchangeStarted\n  const callbackResponse = await Promise.race([\n    callbackReply,\n    new Promise((_, reject) => setTimeout(() => reject(new Error('initial callback response remained held during token exchange')), 1_000)),\n  ])\n  assert.equal(callbackResponse.status, 200)\n  assert.equal(auths.length, 1)\n  releaseExchange(new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 }))\n  await assert.rejects(flow, { code: 'siwc_invalid_grant' })\n  assert.equal(auths.length, 1)\n  assert.ok(diagnostics.includes('token_exchange_failed_invalid_grant'))\n  assert.ok(!diagnostics.includes('token_exchange_invalid_grant_retry'))\n})",
+    r"""test('invalid_grant starts one fresh authorization and acknowledges each callback immediately', async () => {
+  const diagnostics = []
+  const auths = []
+  const exchanges = []
+  let callbackReply, nonce, exchangeCount = 0
+  const f = fixture({ exchange: async (form) => {
+    assert.equal((await callbackReply).status, 200)
+    exchanges.push(form)
+    if (++exchangeCount === 1) return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })
+    return Response.json(tokens(nonce))
+  } })
+  const status = await f.oauth.signIn({
+    diagnostic: (event) => diagnostics.push(event),
+    notify: async (url) => {
+      const auth = new URL(url)
+      auths.push(auth)
+      nonce = auth.searchParams.get('nonce')
+      callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))
+    },
+  })
+  assert.deepEqual(status, IN)
+  assert.equal((await callbackReply).status, 200)
+  assert.equal(auths.length, 2)
+  assert.deepEqual(auths.map((auth) => auth.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
+  assert.deepEqual(exchanges.map((form) => form.client_id), [CLIENT, CLIENT])
+  for (const field of ['state', 'nonce', 'code_challenge']) {
+    assert.notEqual(auths[0].searchParams.get(field), auths[1].searchParams.get(field))
+  }
+  assert.notEqual(exchanges[0].code_verifier, exchanges[1].code_verifier)
+  assert.deepEqual(exchanges.map((form, index) => form.redirect_uri), auths.map((auth) => auth.searchParams.get('redirect_uri')))
+  assert.ok(diagnostics.includes('token_exchange_invalid_grant_retry'))
+})""",
 )
 
 source = replace_test(
     source,
     "invalid_grant retries through a redirect in the same browser tab",
-    r"""test('invalid_grant fails the initial exchange without starting another authorization', async () => {
+    r"""test('invalid_grant retries at most once with the issued client in a fresh authorization', async () => {
   const diagnostics = []
   const auths = []
-  const f = fixture({ exchange: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) })
   let callbackReply
+  const f = fixture({ exchange: async () => {
+    assert.equal((await callbackReply).status, 200)
+    return Response.json({ error: 'invalid_grant' }, { status: 400 })
+  } })
   await assert.rejects(f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
     notify: async (url) => {
@@ -180,38 +214,46 @@ source = replace_test(
     },
   }), { code: 'siwc_invalid_grant' })
   assert.equal((await callbackReply).status, 200)
-  assert.equal(auths.length, 1)
-  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
+  assert.equal(auths.length, 2)
+  assert.deepEqual(auths.map((auth) => auth.searchParams.get('client_id')), ['dynamic_agent_client', CLIENT])
+  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 2)
+  assert.deepEqual(f.calls.filter(({ url }) => url === TOKEN).map(({ form }) => form.client_id), [CLIENT, CLIENT])
+  assert.notEqual(f.calls[0].form.code_verifier, f.calls[1].form.code_verifier)
+  assert.notEqual(auths[0].searchParams.get('state'), auths[1].searchParams.get('state'))
+  assert.equal(diagnostics.filter((event) => event === 'token_exchange_invalid_grant_retry').length, 1)
   assert.ok(diagnostics.includes('token_exchange_failed_invalid_grant'))
-  assert.ok(!diagnostics.includes('token_exchange_invalid_grant_retry'))
 })""",
 )
 
 source = replace_test(
     source,
     "token endpoint diagnostics retain only status, error shape, code, and safe request ID",
-    r"""test('token endpoint diagnostics retain safe request evidence for one invalid_grant exchange', async () => {
+    r"""test('token endpoint diagnostics retain safe evidence across one fresh invalid_grant authorization', async () => {
   const diagnostics = []
   const auths = []
-  const f = fixture({ exchange: () => new Response(JSON.stringify({
-    error: { code: 'invalid_grant', message: 'private response detail must not be logged' },
-    error_description: 'The code_verifier does not match the authorization request.',
-  }), { status: 400, headers: { 'x-request-id': 'req_safe-123' } }) })
-  let callbackReply
-  await assert.rejects(f.oauth.signIn({
+  let nonce, callbackReply, exchangeCount = 0
+  const f = fixture({ exchange: async () => {
+    assert.equal((await callbackReply).status, 200)
+    if (++exchangeCount === 1) return new Response(JSON.stringify({
+      error: { code: 'invalid_grant', message: 'private response detail must not be logged' },
+      error_description: 'The code_verifier does not match the authorization request.',
+    }), { status: 400, headers: { 'x-request-id': 'req_safe-123' } })
+    return Response.json(tokens(nonce))
+  } })
+  const status = await f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
     notify: async (url) => {
       const auth = new URL(url)
       auths.push(auth)
+      nonce = auth.searchParams.get('nonce')
       callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))
     },
-  }), { code: 'siwc_invalid_grant' })
+  })
+  assert.deepEqual(status, IN)
   assert.equal((await callbackReply).status, 200)
-  assert.equal(auths.length, 1)
-  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
+  assert.equal(auths.length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_object_code_invalid_grant_reason_pkce_request_req_safe-123'))
-  assert.ok(diagnostics.includes('token_exchange_failed_invalid_grant'))
-  assert.ok(!diagnostics.includes('token_exchange_invalid_grant_retry'))
+  assert.ok(diagnostics.includes('token_exchange_invalid_grant_retry'))
   assert.doesNotMatch(diagnostics.join(' '), /private response detail|does not match|mock-code|code_verifier|access_token/)
 })""",
 )
@@ -219,14 +261,17 @@ source = replace_test(
 source = replace_test(
     source,
     "string invalid_grant diagnostics verify the same-tab retry redirect",
-    r"""test('string invalid_grant diagnostics retain safe evidence without a second authorization', async () => {
+    r"""test('string invalid_grant diagnostics remain safe when the bounded fresh authorization also fails', async () => {
   const diagnostics = []
   const auths = []
-  const f = fixture({ exchange: () => new Response(JSON.stringify({
-    error: 'invalid_grant',
-    error_description: 'The authorization code has expired.',
-  }), { status: 400, headers: { 'openai-request-id': 'req_safe-456' } }) })
   let callbackReply
+  const f = fixture({ exchange: async () => {
+    assert.equal((await callbackReply).status, 200)
+    return new Response(JSON.stringify({
+      error: 'invalid_grant',
+      error_description: 'The authorization code has expired.',
+    }), { status: 400, headers: { 'openai-request-id': 'req_safe-456' } })
+  } })
   await assert.rejects(f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
     notify: async (url) => {
@@ -236,11 +281,11 @@ source = replace_test(
     },
   }), { code: 'siwc_invalid_grant' })
   assert.equal((await callbackReply).status, 200)
-  assert.equal(auths.length, 1)
-  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
+  assert.equal(auths.length, 2)
+  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 2)
   assert.ok(diagnostics.includes('token_endpoint_failure_status_400_shape_string_code_invalid_grant_reason_code_expired_request_req_safe-456'))
+  assert.ok(diagnostics.includes('token_exchange_invalid_grant_retry'))
   assert.ok(diagnostics.includes('token_exchange_failed_invalid_grant'))
-  assert.ok(!diagnostics.includes('token_exchange_invalid_grant_retry'))
   assert.doesNotMatch(diagnostics.join(' '), /authorization code has expired|mock-code|code_verifier|access_token/)
 })""",
 )
@@ -248,50 +293,55 @@ source = replace_test(
 source = replace_test(
     source,
     "callback state fingerprints distinguish a stale first-attempt callback from the retry callback in the same browser session",
-    r"""test('callback state fingerprints reject a stale callback and accept the current initial callback', async () => {
+    r"""test('callback state fingerprints isolate stale callbacks across fresh invalid_grant attempts', async () => {
   const diagnostics = []
   const auths = []
-  let nonce, browserFlow
-  const f = fixture({ exchange: () => Response.json(tokens(nonce)) })
-  const resultPromise = f.oauth.signIn({
+  let nonce, callbackReply, exchangeCount = 0
+  const f = fixture({ exchange: async () => {
+    assert.equal((await callbackReply).status, 200)
+    if (++exchangeCount === 1) return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })
+    return Response.json(tokens(nonce))
+  } })
+  const status = await f.oauth.signIn({
     diagnostic: (event) => diagnostics.push(event),
     notify: async (url) => {
       const auth = new URL(url)
       auths.push(auth)
       nonce = auth.searchParams.get('nonce')
-      browserFlow = (async () => {
-        const staleReply = await hit(callbackOf(auth, { state: 'stale-state', client_id: CLIENT }))
-        assert.equal(staleReply.status, 400, 'a stale state must not consume the pending callback')
-        const acceptedReply = await hit(callbackOf(auth, { client_id: CLIENT }))
-        assert.equal(acceptedReply.status, 200)
-      })()
+      const staleReply = await hit(callbackOf(auth, { state: 'stale-state', client_id: CLIENT }))
+      assert.equal(staleReply.status, 400, 'a stale state must not consume the pending callback')
+      callbackReply = hit(callbackOf(auth, { client_id: CLIENT }))
     },
   })
-  assert.deepEqual(await resultPromise, IN)
-  await browserFlow
-  assert.equal(auths.length, 1)
-  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 1)
+  assert.deepEqual(status, IN)
+  assert.equal(auths.length, 2)
+  assert.equal(f.calls.filter(({ url }) => url === TOKEN).length, 2)
   const fingerprint = (auth) => createHash('sha256').update(auth.searchParams.get('state')).digest('hex')
-  const current = fingerprint(auths[0])
+  const current = fingerprint(auths[1])
   const stale = createHash('sha256').update('stale-state').digest('hex')
+  assert.ok(diagnostics.includes('authorization_state_fingerprint_' + fingerprint(auths[0])))
   assert.ok(diagnostics.includes('authorization_state_fingerprint_' + current))
   assert.ok(diagnostics.includes('callback_state_mismatch_expected_' + current + '_received_' + stale))
   assert.ok(diagnostics.includes('callback_state_accepted_expected_' + current + '_received_' + current))
-  assert.ok(!diagnostics.includes('token_exchange_invalid_grant_retry'))
   assert.doesNotMatch(diagnostics.join(' '), /stale-state|mock-code|code_verifier|access_token/)
 })""",
 )
 
 tests.write_text(source, encoding="utf-8")
 
-# Fail closed if a later patch or transform reintroduces automatic retry.
+# Fail closed unless the official bounded fresh-authorization recovery is present.
 oauth_source = oauth.read_text(encoding="utf-8")
-if oauth_source.count("for (let attempt = 0; attempt < 1; attempt++) {") != 1:
-    raise SystemExit("SIWC must contain exactly one bounded authorization attempt")
-for forbidden in (
+for required in (
     "for (let attempt = 0; ; attempt++) {",
+    "if (cause.code !== 'siwc_invalid_grant' || attempt !== 0)",
     "report('token_exchange_invalid_grant_retry')",
     "selected ??= { clientId }",
+    "report('token_exchange_failed_' + code)",
+    "reply(res, 200, 'Authorization response received. Return to the app.')",
+):
+    if required not in oauth_source:
+        raise SystemExit(f"SIWC fresh-authorization recovery is missing: {required}")
+for forbidden in (
     "function redirectReply(res, url)",
     "heldResponse",
     "canRedirect()",
@@ -301,9 +351,5 @@ for forbidden in (
     "callback_response_disconnected",
 ):
     if forbidden in oauth_source:
-        raise SystemExit(f"SIWC retry behavior must be absent: {forbidden}")
-if "reply(res, 200, 'Authorization response received. Return to the app.')" not in oauth_source:
-    raise SystemExit("initial callback must be acknowledged immediately with HTTP 200")
-if "report('token_exchange_failed_' + code)" not in oauth_source:
-    raise SystemExit("initial token exchange failure is not surfaced")
-print("SIWC_SINGLE_ATTEMPT_OK; one initial callback is acknowledged immediately and exchanged once.")
+        raise SystemExit(f"SIWC same-tab held-response retry must remain absent: {forbidden}")
+print("SIWC_FRESH_AUTH_RETRY_OK; invalid_grant starts one new authorization with the issued client ID and fresh PKCE/state.")

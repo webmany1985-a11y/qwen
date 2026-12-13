@@ -1,0 +1,28 @@
+# SIWC invalid_grant recovery — fresh authorization retry
+
+Timestamp: 2026-12-13T00:00:00Z (work-session start; exact commit time is recorded in GitHub).
+Repository: webmany1985-a11y/qwen
+Branch: dsh-go-russian-integration
+Base HEAD: ad6aeb1a6d861b6b802ce496b1b36ebfee0c7c97
+
+## Evidence and diagnosis
+
+- Official OpenAI SIWC registration/sign-in documentation states that after an authorization-code token exchange returns invalid_grant, the client must discard that one-time code and start a fresh authorization using the issued client_id retained from the first dynamic-registration callback.
+- The DSH pipeline was deliberately transformed to one authorization attempt while diagnosing the original device HTTP 400 invalid_grant. The transform removed the retry loop and the same-tab redirect/held-response machinery. This was safe for isolating the first exchange but left the official one-time recovery path disabled.
+- Existing same-tab retry machinery had fragile callback-response behavior. The revised approach retains the upstream bounded single retry, creates a new loopback listener and fresh state/nonce/PKCE verifier on the second attempt, retains only the issued client_id, and sends a new authorization URL through the existing notify bridge. It does not hold or redirect the previous browser callback response.
+- The first callback is acknowledged immediately; the later app-return transform continues to return the browser to DSH through dshauth://return. Token exchange uses the exact redirect URI for that attempt.
+
+## Changes in this commit
+
+- dsh-go-russian/scripts/apply-siwc-single-attempt.py: replace one-shot suppression with one bounded fresh-authorization retry; replace same-tab retry tests with coverage for callback acknowledgement, client-id retention, fresh state/nonce/PKCE, exactly two exchanges maximum, and safe diagnostics.
+- .github/workflows/dsh-go-russian-apply.yml: update source and packaged-APK guards to require the bounded retry and reject the obsolete same-tab held-response machinery.
+- No anonymous generation POST, account login, APK installation, device/network/region/timezone change, or Codex action was performed.
+
+## Validation
+
+- Pending: tests-only GitHub Actions run on the new commit. No live SIWC browser/token exchange is claimed by mock tests.
+- The original device invalid_grant root cause remains unknown; this change restores the documented recovery path, not a proven correction to the first token exchange.
+
+## Next step
+
+Inspect the tests-only workflow on the exact new HEAD. If it passes, determine whether the user wants/needs a controlled interactive browser retry; do not launch an OAuth flow or install an APK autonomously.

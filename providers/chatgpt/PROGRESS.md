@@ -944,3 +944,12 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - The live probe performs only GET `/backend-anon/models` with a freshly generated DSH device UUID and ordinary headers. It does not send an official app identity, Sentinel blob or fabricated attestation, and it does not generate a message or consume inference quota. It runs only when commit message contains `[chatgpt-anon-live-probe]`.
 - No live endpoint request has been made yet; endpoint acceptance remains unknown. No APK installed and no device/account/network/VPN/timezone settings changed.
 - Next: run a fresh runtime-only workflow with the opt-in live model-list probe; inspect the exact HTTP result, then decide whether a genuine server-supported DSH identity/attestation path exists. Do not retry or impersonate on a 403.
+
+
+
+## 2026-12-13T00:00:00Z — restore documented SIWC invalid_grant recovery (pending CI)
+
+- Official OpenAI SIWC docs say to discard an authorization code after `invalid_grant`, retain the issued client ID, and start a fresh authorization. DSH's temporary one-shot diagnostic transform had disabled that recovery path.
+- Restored exactly one fresh authorization retry: new loopback listener, state, nonce and PKCE verifier; issued client ID retained; token exchange remains bound to that attempt's exact redirect URI. Removed the fragile same-tab held-response redirect path.
+- Replaced one-shot tests with regression coverage for immediate callback acknowledgement, bounded retry, client ID retention, fresh state/nonce/PKCE, and sanitized diagnostics. Updated source and packaged-APK workflow guards accordingly.
+- Source commit SHA and tests-only CI result are recorded in `docs/session-log/2026-12-13-chatgpt-invalid-grant-fresh-auth-retry.md` after workflow completion. Live device OAuth remains unverified; original invalid_grant root cause remains unknown.
