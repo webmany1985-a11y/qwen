@@ -75,3 +75,13 @@ CI evidence: run 49094536310, job 151018391022, SUCCESS; archive SHA-256 про�
 Локальная независимая проверка на извлечённом финальном модуле: node --check SUCCESS; node --test hardening suite 2/2 SUCCESS. На устройстве не выполнялись действия; реальный Qwen OAuth, userinfo, catalog и inference не вызывались. Qwen account live acceptance и DSH client registration остаются непроверенными.
 
 Текущий следующий CI run 49095797170 проверяет git diff --check после применения Qwen transform на HEAD 10e809faeecbd857799cad00ac1627ae800aea31. Ожидается завершение; APK packaging отключён.
+
+
+## Android package smoke failure and correction — 2026-12-13
+
+Qwen APK-path run 49095991261 on commit ab5e984aff5b008e68239e699e69c835ead2ed08:
+- Qwen transform, source artifact, ARB/XML validation, Node/Flutter tests, Android runtime build, runtime-upgrade contract and Antigravity exclusion all passed.
+- Host DSH smoke failed at step 35 before NDK/APK packaging. Exact output: `FAIL every entry activated (the bridge loaded)` followed by `SyntaxError: Unexpected token 'o', "not found" is not valid JSON` from appAuth/list.
+- Diagnosis confirmed from source: Qwen transform adds a static import of ./qwen/qwen-subscription.mjs to app/assets/engine/auth/index.mjs, but smoke-real-dsh.mjs copied only index.mjs and bridge.mjs into the temporary guest overlay. The missing static dependency prevented AppAuth plugin activation; appAuth/list then returned the router's plain `not found`. This is a Qwen integration smoke-fixture omission, not an OAuth/API rejection and not a live-account failure.
+
+Correction committed in dsh-go-russian/qwen-subscription/apply-qwen-subscription.py: smoke overlay now copies qwen/qwen-subscription.mjs into guest/qwen, checks that the module is mounted, and expects the additional qwen-subscription signedOut provider in the fresh appAuth/list result. The patch marker is embedded in the smoke fixture to keep the transform idempotent. Next run uses [qwen-subscription-apk] again; no APK was produced in run 49095991261 and no device was touched.
