@@ -253,6 +253,8 @@ class ChatGptAnonProtocol {
   }
 }
 
+const int _maxDeltaArrayIndex = 100000;
+
 class ChatGptAnonDeltaApplier {
   Map<String, dynamic> document = {};
   String lastPath = '';
@@ -328,7 +330,8 @@ class ChatGptAnonDeltaApplier {
       final part = parts[i];
       final nextIsIndex = int.tryParse(parts[i + 1]) != null;
       if (node is List) {
-        final index = int.parse(part);
+        final index = int.tryParse(part);
+        if (index == null || index < 0 || index > _maxDeltaArrayIndex) return null;
         while (node.length <= index) { node.add(nextIsIndex ? <dynamic>[] : <String, dynamic>{}); }
         node = node[index];
       } else if (node is Map) {
@@ -350,7 +353,7 @@ class ChatGptAnonDeltaApplier {
     final key = parts.last;
     if (parent is List) {
       final index = int.tryParse(key);
-      if (index == null || index < 0) return;
+      if (index == null || index < 0 || index > _maxDeltaArrayIndex) return;
       while (parent.length <= index) { parent.add(null); }
       parent[index] = value;
     } else if (parent is Map) {
