@@ -2575,3 +2575,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Root cause: the static guard counted the substring `callbackResponse.headers.location` case-sensitively. The first test's dedicated variable is `initialCallbackResponse` (capital C), so it is not included in that count. The five callbackReply assertions plus the region callback yield six, not seven.
 - Corrective change: require six callbackReply/region location assertions and separately require `initialCallbackResponse.headers.location`. This preserves all seven distinct callback checks without relying on a case-insensitive substring assumption.
 - Next tests-only run includes the pre-exchange status fix from commit `0422d5fa3f719c4ea100f6e4c8f5df2bd8a2ff56` and this guard correction.
+
+
+## 2026-12-13 — SIWC retry CI attempt 8: workflow source marker still required one-shot loop
+
+- Workflow run `49091203669`, source SHA `1a35435d6c1770cd5f904d504e075c8207a9a044`, failed in step 5 after all SIWC transforms were applied and the anonymous bridge transform ran.
+- Exact error: `SIWC diagnostic patch missing from upstream/app/assets/engine/auth/siwc/oauth.mjs: ['for (let attempt = 0; attempt < 1; attempt++) {']`. The top-level workflow source marker list still expected the old one-shot loop even though the later retry guard and generated source had been updated.
+- Corrective change: require the bounded retry loop marker in the source checks, and rename the packaged verification step and trigger description from single-attempt to bounded fresh-auth retry. No OAuth runtime code changed in this correction.
+- Next CI run must pass all source transforms and proceed to Node tests.

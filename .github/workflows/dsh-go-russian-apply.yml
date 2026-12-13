@@ -249,7 +249,7 @@ jobs:
                   "token_exchange_failed_",
                   "token_endpoint_failure_status_",
                   " + '_reason_' + reason",
-                  "for (let attempt = 0; attempt < 1; attempt++) {",
+                  "for (let attempt = 0; ; attempt++) {",
                   "function returnToAppReply(res)",
                   "Location: 'dshauth://return'",
                   "returnToAppReply(res)",
@@ -917,7 +917,7 @@ jobs:
           PY
 
       # Final APK gate: decode compiled Android binary XML with aapt; never grep raw AXML bytes.
-      - name: Verify packaged ChatGPT single-attempt callback, app return, and token exchange
+      - name: Verify packaged ChatGPT bounded fresh-auth retry, app return, and token exchange
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash

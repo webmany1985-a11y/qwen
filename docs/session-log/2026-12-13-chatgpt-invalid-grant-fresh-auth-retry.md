@@ -68,3 +68,8 @@ While run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` was in
 ## CI attempt 7 — callback return count guard corrected
 
 Run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` failed at `SIWC success and invalid_grant tests do not assert the Android return target`. The guard counted lowercase `callbackResponse` occurrences, while the first test uses `initialCallbackResponse` (capital C). It therefore correctly counted six other assertions, not seven. The guard now expects six and separately checks the initialCallbackResponse return location.
+
+
+## CI attempt 9 — workflow source marker updated
+
+Run `49091203669` on SHA `1a35435d6c1770cd5f904d504e075c8207a9a044` failed because the workflow's earlier SIWC source-marker list still required `for (let attempt = 0; attempt < 1; attempt++) {`. The generated source and later guards had already moved to a bounded fresh authorization retry. Updated the earlier marker and the stale packaged-step/trigger wording.

@@ -1008,3 +1008,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` failed in the static app-return test guard. The named first callback variable is `initialCallbackResponse` with capital C, so it was not included in the case-sensitive count for `callbackResponse.headers.location`.
 - Corrected the expected count to six for five callbackReply plus one region callback and added a separate explicit assertion that the first callback's initialCallbackResponse has the fixed return URI.
 - The current branch also contains the separate pre-exchange assertion fix; next CI run will validate both.
+
+
+## 2026-12-13T09:11Z — workflow one-shot marker removed
+
+- Run `49091203669` on SHA `1a35435d6c1770cd5f904d504e075c8207a9a044` failed in patch application because the main SIWC diagnostic marker list still required the old `attempt < 1` loop.
+- Updated it to require the bounded fresh-retry loop and renamed the packaged verification step/trigger description to match current behavior. No production code changed.
+- Next: validate the entire transform chain and Node 22/24 tests on the new exact HEAD.
