@@ -230,6 +230,10 @@ def main():
 """      if (current?.kind !== QWEN_CREDENTIAL_KIND || current.payload?.accessToken !== token) return current;""",
 "guard membership update by current access token")
   module=once(module,
+"return { kind: QWEN_CREDENTIAL_KIND, payload: { ...current.payload, name: user.name, email: user.email, memberType: user.memberType, planEnabled: user.planEnabled } };",
+"return { kind: QWEN_CREDENTIAL_KIND, payload: { ...current.payload, subject: user.subject, name: user.name, email: user.email, memberType: user.memberType, planEnabled: user.planEnabled } };",
+"persist recovered Qwen subject")
+  module=once(module,
 """    return this.proxy.routeProfile();
   }
 
