@@ -166,7 +166,7 @@ source = replace_test(
   const exchanges = []
   let callbackReply, nonce, exchangeCount = 0
   const f = fixture({ exchange: async (form) => {
-    assert.equal((await callbackReply).status, 200)
+    assert.ok((await callbackReply).status === 200)
     exchanges.push(form)
     if (++exchangeCount === 1) return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })
     return Response.json(tokens(nonce))
@@ -202,7 +202,7 @@ source = replace_test(
   const auths = []
   let callbackReply
   const f = fixture({ exchange: async () => {
-    assert.equal((await callbackReply).status, 200)
+    assert.ok((await callbackReply).status === 200)
     return Response.json({ error: 'invalid_grant' }, { status: 400 })
   } })
   await assert.rejects(f.oauth.signIn({
@@ -233,7 +233,7 @@ source = replace_test(
   const auths = []
   let nonce, callbackReply, exchangeCount = 0
   const f = fixture({ exchange: async () => {
-    assert.equal((await callbackReply).status, 200)
+    assert.ok((await callbackReply).status === 200)
     if (++exchangeCount === 1) return new Response(JSON.stringify({
       error: { code: 'invalid_grant', message: 'private response detail must not be logged' },
       error_description: 'The code_verifier does not match the authorization request.',
@@ -266,7 +266,7 @@ source = replace_test(
   const auths = []
   let callbackReply
   const f = fixture({ exchange: async () => {
-    assert.equal((await callbackReply).status, 200)
+    assert.ok((await callbackReply).status === 200)
     return new Response(JSON.stringify({
       error: 'invalid_grant',
       error_description: 'The authorization code has expired.',
@@ -298,7 +298,7 @@ source = replace_test(
   const auths = []
   let nonce, callbackReply, exchangeCount = 0
   const f = fixture({ exchange: async () => {
-    assert.equal((await callbackReply).status, 200)
+    assert.ok((await callbackReply).status === 200)
     if (++exchangeCount === 1) return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })
     return Response.json(tokens(nonce))
   } })
