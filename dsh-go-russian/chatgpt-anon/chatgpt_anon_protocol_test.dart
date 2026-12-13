@@ -222,7 +222,7 @@ void main() {
           },
         };
         return http.Response(
-          'data: ' + jsonEncode(resume) + '\\n\\ndata: ' + jsonEncode(frame) + '\\n\\ndata: [DONE]\\n\\n',
+          'data: ' + jsonEncode(resume) + '\n\ndata: ' + jsonEncode(frame) + '\n\ndata: [DONE]\n\n',
           200,
           headers: {'content-type': 'text/event-stream'},
         );
