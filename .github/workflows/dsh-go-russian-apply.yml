@@ -509,6 +509,10 @@ jobs:
         working-directory: upstream/app
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
 
+      - name: Run ChatGPT anonymous DSH session-header seam tests
+        working-directory: localization/dsh-go-russian/chatgpt-anon
+        run: node --test dsh_session_header_test.mjs
+
       - name: Run ChatGPT anonymous bridge protocol and integration compile tests
         timeout-minutes: 10
         working-directory: upstream/app
