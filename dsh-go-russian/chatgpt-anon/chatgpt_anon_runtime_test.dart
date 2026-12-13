@@ -261,6 +261,68 @@ void main() {
     }
   });
 
+  test('uses the DSH session id to continue upstream conversations without mixing chats', () async {
+    final requests = <Map<String, dynamic>>[];
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      requests.add(body);
+      final index = requests.length;
+      final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-1'};
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-$index',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Answer $index']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(resume)}\\n\\ndata: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': 'dsh-session-one',
+      };
+      final first = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      expect(first.statusCode, HttpStatus.ok);
+
+      final followUp = {
+        'model': 'auto',
+        'stream': true,
+        'messages': [
+          {'role': 'user', 'content': 'Return a short confirmation.'},
+          {'role': 'assistant', 'content': 'Answer 1'},
+          {'role': 'user', 'content': 'Continue with the second turn.'},
+        ],
+      };
+      final second = await harness.localClient.post(uri, headers: headers, body: jsonEncode(followUp));
+      expect(second.statusCode, HttpStatus.ok);
+      expect(requests[1]['conversation_id'], 'conversation-1');
+      expect(requests[1]['parent_message_id'], 'assistant-1');
+      expect((requests[1]['messages'] as List).single['content']['parts'].single, 'Continue with the second turn.');
+
+      final otherHeaders = {...headers, 'x-deepseek-harness-session-id': 'dsh-session-two'};
+      final other = await harness.localClient.post(uri, headers: otherHeaders, body: jsonEncode(_chatBody()));
+      expect(other.statusCode, HttpStatus.ok);
+      expect(requests[2].containsKey('conversation_id'), isFalse);
+      expect((requests[2]['messages'] as List).single['content']['parts'].single, contains('Return a short confirmation.'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('loopback bridge converts upstream SSE to OpenAI chat completion chunks', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
