@@ -221,3 +221,14 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - ARM64 runtime build passed: `r15-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-264a6313fb3e`, 835 ELF objects, 0 wrong-architecture objects, 0 warnings. Runtime-upgrade contract and Antigravity runtime exclusion passed.
 - Source artifact ID `16698663854`, SHA-256 `351c0b89fe278e090e423f421276f02fae5719b104fa4f648148e16950e72a5c`; not an APK. Live model/generation probes and APK/device stages skipped.
 - Real inference remains unconfirmed; last live result is HTTP 403. Next: reset/expiry lifecycle and separate supported generation alternatives.
+
+
+## 2026-12-14 — Durable checkpoint: default ChatGPT route substitution and APK build
+
+- Owner decision: Anonymous is the primary ChatGPT route in DSH; SIWC is a dead end and is not the active path.
+- Implemented in `chatgpt_anon_runtime.dart`: removed the one-time SharedPreferences guard from `_ensurePrimaryModel`. After each local DSH engine restore, once Anonymous has registered and its model is visible in the live model catalogue, runtime sets the Anonymous model as the default for new DSH chats and reads back the setting to verify it. This is intended to route ordinary new-chat requests through Anonymous automatically after restart.
+- Exact source commit: `431b9f42c62a16a081be8c2433313987def186b7`; file blob SHA: `4de9517c12454342c14fdd28725822d7a1f09cba`.
+- Full release APK workflow: run `49168983411` / #1031, job `151255091151`, source SHA above. Last checked: still running. Confirmed successful so far: apply all 114 patches; validate ARB/XML; Flutter setup/dependency resolution; generate localization; Antigravity metadata contract test; OAuth/SIWC tests under Node 22 and Node 24. Unified provider diagnostics was in progress. No final workflow result, APK artifact or APK SHA-256 confirmed yet.
+- Not yet confirmed at checkpoint time: Anonymous Flutter protocol/runtime test completion, real model catalogue probe, real generation probe, ARM64 runtime build, release APK build, checksum, artifact upload and publication.
+- Previous real Anonymous generation returned HTTP 403 `unusual activity`; this remains a server-side blocker until a real successful generation is observed. Default route substitution is not proof of live inference.
+- No APK install and no device changes. Continue monitoring run `49168983411`; diagnose any failing step, verify the APK artifact and SHA-256 before calling it ready. Then continue the legitimate alternate-access investigation for Anonymous if the 403 remains.
