@@ -145,3 +145,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Added Flutter regression test for negative and excessive nested array indexes.
 - Source commits: `2955bd029d0e4fae10cdf53febb9b8a2572c4147` and `5189cb1febeb53fca4b299d29876f67fbb4e70b0`.
 - Validation pending: a runtime-only DSH workflow is being triggered from the documentation checkpoint commit; it must apply the source installer, run Flutter tests and ARM64 runtime build. This is not an APK build or device test.
+
+
+## 2026-12-14 — project priority and CI checkpoint
+
+- Project owner confirmed SIWC is a dead end based on prior investigation. ChatGPT Anonymous is now the primary route; develop alternatives in parallel. SIWC is no longer a readiness gate or primary engineering target.
+- Workflow run 49165589975 (#998), exact source HEAD 659b9984847f8bcb8a649bc5ee90554e5f8bf62a, completed SUCCESS. Anonymous Flutter bridge protocol/integration compile tests passed; ARM64 Android runtime build passed; runtime-upgrade contract passed; real DSH host auth-bridge smoke passed. 114 patches, Node 22/24 OAuth regressions, provider diagnostics and Russian localization regressions passed.
+- Anonymous live catalogue and generation probes were SKIPPED. No live inference confirmed. APK packaging, APK checksum, upload and release were SKIPPED by [runtime-only]. No APK/device validation was performed.
+- Next: source-level audit and alternative Anonymous-compatible access paths; only run live probes when supported by documented legitimate DSH identity/eligibility. Do not treat source tests/runtime build as live-provider validation.
