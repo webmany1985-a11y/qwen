@@ -34,3 +34,6 @@ The transform now persists a completed device-code token pair before the members
 ## Android package validation
 
 The workflow marker [qwen-subscription-apk] applies the same Qwen Account Plus/Pro adapter, runs the Qwen OAuth/proxy/AuthBridge and Flutter model regressions, builds the arm64 APK, and verifies that the Qwen adapter is present in the packaged Flutter assets. It uploads a CI artifact only: it does not publish a release or install anything on a device.
+
+
+The real-DSH auth smoke overlay also mounts the Qwen adapter module required by the static auth index import and expects the Qwen provider to appear signed out on a fresh home. This guards against a false `appAuth/list not found` caused by an incomplete smoke fixture.
