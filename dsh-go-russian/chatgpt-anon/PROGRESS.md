@@ -260,3 +260,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Test commits 343da9479c764d7755bb417414b2da95e2e4f184 and a3b5be6551067a283605779b320e0bbe8f2f7b6e: assert honest route-selection warning and ensure it is not labelled as generation failure.
 - Diagnostic APK run 49169337270 attempt 1 failed before checkout because runner could not resolve subosito/flutter-action@v2. Retried failed job; attempt 2 queued on exact SHA a3b5be6551067a283605779b320e0bbe8f2f7b6e, job 151256325746.
 - APK not confirmed; live upstream generation remains unconfirmed (historical HTTP 403); no device touched.
+
+
+## 2026-12-14 — Flutter Action pin and MWeb alternative
+
+- Runner setup for diagnostic APK retries failed twice because GitHub could not resolve subosito/flutter-action@v2. Replaced the floating ref with verified immutable upstream v2.23.0 commit 1a449444c387b1966244ae4d4f8c696479add0b2.
+- Workflow change commit: 02d87804dd2b93d7209f6f816a72b8b0f7a2f317.
+- New diagnostic APK run 49169473065, job 151256679553, exact SHA above. Last observed: setup/localization checkout succeeded; upstream checkout in progress. No APK artifact confirmed.
+- Legacy Anonymous backend-anon generation route remains unconfirmed after historical 403. MWeb research indicates a third-party-documented unauth-mweb guest flow that produces HTML partial updates, not the old JSON SSE. This is not an official API contract. DSH has webview_flutter 4.14.1; next investigate browser-backed official guest flow, session lifecycle and response parsing, without challenge solver/proof-token spoofing. Do not repeat old POST.
