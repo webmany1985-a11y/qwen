@@ -994,3 +994,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 - During review of run `49090996033` (SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7`), found that the Python regex had doubled backslashes inside a raw string and the replacement used a literal backslash-n rather than a newline.
 - Corrected the Python source to use single regex escapes and a real newline escape in the replacement. This is a transform implementation correction; run result will be recorded separately.
+
+
+## 2026-12-13T09:10Z — pre-exchange app-return assertions corrected
+
+- During review of run `49091054304`, found that five pre-exchange callback assertions still expected HTTP 200 even though the app-return transform changes successful callbacks to HTTP 302 with `dshauth://return`.
+- Updated those assertions to validate the final 302 status and fixed callback URI. No production OAuth logic changed.
+- Next: verify on the new exact HEAD; then complete Node 22/24 and remaining SIWC tests.

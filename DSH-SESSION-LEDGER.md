@@ -2559,3 +2559,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Run `49090996033` on SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7` was in patch-application step 5 when a source review found the newly added Python regex block had doubled backslashes in a raw string and a doubled newline escape in the replacement string.
 - Corrective change: write the Python regex with single raw-regex escapes and the replacement newline as a single `\n` escape. This makes the matcher recognize the existing acceptedReply assertion regardless of indentation and insert a real newline.
 - This was caught by code review while the workflow was running; the outcome of run `49090996033` remains separately recorded from its final status.
+
+
+## 2026-12-13 — SIWC retry CI attempt 7 pre-exchange callback status corrected
+
+- Run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` was in progress after the app-return regex correction.
+- Pre-test review found the five assertions executed inside mocked token-exchange callbacks still expected HTTP 200. The app-return transform changes accepted callbacks to HTTP 302 with `Location: dshauth://return`; those assertions would therefore fail after transformation even if the transform completed.
+- Corrective change: assert HTTP 302 and the fixed data-free app-return URI for each callback before the mocked exchange. This preserves the separate four/five transformed post-flow assertions and avoids altering OAuth production code.
+- Run `49091054304` result is tracked separately; next tests-only run uses the new commit.

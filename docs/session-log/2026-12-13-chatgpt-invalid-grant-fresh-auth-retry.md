@@ -58,3 +58,8 @@ Run `49090917884` on SHA `0592717338d679ec91f375f6b52b572cbb49f0c0` failed at `a
 ## CI attempt 6 — acceptedReply regex escaping correction
 
 Run `49090996033` on SHA `0512ab211fd726e3f4e998072b0579312f0fd1f7` was in progress when code review found the Python raw regex used doubled backslashes and the replacement string encoded a literal backslash-n. The app-return transform now uses a correctly escaped raw regex and a real newline escape; this is required for the acceptedReply matcher to work.
+
+
+## CI attempt 7 — pre-exchange app-return assertion correction
+
+While run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` was in progress, code review found that the five assertions executed inside mocked token exchange callbacks still expected status 200. Since the app-return transform redirects accepted callbacks with status 302 and `Location: dshauth://return`, these pre-exchange assertions now validate the actual final callback response instead.
