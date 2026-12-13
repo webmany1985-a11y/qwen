@@ -178,27 +178,30 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     if (provider == null) throw StateError('DSH did not return the ChatGPT anonymous route.');
     final count = await actions.test(provider);
     if (count < 1) throw StateError('Local ChatGPT anonymous bridge returned no models to DSH.');
-    await _ensurePrimaryModel(id);
     _providerId = id;
     _providerEnabled = true;
     _hasSuccessfulTurn = false;
     _error = null;
+    final defaultSelected = await _ensurePrimaryModel(id);
+    if (!defaultSelected && _error == null) {
+      _error = 'Anonymous зарегистрирован, но основной маршрут не выбран; выберите его вручную в настройках модели.';
+    }
     notifyListeners();
   }
 
   /// Makes Anonymous the new-chat default once, but only after DSH's live
   /// model catalog confirms that the just-registered local route is selectable.
   /// A later user choice is never overwritten on subsequent app launches.
-  Future<void> _ensurePrimaryModel(String routeId) async {
+  Future<bool> _ensurePrimaryModel(String routeId) async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      if (preferences.getBool('chatgpt_anon_primary_route_selected') == true) return;
+      if (preferences.getBool('chatgpt_anon_primary_route_selected') == true) return true;
 
       _ref.invalidate(modelCatalogProvider);
       final catalog = await _ref.read(modelCatalogProvider.future);
-      if (catalog == null) return;
+      if (catalog == null) return false;
       final candidates = catalog.models.where((model) => model.provider == routeId).toList();
-      if (candidates.isEmpty) return;
+      if (candidates.isEmpty) return false;
       final model = candidates.where((entry) => entry.id == 'auto').firstOrNull ?? candidates.first;
       final selection = ModelSelection(
         provider: model.provider,
@@ -207,25 +210,27 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       );
 
       final settings = await _ref.read(engineSettingsProvider.future);
-      if (settings == null || !canEditDefaultModel(settings)) return;
+      if (settings == null || !canEditDefaultModel(settings)) return false;
       final editor = _ref.read(engineSettingsProvider.notifier).edit(settings);
-      if (!editor.active) return;
+      if (!editor.active) return false;
       final ok = await editor.write(
         defaultModelSettingsNs,
         defaultModelOps(selection),
         fields: defaultModelSelectionFields,
       );
-      if (!ok || !editor.active) return;
+      if (!ok || !editor.active) return false;
       await _ref.read(engineSettingsProvider.notifier).refresh();
       final confirmed = _ref.read(engineSettingsProvider).value;
       if (confirmed == null ||
           defaultModelSelection(confirmed)?.provider != routeId ||
-          defaultModelSelection(confirmed)?.model != model.id) return;
+          defaultModelSelection(confirmed)?.model != model.id) return false;
       await preferences.setBool('chatgpt_anon_primary_route_selected', true);
+      return true;
     } catch (error) {
       // Provider registration remains usable even if host default settings are
       // unavailable; the route stays visible and can be selected manually.
       _error = 'Anonymous зарегистрирован, но выбор основного маршрута не подтверждён: $error';
+      return false;
     }
   }
 
