@@ -29,6 +29,39 @@ for name, target in copies.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, target)
 
+# Forward DSH's durable session id only to the local Anonymous loopback route.
+bridge_lib = root / 'runtime/bridge/dsh-go-bridge/lib'
+bridge_helper = source / 'dsh_session_header.mjs'
+bridge_helper_target = bridge_lib / 'chatgpt-anon-session-header.js'
+if not bridge_helper.is_file():
+    raise SystemExit(f'missing source asset: {bridge_helper}')
+bridge_helper_target.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(bridge_helper, bridge_helper_target)
+bridge_entry = bridge_lib / 'index.js'
+bridge_text = bridge_entry.read_text(encoding='utf-8')
+bridge_import_anchor = 'import { STREAM_PATH, createNativeRoutes } from "./native/routes.js";\\n'
+bridge_import = 'import { contributeChatGptAnonSessionHeader } from "./chatgpt-anon-session-header.js";\\n'
+if 'chatgpt-anon-session-header.js' not in bridge_text:
+    if bridge_import_anchor not in bridge_text:
+        raise SystemExit('dsh-go-bridge index.js import anchor changed; refusing partial session-header integration')
+    bridge_text = bridge_text.replace(bridge_import_anchor, bridge_import_anchor + bridge_import, 1)
+bridge_apply_anchor = 'export function apply(ctx, config) {\\n'
+bridge_listener = '  // Pass the host-owned DSH Session id through to the local Anonymous bridge.\\n  ctx.on("llm-pi-ai/request-headers", contributeChatGptAnonSessionHeader);\\n'
+if 'ctx.on("llm-pi-ai/request-headers", contributeChatGptAnonSessionHeader);' not in bridge_text:
+    if bridge_apply_anchor not in bridge_text:
+        raise SystemExit('dsh-go-bridge apply anchor changed; refusing partial session-header integration')
+    bridge_text = bridge_text.replace(bridge_apply_anchor, bridge_apply_anchor + bridge_listener, 1)
+bridge_entry.write_text(bridge_text, encoding='utf-8')
+bridge_package = bridge_lib.parent / 'package.json'
+package_text = bridge_package.read_text(encoding='utf-8')
+package_anchor = '    "lib/index.js",\\n'
+package_entry = '    "lib/chatgpt-anon-session-header.js",\\n'
+if 'lib/chatgpt-anon-session-header.js' not in package_text:
+    if package_anchor not in package_text:
+        raise SystemExit('dsh-go-bridge package.json files anchor changed; refusing unbundled helper')
+    package_text = package_text.replace(package_anchor, package_anchor + package_entry, 1)
+bridge_package.write_text(package_text, encoding='utf-8')
+
 # Keep the loopback route alive from app startup, not only after opening Providers.
 app_entry = app / 'lib/app.dart'
 app_text = app_entry.read_text()
