@@ -2621,3 +2621,7 @@ Commits: d454c8b53cb8fc52527b28f0455b7a914fd94386; 0d5d24a4ae27570216410e5cb5993
 Failed attempts retained: Actions 49165230679 (old protocol test expected ignore behavior), 49165315100 (incorrectly escaped SSE fixture strings), and 49165376854 (same fixture escaping error in adapter test). Final Actions run 49165420347 passed on Node 22 and Node 24; Node 24 protocol test output reports 26/26. The Node workflow is not evidence of Flutter/Android runtime or live generation.
 
 Live generation remains blocked by the previously recorded HTTP 403 unusual-activity response. No retry or identity/network workaround was attempted. Next: audit Flutter delta-applier edge cases and lifecycle, then decide if source-only tests/build are needed.
+
+## 2026-12-14T21:24Z — Flutter Anonymous delta-path hardening
+
+Source review found a concrete malformed-delta edge case in `dsh-go-russian/chatgpt-anon/chatgpt_anon_protocol.dart`: an intermediate negative list index reached `int.parse` and could throw; an excessive index could cause unbounded list expansion. Added safe parsing and a 100000 index cap, plus a regression test covering negative and excessive nested indexes. Commits: 2955bd029d0e4fae10cdf53febb9b8a2572c4147 and 5189cb1febeb53fca4b299d29876f67fbb4e70b0. Runtime-only workflow validation pending; no APK packaging, device installation or live endpoint call in this step.
