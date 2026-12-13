@@ -37,3 +37,6 @@ The workflow marker [qwen-subscription-apk] applies the same Qwen Account Plus/P
 
 
 The real-DSH auth smoke overlay also mounts the Qwen adapter module required by the static auth index import and expects the Qwen provider to appear signed out on a fresh home. This guards against a false `appAuth/list not found` caused by an incomplete smoke fixture.
+
+
+The smoke-fixture copy and fresh-provider expectation are validated in the source-only run before another APK build.
