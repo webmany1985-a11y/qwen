@@ -14,7 +14,7 @@ test('request body follows the verified anonymous DTO without app identity field
   const body = buildConversationBody({
     message: 'hello', model: 'gpt-test', systemPrompt: 'be concise', fileTexts: ['notes'],
     options: { jsonMode: true, webSearch: false, tools: true, canvas: false, thinkingEffort: 'extended', serviceTier: 'priority' },
-    conversationId: 'conversation-1', parentMessageId: 'parent-1', idFactory: ids,
+    conversationId: 'conversation-1', parentMessageId: 'parent-1', idFactory: ids, timezoneOffsetMin: -180,
   });
   assert.equal(body.action, 'next');
   assert.equal(body.model, 'gpt-test');
@@ -30,6 +30,7 @@ test('request body follows the verified anonymous DTO without app identity field
   assert.equal(body.thinking_effort, 'extended');
   assert.equal(body.service_tier, 'priority');
   assert.equal(body.stream, true);
+  assert.equal(body.timezone_offset_min, -180);
   assert.equal('Authorization' in body, false);
   assert.equal('X-Sentinel-Payload' in body, false);
 });
@@ -115,7 +116,7 @@ test('session sends the system prompt once and carries conversation id to next t
       { type: 'resume_conversation_token', conversation_id: 'conv-1' },
       delta('/message/author', { role: 'user' }),
       delta('/message/content/parts/0', 'echoed prompt'),
-      delta('/message', { author: { role: 'assistant' }, metadata: { model_slug: 'gpt-live' }, content: { content_type: 'text', parts: ['Hello'] } }),
+      delta('/message', { id: 'assistant-message-1', author: { role: 'assistant' }, metadata: { model_slug: 'gpt-live' }, content: { content_type: 'text', parts: ['Hello'] } }),
       { type: 'title_generation', title: 'A title' },
     ] : [delta('/message', { author: { role: 'assistant' }, content: { parts: ['Again'] } })];
     return (async function* () { yield sse(...frames); })();
@@ -131,8 +132,17 @@ test('session sends the system prompt once and carries conversation id to next t
   assert.equal(session.history[1].text, 'Hello');
   await Array.fromAsync(session.send('follow up'));
   assert.equal(calls[1].body.conversation_id, 'conv-1');
+  assert.equal(calls[1].body.parent_message_id, 'assistant-message-1');
   assert.doesNotMatch(calls[1].body.messages[0].content.parts[0], /system rules/);
   assert.equal(session.history.length, 4);
+});
+
+test('JSON frame reader rejects malformed and non-object SSE payloads', async () => {
+  const { readJsonFrames } = await import('./protocol.mjs');
+  const malformed = new TextEncoder().encode('data: not-json\\n\\ndata: [DONE]\\n\\n');
+  await assert.rejects(Array.fromAsync(readJsonFrames([malformed])), /invalid JSON in ChatGPT anonymous SSE frame/);
+  const scalar = new TextEncoder().encode('data: 42\\n\\ndata: [DONE]\\n\\n');
+  await assert.rejects(Array.fromAsync(readJsonFrames([scalar])), /must contain a JSON object/);
 });
 
 test('session supports text reset when a streamed answer is replaced', async () => {
