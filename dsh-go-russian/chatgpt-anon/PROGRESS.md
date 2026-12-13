@@ -173,3 +173,15 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Exact failure: tests reached the real `modelCatalogProvider` through primary-route setup, which instantiated host connection/native EventChannel without a Flutter test binding (`Binding has not yet been initialized`). This is a test harness isolation problem.
 - Added an explicit null `modelCatalogProvider` override to the bridge-only runtime test harness; production still uses the real live catalog. Commit `ce06f5d6b35e8720b5c604398d4913a582669afe`.
 - Revalidation pending. No live Anonymous POST or device test.
+
+
+## 2026-12-14 — Primary-route integration CI passed
+
+- Workflow `49167091154` on SHA `35ca1acb983d8422ced8214902c6f9b5f530aafc`: SUCCESS, no failed steps.
+- 22/22 Anonymous Flutter protocol/runtime tests passed; 131/131 localization/regression Flutter tests passed; 48/48 real DSH auth-bridge smoke tests passed. Node 22/24 OAuth/SIWC regression suites and unified provider diagnostics passed.
+- ARM64 runtime build passed: `r15-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-e9c64e99b09f`; 835 ELF objects, 0 wrong-architecture objects, 0 warnings.
+- Runtime upgrade contract and Antigravity runtime exclusion passed.
+- Source-tree artifact `dsh-go-russian-upstream-integrated`, ID `16698825455`, SHA-256 `1d8ecbf69472f6f643c5e30cac4cd3234dab97440fed7d584077f582c48f55cb`.
+- Live model catalogue/generation probes were skipped. APK build/signing/package/upload/release steps were skipped. No physical device action. Live inference remains unconfirmed; last live generation result remains HTTP 403.
+- Source audit limitation: Flutter bridge forwards the complete DSH message history as a flattened text prompt, but each request starts a new anonymous upstream conversation; native server-side conversation ID/parent-message continuity is not currently maintained. Tools and multimodal parts are explicitly unsupported.
+- Next: determine whether DSH exposes a stable thread ID in its OpenAI-compatible request. Implement per-thread session continuity only if safely keyable; otherwise preserve stateless full-history semantics. Add tests, rerun runtime-only CI, then continue alternative route research.
