@@ -37,7 +37,7 @@ permissions:
 jobs:
   apply-russian-patches:
     # Explicit markers separate provider-only regression runs, Qwen subscription prototype tests, runtime-only checks, diagnostic APK releases, and final APK releases. The former Qwen WebView candidate marker is retired.
-    # [diagnostic-apk] builds/uploads a side-by-side artifact only; [final-apk] publishes a direct test release; [runtime-only] skips APK packaging.
+    # [qwen-subscription-tests] validates Qwen Account Plus/Pro source only; [qwen-subscription-apk] validates and builds an APK artifact only (no release/install); [diagnostic-apk] builds/uploads a side-by-side artifact; [final-apk] publishes a direct test release; [runtime-only] skips APK packaging.
     # 2026-12-13: verify the bounded SIWC fresh-authorization retry in packaged assets; artifact only, no device installation.
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
