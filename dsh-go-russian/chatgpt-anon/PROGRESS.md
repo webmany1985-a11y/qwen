@@ -232,3 +232,13 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Not yet confirmed at checkpoint time: Anonymous Flutter protocol/runtime test completion, real model catalogue probe, real generation probe, ARM64 runtime build, release APK build, checksum, artifact upload and publication.
 - Previous real Anonymous generation returned HTTP 403 `unusual activity`; this remains a server-side blocker until a real successful generation is observed. Default route substitution is not proof of live inference.
 - No APK install and no device changes. Continue monitoring run `49168983411`; diagnose any failing step, verify the APK artifact and SHA-256 before calling it ready. Then continue the legitimate alternate-access investigation for Anonymous if the 403 remains.
+
+
+## 2026-12-14 — Durable handoff checkpoint
+
+- Created `docs/checkpoints/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md` (commit `301ffe415c850578e099c6a25866683ab615effd`). This is the self-contained handoff for continuing Anonymous route replacement and APK work.
+- Owner direction: Anonymous is the primary ChatGPT route; SIWC is a dead end and is not the main development path.
+- Route substitution source commit: `431b9f42c62a16a081be8c2433313987def186b7`. Anonymous model is reapplied as DSH's new-chat default after local engine restore, with setting readback verification.
+- Full APK workflow `49168983411`, job `151255091151`, source SHA `431b9f42c62a16a081be8c2433313987def186b7`; last observed steps 1–21 success, step 22 in progress. Re-query; do not assume completion. No APK artifact was available at last query.
+- Live generation remains unconfirmed because the previous upstream request returned HTTP 403 unusual activity. No device install or live retry in this stage.
+- Continue from the checkpoint and append further evidence here and to `DSH-SESSION-LEDGER.md`.
