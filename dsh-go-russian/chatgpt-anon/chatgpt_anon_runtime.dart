@@ -194,9 +194,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   /// A later user choice is never overwritten on subsequent app launches.
   Future<bool> _ensurePrimaryModel(String routeId) async {
     try {
+      // Anonymous is the ChatGPT route replacement, not a one-time suggestion.
+      // Re-assert it after each local-engine restore so the normal DSH new-chat
+      // path keeps using this provider instead of the native ChatGPT route.
       final preferences = await SharedPreferences.getInstance();
-      if (preferences.getBool('chatgpt_anon_primary_route_selected') == true) return true;
-
       _ref.invalidate(modelCatalogProvider);
       final catalog = await _ref.read(modelCatalogProvider.future);
       if (catalog == null) return false;
