@@ -73,3 +73,8 @@ Run `49091054304` on SHA `f7c187aafd8bfd88f082081db26503e5871955bf` failed at `S
 ## CI attempt 9 — workflow source marker updated
 
 Run `49091203669` on SHA `1a35435d6c1770cd5f904d504e075c8207a9a044` failed because the workflow's earlier SIWC source-marker list still required `for (let attempt = 0; attempt < 1; attempt++) {`. The generated source and later guards had already moved to a bounded fresh authorization retry. Updated the earlier marker and the stale packaged-step/trigger wording.
+
+
+## Packaged runtime guard audit
+
+After updating the workflow source marker and packaged-step label, a second scan found the release-APK diagnostics guard still required the old one-shot loop. This is not executed in tests-only mode, but would block a later APK build. It now requires the bounded retry loop, retry diagnostic marker, and retained issued client ID. No APK was built or installed.

@@ -1015,3 +1015,9 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Run `49091203669` on SHA `1a35435d6c1770cd5f904d504e075c8207a9a044` failed in patch application because the main SIWC diagnostic marker list still required the old `attempt < 1` loop.
 - Updated it to require the bounded fresh-retry loop and renamed the packaged verification step/trigger description to match current behavior. No production code changed.
 - Next: validate the entire transform chain and Node 22/24 tests on the new exact HEAD.
+
+
+## 2026-12-13T09:12Z — release APK guard aligned
+
+- A final workflow scan found a stale one-shot loop marker in the packaged SIWC diagnostics check (step 43). That step is skipped in tests-only mode, but would reject a future APK containing the restored retry.
+- Updated the packaged guard to require the bounded fresh-auth loop, retry diagnostic, and retained issued client ID. No APK build or device operation was performed.

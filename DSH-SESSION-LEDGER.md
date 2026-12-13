@@ -2583,3 +2583,10 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Exact error: `SIWC diagnostic patch missing from upstream/app/assets/engine/auth/siwc/oauth.mjs: ['for (let attempt = 0; attempt < 1; attempt++) {']`. The top-level workflow source marker list still expected the old one-shot loop even though the later retry guard and generated source had been updated.
 - Corrective change: require the bounded retry loop marker in the source checks, and rename the packaged verification step and trigger description from single-attempt to bounded fresh-auth retry. No OAuth runtime code changed in this correction.
 - Next CI run must pass all source transforms and proceed to Node tests.
+
+
+## 2026-12-13 — packaged SIWC diagnostics guard aligned (no APK run yet)
+
+- A source scan after commit `a87bc537b75c73f74805e3c1d3706471d3a7167e` found one remaining stale one-shot marker in the release-APK SIWC diagnostics guard at workflow line 883. The tests-only workflow skips this packaging step, so this was not the cause of the source/test transform status.
+- Updated the packaged-runtime guard to require the bounded retry loop, the retry diagnostic marker, and retention of the issued client ID. This closes the stale guard before any future diagnostic APK build.
+- No APK was built or installed by this change; current CI run remains tests-only.
