@@ -2,8 +2,14 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final chatGptAnonGuestWebViewControllerProvider =
+    StateProvider<ChatGptAnonGuestWebViewController?>((ref) => null);
+final chatGptAnonGuestWebViewVisibleProvider = StateProvider<bool>((ref) => false);
+final chatGptAnonGuestWebViewStatusProvider = StateProvider<String>((ref) => 'starting');
 
 class ChatGptAnonGuestWebViewController {
   ChatGptAnonGuestWebViewController._(int viewId)
@@ -61,9 +67,7 @@ class _ChatGptAnonGuestWebViewState extends State<ChatGptAnonGuestWebView> {
 
   void _onPlatformViewCreated(int viewId) {
     final controller = ChatGptAnonGuestWebViewController._(viewId);
-    _subscription = controller.events.listen((event) {
-      widget.onEvent?.call(event);
-    });
+    _subscription = controller.events.listen(widget.onEvent);
     widget.onControllerCreated(controller);
   }
 
@@ -75,6 +79,90 @@ class _ChatGptAnonGuestWebViewState extends State<ChatGptAnonGuestWebView> {
       creationParams: const <String, Object?>{},
       creationParamsCodec: const StandardMessageCodec(),
       onPlatformViewCreated: _onPlatformViewCreated,
+    );
+  }
+}
+
+/// Kept mounted by DshApp so the isolated guest profile survives navigation
+/// between Providers and Chat. It is shown only when the user needs to interact
+/// with the official guest page (for example, to complete a visible challenge).
+class ChatGptAnonGuestWebViewHost extends ConsumerStatefulWidget {
+  const ChatGptAnonGuestWebViewHost({super.key});
+
+  @override
+  ConsumerState<ChatGptAnonGuestWebViewHost> createState() => _ChatGptAnonGuestWebViewHostState();
+}
+
+class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWebViewHost> {
+  bool _loadStarted = false;
+
+  void _onControllerCreated(ChatGptAnonGuestWebViewController controller) {
+    ref.read(chatGptAnonGuestWebViewControllerProvider.notifier).state = controller;
+    if (_loadStarted) return;
+    _loadStarted = true;
+    ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'loading';
+    unawaited(controller.loadGuest().catchError((Object error) {
+      if (mounted) ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'unavailable: $error';
+    }));
+  }
+
+  void _onEvent(Map<String, Object?> event) {
+    final type = event['type']?.toString() ?? '';
+    final status = ref.read(chatGptAnonGuestWebViewStatusProvider.notifier);
+    switch (type) {
+      case 'capabilities':
+        if (event['ready'] != true) {
+          status.state = 'unsupported';
+        }
+      case 'pageStarted':
+        status.state = 'loading';
+      case 'pageFinished':
+        status.state = 'page-loaded';
+      case 'pageError':
+      case 'httpError':
+      case 'sslError':
+      case 'rendererGone':
+        status.state = 'error: $type';
+      case 'bridgeMessage':
+        // Browser-driver messages are consumed by the Anonymous runtime later.
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Platform.isAndroid) return const SizedBox.shrink();
+    final visible = ref.watch(chatGptAnonGuestWebViewVisibleProvider);
+    return Positioned.fill(
+      child: Offstage(
+        offstage: !visible,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ChatGptAnonGuestWebView(
+              onControllerCreated: _onControllerCreated,
+              onEvent: _onEvent,
+            ),
+            if (visible)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: SafeArea(
+                  child: Material(
+                    color: Colors.black54,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Close guest browser',
+                      color: Colors.white,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = false,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
