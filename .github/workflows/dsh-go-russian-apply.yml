@@ -532,6 +532,7 @@ jobs:
           node --check "$QWEN_PROTO_DIR/qwen-subscription.mjs"
           node --test "$QWEN_PROTO_DIR/qwen-subscription.test.mjs"
           node --test "$GITHUB_WORKSPACE/upstream/app/tool/engine_auth/qwen-subscription-bridge.test.mjs"
+          node --test "$GITHUB_WORKSPACE/upstream/app/tool/engine_auth/qwen-subscription-hardening.test.mjs"
 
       - name: Run Russian localization regression tests
         working-directory: upstream/app
