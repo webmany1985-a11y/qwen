@@ -151,6 +151,19 @@ def index(root):
  ("    this.bridge = new AuthBridge({ get: (name) => ctx.get(name), RemoteError, siwc: () => this.#siwc })\n    ctx.effect(() => () => this.bridge.dispose(), 'appAuth: sign-in attempts')",
   "    this.#qwen = new QwenSubscriptionService({ credentials: ctx.get('credentials'), recordKey: recordKeyFor('qwen-subscription') })\n    this.bridge = new AuthBridge({ get: (name) => ctx.get(name), RemoteError, siwc: () => this.#siwc, qwen: () => this.#qwen })\n    ctx.effect(() => () => this.bridge.dispose(), 'appAuth: sign-in attempts')\n    ctx.effect(() => () => this.#qwen?.dispose(), 'appAuth: Qwen Account Subscription')","appAuth wiring"),
  ])
+def smoke(root):
+ p=root/"app/tool/engine_auth/smoke-real-dsh.mjs"
+ patch(p,"Qwen module and provider are included in real-DSH smoke overlay",[
+ ("for (const name of ['index.mjs', 'bridge.mjs']) copyFileSync(join(BRIDGE, name), join(guest, name))",
+  "for (const name of ['index.mjs', 'bridge.mjs']) copyFileSync(join(BRIDGE, name), join(guest, name))\nconst qwenGuest = join(guest, 'qwen')\nmkdirSync(qwenGuest, { recursive: true })\ncopyFileSync(join(BRIDGE, 'qwen', 'qwen-subscription.mjs'), join(qwenGuest, 'qwen-subscription.mjs'))",
+  "copy Qwen module required by static index import"),
+ ("JSON.stringify({ providers: [{ id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }] })",
+  "JSON.stringify({ providers: [{ id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }, { id: 'qwen-subscription', signedIn: false }] })",
+  "expect Qwen subscription provider on fresh home"),
+ ("  console.log(`== appAuth/list on a fresh home`)\n  const fresh = await value('appAuth/list')",
+  "  console.log(`== appAuth/list on a fresh home`)\n  check(existsSync(join(guest, 'qwen', 'qwen-subscription.mjs')), 'Qwen adapter module mounted for static import')\n  const fresh = await value('appAuth/list')",
+  "assert Qwen module mounted"),
+ ])
 def dart(root):
  api=root/"packages/dsh_client/lib/src/subscriptions_api.dart"
  patch(api,"qwen('qwen-subscription')",[
@@ -255,7 +268,7 @@ def main():
  shutil.copy2(script_dir/"qwen-subscription-hardening.test.mjs",node/"qwen-subscription-hardening.test.mjs")
  dartdir=root/"app/test/providers";dartdir.mkdir(parents=True,exist_ok=True)
  shutil.copy2(script_dir/"qwen_subscription_test.dart",dartdir/"qwen_subscription_test.dart")
- bridge(root);index(root);dart(root)
+ bridge(root);index(root);dart(root);smoke(root)
  arb(root/"app/lib/l10n/parts/engine_en.arb","engineQwenPlanTitle","Account plan")
  arb(root/"app/lib/l10n/parts/engine_en.arb","engineQwenPlanNotEnabled","A Qwen Plus or Pro subscription is required for this account route.")
  arb(root/"app/lib/l10n/parts/engine_zh.arb","engineQwenPlanTitle","账户套餐")
