@@ -61,10 +61,10 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: guestBrowser == null ? null : () => _run(() async {
-                      ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).state = true;
+                      ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true);
                       final currentUrl = await guestBrowser.currentUrl;
                       if (currentUrl == null || currentUrl.isEmpty) {
-                        ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).state = 'loading';
+                        ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).setStatus('loading');
                         await guestBrowser.loadGuest();
                       }
                     }),
