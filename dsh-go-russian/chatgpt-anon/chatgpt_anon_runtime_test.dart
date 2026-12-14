@@ -161,6 +161,78 @@ void main() {
     }
   });
 
+  test('legacy OpenAI model aliases resolve only to available backend slugs', () async {
+    Map<String, dynamic>? sentBody;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [
+            {'slug': 'auto', 'title': 'Auto'},
+            {'slug': 'gpt-5-3-mini', 'title': 'GPT-5.3 Mini'},
+          ],
+        }), 200);
+      }
+      sentBody = jsonDecode(request.body) as Map<String, dynamic>;
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'gpt-5-3-mini'},
+          'content': {'parts': ['Alias resolved']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({..._chatBody(), 'model': 'gpt-4o-mini'}),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Alias resolved'));
+      expect(sentBody?['model'], 'gpt-5-3-mini');
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('legacy model alias is rejected when its target slug is absent from the live catalogue', () async {
+    var generationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      generationCalls++;
+      return http.Response('unexpected', 500);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({..._chatBody(), 'model': 'gpt-4o-mini'}),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('gpt-5-3-mini'));
+      expect(generationCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('authenticated local translation route uses an isolated utility device id', () async {
     String? catalogueDeviceId;
     String? translationDeviceId;
