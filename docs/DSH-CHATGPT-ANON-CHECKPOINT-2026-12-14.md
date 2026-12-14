@@ -299,3 +299,15 @@ First action on resume: verify current branch HEAD; poll the next marker run; in
 - CI run 49277147868 on SHA e6a0eda2f2e3ea69c6d8e8b7a05925c21aefbd71 reached Kotlin compile at last poll; it predates attachment support. Exact-HEAD validation required after documentation.
 - Stage C remains unchanged: direct prepare yields a conduit token, but requirements still report force_login=true and PoW/Turnstile/so required. No prompt or challenge-solving attempt. Old Android generation 403 not repeated.
 - First action on resume: verify latest branch HEAD, poll new exact-HEAD marker CI, inspect all tests/compile/runtime/artifact steps, continue route research.
+
+
+
+## Checkpoint update — text attachments and history citation fidelity
+
+- Added bounded text_attachments support to the local bridge: up to 16 files, 256 KiB each, 1 MiB combined; string name/content only; invalid inputs rejected before upstream generation; no binary/image upload.
+- Conversation history now joins all textual parts, strips PUA markers, and returns validated HTTP/HTTPS citations per assistant message.
+- Citation fixture correction: actual upstream shape is content_references[] -> items[]; initial direct-title/url fixture was wrong and corrected after parser readback. PUA fixture initially used double escaping and was corrected to a real Dart private-use escape.
+- Commits: text attachment protocol 291e2d484ab7d7f06b33e04c7105198359f08f2f, newline fix c6c0988902aae009d266fc9f1dae8bfa69589413, runtime 466fea8a41f63308acf845b4064077374a718c59, tests 8b8c2564b9510bea8eb7cf7b46963cdc16e8eedb and 58b1f79db400ed6b566134c21e53279dbb7348c8. History parser 1794206d9e6c1e948778b06daa2e57a081c5bfc0; history fixture commits 51f86390736ad67b8cbc2ffa26592dae2866ac47, 6b4bad4f35b70413558df2465dd710c22e81d81b, d582029aea60cbf06ce27c68bbc9f75472269f4b, PUA fixture correction dc71bb089453f779366af03ab0a5b5a3a6cc3ccc.
+- Latest blobs: protocol e0ad4433f5d5ccb73c3ea8029a3ff6c72305ea7d; runtime 02b77029714f853bb004efa9eb9d0d097f3c8df4; protocol tests cfa7556f261b112dde946e76766271fef308e1d4; runtime tests a0f7b234c44fec97502565a39f823b26bc3ae14a.
+- CI run 49277750275 on SHA d6563cd3738c449eecf25298caf274a5685dee9d remained in Kotlin compile at last poll; it predates attachment and history-citation changes. Exact-HEAD run required.
+- Stage C remains unchanged: known direct route prepare works but requirements force_login=true and PoW/Turnstile/so required. No prompt or challenge-solving attempt. Continue research for a route accepting truthful DSH identity.
