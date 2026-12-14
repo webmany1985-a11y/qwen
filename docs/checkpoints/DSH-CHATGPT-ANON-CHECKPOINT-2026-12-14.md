@@ -349,3 +349,11 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Runtime-only run `49245246102` is terminal SUCCESS; APK packaging/upload skipped. Runs `49244757934`, `49244843683`, `49244933785` also SUCCESS; none prove live generation or produce APK.
 - Current blocker remains actual Sentinel/force-login gate on the physical phone: force_login true and PoW/Turnstile/so required. No prompt was sent.
 - Active plan is version 2.4 in `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`.
+
+
+## Checkpoint update — model versions and cookie hypothesis
+
+- Current model API sets top-level enable_infer=false on all records, but versions explicitly enables gpt-6 and auto; Instant preset points to gpt-6. Do not filter by enable_infer. Current client now filters by versions.enabled/slugs and falls back when versions metadata is absent; expected models gpt-6 and auto.
+- Phone cookie probe found Cloudflare cookie names __cf_bm, __cflb, _cfuvid from conversation/init. Legacy no-message conversation POST returned HTTP 403 both with and without those cookies; cookie persistence alone does not clear the server block.
+- Corrected model-eligibility runtime-only CI run 49248895940 on SHA 8d6dc13a9888461cdc2a63a2d84f0561682e0947; terminal result pending at checkpoint. Do not use the earlier incorrect-filter run 49248690270 as validation.
+- Primary inference blocker remains physical-device Sentinel force_login=true plus required PoW/Turnstile/so. No prompt or challenge-solving.
