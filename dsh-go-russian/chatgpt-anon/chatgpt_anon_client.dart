@@ -213,6 +213,7 @@ class ChatGptAnonClient {
     var actualModel = model;
     String? assistantMessageId;
     Map<String, dynamic>? inlineLimits;
+    List<ChatGptAnonCitation>? citations;
     var title = <String, String>{};
     await for (final frame in ChatGptAnonProtocol.readSse(response.stream.timeout(idleTimeout))) {
       final Object? decoded;
@@ -248,6 +249,9 @@ class ChatGptAnonClient {
         if (metadata is Map) {
           final slug = metadata['model_slug'] ?? metadata['resolved_model_slug'];
           if (slug is String && slug.isNotEmpty) actualModel = slug;
+          if (metadata.containsKey('content_references')) {
+            citations = ChatGptAnonProtocol.parseCitations(metadata['content_references']);
+          }
         }
       }
       final clean = ChatGptAnonProtocol.stripPuaMarkers(ChatGptAnonProtocol.extractReplyText(applier.document));
@@ -264,6 +268,7 @@ class ChatGptAnonClient {
             conversationId: title.remove('conversationId'),
             assistantMessageId: assistantMessageId,
             limitsSnapshot: inlineLimits,
+            citations: citations,
           );
           inlineLimits = null;
         }
@@ -277,6 +282,7 @@ class ChatGptAnonClient {
       conversationId: title.remove('conversationId'),
       assistantMessageId: assistantMessageId,
       limitsSnapshot: inlineLimits,
+      citations: citations,
     );
   }
 
