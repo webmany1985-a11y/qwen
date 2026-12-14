@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.2  
+**Версия:** 2.3  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -222,3 +222,13 @@
 - Run `49245246102` remains in progress at ARM64 runtime build on SHA `e23020bab6662eb1b5c428b273b7428629569e5a`; generation was skipped by gate. Recheck its terminal result separately.
 - These runs validate source/runtime build on their own SHAs; they do not prove live Anonymous generation and do not produce a current APK.
 - Latest checked branch HEAD before this plan append: `ca5b15903144316181900e95db737a2ee92e7d54`. Application client/runtime/installer source remains unchanged from baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`.
+
+
+## 2026-12-14 — Physical Android network verification
+
+- Phone-channel read-only task `dsh-anon-direct-http-phone-probe-20261214-0844` completed `ok` on the actual Android device network. Landing GET 200; `/backend-anon/sentinel/chat-requirements` 200; persona `chatgpt-noauth`; `force_login=true`; PoW, Turnstile and `so` all report `required=true`; direct no-message `/backend-anon/f/conversation/prepare` 200 with conduit token.
+- The same phone task confirmed MWeb requirements prepare/finalize HTTP 200, persona `chatgpt-noauth`, `force_login=true`; MWeb no-context `conversation/prepare` HTTP 200 with conduit token. No prompt or challenge response was sent.
+- Phone task `dsh-anon-mweb-device-updates-token-20261214-0844` completed `ok`: carried server-issued cookies in memory, prepared MWeb conversation, then called `conversation/updates` with no prompt and no challenge data; response was HTTP 409, empty body. No cookies/tokens were persisted or logged. A prior phone attempt `dsh-anon-mweb-device-no-prompt-updates-20261214-0843` failed before the request because Android `printf` hit `Argument list too long`; the later streaming/header-safe task superseded that failed attempt.
+- Phone task `dsh-anon-legacy-models-init-phone-20261214-0845` completed `ok`: legacy Android model catalogue GET returned HTTP 200 with `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`; legacy `conversation/init` POST returned HTTP 200 and a limits/metadata object. No generation POST was sent.
+- Device inspection showed Android 13 / SDK 33, locale `ru_RU`; DSH process was running and official ChatGPT app was foregrounded. This was read-only inspection; no app launch, settings change, account change, or data deletion occurred.
+- This confirms the same Anonymous Sentinel gate on the actual phone network, not only GitHub Actions: `force_login=true` plus required PoW/Turnstile/`so`. Do not send a prompt or add challenge-solving/browser impersonation. The no-prompt 409 does not establish how a valid prompt would be handled.
