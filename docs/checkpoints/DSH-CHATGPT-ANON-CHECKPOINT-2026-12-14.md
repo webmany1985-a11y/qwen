@@ -357,3 +357,12 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Phone cookie probe found Cloudflare cookie names __cf_bm, __cflb, _cfuvid from conversation/init. Legacy no-message conversation POST returned HTTP 403 both with and without those cookies; cookie persistence alone does not clear the server block.
 - Corrected model-eligibility runtime-only CI run 49248895940 on SHA 8d6dc13a9888461cdc2a63a2d84f0561682e0947; terminal result pending at checkpoint. Do not use the earlier incorrect-filter run 49248690270 as validation.
 - Primary inference blocker remains physical-device Sentinel force_login=true plus required PoW/Turnstile/so. No prompt or challenge-solving.
+
+
+## Checkpoint update — web-host legacy route and current source tests
+
+- Web-host legacy no-message probe run 49249674280 SUCCESS: chatgpt.com landing 200, /backend-anon/conversation/init 200, /backend-anon/conversation with empty messages 403 both without and with server-issued cookies. Android host and phone had the same result. Do not retry legacy POST unchanged.
+- Error classification: 403 Unusual activity now maps to unusual_activity and runtime reports upstream restriction, not local quota/transport failure. Source/test commits 4fe20f7e8c3675414bbbfad7dce49c6e25600232 and e1a5809d3a5c0e8fd78f4c251787a769756f17db.
+- Model picker uses versions.enabled/slugs and returns gpt-6 and auto; top-level enable_infer=false is not the picker gate.
+- Active plan version 2.6. Runtime-only CI runs 49249201591, 49249361374, 49249469368 and the run for e1a5809 were still in Gradle compile at the time of this checkpoint. Run 49248895940 failed before compilation due Maven Central 429. Do not claim code tests passed until exact corrected SHA has terminal SUCCESS.
+- Actual inference remains blocked: old legacy route 403 unusual activity even with build ID/cookies/init; new f and MWeb routes report force_login=true and required PoW/Turnstile/so. No APK, no device changes, no WebView/SIWC.
