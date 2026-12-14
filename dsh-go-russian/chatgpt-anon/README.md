@@ -180,3 +180,6 @@ Plain-text file context can be passed through the local bridge as a bounded `tex
 
 
 Conversation history now also joins all textual message parts, strips private-use markers before display, and preserves each assistant message's validated HTTP/HTTPS citations in the returned history object.
+
+
+The diagnostics page now shows each model's reasoning type, enabled server-side tools, inference availability/unavailability reason, and context window rather than only its slug.
