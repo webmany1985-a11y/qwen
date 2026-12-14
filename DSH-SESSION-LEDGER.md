@@ -2830,3 +2830,10 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Step 25 command also ran `guest_web_driver_test.mjs`; exact failure at test line 16 was stale static expectation `/type: 'done'/`. Runtime emits completion through `finish('done')`, so the test was updated to assert `finish('done')` and `finish('cancelled')`. Fix commit `e07009be144b7eb0e8367ba26a0c5157cc2e49f1`.
 - Flutter Anonymous tests and later steps were skipped because of that assertion. Legacy live model/generation probes and APK packaging were correctly skipped by their separate markers.
 - Retry run `49212213093`, job `151394296258`, triggered on commit `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`; currently applying patches. Await exact result.
+
+## 2026-12-14 — Retry CI progress after stale driver-test fix
+
+- Retry run `49212213093`, job `151394296258`, source SHA `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`.
+- Confirmed SUCCESS: Android Kotlin compile step 17; Antigravity metadata regression step 18; Node 22 OAuth/SIWC step 21; Node 24 OAuth/SIWC step 23.
+- Unified provider diagnostics step 24 is in progress. Step 25 guest-driver/session-header tests and step 26 Anonymous Flutter tests remain pending.
+- The stale static driver assertion is corrected in source test. No live probes or APK packaging enabled by runtime-only marker.
