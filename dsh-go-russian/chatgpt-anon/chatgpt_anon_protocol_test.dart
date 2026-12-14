@@ -214,6 +214,22 @@ void main() {
       }
     });
 
+    test('translation reports malformed upstream JSON with a bounded excerpt', () async {
+      final client = ChatGptAnonClient(client: MockClient((request) async =>
+        http.Response('<html>upstream gateway error</html>', 200),
+      ));
+      try {
+        await expectLater(
+          client.translate(deviceId: deviceId, text: 'hello', targetLanguageCode: 'English'),
+          throwsA(isA<ChatGptAnonProtocolException>()
+            .having((error) => error.code, 'code', 'malformed_translation_json')
+            .having((error) => error.message, 'message', contains('upstream gateway error'))),
+        );
+      } finally {
+        client.close();
+      }
+    });
+
     test('translation rejects empty text locally before any upstream request', () async {
       var calls = 0;
       final client = ChatGptAnonClient(client: MockClient((request) async {
