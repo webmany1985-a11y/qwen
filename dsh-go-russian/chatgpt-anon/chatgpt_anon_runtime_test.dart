@@ -111,6 +111,21 @@ Map<String, Object?> _chatBody() => {
 };
 
 void main() {
+  test('Anonymous default is initialized once and preserves a later valid owner choice', () {
+    expect(shouldPreserveChatGptAnonDefault(
+      previouslyInitialized: false,
+      currentSelectionValid: true,
+    ), isFalse);
+    expect(shouldPreserveChatGptAnonDefault(
+      previouslyInitialized: true,
+      currentSelectionValid: true,
+    ), isTrue);
+    expect(shouldPreserveChatGptAnonDefault(
+      previouslyInitialized: true,
+      currentSelectionValid: false,
+    ), isFalse);
+  });
+
   test('ChatGPT anonymous runtime and provider page are wired into Flutter', () {
     expect(chatGptAnonRuntimeProvider, isNotNull);
     expect(const ChatGptAnonPage(), isA<Widget>());
