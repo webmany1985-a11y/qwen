@@ -1,0 +1,45 @@
+name: ChatGPT Anonymous direct HTTP diagnostics (no browser)
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - .github/workflows/chatgpt-anon-direct-diagnostics.yml
+
+permissions:
+  contents: read
+
+jobs:
+  direct-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check out exact pushed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+
+      - name: Syntax-check diagnostics
+        working-directory: dsh-go-russian/chatgpt-anon
+        run: |
+          node --check chatgpt_anon_sentinel_probe.mjs
+          node --check chatgpt_anon_prepare_probe.mjs
+          node --check chatgpt_anon_mweb_probe.mjs
+
+      - name: Read Sentinel challenge requirements without solving them
+        working-directory: dsh-go-russian/chatgpt-anon
+        run: node chatgpt_anon_sentinel_probe.mjs
+
+      - name: Test direct MWeb requirements and no-message prepare only
+        working-directory: dsh-go-russian/chatgpt-anon
+        run: node chatgpt_anon_mweb_probe.mjs
+
+      - name: Test direct conduit prepare without prompt
+        working-directory: dsh-go-russian/chatgpt-anon
+        run: node chatgpt_anon_prepare_probe.mjs
