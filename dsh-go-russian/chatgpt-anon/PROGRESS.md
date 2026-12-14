@@ -388,3 +388,16 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71` remains in progress at step 17 `Compile Android Kotlin sources (no APK packaging)`.
 - Logs show Gradle 9.3.1 instrumentation dependency transforms and no compiler error. The last visible log timestamp is `2026-12-14T04:40:34Z`; no newer log output has been exposed. Step duration has exceeded the previous run's compile duration. **Cause not established**; this is not yet a source failure or success.
 - Keep waiting for terminal CI result. If it times out/fails, retrieve full logs and distinguish runner/dependency-transform stall from Flutter/Kotlin compile errors. No code change made in response to the delay.
+
+## 2026-12-14 — Local bridge startup race diagnosed and serialized
+
+- Run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71`:
+  - Android Kotlin compile step 17: SUCCESS.
+  - Unified diagnostics step 24: SUCCESS.
+  - Session-header + guest JS driver tests step 25: SUCCESS, 7/7.
+  - Flutter Anonymous protocol tests: 17 passed.
+  - Flutter runtime tests: 5 failed with `SocketException: Connection refused` against the local loopback port; the direct guest cancellation test passed.
+- Source diagnosis: constructor launched `restoreIfConfigured()` unawaited; `enableProvider()` could start and bind the local server while that restore was still awaiting provider configuration. The restore path could then see no configured provider and call `_stopServer()`, closing the newly bound port. This race explains the same connection-refused failure across /models and /chat/completions tests.
+- Fix: serialize restore calls through `_restoreInFlight`; `enableProvider()` and `disableProvider()` await any pending restore; restore now exits if server startup is already underway. Removed the obsolete boolean restore guard.
+- Source commits: `5ef0d8565067077a967b69a0ddd0221d65ef76b5`, `eb81094b6dac7decd0cdd3a2c44cf412da446533`.
+- Next: trigger a new runtime-only CI. Treat the race as fixed only if the five loopback bridge tests pass on the new exact SHA. No live probes or APK packaging.
