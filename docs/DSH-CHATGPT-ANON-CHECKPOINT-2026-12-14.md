@@ -133,3 +133,27 @@ Do not claim the latest inline limits code or HTTP 400 changes are fully CI-veri
 ## First message for a new continuation
 
 Continue DSH from `docs/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md`. First verify branch HEAD and append-only ledger, then poll CI runs `49259154178` and `49260166394` on their exact SHAs. Do not repeat research already recorded. Continue the `lordmacu/chatgpt_free` reference implementation without independently excluding it, keep the current plan's identity/challenge/quota constraints, and continue Stage C until a real Anonymous route is proven or its blocker is established.
+
+
+
+## Checkpoint update — 2026-12-14 10:11 UTC
+
+### New branch state
+
+- Current branch HEAD: `b750d2430df35e6d9ec4cb3fdbc9673790cc8daf`.
+- Runtime now uses the same dedicated utility/probe ID for model catalogue and translation, while generation and per-session limits continue to use the persistent chat device ID. Runtime blob: `667623c3e851c6e5e609e3ca93af91eaecd2d192`; regression test blob: `678490453c4f16dc7945c70f4707ae26ca127ade`.
+- Inline `conversation_detail_metadata` assignment bug fixed: use backing field `_limits`, not nonexistent `_limitsSnapshot`.
+- CI workflow now configures resilient Maven mirrors **before** Android Kotlin/Dart compile. The earlier mirror step was too late (after compile); the new step is inserted after Gradle setup and before compile. Workflow blob: `d1d1624d87f64d422e33f77b2906db909f742c80`.
+- Latest progress blob: `7cb0d178700cd1b1b40da8ead2fbabca52a6a1b9`; ledger blob: `37a2d619d8fbae37c7188a91c80d2e78a119160a`.
+
+### Additional CI results and failures
+
+- Run `49259154178`, SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b`, terminal SUCCESS. It validates HTTP 400 translation pass-through and earlier malformed JSON behavior, but predates inline limits and shared-probe changes. APK steps skipped; source artifact only.
+- Run `49260166394`, SHA `7da89619db6fa6a444272b5c2a153238e6509641`, failed due a real Dart compile error: assigning to nonexistent `_limitsSnapshot`. Fixed in `0137b51198300d813a7df07f947ee6762b85a8e6`.
+- Run `49261509818`, SHA `ae131326a963bc61363fa370ef24538593340510`, failed due Maven Central HTTP 429 resolving `org.gradle.kotlin.kotlin-dsl:6.4.2`. The mirror setup was excluded for the Anonymous marker and the later mirror step ran after compile. The workflow now adds mirrors before compile.
+- Run `49262234686`, SHA `a454a5f1983866371bafa322dbcbd3e4035b1607`, still active at compile at last poll; it predates the precompile mirror step and may repeat the 429.
+- New run `49262554123`, SHA `aff4fb3721de3f00f010f0599420a7f636e82819`, was active at Flutter setup at last poll. It includes the precompile mirror step and shared-probe change. Verify step 17 mirror configuration SUCCESS before compile, then Flutter tests and ARM64 runtime. APK steps remain excluded.
+
+### First action on resume
+
+Poll `49262554123` and confirm the new precompile mirror step actually runs before Kotlin/Dart compile. If mirrors work, verify the inline limits tests and full runtime checks. If it fails, inspect the exact dependency URL/status and adjust mirror strategy; do not misclassify infrastructure 429 as source failure.
