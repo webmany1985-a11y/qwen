@@ -817,8 +817,11 @@ void main() {
           prompt: 'hello',
           abortTrigger: Completer<void>().future,
         ).toList();
-        expect(events.last.title, 'Confirmed title');
-        expect(events.last.conversationId, 'conversation-valid');
+        final controlEvent = events.firstWhere(
+          (event) => event.title != null || event.conversationId != null,
+        );
+        expect(controlEvent.title, 'Confirmed title');
+        expect(controlEvent.conversationId, 'conversation-valid');
       } finally {
         client.close();
       }
