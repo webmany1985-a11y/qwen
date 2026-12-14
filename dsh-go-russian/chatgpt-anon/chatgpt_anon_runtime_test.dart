@@ -290,6 +290,30 @@ void main() {
     }
   });
 
+  test('local translation route preserves upstream unsupported-language HTTP 400', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      return http.Response(jsonEncode({'detail': 'Invalid target language'}), 400);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/translate'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'text': 'hello', 'target_language': 'en-GB'}),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('Invalid target language'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('local translation route rejects missing target language before upstream request', () async {
     var translationCalls = 0;
     final upstream = MockClient((request) async {
