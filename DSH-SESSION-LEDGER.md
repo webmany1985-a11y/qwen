@@ -2823,3 +2823,10 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Step 24 unified provider diagnostics regression was in progress at last query; Flutter session-header, Anonymous runtime/protocol, localization, and ARM64 runtime steps remain pending.
 - The legacy live model-catalogue and generation probes are opt-in behind separate commit markers; this runtime-only run does not enable them. No repeated legacy Anonymous POST.
 - This is not an APK package or live Android generation test. No device was touched.
+
+## 2026-12-14 — Runtime-only CI: native compile passed; stale JS assertion fixed
+
+- Run `49211213478` / job `151391119796` / source SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf` completed FAILURE at step 25. Step 17 Android Kotlin compile passed; step 24 unified provider diagnostics passed; Node 22/24 OAuth regressions passed.
+- Step 25 command also ran `guest_web_driver_test.mjs`; exact failure at test line 16 was stale static expectation `/type: 'done'/`. Runtime emits completion through `finish('done')`, so the test was updated to assert `finish('done')` and `finish('cancelled')`. Fix commit `e07009be144b7eb0e8367ba26a0c5157cc2e49f1`.
+- Flutter Anonymous tests and later steps were skipped because of that assertion. Legacy live model/generation probes and APK packaging were correctly skipped by their separate markers.
+- Retry run `49212213093`, job `151394296258`, triggered on commit `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`; currently applying patches. Await exact result.
