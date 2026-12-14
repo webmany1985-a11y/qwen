@@ -122,6 +122,26 @@ void main() {
       );
     });
 
+    test('text attachment count and byte limits are enforced', () {
+      final tooMany = List.generate(17, (index) => {
+        'name': 'file-$index.txt',
+        'content': 'text',
+      });
+      expect(() => ChatGptAnonProtocol.formatTextAttachments(tooMany), throwsFormatException);
+
+      final tooLargeFile = {
+        'name': 'large.txt',
+        'content': List.filled(256 * 1024 + 1, 'x').join(),
+      };
+      expect(() => ChatGptAnonProtocol.formatTextAttachments([tooLargeFile]), throwsFormatException);
+
+      final tooLargeCombined = List.generate(5, (index) => {
+        'name': 'part-$index.txt',
+        'content': List.filled(210 * 1024, 'x').join(),
+      });
+      expect(() => ChatGptAnonProtocol.formatTextAttachments(tooLargeCombined), throwsFormatException);
+    });
+
     test('JSON reply extraction strips fences and surrounding prose', () {
       expect(
         ChatGptAnonProtocol.extractJsonReply('Result:\n```json\n{"ok":true,"count":2}\n```'),
