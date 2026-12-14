@@ -421,6 +421,11 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return;
     }
     if (session != null) session.busy = true;
+    // Keep the last confirmed upstream cursor until the new turn completes.
+    // The reference session implementation rolls back all staged state on
+    // failure; dropping these IDs here would silently fork the next DSH turn.
+    final previousConversationId = session?.conversationId;
+    final previousParentMessageId = session?.parentMessageId;
     final continuing = session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
     final String prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
@@ -497,8 +502,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       _error = null;
     } catch (error) {
       if (session != null) {
-        session.conversationId = null;
-        session.parentMessageId = null;
+        session.conversationId = previousConversationId;
+        session.parentMessageId = previousParentMessageId;
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
       if (!cancelled) {
