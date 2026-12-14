@@ -73,7 +73,7 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
                   ),
                   TextButton(
                     onPressed: guestBrowser == null ? null : () => _run(() async {
-                      await guestBrowser.clearGuestData();
+                      await runtime.clearGuestProfile();
                     }),
                     child: const Text('Очистить только гостевой профиль'),
                   ),
