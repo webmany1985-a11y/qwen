@@ -63,7 +63,7 @@ void main() {
       expect(body.containsKey('X-Sentinel-Payload'), isFalse);
     });
 
-    test('model parser preserves inference eligibility and unsupported reason', () {
+    test('model parser preserves raw inference metadata without assuming picker availability', () {
       final model = ChatGptAnonModel.fromJson({
         'slug': 'm1',
         'title': 'Model One',
@@ -170,28 +170,39 @@ void main() {
       }
     });
 
-    test('model discovery excludes models explicitly disabled for inference', () async {
+    test('model discovery follows enabled versions, not the unrelated enable_infer flag', () async {
       final mock = MockClient((request) async => http.Response(jsonEncode({
         'models': [
-          {'slug': 'disabled', 'title': 'Disabled', 'enable_infer': false, 'reason': 'unsupported_model'},
-          {'slug': 'enabled', 'title': 'Enabled', 'enable_infer': true},
-          {'slug': 'unknown', 'title': 'Unknown'},
+          {'slug': 'gpt-5-6', 'title': 'GPT-5.6', 'enable_infer': false},
+          {'slug': 'gpt-6', 'title': 'GPT-6', 'enable_infer': false},
+          {'slug': 'gpt-6-mini', 'title': 'GPT-6 Mini', 'enable_infer': false},
+          {'slug': 'auto', 'title': 'Auto', 'enable_infer': false},
+        ],
+        'versions': [
+          {'id': '6', 'enabled': true, 'slugs': ['gpt-6']},
+          {'id': 'auto', 'enabled': true, 'slugs': ['auto']},
+          {'id': 'legacy', 'enabled': false, 'slugs': ['gpt-5-6', 'gpt-6-mini']},
         ],
       }), 200));
       final client = ChatGptAnonClient(client: mock);
       try {
         final models = await client.models(deviceId);
-        expect(models.map((model) => model.id), ['enabled', 'unknown']);
+        expect(models.map((model) => model.id), ['gpt-6', 'auto']);
+        expect(models.every((model) => model.enabledForInference == false), isTrue);
       } finally {
         client.close();
       }
     });
 
-    test('model discovery fails explicitly when every model is disabled for inference', () async {
+    test('model discovery fails explicitly when the server disables every version', () async {
       final mock = MockClient((request) async => http.Response(jsonEncode({
         'models': [
-          {'slug': 'gpt-6', 'title': 'GPT-6', 'enable_infer': false, 'reason': 'unsupported_model'},
-          {'slug': 'auto', 'title': 'Auto', 'enable_infer': false, 'reason': 'unsupported_model'},
+          {'slug': 'gpt-6', 'title': 'GPT-6', 'enable_infer': false},
+          {'slug': 'auto', 'title': 'Auto', 'enable_infer': false},
+        ],
+        'versions': [
+          {'id': '6', 'enabled': false, 'slugs': ['gpt-6']},
+          {'id': 'auto', 'enabled': false, 'slugs': ['auto']},
         ],
       }), 200));
       final client = ChatGptAnonClient(client: mock);
@@ -199,8 +210,8 @@ void main() {
         await expectLater(
           client.models(deviceId),
           throwsA(isA<ChatGptAnonProtocolException>()
-            .having((error) => error.code, 'code', 'no_supported_models')
-            .having((error) => error.message, 'message', contains('unsupported_model'))),
+            .having((error) => error.code, 'code', 'no_available_models')
+            .having((error) => error.message, 'message', contains('enabled version'))),
         );
       } finally {
         client.close();
