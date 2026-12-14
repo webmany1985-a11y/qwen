@@ -161,6 +161,80 @@ void main() {
     }
   });
 
+  test('authenticated local translation route uses an isolated utility device id', () async {
+    String? catalogueDeviceId;
+    String? translationDeviceId;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        catalogueDeviceId = request.headers['OAI-Device-Id'];
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      expect(request.method, 'POST');
+      expect(request.url.path, '/backend-anon/language-learning-block/translate');
+      translationDeviceId = request.headers['OAI-Device-Id'];
+      expect(translationDeviceId, isNotEmpty);
+      expect(translationDeviceId, isNot(catalogueDeviceId));
+      expect(request.headers['X-OpenAI-Target-Path'], '/backend-anon/language-learning-block/translate');
+      expect(jsonDecode(request.body), {
+        'text': 'Guten Morgen',
+        'targetLanguageCode': 'English',
+        'sourceLanguageCode': 'German',
+      });
+      return http.Response(jsonEncode({'translated_text': 'Good morning'}), 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/translate'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'text': 'Guten Morgen',
+          'target_language': 'English',
+          'source_language': 'German',
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(jsonDecode(response.body), {'translation': 'Good morning'});
+      expect(translationDeviceId, isNot(catalogueDeviceId));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('local translation route rejects missing target language before upstream request', () async {
+    var translationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      translationCalls++;
+      return http.Response('{}', 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/translate'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'text': 'Guten Morgen'}),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('target_language'));
+      expect(translationCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   for (final entry in {403: 'unusual activity', 429: 'rate limit'}.entries) {
     test('loopback bridge preserves upstream HTTP ${entry.key}', () async {
       final upstream = MockClient((request) async {
