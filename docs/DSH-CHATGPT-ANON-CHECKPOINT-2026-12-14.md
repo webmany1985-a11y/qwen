@@ -389,3 +389,14 @@ Append this triage to progress, trigger fresh anon-reference-transport-ci on the
 - This is not a challenge-free Anonymous route; it depends on generated PoW/Turnstile material and is not copied into DSH.
 - Ledger append 364b420816e8e4b683683a3ba6daf584e49a685b.
 - Static public source audit only; no live request, prompt, challenge attempt or quota use.
+
+
+
+## Checkpoint update — independent mobile/web anonymous implementation audit
+
+- Inspected etrnkz/chatgpt-unofficial-api at commit b4dff161b8d81160d2f37c77d8e3b9c45b6ac4b7:
+  - Mobile client source src/app/index.mjs (blob 3dd179ae22abadcfe8e9a63758c25e4ad6a471fa) sends official Android package/client identity and Play Integrity failure/token headers; its own comment says anonymous mobile requires hardware attestation and 403 unusual activity means anonymous mobile is rejected.
+  - README (blob bbd09cafa490a1da1148a91f7570bca16171baed) explicitly documents the mobile attestation gate.
+  - Web client (blob e1c336882e95af8f1e471043b06e618b37655e5c) uses CFBypass, PoW, MWeb PoW and TurnstileVM; Sentinel source (blob 8ed88e3c5463367e4debcbeaef2b1ebdd593efa6) includes prepare/finalize and PoW.
+- This is not a no-challenge alternative; no code copied. No live requests/prompts/challenges/proxies/quota used.
+- Ledger append 5d77d2ee8a65e849f3c751015064f84fe1873fd1.
