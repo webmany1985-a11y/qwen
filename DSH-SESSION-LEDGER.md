@@ -3601,3 +3601,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - The Android Kotlin compile step has now downloaded `kotlin-gradle-plugin:1.8.22` POM, module metadata and Gradle JAR from `https://maven.aliyun.com/repository/central`; no Maven Central HTTP 429 appears in the current job log. It is also resolving the newer Kotlin 2.3.0 plugin for another Flutter dependency from the same mirror.
 - This confirms the buildscript mirror injection reaches project plugin classpaths and resolves the exact dependency that failed in run `49277750275`. Kotlin compilation itself is still `in_progress`; do not mark the build step successful until terminal job status.
 - Current run also includes the new Dart static-analysis step, which has not run yet because Android Kotlin compilation is still active. No artifacts yet; APK packaging remains excluded by marker.
+
+
+
+## 2026-12-14 — Exact CI run passes Android Kotlin compile and mirror resolution
+
+- Run `49281623545`, job `151625644286`, source/workflow SHA `f33223b4a75dbb1f6cf69296c71af1495dcdd9a1` advanced beyond Kotlin compilation.
+- Confirmed successful steps: patch restore/apply, Flutter dependency/font/localization preparation, Gradle setup, resilient Maven mirror configuration, **Android Kotlin compile (no APK packaging)**, Antigravity metadata contract, Node 22 OAuth regressions and Node 24 runtime OAuth regressions.
+- Live Gradle log confirms Kotlin Gradle plugin 1.8.22 and Kotlin 2.3.0 artifacts resolved from Aliyun central; no Maven Central 429 in this run.
+- At last poll the job was executing `Run unified provider diagnostics regression tests`. The dedicated Anonymous Flutter protocol/runtime suite, new Dart analyzer step, ARM64 runtime build, upgrade contract, auth-bridge smoke and artifact upload are still pending. No APK step is run under the marker.
+- This is a confirmed partial CI success, not a terminal workflow success and not evidence of live Anonymous inference.
