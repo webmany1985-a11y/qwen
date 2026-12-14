@@ -2837,3 +2837,10 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Confirmed SUCCESS: Android Kotlin compile step 17; Antigravity metadata regression step 18; Node 22 OAuth/SIWC step 21; Node 24 OAuth/SIWC step 23.
 - Unified provider diagnostics step 24 is in progress. Step 25 guest-driver/session-header tests and step 26 Anonymous Flutter tests remain pending.
 - The stale static driver assertion is corrected in source test. No live probes or APK packaging enabled by runtime-only marker.
+
+## 2026-12-14 — Flutter Anonymous runtime test compile fix and retry
+
+- Run `49212213093`, job `151394296258`, source SHA `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`: Android Kotlin compile, unified provider diagnostics, and Node session-header/guest-driver tests passed (7/7). Flutter step 26 failed to compile only the runtime test file because `ChatGptAnonProtocolException` was referenced without importing `chatgpt_anon_protocol.dart`; 17 protocol tests passed.
+- Added explicit protocol import to `chatgpt_anon_runtime_test.dart`, commit `809be91da7e0b0fb9a7a0ac8e1fc0615ebfbb3b5`.
+- Test-only commit `809be91...` did not trigger workflow because it lacked the runtime-only marker; run `49213461058` completed skipped. This is expected workflow gating, not a test result.
+- Runtime-only trigger commit `4620052c54f5186eebf26322198b723f0318bc71`; run `49213475729`, job `151398375726`, in progress. This retry will compile the corrected test and run Flutter Anonymous runtime tests.
