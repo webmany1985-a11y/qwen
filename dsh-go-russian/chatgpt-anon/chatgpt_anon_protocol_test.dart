@@ -360,6 +360,73 @@ void main() {
       }
     });
 
+    test('conversation history GET is scoped to the same device and encoded route', () async {
+      final mock = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/backend-anon/conversation/conversation_123');
+        expect(request.headers['OAI-Device-Id'], deviceId);
+        expect(request.headers['X-OpenAI-Target-Path'], request.url.path);
+        expect(request.headers['Accept'], 'application/json');
+        final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(names.intersection({
+          'oai-package-name', 'oai-client-type', 'x-device-tier',
+          'x-sentinel-payload', 'user-agent', 'chatgpt-account-id',
+        }), isEmpty);
+        return http.Response(jsonEncode({
+          'title': 'A conversation',
+          'current_node': 'a',
+          'mapping': {
+            'a': {
+              'parent': 'u',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['Answer']},
+              },
+            },
+            'u': {
+              'parent': null,
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['Question']},
+              },
+            },
+          },
+        }), 200);
+      });
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final detail = await client.conversation(
+          deviceId: deviceId,
+          conversationId: 'conversation_123',
+        );
+        expect(detail['title'], 'A conversation');
+        expect(detail['messages'], [
+          {'role': 'user', 'content': 'Question'},
+          {'role': 'assistant', 'content': 'Answer'},
+        ]);
+      } finally {
+        client.close();
+      }
+    });
+
+    test('conversation history rejects unsafe ids before network access', () async {
+      var calls = 0;
+      final client = ChatGptAnonClient(client: MockClient((request) async {
+        calls++;
+        return http.Response('{}', 200);
+      }));
+      try {
+        await expectLater(
+          client.conversation(deviceId: deviceId, conversationId: '../other'),
+          throwsA(isA<ChatGptAnonProtocolException>()
+            .having((error) => error.code, 'code', 'invalid_conversation_id')),
+        );
+        expect(calls, 0);
+      } finally {
+        client.close();
+      }
+    });
+
     test('model discovery follows enabled versions, not the unrelated enable_infer flag', () async {
       final mock = MockClient((request) async => http.Response(jsonEncode({
         'models': [
