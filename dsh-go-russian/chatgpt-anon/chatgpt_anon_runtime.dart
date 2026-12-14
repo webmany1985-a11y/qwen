@@ -636,6 +636,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final previousConversationId = session?.conversationId;
     final previousParentMessageId = session?.parentMessageId;
     final previousJsonModeUsed = session?.jsonModeUsed ?? false;
+    final previousTitle = session?.title;
     final continuing = session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
     final jsonMode = responseFormat is Map && responseFormat['type'] == 'json_object';
@@ -744,8 +745,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         session.conversationId = previousConversationId;
         session.parentMessageId = previousParentMessageId;
         session.jsonModeUsed = previousJsonModeUsed;
+        session.title = previousTitle;
         // A failed turn must not publish a title that came from its partial stream.
-        // The title is persisted only after the turn completes successfully.
+        // Restore the last confirmed title alongside the conversation cursor.
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
       if (!cancelled) {
