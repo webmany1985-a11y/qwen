@@ -161,3 +161,16 @@ ChatGPT можно пометить завершённым только когд
 - Confirmed the effective SIWC transform already persists a minimal `pendingRegistration` containing the issued client ID before the first token exchange; tests include durable journal-before-exchange and fail-closed storage cases. On `invalid_grant`, exactly one fresh authorization uses the issued client ID and fresh state/nonce/PKCE; no same-tab held-response redirect remains.
 - Remaining: original device HTTP 400 `invalid_grant` root cause is still unknown; Free plan inference remains blocked by account eligibility; paid Plus/Pro live inference, streaming, cancellation, session and quota attribution remain unverified.
 - Next: build a diagnostic arm64 APK from this tested source, validate the packaged OAuth retry and `dshauth://return` manifest, upload the artifact only. Do not install it or change the device/account/network settings without explicit user consent.
+
+
+## ОБЯЗАТЕЛЬНОЕ ОБНОВЛЕНИЕ ЦЕЛИ ВЛАДЕЛЬЦЕМ — 2026-12-14
+
+Это обновление заменяет SIWC-центричные этапы и любые отклонения в сторону самостоятельного WebView-направления выше по тексту.
+
+**Активная цель: ChatGPT Anonymous — и только он.** Довести Anonymous до реальной генерации непосредственно из обычного чата DSH, а не только отдельной provider-страницы или локального bridge. Проверить и подключить полный путь обычного composer → выбранная Anonymous-модель → runtime/provider → реальный ответ. Затем доказать streaming (если реально поддерживается), multi-turn session/history, cancellation, повторные запросы, обработку ошибок, доступность моделей и фактическую квоту/лимиты. Не объявлять готовым по mock/unit tests, model catalog, provider registration, CI или APK build.
+
+SIWC сейчас не является основным маршрутом и не должен снова становиться активной задачей без нового прямого решения владельца. Не тратить работу на повторное развитие SIWC.
+
+**WebView — не цель и не отдельная ветка проекта.** Уже имеющаяся WebView-заготовка — только экспериментальный транспортный кандидат внутри Anonymous. Приостановить её развитие. Возвращаться к ней только если конкретный аудит текущего Anonymous bridge покажет, что она технически необходима; до такого доказательства приоритет — аудит и доведение текущего Anonymous маршрута. Не путать исследование транспорта с готовой интеграцией и не позволять ему вытеснить основную задачу.
+
+Другие провайдеры и Account Runtime Gateway не начинать до закрытия ChatGPT Anonymous. Codex не использовать вместо ChatGPT и не расходовать Codex quota. При каждом продолжении перечитывать это уточнение и сверять следующий шаг с ним.
