@@ -74,3 +74,15 @@ The next diagnostic is a no-message `/backend-anon/f/conversation/prepare` reque
 A separate plain-HTTP diagnostic then called `POST https://chatgpt.com/backend-anon/f/conversation/prepare` with a minimal no-message payload and truthful DSH headers. The landing GET returned HTTP 200 and the prepare endpoint returned HTTP 200 with a `conduit_token`. No Sentinel, proof-of-work, Turnstile, cookie, browser-fingerprint, proxy, or TLS-impersonation data was sent. The token value was not logged or persisted. No prompt or inference request was sent. See workflow run [49245032160](https://github.com/webmany1985-a11y/qwen/actions/runs/49245032160) and `chatgpt_anon_prepare_probe.mjs`.
 
 This confirms only that the no-message conduit handshake works over plain DSH HTTP. The final `/backend-anon/f/conversation` request, its required Sentinel fields, and real generation remain unverified. The Flutter client still uses the legacy `android.chat.openai.com/backend-anon/conversation` path; the new chain is research-only until a guarded live inference probe succeeds.
+
+
+### Direct challenge-gate results (2026-12-14)
+
+The follow-up probes confirmed that the new direct endpoints are reachable but do not currently provide an unchallenged generation path:
+
+- `POST /backend-anon/sentinel/chat-requirements` returned HTTP 200 and a token, but the server explicitly reported `force_login=true`, `proofofwork.required=true`, `turnstile.required=true`, and `so.required=true`. The persona was `chatgpt-noauth`. The no-message `/backend-anon/f/conversation/prepare` still returned HTTP 200 with a conduit token.
+- The guarded generation probe checks these flags conservatively and skipped before sending any prompt. No request to `/backend-anon/f/conversation` was made.
+- The `/unauth-mweb/sentinel/chat-requirements/prepare` and `finalize` requests both returned HTTP 200, but PoW, Turnstile and `so` were explicitly required. A no-message `/unauth-mweb/conversation/prepare` with truthful DSH/native context returned HTTP 400, plain-text `Invalid clientContextualInfo`; no conduit token was issued.
+- No challenge was solved, no browser/device identity was spoofed, no proxy rotation was used, and no prompt was sent. These two endpoint variants are not currently usable under the Anonymous-only, no-WebView, no-challenge-solving requirements. This does not prove that every possible Anonymous route is unavailable; further direct-route research remains open.
+
+Probe evidence: [Sentinel/conduit run 49245721294](https://github.com/webmany1985-a11y/qwen/actions/runs/49245721294), [guarded generation run 49246151263](https://github.com/webmany1985-a11y/qwen/actions/runs/49246151263), [MWeb conversation-prepare run 49245671130](https://github.com/webmany1985-a11y/qwen/actions/runs/49245671130), and [MWeb error-text run 49245784180](https://github.com/webmany1985-a11y/qwen/actions/runs/49245784180).
