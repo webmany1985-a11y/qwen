@@ -160,3 +160,14 @@ Do not resume SIWC as the main route or start Gemini, Qwen Chat, Claude, DeepSee
 - Source fix: `927d9d5feed8347c6f31024c1d005a4dd6eb70c6` changes default selection policy to preserve a valid owner-selected model after the first Anonymous setup. Test commit `ba244230e322ff656ff9c5a5f5cd24ca43881a9e` adds policy regression coverage.
 - CI trigger/progress commit: `51533408c86b20f24d7171c4529bac1a978adea2`; pending result. No live generation, APK/device action or settings change.
 - Next: inspect exact CI run for `51533408c86b20f24d7171c4529bac1a978adea2`; if green, proceed with session persistence/cancellation audit and direct Anonymous route research.
+
+## 2026-12-14 — Latest checkpoint: browser-backed Anonymous transport
+
+- Active objective remains real ChatGPT Anonymous generation through the ordinary DSH chat composer/runtime.
+- Route evidence: third-party `etrnkz/chatgpt-unofficial-api` says mobile Anonymous requires Google Play Integrity; its anonymous web client uses Cloudflare handling and Sentinel/Turnstile/PoW machinery. DSH explicitly does not reproduce those solvers or fake tokens. This evidence supports using the official guest page as the Anonymous transport, with manual user completion of visible checks.
+- Existing isolated ChatGPT guest WebView foundation has been connected to the ordinary local OpenAI-compatible DSH provider. New transport file: `dsh-go-russian/chatgpt-anon/chatgpt_anon_guest_transport.dart`. It waits for the page's DOM-ready signal, forwards visible assistant text deltas/resets, captures conversation URL, and cancels through the page's stop button. It does not call private upstream endpoints.
+- Runtime now exposes only the `auto` alias, serializes requests through the single browser page, maps DSH session IDs to conversation URLs in process memory, and sends full DSH history when a session has no restored URL. Structured quota is not available from this route. Browser URL persistence across process restarts remains open.
+- Guest JS readiness MutationObserver and tests added. Installer copies new Dart transport. UI updated to reflect browser-backed route and quota/model limitations. Kotlin event callback now has explicit `() -> Unit` type.
+- Previous run `49209657325` / job `151386128430` / SHA `51533408c86b20f24d7171c4529bac1a978adea2` failed before Dart/Node tests at Android Kotlin compile line 241 with nullable lambda type mismatch. Fix commit `c7905b2456824f60d912ca593c2136225ba15e94`.
+- CI trigger commit `e6820731a834496af32a17511e503a4ceb7ae4b4`; pending. No live generation, APK/device validation, or account/device setting changes.
+- Next: inspect the runtime-only CI result on that exact SHA and fix any errors before considering APK/device validation.
