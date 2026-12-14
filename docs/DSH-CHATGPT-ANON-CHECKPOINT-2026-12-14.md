@@ -270,3 +270,20 @@ Poll `49262554123` and confirm the new precompile mirror step actually runs befo
 - New marker CI required after this checkpoint append; APK packaging/signing/release must remain skipped.
 - Stage C remains blocked on the known requirements gate: direct prepare yields a conduit token, but requirements still report force_login=true and PoW/Turnstile/so required. Do not send a prompt or solve challenges. Public source audit supports the current legacy route retirement and challenge-gated new route.
 - First action on resume: verify latest branch HEAD; poll the exact current marker run; inspect Flutter protocol/runtime suite, Kotlin compile, ARM64 runtime, auth smoke and artifacts; continue independent direct Anonymous route research.
+
+
+
+## Checkpoint update — JSON response-format parity
+
+- Ported the reference JSON reply extraction helper from lordmacu/chatgpt_free:
+  - strips a leading Markdown code fence;
+  - extracts a valid outer JSON object/array when prose surrounds it;
+  - rejects non-JSON replies with protocol code invalid_json_reply and a bounded diagnostic excerpt.
+- DSH response_format json_object now normalizes both streamed and non-streamed completions. Streamed JSON is buffered until validation; only normalized JSON is emitted. Citation footers are omitted in JSON mode.
+- Important session correctness: upstream cursor and JSON-mode state are committed before local JSON decoding. A malformed JSON reply returns HTTP 502 but does not roll back a completed upstream conversation turn. Non-streamed upstream rewrites are now accepted safely because no content was emitted; streamed non-JSON rewrites still fail closed after emission.
+- Commits: JSON helpers e4c1a4c9e082a1b13e4e8632e5704e6b2423ac23; newline escape correction 7b49912f2ae06bee40a20758825894f09b8f4545; runtime integration f3dc13c75df77bf84ad4a487c567d510be75b3c2; protocol tests abaeff7c60ac1fad94925394caf5f7b5e86a9a86; nonstream JSON/citation test 5cae8ee156c2cf9919694c51dfcd9fb5d65370df; invalid JSON cursor-commit test 3bf1dcea271f0972d79a7e4359e0e448919d3c2f; streamed JSON test aa0e182c1a61c37e83e9ab70db5c976e578dc10b.
+- Source blobs: protocol 0ca81a9e95d10acae3c8a3eb69b9e3d957bdabe2; runtime a421e4cd67fac60dc00ad48eca9c2f61c1b76004; protocol tests 1ff3c521d0b8eb98e90ac4b113abf950105a7bd4; runtime tests 266322a63bddf4907310fcfc0b97edecfe9441ce.
+- CI run 49276536411 on SHA 72aeab89ce581d56a73c506525748b3ee4d54c66 was still in progress at checkout at last poll; it predates JSON changes. Runs 49276027775 and 49275287004 remain older and cannot validate this batch.
+- No live prompt/challenge/quota use, APK packaging, or device change. No real inference proof. Fresh exact-HEAD CI required after docs update.
+
+First action on resume: verify current branch HEAD; poll the next marker run; inspect JSON/protocol/runtime tests, Kotlin compile, ARM64 runtime, auth smoke and artifact; continue direct Anonymous route research.
