@@ -36,6 +36,18 @@ class ChatGptAnonGuestTransport {
     );
     final iterator = StreamIterator<Map<String, Object?>>(events.stream);
     var aborted = false;
+    var finished = false;
+    unawaited(abortTrigger.then((_) async {
+      if (finished) return;
+      aborted = true;
+      try {
+        await _browser.evaluate(
+          'window.__dshAnonGuestDriver?.cancel(${jsonEncode(requestId)})',
+        );
+      } catch (_) {
+        // The page may be navigating or the renderer may have stopped.
+      }
+    }));
 
     try {
       final currentUrl = await _browser.currentUrl;
@@ -51,20 +63,12 @@ class ChatGptAnonGuestTransport {
       }
 
       await _waitUntilReady(iterator, onNeedsInteraction);
+      if (aborted) {
+        throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled before send');
+      }
       await _browser.evaluate(
         'window.__dshAnonGuestDriver.send(${jsonEncode({'requestId': requestId, 'prompt': prompt})})',
       );
-
-      unawaited(abortTrigger.then((_) async {
-        aborted = true;
-        try {
-          await _browser.evaluate(
-            'window.__dshAnonGuestDriver?.cancel(${jsonEncode(requestId)})',
-          );
-        } catch (_) {
-          // The page may be navigating or the renderer may have stopped.
-        }
-      }));
 
       while (await iterator.moveNext()) {
         if (aborted) {
@@ -89,6 +93,7 @@ class ChatGptAnonGuestTransport {
             }
             break;
           case 'done':
+            finished = true;
             yield ChatGptAnonTextDelta(
               '',
               actualModel: 'auto',
@@ -123,6 +128,7 @@ class ChatGptAnonGuestTransport {
         'ChatGPT guest page did not become ready. Open it and complete any visible check.',
       );
     } finally {
+      finished = true;
       await iterator.cancel();
       await subscription.cancel();
       await events.close();
