@@ -603,6 +603,38 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; function tools and this response_format are not supported.'}});
       return;
     }
+    final forceUseSearchRaw = body['force_use_search'];
+    final forceUseToolsRaw = body['force_use_tools'];
+    final forceUseCanvasRaw = body['force_use_canvas'];
+    final thinkingEffortRaw = body['thinking_effort'];
+    final serviceTierRaw = body['service_tier'];
+    if ((forceUseSearchRaw != null && forceUseSearchRaw is! bool) ||
+        (forceUseToolsRaw != null && forceUseToolsRaw is! bool) ||
+        (forceUseCanvasRaw != null && forceUseCanvasRaw is! bool)) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'force_use_search, force_use_tools and force_use_canvas must be booleans when supplied.'},
+      });
+      return;
+    }
+    if (thinkingEffortRaw != null &&
+        (thinkingEffortRaw is! String || !const ['standard', 'extended', 'max'].contains(thinkingEffortRaw))) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'thinking_effort must be one of: standard, extended, max.'},
+      });
+      return;
+    }
+    if (serviceTierRaw != null &&
+        (serviceTierRaw is! String || !const ['standard', 'priority'].contains(serviceTierRaw))) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'service_tier must be one of: standard, priority.'},
+      });
+      return;
+    }
+    final forceUseSearch = forceUseSearchRaw as bool?;
+    final forceUseTools = forceUseToolsRaw as bool?;
+    final forceUseCanvas = forceUseCanvasRaw as bool?;
+    final thinkingEffort = thinkingEffortRaw as String?;
+    final serviceTier = serviceTierRaw as String?;
     final requestedModel = body['model'] is String ? body['model'] as String : 'auto';
     final model = ChatGptAnonProtocol.resolveModelAlias(requestedModel);
     if (model != 'auto' && !_models.any((entry) => entry.id == model)) {
@@ -676,6 +708,11 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         abortTrigger: abort.future,
         conversationId: continuing ? session?.conversationId : null,
         parentMessageId: continuing ? session?.parentMessageId : null,
+        forceUseSearch: forceUseSearch,
+        forceUseTools: forceUseTools,
+        forceUseCanvas: forceUseCanvas,
+        thinkingEffort: thinkingEffort,
+        serviceTier: serviceTier,
       )) {
         if (event.limitsSnapshot != null) {
           _limits = event.limitsSnapshot;
