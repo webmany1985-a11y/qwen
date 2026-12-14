@@ -132,6 +132,18 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> clearGuestProfile() async {
+    final browser = _ref.read(chatGptAnonGuestWebViewControllerProvider);
+    if (browser == null) throw StateError('The ChatGPT guest browser is not mounted.');
+    final cleared = await browser.clearGuestData();
+    if (!cleared) throw StateError('The isolated ChatGPT guest profile could not be cleared.');
+    _sessions.clear();
+    _hasSuccessfulTurn = false;
+    _hasGenerationError = false;
+    _error = null;
+    notifyListeners();
+  }
+
   Future<void> enableProvider() async {
     if (!_active) await start();
     final backend = _ref.read(providerBackendProvider);
