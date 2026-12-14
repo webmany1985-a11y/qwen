@@ -369,6 +369,53 @@ void main() {
     }
   });
 
+  test('upstream max_tokens finish detail is preserved as OpenAI length', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {
+            'model_slug': 'auto',
+            'finish_details': {'type': 'max_tokens'},
+          },
+          'content': {'parts': ['A bounded answer']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(_chatBody()),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      final finishChunks = response.body
+          .split('\n')
+          .where((line) => line.startsWith('data: ') && line != 'data: [DONE]')
+          .map((line) => jsonDecode(line.substring(6)) as Map<String, dynamic>)
+          .where((chunk) => ((chunk['choices'] as List).single as Map)['finish_reason'] != null)
+          .toList();
+      expect(finishChunks, hasLength(1));
+      expect(((finishChunks.single['choices'] as List).single as Map)['finish_reason'], 'length');
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('unsupported reference turn options fail locally before upstream generation', () async {
     var generationCalls = 0;
     final upstream = MockClient((request) async {
