@@ -27,25 +27,34 @@
 
 ## 3. Текущее подтверждённое состояние на 2026-12-14
 
-### 3.1 Что подтверждено
+### 3.1 Подтверждено в текущей ветке
 
-- В DSH реализован обычный provider bridge: локальный OpenAI-compatible маршрут, регистрация через ProviderActions, модельный каталог, локальный bearer key, session handoff и потоковая адаптация ответа.
-- Прямой Anonymous client существует в `dsh-go-russian/chatgpt-anon/chatgpt_anon_client.dart`.
-- Историческая модельная проверка старого маршрута `/backend-anon/models` вернула HTTP 200 и пять моделей: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. Это подтверждает только каталог, не право на генерацию.
-- Единственная зафиксированная live-проверка старой генерации `POST /backend-anon/conversation` вернула HTTP 403 `Unusual activity` / `forbidden_or_ineligible`; ответа модели не было. Не повторять этот же запрос без нового обоснованного изменения.
-- Mock-тесты локального bridge покрывали bearer key, каталог, передачу 403/429, отказ неподдерживаемых tools и преобразование SSE. Они не подтверждают upstream inference.
-- В текущей ветке появился неутверждённый WebView transport и он был подключён к runtime. Владелец прямо отклонил этот вариант. Его наличие не меняет утверждённую цель.
-- CI run `49214643160` относился к runtime-only проверке и не доказывает live Anonymous generation.
-- Ассистент ошибочно запустил APK workflow `49227665600` на SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5` с неутверждённым WebView-кодом. Его результат и возможный APK не являются релизом и не должны распространяться или устанавливаться как рабочая сборка.
-- HEAD ветки перед записью этого плана: `e362f2b5b144ba41ed3f367e98e041014ae6e1ef`. Повторно проверить HEAD и workflow перед любыми изменениями.
+- Этапы A и B выполнены: активный ChatGPT runtime снова использует прямой `ChatGptAnonClient`; ChatGPT-specific WebView transport, guest Dart host/transport, JS driver и Android plugin удалены.
+- Рекурсивное Git tree scan на SHA `5f200408f42f142822c55ff7d75ef6af2b603f75` не обнаружил ChatGPT guest/WebView transport файлов. Installer удаляет старые generated WebView файлы, импорты, asset и plugin registration из pinned DSH tree; workflow source gate проверяет отсутствие этих компонентов и наличие прямого клиента.
+- Общая upstream-зависимость `webview_flutter` остаётся в приложении для других функций. Она не используется ChatGPT Anonymous и не должна удаляться в рамках этой задачи без отдельного основания.
+- Runtime-only CI `49242585177` на точном SHA `5f200408f42f142822c55ff7d75ef6af2b603f75` завершился SUCCESS. Подтверждены installer/source gate, Android Kotlin compile, Node 22/24 regressions, DSH session-header seam, Flutter Anonymous protocol/runtime suite (26 tests), localization regression, ARM64 runtime build, runtime-upgrade contract и real DSH auth-bridge smoke. APK packaging/signing/hash/upload были SKIPPED.
+- Новый прямой Sentinel requirements endpoint `POST https://chatgpt.com/backend-anon/sentinel/chat-requirements` принял один диагностический запрос с DSH UUID, truthful DSH User-Agent и `p:null`: HTTP 200, без Cloudflare mitigation; сервер вернул token и объекты PoW/Turnstile. Значения не логировались.
+- Новый прямой conduit handshake `POST https://chatgpt.com/backend-anon/f/conversation/prepare` принял no-message запрос с DSH UUID, truthful DSH User-Agent и build ID: HTTP 200, без Cloudflare mitigation, выдал `conduit_token`. Токен не логировался и не сохранялся.
+- Оба ответа доказывают доступность только соответствующих handshake endpoints. Они НЕ доказывают доступность inference.
+- Отдельный legacy client всё ещё использует `android.chat.openai.com/backend-anon/models`, `/backend-anon/conversation/init` и старый `/backend-anon/conversation`. Единственный исторический generation POST к старому endpoint вернул HTTP 403 `Unusual activity`; этот неизменённый запрос не повторять.
+- Известные reverse-engineered источники описывают новые прямые цепочки, но не являются официальным контрактом OpenAI. Их browser impersonation, TLS fingerprint spoofing, proxy rotation и challenge solvers не копируются.
 
-### 3.2 Что НЕ подтверждено
+### 3.2 Текущие проверки в работе
 
-- Реальная генерация ChatGPT Anonymous через текущий прямой маршрут.
-- Успешный ответ на Android-устройстве.
-- End-to-end streaming, cancellation и восстановление сессии с upstream.
+- Run `49244757934` на SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348`: runtime-only CI с безопасными boolean-флагами обязательности PoW/Turnstile/so. Результат ещё не подтверждён; проверить run и step logs.
+- Run `49244843683` на SHA `707dc088e78175517238bafcfc03050d0396624b`: runtime-only CI с прямой HTTP проверкой `/unauth-mweb/sentinel/chat-requirements/prepare` и, если выдан prepare token, одного finalize запроса без challenge data. Результат ещё не подтверждён.
+- Run `49245246102` на SHA `e23020bab6662eb1b5c428b273b7428629569e5a`: повторная связанная Sentinel + no-message conduit probe без challenge data и без prompt. Результат ещё не подтверждён.
+- Отдельный isolated conduit probe workflow `49245032160` на SHA `a9597355dfa97a815051ed4b1f73c4f9bdafebec` завершился SUCCESS и подтвердил HTTP 200 + `conduit_token_present=true`.
+
+### 3.3 Пока НЕ подтверждено
+
+- Ни один запрос к новому `/backend-anon/f/conversation` с пользовательским сообщением ещё не отправлялся.
+- Реальная генерация ChatGPT Anonymous, ответ модели и streaming.
+- Требования к PoW/Turnstile/so и возможность штатного DSH-клиента пройти весь flow без challenge solving или browser identity.
+- Работа альтернативного `/unauth-mweb` flow без challenge data.
+- End-to-end cancellation/session continuity с новым upstream.
 - Источник, лимиты и reset фактической Anonymous-квоты.
-- Рабочая APK, содержащая утверждённый Anonymous-only транспорт без WebView.
+- Рабочая APK, содержащая финальный Anonymous-only transport без ChatGPT WebView.
 
 ## 4. Порядок выполнения — не перескакивать
 
