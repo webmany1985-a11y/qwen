@@ -174,12 +174,16 @@ void main() {
       final model = ChatGptAnonModel.fromJson({
         'slug': 'm1',
         'title': 'Model One',
+        'reasoning_type': 'reasoning',
+        'enabled_tools': ['web_search', 'code_interpreter'],
         'enable_infer': false,
         'reason': 'unsupported_model',
       });
       expect(model?.id, 'm1');
       expect(model?.name, 'Model One');
       expect(model?.contextWindow, isNull);
+      expect(model?.reasoningType, 'reasoning');
+      expect(model?.enabledTools, ['web_search', 'code_interpreter']);
       expect(model?.enabledForInference, isFalse);
       expect(model?.unavailableReason, 'unsupported_model');
       final unknown = ChatGptAnonModel.fromJson({'slug': 'm2', 'title': 'Model Two'});
