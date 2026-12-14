@@ -570,3 +570,14 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Run `49244933785`, SHA `7ad10df34982e3ab1291170867c27553453adc51`, job `151500355936`: terminal SUCCESS with same relevant test/build results; MWeb requirements probe passed; APK packaging/signing/hash/upload skipped. No prompt was sent.
 - Run `49245246102`, SHA `e23020bab6662eb1b5c428b273b7428629569e5a`, was still in progress at ARM64 runtime build step 36 on last check. Sentinel requirements probe passed; generation probe was skipped by gate. Recheck terminal status.
 - These runs are runtime-only validations on their exact SHAs, not current APK builds and not evidence of live Anonymous generation.
+
+
+## 2026-12-14 — Actual Android network confirms the same Anonymous gate
+
+- Read-only phone task `dsh-anon-direct-http-phone-probe-20261214-0844` completed `ok`. From the actual Android device network: landing GET 200; direct `/backend-anon/sentinel/chat-requirements` 200; persona `chatgpt-noauth`; `force_login=true`; PoW, Turnstile and `so` each `required=true`; direct no-message `/backend-anon/f/conversation/prepare` 200 with conduit token.
+- Same task: MWeb requirements prepare/finalize 200, `force_login=true`, persona `chatgpt-noauth`; MWeb `conversation/prepare` without `clientContextualInfo` 200 with conduit token. No prompt or challenge response was sent.
+- Phone task `dsh-anon-mweb-device-updates-token-20261214-0844` completed `ok`: server-issued cookies were kept only in shell memory; after a valid no-message prepare, `/unauth-mweb/conversation/updates` with no prompt and no challenge data returned HTTP 409, empty body. No token/cookie values were logged or persisted.
+- Earlier phone attempt `dsh-anon-mweb-device-no-prompt-updates-20261214-0843` failed before any HTTP request: Android shell `printf: Argument list too long`; the later task above used a streaming/header-safe method and completed the same intended check.
+- Phone task `dsh-anon-legacy-models-init-phone-20261214-0845` completed `ok`: legacy Android model GET returned HTTP 200 with five models (`gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`); `conversation/init` no-prompt POST returned HTTP 200 with limits/metadata fields. No generation POST.
+- Device read-only context: Android 13 / SDK 33, locale `ru_RU`; DSH process running and official ChatGPT app foregrounded. No device/app/account/settings changes.
+- This confirms the Sentinel gate on the physical phone network, not just CI. Current blocker is server-issued requirements (`force_login=true`, PoW/Turnstile/`so` required). Do not send prompt or bypass challenges. The MWeb no-prompt 409 is not a valid inference result.
