@@ -646,3 +646,21 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Passed: Android Kotlin compile; Antigravity metadata contract; Node 22/24 OAuth regressions; unified provider diagnostics; ChatGPT Anonymous session-header seam; ChatGPT Anonymous bridge protocol/integration compile tests (including enabled-versions model filtering); Russian localization; integrated source upload; ARM64 runtime build; runtime upgrade contract; Antigravity runtime exclusion; real DSH auth-bridge smoke.
 - APK packaging, APK hash/signing, APK upload and release publication all SKIPPED by runtime-only mode. No APK produced.
 - Later run 49249361374 on SHA 4fe20f7e8c3675414bbbfad7dce49c6e25600232 includes unusual_activity error classification and has passed the ChatGPT protocol tests; ARM64 runtime build still pending. Run 49249876518 on SHA e1a5809d3a5c0e8fd78f4c251787a769756f17db includes the localized runtime message and was still at Android Kotlin compile at last check.
+
+
+
+## 2026-12-14 — Ported the non-identity parts of the lordmacu reference transport
+
+The owner directed that `lordmacu/chatgpt_free` be brought back into active implementation research. Its current `main` source was inspected directly (not just README): `transport.dart` blob `61e10d6ec1df5c3aeed6d631a577ec290d5bb5ae`, `constants.dart` blob `a84b7fa09277b3747a96e7f86781220d02e82576`, `client.dart` blob `aff1c72726e6229f5bf9b8fc18d24f09a51e92b8`, `session.dart` blob `a1ccbf9e4cd21497c7662023a7f3aff349c5aecd`, and `request_body.dart` blob `70fff59419a1d1499d2412fa6f96b40eb4e8271f`.
+
+Implemented in the DSH direct Flutter client:
+- `X-OpenAI-Target-Path` is now sent on model, limits and conversation requests.
+- `Accept-Language: en-US,en;q=0.9` is sent consistently.
+- Conversation turns receive three fresh, distinct trace IDs: `oai-session-id`, `x-oai-convo-session-id`, and `x-oai-turn-trace-id`.
+- Streaming keeps `Cache-Control: no-cache` and the SSE Accept header.
+
+Deliberately not ported: the fixed `X-Sentinel-Payload` containing a static Play Integrity failure blob, official ChatGPT package/client identity headers, emulator-shaped Android User-Agent, and quota/device-ID rotation. The active execution plan requires honest DSH identity and forbids synthesizing attestation or bypassing quota. This is a technical boundary, not a decision to abandon the reference implementation: its remaining protocol/session/parser features continue to be evaluated independently.
+
+Updated `chatgpt_anon_protocol_test.dart` to assert the newly ported headers, uniqueness of per-turn trace IDs, and continued absence of app/package spoofing, User-Agent spoofing and Sentinel payload. The test file and Dart client are included by the existing idempotent installer; the workflow runs the Flutter protocol/runtime suite.
+
+No live endpoint call or prompt was sent. No APK/device action was taken. These source changes have not yet been CI-verified. They do not prove that the legacy `/backend-anon/conversation` endpoint will accept DSH; the previously observed 403 remains unresolved and the unchanged legacy POST was not repeated.
