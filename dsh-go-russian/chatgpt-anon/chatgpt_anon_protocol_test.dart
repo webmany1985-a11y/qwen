@@ -325,13 +325,21 @@ void main() {
       }
     });
 
-    test('403 and 429 are reported as distinct server outcomes', () async {
-      for (final entry in {403: 'forbidden_or_ineligible', 429: 'rate_limited'}.entries) {
-        final client = ChatGptAnonClient(client: MockClient((request) async => http.Response('blocked', entry.key)));
+    test('403 unusual activity is distinguished from generic eligibility and rate-limit errors', () async {
+      final cases = [
+        {'status': 403, 'body': 'blocked', 'code': 'forbidden_or_ineligible'},
+        {'status': 403, 'body': '{"detail":"Unusual activity detected"}', 'code': 'unusual_activity'},
+        {'status': 429, 'body': 'blocked', 'code': 'rate_limited'},
+      ];
+      for (final entry in cases) {
+        final status = entry['status'] as int;
+        final code = entry['code'] as String;
+        final body = entry['body'] as String;
+        final client = ChatGptAnonClient(client: MockClient((request) async => http.Response(body, status)));
         try {
           await expectLater(client.models(deviceId), throwsA(isA<ChatGptAnonHttpException>()
-            .having((error) => error.status, 'status', entry.key)
-            .having((error) => error.code, 'code', entry.value)));
+            .having((error) => error.status, 'status', status)
+            .having((error) => error.code, 'code', code)));
         } finally {
           client.close();
         }

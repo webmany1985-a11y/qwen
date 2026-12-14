@@ -166,14 +166,17 @@ class ChatGptAnonClient {
   }
 
   ChatGptAnonHttpException _error(int status, String body) {
-    final code = switch (status) {
-      401 => 'unauthorized',
-      403 => 'forbidden_or_ineligible',
-      429 => 'rate_limited',
-      422 => 'invalid_request',
-      >= 500 => 'server_error',
-      _ => 'http_error',
-    };
+    final normalized = body.toLowerCase();
+    final code = status == 403 && (normalized.contains('unusual activity') || normalized.contains('unusual_activity'))
+        ? 'unusual_activity'
+        : switch (status) {
+            401 => 'unauthorized',
+            403 => 'forbidden_or_ineligible',
+            429 => 'rate_limited',
+            422 => 'invalid_request',
+            >= 500 => 'server_error',
+            _ => 'http_error',
+          };
     return ChatGptAnonHttpException(status, code, body.substring(0, body.length.clamp(0, 300).toInt()));
   }
 
