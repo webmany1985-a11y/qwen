@@ -180,3 +180,9 @@ Do not resume SIWC as the main route or start Gemini, Qwen Chat, Claude, DeepSee
 - Earlier CI run `49210678805` on SHA `e6820731a834496af32a17511e503a4ceb7ae4b4` is still in progress at Kotlin compile step 17 and predates the latest Dart/interface fixes.
 - Current-source runtime-only trigger commit `dfddfa6e45e36187aabcf1b2438610849273c1cf`; CI run pending.
 - No live generation, APK packaging, or device validation.
+
+## Active transport decision update — 2026-12-14
+
+The earlier WebView pause condition has been met by the route audit. Current third-party technical evidence distinguishes mobile Anonymous (requires Play Integrity) from browser guest routes (Cloudflare/Sentinel/Turnstile checks). DSH will not spoof app identity or reproduce challenge/proof-token solvers.
+
+The already-isolated official ChatGPT guest WebView is now the active transport inside Anonymous, not a separate provider or goal. The local OpenAI-compatible provider routes the ordinary DSH composer through the visible guest page. The driver forwards incremental DOM text, supports manual checks, stop/cancellation and DSH-session-to-conversation URL mapping. Only the `auto` alias is exposed; structured quota is unavailable; tools/multimodal are not supported; session URLs are process-local with full DSH history fallback if a URL cannot be restored. Live Android generation remains unconfirmed until device validation.
