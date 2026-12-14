@@ -273,7 +273,7 @@ class ChatGptAnonProtocol {
         final role = author is Map ? author['role'] : null;
         final content = message['content'];
         final parts = content is Map ? content['parts'] : null;
-        final text = parts is List ? parts.whereType<String>().join() : '';
+        final text = parts is List ? stripPuaMarkers(parts.whereType<String>().join()) : '';
         if ((role == 'user' || role == 'assistant') && text.trim().isNotEmpty) {
           final metadata = message['metadata'];
           final contentReferences = metadata is Map ? metadata['content_references'] : null;
