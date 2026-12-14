@@ -685,6 +685,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     var actualModel = model;
     var finishReason = 'stop';
     var citations = <ChatGptAnonCitation>[];
+    var sessionStateCommitted = false;
     _activeRequests++;
     notifyListeners();
     unawaited(response.done.then<void>((_) {}, onError: (Object _) {
@@ -732,16 +733,18 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         if (event.actualModel != null) actualModel = event.actualModel!;
         if (event.finishReason != null) finishReason = event.finishReason!;
         if (event.isReset) {
-          if (output.isNotEmpty) throw const ChatGptAnonProtocolException('response_rewritten', 'upstream rewrote already-streamed text; OpenAI deltas cannot retract prior tokens');
+          if (streamMode && !jsonMode && output.isNotEmpty) {
+            throw const ChatGptAnonProtocolException('response_rewritten', 'upstream rewrote already-streamed text; OpenAI deltas cannot retract prior tokens');
+          }
           output = event.text;
-          if (streamMode && output.isNotEmpty) {
+          if (streamMode && !jsonMode && output.isNotEmpty) {
             await beginStream();
             response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': output})));
             await response.flush();
           }
         } else if (event.text.isNotEmpty) {
           output += event.text;
-          if (streamMode) {
+          if (streamMode && !jsonMode) {
             await beginStream();
             response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': event.text})));
             await response.flush();
@@ -749,7 +752,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         }
       }
       if (output.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'ChatGPT anonymous returned no assistant text');
-      final citationSuffix = ChatGptAnonProtocol.formatCitations(citations);
+      final citationSuffix = jsonMode ? '' : ChatGptAnonProtocol.formatCitations(citations);
       if (citationSuffix.isNotEmpty) {
         output += citationSuffix;
         if (streamMode) {
@@ -768,7 +771,17 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         session.jsonModeUsed = jsonMode;
         await _persistSessionState(session, rawSessionId, deviceId);
       }
+      // The upstream turn is committed even if local JSON decoding later fails.
+      sessionStateCommitted = true;
+      if (jsonMode) output = ChatGptAnonProtocol.decodeJsonReply(output);
       if (streamMode) {
+        if (jsonMode) {
+          await beginStream();
+          response.write(ChatGptAnonProtocol.sseFrame(
+            ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': output}),
+          ));
+          await response.flush();
+        }
         response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: const {}, finishReason: finishReason)));
         response.write('data: [DONE]\n\n');
         await response.close();
@@ -780,7 +793,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       _hasGenerationError = false;
       _error = null;
     } catch (error) {
-      if (session != null) {
+      if (session != null && !sessionStateCommitted) {
         session.conversationId = previousConversationId;
         session.parentMessageId = previousParentMessageId;
         session.jsonModeUsed = previousJsonModeUsed;
