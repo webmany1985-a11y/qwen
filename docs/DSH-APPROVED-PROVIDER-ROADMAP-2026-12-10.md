@@ -71,3 +71,11 @@ Gateway должен стандартизировать как минимум: s
 Не начинать Gemini, Qwen Chat, Claude, DeepSeek или Gateway, пока ChatGPT Anonymous не закрыт по критериям реальной генерации и интеграции в обычный чат. Codex не использовать вместо ChatGPT и его квоту не расходовать.
 
 При каждом продолжении сначала сверять это уточнение, checkpoint, Anonymous PROGRESS и session ledger. Если техническая гипотеза или найденный файл уводит работу в сторону, остановиться и сопоставить следующий шаг с этой целью. Это уточнение — действующая цель владельца и имеет приоритет над более ранними SIWC/WebView формулировками.
+
+## 2026-12-14 — Evidence-based Anonymous transport update
+
+The earlier pause on WebView development was conditional, not permanent. The condition has now been met by the route audit: third-party technical evidence says the mobile anonymous conversation route requires Google Play Integrity hardware attestation, while direct web guest clients rely on Cloudflare/Sentinel/Turnstile/proof-of-work handling. DSH will not forge app identity or reproduce challenge solvers.
+
+**The active Anonymous transport is now the official ChatGPT guest page inside the already-isolated Android WebView profile.** This remains part of ChatGPT Anonymous, not a separate provider or a change of project goal. The page handles its own checks; any visible check is completed manually by the user. DSH sends prompts through the visible composer and receives DOM-observed incremental answer text, with conversation URLs mapped to ordinary DSH sessions.
+
+Expose only the honest `auto` alias until the page's actual model selector is verified. Do not copy the unrelated mobile model catalogue. Structured guest quota is currently unavailable and must be reported as unknown/unavailable. Continue validating session continuity, cancellation, page readiness and actual Android generation. Do not use Cloudflare/Turnstile/Sentinel solvers, fake tokens, fake Play Integrity or private upstream HTTP routes.
