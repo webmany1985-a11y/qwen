@@ -1005,3 +1005,10 @@ Ledger append 364b420816e8e4b683683a3ba6daf584e49a685b; checkpoint append 8e08b3
 Inspected etrnkz/chatgpt-unofficial-api at commit b4dff161b8d81160d2f37c77d8e3b9c45b6ac4b7. Its mobile source (blob 3dd179ae22abadcfe8e9a63758c25e4ad6a471fa) explicitly documents that anonymous mobile conversation requires Google Play Integrity hardware attestation and 403 unusual activity means rejection. Its README (blob bbd09cafa490a1da1148a91f7570bca16171baed) recommends the Web backend for unauthenticated use. That web client (blob e1c336882e95af8f1e471043b06e618b37655e5c) depends on CFBypass, PoW/MWeb PoW and TurnstileVM; Sentinel source (blob 8ed88e3c5463367e4debcbeaef2b1ebdd593efa6) implements prepare/finalize and PoW. Not a no-challenge alternative; no code copied.
 
 Ledger append 5d77d2ee8a65e849f3c751015064f84fe1873fd1; checkpoint append 1865d175ffa17b015cf49f69c064c27065d101a1.
+
+
+## 2026-12-14 — Maven mirror fix confirmed at dependency-resolution stage
+
+Current run 49281623545, job 151625644286, SHA f33223b4a75dbb1f6cf69296c71af1495dcdd9a1. Live Gradle logs show kotlin-gradle-plugin 1.8.22 POM/module/JAR downloaded from maven.aliyun.com/repository/central; no Maven Central HTTP 429 in current logs. Kotlin 2.3.0 artifacts also resolve from the mirror. This confirms the buildscript mirror injection reaches project buildscript classpaths and fixes the dependency-resolution failure. Android Kotlin compile remains in progress; Dart analyzer has not run yet; no artifact yet. APK steps remain excluded.
+
+Ledger append 1d73095e625b3fbc90f7e4a2d006a49569b5547f; checkpoint append fdeea8a49835c29e8d990c37faa2b26245278a69.
