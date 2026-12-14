@@ -106,6 +106,22 @@ void main() {
       );
     });
 
+    test('text attachments are formatted with bounded text-only content', () {
+      expect(ChatGptAnonProtocol.formatTextAttachments([
+        {'name': 'notes.txt', 'content': 'first line\nsecond line'},
+        {'name': 'brief.md', 'content': '# Summary'},
+      ]), '[Attached file 1]:\nnotes.txt\nfirst line\nsecond line\n\n[Attached file 2]:\nbrief.md\n# Summary');
+      expect(ChatGptAnonProtocol.formatTextAttachments(null), '');
+      expect(
+        () => ChatGptAnonProtocol.formatTextAttachments([{'name': 'image.png', 'content': ''}]),
+        throwsFormatException,
+      );
+      expect(
+        () => ChatGptAnonProtocol.formatTextAttachments([{'name': 'missing content'}]),
+        throwsFormatException,
+      );
+    });
+
     test('JSON reply extraction strips fences and surrounding prose', () {
       expect(
         ChatGptAnonProtocol.extractJsonReply('Result:\n```json\n{"ok":true,"count":2}\n```'),
