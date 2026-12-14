@@ -3528,3 +3528,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49278673159` on SHA `db6528d1f9958897bd1a137a69110672b2edf2bc` remains in progress at Kotlin compile at last poll; it predates the test corrections and Maven mirror injection, so it cannot validate this recovery.
 - No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes. Current corrected tests and workflow mirror change are not yet CI-verified.
 - Next: append this triage to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on the corrected latest HEAD, verify the two Flutter failures are gone and that Kotlin 1.8.22 resolves through a mirror; then inspect ARM64 runtime, auth smoke and artifacts.
+
+
+
+## 2026-12-14 — Finalized Maven mirror scope and queued exact workflow validation
+
+- Reviewed the init-script change against Gradle repository policy. The first fix injected mirrors into both `project.buildscript.repositories` and `project.repositories`; the latter can conflict with settings-level repository modes such as `FAIL_ON_PROJECT_REPOS` and is unnecessary for the observed failure, which was specifically the Flutter plugin buildscript classpath.
+- Removed only the `project.repositories` injection. The final workflow keeps settings-level mirrors for normal dependencies and injects mirrors into each project's `buildscript.repositories` via `gradle.beforeProject` before plugin build scripts. Final workflow commit `4326c382dca838f7a3f9d9d59a904f67f63394f3`, blob `c8413abc35853a852ec0132f22123627fb89591c`.
+- The marker run `49279883629` is on pre-follow-up SHA `2e0ae5b46cb157c3059d7c1242d7a797324e08ec`; it includes the initial mirror injection (including the now-removed project-level block) and the corrected tests. At last poll it was still in Android Kotlin compile, job `151619637062`, with no failed steps and no artifacts yet. It cannot validate the final workflow file.
+- Current branch HEAD after final mirror scope adjustment is `4326c382dca838f7a3f9d9d59a904f67f63394f3`. A new marker run is required on a later docs HEAD. The final run must prove both the test fixes and the buildscript-only mirror adjustment.
+- No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes.
