@@ -799,3 +799,20 @@ Failure recorded: initial history-client patch `e9b415bcf18213c5b071d0b925376579
 No live upstream request, conversation fetch, generation prompt, challenge attempt or quota-consuming call was made. This history feature is covered only by mock tests and does not prove that the real endpoint accepts DSH. Existing legacy generation 403 remains unresolved. The current run `49272437921` validates the prior exact SHA `598aa6aafb242239308ac04cdae5f93dfcf80af2`, not these later history/JSON changes.
 
 This update carries `anon-reference-transport-ci` to validate the current implementation HEAD. APK/NDK/signing/package/release remain excluded.
+
+
+
+## 2026-12-14 — Citation/title parity audit and rollback fix
+
+Continued implementation from the `lordmacu/chatgpt_free` reference while preserving the direct DSH client and honest DSH identity:
+
+- Reviewed the reference session and turn parser for title_generation, conversation cursor, citations, history, and JSON mode. Citation metadata comes from assistant `metadata.content_references`; generated title events update the title only for a successfully completed turn.
+- Fixed a DSH state bug found during this audit: failed turns previously restored conversation ID, parent message ID and JSON-mode state but left a title received from the partial stream in memory. The runtime now snapshots and restores `previousTitle` in the same rollback path. Runtime commit `34b3dd3f5b45d043e5a979e42e67da19a36eafb1`.
+- Added integration regression for a confirmed title followed by an interrupted turn that emits a different title; history must still return the confirmed title. Test commit `6b8c32f041a6faf34346a65059c854d67bac8b38`.
+- Hardened control-event parsing: ignore empty conversation IDs and empty/whitespace-only titles, trim accepted titles. Client commit `3fc7f72567b8c505b3f09b6b4bfb65f6ebb3c2e4`; protocol regression commit `ea412315445df8cdfff693614d50ce21496fb35f`.
+- Extended runtime restart test to prove the generated title persists and is returned from `GET /v1/chat/history` when upstream history omits it. Test commit `a3f8805c8282d2c5a3486ca67290325928396fc5`.
+- Existing citation implementation on branch validates source URLs as HTTP/HTTPS, deduplicates them, and appends them to final DSH replies. Existing source commits: `d94ed39a3c5ff18f9feae51fcf800c3401518648`, `3f7695bf8c5ca775af13a634cd745819e59ad2b2`, `728ad073a20839dd12bf7cfd7f4b9ea85e592034`; tests: `7b684ad020b440ee6a9f47a5b39a7ef53fa416c1`, `a552a4a771bee404bcc9ffd2c097613d14121937`, `10f543373c40c5bd3d4c54ec571d3ea7b423f680`. Generated title persistence was added in `5d99be5b5a4c93200b35c75987567c348091e8dd`.
+- Source/test readback verified current blobs: client `6bdf6840fe35dd95e367eae637defad802de44b9`; runtime `1822a7d0110c142f02e08ce19fed4f5bfba9892f`; protocol `a21830d835f15925f2e121dff3cfef74055e52e3`; protocol tests `673e9080af6b3b43c77e66c3dda9550c29ca5d42`; runtime tests `82ba6e6a2530814c49af6c3a9b2ef8c4e7c25fa1`.
+- CI run `49273586900` on older marker SHA `12b9446052125eb4a8fccda906e17be3da4ebbcc` remains `in_progress` at Kotlin compile at last poll; it predates citation/title and rollback changes. It is not validation for current code. Earlier successful `49262554123` predates the history/JSON/citation/title work.
+- No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. Current source behavior is mock-tested only; actual Anonymous inference remains unproven.
+- The append-only ledger was updated in commit `76f78e1be878ccf385fcdd707646a6c4bc5bd0a9`; checkpoint append in `158e3cb97f2fd635531e188a396e117c30ac40fb`. This progress update carries the `anon-reference-transport-ci` marker to request an exact-current-HEAD run; APK packaging/signing/release must remain skipped.
