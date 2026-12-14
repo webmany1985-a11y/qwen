@@ -1317,3 +1317,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - В `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime_test.dart` удалён избыточный cast `request as http.Request`; callback MockClient уже принимает `http.Request`. Изменение выполнено отдельным commit `12051ac5c4149f03e9bf002dff546b19cae21fec`. Источник повторно перечитан после записи.
 - Следующий шаг: запустить runtime-only workflow на HEAD после этого изменения и проверить, исчез ли analyzer warning и каков итог Dart analyzer. Не считать исправление подтверждённым до нового CI.
 - Android-host requirements probe остаётся не выполненным на устройстве: текущий CI не является настоящим DSH Android app process. APK не собирался/не устанавливался; live request, prompt и quota не использовались.
+
+
+## 2026-12-14 — Runtime-only CI повторно запущен после analyzer fix
+
+- После удаления единственного analyzer warning создан push-triggered workflow run **49388863092** (run 1380) на точном SHA `168ddfca2a6920e2aa96e189d012f2f51c3f18fa`, message `docs(dsh): record analyzer fix and rerun runtime checks [runtime-only]`.
+- На последней проверке run находится в `in_progress`; шаги восстановления patchset, Flutter setup/dependencies, ARB/XML validation и Gradle setup завершены успешно; активен `Compile Android Kotlin sources (no APK packaging)`. Failed steps пока не зарегистрированы.
+- Попытка получить live job log до завершения вернула GitHub API 404 BlobNotFound; это ограничение выдачи логов для текущего активного job, не ошибка сборки. Проверка статуса выполняется через GitHub Actions job summaries.
+- Результат analyzer после удаления cast ещё не получен. Не объявлять CI зелёным до завершения run 49388863092.
+- APK packaging/build/upload не запрашивались; реальный Android-host requirements probe и установка на телефон не выполнялись.
