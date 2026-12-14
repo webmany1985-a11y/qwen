@@ -305,7 +305,7 @@ void main() {
       expect(request.url.path, '/backend-anon/language-learning-block/translate');
       translationDeviceId = request.headers['OAI-Device-Id'];
       expect(translationDeviceId, isNotEmpty);
-      expect(translationDeviceId, isNot(catalogueDeviceId));
+      expect(translationDeviceId, catalogueDeviceId);
       expect(request.headers['X-OpenAI-Target-Path'], '/backend-anon/language-learning-block/translate');
       expect(jsonDecode(request.body), {
         'text': 'Guten Morgen',
@@ -330,7 +330,9 @@ void main() {
       );
       expect(response.statusCode, HttpStatus.ok);
       expect(jsonDecode(response.body), {'translation': 'Good morning'});
-      expect(translationDeviceId, isNot(catalogueDeviceId));
+      expect(translationDeviceId, catalogueDeviceId);
+      final preferences = await SharedPreferences.getInstance();
+      expect(translationDeviceId, isNot(preferences.getString('chatgpt_anon_device_id')));
     } finally {
       await _stopHarness(harness);
     }
