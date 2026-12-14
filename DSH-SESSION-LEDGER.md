@@ -3548,3 +3548,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Documented this distinction in README commit `d799a1e8c42d2b40e22be394280c2b85f6849beb`, blob `0354acd892237a5f2481207cd609f082c24ca6c3`.
 - Current source/workflow CI run `49280381909` targets source/workflow HEAD `f9269651f7a9d094a2a2070482c949a4a3bebffc`; README-only clarification does not change compiled source or workflow. Run remains in progress at Flutter setup at last poll; use its exact SHA for validation.
 - No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes.
+
+
+
+## 2026-12-14 — Extended model catalogue and restored history metadata
+
+- The reference model object already exposed reasoning type, enabled tools, inference availability/reason and context window. These fields were shown in the DSH diagnostics page; the authenticated `GET /v1/models` response now exposes the same optional metadata as additional fields while preserving the OpenAI list envelope.
+- Protocol implementation commit `c28805d075c5592e5fb71b17701f5f9b9a2f0556`, blob `5fc013d686b9585751ecef677b63a05a0ce76b56`; regression commit `4d88560e948f04f44c766ee36d6cb204323309da`, test blob `895354f8e10cf9b548f680d80b4889cf5f2e1101`.
+- Restored assistant history messages now retain their model slug and normalized finish reason in addition to validated citations. Protocol implementation commit `14b62d29661dc52d7776052bab2ca556984db217`, blob `8c9296e24d4ded5c937fecc17359869f628eb862`; history regression commit `e112f70bd9f08df3cf4816c5c186bad3fbe3ae55`, test blob `fb77d7db032e5c8b5fcf5993231da3edb2997d0c`.
+- README updated with these response fields in commit `0891dc39e41d72f102feebba8857b7a51e51781e`, blob `4f3d5e3c8c0a46f2246ec56fad05a75a8f1d29b3`.
+- Current exact source/workflow CI run `49280381909` targets SHA `f9269651f7a9d094a2a2070482c949a4a3bebffc`; these model/history source changes occurred afterward and require a new exact-HEAD run. The prior run was still at Kotlin compile at last poll.
+- No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes.
