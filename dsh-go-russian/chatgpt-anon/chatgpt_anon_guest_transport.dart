@@ -85,7 +85,15 @@ class ChatGptAnonGuestTransport {
         if (aborted) {
           throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled');
         }
-        final message = _decodeBridgeMessage(iterator.current);
+        final rawEvent = iterator.current;
+        final eventType = rawEvent['type'];
+        if (eventType == 'pageError' || eventType == 'httpError' || eventType == 'sslError' || eventType == 'rendererGone') {
+          throw ChatGptAnonProtocolException(
+            'guest_page_${eventType.toString()}',
+            rawEvent['description']?.toString() ?? 'The ChatGPT guest page failed during generation.',
+          );
+        }
+        final message = _decodeBridgeMessage(rawEvent);
         if (message == null || message['requestId'] != requestId) continue;
 
         switch (message['type']) {
