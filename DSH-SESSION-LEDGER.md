@@ -3078,3 +3078,11 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Older APK run `49169473065` predates the WebView transport and current Anonymous-only source; it is not current.
 - No approved APK has been packaged from the current Anonymous-only code. Packaging remains off until the direct Anonymous route is verified and runtime tests pass.
 - Plan version 2.7 commit `fd892cd0f9676d94a5703448aa78ee2304cb2163`; README commit `414953cd3360e615ebb9566c31076339d2a8f1f1`; checkpoint commit `06ba6a3e1665cfba67034d90fc57decd6d485d40`.
+
+
+## 2026-12-14 — Model-filter Flutter tests passed on runtime-only run
+
+- Rechecked run `49249201591`, job `151514698886`, source SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`. Step 17 Android Kotlin compile SUCCESS; step 18 Antigravity metadata contract SUCCESS; steps 21 and 23 Node 22/24 OAuth regressions SUCCESS; step 24 unified provider diagnostics SUCCESS; step 25 Anonymous session-header seam SUCCESS; step 26 Anonymous bridge protocol/integration compile tests SUCCESS; step 32 Russian localization SUCCESS.
+- The model-version filter tests are in step 26 and therefore passed on SHA `f862fdb...`. Run had progressed to step 34 Upload integrated source tree; ARM64 runtime build and remaining upgrade/auth-bridge checks were still pending. Do not mark the entire run complete yet.
+- Later code SHAs with unusual-activity error mapping/runtime message are in runs `49249361374`, `49249469368`, `49249876518`; all were still at Android Gradle compile at the same check. Their terminal results are needed to validate those changes.
+- Updated plan v2.8 commit `c5a06ab3c87c0fb89ab521984149e8ef0ab6b5f1`.
