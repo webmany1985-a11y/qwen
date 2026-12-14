@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.5  
+**Версия:** 2.6  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -263,3 +263,13 @@
 - Текущий статус Stage C: legacy Android conversation route подтверждённо блокирует inference как unusual activity даже после build ID/cookies/init; новый `backend-anon/f` требует `force_login=true` и обязательные PoW/Turnstile/`so`; MWeb no-context prepare выдаёт conduit token, но no-prompt updates дают HTTP 409, а требования также включают challenge gates. Ни один маршрут пока не вернул реальный ответ ChatGPT. Это подтверждённый блокер трёх проверенных вариантов, но не доказательство отсутствия всех возможных Anonymous маршрутов.
 - Runtime-only CI: run `49248895940` failed before compilation because Maven Central returned HTTP 429 for Gradle Kotlin DSL plugin marker `6.4.2`; no source diagnostic. Retries `49249201591` (SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`) and `49249361374` (SHA `4fe20f7e8c3675414bbbfad7dce49c6e25600232`) were in progress at Gradle compile; check exact terminal results. APK packaging remains intentionally skipped.
 - Следующий шаг: дождаться CI на точном HEAD, затем исследовать оставшиеся direct Anonymous варианты без challenge solving, WebView, browser identity spoofing, proxy rotation или SIWC. Не повторять legacy generation POST в неизменном виде. Не собирать APK, пока не найден подтверждённый transport.
+
+
+## 2026-12-14 — Web-host legacy endpoint also refuses Anonymous
+
+- Direct diagnostics run `49249674280`, source SHA `f1658dbfb45690aa567218a2c32b58b2d1fabd87`, SUCCESS. On `chatgpt.com`: landing GET 200, legacy `POST /backend-anon/conversation/init` 200; no-message `POST /backend-anon/conversation` returned HTTP 403 `application/json` both without cookies and with server-issued cookies. The same 403 was independently reproduced against `android.chat.openai.com` using exact client headers and on the physical phone. This excludes the web-host legacy route as an obvious alternate.
+- The current direct diagnostics run also confirms: current and legacy model catalogues return 200; exact legacy client headers still include enabled versions `gpt-6` and `auto`; legacy `conversation/init` returns 200; cookie persistence does not clear the 403.
+- Source error mapping now distinguishes 403 bodies containing `Unusual activity` as `unusual_activity`; runtime surfaces that as an upstream unusual-activity restriction, separate from local DSH quota/transport failure. Client/test commit `4fe20f7e8c3675414bbbfad7dce49c6e25600232`; runtime message/test commit `e1a5809d3a5c0e8fd78f4c251787a769756f17db`.
+- Corrected model availability uses `versions.enabled/slugs`; current live enabled slugs are `gpt-6` and `auto`. The top-level `enable_infer=false` flag is retained as raw metadata and is not used as a model-picker gate.
+- Runtime-only runs `49249201591`, `49249361374`, `49249469368` and the latest run for commit `e1a5809` were still in progress at Android Gradle compile when last checked. Run `49248895940` failed before compilation due Maven Central 429. Do not claim the corrected source tests passed until a terminal SUCCESS on a SHA containing the client/test/runtime commits.
+- No real ChatGPT answer, no APK, no device changes. Current confirmed blocker remains upstream Anonymous access: legacy routes return 403 unusual activity; new `backend-anon/f` and MWeb requirements say force login and require PoW/Turnstile/`so`. This is not a proven chat-quota exhaustion.
