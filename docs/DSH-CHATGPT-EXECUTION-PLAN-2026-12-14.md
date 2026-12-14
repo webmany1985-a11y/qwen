@@ -337,3 +337,16 @@ Status: DEFERRED BACKUP CANDIDATE — not active, not implemented, not validated
 - Exact diff reviewed: only the unused field and its assignments were removed. No transport, session, model, UI, or error behavior was changed.
 - Validation still required: a fresh runtime-only workflow on f629f2d24f1722afd86011c54e63bf8a2f87f1b2 must pass Dart analysis and downstream ARM64 runtime/auth-bridge checks. No successful CI run for this correction has been observed yet.
 - Earlier exact run 49300472506 on SHA 90ee94af517ace225a460dabfd6b90c1d2b608d9 remained in Android Kotlin source compilation at the latest poll; it does not contain this correction. Runs 49300452508 and 49300060871 are older SHAs and do not validate it.
+
+
+## 2026-12-14 — CI recheck after Anonymous fixes (runs 49300060871–49300472506)
+
+Confirmed run states on final source candidate SHA 90ee94af517ace225a460dabfd6b90c1d2b608d9:
+- Run 49300472506 / job 151691147736: FAILED at step 18, Android dependency/asset merge. Exact Gradle failure: :app:mergeArm64DebugAssets could not resolve org.bouncycastle:bcutil-jdk15to18:[1.81,1.82) required by org.bouncycastle:bcpkix-jdk15to18:1.81 because Maven Central metadata request returned HTTP 429 Too Many Requests. This is a dependency-repository rate-limit failure; it does not establish a Kotlin source defect. Build stopped after 7m30s; no APK packaging occurred.
+- Run 49300452508 / job 151691076604: FAILED at step 28, Analyze ChatGPT anonymous bridge source and tests. Log reports 54 analyzer issues and exit code 2; the exact mix includes info-level lint findings such as avoid_relative_lib_imports and use_super_parameters. Need inspect full analyzer output and separate pre-existing repository policy from new-code findings before changing source.
+- Run 49300274846 / job 151690451134: same analyzer step failure (54 issues, exit 2).
+- Run 49300060871 / job 151689706077: FAILED at step 27, ChatGPT Anonymous bridge protocol/integration compile tests. Exact failing test assertion has not yet been isolated in this note; inspect full test log before any source changes.
+
+Interpretation: current final-source CI is not green. The newest run was blocked by Maven Central HTTP 429 during dependency resolution, before later runtime/test steps could provide complete coverage. Earlier candidate runs independently expose analyzer and protocol-test failures; do not conflate these with the network rate limit. No source fix is justified until exact analyzer/test diagnostics are isolated. No APK, device test, or real ChatGPT generation is confirmed.
+
+Next actions: inspect exact step 27 protocol-test failure; compare analyzer findings against baseline and active project lint policy; then rerun the runtime-only workflow with a controlled dependency mirror/retry strategy for the Maven 429, without modifying app dependency versions merely to mask repository throttling. Continue direct Anonymous transport research separately.
