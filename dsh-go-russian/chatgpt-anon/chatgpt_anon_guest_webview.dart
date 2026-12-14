@@ -153,7 +153,11 @@ class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWe
             final message = jsonDecode(raw);
             if (message is Map) {
               final messageType = message['type']?.toString() ?? '';
-              if (messageType == 'driverReady') status.setStatus('driver-ready');
+              if (messageType == 'driverReady') {
+                final challenge = message['challenge'] == true;
+                status.setStatus(challenge ? 'needs-interaction' : (message['ready'] == true ? 'ready' : 'page-loaded'));
+                if (challenge) ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true);
+              }
               if (messageType == 'driverStatus') {
                 final challenge = message['challenge'] == true;
                 status.setStatus(challenge ? 'needs-interaction' : (message['ready'] == true ? 'ready' : 'page-loaded'));
