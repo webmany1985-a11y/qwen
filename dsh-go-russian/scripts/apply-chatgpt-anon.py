@@ -16,8 +16,6 @@ copies = {
     'chatgpt_anon_protocol.dart': app / 'lib/providers/chatgpt_anon_protocol.dart',
     'chatgpt_anon_client.dart': app / 'lib/providers/chatgpt_anon_client.dart',
     'chatgpt_anon_runtime.dart': app / 'lib/providers/chatgpt_anon_runtime.dart',
-    'chatgpt_anon_guest_webview.dart': app / 'lib/providers/chatgpt_anon_guest_webview.dart',
-    'chatgpt_anon_guest_transport.dart': app / 'lib/providers/chatgpt_anon_guest_transport.dart',
     'chatgpt_anon_page.dart': app / 'lib/ui/providers/chatgpt_anon_page.dart',
     'chatgpt_anon_protocol_test.dart': app / 'test/providers/chatgpt_anon_protocol_test.dart',
     'chatgpt_anon_runtime_test.dart': app / 'test/providers/chatgpt_anon_runtime_test.dart',
@@ -64,48 +62,34 @@ if 'lib/chatgpt-anon-session-header.js' not in package_text:
     package_text = package_text.replace(package_anchor, package_anchor + package_entry, 1)
 bridge_package.write_text(package_text, encoding='utf-8')
 
-guest_driver_source = source / 'guest_web_driver.js'
-guest_driver_target = app / 'assets/chatgpt_anon_guest_driver.js'
-if not guest_driver_source.is_file():
-    raise SystemExit(f'missing guest browser driver source: {guest_driver_source}')
-guest_driver_target.parent.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(guest_driver_source, guest_driver_target)
+# Remove artifacts left by the previously installed experimental WebView path.
+# Anonymous uses the direct HTTP client; these files must not remain in the DSH build.
+stale_webview_files = [
+    app / 'lib/providers/chatgpt_anon_guest_webview.dart',
+    app / 'lib/providers/chatgpt_anon_guest_transport.dart',
+    app / 'assets/chatgpt_anon_guest_driver.js',
+    app / 'android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/chatgpt/ChatGptGuestWebViewPlugin.kt',
+]
+for stale_file in stale_webview_files:
+    if stale_file.is_file():
+        stale_file.unlink()
+
 pubspec = app / 'pubspec.yaml'
 pubspec_text = pubspec.read_text(encoding='utf-8')
-pubspec_anchor = '    - assets/engine/auth/siwc/\n'
-pubspec_asset = '    - assets/chatgpt_anon_guest_driver.js\n'
-if 'assets/chatgpt_anon_guest_driver.js' not in pubspec_text:
-    if pubspec_anchor not in pubspec_text:
-        raise SystemExit('pubspec.yaml assets anchor changed; refusing unbundled browser driver')
-    pubspec_text = pubspec_text.replace(pubspec_anchor, pubspec_anchor + pubspec_asset, 1)
+pubspec_text = pubspec_text.replace('    - assets/chatgpt_anon_guest_driver.js\n', '')
 pubspec.write_text(pubspec_text, encoding='utf-8')
 
-# Add a dedicated Android WebView with an isolated ChatGPT guest profile.
-webview_source = source / 'android/ChatGptGuestWebViewPlugin.kt'
-webview_target = app / 'android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/chatgpt/ChatGptGuestWebViewPlugin.kt'
-if not webview_source.is_file():
-    raise SystemExit(f'missing Android guest WebView source: {webview_source}')
-webview_target.parent.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(webview_source, webview_target)
 engine_entry = app / 'android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt'
-engine_text = engine_entry.read_text(encoding='utf-8')
-engine_import_anchor = 'import io.github.ccch1mneyyy.dsh_app.voice.VoicePlugin\n'
-engine_import = 'import io.github.ccch1mneyyy.dsh_app.chatgpt.ChatGptGuestWebViewPlugin\n'
-if 'import io.github.ccch1mneyyy.dsh_app.chatgpt.ChatGptGuestWebViewPlugin' not in engine_text:
-    if engine_import_anchor not in engine_text:
-        raise SystemExit('DshFlutterEngine import anchor changed; refusing partial guest WebView registration')
-    engine_text = engine_text.replace(engine_import_anchor, engine_import_anchor + engine_import, 1)
-engine_plugin_anchor = '            engine.plugins.add(VoicePlugin())\n'
-engine_plugin = '            engine.plugins.add(ChatGptGuestWebViewPlugin())\n'
-if 'engine.plugins.add(ChatGptGuestWebViewPlugin())' not in engine_text:
-    if engine_plugin_anchor not in engine_text:
-        raise SystemExit('DshFlutterEngine plugin anchor changed; refusing unregistered guest WebView')
-    engine_text = engine_text.replace(engine_plugin_anchor, engine_plugin_anchor + engine_plugin, 1)
-engine_entry.write_text(engine_text, encoding='utf-8')
+if engine_entry.is_file():
+    engine_text = engine_entry.read_text(encoding='utf-8')
+    engine_text = engine_text.replace('import io.github.ccch1mneyyy.dsh_app.chatgpt.ChatGptGuestWebViewPlugin\n', '')
+    engine_text = engine_text.replace('            engine.plugins.add(ChatGptGuestWebViewPlugin())\n', '')
+    engine_entry.write_text(engine_text, encoding='utf-8')
 
-# Keep the loopback route alive from app startup, not only after opening Providers.
 app_entry = app / 'lib/app.dart'
-app_text = app_entry.read_text()
+app_text = app_entry.read_text(encoding='utf-8')
+app_text = app_text.replace("import 'providers/chatgpt_anon_guest_webview.dart';\n", '')
+app_text = app_text.replace('                  const ChatGptAnonGuestWebViewHost(),\n', '')
 app_import_anchor = "import 'state/app_info.dart';\n"
 app_import_line = "import 'providers/chatgpt_anon_runtime.dart';\n"
 if "import 'providers/chatgpt_anon_runtime.dart';" not in app_text:
@@ -118,19 +102,7 @@ if 'ref.read(chatGptAnonRuntimeProvider);' not in app_text:
     if startup_anchor not in app_text:
         raise SystemExit('app.dart initState anchor changed; refusing partial integration')
     app_text = app_text.replace(startup_anchor, startup_anchor + startup_line, 1)
-app_guest_import_anchor = "import 'providers/chatgpt_anon_runtime.dart';\n"
-app_guest_import = "import 'providers/chatgpt_anon_guest_webview.dart';\n"
-if 'import \'providers/chatgpt_anon_guest_webview.dart\';' not in app_text:
-    if app_guest_import_anchor not in app_text:
-        raise SystemExit('app.dart guest WebView import anchor changed; refusing partial host registration')
-    app_text = app_text.replace(app_guest_import_anchor, app_guest_import_anchor + app_guest_import, 1)
-stack_anchor = '                  const LaunchLayer(),\n'
-stack_host = '                  const ChatGptAnonGuestWebViewHost(),\n'
-if 'const ChatGptAnonGuestWebViewHost(),' not in app_text:
-    if stack_anchor not in app_text:
-        raise SystemExit('app.dart root Stack anchor changed; refusing unmounted guest WebView host')
-    app_text = app_text.replace(stack_anchor, stack_anchor + stack_host, 1)
-app_entry.write_text(app_text)
+app_entry.write_text(app_text, encoding='utf-8')
 
 page = app / 'lib/ui/providers/providers_page.dart'
 text = page.read_text()
