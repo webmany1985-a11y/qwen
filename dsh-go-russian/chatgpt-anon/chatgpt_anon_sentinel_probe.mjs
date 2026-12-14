@@ -59,7 +59,8 @@ async function main() {
     proof_of_work_present: Boolean(pow),
     turnstile_present: Boolean(turnstile),
     response_keys: parsed && typeof parsed === 'object' ? Object.keys(parsed).sort() : [],
-    body_preview: parsed ? undefined : body.slice(0, 240).replace(/\s+/g, ' '),
+    body_length: body.length,
+    error_code: typeof parsed?.error?.code === 'string' ? parsed.error.code : null,
   }));
   // This is a diagnostic, not an availability assertion. A server-side
   // rejection is recorded and does not trigger retries or further requests.
