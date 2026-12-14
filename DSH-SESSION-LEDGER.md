@@ -3303,3 +3303,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49259154178`, SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b`, includes HTTP 400 client/runtime translation pass-through and their tests; still at Kotlin compile at last poll.
 - Progress trigger commit `7da89619db6fa6a444272b5c2a153238e6509641`, blob `f9d8c5e6bbd58a6116f321b6be53d22123a5e279`, requests exact-HEAD CI for inline limits metadata and HTTP 400 handling; APK packaging remains disabled.
 - No live requests, prompts, challenge-solving, quota use, APK or device operations.
+
+
+
+## 2026-12-14 — Bounded malformed JSON diagnostics CI terminal SUCCESS
+
+- Run `49258369390`, job `151546180331`, exact SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671`, terminal SUCCESS at 2026-12-14T10:02:54Z.
+- Confirmed SUCCESS: Kotlin compile, Node regressions, unified provider diagnostics, Anonymous session-header seam, Flutter protocol/runtime suite (including malformed JSON diagnostic test), localization, integrated source upload, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, host DSH install and real auth-bridge smoke.
+- All live Anonymous probes and all APK/NDK/signing/packaging/hash/upload/release steps SKIPPED. Only artifact: integrated source `16737418911`, size 657,946,388 bytes, digest `sha256:8d4ecc2838849025f70e4ee4a37695a4de0d725a2b23627901ffc6420708f0bd`; no APK.
+- This SHA validates bounded JSON diagnostics but predates HTTP 400 preservation and inline conversation-detail quota metadata. Run `49259154178` on SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` covers HTTP 400 mapping; run `49260166394` on SHA `7da89619db6fa6a444272b5c2a153238e6509641` covers inline quota metadata. Both were still in progress at last poll.
