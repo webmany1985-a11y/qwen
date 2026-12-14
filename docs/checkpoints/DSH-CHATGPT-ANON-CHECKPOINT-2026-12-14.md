@@ -330,3 +330,12 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Run `49245246102` (SHA `e23020bab6662eb1b5c428b273b7428629569e5a`) remained in progress at ARM64 runtime build step 36 on last check; its generation probe was skipped by the Sentinel gate.
 - These runs do not prove live ChatGPT Anonymous generation and do not provide a current APK.
 - Latest plan/progress/README updates are in the active docs. Keep working from `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md` version 2.2. Application client/runtime/installer code remains unchanged from validated baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`.
+
+
+## Checkpoint update — physical Android Anonymous probe (2026-12-14)
+
+- Actual phone network read-only probes confirm the same server gate as CI: direct Sentinel requirements HTTP 200, persona `chatgpt-noauth`, `force_login=true`, PoW/Turnstile/`so` all required; direct no-message conduit prepare HTTP 200.
+- MWeb requirements prepare/finalize HTTP 200 with `force_login=true`; MWeb no-context conversation prepare HTTP 200 with conduit token; MWeb updates after prepare with no prompt/challenge data HTTP 409 empty body. No prompt or challenge response was sent.
+- Legacy Android models GET and `conversation/init` no-prompt POST both HTTP 200 on phone; models: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. This is catalogue/limits only, not inference.
+- Phone tasks: `dsh-anon-direct-http-phone-probe-20261214-0844`, `dsh-anon-mweb-device-updates-token-20261214-0844`, `dsh-anon-legacy-models-init-phone-20261214-0845`. Earlier no-prompt task failed before HTTP due Android shell `printf: Argument list too long`; the later task succeeded.
+- Current plan version 2.3. The actual device check removes the hypothesis that the CI-only network caused the force-login/challenge gate. Continue Stage C without submitting a prompt or solving challenges.
