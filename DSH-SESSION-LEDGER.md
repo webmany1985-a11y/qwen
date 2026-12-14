@@ -3069,3 +3069,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Active plan version 2.6 commit `963843f2871abb91069a4365dc7131e4507eeedd`; README update commit `fcbf1d6227ea2ce2a4520d15353efcd51b543d3d`.
 - Runtime-only CI runs `49249201591`, `49249361374`, `49249469368`, and the run for `e1a5809` were still in progress at Gradle compile at the time of this append. The earlier `49248895940` failed before source compilation due Maven Central HTTP 429. Do not mark the corrected code tests as passed until a terminal SUCCESS on a SHA containing the model filter and unusual-activity mapping.
 - Current technical result: both legacy hosts return 403 unusual activity even after build ID/cookies/init; new `backend-anon/f` and MWeb paths expose force-login and required challenge flags. No working Anonymous inference route found yet. No APK, no device changes, no WebView/SIWC.
+
+
+## 2026-12-14 — Unapproved WebView APK artifact verified
+
+- Fetched terminal status and artifacts for workflow run `49227665600`: completed SUCCESS on rejected WebView source SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`.
+- Artifact `16725788201`, name `dsh-go-1.4.1-russian-arm64-apk`, size `228104388` bytes; integrated source artifact `16724325942`, size `657986057` bytes. Both belong to the unapproved WebView source and must not be installed, distributed, or represented as a current working Anonymous build. Artifacts remain in GitHub; available tools are read-only for artifact management, so no deletion was attempted.
+- Older APK run `49169473065` predates the WebView transport and current Anonymous-only source; it is not current.
+- No approved APK has been packaged from the current Anonymous-only code. Packaging remains off until the direct Anonymous route is verified and runtime tests pass.
+- Plan version 2.7 commit `fd892cd0f9676d94a5703448aa78ee2304cb2163`; README commit `414953cd3360e615ebb9566c31076339d2a8f1f1`; checkpoint commit `06ba6a3e1665cfba67034d90fc57decd6d485d40`.
