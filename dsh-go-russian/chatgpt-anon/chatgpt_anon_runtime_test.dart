@@ -306,7 +306,7 @@ void main() {
       final first = await _send(harness, body: _chatBody(message: 'First DSH turn.'));
       expect(first.statusCode, HttpStatus.ok);
       expect(harness.browser.prompts.last, contains('First DSH turn.'));
-      final firstConversation = harness.browser.currentUrl;
+      final firstConversation = await harness.browser.currentUrl;
 
       final followUp = await _send(harness, body: {
         'model': 'auto',
@@ -319,7 +319,7 @@ void main() {
       });
       expect(followUp.statusCode, HttpStatus.ok);
       expect(harness.browser.prompts.last, 'Continue the same DSH chat.');
-      expect(harness.browser.currentUrl, firstConversation);
+      expect(await harness.browser.currentUrl, firstConversation);
 
       final other = await _send(
         harness,
@@ -329,7 +329,7 @@ void main() {
       expect(other.statusCode, HttpStatus.ok);
       expect(harness.browser.prompts.last, contains('A separate DSH conversation.'));
       expect(harness.browser.loadedUrls.last, 'https://chatgpt.com/');
-      expect(harness.browser.currentUrl, isNot(firstConversation));
+      expect(await harness.browser.currentUrl, isNot(firstConversation));
 
       final returnToFirst = await _send(
         harness,
