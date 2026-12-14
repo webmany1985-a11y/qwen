@@ -42,6 +42,17 @@ class ChatGptAnonFrame {
   final String data;
 }
 
+class ChatGptAnonCitation {
+  const ChatGptAnonCitation({
+    required this.title,
+    required this.url,
+    this.attribution,
+  });
+  final String title;
+  final String url;
+  final String? attribution;
+}
+
 class ChatGptAnonTextDelta {
   const ChatGptAnonTextDelta(
     this.text, {
@@ -51,6 +62,7 @@ class ChatGptAnonTextDelta {
     this.conversationId,
     this.assistantMessageId,
     this.limitsSnapshot,
+    this.citations,
   });
   final String text;
   final bool isReset;
@@ -59,6 +71,7 @@ class ChatGptAnonTextDelta {
   final String? conversationId;
   final String? assistantMessageId;
   final Map<String, dynamic>? limitsSnapshot;
+  final List<ChatGptAnonCitation>? citations;
 }
 
 class ChatGptAnonProtocol {
@@ -145,6 +158,46 @@ class ChatGptAnonProtocol {
       return parts.join();
     }
     throw const FormatException('ChatGPT anonymous bridge currently supports text-only messages');
+  }
+
+  static List<ChatGptAnonCitation> parseCitations(Object? raw) {
+    if (raw is! List) return const [];
+    final citations = <ChatGptAnonCitation>[];
+    for (final reference in raw) {
+      if (reference is! Map || reference['items'] is! List) continue;
+      for (final item in reference['items'] as List) {
+        if (item is! Map || item['url'] is! String) continue;
+        final url = item['url'] as String;
+        final uri = Uri.tryParse(url);
+        if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https') || uri.host.isEmpty) continue;
+        final rawTitle = item['title'];
+        final rawAttribution = item['attribution'];
+        citations.add(ChatGptAnonCitation(
+          title: (rawTitle is String && rawTitle.isNotEmpty ? rawTitle : url)
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim(),
+          url: uri.toString(),
+          attribution: rawAttribution is String
+              ? rawAttribution.replaceAll(RegExp(r'\s+'), ' ').trim()
+              : null,
+        ));
+      }
+    }
+    return List.unmodifiable(citations);
+  }
+
+  static String formatCitations(List<ChatGptAnonCitation> citations) {
+    if (citations.isEmpty) return '';
+    final lines = <String>[];
+    final seen = <String>{};
+    for (final citation in citations) {
+      if (!seen.add(citation.url)) continue;
+      final attribution = citation.attribution == null || citation.attribution!.isEmpty
+          ? ''
+          : ' — ' + citation.attribution!;
+      lines.add('- ' + citation.title + attribution + ': ' + citation.url);
+    }
+    return lines.isEmpty ? '' : '\n\nSources:\n' + lines.join('\n');
   }
 
   /// Parses the anonymous conversation tree into chronological text turns.
