@@ -599,6 +599,14 @@ jobs:
         working-directory: upstream/app
         run: dart run tool/chatgpt_anon_generation_probe.dart
 
+      - name: Probe anonymous ChatGPT sentinel requirements without browser identity
+        if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-sentinel-probe]') }}
+        timeout-minutes: 1
+        working-directory: localization/dsh-go-russian/chatgpt-anon
+        run: |
+          node --check chatgpt_anon_sentinel_probe.mjs
+          node chatgpt_anon_sentinel_probe.mjs
+
       - name: Run Qwen Account OAuth, proxy and AuthBridge tests
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         run: |
