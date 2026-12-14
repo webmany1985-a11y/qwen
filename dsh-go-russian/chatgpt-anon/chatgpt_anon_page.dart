@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/chatgpt_anon_runtime.dart';
-import '../../providers/chatgpt_anon_guest_webview.dart';
 
 class ChatGptAnonPage extends ConsumerStatefulWidget {
   const ChatGptAnonPage({super.key});
@@ -36,8 +35,6 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
   @override
   Widget build(BuildContext context) {
     final runtime = ref.watch(chatGptAnonRuntimeProvider);
-    final guestBrowser = ref.watch(chatGptAnonGuestWebViewControllerProvider);
-    final guestBrowserStatus = ref.watch(chatGptAnonGuestWebViewStatusProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('ChatGPT Anonymous')),
       body: ListView(
@@ -45,51 +42,16 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
         children: [
           Text(runtime.statusLabel, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          const Text('Анонимный маршрут через официальный гостевой интерфейс ChatGPT. DSH не подменяет Android-приложение, Play Integrity или защитные токены. Сейчас доступна одна модель-псевдоним auto; фактическая генерация подтверждается только ответом из обычного чата.'),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Гостевой браузер ChatGPT', style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 6),
-                  Text('Изолированный гостевой профиль — транспорт обычного чата DSH. При первой генерации открывается официальная страница ChatGPT; если появится проверка, окно станет видимым и её нужно пройти вручную. DSH читает ответ из отображаемого чата и передаёт поток в обычный диалог. Закрытые API и поддельные токены не используются.'),
-                  const SizedBox(height: 8),
-                  Text('Статус: $guestBrowserStatus'),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: guestBrowser == null ? null : () => _run(() async {
-                      ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true);
-                      final currentUrl = await guestBrowser.currentUrl;
-                      if (currentUrl == null || currentUrl.isEmpty) {
-                        ref.read(chatGptAnonGuestWebViewStatusProvider.notifier).setStatus('loading');
-                        await guestBrowser.loadGuest();
-                      }
-                    }),
-                    icon: const Icon(Icons.open_in_browser),
-                    label: const Text('Открыть гостевую страницу'),
-                  ),
-                  TextButton(
-                    onPressed: guestBrowser == null ? null : () => _run(() async {
-                      await runtime.clearGuestProfile();
-                    }),
-                    child: const Text('Очистить только гостевой профиль'),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const Text('Отдельный анонимный маршрут ChatGPT. Он использует собственный DSH device id и не подменяет официальное Android-приложение или Play Integrity. Подключение подтверждает только каталог моделей; доступность генерации показывается отдельно после успешного ответа.'),
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _busy ? null : () => _run(runtime.providerEnabled ? runtime.disableProvider : runtime.enableProvider),
             child: Text(runtime.providerEnabled ? 'Отключить провайдер' : 'Подключить к DSH'),
           ),
           const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text('Квота гостевого веб-маршрута не предоставляется в структурированном виде.'),
+          OutlinedButton(
+            onPressed: _busy || !runtime.isActive ? null : () => _run(runtime.refreshLimits),
+            child: const Text('Обновить лимиты'),
           ),
           if (_busy || runtime.isStarting) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
           if (runtime.error case final error? when error.isNotEmpty) ...[
@@ -105,7 +67,17 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
               subtitle: Text(model.id),
               trailing: model.contextWindow == null ? null : Text(model.contextWindow.toString()),
             ),
-
+          if (runtime.limitsSnapshot case final limits?) ...[
+            const SizedBox(height: 12),
+            Text('Лимиты', style: Theme.of(context).textTheme.titleSmall),
+            for (final row in (limits['limits_progress'] is List ? limits['limits_progress'] as List : const []))
+              if (row is Map)
+                ListTile(
+                  dense: true,
+                  title: Text(row['feature_name']?.toString() ?? 'feature'),
+                  subtitle: Text('Осталось: ' + (row['remaining']?.toString() ?? 'не сообщено') + ' · Сброс: ' + (row['reset_after']?.toString() ?? 'не сообщён')),
+                ),
+          ],
           if (runtime.activeRequests > 0) Text('Активных запросов: ' + runtime.activeRequests.toString()),
         ],
       ),
