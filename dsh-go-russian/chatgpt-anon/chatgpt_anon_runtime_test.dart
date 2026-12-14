@@ -318,6 +318,81 @@ void main() {
     }
   });
 
+  test('text attachments are included in the upstream prompt', () async {
+    String? sentPrompt;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      sentPrompt = (((body['messages'] as List).single as Map)['content'] as Map)['parts'].toString();
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Attachment read']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'text_attachments': [
+            {'name': 'notes.txt', 'content': 'Important fact: the launch date is Friday.'},
+          ],
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Attachment read'));
+      expect(sentPrompt, contains('[Attached file 1]:'));
+      expect(sentPrompt, contains('notes.txt'));
+      expect(sentPrompt, contains('Important fact: the launch date is Friday.'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('invalid text attachments are rejected before upstream generation', () async {
+    var generationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      generationCalls++;
+      return http.Response('unexpected', 500);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({..._chatBody(), 'text_attachments': [{'name': 'missing content'}]}),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('text_attachments'));
+      expect(generationCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('validated reference turn options reach the upstream request body', () async {
     Map<String, dynamic>? sentBody;
     final upstream = MockClient((request) async {
