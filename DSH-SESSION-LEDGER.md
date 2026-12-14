@@ -3559,3 +3559,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - README updated with these response fields in commit `0891dc39e41d72f102feebba8857b7a51e51781e`, blob `4f3d5e3c8c0a46f2246ec56fad05a75a8f1d29b3`.
 - Current exact source/workflow CI run `49280381909` targets SHA `f9269651f7a9d094a2a2070482c949a4a3bebffc`; these model/history source changes occurred afterward and require a new exact-HEAD run. The prior run was still at Kotlin compile at last poll.
 - No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes.
+
+
+
+## 2026-12-14 — Added static analysis to Anonymous bridge CI
+
+- Reviewed the workflow's existing validation: it ran the two dedicated Flutter test files but did not run Dart static analysis on the changed bridge sources/tests.
+- Added a dedicated `dart analyze` step after the protocol/runtime tests, targeting protocol, client, runtime, diagnostics page and both test files. This provides a separate static-analysis result rather than treating test compilation as equivalent.
+- Workflow commit `a2bb5b4a26585c296d429934f00bfb96f46c0868`, blob `e01e5a2f3212914380f224243aa651cf95c9d891`. Readback verified YAML block indentation and shell line continuations.
+- Current run `49281231062` on SHA `cff3ea2167ebe9b6692ad247f58ae854066dd32e` was still at checkout at last poll; it predates the new analysis step and the latest workflow commit.
+- Next exact-HEAD CI run must verify: corrected protocol/runtime tests, Dart analyzer, Kotlin compile with buildscript mirrors, ARM64 runtime, auth smoke, source artifact and skipped APK packaging.
