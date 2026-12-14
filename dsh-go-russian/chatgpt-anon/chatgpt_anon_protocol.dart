@@ -143,7 +143,7 @@ class ChatGptAnonProtocol {
       if (item is! Map || item['name'] is! String || item['content'] is! String) {
         throw FormatException('text_attachments[$index] requires string name and content fields');
       }
-      final name = (item['name'] as String).trim().replaceAll(RegExp(r'[\\r\\n]+'), ' ');
+      final name = (item['name'] as String).trim().replaceAll(RegExp(r'[\r\n]+'), ' ');
       final content = item['content'] as String;
       if (name.isEmpty || name.length > 256 || content.trim().isEmpty) {
         throw FormatException('text_attachments[$index] has an empty or invalid name/content');
@@ -156,9 +156,9 @@ class ChatGptAnonProtocol {
       if (totalBytes > 1024 * 1024) {
         throw const FormatException('text attachments exceed the 1 MiB combined limit');
       }
-      blocks.add('[Attached file ${index + 1}]:\\n$name\\n$content');
+      blocks.add('[Attached file ${index + 1}]:\n$name\n$content');
     }
-    return blocks.join('\\n\\n');
+    return blocks.join('\n\n');
   }
 
   static String lastUserMessage(Object? raw) {
