@@ -373,3 +373,10 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Unapproved WebView run 49227665600 completed SUCCESS on rejected SHA 42d8a4ddd23e0bbfe2567b6faf5066a8372504a5. APK artifact 16725788201 (dsh-go-1.4.1-russian-arm64-apk, 228,104,388 bytes) and integrated source artifact 16724325942 exist, but must not be installed, distributed, or treated as current. They contain the rejected WebView transport.
 - Older APK run 49169473065 predates WebView and the current Anonymous changes; not current.
 - No approved APK has been packaged from current Anonymous-only source.
+
+
+## Checkpoint update — model-filter tests
+
+- Runtime-only run 49249201591 / job 151514698886 / SHA f862fdbd32e364bf35dfd5a48f01a95d0792fa88: Android Kotlin compile, Node 22/24 regressions, unified provider diagnostics, ChatGPT Anonymous session-header seam, ChatGPT Anonymous bridge protocol/integration compile, and Russian localization all SUCCESS. This includes the enabled-versions model-filter tests.
+- Run had progressed to upload integrated source tree; ARM64 runtime build and remaining upgrade/auth-bridge checks were still pending. Later SHAs with unusual_activity error mapping/runtime message are being checked in runs 49249361374, 49249469368, 49249876518.
+- Plan version 2.8. No live generation and no APK.
