@@ -479,7 +479,22 @@ void main() {
         }),
       );
       expect(response.statusCode, HttpStatus.ok);
-      expect(response.body, contains('{"streamed":true}'));
+      final streamedFrames = response.body
+          .split('\n')
+          .where((line) => line.startsWith('data: '))
+          .map((line) => line.substring(6))
+          .where((data) => data != '[DONE]')
+          .map((data) => jsonDecode(data))
+          .whereType<Map>();
+      final streamedContent = streamedFrames.map((frame) {
+        final choices = frame['choices'];
+        if (choices is! List || choices.isEmpty) return '';
+        final choice = choices.first;
+        if (choice is! Map) return '';
+        final delta = choice['delta'];
+        return delta is Map ? (delta['content'] as String? ?? '') : '';
+      }).join();
+      expect(streamedContent, '{"streamed":true}');
       expect(response.body, isNot(contains('Preamble')));
       expect(response.body, contains('data: [DONE]'));
     } finally {
