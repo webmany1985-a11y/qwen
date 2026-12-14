@@ -17,6 +17,12 @@ test('driver uses the visible ChatGPT DOM and exposes send, cancel, and manual-i
   assert.match(source, /data-message-author-role="assistant"/);
 });
 
+test('driver rechecks readiness after the user completes a visible browser check', () => {
+  assert.match(source, /new MutationObserver/);
+  assert.match(source, /readinessObserver\.observe/);
+  assert.match(source, /inspect\(\)/);
+});
+
 test('driver does not call private endpoints or synthesize anti-bot credentials', () => {
   assert.doesNotMatch(source, /fetch\s*\(|XMLHttpRequest|proof_token|turnstile|document\.cookie|localStorage/);
 });
