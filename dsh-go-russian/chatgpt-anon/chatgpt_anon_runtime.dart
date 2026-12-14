@@ -541,6 +541,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
 
   String _describeError(Object error) {
     if (error is ChatGptAnonHttpException) {
+      if (error.status == 403 && error.code == 'unusual_activity') {
+        return 'Anonymous endpoint rejected this request as unusual activity (HTTP 403); this is an upstream unusual-activity restriction, not a local DSH quota or transport failure. ' + error.detail;
+      }
       if (error.status == 403) return 'Endpoint rejected the honest DSH client (HTTP 403). No official-app identity or attestation spoofing is attempted. ' + error.detail;
       if (error.status == 429) return 'Anonymous endpoint rate limit (HTTP 429). ' + error.detail;
       return 'Anonymous endpoint HTTP ' + error.status.toString() + ' (' + error.code + '). ' + error.detail;

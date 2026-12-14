@@ -190,6 +190,9 @@ void main() {
         expect(response.statusCode, entry.key);
         expect(response.body, contains(entry.value));
         expect(harness.runtime.error, contains(entry.value));
+        if (entry.key == 403) {
+          expect(harness.runtime.error, contains('upstream unusual-activity restriction'));
+        }
         expect(harness.runtime.statusLabel, contains('завершилась ошибкой'));
         expect(harness.runtime.hasSuccessfulTurn, isFalse);
       } finally {
