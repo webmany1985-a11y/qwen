@@ -173,6 +173,52 @@ void main() {
     }
   });
 
+  test('inline conversation detail metadata refreshes visible anonymous limits', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final limits = {
+        'type': 'conversation_detail_metadata',
+        'limits_progress': [
+          {'feature_name': 'file_upload', 'remaining': 2, 'reset_after': '2026-12-15T00:00:00Z'},
+        ],
+        'model_limits': [{'model_slug': 'gpt-5-6-mini'}],
+        'blocked_features': [{'name': 'image_gen'}],
+      };
+      final frame = {
+        'o': 'replace', 'p': '/message', 'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Answer with updated limits']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(limits)}\n\ndata: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(_chatBody()),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Answer with updated limits'));
+      expect(harness.runtime.limitsSnapshot?['limits_progress'], isA<List>());
+      expect((harness.runtime.limitsSnapshot?['model_limits'] as List).single['model_slug'], 'gpt-5-6-mini');
+      expect((harness.runtime.limitsSnapshot?['blocked_features'] as List).single['name'], 'image_gen');
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('legacy OpenAI model aliases resolve only to available backend slugs', () async {
     Map<String, dynamic>? sentBody;
     final upstream = MockClient((request) async {
