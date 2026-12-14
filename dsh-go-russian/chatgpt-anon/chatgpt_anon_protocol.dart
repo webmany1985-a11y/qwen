@@ -55,6 +55,18 @@ class ChatGptAnonTextDelta {
 class ChatGptAnonProtocol {
   ChatGptAnonProtocol._();
 
+  static const Map<String, String> modelAliases = {
+    'gpt-4o': 'auto',
+    'gpt-4o-mini': 'gpt-5-3-mini',
+    'gpt-4': 'gpt-5-5',
+    'gpt-3.5-turbo': 'gpt-5-3-mini',
+  };
+
+  /// Resolves legacy OpenAI-compatible model names to the reference backend
+  /// slugs. The caller must still check the resolved slug against the live
+  /// enabled catalogue before sending a request.
+  static String resolveModelAlias(String model) => modelAliases[model] ?? model;
+
   static String newDeviceId([Random? random]) {
     final rng = random ?? Random.secure();
     final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
