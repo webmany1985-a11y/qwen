@@ -21,13 +21,28 @@ class ChatGptAnonClient {
   final Duration connectTimeout;
   final Duration idleTimeout;
 
-  Map<String, String> _headers(String deviceId) => {
+  Map<String, String> _headers(
+    String deviceId, {
+    required String targetPath,
+    bool streaming = false,
+  }) => {
     'OAI-Device-Id': deviceId,
-    'Accept': 'application/json',
+    'X-OpenAI-Target-Path': targetPath,
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Accept': streaming ? 'text/event-stream, application/json' : 'application/json',
+    if (streaming) ...{
+      'Cache-Control': 'no-cache',
+      // These are per-request trace identifiers, not device or app identity.
+      // Keep them distinct for each turn; never synthesize Sentinel or
+      // Play Integrity evidence.
+      'oai-session-id': ChatGptAnonProtocol.newDeviceId(),
+      'x-oai-convo-session-id': ChatGptAnonProtocol.newDeviceId(),
+      'x-oai-turn-trace-id': ChatGptAnonProtocol.newDeviceId(),
+    },
   };
 
   Future<List<ChatGptAnonModel>> models(String deviceId) async {
-    final response = await _client.get(Uri.https('android.chat.openai.com', '/backend-anon/models'), headers: _headers(deviceId)).timeout(idleTimeout);
+    final response = await _client.get(Uri.https('android.chat.openai.com', '/backend-anon/models'), headers: _headers(deviceId, targetPath: '/backend-anon/models')).timeout(idleTimeout);
     if (response.statusCode != 200) throw _error(response.statusCode, response.body);
     final decoded = jsonDecode(response.body);
     if (decoded is! Map || decoded['models'] is! List) throw const ChatGptAnonProtocolException('invalid_models', 'models response must contain a models array');
@@ -66,7 +81,7 @@ class ChatGptAnonClient {
   Future<Map<String, dynamic>> limits(String deviceId) async {
     final response = await _client.post(
       Uri.https('android.chat.openai.com', '/backend-anon/conversation/init'),
-      headers: {..._headers(deviceId), 'Content-Type': 'application/json'},
+      headers: {..._headers(deviceId, targetPath: '/backend-anon/conversation/init'), 'Content-Type': 'application/json'},
       body: jsonEncode({'conversation_mode_kind': 'primary_assistant'}),
     ).timeout(idleTimeout);
     if (response.statusCode != 200) throw _error(response.statusCode, response.body);
@@ -92,9 +107,7 @@ class ChatGptAnonClient {
     );
     final request = http.AbortableRequest('POST', Uri.https('android.chat.openai.com', '/backend-anon/conversation'), abortTrigger: abortTrigger)
       ..headers.addAll({
-        ..._headers(deviceId),
-        'Accept': 'text/event-stream, application/json',
-        'Cache-Control': 'no-cache',
+        ..._headers(deviceId, targetPath: '/backend-anon/conversation', streaming: true),
         'Content-Type': 'application/json',
       })
       ..body = jsonEncode(body);
