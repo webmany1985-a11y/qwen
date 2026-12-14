@@ -192,8 +192,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (_client != null) {
         client = _client!;
       } else {
-        temporaryClient = _clientFactory();
-        client = temporaryClient;
+        final createdClient = _clientFactory();
+        temporaryClient = createdClient;
+        client = createdClient;
       }
       final result = await client.probeAndroidHostRequirements(deviceId);
       _androidRequirementsProbeResult = result;
