@@ -3466,3 +3466,22 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - CI run `49276536411` on SHA `72aeab89ce581d56a73c506525748b3ee4d54c66` remains in progress at checkout at last poll; it predates JSON helper/runtime changes. Runs `49276027775` and `49275287004` also remained in progress on older SHAs; none validates this batch.
 - No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. JSON and cursor semantics are mock-tested only; CI has not yet validated them on an exact HEAD.
 - Next: append this batch to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on final docs HEAD, inspect exact Flutter test output, Kotlin compile, ARM64 runtime, auth smoke and artifacts; continue Stage C route research.
+
+
+
+## 2026-12-14 — Ported reference text attachments
+
+- Re-read `lordmacu/chatgpt_free/lib/src/core/models/options.dart` and `request_body.dart`. The reference explicitly supports text-only attachments: each file is formatted as `[Attached file N]:\nname\ncontent` before the current prompt; binary attachments are outside this anonymous flow.
+- Added bounded DSH protocol formatter `formatTextAttachments()`:
+  - accepts an optional `text_attachments` array of objects with string `name` and `content`;
+  - maximum 16 files, 256 KiB per file, 1 MiB combined;
+  - trims/sanitizes filename newlines and rejects missing, empty, wrong-type or oversized entries;
+  - returns the reference-labeled text block; no binary/image upload is attempted.
+- Runtime validates attachments before opening a session turn or making an upstream generation request, returns HTTP 400 for invalid input, and includes the labeled attachment text before the current prompt for both new and continuing sessions.
+- Protocol implementation commit `291e2d484ab7d7f06b33e04c7105198359f08f2f`, then newline/regex correction `c6c0988902aae009d266fc9f1dae8bfa69589413`; protocol blob `e0ad4433f5d5ccb73c3ea8029a3ff6c72305ea7d`.
+- Runtime integration commit `466fea8a41f63308acf845b4064077374a718c59`, blob `02b77029714f853bb004efa9eb9d0d097f3c8df4`.
+- Protocol regression commit `8b8c2564b9510bea8eb7cf7b46963cdc16e8eedb`, blob `13dd5bc4218cc8ec414d3b5a36ecbacecc558b82`; runtime valid/invalid transport regressions commit `58b1f79db400ed6b566134c21e53279dbb7348c8`, blob `9fa9a447a3525e151f0ed272d6b8e9a048d572d7`.
+- README updated with limits and text-only behavior: commit `278db43e9c574e37627c913abad0676e97fdabdf`, blob `eeaa34f63f2853c02db7f495af6bbf7244da92cb`.
+- CI run `49277147868` on SHA `e6a0eda2f2e3ea69c6d8e8b7a05925c21aefbd71` reached Android Kotlin compile at last poll; it predates the text-attachment implementation. No exact-HEAD CI pass yet.
+- No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes. Attachment behavior is mock-tested only.
+- Next: append this batch to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on the final docs HEAD, inspect exact Flutter tests, Kotlin compile, ARM64 runtime, auth smoke and artifacts, then continue remaining reference parity and Stage C research.
