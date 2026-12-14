@@ -3086,3 +3086,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - The model-version filter tests are in step 26 and therefore passed on SHA `f862fdb...`. Run had progressed to step 34 Upload integrated source tree; ARM64 runtime build and remaining upgrade/auth-bridge checks were still pending. Do not mark the entire run complete yet.
 - Later code SHAs with unusual-activity error mapping/runtime message are in runs `49249361374`, `49249469368`, `49249876518`; all were still at Android Gradle compile at the same check. Their terminal results are needed to validate those changes.
 - Updated plan v2.8 commit `c5a06ab3c87c0fb89ab521984149e8ef0ab6b5f1`.
+
+
+## 2026-12-14 — Model-filter and unusual-activity tests passed
+
+- Run `49249361374`, job `151517...` (exact job ID re-fetch required if needed), source SHA `4fe20f7e8c3675414bbbfad7dce49c6e25600232`: Android Kotlin compile SUCCESS; Node 22/24 regressions SUCCESS; unified provider diagnostics SUCCESS; ChatGPT Anonymous session-header seam SUCCESS; ChatGPT Anonymous bridge protocol/integration compile tests SUCCESS. This validates model-version filtering and client-side `unusual_activity` classification tests on that SHA.
+- At last check the run had advanced to Russian localization regression; ARM64 runtime build and remaining upgrade/auth-bridge checks were pending.
+- Run `49249201591` on SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88` also passed the ChatGPT protocol tests and reached ARM64 runtime build, but predates unusual_activity classification.
+- Runtime message localization commit `e1a5809d3a5c0e8fd78f4c251787a769756f17db` is being validated by run `49249876518`, still at Android Kotlin compile at last check.
+- Plan version 2.9 commit `7b4f1c5397b0e9a58a96c41ce68d94eb3b811967`.
