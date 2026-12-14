@@ -816,3 +816,28 @@ Continued implementation from the `lordmacu/chatgpt_free` reference while preser
 - CI run `49273586900` on older marker SHA `12b9446052125eb4a8fccda906e17be3da4ebbcc` remains `in_progress` at Kotlin compile at last poll; it predates citation/title and rollback changes. It is not validation for current code. Earlier successful `49262554123` predates the history/JSON/citation/title work.
 - No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. Current source behavior is mock-tested only; actual Anonymous inference remains unproven.
 - The append-only ledger was updated in commit `76f78e1be878ccf385fcdd707646a6c4bc5bd0a9`; checkpoint append in `158e3cb97f2fd635531e188a396e117c30ac40fb`. This progress update carries the `anon-reference-transport-ci` marker to request an exact-current-HEAD run; APK packaging/signing/release must remain skipped.
+
+
+## 2026-12-14 — Ported reference turn options and updated route evidence
+
+The reference SendOptions behavior is now carried through the DSH bridge:
+
+- force_use_search, force_use_tools, force_use_canvas are optional booleans and are omitted when not supplied.
+- thinking_effort accepts only standard, extended, or max.
+- service_tier accepts only standard or priority.
+- Wrong types and unsupported values return local HTTP 400 before any upstream generation POST.
+- Protocol commit b0ca600baefa23a3724207c819a73298ceb0595d; client b6dcd0fe068972340eaec98f0723c08e07822f48; runtime b0f02c72ebf3782762970de69d58460b3c403bb9; protocol test 382243ddcfe242a2120e4c67802190f8fe6932e8; runtime test 04a5849fa3f357ed6ab91d854baf043d94b3bd7a.
+- README updated with implemented reference parity and upstream route findings: 351574bea0e823aad0679f0e5b093861e9278d20.
+- Append-only ledger updated: 27309f681e807f28eb59c0cd438a95dc0b298177; checkpoint updated: 88ba96f19af34a4dbdb1fb5eb57f639a245d746f.
+
+Upstream route audit:
+- Public gpt4free OpenaiChat.py current source (blob 9ac1747fae6628894d48a003299c7100373b8931) describes the classic anonymous conversation route as no longer serving unauthenticated requests and uses the MWeb guest surface.
+- Public Rafix4x current Go client was inspected: its direct route implementation creates a fingerprint config, solves PoW, and supports cookie sessions and proxy/egress rotation. Public itsmejrb1 README describes fingerprint generation, PoW and Turnstile VM solving and IP rotation.
+- These public sources support the current observation that newer direct routes require challenge material. Their challenge solvers, fake browser/device identity, cookie/fingerprint spoofing and egress rotation are not adopted.
+- DSH no-message /backend-anon/f/conversation/prepare still returns a conduit token, but the live requirements gate is force_login=true, with PoW, Turnstile and so required. MWeb finalize has the same gate. No prompt has been sent; no challenge was solved. Old Android generation 403 was not repeated.
+
+CI:
+- Run 49275287004 on SHA 4b49773a61c508273c4ae4160266fca4911ca308 remained in progress at Android Kotlin compile at last poll; it predates the new turn-options code. Job log retrieval returned BlobNotFound while the job was active.
+- No exact-HEAD CI pass for the options implementation yet. This progress commit carries anon-reference-transport-ci to validate current source/tests; APK packaging, signing and publication remain excluded.
+
+No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. Current source behavior is mock-tested only; actual Anonymous inference remains unproven.
