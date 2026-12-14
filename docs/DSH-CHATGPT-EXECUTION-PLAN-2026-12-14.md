@@ -47,7 +47,9 @@
 - No-context MWeb probe в run `49246625622` (SHA `bedcd38afbba5a6a74c7cdf8752b2a6770c85820`) подтвердил, что `POST /unauth-mweb/conversation/prepare` возвращает HTTP 200 и conduit token, если не отправлять `clientContextualInfo`. С DSH/native object в этом поле ранее был HTTP 400 `Invalid clientContextualInfo`.
 - В том же no-prompt run `49246625622` MWeb `conversation/updates` после успешного prepare, но без поля `prompt`, вернул HTTP 409 без тела. Это только отказ пустого/no-prompt запроса; не доказывает результат реального сообщения и не является проверкой inference.
 - Legacy direct Flutter client пока всё ещё использует `android.chat.openai.com/backend-anon/models`, `/conversation/init`, `/conversation`. Его единственный зафиксированный generation POST дал HTTP 403 `Unusual activity`; неизменённый запрос не повторять.
-- Runs `49244757934`, `49244843683`, `49244933785` и `49245246102` — runtime-only проверки старых SHA — при последнем чтении оставались in progress на последующих CI шагах. Проверить итоговые статусы; не переносить их результаты на новые SHA без сравнения исходников.
+- Runtime-only run `49244757934` на SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348` завершился SUCCESS: Android Kotlin compile, Anonymous session-header seam, bridge protocol/integration compile, Sentinel requirements probe, localization regression, ARM64 runtime build, upgrade contract и real DSH auth-bridge smoke — SUCCESS; APK packaging/upload — SKIPPED. Sentinel probe подтвердил PoW/Turnstile/so required и `force_login=true`.
+- Runtime-only runs `49244843683` (SHA `707dc088e78175517238bafcfc03050d0396624b`) и `49244933785` (SHA `7ad10df34982e3ab1291170867c27553453adc51`) завершились SUCCESS: Kotlin/Node/bridge/localization tests, ARM64 runtime build, upgrade contract и auth-bridge smoke — SUCCESS; MWeb requirements probe — SUCCESS; APK packaging/upload — SKIPPED. MWeb requirements prepare/finalize вернули 200, но не сняли challenge gate.
+- Run `49245246102` на SHA `e23020bab6662eb1b5c428b273b7428629569e5a` при последней проверке ещё выполнял ARM64 runtime build; Sentinel probe — SUCCESS, generation probe — SKIPPED, APK packaging не подтверждён. Дождаться terminal result.
 
 ### 3.3 Пока НЕ подтверждено
 
@@ -212,3 +214,11 @@
 - Guarded MWeb script syntax issue: run `49246437466` failed at `chatgpt_anon_mweb_probe.mjs:183` with `SyntaxError: Invalid regular expression flags` due to double-escaped slash/backslash in the HTML block regex. Corrected regex and added explicit force-login/persona/PoW/Turnstile/so/Arkose gate in commit `72fad82fcb8087b8668099729a1f59e1f7a8c5b8`; syntax and guarded skip verified by run `49246545057`. Direct diagnostic run `49246463177` failed at the same syntax check; corrected and re-run as `49246625622` SUCCESS.
 - Direct client/runtime/installer application source blobs are unchanged from the stage A/B validated baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`: client blob `3dc4e8241560e6660ce3ccc7ad5e7ba0341e86b6`, runtime blob `df904738104b450325f3e7806026bee4ddac14c4`, installer blob `d29880a4a2c372ada2bc74d72ce255590d637832`. No app runtime integration was changed in these probe commits.
 - Latest checked branch HEAD before this plan append: `ba9bea7026b03e11e36e8fc29bbd3568dcfcb199`. No APK was packaged or installed.
+
+
+## 2026-12-14 — Runtime-only CI completion update
+
+- Runs `49244757934`, `49244843683` and `49244933785` are now confirmed terminal SUCCESS. Their exact job steps show Android Kotlin compile, Anonymous bridge/session tests, localization tests, ARM64 runtime build, runtime-upgrade contract and real DSH auth-bridge smoke passed. The relevant Sentinel/MWeb probes completed; APK packaging, signing, hash verification and upload were SKIPPED in all these runs.
+- Run `49245246102` remains in progress at ARM64 runtime build on SHA `e23020bab6662eb1b5c428b273b7428629569e5a`; generation was skipped by gate. Recheck its terminal result separately.
+- These runs validate source/runtime build on their own SHAs; they do not prove live Anonymous generation and do not produce a current APK.
+- Latest checked branch HEAD before this plan append: `ca5b15903144316181900e95db737a2ee92e7d54`. Application client/runtime/installer source remains unchanged from baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`.
