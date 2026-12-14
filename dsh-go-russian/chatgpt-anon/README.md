@@ -61,3 +61,9 @@ Third-party reverse-engineered sources currently describe a newer direct HTTP ch
 This differs from the legacy `/backend-anon/conversation` path used by the current DSH client. It is not an official OpenAI API contract and is not implemented yet.
 
 `chatgpt_anon_sentinel_probe.mjs` is an opt-in, one-shot requirements-only diagnostic. It fetches the public landing page for the current build ID, then makes one Sentinel requirements POST with a DSH-owned UUID and `p: null`. It does not send cookies, account credentials, browser fingerprint headers, Sentinel/Turnstile values, or fabricated browser context; it does not solve a challenge, retry, or send a conversation. Run only with workflow marker `[chatgpt-anon-sentinel-probe]`.
+
+### Latest probe result (2026-12-14)
+
+The plain DSH HTTP diagnostic reached the landing page (HTTP 200, build ID present) and the Sentinel requirements endpoint (HTTP 200, no Cloudflare mitigation). Sending `p: null` returned a requirements token, a proof-of-work challenge, and a Turnstile object. This proves only that the requirements endpoint is reachable; it does not prove that the conversation prepare or generation endpoints accept the DSH client. No proof was solved and no conversation was sent.
+
+The next diagnostic is a no-message `/backend-anon/f/conversation/prepare` request with honest DSH headers and without Sentinel proof, Turnstile, browser fingerprint, cookies, or TLS impersonation. It will only test whether a conduit token can be obtained; no prompt or inference will be sent.
