@@ -137,3 +137,8 @@ The DSH client now distinguishes this response as `unusual_activity` instead of 
 The legacy /backend-anon/conversation route was also tested on chatgpt.com: landing and conversation/init returned HTTP 200, but an empty-messages POST returned HTTP 403 both without cookies and with server-issued cookies. This matches the Android-host result. The old route is not rescued by switching from android.chat.openai.com to chatgpt.com, nor by retaining the standard Cloudflare cookies.
 
 The bridge now classifies a 403 body containing Unusual activity as unusual_activity and surfaces it as an upstream restriction distinct from DSH-local quota or transport errors. The model picker uses versions.enabled/slugs and exposes gpt-6 and auto.
+
+
+### APK artifact status (2026-12-14)
+
+The only newly completed APK workflow found is run 49227665600 on rejected WebView source SHA 42d8a4ddd23e0bbfe2567b6faf5066a8372504a5. Its artifact 16725788201 is not approved and must not be installed or distributed. No APK has been packaged from the current Anonymous-only source. The older 49169473065 APK predates the WebView transport and the current Anonymous work, so it is not current either.
