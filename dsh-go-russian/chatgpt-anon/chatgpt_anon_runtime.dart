@@ -483,8 +483,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         session.conversationUrl = null;
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
-      _hasSuccessfulTurn = false;
       if (!cancelled) {
+        _hasSuccessfulTurn = false;
         _hasGenerationError = true;
         _error = _describeError(error);
         notifyListeners();
