@@ -206,11 +206,13 @@ class ChatGptAnonGuestTransport {
     if (currentUri == null || targetUri == null) return false;
     if (currentUri.scheme != 'https' || targetUri.scheme != 'https') return false;
     if (currentUri.host != 'chatgpt.com' || targetUri.host != 'chatgpt.com') return false;
-    if (currentUri.pathSegments.length < 2 || targetUri.pathSegments.length < 2) return false;
+    final currentSegments = currentUri.pathSegments.where((segment) => segment.isNotEmpty).toList();
+    final targetSegments = targetUri.pathSegments.where((segment) => segment.isNotEmpty).toList();
+    if (currentSegments.length < 2 || targetSegments.length < 2) return false;
     const validRoots = {'c', 'uc'};
-    return validRoots.contains(currentUri.pathSegments.first) &&
-        validRoots.contains(targetUri.pathSegments.first) &&
-        currentUri.pathSegments.last == targetUri.pathSegments.last;
+    return validRoots.contains(currentSegments.first) &&
+        validRoots.contains(targetSegments.first) &&
+        currentSegments.last == targetSegments.last;
   }
 
   Map<String, Object?>? _decodeBridgeMessage(Map<String, Object?> event) {
