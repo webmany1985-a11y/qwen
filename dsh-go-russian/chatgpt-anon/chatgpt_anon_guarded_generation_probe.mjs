@@ -2,7 +2,6 @@
 import { randomUUID } from 'node:crypto';
 
 const base = 'https://chatgpt.com';
-const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
 const expectedReply = 'forty-two';
 // The expected answer deliberately does not appear in the prompt, so an
@@ -27,7 +26,7 @@ function challengeRequired(item) {
 async function main() {
   const landing = await fetch(base + '/', {
     method: 'GET',
-    headers: { accept: 'text/html', 'user-agent': userAgent },
+    headers: { accept: 'text/html' },
     redirect: 'manual',
     signal: AbortSignal.timeout(20000),
   });
@@ -47,7 +46,6 @@ async function main() {
   const headers = {
     accept: 'application/json',
     'content-type': 'application/json',
-    'user-agent': userAgent,
     'oai-device-id': deviceId,
     'oai-client-version': buildId,
     'oai-language': 'en-US',
