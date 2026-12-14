@@ -3350,3 +3350,16 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Updated runtime test to assert catalogue and translation share the utility ID and it differs from persisted `chatgpt_anon_device_id`. Test commit `5e32525fdf1507ec5d21b4c0dc6d04003e1d5c49`, blob `678490453c4f16dc7945c70f4707ae26ca127ade`.
 - Progress marker commit `0880e54e94f090ff66372d77182124a763432fca`, blob `a962493bb003a4da3a393872a99178d0749e0286`, requests exact-HEAD CI.
 - The previous run `49260166394` exposed and documented a nonexistent limits setter; fix `0137b511` is in the new run `49261509818`. That run is still in progress at Kotlin/Dart compile at last poll. New shared-probe changes require another exact-SHA run.
+
+
+
+## 2026-12-14 — Maven 429 infrastructure failure diagnosed; mirror setup enabled for Anonymous CI
+
+- Run `49261509818`, SHA `ae131326a963bc61363fa370ef24538593340510`, failed at Android Kotlin/Dart compile after the earlier `_limitsSnapshot` source error had been fixed.
+- Exact log root cause: Gradle could not resolve plugin marker `org.gradle.kotlin.kotlin-dsl:6.4.2`; Maven Central returned HTTP 429 repeatedly:
+  `Failed to get resource: GET. [HTTP HTTP/1.1 429 Too Many Requests: https://repo.maven.apache.org/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.4.2/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.4.2.pom]`
+  Gradle then reported the plugin not found in Google, MavenRepo and Gradle Plugin Portal. This is a repository rate-limit/infrastructure failure, not a Dart source compile error.
+- Identified why resilience was absent: workflow step `Configure resilient Maven repositories for every Gradle build` explicitly excluded `anon-reference-transport-ci` in its `if` condition, even though that marker still runs Gradle/Kotlin/Flutter compilation.
+- Removed only that marker exclusion. The existing mirror-first setup (Aliyun Google/Central/Gradle Plugin, Google Maven storage mirror, direct Google, Gradle Plugin Portal, and dependency-resolution mirrors) now runs for Anonymous CI too. Workflow commit `bff6f6a608529d3b19d9b61a9231758a5abd30d9`, blob `b96f0d6ae676a8381a832b45ce8834cf306ba443`.
+- Progress marker commit `a454a5f1983866371bafa322dbcbd3e4035b1607`, blob `a08059caa1d64d6e6dfe4651df59d55cb665db0f`, requests a new exact-HEAD run with mirrors enabled. APK exclusion conditions were not changed.
+- The previous exact-SHA run `49260166394` exposed the nonexistent `_limitsSnapshot` setter; source fix `0137b511` is in the subsequent attempts. The latest source batch additionally uses the reference's shared utility probe ID for catalogue and translation (`0a62344c`, test `5e32525f`).
