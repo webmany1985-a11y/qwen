@@ -369,6 +369,49 @@ void main() {
     }
   });
 
+  test('streamed JSON mode buffers raw text and emits only extracted JSON', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Preamble\n```json\n{"streamed":true}\n```']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'stream': true,
+          'response_format': {'type': 'json_object'},
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('{"streamed":true}'));
+      expect(response.body, isNot(contains('Preamble')));
+      expect(response.body, contains('data: [DONE]'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('invalid JSON decoding keeps the completed upstream cursor committed', () async {
     var historyRequested = false;
     final upstream = MockClient((request) async {
