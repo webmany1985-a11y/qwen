@@ -55,7 +55,7 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
                 children: [
                   Text('Гостевой браузер ChatGPT', style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 6),
-                  Text('Изолированный профиль Android WebView: его cookies и хранилище отделены от остальных WebView приложения. Страница открывается только после нажатия. Если потребуется проверка, пройди её в этом окне обычным способом. Пока это отдельная браузерная основа; отправка сообщений DSH через неё ещё не подключена.'),
+                  Text('Изолированный гостевой профиль — транспорт обычного чата DSH. При первой генерации открывается официальная страница ChatGPT; если появится проверка, окно станет видимым и её нужно пройти вручную. DSH читает ответ из отображаемого чата и передаёт поток в обычный диалог. Закрытые API и поддельные токены не используются.'),
                   const SizedBox(height: 8),
                   Text('Статус: $guestBrowserStatus'),
                   const SizedBox(height: 8),
@@ -87,9 +87,9 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
             child: Text(runtime.providerEnabled ? 'Отключить провайдер' : 'Подключить к DSH'),
           ),
           const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: _busy || !runtime.isActive ? null : () => _run(runtime.refreshLimits),
-            child: const Text('Обновить лимиты'),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('Квота гостевого веб-маршрута не предоставляется в структурированном виде.'),
           ),
           if (_busy || runtime.isStarting) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
           if (runtime.error case final error? when error.isNotEmpty) ...[
@@ -105,17 +105,7 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
               subtitle: Text(model.id),
               trailing: model.contextWindow == null ? null : Text(model.contextWindow.toString()),
             ),
-          if (runtime.limitsSnapshot case final limits?) ...[
-            const SizedBox(height: 12),
-            Text('Лимиты', style: Theme.of(context).textTheme.titleSmall),
-            for (final row in (limits['limits_progress'] is List ? limits['limits_progress'] as List : const []))
-              if (row is Map)
-                ListTile(
-                  dense: true,
-                  title: Text(row['feature_name']?.toString() ?? 'feature'),
-                  subtitle: Text('Осталось: ' + (row['remaining']?.toString() ?? 'не сообщено') + ' · Сброс: ' + (row['reset_after']?.toString() ?? 'не сообщён')),
-                ),
-          ],
+
           if (runtime.activeRequests > 0) Text('Активных запросов: ' + runtime.activeRequests.toString()),
         ],
       ),
