@@ -2,14 +2,13 @@
 import { randomUUID } from 'node:crypto';
 
 const base = 'https://chatgpt.com';
-const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
 const expectedReply = 'forty-two';
 // Keep the expected answer out of the prompt so an echoed user message
 // cannot be mistaken for an assistant response.
 const prompt = 'What is six times seven? Answer in English words only.';
-const timezone = 'Europe/Minsk';
-const timezoneOffsetMinutes = '-180';
+const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const timezoneOffsetMinutes = String(new Date().getTimezoneOffset());
 
 function safeShape(value) {
   if (!value || typeof value !== 'object') return {};
@@ -35,7 +34,7 @@ function safeError(body) {
 async function main() {
   const landing = await fetch(base + '/', {
     method: 'GET',
-    headers: { accept: 'text/html', 'user-agent': userAgent },
+    headers: { accept: 'text/html' },
     redirect: 'manual',
     signal: AbortSignal.timeout(15000),
   });
@@ -54,7 +53,6 @@ async function main() {
   const headers = {
     accept: 'application/json',
     'content-type': 'application/json',
-    'user-agent': userAgent,
     'oai-device-id': deviceId,
     'oai-client-version': buildId,
     'oai-language': 'ru-RU',
