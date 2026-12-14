@@ -287,3 +287,15 @@ Poll `49262554123` and confirm the new precompile mirror step actually runs befo
 - No live prompt/challenge/quota use, APK packaging, or device change. No real inference proof. Fresh exact-HEAD CI required after docs update.
 
 First action on resume: verify current branch HEAD; poll the next marker run; inspect JSON/protocol/runtime tests, Kotlin compile, ARM64 runtime, auth smoke and artifact; continue direct Anonymous route research.
+
+
+
+## Checkpoint update — bounded text attachments
+
+- Ported reference TextAttachment behavior as an explicit local bridge extension: top-level text_attachments array with string name/content. Each is formatted as [Attached file N]: then filename and content, inserted before the current turn.
+- Bounds: max 16 files, 256 KiB per file, 1 MiB combined. Missing/empty/wrong-type/oversized entries are rejected locally with HTTP 400 before upstream generation. Binary/image attachments are not accepted.
+- Commits: protocol formatter 291e2d484ab7d7f06b33e04c7105198359f08f2f; newline/regex correction c6c0988902aae009d266fc9f1dae8bfa69589413; runtime 466fea8a41f63308acf845b4064077374a718c59; protocol tests 8b8c2564b9510bea8eb7cf7b46963cdc16e8eedb; runtime tests 58b1f79db400ed6b566134c21e53279dbb7348c8; README 278db43e9c574e37627c913abad0676e97fdabdf.
+- Source blobs: protocol e0ad4433f5d5ccb73c3ea8029a3ff6c72305ea7d; runtime 02b77029714f853bb004efa9eb9d0d097f3c8df4; protocol tests 13dd5bc4218cc8ec414d3b5a36ecbacecc558b82; runtime tests 9fa9a447a3525e151f0ed272d6b8e9a048d572d7.
+- CI run 49277147868 on SHA e6a0eda2f2e3ea69c6d8e8b7a05925c21aefbd71 reached Kotlin compile at last poll; it predates attachment support. Exact-HEAD validation required after documentation.
+- Stage C remains unchanged: direct prepare yields a conduit token, but requirements still report force_login=true and PoW/Turnstile/so required. No prompt or challenge-solving attempt. Old Android generation 403 not repeated.
+- First action on resume: verify latest branch HEAD, poll new exact-HEAD marker CI, inspect all tests/compile/runtime/artifact steps, continue route research.
