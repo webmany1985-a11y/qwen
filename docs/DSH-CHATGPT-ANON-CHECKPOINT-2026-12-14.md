@@ -1,0 +1,135 @@
+# DSH ChatGPT Anonymous — Checkpoint 2026-12-14
+
+## Purpose and current objective
+
+Continue the owner's DSH project autonomously. The only active ChatGPT objective is to make **ChatGPT Anonymous work in an ordinary DSH chat**. Do not drift back to SIWC/OAuth, WebView, another provider, or a mock-only substitute.
+
+The owner explicitly corrected the assistant for independently excluding `lordmacu/chatgpt_free` and directed that its implementation be continued. It is an active reference, not a closed option. Port its independently useful protocol/session features and verify them in DSH. The public reference is reverse-engineered, not an official OpenAI contract.
+
+## Repository integrity
+
+- Repository: `webmany1985-a11y/qwen`
+- Working branch: `dsh-go-russian-integration`
+- Latest branch HEAD at checkpoint: `77d9dad6bf2de823f335779fb3144bfeee6606bd`
+- HEAD before this implementation batch: `7d4ed75322a1a4c1f8358180e0081d0cae6c7968`
+- Changes relative to that baseline are limited to:
+  - `.github/workflows/dsh-go-russian-apply.yml` (CI marker gate only);
+  - `DSH-SESSION-LEDGER.md` (append-only journal);
+  - `dsh-go-russian/chatgpt-anon/PROGRESS.md` (append-only progress);
+  - `chatgpt_anon_client.dart`;
+  - `chatgpt_anon_runtime.dart`;
+  - `chatgpt_anon_protocol.dart`;
+  - `chatgpt_anon_page.dart`;
+  - `chatgpt_anon_protocol_test.dart`;
+  - `chatgpt_anon_runtime_test.dart`.
+- No other source paths changed in this batch. The installer already maps all six Dart source/test files into the upstream DSH tree; this was verified by reading `dsh-go-russian/scripts/apply-chatgpt-anon.py`.
+- No APK was built or installed. No device settings were changed. No live endpoint was called, no generation prompt was sent, no challenge was solved, and no user quota was consumed.
+
+## Active plan and hard project constraints
+
+The current plan is `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`, version 3.0. It supersedes the December 11 plan and any older SIWC/WebView instructions.
+
+- Stage C remains open: identify and implement a direct Anonymous transport that genuinely returns an assistant answer.
+- ChatGPT-specific WebView transport is prohibited.
+- SIWC/OAuth is not the active goal.
+- Do not fabricate Play Integrity/Sentinel attestation, package/app identity, or device identity; do not solve PoW/Turnstile or impersonate browser fingerprints; do not rotate proxies/device IDs to evade quotas.
+- Do not build/package an APK until the approved transport and source/runtime gates justify Stage D.
+- Mock tests validate DSH code, not upstream availability.
+- Do not repeat the unchanged legacy generation POST. Do not send a prompt while the current Sentinel/MWeb challenge gate remains unresolved.
+- The owner controls project goals and technical choices. Do not independently discard a reference or option; report facts and continue permitted implementation.
+
+## Work completed in this batch
+
+### Reference transport headers
+
+Ported from `lordmacu/chatgpt_free`:
+- `X-OpenAI-Target-Path` for models, limits, conversation, and translation requests;
+- `Accept-Language: en-US,en;q=0.9`;
+- per-turn fresh `oai-session-id`, `x-oai-convo-session-id`, `x-oai-turn-trace-id`;
+- SSE Accept and `Cache-Control: no-cache`.
+
+Not ported: static `X-Sentinel-Payload` failure blob, false Android/package/client identity, emulator-shaped User-Agent, and quota/device-ID rotation. Those conflict with the active plan's truthful-identity and no-quota-evasion requirements.
+
+### Translation
+
+- Added `ChatGptAnonClient.translate()` for `/backend-anon/language-learning-block/translate`.
+- Uses camelCase `targetLanguageCode` and optional `sourceLanguageCode`.
+- Added authenticated local loopback route `POST /v1/translate`; local JSON is `text`, `target_language`, optional `source_language`.
+- Uses a dedicated utility device ID separate from the chat device ID.
+- Empty text/target is rejected locally; upstream language validation is preserved. No guessed language allowlist is shipped. Upstream HTTP 400 is surfaced as local HTTP 400 with its detail.
+- No live translation call has been made from DSH.
+
+### Session continuity and rollback
+
+- Persists versioned `conversation_id` and `parent_message_id` in SharedPreferences, keyed by DSH's persisted anonymous device ID and DSH session ID.
+- Restores cursor before a continuing turn after runtime/process restart.
+- Persists only after a fully completed successful answer.
+- Failed/partial turns roll back to the last confirmed cursor.
+- Corrupt/unavailable stored cursor falls back to a fresh conversation rather than blocking chat.
+- Concurrency marks the DSH session busy before asynchronous restore.
+- Regression tests cover restart restore and interrupted partial-stream rollback.
+
+### Model aliases and limits
+
+- Legacy aliases: `gpt-4o -> auto`, `gpt-4o-mini -> gpt-5-3-mini`, `gpt-4 -> gpt-5-5`, `gpt-3.5-turbo -> gpt-5-3-mini`.
+- Every alias is still checked against the live enabled model catalogue. Aliases do not enable unavailable slugs.
+- Provider page displays `limits_progress`, `model_limits`, and `blocked_features`.
+- Client now captures `conversation_detail_metadata` SSE frames and passes them in `ChatGptAnonTextDelta.limitsSnapshot`; runtime updates the live limits snapshot so the page refreshes during a real turn.
+
+### Error handling
+
+- Malformed model/limits/translation JSON yields stable protocol error codes with at most a 300-character body excerpt.
+- HTTP 400 and 422 are classified as invalid request.
+- Local chat/translation routes preserve upstream 400 rather than converting it to 502.
+- 403 Unusual activity remains distinct from generic forbidden/eligibility and 429 rate limiting.
+
+## Exact source blob SHAs at checkpoint
+
+| File | Blob SHA |
+|---|---|
+| `dsh-go-russian/chatgpt-anon/chatgpt_anon_client.dart` | `12d385d6ce5cc88a7ad672e809a82e24be42a37e` |
+| `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime.dart` | `60917db32419a69579272161ae61be0768408e98` |
+| `dsh-go-russian/chatgpt-anon/chatgpt_anon_protocol.dart` | `ef30774487961f437ef885039cfaf390484be926` |
+| `dsh-go-russian/chatgpt-anon/chatgpt_anon_page.dart` | `75ff72bdfded650404e9174ec22d39289b66d330` |
+| `dsh-go-russian/chatgpt-anon/chatgpt_anon_protocol_test.dart` | `b025e781b566ecda2edc8d759a55b1862aebeb4d4` |
+| `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime_test.dart` | `e5f582bfd28d260bb224507b406479a88bc6bccc` |
+| `dsh-go-russian/chatgpt-anon/PROGRESS.md` | `f9d8c5e6bbd58a6116f321b6be53d22123a5e279` |
+| `DSH-SESSION-LEDGER.md` | `d8ea7003db21f6c6b1cd73ee6622f0bca5be7e4e` |
+
+## CI and test evidence
+
+All runs use the same workflow marker `anon-reference-transport-ci`. This marker runs source tests and ARM64 runtime checks but skips APK packaging/signing/publication. The workflow push path filter excludes root `DSH-SESSION-LEDGER.md`; to trigger CI, the marker commit must touch `dsh-go-russian/chatgpt-anon/**`.
+
+Terminal SUCCESS runs:
+- `49256148959`, SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0`: Kotlin compile, Anonymous session-header seam, Flutter protocol/runtime tests, localization, ARM64 runtime, runtime-upgrade contract, Antigravity exclusion, real DSH auth-bridge smoke. No APK. Artifact only: integrated source `16736133326`, digest `sha256:3c999162e18b966992a09417e98a43c381bea9ca5ce3c48bc9d5e96e9e0e9176`.
+- `49257632936`, SHA `67c51747f08568abe0a780b9b13e607b8e34850f`: full workflow SUCCESS; includes translation, durable session restore, aliases, catalogue gating, rollback tests. No APK. Artifact only: `16737651078`, digest `sha256:23714efcbeea29b6a02dd95873b7626d23454a297999113ea8dec559c540446a`.
+- `49257770426`, SHA `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`: full workflow SUCCESS; additionally includes limits UI parity. No APK. Artifact only: `16737916028`, digest `sha256:a540a238af78ebe243bc20158264182f2e87365077e2147309e4fe792c649f93`.
+- `49258369390`, SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671`: full workflow SUCCESS; includes bounded malformed JSON diagnostics. No APK. Artifact only: `16737418911`, digest `sha256:8d4ecc2838849025f70e4ee4a37695a4de0d725a2b23627901ffc6420708f0bd`.
+
+Active at checkpoint:
+- `49259154178`, SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b`, job `151548411807`: at ARM64 runtime build; Flutter protocol/runtime step had passed. Includes HTTP 400 preservation.
+- `49260166394`, SHA `7da89619db6fa6a444272b5c2a153238e6509641`, job `151551872063`: at Android Kotlin compilation. Includes inline `conversation_detail_metadata` limits propagation and all prior code.
+- Earlier completed runs `492561`, `492576`, `492577`, `492583` explicitly skipped live Anonymous probes and all APK/NDK/signing/packaging/hash/upload/release steps. Only integrated source artifacts were produced.
+
+Do not claim the latest inline limits code or HTTP 400 changes are fully CI-verified until runs 492591 and 492601 reach terminal SUCCESS. Do not claim real Anonymous inference is working.
+
+## Upstream status and reference freshness
+
+- Current DSH direct client still targets `android.chat.openai.com/backend-anon/models`, `/conversation/init`, and legacy `/conversation`.
+- December physical Android test: models and conversation init return 200; one exact legacy generation POST returns 403 `Unusual activity`, no SSE data and no assistant reply. Do not repeat unchanged request.
+- New `backend-anon/f` and Sentinel requirements indicate `force_login=true` and PoW/Turnstile/`so` required. MWeb no-context prepare returns 200 with conduit token; no-prompt updates returned 409. No real prompt was sent on these routes.
+- This is a confirmed blocker for the three checked variants, not proof that every Anonymous route is impossible.
+- `lordmacu/chatgpt_free` latest main commit is `ad21eea487783c56574202aa4140d2ae5b782c2f`, last pushed 2026-08-21. Its README/live test is a reverse-engineered package claim; the live tests are tagged `live`, and the repository currently has zero GitHub Actions runs. Do not treat it as December 2026 upstream proof.
+- Reference README says translation uses a separate utility ID and no chat allowance; target language codes are a measured fixed list, not a derivable standard, and package ships no allowlist. Unsupported targets return HTTP 400. DSH passes through server validation.
+
+## Next actions
+
+1. Poll runs `49259154178` and `49260166394` to terminal status. Inspect exact job steps, artifacts, and confirm APK steps skipped. Append results to `DSH-SESSION-LEDGER.md` (never rewrite history).
+2. If a failure occurs, identify the exact failing test/step and fix only that issue; rerun CI on the new exact HEAD.
+3. Continue porting useful reference behavior that fits the direct DSH client: review remaining history/title/citation/control-event semantics. Preserve strict malformed-frame behavior unless there is evidence to change it; do not blindly copy reference behavior.
+4. Continue Stage C static discovery for a genuinely distinct direct Anonymous route. No WebView, SIWC/OAuth, fake attestation, browser impersonation, PoW/Turnstile solving, proxy rotation, or quota evasion.
+5. Keep client/runtime unchanged with respect to upstream generation until a route is demonstrated to return a real answer under the plan's constraints. No APK until approved Stage D.
+
+## First message for a new continuation
+
+Continue DSH from `docs/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md`. First verify branch HEAD and append-only ledger, then poll CI runs `49259154178` and `49260166394` on their exact SHAs. Do not repeat research already recorded. Continue the `lordmacu/chatgpt_free` reference implementation without independently excluding it, keep the current plan's identity/challenge/quota constraints, and continue Stage C until a real Anonymous route is proven or its blocker is established.
