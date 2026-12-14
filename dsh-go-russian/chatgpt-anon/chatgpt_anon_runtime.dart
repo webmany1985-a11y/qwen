@@ -86,7 +86,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           ? 'Последняя генерация прошла успешно'
           : 'Маршрут DSH зарегистрирован; генерация ещё не проверена';
     }
-    return 'Модели получены; осталось включить маршрут DSH';
+    return 'Гостевой маршрут подготовлен; осталось включить его в DSH';
   }
 
   Future<void> start() async {
@@ -102,8 +102,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     notifyListeners();
     try {
       _localKey = ChatGptAnonProtocol.newLocalKey();
-      // The guest web surface exposes an automatic model route. Do not copy
-      // the mobile-app model catalogue into a different backend.
+      // Expose one explicit auto alias only. This is not a live upstream
+      // model catalogue, so do not copy mobile-app model names into this route.
       _models = const [
         ChatGptAnonModel(id: 'auto', name: 'ChatGPT Guest (auto)'),
       ];
