@@ -1308,3 +1308,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Удалён `X-OpenAI-No-Http-Logging: 1` из диагностического request и соответствующее unit assertion: это undocumented logging-control header, не необходимый для честного DSH identity, поэтому не включаем его без подтверждённого контракта.
 - Текущий диагностический request ограничен обычными/правдивыми значениями: DSH User-Agent, `OAI-Client-Type: android`, существующий `OAI-Device-Id`, `Accept: text/event-stream`, `Content-Type: application/json`, `Accept-Language`, body `{}`. Не задаётся `OAI-Package-Name` и не копируется official ChatGPT identity.
 - Автоматизированная попытка убрать упоминание logging header из README завершилась на проверке anchor: README такого упоминания не содержал. До ошибки успешно обновлены только client и test; README не изменён и не потерял данные. Повторно перечитанный README уже соответствует текущему поведению.
+
+
+## 2026-12-14 — Разбор runtime-only CI failure и исправление analyzer warning
+
+- Проверен завершившийся GitHub Actions run 49386751004 (run 1374) на SHA `5505b31bacdcc81d1f3ac6c0fd91d56e5345828b`. Все шаги до Dart analyzer прошли: применение 114 патчей, Android Kotlin compilation, OAuth/SIWC regressions, provider diagnostics, DSH session-header seam tests и ChatGPT Anonymous protocol/runtime Flutter tests. APK packaging/build/upload были пропущены.
+- Единственный failed step — `Analyze ChatGPT anonymous bridge source and tests`. Лог показал 54 lint findings: 1 warning `unnecessary_cast` в `test/providers/chatgpt_anon_runtime_test.dart:158` и 53 info/style findings; Dart analyzer завершился exit code 2. Ошибок компиляции или тестов в этом run не зафиксировано.
+- В `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime_test.dart` удалён избыточный cast `request as http.Request`; callback MockClient уже принимает `http.Request`. Изменение выполнено отдельным commit `12051ac5c4149f03e9bf002dff546b19cae21fec`. Источник повторно перечитан после записи.
+- Следующий шаг: запустить runtime-only workflow на HEAD после этого изменения и проверить, исчез ли analyzer warning и каков итог Dart analyzer. Не считать исправление подтверждённым до нового CI.
+- Android-host requirements probe остаётся не выполненным на устройстве: текущий CI не является настоящим DSH Android app process. APK не собирался/не устанавливался; live request, prompt и quota не использовались.
