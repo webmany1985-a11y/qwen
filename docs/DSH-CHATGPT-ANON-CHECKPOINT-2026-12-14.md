@@ -322,3 +322,21 @@ First action on resume: verify current branch HEAD; poll the next marker run; in
 - README updated: 9d1407625a130bd18d2fff0fb0ae783a1409bd34.
 - CI run 49278270711 on SHA 8148d1a932f3edb800b5497c2a7879e5e753b23f was in progress at Flutter setup at last poll; it predates the new UI and boundary tests. Need a fresh exact-HEAD run after this checkpoint.
 - No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes. Stage C gate unchanged.
+
+
+
+## Checkpoint update — CI failure recovery
+
+### Confirmed CI failures and fixes
+- Flutter runs 49275287004, 49276027775, 49276536411 and 49277147868 failed with two test issues:
+  - The control-event test incorrectly read events.last; title/conversation metadata is attached to the first content delta. Fixed by selecting the first event carrying metadata (commit 03a8bdcf013a96cdf62cdf022768d1d65c76069b).
+  - A title rollback test returned StreamedResponse from MockClient, which only accepts Response, preventing runtime test file compilation. Changed this one fixture to return a Response containing valid title/partial frames followed by malformed SSE; runtime still exercises error rollback. Commits bb680c125c564a8c48048abdae8891696c5bf276 and 0c684d2f77773bd0e8badf863d28ab5e810be8aa.
+  - During patching, a broad replacement initially hit the earlier cursor rollback test; that original streaming fixture was restored and its newline escapes corrected (commits 023fef6acc77ce004a3f6a2812cc24df78b6195f and 3796dcc3a3c732931253571c9572fb990458d1e6). Do not remove the custom streaming test; it validates actual stream interruption.
+- Run 49277750275 failed Android Kotlin compile because android_file_picker's project buildscript still queried Maven Central for kotlin-gradle-plugin 1.8.22 and received HTTP 429. Settings-level mirrors did not govern that buildscript classpath.
+- Workflow now injects Aliyun central, Google Maven Central mirror, Aliyun Google and Aliyun Gradle Plugin into each project's buildscript.repositories via gradle.beforeProject before project scripts run. Initial commit f52b33dd8427bfad27e94ae12e9e1188faf5554c; follow-up removed project.repositories injection to avoid settings repository policy conflict; final workflow commit 4326c382dca838f7a3f9d9d59a904f67f63394f3. Treat this as a targeted hypothesis until CI validates.
+- Latest readback blobs: workflow c8413abc35853a852ec0132f22123627fb89591c; protocol tests c8aa0d280010bda90ad6f07bcac269d5744de859; runtime tests ed254c9c05ded96dc82d1f437dcc72666e8650d6.
+- Older run 49278673159 on SHA db6528d1f9958897bd1a137a69110672b2edf2bc was still in Kotlin compile at last poll; it predates these fixes.
+- Current branch head before documentation update: 4326c382dca838f7a3f9d9d59a904f67f63394f3.
+
+### Next
+Append this triage to progress, trigger fresh anon-reference-transport-ci on the final docs HEAD, verify the control-event/title rollback tests pass and Kotlin plugin resolves through mirror. Then inspect ARM64 runtime, auth smoke, source artifact and confirm APK steps skipped. No live prompts/challenges/quota/APK/device actions.
