@@ -226,3 +226,34 @@ Poll `49262554123` and confirm the new precompile mirror step actually runs befo
 2. Poll old run `49273586900` only for its eventual terminal evidence; never apply its result to a later SHA.
 3. Trigger fresh `anon-reference-transport-ci` on the latest source/test SHA; verify Flutter protocol/runtime suite, Kotlin compile, ARM64 runtime, auth smoke and source artifact; confirm APK steps skipped.
 4. Continue Stage C research for a distinct direct Anonymous path; keep porting independently useful reference protocol features without treating mocks as proof of upstream inference.
+
+
+
+## Checkpoint update — 2026-12-14, continued reference options port
+
+### Current implementation
+- Active branch: `dsh-go-russian-integration`; re-check exact HEAD on resume.
+- Reference options from `lordmacu/chatgpt_free` are now ported through the DSH bridge:
+  - `force_use_search`, `force_use_tools`, `force_use_canvas` (optional booleans);
+  - `thinking_effort`: `standard`, `extended`, `max`;
+  - `service_tier`: `standard`, `priority`.
+- Invalid types/values fail locally before generation. Unspecified fields are omitted from upstream JSON.
+- Implementation commits: protocol `b0ca600baefa23a3724207c819a73298ceb0595d`; client `b6dcd0fe068972340eaec98f0723c08e07822f48`; runtime `b0f02c72ebf3782762970de69d58460b3c403bb9`; protocol tests `382243ddcfe242a2120e4c67802190f8fe6932e8`; runtime tests `04a5849fa3f357ed6ab91d854baf043d94b3bd7a`.
+- README updated with implemented parity and current route audit: `351574bea0e823aad0679f0e5b093861e9278d20`.
+- Prior title/citation changes remain: generated titles persist across restart; failed turns restore previous title; citations restricted to HTTP/HTTPS and deduplicated.
+
+### Latest upstream route evidence
+- DSH no-message direct conduit prepare works (HTTP 200 + conduit token), but requirements reports `force_login=true` and PoW, Turnstile, `so` required. MWeb finalize reports same gate. No prompt or conversation generation sent.
+- Public gpt4free `OpenaiChat.py` current blob `9ac1747fae6628894d48a003299c7100373b8931` describes legacy anonymous conversation route as no longer serving unauthenticated requests and uses the MWeb guest route.
+- Public Rafix4x implementation inspected: it computes a fingerprint config and solves PoW; transport supports fingerprint profile, cookies and egress rotation. Public itsmejrb1 README describes VM fingerprint, PoW and Turnstile solving and IP rotation. None of those bypass/challenge/identity mechanisms were copied.
+- Stage C remains open. Do not retry the old Android generation POST unchanged. Continue searching for a direct Anonymous route that accepts truthful DSH identity without solving required challenges or fabricating attestation.
+
+### CI
+- Run `49275287004`, SHA `4b49773a61c508273c4ae4160266fca4911ca308`, job `151603725149`, was in progress at Android Kotlin compile at last poll; its logs were unavailable through the log endpoint (`BlobNotFound`) while active. It predates the new turn-options implementation.
+- No exact-HEAD CI pass yet for current options/tests. Next trigger must use `anon-reference-transport-ci` after documentation updates. Confirm APK packaging/signing/release steps remain skipped.
+
+### First action on resume
+1. Verify branch HEAD and append-only ledger/progress/checkpoint.
+2. Poll runs `49275287004` and the next exact-HEAD marker run; only use results for their exact SHA.
+3. Inspect Flutter protocol/runtime test output, Kotlin compile, ARM64 runtime, auth smoke and source artifact.
+4. Continue independent Stage C work. No live prompt/challenge/rotation/APK/device action unless a new permitted hypothesis justifies it.
