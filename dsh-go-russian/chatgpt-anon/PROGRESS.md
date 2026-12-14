@@ -998,3 +998,10 @@ Run 49281231062 on SHA cff3ea2167ebe9b6692ad247f58ae854066dd32e predates the new
 Inspected yukkcat/chatgpt2api at commit f76c8310f018b52ae7f9b4b67675ff985b297ae8. Its utils/pow.py (blob 65f48138189510d7345da1795f7a17ad18dac6ce) builds the legacy Sentinel requirements config and implements SHA3-512 PoW. Its services/openai_backend_api.py (blob d611f3489a5d3aa389c1e8fc3afba4d4b0f79a59) calls requirements prepare, solves PoW/Turnstile when required, finalizes, then calls the legacy conversation route; it aborts when Arkose is required. This is another challenge-solving implementation, not a challenge-free Anonymous path. No solver or generated challenge data was copied.
 
 Ledger append 364b420816e8e4b683683a3ba6daf584e49a685b; checkpoint append 8e08b3b072a22d70855293e9d49f1de43fffe81f.
+
+
+## 2026-12-14 — Independent mobile/web Anonymous route audit
+
+Inspected etrnkz/chatgpt-unofficial-api at commit b4dff161b8d81160d2f37c77d8e3b9c45b6ac4b7. Its mobile source (blob 3dd179ae22abadcfe8e9a63758c25e4ad6a471fa) explicitly documents that anonymous mobile conversation requires Google Play Integrity hardware attestation and 403 unusual activity means rejection. Its README (blob bbd09cafa490a1da1148a91f7570bca16171baed) recommends the Web backend for unauthenticated use. That web client (blob e1c336882e95af8f1e471043b06e618b37655e5c) depends on CFBypass, PoW/MWeb PoW and TurnstileVM; Sentinel source (blob 8ed88e3c5463367e4debcbeaef2b1ebdd593efa6) implements prepare/finalize and PoW. Not a no-challenge alternative; no code copied.
+
+Ledger append 5d77d2ee8a65e849f3c751015064f84fe1873fd1; checkpoint append 1865d175ffa17b015cf49f69c064c27065d101a1.
