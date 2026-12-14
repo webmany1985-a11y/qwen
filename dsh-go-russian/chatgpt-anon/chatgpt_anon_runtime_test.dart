@@ -1169,13 +1169,22 @@ void main() {
         );
       }
       if (generationCalls == 2) {
-      return http.Response(
-        'data: ${jsonEncode(changedTitle)}\\n\\n'
-        'data: ${jsonEncode(partial)}\\n\\n'
-        'data: {malformed-json}\\n\\n',
-        200,
-        headers: {'content-type': 'text/event-stream'},
-      );
+        final controller = StreamController<List<int>>();
+        final resume = {'type': 'resume_conversation_token', 'conversation_id': 'unconfirmed-conversation'};
+        final frame = {
+          'o': 'replace', 'p': '/message', 'v': {
+            'id': 'assistant-unconfirmed',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'auto'},
+            'content': {'parts': ['Partial unconfirmed answer']},
+          },
+        };
+        controller.add(utf8.encode('data: ${jsonEncode(resume)}\\n\\n'));
+        controller.add(utf8.encode('data: ${jsonEncode(frame)}\\n\\n'));
+        controller.addError(StateError('simulated upstream stream interruption'));
+        controller.close();
+        return http.StreamedResponse(controller.stream, HttpStatus.ok, headers: {'content-type': 'text/event-stream'});
+      }
       retryBody = jsonDecode(await request.finalize().bytesToString()) as Map<String, dynamic>;
       final frame = {
         'o': 'replace', 'p': '/message', 'v': {
