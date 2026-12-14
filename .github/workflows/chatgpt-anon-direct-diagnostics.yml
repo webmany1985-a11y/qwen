@@ -238,3 +238,31 @@ jobs:
             legacy_android_endpoint:{status:oldResponse.status,content_type:oldResponse.headers.get('content-type')??'none',top_level_keys:oldData&&typeof oldData==='object'?Object.keys(oldData).sort():[],model_count:oldModels.length,model_ids:oldModels.slice(0,40).map(x=>typeof x==='string'?x:(x?.slug??x?.id??x?.model_slug??null)).filter(Boolean),body_length:oldBody.length},
           }));
           NODE
+
+      - name: Read legacy Anonymous conversation limits (no prompt)
+        working-directory: dsh-go-russian/chatgpt-anon
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomUUID } from 'node:crypto';
+          const did=randomUUID();
+          const response=await fetch('https://android.chat.openai.com/backend-anon/conversation/init',{
+            method:'POST',
+            headers:{accept:'application/json','content-type':'application/json','oai-device-id':did},
+            body:JSON.stringify({conversation_mode_kind:'primary_assistant'}),
+            signal:AbortSignal.timeout(15000),
+          });
+          const body=await response.text(); let data=null; try{data=JSON.parse(body);}catch{}
+          const modelLimits=Array.isArray(data?.model_limits)?data.model_limits:[];
+          const limitsProgress=Array.isArray(data?.limits_progress)?data.limits_progress:[];
+          console.log(JSON.stringify({
+            stage:'legacy_conversation_init',
+            status:response.status,
+            content_type:response.headers.get('content-type')??'none',
+            top_level_keys:data&&typeof data==='object'?Object.keys(data).sort():[],
+            model_limits_count:modelLimits.length,
+            limits_progress_count:limitsProgress.length,
+            default_model_slug:data?.default_model_slug??null,
+            body_length:body.length,
+          }));
+          NODE
