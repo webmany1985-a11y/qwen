@@ -17,6 +17,7 @@ copies = {
     'chatgpt_anon_client.dart': app / 'lib/providers/chatgpt_anon_client.dart',
     'chatgpt_anon_runtime.dart': app / 'lib/providers/chatgpt_anon_runtime.dart',
     'chatgpt_anon_guest_webview.dart': app / 'lib/providers/chatgpt_anon_guest_webview.dart',
+    'chatgpt_anon_guest_transport.dart': app / 'lib/providers/chatgpt_anon_guest_transport.dart',
     'chatgpt_anon_page.dart': app / 'lib/ui/providers/chatgpt_anon_page.dart',
     'chatgpt_anon_protocol_test.dart': app / 'test/providers/chatgpt_anon_protocol_test.dart',
     'chatgpt_anon_runtime_test.dart': app / 'test/providers/chatgpt_anon_runtime_test.dart',
