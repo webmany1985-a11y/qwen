@@ -506,6 +506,24 @@ jobs:
                   maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
               }
           }
+          // Flutter plugins can declare their own buildscript.repositories
+          // (for example android_file_picker -> mavenCentral()). Settings-level
+          // mirrors do not govern those classpaths. Inject mirrors before each
+          // project build script so transient Maven Central 429s do not become
+          // the first/only source for legacy plugin Kotlin Gradle dependencies.
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+              }
+              project.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+              }
+          }
           GRADLE
           echo "GRADLE_PRECOMPILE_MAVEN_MIRRORS_CONFIGURED"
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
