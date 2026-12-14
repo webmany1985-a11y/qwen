@@ -267,9 +267,20 @@ class ChatGptAnonProtocol {
     required String id,
     String? conversationId,
     String? parentMessageId,
+    bool? forceUseSearch,
+    bool? forceUseTools,
+    bool? forceUseCanvas,
+    String? thinkingEffort,
+    String? serviceTier,
   }) {
     if (message.trim().isEmpty) throw const FormatException('message must not be empty');
     if (model.trim().isEmpty) throw const FormatException('model must not be empty');
+    if (thinkingEffort != null && !const ['standard', 'extended', 'max'].contains(thinkingEffort)) {
+      throw FormatException('unsupported thinking_effort: $thinkingEffort');
+    }
+    if (serviceTier != null && !const ['standard', 'priority'].contains(serviceTier)) {
+      throw FormatException('unsupported service_tier: $serviceTier');
+    }
     return {
       'action': 'next',
       'parent_message_id': parentMessageId ?? newDeviceId(),
@@ -297,6 +308,11 @@ class ChatGptAnonProtocol {
       'client_prepare_state': 'none',
       'stream': true,
       if (conversationId != null) 'conversation_id': conversationId,
+      if (forceUseSearch != null) 'force_use_search': forceUseSearch,
+      if (forceUseTools != null) 'force_use_tools': forceUseTools,
+      if (forceUseCanvas != null) 'force_use_canvas': forceUseCanvas,
+      if (thinkingEffort != null) 'thinking_effort': thinkingEffort,
+      if (serviceTier != null) 'service_tier': serviceTier,
     };
   }
 
