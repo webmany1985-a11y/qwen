@@ -524,9 +524,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; function tools and this response_format are not supported.'}});
       return;
     }
-    final model = body['model'] is String ? body['model'] as String : 'auto';
+    final requestedModel = body['model'] is String ? body['model'] as String : 'auto';
+    final model = ChatGptAnonProtocol.resolveModelAlias(requestedModel);
     if (model != 'auto' && !_models.any((entry) => entry.id == model)) {
-      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'Unknown ChatGPT anonymous model: ' + model}});
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'Unknown ChatGPT anonymous model: ' + requestedModel + ' (resolved slug: ' + model + ')'},
+      });
       return;
     }
     final client = _client;
