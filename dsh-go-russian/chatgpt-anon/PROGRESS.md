@@ -1264,3 +1264,18 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Если requirements на Android host явно возвращает app/guest mode без login/challenge, отдельным шагом допустим no-message prepare; conversation POST и prompt — только после отдельной проверки prerequisites. Если DSH package отклонён, зафиксировать точный ответ и не подменять его official package.
 - Текущий доступный инструментальный набор не содержит phone/ADB task channel; CI не подходит, потому что не является настоящим DSH Android app process. APK build/install не выполнялся. Поэтому это новый **OPEN** кандидат, а не выполненная проверка.
 - Коррекция статуса: предыдущая route matrix и `BLOCKED` вывод охватывают legacy Android conversation, web-host direct chain и MWeb. Они не закрывают новый Android-host `/backend-anon/f/*` variant с truthful DSH headers. Stage C остаётся OPEN до выполнения этого одного no-message on-device test или получения server-side отказа/официального контракта.
+
+
+## 2026-12-14 — Разница wire-shape между DSH web probe и историческим Android capture
+
+- Построчно сопоставлены DSH `chatgpt_anon_sentinel_probe.mjs` (blob `bda087b4dd79931ae0b78c42c259dd0e8898cf41`) и third-party Android capture implementation `dwgx/any2api`:
+  - **Host:** DSH → `chatgpt.com`; historical Android capture → `android.chat.openai.com`.
+  - **Requirements body:** DSH → `{"p":null}`; Android capture code → пустой JSON object `{}`.
+  - **Accept:** DSH → `application/json`; Android capture → `text/event-stream`.
+  - **Client headers:** DSH probe не задаёт явный User-Agent, `OAI-Client-Type`, `OAI-Package-Name`, `X-OpenAI-No-Http-Logging`; Android capture code задаёт эти headers.
+  - **Client version:** DSH отправляет `oai-client-version: <data-build>`; Android capture code комментирует, что Android surface не отправляет этот header.
+  - **Device ID:** DSH probe генерирует случайный UUID на запуск; Android runtime использует устойчивый DSH ID из `SharedPreferences`. Для будущего DSH теста использовать только сохранённый ID.
+- Следовательно, ответ DSH `persona=chatgpt-noauth`, `force_login=true` и challenge flags не является проверкой Android app variant: DSH отправлял web-host/web-style request shape. Это объясняет возможное расхождение, но не доказывает, что DSH-owned headers будут приняты.
+- Исторический Android capture source датирован 2026-10-15, а его текущий код/тесты датированы не позднее 2026-10-19. W53 live matrix в публичном commit лишь описана и env-gated; результаты не опубликованы. Поэтому это основание для нового теста, не подтверждение текущего server behavior.
+- Уточнённый будущий no-message test должен сохранить Android route shape, но не чужую идентичность: Android host, `{}`, `Accept: text/event-stream`, `Content-Type: application/json`, `OAI-Device-Id` из SharedPreferences, `OAI-Client-Type: android`, собственный DSH package name, DSH User-Agent, `X-OpenAI-No-Http-Logging: 1`; не посылать `oai-client-version`, если он не требуется. Не использовать официальный ChatGPT UA/package, TLS impersonation, случайный UUID на каждый запрос или challenge solver. Проверять только requirements; если любой challenge/login gate присутствует — stop.
+- Не менялись source, probe scripts, workflow или APK. Live request не отправлялся из-за отсутствия реального phone execution channel в текущей сессии.
