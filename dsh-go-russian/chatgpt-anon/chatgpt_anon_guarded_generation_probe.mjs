@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 
 const base = 'https://chatgpt.com';
+// Intentionally omit User-Agent: the CI probe must not claim to be an Android device.
 const deviceId = randomUUID();
 const expectedReply = 'forty-two';
 // The expected answer deliberately does not appear in the prompt, so an
