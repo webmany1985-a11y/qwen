@@ -372,3 +372,13 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Confirmed SUCCESS: step 17 Android Kotlin compile; step 18 Antigravity metadata contract; step 21 Node 22 OAuth/SIWC regressions; step 23 Node 24 OAuth/SIWC regressions.
 - Step 24 unified provider diagnostics regression is in progress. Next: step 25 session-header + guest-driver Node tests (the stale assertion is now fixed), step 26 Anonymous Flutter protocol/runtime tests, localization regressions and ARM64 runtime build.
 - Opt-in legacy model/generation probes are not enabled by this runtime-only commit; release APK packaging steps are also excluded. No live generation, APK artifact or device validation yet.
+
+## 2026-12-14 — Flutter test compile issue isolated and fixed; next retry
+
+- Runtime-only run `49212213093`, job `151394296258`, source SHA `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`:
+  - Android Kotlin compile step 17: SUCCESS.
+  - Unified provider diagnostics step 24: SUCCESS.
+  - Session-header + guest JS driver tests step 25: SUCCESS, 7/7.
+  - Flutter Anonymous step 26 failed to load `chatgpt_anon_runtime_test.dart`: exact compiler error at line 385: `ChatGptAnonProtocolException isn't a type`. Protocol tests passed (17 tests); runtime test file did not compile because it referenced the exception class without importing its defining protocol library.
+- Corrected by adding explicit `chatgpt_anon_protocol.dart` import to `chatgpt_anon_runtime_test.dart`, commit `809be91da7e0b0fb9a7a0ac8e1fc0615ebfbb3b5`.
+- Next: trigger a new runtime-only run and confirm the entire Anonymous Flutter runtime test suite, then localization and ARM64 runtime build. No live probes or APK packaging.
