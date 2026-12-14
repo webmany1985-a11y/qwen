@@ -346,3 +346,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Corrected by adding `Future<bool> clearGuestData()` to `ChatGptAnonGuestBrowser` and implementing it in the runtime fake. Source/test commits: `07754d3e187e8e9ba7ec96f1428245a7aca9762e`, `0aa9a63dd8249fc4fb8ceb6f934afe916a7cf859`.
 - Kotlin compilation itself was not reached; this run therefore does not validate the native plugin.
 - Newer run `49211213478` on SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf` is in progress at Android Kotlin compile step 17 and includes the interface fix. It still predates the latest URL/cancellation/EventChannel hardening commits. Wait for its result; current-source CI is separately required.
+
+## 2026-12-14 — Current-source CI reached Android compile successfully
+
+- Runtime-only run `49211213478`, job `151391119796`, source SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`.
+- Confirmed success: Android Kotlin source compile step 17; Antigravity metadata contract regression; Node 22 OAuth/SIWC regression; Node 24 OAuth/SIWC regression.
+- Step 24 unified provider diagnostics regression is currently in progress. Next: session-header seam tests, Anonymous bridge/runtime Flutter tests, localization regressions and ARM64 runtime build.
+- The opt-in legacy model-catalogue probe and legacy generation probe are gated by separate commit markers and are not enabled by this runtime-only commit. No old Anonymous POST was repeated.
+- This run does not package an APK and does not validate live browser generation/device behavior.
