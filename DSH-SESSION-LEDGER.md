@@ -3271,3 +3271,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Progress marker commit `e18929588170cf2909d2576f1210bbef8ef2eb4b`, blob `d08d9bece0e75754e2abe3ed494cf9c4c751ff34`, requests a new exact-HEAD CI run.
 - Prior CI run `49256148959` remains terminal SUCCESS on SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0`; it does not include translation or later changes. Runs `49257770426` and `49258369390` were still active at Kotlin compile on older SHAs; continue polling rather than claiming current tests pass.
 - No live translation endpoint or generation probe was made; no chat prompt, challenge solving, quota consumption, APK or device operation.
+
+
+
+## 2026-12-14 — Translation/session/model-alias Flutter suite passed on intermediate exact SHAs
+
+- Run `49257632936`, SHA `67c51747f08568abe0a780b9b13e607b8e34850f`: step 17 Android Kotlin compile SUCCESS; step 25 session-header seam SUCCESS; step 26 ChatGPT Anonymous Flutter protocol/runtime suite SUCCESS. This SHA includes translation client + `/v1/translate`, durable cursor restore across runtime restart, legacy model aliases and alias catalogue gating, and failed partial-stream cursor rollback tests. At poll, integrated source upload was in progress; ARM64 runtime build and auth smoke were pending. Run not yet terminal.
+- Run `49257770426`, SHA `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`: step 17 Kotlin compile SUCCESS; step 25 session-header seam SUCCESS; step 26 ChatGPT Anonymous Flutter protocol/runtime suite SUCCESS. It additionally includes the limits UI for `model_limits` and `blocked_features`. At poll, integrated source upload was in progress; ARM64 runtime build and auth smoke were pending. Run not yet terminal.
+- Neither SHA includes the later malformed JSON diagnostics and HTTP 400 translation pass-through changes. Those are in run `49258369390` / SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671` (still compiling at last poll) and run `49259154178` / SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` (setup/compile pending at last poll).
+- These step-level successes are direct evidence that translation, session restoration, alias gating, rollback and limits UI tests compile and pass on their exact SHAs. They are not yet full-workflow terminal successes and do not validate real upstream inference.
