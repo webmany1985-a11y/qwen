@@ -257,3 +257,16 @@ Poll `49262554123` and confirm the new precompile mirror step actually runs befo
 2. Poll runs `49275287004` and the next exact-HEAD marker run; only use results for their exact SHA.
 3. Inspect Flutter protocol/runtime test output, Kotlin compile, ARM64 runtime, auth smoke and source artifact.
 4. Continue independent Stage C work. No live prompt/challenge/rotation/APK/device action unless a new permitted hypothesis justifies it.
+
+
+
+## Checkpoint update — upstream finish reason parity
+
+- Active plan remains version 3.0; Stage C open; direct Anonymous only, no WebView/SIWC pivot.
+- Ported reference finish-reason extraction from assistant message metadata. DSH now maps upstream max_tokens/length to OpenAI length, safety/content_filter to content_filter, tool_calls to tool_calls, and ordinary/unknown completion to stop. Both SSE terminal chunks and non-streamed completions receive the normalized reason.
+- Implementation commits: protocol abe281a268509fc5d51a22c3df7b4d2fbc654164; client b5779421f495ec8e356df42473bef8d8bc3afa76; runtime f8b2615e8ba1ffc0ed9f60de84b6820e2ee1235b; protocol test b78e95381c5a46f3bb3c12368e90a0e014d38310; runtime test 7f32ac334345761f6fecc90cb857496ecb91f68d.
+- Source blobs: protocol e972c062252a0b212b1c9b20dfbad073bbf56261; client 5e4e94e15d5884e66c00ca09ca9c2755cec6d4ce; runtime 3ceede3d9d40d8cebc4a36d8a3aeec7cd33b2486; protocol tests 4d152c37bbf1ad6cb3e01b415f094d059cffc0f8; runtime tests 805acabfa58a558ff3c16a3a2d720ef12c7c7a08.
+- Exact-HEAD run 49276027775 (SHA 1ef9d28675b8a20018d2641a8b3041735dfb0a3d) remained in progress at Flutter setup; it predates finish-reason changes. Run 49275287004 (SHA 4b49773a61c508273c4ae4160266fca4911ca308) remained in progress at Kotlin compile; it also predates turn-options and finish-reason changes. Neither validates current code.
+- New marker CI required after this checkpoint append; APK packaging/signing/release must remain skipped.
+- Stage C remains blocked on the known requirements gate: direct prepare yields a conduit token, but requirements still report force_login=true and PoW/Turnstile/so required. Do not send a prompt or solve challenges. Public source audit supports the current legacy route retirement and challenge-gated new route.
+- First action on resume: verify latest branch HEAD; poll the exact current marker run; inspect Flutter protocol/runtime suite, Kotlin compile, ARM64 runtime, auth smoke and artifacts; continue independent direct Anonymous route research.
