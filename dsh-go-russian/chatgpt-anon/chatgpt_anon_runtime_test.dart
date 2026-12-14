@@ -369,6 +369,59 @@ void main() {
     }
   });
 
+  test('JSON response_format returns extracted JSON without appending citations', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {
+            'model_slug': 'auto',
+            'content_references': [
+              {
+                'title': 'Reference',
+                'url': 'https://example.com/reference',
+                'attribution': 'Example',
+              },
+            ],
+          },
+          'content': {'parts': ['Result:\n```json\n{"ok":true,"count":2}\n```']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'stream': false,
+          'response_format': {'type': 'json_object'},
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      final completion = jsonDecode(response.body) as Map<String, dynamic>;
+      final content = ((completion['choices'] as List).single as Map)['message']['content'];
+      expect(content, '{"ok":true,"count":2}');
+      expect(content, isNot(contains('example.com')));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('upstream max_tokens finish detail is preserved as OpenAI length', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
