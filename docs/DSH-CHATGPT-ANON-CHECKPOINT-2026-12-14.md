@@ -378,3 +378,14 @@ Append this triage to progress, trigger fresh anon-reference-transport-ci on the
 - Workflow commit a2bb5b4a26585c296d429934f00bfb96f46c0868; blob e01e5a2f3212914380f224243aa651cf95c9d891. Readback verified the YAML block and shell continuation lines.
 - Run 49281231062 on SHA cff3ea2167ebe9b6692ad247f58ae854066dd32e predates this analysis step and latest model/history source updates. Trigger fresh anon-reference-transport-ci after progress append.
 - Final mirror setup remains project.buildscript.repositories only; no project.repositories injection. APK packaging/signing/release must stay skipped.
+
+
+
+## Checkpoint update — public legacy anonymous implementation audit
+
+- Inspected yukkcat/chatgpt2api at commit f76c8310f018b52ae7f9b4b67675ff985b297ae8:
+  - utils/pow.py blob 65f48138189510d7345da1795f7a17ad18dac6ce builds the legacy gAAAAAC requirements config and implements SHA3-512 PoW; it can emit a failure fallback when it cannot solve.
+  - services/openai_backend_api.py blob d611f3489a5d3aa389c1e8fc3afba4d4b0f79a59 performs prepare, conditionally solves PoW and Turnstile, finalizes, then calls legacy /backend-anon/conversation; aborts if Arkose is required.
+- This is not a challenge-free Anonymous route; it depends on generated PoW/Turnstile material and is not copied into DSH.
+- Ledger append 364b420816e8e4b683683a3ba6daf584e49a685b.
+- Static public source audit only; no live request, prompt, challenge attempt or quota use.
