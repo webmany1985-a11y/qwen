@@ -95,3 +95,8 @@ A later no-context probe refined the earlier `Invalid clientContextualInfo` resu
 This still does not make MWeb a usable DSH transport. Its requirements prepare response marks proof-of-work, Turnstile and `so` as required, and finalize reports `force_login=true`. The guarded probe stops before any prompt. A no-prompt `conversation/updates` request after prepare returned HTTP 409 with an empty body; this is not an inference test. No real prompt, conversation update, browser emulation, or challenge-solving was performed. See [guarded MWeb probe 49246545057](https://github.com/webmany1985-a11y/qwen/actions/runs/49246545057) and [no-prompt direct diagnostics 49246625622](https://github.com/webmany1985-a11y/qwen/actions/runs/49246625622).
 
 The MWeb diagnostic's initial HTML-block regex syntax error was corrected; the current probe passes Node syntax validation and refuses generation unless the server explicitly reports `force_login=false`, persona `chatgpt-noauth`, and no required/unknown PoW, Turnstile, `so`, or Arkose challenge.
+
+
+### Runtime-only CI verification (2026-12-14)
+
+The follow-up runs `49244757934`, `49244843683`, and `49244933785` all completed successfully on their recorded SHAs. They passed Android Kotlin compilation, ChatGPT Anonymous bridge/session tests, relevant localization regressions, ARM64 runtime build, runtime-upgrade contract, and real DSH auth-bridge smoke. Sentinel/MWeb diagnostic steps also completed. APK packaging, signing, hash verification and upload were skipped. These CI results validate build/runtime seams only; they do not establish that ChatGPT Anonymous returns a real model response. Run `49245246102` was still running at ARM64 runtime build on its own SHA at the last check.
