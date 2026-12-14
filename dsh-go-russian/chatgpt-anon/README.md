@@ -174,3 +174,6 @@ The bridge also preserves upstream turn completion semantics: reference finish d
 
 
 For `response_format: {type: json_object}`, the bridge now ports the reference JSON extraction behavior: it removes a leading Markdown fence, extracts a valid outer object/array when prose surrounds it, and rejects non-JSON replies. JSON-mode streaming is buffered until validation so raw prose/fences are never emitted as if they were valid JSON. Citation footers are omitted in JSON mode to preserve valid JSON. The upstream conversation cursor remains committed if local JSON decoding fails after the upstream turn has completed.
+
+
+Plain-text file context can be passed through the local bridge as a bounded `text_attachments` array of `{name, content}` objects. It accepts up to 16 files, 256 KiB per file and 1 MiB combined; binary/image attachments are rejected rather than silently misrepresented. Each file is labeled and inserted into the prompt before the current turn, matching the reference's text-only attachment behavior.
