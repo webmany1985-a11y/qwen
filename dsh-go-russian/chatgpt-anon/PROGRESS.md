@@ -526,3 +526,13 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Prepare returned HTTP 200, `cf_mitigated=none`, JSON content type, response keys `conduit_token,status`, and `conduit_token_present=true`. The conduit token itself was not logged or persisted.
 - Confirmed: the direct Anonymous conduit-prepare handshake is reachable over plain HTTP with DSH identity and no challenge values. Not confirmed: the final conversation endpoint; the requirements token/PoW/Turnstile prerequisites; successful inference or streaming.
 - Next: wait for exact challenge requirement flags from run `49244757934` and the direct MWeb requirements probe from run `49244843683`. Then determine whether any direct conversation route can proceed without challenge solving or browser identity. No generation prompt until that is established.
+
+
+## 2026-12-14 — Direct Anonymous conduit prepare succeeds without Sentinel challenge
+
+- Separate lightweight workflow `49245032160`, job `151500690059`, exact probe source SHA `a9597355dfa97a815051ed4b1f73c4f9bdafebec`, completed SUCCESS: https://github.com/webmany1985-a11y/qwen/actions/runs/49245032160.
+- Probe performed public landing GET (HTTP 200, build ID present), then one no-message `POST https://chatgpt.com/backend-anon/f/conversation/prepare` with truthful DSH User-Agent, DSH UUID, current OAI-Client-Version and no cookies, browser fingerprint, Sentinel token, PoW, Turnstile, proxy or TLS impersonation.
+- The prepare endpoint returned HTTP 200, JSON content type, keys `conduit_token,status`, and `conduit_token_present=true`. The token value was not logged or persisted. No prompt, conversation POST, or inference occurred.
+- This confirms that the Anonymous conduit-preparation endpoint accepts a plain DSH HTTP client without the Sentinel challenge. It does NOT prove that the actual conversation endpoint accepts a request without required Sentinel fields.
+- Next: wait for exact challenge flags from run `49244757934` and the separate `unauth-mweb` prepare/finalize diagnostic runs `49244843683` / `49244933785`. Only attempt a one-shot generation if server metadata shows no required challenges; do not solve Turnstile, spoof browser identity, rotate proxies, or evade quotas.
+- HEAD before this append: `792dc47673bcb22c95271c5141944a9aea9e02f8`. No app source code changed in this documentation update.
