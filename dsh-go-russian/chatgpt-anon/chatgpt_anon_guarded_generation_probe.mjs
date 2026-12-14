@@ -159,7 +159,7 @@ async function main() {
   });
   const body = await response.text();
   const expectedSeen = body.includes(expectedReply);
-  const doneSeen = /data:\\s*\\[DONE\\]/.test(body);
+  const doneSeen = /data:\s*\[DONE\]/.test(body);
   console.log(JSON.stringify({
     stage: 'conversation',
     status: response.status,
