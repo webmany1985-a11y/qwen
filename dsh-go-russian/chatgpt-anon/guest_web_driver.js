@@ -242,5 +242,31 @@
   }
 
   window.__dshAnonGuestDriver = { inspect, send, cancel };
-  emit({ type: 'driverReady', ...inspect() });
+  const initialStatus = inspect();
+  emit({
+    type: 'driverReady',
+    ready: initialStatus.ready,
+    challenge: initialStatus.challenge,
+    url: initialStatus.url,
+    title: initialStatus.title,
+  });
+
+  // Notify the native host when a manual browser check completes or the
+  // composer becomes available. This observes the official page only; it
+  // does not inspect cookies, call private endpoints, or create proof tokens.
+  let inspectTimer = null;
+  const readinessObserver = new MutationObserver(() => {
+    if (active || inspectTimer !== null) return;
+    inspectTimer = setTimeout(() => {
+      inspectTimer = null;
+      inspect();
+    }, 350);
+  });
+  if (document.documentElement) {
+    readinessObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
 })();
