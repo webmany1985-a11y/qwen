@@ -4,6 +4,10 @@ import { randomUUID } from 'node:crypto';
 const base = 'https://chatgpt.com';
 const userAgent = 'DSH/1.4.1 (Android 13; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
+const expectedReply = 'DSH anonymous MWeb direct HTTP generation probe passed.';
+const prompt = 'Reply exactly with this text and nothing else: ' + expectedReply;
+const timezone = 'Europe/Minsk';
+const timezoneOffsetMinutes = '-180';
 
 function safeShape(value) {
   if (!value || typeof value !== 'object') return {};
@@ -21,6 +25,11 @@ function safeShape(value) {
   return result;
 }
 
+function safeError(body) {
+  const value = body.trim();
+  return value.length <= 120 && /^[A-Za-z0-9 _:-]+$/.test(value) ? value : null;
+}
+
 async function main() {
   const landing = await fetch(base + '/', {
     method: 'GET',
@@ -35,9 +44,8 @@ async function main() {
     status: landing.status,
     build_id_present: Boolean(buildId),
   }));
-
   if (!landing.ok || !buildId) {
-    console.log('stage=mweb_prepare skipped=landing_not_usable');
+    console.log('stage=mweb_generation result=skipped reason=landing_unavailable');
     return;
   }
 
@@ -50,8 +58,8 @@ async function main() {
     'oai-language': 'ru-RU',
   };
 
-  // Diagnostic only: send no browser proof, cookies, CAPTCHA, or fabricated
-  // fingerprint. Do not attempt to solve or synthesize any challenge.
+  // Obtain server-issued MWeb prepare token. Do not solve or synthesize
+  // proof-of-work, Turnstile, so, Arkose, browser fingerprints, or cookies.
   const prepare = await fetch(base + '/unauth-mweb/sentinel/chat-requirements/prepare', {
     method: 'POST',
     headers,
@@ -65,21 +73,15 @@ async function main() {
   console.log(JSON.stringify({
     stage: 'mweb_requirements_prepare',
     status: prepare.status,
-    content_type: prepare.headers.get('content-type') ?? 'none',
     prepare_token_present: typeof prepareData?.prepare_token === 'string' && prepareData.prepare_token.length > 0,
-    response_keys: prepareData && typeof prepareData === 'object' ? Object.keys(prepareData).sort() : [],
     challenge_shape: safeShape(prepareData),
-    body_length: prepareText.length,
-    error_code: typeof prepareData?.error?.code === 'string' ? prepareData.error.code : null,
+    response_keys: prepareData && typeof prepareData === 'object' ? Object.keys(prepareData).sort() : [],
   }));
-
   if (!prepare.ok || typeof prepareData?.prepare_token !== 'string' || !prepareData.prepare_token) {
-    console.log('stage=mweb_finalize skipped=no_prepare_token');
+    console.log('stage=mweb_generation result=skipped reason=requirements_prepare_failed');
     return;
   }
 
-  // Test whether the server accepts its own prepare token without any
-  // challenge response. If it requires a challenge, stop here.
   const finalize = await fetch(base + '/unauth-mweb/sentinel/chat-requirements/finalize', {
     method: 'POST',
     headers,
@@ -93,78 +95,114 @@ async function main() {
   console.log(JSON.stringify({
     stage: 'mweb_requirements_finalize',
     status: finalize.status,
-    content_type: finalize.headers.get('content-type') ?? 'none',
     requirements_token_present: typeof finalizeData?.token === 'string' && finalizeData.token.length > 0,
     persona: typeof finalizeData?.persona === 'string' ? finalizeData.persona : null,
     force_login: finalizeData?.force_login === true,
     response_keys: finalizeData && typeof finalizeData === 'object' ? Object.keys(finalizeData).sort() : [],
-    body_length: finalizeText.length,
-    error_code: typeof finalizeData?.error?.code === 'string' ? finalizeData.error.code : null,
   }));
+  if (!finalize.ok || typeof finalizeData?.token !== 'string' || !finalizeData.token) {
+    console.log('stage=mweb_generation result=skipped reason=requirements_finalize_failed');
+    return;
+  }
+  if (finalizeData.force_login !== false) {
+    console.log('stage=mweb_generation result=skipped reason=force_login_not_explicitly_false');
+    return;
+  }
 
-  if (finalize.ok && typeof finalizeData?.token === 'string' && finalizeData.token.length > 0) {
-    // Register a no-message MWeb session using truthful DSH/native context.
-    // No browser viewport, web-push capability, cookies, or synthetic signals.
-    const sessionId = randomUUID();
-    const conversationState = {
-      messages: [],
-      parentMessageId: 'client-created-root',
-      userMessageCount: 0,
-    };
-    const nativeContext = {
-      app_name: 'dsh-android',
-      has_web_push_capabilities: false,
-      is_dark_mode: true,
-      screen_height: 1650,
-      screen_width: 720,
-      pixel_ratio: 2,
-    };
-    const form = new URLSearchParams({
-      conversationRetryOwner: JSON.stringify({ mode: 'anonymous', sessionEpoch: null }),
-      conversationState: JSON.stringify(conversationState),
-      clientContextualInfo: JSON.stringify(nativeContext),
-      timezone: 'Europe/Minsk',
-      timezoneOffsetMinutes: '-180',
-    });
-    const conversationPrepare = await fetch(
-      base + '/unauth-mweb/conversation/prepare?lightweight_authenticated=0',
-      {
-        method: 'POST',
-        headers: {
-          ...headers,
-          accept: '*/*',
-          'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
-          'oai-session-id': sessionId,
-        },
-        body: form,
-        redirect: 'manual',
-        signal: AbortSignal.timeout(15000),
+  const sessionId = randomUUID();
+  const operationId = randomUUID();
+  const conversationState = {
+    messages: [],
+    parentMessageId: 'client-created-root',
+    userMessageCount: 0,
+  };
+  const conversationPrepareForm = new URLSearchParams({
+    conversationRetryOwner: JSON.stringify({ mode: 'anonymous', sessionEpoch: null }),
+    conversationState: JSON.stringify(conversationState),
+    timezone,
+    timezoneOffsetMinutes,
+  });
+  const conversationPrepare = await fetch(
+    base + '/unauth-mweb/conversation/prepare?lightweight_authenticated=0',
+    {
+      method: 'POST',
+      headers: {
+        ...headers,
+        accept: '*/*',
+        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'oai-session-id': sessionId,
       },
-    );
-    const conversationPrepareText = await conversationPrepare.text();
-    let conversationPrepareData = null;
-    try { conversationPrepareData = JSON.parse(conversationPrepareText); } catch {}
-    console.log(JSON.stringify({
-      stage: 'mweb_conversation_prepare',
-      status: conversationPrepare.status,
-      content_type: conversationPrepare.headers.get('content-type') ?? 'none',
-      response_keys: conversationPrepareData && typeof conversationPrepareData === 'object'
-        ? Object.keys(conversationPrepareData).sort() : [],
-      conduit_token_present: typeof conversationPrepareData?.conduit_token === 'string'
-        && conversationPrepareData.conduit_token.length > 0,
-      body_length: conversationPrepareText.length,
-      safe_error_text: conversationPrepareText.trim().length <= 120
-        && /^[A-Za-z0-9 _:-]+$/.test(conversationPrepareText.trim())
-        ? conversationPrepareText.trim() : null,
-      error_code: typeof conversationPrepareData?.error?.code === 'string'
-        ? conversationPrepareData.error.code : null,
-    }));
+      body: conversationPrepareForm,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+    },
+  );
+  const conversationPrepareText = await conversationPrepare.text();
+  let conversationPrepareData = null;
+  try { conversationPrepareData = JSON.parse(conversationPrepareText); } catch {}
+  console.log(JSON.stringify({
+    stage: 'mweb_conversation_prepare',
+    status: conversationPrepare.status,
+    conduit_token_present: typeof conversationPrepareData?.conduit_token === 'string'
+      && conversationPrepareData.conduit_token.length > 0,
+    response_keys: conversationPrepareData && typeof conversationPrepareData === 'object'
+      ? Object.keys(conversationPrepareData).sort() : [],
+    safe_error_text: safeError(conversationPrepareText),
+  }));
+  if (!conversationPrepare.ok || typeof conversationPrepareData?.conduit_token !== 'string'
+      || !conversationPrepareData.conduit_token) {
+    console.log('stage=mweb_generation result=skipped reason=conversation_prepare_failed');
+    return;
+  }
+
+  const updatesForm = new URLSearchParams({
+    conversationState: JSON.stringify(conversationState),
+    messageMetadata: '{}',
+    'oai-session-id': sessionId,
+    imageAttachments: '[]',
+    pendingImageUploads: '[]',
+    prompt,
+    chatRequirementsToken: finalizeData.token,
+  });
+  const updates = await fetch(
+    base + '/unauth-mweb/conversation/updates?lightweight_authenticated=0&operationId=' + encodeURIComponent(operationId),
+    {
+      method: 'POST',
+      headers: {
+        ...headers,
+        accept: 'text/vnd.openai.web-mobile-partial+html',
+        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        'oai-session-id': sessionId,
+      },
+      body: updatesForm,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(90000),
+    },
+  );
+  const responseBody = await updates.text();
+  const assistantBlocks = [...responseBody.matchAll(/<p data-assistant-stream-block="" data-assistant-stream-block-index="(\\d+)">(.*?)<\\/p>/gs)];
+  const conversationIdPresent = /data-conversation-id="[^"]+"/.test(responseBody);
+  const messageIdPresent = /data-message-id="[^"]+"/.test(responseBody);
+  const expectedSeen = responseBody.includes(expectedReply);
+  console.log(JSON.stringify({
+    stage: 'mweb_conversation_updates',
+    status: updates.status,
+    content_type: updates.headers.get('content-type') ?? 'none',
+    body_length: responseBody.length,
+    assistant_block_count: assistantBlocks.length,
+    conversation_id_present: conversationIdPresent,
+    message_id_present: messageIdPresent,
+    expected_reply_marker_seen: expectedSeen,
+    safe_error_text: safeError(responseBody),
+  }));
+  if (updates.status === 200 && expectedSeen) {
+    console.log('stage=mweb_generation result=success');
   } else {
-    console.log('stage=mweb_conversation_prepare skipped=requirements_token_not_issued');
+    console.log('stage=mweb_generation result=not_confirmed');
   }
 }
 
 main().catch((error) => {
-  console.error('stage=mweb_probe error=' + String(error?.message ?? error));
+  console.error('stage=mweb_generation error=' + String(error?.message ?? error));
   process.exitCode = 1;
 });
