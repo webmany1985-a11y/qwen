@@ -684,3 +684,13 @@ Validation status: code and tests have been committed and readback inspected, bu
 
 
 CI trigger note: the workflow's push path filter excludes `DSH-SESSION-LEDGER.md`, so the ledger-only marker commit does not dispatch Actions. This progress-file update is intentionally under `dsh-go-russian/chatgpt-anon/**` and uses the `anon-reference-transport-ci` commit marker to validate the current implementation HEAD. The marker excludes APK packaging/signing/publication; it still runs source/runtime checks.
+
+
+
+## 2026-12-14 — Legacy model aliases and cursor rollback regression
+
+- Ported the reference client's legacy model alias table: `gpt-4o -> auto`, `gpt-4o-mini -> gpt-5-3-mini`, `gpt-4 -> gpt-5-5`, `gpt-3.5-turbo -> gpt-5-3-mini`. Runtime resolves the alias, then still validates the resulting slug against the live enabled model catalogue. Aliases never force-enable a model absent from the catalogue.
+- Added protocol tests for all aliases and passthrough of current slugs. Added runtime tests for successful alias resolution and rejection when the alias target is not in the live catalogue.
+- Added a streaming-failure regression test: after a successful turn, a second turn receives an upstream resume token and partial assistant message but then the stream breaks; the third turn must use the previous confirmed conversation ID and assistant message ID, not the unconfirmed cursor. This directly verifies the rollback correction already present in runtime.
+- Commits: protocol alias map `863250ab6ef745efa335f58d2df9af664caef294`; runtime alias resolution `d224f0aa70c5e138ecd9cb28c49467febe453f12`; alias protocol test `5dc36f06589fd1a0140767eca8fb84b1cefd0ebd`; runtime alias gating test `dc1478fd62af4835d9bdcfa704f0fef1ee7b9646`; failed partial-stream rollback test `4ca6ddad1e3382dd487a17757b9ff296fc8bc975`.
+- Validation remains pending until CI reaches the Flutter tests on the exact final commit. Two earlier marker runs are still active on older SHAs; they do not validate this latest batch.
