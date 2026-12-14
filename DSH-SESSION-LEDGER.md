@@ -3160,3 +3160,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - External sources used for this audit: `Pratech1015/GPT4Free` files above; public search result for `gpt4free/g4f/Provider/needs_auth/OpenaiChat.py` documents the same unauthenticated MWeb endpoints; `Rafix4x/chatgpt-api` describes the `backend-anon/f/conversation` route with PoW; `ded648238/chatgpt-unauth-proxy` uses headless Chrome and DOM polling. These are reverse-engineered community sources, not official OpenAI protocol guarantees.
 - No live endpoint was called, no prompt was sent, no challenge was solved, no user quota consumed, and no application source/runtime changed. The new candidate is rejected only because its required challenge-solving mechanism conflicts with the active plan; this does not prove that no compliant route exists.
 - Next: continue static search for a distinct anonymous transport whose prerequisites are already issued to a normal non-browser DSH client without fabricated identity/attestation or solving Sentinel/Turnstile challenges. If no such route is found, record the concrete upstream gate and remain at Stage C; do not make a speculative runtime change or package an APK.
+
+
+
+## 2026-12-14 — Independent public report corroborates legacy generation 403
+
+- Inspected public GitHub issue `realasfngl/ChatGPT#5` (created 2026-03-25, updated 2026-06-17): https://github.com/realasfngl/ChatGPT/issues/5
+- Reporter states that `backend-anon/f/conversation` returned HTTP 403 `Unusual activity` starting 2026-03-24, while page load, PoW, Turnstile VM token generation and conduit preparation still succeeded. They report the same generation 403 across fresh sessions and multiple IP categories. This independently resembles DSH's distinction: successful preparatory endpoints do not imply generation is accepted.
+- The issue is an individual reverse-engineering report, not official OpenAI documentation or independently reproduced evidence. A commenter attributes it to missing Cloudflare clearance/`__cf_bm`, but that is speculation and conflicts with the report's stated `cf-mitigated: none`; do not adopt it as root cause without a discriminating test. No cookie/proxy rotation or bypass experiment is authorized by the current plan.
+- This supports keeping the legacy generation path rejected and not treating successful requirements/prepare handshakes as inference proof. It does not establish why OpenAI rejects the POST, nor prove that every Anonymous route is blocked.
+- No live requests, prompts, challenge-solving, source changes or device changes were made. Continue Stage C static discovery; current app/runtime remains unchanged.
