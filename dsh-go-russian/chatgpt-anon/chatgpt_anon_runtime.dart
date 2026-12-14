@@ -420,10 +420,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: model, delta: const {'role': 'assistant'})));
         await response.flush();
       }
-      final guestTransport = ChatGptAnonGuestTransport(
-        browser,
-        onNeedsInteraction: () => _ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true),
-      );
+      final guestTransport = ChatGptAnonGuestTransport(browser);
       await for (final event in guestTransport.send(
         prompt: prompt,
         conversationUrl: continuing ? session?.conversationUrl : null,
@@ -485,7 +482,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         } catch (_) {}
       } else if (!responseStarted) {
         final status = error is ChatGptAnonProtocolException ? switch (error.code) {
-          'interaction_required' || 'guest_page_not_ready' => 428,
+          'interaction_required' => 428,
+          'guest_page_not_ready' => 428,
           'guest_browser_busy' => HttpStatus.conflict,
           'cancelled' => 499,
           _ => HttpStatus.badGateway,
