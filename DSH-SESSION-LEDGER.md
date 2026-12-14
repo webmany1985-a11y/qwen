@@ -2776,3 +2776,15 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Do not start other providers or Gateway before Anonymous is closed. Do not substitute Codex or consume Codex quota.
 - No source/runtime code was changed in this action. No tests or CI were run; this was a documentation-only priority clarification.
 - Next step: inspect current Anonymous client/protocol/runtime and trace ordinary-chat composer integration against the actual DSH host code; keep WebView paused.
+
+## 2026-12-14 — Anonymous ordinary-chat audit, default-selection fix and CI trigger
+
+- Reconfirmed repository `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`; source changes are on exact commits `927d9d5feed8347c6f31024c1d005a4dd6eb70c6` and `ba244230e322ff656ff9c5a5f5cd24ca43881a9e`.
+- Audited pinned DSH ordinary-chat flow at upstream SHA `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`: `ChatScreen._ensureSession` carries a manually selected model from `pendingModelProvider` into the newly created session; the Anonymous integration registers a normal OpenAI-compatible provider and writes the engine's `agent-default-model`. This is the intended route into ordinary DSH chat.
+- Confirmed the DSH bridge adds the durable session ID only to the loopback Anonymous endpoint. Dart runtime maintains per-session upstream conversation and parent-message IDs in process memory.
+- Confirmed the existing HTTP client still targets the legacy `backend-anon` routes. Historical real generation returned 403 `unusual activity`; no repeated identical probe. Live generation remains unconfirmed.
+- Reviewed current third-party gpt4free source as external research: replacement `unauth-mweb` flow uses a Sentinel proof-of-work challenge and returns completed HTML partial updates, not the previous JSON SSE. This is not official documentation. Challenge solver/proof-token fabrication is excluded. No WebView work resumed.
+- Fixed a real preference regression in `chatgpt_anon_runtime.dart`: previous code rewrote the Anonymous default after every engine restore, overriding a later valid user-selected default. It now applies Anonymous on first setup and preserves a valid later selection; it reapplies only if the stored selection is stale/unavailable. Added policy regression coverage in `chatgpt_anon_runtime_test.dart`.
+- Anonymous progress append and CI trigger commit: `51533408c86b20f24d7171c4529bac1a978adea2`; source commits above. CI result pending at time of this entry.
+- No live inference, device action, APK installation, account/network/settings modification, or WebView development performed.
+- Next: verify CI for the exact trigger SHA, then continue investigating a viable direct Anonymous route and runtime persistence/cancellation.
