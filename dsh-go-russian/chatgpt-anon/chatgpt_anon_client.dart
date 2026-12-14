@@ -90,6 +90,51 @@ class ChatGptAnonClient {
     return Map<String, dynamic>.from(decoded);
   }
 
+  /// Translates text using the reference anonymous language-learning endpoint.
+  /// This is a separate utility request, not a chat-completion turn.
+  Future<String> translate({
+    required String deviceId,
+    required String text,
+    required String targetLanguageCode,
+    String? sourceLanguageCode,
+  }) async {
+    if (text.trim().isEmpty) {
+      throw const ChatGptAnonProtocolException('invalid_translation', 'text must not be empty');
+    }
+    if (targetLanguageCode.trim().isEmpty) {
+      throw const ChatGptAnonProtocolException('invalid_translation', 'targetLanguageCode must not be empty');
+    }
+    final response = await _client.post(
+      Uri.https('android.chat.openai.com', '/backend-anon/language-learning-block/translate'),
+      headers: {
+        ..._headers(deviceId, targetPath: '/backend-anon/language-learning-block/translate'),
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'text': text,
+        // The reference endpoint uniquely uses camelCase for language codes.
+        'targetLanguageCode': targetLanguageCode,
+        if (sourceLanguageCode != null && sourceLanguageCode.isNotEmpty)
+          'sourceLanguageCode': sourceLanguageCode,
+      }),
+    ).timeout(idleTimeout);
+    if (response.statusCode != 200) throw _error(response.statusCode, response.body);
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException catch (error) {
+      throw ChatGptAnonProtocolException('malformed_translation_json', error.toString());
+    }
+    if (decoded is! Map) {
+      throw const ChatGptAnonProtocolException('invalid_translation', 'translation response must be an object');
+    }
+    for (final key in const ['translation', 'translated_text', 'text']) {
+      final value = decoded[key];
+      if (value is String && value.isNotEmpty) return value;
+    }
+    return '';
+  }
+
   Stream<ChatGptAnonTextDelta> send({
     required String deviceId,
     required String model,
