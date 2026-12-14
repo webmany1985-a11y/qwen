@@ -32,6 +32,13 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
     }
   }
 
+  String _challengeLabel(bool present, bool? required) {
+    if (!present) return 'не обнаружен';
+    if (required == true) return 'обязателен';
+    if (required == false) return 'не обязателен';
+    return 'неизвестно';
+  }
+
   @override
   Widget build(BuildContext context) {
     final runtime = ref.watch(chatGptAnonRuntimeProvider);
@@ -53,6 +60,39 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
             onPressed: _busy || !runtime.isActive ? null : () => _run(runtime.refreshLimits),
             child: const Text('Обновить лимиты'),
           ),
+          if (runtime.isAndroidPlatform) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _busy || runtime.androidRequirementsProbeInFlight
+                  ? null
+                  : () => _run(() async {
+                        await runtime.probeAndroidHostRequirements();
+                      }),
+              child: const Text('Проверить Android Anonymous (без prompt)'),
+            ),
+            if (runtime.androidRequirementsProbeResult case final probe?) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Android-host preflight · HTTP ${probe.statusCode}',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              Text(
+                'persona: ${probe.persona ?? 'не указана'} · force_login: ${probe.forceLogin?.toString() ?? 'не указано'}',
+              ),
+              Text(
+                'token: ${probe.tokenPresent ? 'есть' : 'нет'} · PoW: ${_challengeLabel(probe.proofOfWorkPresent, probe.proofOfWorkRequired)} · Turnstile: ${_challengeLabel(probe.turnstilePresent, probe.turnstileRequired)}',
+              ),
+              Text(
+                'SO: ${_challengeLabel(probe.soPresent, probe.soRequired)} · Arkose: ${_challengeLabel(probe.arkosePresent, probe.arkoseRequired)}',
+              ),
+              Text(
+                probe.requirementsClearForNoMessagePrepare
+                    ? 'Login/challenge gate не обнаружен. Prepare и генерация не запускались.'
+                    : 'Обнаружен login/challenge/неизвестный gate. Prepare и генерация не запускались.',
+              ),
+              if (probe.errorCode != null) Text('Код ответа: ${probe.errorCode}'),
+            ],
+          ],
           if (_busy || runtime.isStarting) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
           if (runtime.error case final error? when error.isNotEmpty) ...[
             const SizedBox(height: 12),
