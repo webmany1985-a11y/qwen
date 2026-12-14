@@ -292,3 +292,14 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Workflow `49170289522` on SHA `02e9a78c65607d99b199a8c38264d15eca726fd0` reached Gradle 9.3.1 and began configuring the Android project, but failed before Kotlin compilation. Exact cause: Flutter SDK included build `packages/flutter_tools/gradle` resolved Kotlin DSL dependencies only from `plugins.gradle.org`; `kotlin-stdlib`, `kotlin-gradle-plugin`, and `kotlin-gradle-plugins-bom` 2.2.21 were not found there. This is repository resolution for Flutter's included Gradle build, not a Kotlin source error.
 - Corrected workflow to add `pluginManagement.repositories { google(); mavenCentral(); gradlePluginPortal() }` to the ephemeral Flutter SDK `packages/flutter_tools/gradle/settings.gradle.kts` when absent, after verifying the exact `dependencyResolutionManagement` anchor. No Flutter SDK or app source is modified in the repository by this CI-only shim.
 - Revalidation pending. Next run must reach `:app:compileArm64DebugKotlin` and report actual Kotlin diagnostics or success; do not mark native code compile-verified yet.
+
+
+## 2026-12-14 — Owner priority lock: Anonymous in ordinary DSH chat
+
+- Owner explicitly reaffirmed: do not drift from ChatGPT Anonymous.
+- The active deliverable is real Anonymous generation through the ordinary DSH chat composer/runtime, not only a standalone provider page or loopback bridge.
+- Required proof: real prompt/response; streaming where supported; multi-turn session/history; cancellation; error recovery; model availability; honest quota/limits. Tests/catalog/CI/APK alone are not live-generation proof.
+- SIWC is not the active main route. Do not resume SIWC-first work without a new owner decision.
+- WebView development is paused. Existing WebView code is only an experimental possible transport inside Anonymous, not a separate goal/provider. Revisit only if an audit demonstrates it is technically necessary. Do not let it displace work on the existing Anonymous bridge.
+- Do not start other providers or Gateway before Anonymous is closed. Do not use Codex as a substitute or spend Codex quota.
+- Next work must start by auditing the current Anonymous client/protocol/runtime and ordinary-chat integration, then pursue the narrowest evidence-backed step toward real generation.
