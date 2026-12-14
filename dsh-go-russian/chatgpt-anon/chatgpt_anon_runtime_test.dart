@@ -673,9 +673,6 @@ void main() {
       );
       expect(response.statusCode, HttpStatus.ok);
       expect(firstPrompt, contains('Respond with valid JSON only'));
-      final preferences = await SharedPreferences.getInstance();
-      final raw = preferences.getString('chatgpt_anon_session:${preferences.getString('chatgpt_anon_device_id')}:ZHN o');
-      expect(raw, isNull); // Session keys are opaque and are asserted via behavior after restart.
     } finally {
       await _stopHarness(first);
     }
