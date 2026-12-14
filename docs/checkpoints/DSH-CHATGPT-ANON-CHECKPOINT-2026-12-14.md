@@ -138,3 +138,14 @@ The latest route-substitution action was appended to both files. Continue append
 - New MWeb alternative research has been appended to the project ledger: the legacy backend-anon conversation route is reported by third-party community sources to have stopped accepting unauthenticated traffic; xtekky/gpt4free documents an unauth-mweb guest flow returning HTML partial updates rather than legacy JSON SSE. This is a strong migration candidate, not an official API contract or proven cause of our specific 403.
 - DSH includes webview_flutter 4.14.1. Next Anonymous alternative is a browser-backed guest flow where the official ChatGPT page executes its own guest/challenge flow; do not implement a challenge solver or fabricate proof tokens. Allow manual completion of any challenge. Need inspect WebView lifecycle, guest session persistence, DOM/HTML partial-update parsing, per-DSH-chat isolation, and whether streaming is available. If only complete HTML responses are exposed, report streaming unavailable.
 - The old legacy POST was not retried. Exact root cause of our 403 remains unproven. The new APK workflow still does not prove live generation.
+
+
+## Owner priority lock — 2026-12-14
+
+The active project goal is **ChatGPT Anonymous only**. This overrides earlier SIWC-first wording in older plans and notes.
+
+Deliver Anonymous as a real route in the **ordinary DSH chat composer/runtime**, not merely as a provider page or local bridge. Prove real prompt/response, then verify streaming where supported, multi-turn session/history continuity, cancellation, error recovery, model availability and honest quota/limit attribution. Provider registration, mocks, tests, catalog, CI and APK build are separate evidence and do not prove live generation.
+
+**Do not drift into WebView work.** The already-added isolated WebView is only an experimental possible transport inside Anonymous, not a separate provider or project goal. Its development is paused. Revisit it only if a concrete audit proves the current Anonymous bridge cannot meet the goal without it. Until then, focus on auditing and completing the existing Anonymous route. Do not remove the experimental files without a separate impact review.
+
+Do not resume SIWC as the main route or start Gemini, Qwen Chat, Claude, DeepSeek or Account Runtime Gateway before Anonymous is closed, unless the owner explicitly changes priorities. Never substitute Codex or consume Codex quota for ChatGPT.
