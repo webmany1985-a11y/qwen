@@ -130,3 +130,10 @@ A single physical-Android direct generation attempt was made against the legacy 
 The DSH client now distinguishes this response as `unusual_activity` instead of generic `forbidden_or_ineligible`. The current model picker uses `versions.enabled/slugs` to expose `gpt-6` and `auto`; the top-level `enable_infer=false` flag is not a reliable availability gate.
 
 **CI identity correction:** earlier Node probes used an Android-labelled User-Agent while running on GitHub Actions. That was inaccurate and those results are not Android-device evidence. The custom User-Agent was removed from CI probes and they were rerun with the runtime's default identity; the Sentinel force-login and challenge requirements remained. Separate phone-channel tasks provide the actual Android-network evidence.
+
+
+### Web-host legacy endpoint check (2026-12-14)
+
+The legacy /backend-anon/conversation route was also tested on chatgpt.com: landing and conversation/init returned HTTP 200, but an empty-messages POST returned HTTP 403 both without cookies and with server-issued cookies. This matches the Android-host result. The old route is not rescued by switching from android.chat.openai.com to chatgpt.com, nor by retaining the standard Cloudflare cookies.
+
+The bridge now classifies a 403 body containing Unusual activity as unusual_activity and surfaces it as an upstream restriction distinct from DSH-local quota or transport errors. The model picker uses versions.enabled/slugs and exposes gpt-6 and auto.
