@@ -340,3 +340,13 @@ First action on resume: verify current branch HEAD; poll the next marker run; in
 
 ### Next
 Append this triage to progress, trigger fresh anon-reference-transport-ci on the final docs HEAD, verify the control-event/title rollback tests pass and Kotlin plugin resolves through mirror. Then inspect ARM64 runtime, auth smoke, source artifact and confirm APK steps skipped. No live prompts/challenges/quota/APK/device actions.
+
+
+
+## Checkpoint update — final Maven mirror scope
+
+- Final workflow HEAD after the mirror-scope correction: 4326c382dca838f7a3f9d9d59a904f67f63394f3.
+- Kept the Gradle init-script injection only in project.buildscript.repositories. Removed project.repositories injection because it can conflict with settings repository modes and is not needed for the observed android_file_picker Kotlin Gradle plugin failure.
+- Final workflow blob: c8413abc35853a852ec0132f22123627fb89591c.
+- Run 49279883629 on SHA 2e0ae5b46cb157c3059d7c1242d7a797324e08ec includes the earlier version with both project and buildscript mirrors; it was still in Android Kotlin compile at last poll. It cannot validate the final workflow file.
+- Ledger note: 14fccf158daaefc887a3c908d5e69582b997e738. Next append a progress marker and trigger a new exact-HEAD run; inspect Flutter tests and whether Kotlin 1.8.22 resolves through buildscript mirrors.
