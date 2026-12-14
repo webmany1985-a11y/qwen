@@ -280,3 +280,11 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Current branch HEAD before checkpoint update: `ee9da352d59bf8f9d978bd1143b9a06d28a48441`. It includes the protocol DTO cleanup and new opt-in Sentinel requirements probe; CI above predates those latest files. Next run must validate exact HEAD and execute only the requirements probe, not generation.
 - Historical APK run `49169473065` at SHA `02d87804dd2b93d7209f6f816a72b8b0f7a2f317` contains direct Anonymous but predates current lifecycle fixes. The installed APK's source run `48952902988` at SHA `d4b9e34e9ce977ff59e03b31d6a9e55df51fe6fc` has no Anonymous integration. No APK installed or changed.
 - Next: runtime-only CI on exact current HEAD with `[chatgpt-anon-sentinel-probe]`; then decide whether the new direct HTTP requirements flow is usable without browser identity, challenge solving, proxy rotation or quota evasion.
+
+
+## 2026-12-14 — Exact-HEAD CI and Sentinel reachability confirmed
+
+- Exact-HEAD runtime-only run `49242585177`, SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`, completed SUCCESS. Direct-only source gate, Android Kotlin compile, Node 22/24, diagnostics, session-header, Anonymous Flutter protocol/runtime, Sentinel probe, localization, ARM64 runtime build, runtime-upgrade contract and real DSH auth-bridge smoke passed. APK packaging and all signing/NDK/package/hash/publish steps were skipped. No APK created.
+- Sentinel probe: landing page HTTP 200, build ID present, no Cloudflare mitigation. Requirements POST with `p:null` and honest DSH identity returned HTTP 200 with a requirements token, proof-of-work challenge and Turnstile object. Response keys and presence booleans were logged; token/body values were not. No conversation or generation request was sent.
+- This confirms the direct HTTP requirements endpoint is reachable without browser cookies/fingerprint or TLS impersonation. It does not confirm prepare or inference.
+- Current branch HEAD before checkpoint append: `71862f947f960f3ab69440184d56d9147a5e838f`. Next: probe the no-message `/backend-anon/f/conversation/prepare` endpoint with truthful DSH headers and without PoW, Turnstile or browser data. Record only whether it returns a conduit token. No prompt, generation, challenge solving, proxy rotation or quota evasion.
