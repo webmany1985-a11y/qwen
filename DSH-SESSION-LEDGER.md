@@ -3321,3 +3321,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Checkpoint commit: `d753a491a8acff51ec1dba33e41640b46753a48b`; file blob `c2a8ac812c60c44f4ae0fe438dd53881bac89adc`; readback verified (11,759 bytes; includes first-message handoff text).
 - Checkpoint records branch HEAD before checkpoint commit as `77d9dad6bf2de823f335779fb3144bfeee6606bd`; current branch HEAD after checkpoint is the checkpoint commit above.
 - Active CI at checkpoint: `49259154178` / SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` at ARM64 runtime build; `49260166394` / SHA `7da89619db6fa6a444272b5c2a153238e6509641` at Android Kotlin compile. Continue polling; do not treat as terminal until exact run status confirms.
+
+
+
+## 2026-12-14 — Exact-HEAD compile failure diagnosed and corrected
+
+- Run `49260166394`, SHA `7da89619db6fa6a444272b5c2a153238e6509641`, failed at `Compile Android Kotlin sources (no APK packaging)` because Flutter's Dart kernel compile reported: `lib/providers/chatgpt_anon_runtime.dart:596:11: Error: The setter '_limitsSnapshot' isn't defined for the type 'ChatGptAnonRuntime'.`
+- Root cause confirmed by source readback: runtime backing field is `_limits`; public getter is `limitsSnapshot`. New inline metadata handler incorrectly assigned to nonexistent `_limitsSnapshot`.
+- Corrected one assignment to `_limits = event.limitsSnapshot` in commit `0137b51198300d813a7df07f947ee6762b85a8e6`, blob `08b9a095f421f259df1bf45cb91ed62b12d11087`. No test or behavior contract changed.
+- This is a genuine source compile failure, not a network/Maven failure or Kotlin source issue. Previous successful CI runs remain valid for their earlier SHAs only.
+- Progress trigger commit `ae131326a963bc61363fa370ef24538593340510`, blob `e3a8c48a7529c144493becccb1f6c7e42e4cd7c9`, schedules a new exact-HEAD run with APK steps skipped. Verify the corrected build and inline limits tests before claiming success.
