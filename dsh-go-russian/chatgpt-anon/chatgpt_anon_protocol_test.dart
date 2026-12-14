@@ -306,6 +306,8 @@ void main() {
                 'author': {'role': 'assistant'},
                 'content': {'parts': ['Answer ', '\uE000', 'continued.']},
                 'metadata': {
+                  'model_slug': 'gpt-test',
+                  'finish_details': {'type': 'max_tokens'},
                   'content_references': [
                     {
                       'items': [
@@ -341,6 +343,8 @@ void main() {
         {
           'role': 'assistant',
           'content': 'Answer continued.',
+          'model': 'gpt-test',
+          'finish_reason': 'length',
           'citations': [
             {
               'title': 'Source title',
