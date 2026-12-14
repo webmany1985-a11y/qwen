@@ -168,3 +168,6 @@ The reference implementation's legacy Android endpoint family (`android.chat.ope
 - [itsmejrb1/chatgpt-anon-api](https://github.com/itsmejrb1/chatgpt-anon-api) documents the same chain and explicitly uses PoW/Turnstile challenge solving.
 
 The current DSH no-message prepare probe confirms a conduit token can be obtained, but the live requirements response reports `force_login=true` and PoW, Turnstile and `so` required. MWeb requirements finalize likewise reports `force_login=true` and required challenge flags. No prompt has been sent to either route. The third-party implementations' challenge solvers, browser/device impersonation, synthetic attestation, cookies and proxy/egress rotation are not copied into DSH. The next valid route must accept a truthful DSH client without those mechanisms; otherwise the exact blocker is recorded and research continues.
+
+
+The bridge also preserves upstream turn completion semantics: reference finish details are normalized to OpenAI finish reasons (`max_tokens` → `length`, safety/content filtering → `content_filter`, normal completion → `stop`) for both streamed and non-streamed Chat Completions.
