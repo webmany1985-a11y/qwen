@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 
 const base = 'https://chatgpt.com';
-const userAgent = 'DSH/1.4.1 (Android 13; Anonymous HTTP diagnostic)';
+const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
 const expectedReply = 'DSH anonymous MWeb direct HTTP generation probe passed.';
 const prompt = 'Reply exactly with this text and nothing else: ' + expectedReply;
