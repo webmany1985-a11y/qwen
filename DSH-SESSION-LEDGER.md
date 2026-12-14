@@ -2763,3 +2763,16 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - New diagnostic APK run 49169473065 on exact SHA 02d87804dd2b93d7209f6f816a72b8b0f7a2f317. Job 151256679553. Last observed in progress: setup and localization checkout succeeded; pinned upstream DSH checkout in progress. No APK artifact yet.
 - MWeb guest flow research recorded: legacy backend-anon generation endpoint has community reports of 403 unusual activity since 2026-03-24; third-party gpt4free code describes unauth-mweb requirements/conversation-prepare/updates flow with HTML partial-update responses, not old JSON SSE. This supports a migration hypothesis, not official contract/root-cause proof. DSH already includes webview_flutter 4.14.1.
 - Next: inspect DSH WebView lifecycle and assess browser-backed official guest flow, session persistence, HTML partial updates and DSH per-chat continuity. Do not copy third-party challenge solver/proof-token logic; let official page handle its own flow and allow manual challenge completion. Do not retry old POST unchanged.
+
+
+## 2026-12-14 — Owner priority lock reaffirmed: stay on ChatGPT Anonymous
+
+- Owner instruction: record this as a project goal and do not drift from it again.
+- Repository/branch at verification: `webmany1985-a11y/qwen`, `dsh-go-russian-integration`; HEAD `0ccb3458a2dee9ec19720dda21f48aeb706fbba7`.
+- Re-read current roadmap, ChatGPT execution plan, Anonymous checkpoint and Anonymous progress. Found stale SIWC-first wording and WebView-forward experimental notes that could misdirect subsequent work.
+- Decision recorded as an explicit overriding amendment in the roadmap, execution plan, Anonymous checkpoint, and Anonymous PROGRESS.
+- Active target: integrate ChatGPT Anonymous into the ordinary DSH chat composer/runtime and prove real generation; then verify streaming where supported, multi-turn continuity, cancellation, error recovery, model availability and actual quota/limits.
+- SIWC is not the active route. WebView work is paused; the existing WebView foundation is only a possible transport inside Anonymous and must not become a separate goal. Revisit only with evidence that it is necessary.
+- Do not start other providers or Gateway before Anonymous is closed. Do not substitute Codex or consume Codex quota.
+- No source/runtime code was changed in this action. No tests or CI were run; this was a documentation-only priority clarification.
+- Next step: inspect current Anonymous client/protocol/runtime and trace ordinary-chat composer integration against the actual DSH host code; keep WebView paused.
