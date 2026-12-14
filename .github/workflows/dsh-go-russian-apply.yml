@@ -518,11 +518,6 @@ jobs:
                   maven { url = uri("https://maven.aliyun.com/repository/google") }
                   maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
-              project.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-              }
           }
           GRADLE
           echo "GRADLE_PRECOMPILE_MAVEN_MIRRORS_CONFIGURED"
