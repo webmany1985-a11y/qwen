@@ -191,3 +191,10 @@ The reference session's `rotateDevice()` replaces its device ID after an hourly 
 
 
 The authenticated `GET /v1/models` response includes the reference model capability fields (`reasoning_type`, `enabled_tools`, `enabled_for_inference`, `unavailable_reason`, and `context_window`). Restored assistant history entries also retain their model slug and normalized finish reason alongside citations.
+
+
+### Android-host requirements preflight (2026-12-14)
+
+The provider page now has an optional **Проверить Android Anonymous (без prompt)** diagnostic. It makes exactly one requirements-only POST to `android.chat.openai.com/backend-anon/sentinel/chat-requirements` from the actual Android app process, using the existing persisted DSH device ID, truthful `OAI-Client-Type: android`, DSH User-Agent, `Accept: text/event-stream`, and an empty JSON object body. It does not send `OAI-Package-Name`, official ChatGPT headers, `oai-client-version`, Play Integrity, cookies, browser context, Sentinel/PoW/Turnstile/Arkose values, or a prompt. It does not call conversation prepare or generation.
+
+The result displays only HTTP status, persona, force-login, token presence, challenge presence/required flags, and a safe error code. Token values and response bodies are not stored or displayed. It reuses `chatgpt_anon_device_id`; if no persisted ID exists, it refuses rather than creating a new identity. A successful requirements response is not proof of generation availability; the next step remains separately gated.
