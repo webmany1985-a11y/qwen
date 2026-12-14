@@ -6,7 +6,7 @@ import 'chatgpt_anon_protocol.dart';
 abstract interface class ChatGptAnonGuestBrowser {
   Stream<Map<String, Object?>> get events;
   Future<String?> get currentUrl;
-  Future<void> loadGuest([String url]);
+  Future<void> loadGuest([String url = 'https://chatgpt.com/']);
   Future<String?> evaluate(String script);
 }
 
@@ -62,7 +62,7 @@ class ChatGptAnonGuestTransport {
         await _browser.evaluate('window.__dshAnonGuestDriver?.inspect()');
       }
 
-      await _waitUntilReady(iterator, onNeedsInteraction);
+      await _waitUntilReady(iterator, onNeedsInteraction, abortTrigger);
       if (aborted) {
         throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled before send');
       }
@@ -70,7 +70,17 @@ class ChatGptAnonGuestTransport {
         'window.__dshAnonGuestDriver.send(${jsonEncode({'requestId': requestId, 'prompt': prompt})})',
       );
 
-      while (await iterator.moveNext()) {
+      while (true) {
+        final moved = await Future.any<bool>([
+          iterator.moveNext(),
+          abortTrigger.then((_) => false),
+        ]);
+        if (!moved) {
+          if (aborted) {
+            throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled');
+          }
+          break;
+        }
         if (aborted) {
           throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled');
         }
@@ -138,11 +148,18 @@ class ChatGptAnonGuestTransport {
   Future<void> _waitUntilReady(
     StreamIterator<Map<String, Object?>> iterator,
     void Function() onNeedsInteraction,
+    Future<void> abortTrigger,
   ) async {
     final deadline = DateTime.now().add(readyTimeout);
     while (DateTime.now().isBefore(deadline)) {
       final remaining = deadline.difference(DateTime.now());
-      if (!await iterator.moveNext().timeout(remaining)) break;
+      final moved = await Future.any<bool>([
+        iterator.moveNext().timeout(remaining),
+        abortTrigger.then((_) => false),
+      ]);
+      if (!moved) {
+        throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled while waiting for the page');
+      }
       final event = iterator.current;
       final eventType = event['type'];
       if (eventType == 'pageError' || eventType == 'httpError' || eventType == 'sslError' || eventType == 'rendererGone') {
