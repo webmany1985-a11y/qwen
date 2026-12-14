@@ -80,6 +80,14 @@ void main() {
       expect(ChatGptAnonModel.fromJson({'title': 'missing slug'}), isNull);
     });
 
+    test('legacy model aliases resolve to reference backend slugs', () {
+      expect(ChatGptAnonProtocol.resolveModelAlias('gpt-4o'), 'auto');
+      expect(ChatGptAnonProtocol.resolveModelAlias('gpt-4o-mini'), 'gpt-5-3-mini');
+      expect(ChatGptAnonProtocol.resolveModelAlias('gpt-4'), 'gpt-5-5');
+      expect(ChatGptAnonProtocol.resolveModelAlias('gpt-3.5-turbo'), 'gpt-5-3-mini');
+      expect(ChatGptAnonProtocol.resolveModelAlias('gpt-6'), 'gpt-6');
+    });
+
     test('delta applier appends, replaces, truncates and removes', () {
       final applier = ChatGptAnonDeltaApplier();
       applier.apply({'o': 'replace', 'p': '/message/content/parts/0', 'v': 'Hello'});
