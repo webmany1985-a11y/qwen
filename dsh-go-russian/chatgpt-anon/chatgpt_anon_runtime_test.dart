@@ -830,6 +830,58 @@ void main() {
     }
   });
 
+  test('anonymous web citations are appended to the DSH reply', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {
+            'model_slug': 'auto',
+            'content_references': [
+              {
+                'items': [
+                  {
+                    'title': 'Source title',
+                    'url': 'https://example.com/article',
+                    'attribution': 'Example News',
+                  },
+                ],
+              },
+            ],
+          },
+          'content': {'parts': ['Answer backed by search']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(_chatBody()),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Answer backed by search'));
+      expect(response.body, contains('Sources:'));
+      expect(response.body, contains('Source title — Example News: https://example.com/article'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('loopback preflight allows the DSH session header required for continuity', () async {
     final upstream = MockClient((request) async {
       return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
