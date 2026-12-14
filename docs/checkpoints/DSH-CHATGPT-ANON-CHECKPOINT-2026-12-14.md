@@ -219,3 +219,9 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Added explicit `chatgpt_anon_protocol.dart` import in commit `809be91da7e0b0fb9a7a0ac8e1fc0615ebfbb3b5`.
 - Non-marker test commit was skipped by workflow gating (run `49213461058`); this was not a test run.
 - Current runtime-only retry: run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71`, in progress.
+
+## CI runner delay checkpoint — 2026-12-14
+
+- Run `49213475729` / job `151398375726` / source SHA `4620052c54f5186eebf26322198b723f0318bc71` remains in progress at step 17 Android Kotlin compile.
+- Visible log output shows Gradle instrumentation dependency transforms, no compiler diagnostic; last visible timestamp `2026-12-14T04:40:34Z`. Cause is unknown.
+- Await terminal result. If it fails/times out, inspect complete logs to distinguish Gradle runner/dependency issue from source compile.
