@@ -546,8 +546,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return 'Anonymous endpoint HTTP ' + error.status.toString() + ' (' + error.code + '). ' + error.detail;
     }
     if (error is ChatGptAnonProtocolException) {
-      if (error.code == 'no_supported_models') {
-        return 'Anonymous перечисляет модели, но сервер помечает все как недоступные для генерации (enable_infer=false / unsupported_model).';
+      if (error.code == 'no_available_models') {
+        return 'Anonymous каталог получен, но сервер не объявил ни одной доступной версии модели (versions.enabled).';
       }
       return error.code + ': ' + error.message;
     }
