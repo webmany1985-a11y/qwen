@@ -191,3 +191,38 @@ Poll `49262554123` and confirm the new precompile mirror step actually runs befo
 3. Continue reference parity review: conversation title propagation, citation/control events, text attachment semantics and JSON parsing behavior. Do not copy unsupported function/UI schema experiments into the DSH chat bridge.
 4. Continue Stage C for a distinct direct Anonymous route. The legacy POST's 403 remains unresolved; no unchanged generation request was repeated. No live request/prompt/challenge/rotation was made in this stage.
 5. Keep APK out of scope until Stage D requirements in the active plan are met.
+
+
+
+## Checkpoint update — 2026-12-14 14:08 +03
+
+### Current repository state
+- Repository: `webmany1985-a11y/qwen`.
+- Branch: `dsh-go-russian-integration`.
+- Source/test HEAD before this checkpoint append: `a3f8805c8282d2c5a3486ca67290325928396fc5`; after append commits verify branch HEAD again.
+- Active plan: `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`, version 3.0. Stage C remains open. Anonymous-only; no WebView/SIWC pivot.
+- Latest source/test blobs:
+  - client `chatgpt_anon_client.dart`: `6bdf6840fe35dd95e367eae637defad802de44b9`;
+  - runtime `chatgpt_anon_runtime.dart`: `1822a7d0110c142f02e08ce19fed4f5bfba9892f`;
+  - protocol `chatgpt_anon_protocol.dart`: `a21830d835f15925f2e121dff3cfef74055e52e3`;
+  - protocol tests: `673e9080af6b3b43c77e66c3dda9550c29ca5d42`;
+  - runtime tests: `82ba6e6a2530814c49af6c3a9b2ef8c4e7c25fa1`.
+- New verified-by-readback changes: citations parsed from assistant `content_references`, restricted to HTTP/HTTPS URLs and appended deduplicated to final replies; generated conversation titles captured and persisted in session storage v3; empty control IDs/titles ignored and titles trimmed; failed turns restore the previous title along with conversation ID, parent message ID and JSON-mode state.
+- Regression tests now cover citation metadata and formatting, empty control events, title rollback after interrupted streaming, and title restoration after runtime restart when upstream history omits a title.
+- Important exact source failure found and fixed: title state had not been restored in the catch path after a title_generation event. Fix commit `34b3dd3f5b45d043e5a979e42e67da19a36eafb1`; regression `6b8c32f041a6faf34346a65059c854d67bac8b38`. Empty control event guard commit `3fc7f72567b8c505b3f09b6b4bfb65f6ebb3c2e4`; regression `ea412315445df8cdfff693614d50ce21496fb35f`. Title restart test commit `a3f8805c8282d2c5a3486ca67290325928396fc5`.
+
+### CI state
+- Older run `49273586900` on SHA `12b9446052125eb4a8fccda906e17be3da4ebbcc`, job `151597839750`, was still `in_progress` at Kotlin compile at last poll; log tail stopped at 11:20 UTC. It predates the citation/title and rollback changes.
+- Earlier successful run `49262554123` on SHA `aff4fb3721de3f00f010f0599420a7f636e82819` passed 41 Anonymous tests, 131 related Flutter tests, Kotlin compile, ARM64 runtime, upgrade contract and auth-bridge smoke, but predates history/JSON/citation/title work.
+- No current exact-HEAD CI pass for the current source/test set. Must trigger `anon-reference-transport-ci` after docs/checkpoint updates and inspect terminal result. APK steps must remain skipped; this marker does not build an APK.
+
+### Stage C / live upstream
+- Old Android legacy generation POST previously returned 403 `Unusual activity`; do not repeat it unchanged.
+- Direct `chatgpt.com/backend-anon/f/conversation/prepare` no-message handshake had a confirmed HTTP 200 / conduit token in an earlier diagnostic. This does not prove inference. Requirements and MWeb routes had required PoW/Turnstile/so and/or force_login gates; no challenge solver, fake identity, proxy rotation or browser emulation is permitted by the active plan.
+- No live requests, prompt, challenge attempt or quota-consuming call occurred during this continuation.
+
+### First action on resume
+1. Verify branch HEAD and the last appended ledger/checkpoint/progress entries.
+2. Poll old run `49273586900` only for its eventual terminal evidence; never apply its result to a later SHA.
+3. Trigger fresh `anon-reference-transport-ci` on the latest source/test SHA; verify Flutter protocol/runtime suite, Kotlin compile, ARM64 runtime, auth smoke and source artifact; confirm APK steps skipped.
+4. Continue Stage C research for a distinct direct Anonymous path; keep porting independently useful reference protocol features without treating mocks as proof of upstream inference.
