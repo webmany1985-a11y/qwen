@@ -2850,3 +2850,10 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71` is still in progress at Android Kotlin compile step 17.
 - Available logs show Gradle 9.3.1 instrumentation dependency transforms; no Dart/Kotlin compiler error is present in the visible log. Last visible log timestamp `2026-12-14T04:40:34Z`; subsequent log output has not appeared.
 - Cause is unknown. Do not label as a source defect or success until terminal status and full logs are available. No code change made in response to the delay.
+
+## 2026-12-14 — Local bridge startup race and current-source retry
+
+- Run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71`: Android Kotlin compile, diagnostics, Node tests 7/7 and 17 protocol tests passed; five runtime tests failed with loopback `Connection refused`. Direct browser cancellation test passed.
+- Root cause from code path: constructor's unawaited `restoreIfConfigured()` could overlap `enableProvider()`; restore could see no configured provider and stop the server after enable had bound it. This matches the five refused loopback connections.
+- Fixed with a shared `_restoreInFlight` future; enable/disable wait for restore, and restore returns while startup is already active. Removed unused boolean restore state. Commits `5ef0d8565067077a967b69a0ddd0221d65ef76b5`, `eb81094b6dac7decd0cdd3a2c44cf412da446533`.
+- Current retry run `49214643160`, job `151402113189`, source SHA `3928df8c78c7515c921d2a1de110ed66b884d503`, in progress. Confirm the five loopback tests on this SHA before treating the race as fixed.
