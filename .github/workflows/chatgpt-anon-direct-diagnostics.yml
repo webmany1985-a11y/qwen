@@ -43,3 +43,78 @@ jobs:
       - name: Test direct conduit prepare without prompt
         working-directory: dsh-go-russian/chatgpt-anon
         run: node chatgpt_anon_prepare_probe.mjs
+
+      - name: Test MWeb conversation prepare with no browser context
+        working-directory: dsh-go-russian/chatgpt-anon
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomUUID } from 'node:crypto';
+          const base = 'https://chatgpt.com';
+          const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
+          const deviceId = randomUUID();
+          const landing = await fetch(base + '/', {
+            headers: { accept: 'text/html', 'user-agent': userAgent },
+            signal: AbortSignal.timeout(15000),
+          });
+          const html = await landing.text();
+          const buildId = html.match(/data-build=["']([^"']+)["']/i)?.[1] ?? null;
+          if (!landing.ok || !buildId) {
+            console.log(JSON.stringify({stage:'mweb_no_context',skipped:'landing_unavailable',status:landing.status}));
+            process.exit(0);
+          }
+          const headers = {
+            accept: 'application/json',
+            'content-type': 'application/json',
+            'user-agent': userAgent,
+            'oai-device-id': deviceId,
+            'oai-client-version': buildId,
+            'oai-language': 'en-US',
+          };
+          const prepare = await fetch(base + '/unauth-mweb/sentinel/chat-requirements/prepare', {
+            method:'POST', headers, body:JSON.stringify({p:null}), signal:AbortSignal.timeout(15000),
+          });
+          const pd = await prepare.json().catch(()=>null);
+          if (!prepare.ok || typeof pd?.prepare_token !== 'string') {
+            console.log(JSON.stringify({stage:'mweb_no_context',skipped:'requirements_prepare_failed',status:prepare.status}));
+            process.exit(0);
+          }
+          const finalize = await fetch(base + '/unauth-mweb/sentinel/chat-requirements/finalize', {
+            method:'POST', headers, body:JSON.stringify({prepare_token:pd.prepare_token}), signal:AbortSignal.timeout(15000),
+          });
+          const fd = await finalize.json().catch(()=>null);
+          if (!finalize.ok || typeof fd?.token !== 'string') {
+            console.log(JSON.stringify({stage:'mweb_no_context',skipped:'requirements_finalize_failed',status:finalize.status}));
+            process.exit(0);
+          }
+          const sessionId = randomUUID();
+          const state = {messages:[],parentMessageId:'client-created-root',userMessageCount:0};
+          const form = new URLSearchParams({
+            conversationRetryOwner: JSON.stringify({mode:'anonymous',sessionEpoch:null}),
+            conversationState: JSON.stringify(state),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+            timezoneOffsetMinutes: String(new Date().getTimezoneOffset()),
+          });
+          const response = await fetch(base + '/unauth-mweb/conversation/prepare?lightweight_authenticated=0', {
+            method:'POST',
+            headers:{
+              ...headers, accept:'*/*',
+              'content-type':'application/x-www-form-urlencoded;charset=UTF-8',
+              'oai-session-id':sessionId,
+            },
+            body:form,
+            signal:AbortSignal.timeout(15000),
+          });
+          const body = await response.text();
+          let data=null; try { data=JSON.parse(body); } catch {}
+          const safe=body.trim();
+          console.log(JSON.stringify({
+            stage:'mweb_conversation_prepare_without_clientContextualInfo',
+            status:response.status,
+            content_type:response.headers.get('content-type') ?? 'none',
+            conduit_token_present:typeof data?.conduit_token==='string' && data.conduit_token.length>0,
+            response_keys:data && typeof data==='object' ? Object.keys(data).sort() : [],
+            safe_error_text:safe.length<=120 && /^[A-Za-z0-9 _:-]+$/.test(safe) ? safe : null,
+            body_length:body.length,
+          }));
+          NODE
