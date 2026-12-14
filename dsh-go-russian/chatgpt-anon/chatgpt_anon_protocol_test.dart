@@ -332,6 +332,14 @@ void main() {
         expect(body['action'], 'next');
         expect(body['model'], 'gpt-test');
         expect(body['force_use_sse'], isTrue);
+        final limits = {
+          'type': 'conversation_detail_metadata',
+          'limits_progress': [
+            {'feature_name': 'file_upload', 'remaining': 3, 'reset_after': '2026-12-15T00:00:00Z'},
+          ],
+          'model_limits': [{'model_slug': 'gpt-5-6-mini'}],
+          'blocked_features': [{'name': 'image_gen'}],
+        };
         final frame = {
           'o': 'replace',
           'p': '/message',
@@ -342,7 +350,7 @@ void main() {
           },
         };
         return http.Response(
-          'data: ' + jsonEncode(frame) + '\r\n\r\ndata: [DONE]\r\n\r\n',
+          'data: ' + jsonEncode(limits) + '\r\n\r\ndata: ' + jsonEncode(frame) + '\r\n\r\ndata: [DONE]\r\n\r\n',
           200,
           headers: {'content-type': 'text/event-stream'},
         );
@@ -356,6 +364,8 @@ void main() {
           abortTrigger: Completer<void>().future,
         ).toList();
         expect(events.first.text, 'DSH adapter works');
+        expect(events.first.limitsSnapshot?['limits_progress'], isA<List>());
+        expect((events.first.limitsSnapshot?['model_limits'] as List).single['model_slug'], 'gpt-5-6-mini');
         expect(events.last.actualModel, 'gpt-test');
       } finally {
         client.close();
