@@ -3007,3 +3007,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Integrity check: `chatgpt_anon_client.dart`, `chatgpt_anon_runtime.dart`, and `apply-chatgpt-anon.py` current blobs are byte-identical to stage A/B baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75` (blobs `3dc4e8241560e6660ce3ccc7ad5e7ba0341e86b6`, `df904738104b450325f3e7806026bee4ddac14c4`, `d29880a4a2c372ada2bc74d72ce255590d637832`). No app runtime source code changed in these probes.
 - Runtime-only CI runs `49244757934`, `49244843683`, `49244933785`, `49245246102` remained in progress at later stages (ARM64 build/runtime contract/localization) when checked. Their outcomes remain unconfirmed until terminal run/job states are fetched. They are not APK builds.
 - No APK packaging, APK installation, device/account/network setting changes, challenge solving, proxy rotation, browser impersonation, or conversation prompt submission occurred. Next: continue Stage C direct Anonymous research; do not submit prompt while `force_login=true` or any challenge is required.
+
+
+## 2026-12-14 — Runtime-only CI runs reached terminal success
+
+- Re-fetched jobs/steps for runtime-only runs `49244757934`, `49244843683`, and `49244933785`; all three are terminal SUCCESS, not still running. Exact SHAs: `1fcb7bea5f05ec08adefcac8863c70a0e183f348`, `707dc088e78175517238bafcfc03050d0396624b`, `7ad10df34982e3ab1291170867c27553453adc51`.
+- Across those runs: Android Kotlin compile, Node 22/24 regressions, Anonymous session-header seam, bridge protocol/integration compile, localization regression, ARM64 runtime build, runtime upgrade contract, and real DSH auth-bridge smoke passed. Run 492447 Sentinel probe succeeded with `force_login=true` and PoW/Turnstile/`so` required. Runs 492448/492449 MWeb requirements probe steps succeeded. APK packaging, signing, hash verification and upload were skipped.
+- Run `49245246102` on SHA `e23020bab6662eb1b5c428b273b7428629569e5a` remained in progress at ARM64 runtime build step 36 on last check; generation probe was skipped by gate.
+- No inference was submitted by these runs. No APK artifact was built from them. The results are not transferable to a different source SHA without checking changed application files.
+- Updated plan version 2.2 commit `1fcd610fb4fb482908e2d46af420c5e2de209121`; progress commit `20bfa18fa5fdba758189c9f3f5d100db8cf89242`; README commit `4b38d90c6cab7f0d829419f34eeea2048a4fd4ae`; checkpoint commit `0f2d44f802c2a34ec84c5c6e219b11732ca6b518`.
