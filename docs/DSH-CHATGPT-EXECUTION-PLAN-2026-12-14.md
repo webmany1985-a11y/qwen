@@ -154,3 +154,16 @@
 ## 7. Команда восстановления контекста
 
 **Продолжай строго по `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`. Единственная активная цель — ChatGPT Anonymous в обычном чате DSH. WebView запрещён. SIWC/OAuth не является текущей целью. Сначала сверяй HEAD и журнал, затем выполняй следующий незакрытый этап. Не возвращай старые цели из планов и checkpoints.**
+
+
+## Состояние плана на 2026-12-14 — этапы A и B выполнены
+
+- Проверенный HEAD с восстановленным прямым Anonymous runtime: `5f200408f42f142822c55ff7d75ef6af2b603f75`.
+- Этапы A и B подтверждены исходниками и CI: WebView-транспорт ChatGPT, Dart host/transport, JS driver и Android plugin удалены; прямой `ChatGptAnonClient` подключён в runtime; installer удаляет старые generated WebView-файлы/регистрацию и содержит source gate. GitHub code search по `GuestWebView`, `chatgpt_anon_guest`, `guest_web_driver` вернул 0 совпадений. Общая зависимость `webview_flutter` в upstream DSH остаётся для посторонних функций и не используется ChatGPT Anonymous.
+- CI run `49242585177`, SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`: SUCCESS. Пройдены Kotlin compile, Node session-header tests (3/3), Flutter Anonymous protocol/runtime tests (26/26), localization tests, ARM64 runtime build и auth-bridge smoke. Source gate выполнился успешно. APK packaging, legacy models probe и legacy generation probe были SKIPPED.
+- Новая одноразовая проверка `POST https://chatgpt.com/backend-anon/sentinel/chat-requirements` с `p:null` вернула HTTP 200; в ответе присутствовали token, proof-of-work object и turnstile object. Значения токенов/параметров не сохранялись. Это подтверждает доступность requirements endpoint, но НЕ подтверждает, что challenge необязателен или что генерация доступна.
+- Диагностический скрипт расширен только безопасными boolean-флагами `required` и наличием challenge metadata, без записи секретных значений. Изменение SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348`; CI run `49244757934` выполняется. Дождаться его результата, прежде чем решать, возможно ли продолжить прямой HTTP без имитации browser identity.
+- Этап C остаётся незавершённым: текущий Flutter client всё ещё использует старые `android.chat.openai.com/backend-anon/models`, `/conversation/init`, `/conversation`. Новый chatgpt.com Sentinel endpoint пока только исследован; conversation prepare/inference не проверялись. Реальная генерация не подтверждена.
+- Отдельно: неутверждённый WebView APK artifact `16725788201`, run `49227665600`, SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`, digest `sha256:99f6dbe2bb816efc63cb05760dff9667be361b8db3d136d1d96283121d51e344`. Не использовать, не распространять, не устанавливать как рабочую сборку.
+
+**Следующий шаг:** завершить run `49244757934`; по boolean-результатам определить обязательность PoW/Turnstile/so. Затем исследовать прямой HTTP conversation prepare на новом Anonymous endpoint без challenge-solving, browser impersonation, proxy rotation или фальшивых client signals. Не отправлять conversation prompt до подтверждения, что prerequisites могут быть выполнены честным DSH-клиентом.
