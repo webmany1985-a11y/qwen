@@ -132,6 +132,35 @@ class ChatGptAnonProtocol {
     return lines.join('\n\n');
   }
 
+  static String formatTextAttachments(Object? raw) {
+    if (raw == null) return '';
+    if (raw is! List) throw const FormatException('text_attachments must be an array');
+    if (raw.length > 16) throw const FormatException('at most 16 text attachments are supported');
+    var totalBytes = 0;
+    final blocks = <String>[];
+    for (var index = 0; index < raw.length; index++) {
+      final item = raw[index];
+      if (item is! Map || item['name'] is! String || item['content'] is! String) {
+        throw FormatException('text_attachments[$index] requires string name and content fields');
+      }
+      final name = (item['name'] as String).trim().replaceAll(RegExp(r'[\\r\\n]+'), ' ');
+      final content = item['content'] as String;
+      if (name.isEmpty || name.length > 256 || content.trim().isEmpty) {
+        throw FormatException('text_attachments[$index] has an empty or invalid name/content');
+      }
+      final bytes = utf8.encode(name).length + utf8.encode(content).length;
+      if (bytes > 256 * 1024) {
+        throw FormatException('text_attachments[$index] exceeds the 256 KiB per-file limit');
+      }
+      totalBytes += bytes;
+      if (totalBytes > 1024 * 1024) {
+        throw const FormatException('text attachments exceed the 1 MiB combined limit');
+      }
+      blocks.add('[Attached file ${index + 1}]:\\n$name\\n$content');
+    }
+    return blocks.join('\\n\\n');
+  }
+
   static String lastUserMessage(Object? raw) {
     if (raw is! List) throw const FormatException('messages must be an array');
     for (final item in raw.reversed) {
