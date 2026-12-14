@@ -3170,3 +3170,23 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - The issue is an individual reverse-engineering report, not official OpenAI documentation or independently reproduced evidence. A commenter attributes it to missing Cloudflare clearance/`__cf_bm`, but that is speculation and conflicts with the report's stated `cf-mitigated: none`; do not adopt it as root cause without a discriminating test. No cookie/proxy rotation or bypass experiment is authorized by the current plan.
 - This supports keeping the legacy generation path rejected and not treating successful requirements/prepare handshakes as inference proof. It does not establish why OpenAI rejects the POST, nor prove that every Anonymous route is blocked.
 - No live requests, prompts, challenge-solving, source changes or device changes were made. Continue Stage C static discovery; current app/runtime remains unchanged.
+
+
+
+## 2026-12-14 — Owner reinstated lordmacu reference implementation; DSH transport port started
+
+- Owner corrected the prior assistant decision to reject `lordmacu/chatgpt_free`: the assistant had no authority to close that implementation path. Reinstated it as an active reference for Stage C and resumed implementation.
+- Re-read the active execution plan v3.0 and exact source. The plan's current technical boundary remains: keep DSH identity truthful; do not synthesize Play Integrity/Sentinel evidence or evade quota. This does not authorize the assistant to discard the reference; port its protocol features individually and preserve the source distinctions.
+- Pinned source inspected from `lordmacu/chatgpt_free` current main:
+  - `transport.dart` blob `61e10d6ec1df5c3aeed6d631a577ec290d5bb5ae`;
+  - `constants.dart` blob `a84b7fa09277b3747a96e7f86781220d02e82576`;
+  - `client.dart` blob `aff1c72726e6229f5bf9b8fc18d24f09a51e92b8`;
+  - `session.dart` blob `a1ccbf9e4cd21497c7662023a7f3aff349c5aecd`;
+  - `request_body.dart` blob `70fff59419a1d1499d2412fa6f96b40eb4e8271f`.
+- Pre-change DSH branch HEAD was `7d4ed75322a1a4c1f8358180e0081d0cae6c7968`.
+- Implemented `X-OpenAI-Target-Path` and `Accept-Language` headers for models/limits/conversation; added fresh per-turn `oai-session-id`, `x-oai-convo-session-id`, and `x-oai-turn-trace-id`; kept SSE and no-cache behavior. Client source commit: `4ed9bd19340bd418367fd9dadc00f7f45935f45c`, file blob `924b01334974f0cfdae23ea5adaba101ecc7cc70`.
+- Updated Flutter mock contract tests to assert these headers, distinct trace IDs, and absence of User-Agent/app/package spoofing or Sentinel payload. Test commit: `92155ca73d1e1ff0a58033f440eab60f3ece4bd6`, blob `23c3d021e5f9870f2091a6b1c6648ea5d015728a`.
+- Updated `dsh-go-russian/chatgpt-anon/PROGRESS.md` with source pins, exact ported features and remaining constraints. Commit `6ab131030195ad3bc1cbf54752ecf7d83aee8432`, blob `dbcd2ed7c7d1b4393a3e930b1cebb14f8d3ece56`.
+- Not ported: static Play Integrity failure blob in `X-Sentinel-Payload`, official package/client identity claims, emulator-shaped Android User-Agent, and quota/device-ID rotation. These are explicitly identified in the active plan as identity/attestation fabrication or quota evasion. Continue porting independent protocol/session/error/parser behavior; do not represent this partial port as full reference parity.
+- No live endpoint request, prompt, challenge attempt, APK build/install or device change. No inference quota consumed. Changes await a runtime-only CI run on the exact final documentation HEAD. The old legacy 403 remains unresolved; no unchanged generation POST was repeated.
+- Next: trigger and inspect Flutter protocol/runtime tests plus the full runtime-only CI on the exact commit; fix any failures; then continue porting reference features (session restoration, history semantics, limits parsing, translation and error handling) without conflating them with proof of live upstream acceptance.
