@@ -71,8 +71,10 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
                     'Reasoning: ${model.reasoningType}',
                   if (model.enabledTools.isNotEmpty)
                     'Tools: ${model.enabledTools.join(', ')}',
-                  if (model.enabledForInference == false)
-                    'Unavailable: ${model.unavailableReason ?? 'not enabled'}',
+                  // enabledForInference is the upstream model-record flag;
+                  // the live catalogue's effective availability comes from versions.enabled/slugs.
+                  if (model.unavailableReason != null && model.unavailableReason!.isNotEmpty)
+                    'Server reason: ${model.unavailableReason}',
                 ].join(' · '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
