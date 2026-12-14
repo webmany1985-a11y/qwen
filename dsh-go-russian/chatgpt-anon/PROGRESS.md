@@ -713,3 +713,14 @@ CI trigger: the latest UI and transport changes are under `dsh-go-russian/chatgp
 The client now wraps malformed JSON from models, limits, and translation responses in stable protocol error codes and includes at most 300 characters of response excerpt, matching the reference parser's bounded-diagnostic behavior. Added a translation regression asserting the code and bounded excerpt. Client commit `8735a9f30416c3c4618a108644c6e672a4253a59`; test commit `af7cb75292fd84965306fee350b0fb891813bb09`.
 
 CI trigger: latest response-diagnostic changes need exact-HEAD validation; this progress update carries `anon-reference-transport-ci`. The marker must continue to skip APK packaging/signing/publication.
+
+
+
+## 2026-12-14 — Translation error parity and reference freshness review
+
+- Re-read the reference README's translation section and live test source. It documents a measured fixed language set, but explicitly says the package ships no allowlist because the endpoint may change; unsupported target codes return HTTP 400 `{"detail":"Invalid target language"}`. DSH therefore does not hardcode a guessed language list; it forwards the requested code and preserves the upstream 400.
+- Updated `ChatGptAnonHttpException` classification so HTTP 400 and 422 are both `invalid_request`. Local `/v1/translate` and chat routes now preserve upstream HTTP 400 as local 400 instead of incorrectly turning it into 502.
+- Added client and loopback runtime tests for unsupported language HTTP 400 and detail preservation.
+- The reference repository's latest source commit/push is 2026-08-21 (`ad21eea487783c56574202aa4140d2ae5b782c2f`). README describes a real-turn live test and translation live tests, but these are reverse-engineered package claims and not proof of current December upstream availability. DSH's own December physical-phone 403 remains authoritative for the legacy conversation route.
+- Commits: client HTTP classification `5d334b4146f2a7e96e083dc450e16640f8bea619`; runtime status preservation `b90b69db1c72c92c3cae8efbbecfac870d1dd208`; client regression `964b9ab3637e405d666fe9a3cc90e5d08eccc1b7`; runtime regression `27998c1b3d2d05a10786e7946606b39e91f68d88`.
+- CI trigger: these source/test changes need exact-HEAD validation; this update carries `anon-reference-transport-ci`. APK steps remain excluded.
