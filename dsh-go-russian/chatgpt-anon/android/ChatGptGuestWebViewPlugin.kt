@@ -237,7 +237,7 @@ private class GuestWebViewPlatformView(
     }
 
     private fun emit(event: Map<String, Any?>) {
-        val deliver = { eventSink?.success(event) }
+        val deliver: () -> Unit = { eventSink?.success(event) }
         if (Looper.myLooper() == Looper.getMainLooper()) deliver() else mainHandler.post(deliver)
     }
 
