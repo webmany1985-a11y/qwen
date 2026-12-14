@@ -3447,3 +3447,22 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Exact-HEAD CI run `49276027775` remains `in_progress` on SHA `1ef9d28675b8a20018d2641a8b3041735dfb0a3d`; it was still at Flutter setup at last poll and predates finish-reason changes. Older run `49275287004` remains `in_progress` at Kotlin compile on SHA `4b49773a61c508273c4ae4160266fca4911ca308`. Neither can validate current finish-reason source.
 - No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. These source/test changes remain unverified by CI until a new exact-HEAD run completes.
 - Next: append finish-reason work to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on final docs HEAD, inspect exact Flutter tests and build artifacts, then continue reference parity and Stage C research.
+
+
+
+## 2026-12-14 — Ported reference JSON reply extraction and safe streaming
+
+- Re-read `lordmacu/chatgpt_free/lib/src/core/json_reply.dart`. Its behavior strips an opening Markdown code fence, searches the outermost object/array when prose surrounds JSON, and raises a protocol error when decoding fails.
+- Added DSH protocol helpers `extractJsonReply()` and `decodeJsonReply()`. The extractor handles fenced JSON and surrounding prose; decoder validates and raises `invalid_json_reply` with a bounded excerpt.
+- Integrated with `response_format: {type: json_object}`:
+  - JSON-mode streams are buffered until the upstream turn completes and the response validates; only normalized JSON is emitted, never the preamble or Markdown fence.
+  - Non-streamed JSON responses return the normalized JSON string.
+  - Citation footers are omitted in JSON mode so the response remains valid JSON.
+  - The upstream conversation cursor and JSON-mode state are committed before local JSON decoding. If local decoding fails after a successful upstream turn, the runtime returns HTTP 502 but does not roll back the already-advanced upstream cursor.
+  - Non-streamed responses may safely accept an upstream reset/rewrite because no content has been emitted yet; streamed non-JSON responses still fail closed if an already-emitted prefix is rewritten.
+- Implementation commits: JSON helpers `e4c1a4c9e082a1b13e4e8632e5704e6b2423ac23`, newline-fence fix `7b49912f2ae06bee40a20758825894f09b8f4545`, runtime integration `f3dc13c75df77bf84ad4a487c567d510be75b3c2`. Protocol tests `abaeff7c60ac1fad94925394caf5f7b5e86a9a86`; non-streamed/citation regression `5cae8ee156c2cf9919694c51dfcd9fb5d65370df`; invalid-JSON cursor-commit regression `3bf1dcea271f0972d79a7e4359e0e448919d3c2f`; streamed JSON regression `aa0e182c1a61c37e83e9ab70db5c976e578dc10b`.
+- README updated with JSON-mode behavior in commit `2dc56f2f1564e97e280479fddf2a35e92123a8b6`.
+- Source/test readback verified: protocol blob `0ca81a9e95d10acae3c8a3eb69b9e3d957bdabe2`; runtime blob `a421e4cd67fac60dc00ad48eca9c2f61c1b76004`; protocol test blob `1ff3c521d0b8eb98e90ac4b113abf950105a7bd4`; runtime test blob `266322a63bddf4907310fcfc0b97edecfe9441ce`. JSON fence split/join was initially written with escaped backslash-n rather than Dart newline; readback caught it, corrected in `7b49912`, and readback confirmed actual Dart `'\n'` string escapes.
+- CI run `49276536411` on SHA `72aeab89ce581d56a73c506525748b3ee4d54c66` remains in progress at checkout at last poll; it predates JSON helper/runtime changes. Runs `49276027775` and `49275287004` also remained in progress on older SHAs; none validates this batch.
+- No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. JSON and cursor semantics are mock-tested only; CI has not yet validated them on an exact HEAD.
+- Next: append this batch to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on final docs HEAD, inspect exact Flutter test output, Kotlin compile, ARM64 runtime, auth smoke and artifacts; continue Stage C route research.
