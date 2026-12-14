@@ -157,3 +157,37 @@ Continue DSH from `docs/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md`. First verify
 ### First action on resume
 
 Poll `49262554123` and confirm the new precompile mirror step actually runs before Kotlin/Dart compile. If mirrors work, verify the inline limits tests and full runtime checks. If it fails, inspect the exact dependency URL/status and adjust mirror strategy; do not misclassify infrastructure 429 as source failure.
+
+
+
+## Checkpoint update — 2026-12-14 11:10 UTC
+
+### Current repository state
+
+- Branch: `dsh-go-russian-integration`.
+- HEAD: `12b9446052125eb4a8fccda906e17be3da4ebbcc`.
+- Active plan remains `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`, version 3.0. Stage C is still open; do not revert to SIWC or WebView.
+- Current source blobs:
+  - `chatgpt_anon_client.dart`: `294a3145f5e0bf91b66886521c425080bb17cbf0` (one conversation method, one translation method, one send method; structural readback checked).
+  - `chatgpt_anon_protocol.dart`: `9181f7e40ff07a581eb08084adeb4934f584ec85`.
+  - `chatgpt_anon_runtime.dart`: `753c209cf066654fd1e12422479368e3c8f2f7ff`.
+  - protocol tests: `406e365626dd89d461dc189b960e79e718bc5a6f`.
+  - runtime tests: `a9bdcd2b8badda810f94a85ee66316647a01ed7f`.
+  - progress: `90969b9b101adcf25ea68d0d81d3f8ba0f5252fc`.
+- New implementation: same-device conversation detail fetch and parent-linked history parser; authenticated loopback `GET /v1/chat/history`; CORS preflight permits the DSH session header; persisted JSON-mode state with explicit retraction after restart (session storage v2, v1 compatible).
+- New regressions: history parser chronology/cycle/malformed cases; client same-device GET and unsafe ID validation; runtime history retrieval, empty session, CORS preflight and JSON-mode retraction across runtime restart.
+- Failed patch `e9b415bcf18213c5b071d0b925376579d65129c6` is recorded: its method insertion was split and made the client source invalid. Repaired from exact parent source in `02ab4bb42923e6fcf9ce07c01222cf1c60228afb`; current source structural readback confirms a single complete class and methods. Exact-HEAD CI must still confirm compilation.
+
+### CI state
+
+- Run `49262554123`, SHA `aff4fb3721de3f00f010f0599420a7f636e82819`, terminal SUCCESS: precompile Maven mirrors, Android Kotlin compile, Anonymous session-header seam, 41 Anonymous protocol/runtime tests, 131 related Flutter tests, ARM64 runtime build, upgrade contract, Antigravity exclusion and DSH auth-bridge smoke passed. Only source artifact; APK/NDK/signing/package/release skipped.
+- Run `49272437921`, SHA `598aa6aafb242239308ac04cdae5f93dfcf80af2`, was in progress at Android Kotlin compile at last poll. It includes the session-vs-probe limits identity regression but predates history/JSON changes.
+- New run `49273586900` is in progress on the latest source/marker SHA `12b9446052125eb4a8fccda906e17be3da4ebbcc`. Poll to terminal; inspect the Dart/Flutter test result for the new history and JSON-mode tests, Android compile, ARM64 runtime, auth smoke, and verify APK steps remain skipped.
+
+### Next actions
+
+1. Poll `49273586900` to terminal status and inspect the exact job log.
+2. Fix any source/test failure and rerun on the new exact HEAD.
+3. Continue reference parity review: conversation title propagation, citation/control events, text attachment semantics and JSON parsing behavior. Do not copy unsupported function/UI schema experiments into the DSH chat bridge.
+4. Continue Stage C for a distinct direct Anonymous route. The legacy POST's 403 remains unresolved; no unchanged generation request was repeated. No live request/prompt/challenge/rotation was made in this stage.
+5. Keep APK out of scope until Stage D requirements in the active plan are met.
