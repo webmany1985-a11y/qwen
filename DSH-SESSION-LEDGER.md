@@ -3363,3 +3363,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Removed only that marker exclusion. The existing mirror-first setup (Aliyun Google/Central/Gradle Plugin, Google Maven storage mirror, direct Google, Gradle Plugin Portal, and dependency-resolution mirrors) now runs for Anonymous CI too. Workflow commit `bff6f6a608529d3b19d9b61a9231758a5abd30d9`, blob `b96f0d6ae676a8381a832b45ce8834cf306ba443`.
 - Progress marker commit `a454a5f1983866371bafa322dbcbd3e4035b1607`, blob `a08059caa1d64d6e6dfe4651df59d55cb665db0f`, requests a new exact-HEAD run with mirrors enabled. APK exclusion conditions were not changed.
 - The previous exact-SHA run `49260166394` exposed the nonexistent `_limitsSnapshot` setter; source fix `0137b511` is in the subsequent attempts. The latest source batch additionally uses the reference's shared utility probe ID for catalogue and translation (`0a62344c`, test `5e32525f`).
+
+
+
+## 2026-12-14 — Corrected Maven mirror placement before the failing Gradle step
+
+- Follow-up workflow inspection found the previous mirror change was insufficient: the pre-existing `Configure resilient Maven repositories for every Gradle build` step is step 43, after `Compile Android Kotlin sources (no APK packaging)` at step 17. Therefore it could not affect the failing compile's plugin resolution. The previous condition change alone did not fix the observed 429.
+- Added a dedicated `Configure resilient Maven mirrors before Android source compilation` step immediately after Gradle setup and before compile. It writes the existing init-script path under `GRADLE_USER_HOME/init.d` and adds Aliyun Google/Central/Gradle Plugin mirrors, Google Maven storage mirror, direct Google Maven and Gradle Plugin Portal to pluginManagement and dependencyResolutionManagement.
+- Restored the later mirror step to its original release-APK-only condition and renamed it accordingly; the new precompile mirror step is what covers `anon-reference-transport-ci`.
+- Workflow commit `ee8a4c01de1960fd4f5ef5a8fcaa0a2736b84905`, blob `d1d1624d87f64d422e33f77b2906db909f742c80`; progress marker commit `aff4fb3721de3f00f010f0599420a7f636e82819`, blob `7cb0d178700cd1b1b40da8ead2fbabca52a6a1b9`.
+- Previous run `49261509818` failed due Maven Central 429 because the mirrors were configured too late; exact log evidence is in the prior ledger entry. New run must prove precompile mirror step SUCCESS before Kotlin/Dart compile.
