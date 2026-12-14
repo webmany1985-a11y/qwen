@@ -2974,3 +2974,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - This confirms no-message conduit preparation only. Final conversation POST, challenge requirements, inference, and streaming remain unverified. Do not send a prompt until required challenge flags are known and the MWeb no-challenge probe has been read.
 - Plan and checkpoint append-only status updates: plan commit `cb085a186d9569574ddddba9dbd597f563bf7002`; checkpoint commit `922e1e69766e3339ff0c67d0846e2d2d9f27d71f`.
 - At this time, Sentinel required-flags run `49244757934` and MWeb runs `49244843683` / `49244933785` are still in progress at/near Android Kotlin compilation. A log-fetch attempt for job `151500355936` returned HTTP 404 `BlobNotFound` while the job was in progress; retry only after it completes. No source runtime code changed and no APK was packaged or installed.
+
+
+## 2026-12-14 — Direct Anonymous conduit prepare result
+
+- Separate no-message conduit probe workflow `49245032160`, job `151500690059`, source SHA `a9597355dfa97a815051ed4b1f73c4f9bdafebec`, completed SUCCESS.
+- It performed a public landing GET (HTTP 200, build ID present) and one `POST https://chatgpt.com/backend-anon/f/conversation/prepare` with DSH UUID/User-Agent/current build ID. No cookies, browser fingerprint, Sentinel/PoW/Turnstile values, proxy, TLS impersonation, or prompt were sent.
+- The prepare endpoint returned HTTP 200, JSON, `conduit_token_present=true`, response keys `conduit_token,status`. Token value was not logged or saved. No actual conversation/inference request was made.
+- This confirms the direct Anonymous conduit prepare handshake works with plain DSH HTTP. Actual conversation POST still unverified and may require Sentinel challenge fields.
+- Metadata diagnostic run `49244757934` on SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348` remains in progress at Android Kotlin compile step 17 at this ledger update. MWeb diagnostic runs `49244843683` and `49244933785` are also in progress; wait for their step results before deciding next action.
+- A prior attempted GitHub file update against stale blob SHA failed with HTTP 409 because branch HEAD had advanced. No file was overwritten; re-fetched latest HEAD/blob and appended this record safely.
+- HEAD before this append: `f041f90ddf17aaf24b679d986dd77211591afeea`. No app source code changed in this documentation update.
