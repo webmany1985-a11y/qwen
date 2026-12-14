@@ -106,6 +106,25 @@ void main() {
       );
     });
 
+    test('JSON reply extraction strips fences and surrounding prose', () {
+      expect(
+        ChatGptAnonProtocol.extractJsonReply('Result:\n```json\n{"ok":true,"count":2}\n```'),
+        '{"ok":true,"count":2}',
+      );
+      expect(
+        ChatGptAnonProtocol.extractJsonReply('Prefix [1,2,3] suffix'),
+        '[1,2,3]',
+      );
+      expect(
+        ChatGptAnonProtocol.decodeJsonReply('```json\n{"valid":true}\n```'),
+        '{"valid":true}',
+      );
+      expect(
+        () => ChatGptAnonProtocol.decodeJsonReply('not JSON'),
+        throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'invalid_json_reply')),
+      );
+    });
+
     test('upstream finish details map to OpenAI finish reasons', () {
       expect(ChatGptAnonProtocol.extractFinishReason({
         'message': {
