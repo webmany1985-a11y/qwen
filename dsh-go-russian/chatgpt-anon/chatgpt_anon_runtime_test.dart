@@ -571,7 +571,8 @@ void main() {
         'Authorization': 'Bearer ${harness.draft().apiKey}',
         'Content-Type': 'application/json',
       };
-      final buffered = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      final buffered = await harness.localClient.post(uri, headers: headers,
+          body: jsonEncode({..._chatBody(), 'stream': false}));
       expect(buffered.statusCode, HttpStatus.badGateway);
       expect(buffered.body, contains('incomplete_sse'));
       final streamed = await harness.localClient.post(uri, headers: headers,
