@@ -3249,3 +3249,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Latest source readback before progress update verified: runtime `8d4c3b48c6f325b202dd6635ad2eac33c63ee036`; client after malformed JSON change `3172765a50c19943dc3c279023fe771861c58289`; protocol test after malformed JSON test `2a2182a1f81e09773b04f44f01cad7e157b5460e`; runtime test `a210acc222218b7338f07e30bdbc1e417d6ebc4b`; page `75ff72bdfded650404e9174ec22d39289b66d330`.
 - At last poll, run `49256148959` on older SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0` had passed Flutter protocol/runtime tests and reached ARM64 runtime build; no failures. Runs `49257126823`, `49257632936`, `49257770426` remained at Android Kotlin compilation with no reported failures. They validate older SHAs and do not include the malformed JSON change.
 - No endpoint probes, generation prompts, challenge solving, quota consumption, APK or device operations. Continue exact-HEAD CI and then inspect remaining reference parity.
+
+
+
+## 2026-12-14 — First Anonymous reference-transport CI completed successfully
+
+- Run `49256148959`, job `151538200875`, exact SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0`, completed terminal `success` at 2026-12-14T09:51:31Z.
+- Confirmed SUCCESS: 114 patch restore/apply, ARB/XML validation, Kotlin Android source compile, Antigravity metadata contract, Node 22 OAuth/SIWC regressions, Node 24 runtime parity regressions, unified provider diagnostics, ChatGPT Anonymous session-header seam, ChatGPT Anonymous Flutter protocol/runtime suite, Russian localization, integrated source upload, ARM64 runtime build, runtime-upgrade path contract, Antigravity exclusion, host DSH install and real auth-bridge smoke.
+- Confirmed SKIPPED: all Anonymous live probes (model, generation, Sentinel, MWeb), NDK install, signing, Maven/AGP APK preparation, APK build, Android APK unit suite, APK hash, APK diagnostics, APK upload and release publication. The run produced only integrated source artifact `16736133326`, `dsh-go-russian-upstream-integrated`, size 657,934,965 bytes, digest `sha256:3c999162e18b966992a09417e98a43c381bea9ca5ce3c48bc9d5e96e9e0e9176`; no APK artifact.
+- This exact SHA validates the first header-port implementation and then-current tests, not the later translation/session persistence/model alias/limits/JSON diagnostics changes. Do not extend its success claim to later SHAs.
+- Other exact-SHA validation runs remain active: `49257770426` on SHA `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e` and `49258369390` on SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671`; check them through Flutter protocol/runtime tests and ARM64 runtime build.
