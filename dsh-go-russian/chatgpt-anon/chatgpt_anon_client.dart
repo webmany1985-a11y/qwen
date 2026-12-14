@@ -109,177 +109,21 @@ class ChatGptAnonClient {
     required String deviceId,
     required String conversationId,
   }) async {
-    if (conversationId.isEmpty ||
-        conversationId.length > 128 ||
-        !RegExp(r'^[A-Za-z0-9_-]+
-  /// This is a separate utility request, not a chat-completion turn.
-  Future<String> translate({
-    required String deviceId,
-    required String text,
-    required String targetLanguageCode,
-    String? sourceLanguageCode,
-  }) async {
-    if (text.trim().isEmpty) {
-      throw const ChatGptAnonProtocolException('invalid_translation', 'text must not be empty');
-    }
-    if (targetLanguageCode.trim().isEmpty) {
-      throw const ChatGptAnonProtocolException('invalid_translation', 'targetLanguageCode must not be empty');
-    }
-    final response = await _client.post(
-      Uri.https('android.chat.openai.com', '/backend-anon/language-learning-block/translate'),
-      headers: {
-        ..._headers(deviceId, targetPath: '/backend-anon/language-learning-block/translate'),
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'text': text,
-        // The reference endpoint uniquely uses camelCase for language codes.
-        'targetLanguageCode': targetLanguageCode,
-        if (sourceLanguageCode != null && sourceLanguageCode.isNotEmpty)
-          'sourceLanguageCode': sourceLanguageCode,
-      }),
-    ).timeout(idleTimeout);
-    if (response.statusCode != 200) throw _error(response.statusCode, response.body);
-    final decoded = _decodeJsonResponse(response.body, 'translation');
-    if (decoded is! Map) {
-      throw const ChatGptAnonProtocolException('invalid_translation', 'translation response must be an object');
-    }
-    for (final key in const ['translation', 'translated_text', 'text']) {
-      final value = decoded[key];
-      if (value is String && value.isNotEmpty) return value;
-    }
-    return '';
-  }
-
-  Stream<ChatGptAnonTextDelta> send({
-    required String deviceId,
-    required String model,
-    required String prompt,
-    required Future<void> abortTrigger,
-    String? conversationId,
-    String? parentMessageId,
-  }) async* {
-    final body = ChatGptAnonProtocol.buildConversationBody(
-      message: prompt,
-      model: model,
-      id: ChatGptAnonProtocol.newDeviceId(),
-      conversationId: conversationId,
-      parentMessageId: parentMessageId,
-    );
-    final request = http.AbortableRequest('POST', Uri.https('android.chat.openai.com', '/backend-anon/conversation'), abortTrigger: abortTrigger)
-      ..headers.addAll({
-        ..._headers(deviceId, targetPath: '/backend-anon/conversation', streaming: true),
-        'Content-Type': 'application/json',
-      })
-      ..body = jsonEncode(body);
-    final http.StreamedResponse response;
-    try {
-      response = await _client.send(request).timeout(connectTimeout);
-    } on TimeoutException {
-      throw const ChatGptAnonProtocolException('connect_timeout', 'no response headers before timeout');
-    } on http.RequestAbortedException {
-      throw const ChatGptAnonProtocolException('cancelled', 'request cancelled');
-    }
-    if (response.statusCode != 200) {
-      final excerpt = await response.stream.transform(utf8.decoder).take(1).join();
-      throw _error(response.statusCode, excerpt);
-    }
-    final applier = ChatGptAnonDeltaApplier();
-    var emitted = '';
-    var actualModel = model;
-    String? assistantMessageId;
-    Map<String, dynamic>? inlineLimits;
-    var title = <String, String>{};
-    await for (final frame in ChatGptAnonProtocol.readSse(response.stream.timeout(idleTimeout))) {
-      final Object? decoded;
-      if (frame.data.isEmpty) continue;
-      try {
-        decoded = jsonDecode(frame.data);
-      } on FormatException catch (error) {
-        throw ChatGptAnonProtocolException('malformed_json_frame', error.toString());
-      }
-      if (decoded is! Map) {
-        throw const ChatGptAnonProtocolException('invalid_json_frame', 'SSE data frame must contain a JSON object');
-      }
-      final value = Map<String, dynamic>.from(decoded);
-      final type = value['type'];
-      if (type is String) {
-        if (type == 'resume_conversation_token' && value['conversation_id'] is String) {
-          title['conversationId'] = value['conversation_id'] as String;
-        } else if (type == 'title_generation' && value['title'] is String) {
-          title['title'] = value['title'] as String;
-        } else if (type == 'conversation_detail_metadata') {
-          inlineLimits = value;
-        }
-        continue;
-      }
-      if (value['error'] != null) throw ChatGptAnonProtocolException('server_error', value['error'].toString());
-      applier.apply(value);
-      final message = applier.document['message'];
-      if (message is Map && message['author'] is Map && (message['author'] as Map)['role'] == 'assistant') {
-        if (message['id'] is String && (message['id'] as String).isNotEmpty) {
-          assistantMessageId = message['id'] as String;
-        }
-        final metadata = message['metadata'];
-        if (metadata is Map) {
-          final slug = metadata['model_slug'] ?? metadata['resolved_model_slug'];
-          if (slug is String && slug.isNotEmpty) actualModel = slug;
-        }
-      }
-      final clean = ChatGptAnonProtocol.stripPuaMarkers(ChatGptAnonProtocol.extractReplyText(applier.document));
-      if (clean != emitted) {
-        final reset = !clean.startsWith(emitted);
-        final delta = reset ? clean : clean.substring(emitted.length);
-        emitted = clean;
-        if (delta.isNotEmpty || reset) {
-          yield ChatGptAnonTextDelta(
-            delta,
-            isReset: reset,
-            actualModel: actualModel,
-            title: title.remove('title'),
-            conversationId: title.remove('conversationId'),
-            assistantMessageId: assistantMessageId,
-            limitsSnapshot: inlineLimits,
-          );
-          inlineLimits = null;
-        }
-      }
-    }
-    if (emitted.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'endpoint completed without assistant text');
-    yield ChatGptAnonTextDelta(
-      '',
-      actualModel: actualModel,
-      title: title.remove('title'),
-      conversationId: title.remove('conversationId'),
-      assistantMessageId: assistantMessageId,
-      limitsSnapshot: inlineLimits,
-    );
-  }
-
-  ChatGptAnonHttpException _error(int status, String body) {
-    final normalized = body.toLowerCase();
-    final code = status == 403 && (normalized.contains('unusual activity') || normalized.contains('unusual_activity'))
-        ? 'unusual_activity'
-        : switch (status) {
-            401 => 'unauthorized',
-            403 => 'forbidden_or_ineligible',
-            429 => 'rate_limited',
-            400 || 422 => 'invalid_request',
-            >= 500 => 'server_error',
-            _ => 'http_error',
-          };
-    return ChatGptAnonHttpException(status, code, body.substring(0, body.length.clamp(0, 300).toInt()));
-  }
-
-  void close() => _client.close();
-}
-).hasMatch(conversationId)) {
+    final safeId = conversationId.isNotEmpty &&
+        conversationId.length <= 128 &&
+        conversationId.codeUnits.every((unit) =>
+            (unit >= 48 && unit <= 57) ||
+            (unit >= 65 && unit <= 90) ||
+            (unit >= 97 && unit <= 122) ||
+            unit == 95 ||
+            unit == 45);
+    if (!safeId) {
       throw const ChatGptAnonProtocolException(
         'invalid_conversation_id',
         'conversationId must contain only letters, digits, underscore or hyphen',
       );
     }
-    final path = '/backend-anon/conversation/$conversationId';
+    final path = '/backend-anon/conversation/' + conversationId;
     final response = await _client.get(
       Uri.https('android.chat.openai.com', path),
       headers: _headers(deviceId, targetPath: path),
