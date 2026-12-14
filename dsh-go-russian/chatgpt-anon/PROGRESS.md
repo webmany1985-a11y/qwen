@@ -743,3 +743,11 @@ CI observations:
 Run `49260166394` exposed a real Dart compile error in the new inline metadata handler: `_limitsSnapshot` did not exist; the runtime's backing field is `_limits` and the public getter is `limitsSnapshot`. Corrected the assignment to `_limits = event.limitsSnapshot`. No test assertion or design changed. Fix commit: `0137b51198300d813a7df07f947ee6762b85a8e6`.
 
 This was a source compile failure, not Maven/network or Kotlin source failure. Triggering a fresh `anon-reference-transport-ci` run on the fixed exact HEAD; APK packaging remains excluded.
+
+
+
+## 2026-12-14 — Shared reference probe identity for catalogue and translation
+
+Rechecked reference `client.dart`: its single `_probeDeviceId` is used for model catalogue, client-level limits and translation, while each chat session has its own persistent device ID. DSH now uses its dedicated utility/probe ID for model catalogue and translation; chat generation and per-session `conversation/init` limits continue using the persistent chat device ID. Updated the runtime regression to assert catalogue and translation share the probe ID and that it differs from the chat device ID. Runtime commit `0a62344c59a4b5039c158fcea1d9228b2b6f389c`; test commit `5e32525fdf1507ec5d21b4c0dc6d04003e1d5c49`.
+
+CI trigger: latest probe-identity parity needs exact-HEAD validation; this progress update carries `anon-reference-transport-ci`. APK steps remain excluded.
