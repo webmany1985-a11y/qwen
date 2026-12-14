@@ -59,6 +59,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   bool _active = false;
   bool _starting = false;
   bool _restoring = false;
+  Future<void>? _restoreInFlight;
   bool _providerEnabled = false;
   bool _hasSuccessfulTurn = false;
   bool _hasGenerationError = false;
@@ -146,6 +147,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
 
   Future<void> enableProvider() async {
+    final pendingRestore = _restoreInFlight;
+    if (pendingRestore != null) await pendingRestore;
     if (!_active) await start();
     final backend = _ref.read(providerBackendProvider);
     if (backend == null || !backend.isLocal) throw StateError('Only the local DSH engine can use this loopback bridge.');
@@ -246,8 +249,19 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
   }
 
-  Future<void> restoreIfConfigured() async {
-    if (_restoring || _starting) return;
+  Future<void> restoreIfConfigured() {
+    final pending = _restoreInFlight;
+    if (pending != null) return pending;
+    late final Future<void> tracked;
+    tracked = _restoreIfConfiguredImpl().whenComplete(() {
+      if (identical(_restoreInFlight, tracked)) _restoreInFlight = null;
+    });
+    _restoreInFlight = tracked;
+    return tracked;
+  }
+
+  Future<void> _restoreIfConfiguredImpl() async {
+    if (_starting) return;
     _restoring = true;
     try {
       final backend = _ref.read(providerBackendProvider);
@@ -276,6 +290,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
 
   Future<void> disableProvider() async {
+    final pendingRestore = _restoreInFlight;
+    if (pendingRestore != null) await pendingRestore;
     final snapshot = await _ref.read(customProvidersProvider.future);
     final existing = _findProvider(snapshot);
     if (existing != null) await _ref.read(providerActionsProvider).delete(existing);
