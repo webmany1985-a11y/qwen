@@ -388,6 +388,46 @@ class ChatGptAnonProtocol {
 
   static String sseFrame(Object? data) => 'data: ' + jsonEncode(data) + '\n\n';
 
+  static String extractJsonReply(String reply) {
+    var text = reply.trim();
+    if (text.startsWith('```')) {
+      final lines = text.split('\\n');
+      lines.removeAt(0);
+      if (lines.isNotEmpty && lines.last.trimLeft().startsWith('```')) {
+        lines.removeLast();
+      }
+      text = lines.join('\\n').trim();
+    }
+    for (final pair in const [('{', '}'), ('[', ']')]) {
+      final start = text.indexOf(pair.$1);
+      final end = text.lastIndexOf(pair.$2);
+      if (start != -1 && end > start) {
+        final candidate = text.substring(start, end + 1);
+        try {
+          jsonDecode(candidate);
+          return candidate;
+        } on FormatException {
+          // Try the other outer JSON shape before giving up.
+        }
+      }
+    }
+    return text;
+  }
+
+  static String decodeJsonReply(String reply) {
+    final candidate = extractJsonReply(reply);
+    try {
+      jsonDecode(candidate);
+      return candidate;
+    } on FormatException catch (error) {
+      final excerpt = candidate.substring(0, candidate.length.clamp(0, 200).toInt());
+      throw ChatGptAnonProtocolException(
+        'invalid_json_reply',
+        'the reply was not JSON (${error.message}): $excerpt',
+      );
+    }
+  }
+
   static String? extractFinishReason(Map<String, dynamic> document) {
     final message = document['message'];
     if (message is! Map) return null;
