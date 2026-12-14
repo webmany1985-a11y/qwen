@@ -165,7 +165,7 @@ jobs:
           }));
           NODE
 
-      - name: Validate MWeb update after prepare without a prompt
+      - name: Validate MWeb update after prepare without a prompt (syntax-fixed probe)
         working-directory: dsh-go-russian/chatgpt-anon
         shell: bash
         run: |
