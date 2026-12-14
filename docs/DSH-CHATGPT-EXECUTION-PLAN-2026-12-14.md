@@ -537,3 +537,10 @@ Next actions: inspect exact step 27 protocol-test failure; compare analyzer find
 - Проверены доступные GitHub tools: есть GET/fetch, inspect run/jobs/logs и rerun существующих jobs, но нет workflow-dispatch action; GitHub fetch connector принимает только GET. В локальном container отсутствуют `dart` и `flutter`. Поэтому выполнить новые Dart/Flutter тесты из этой сессии доступным способом пока нельзя.
 - Это конкретный блокер верификации, не ошибка исходников: источник/тесты закоммичены, но CI для нового SHA не запущен. APK не собирался/не публиковался/не устанавливался.
 - Единственный необходимый ручной шаг: открыть https://github.com/webmany1985-a11y/qwen/actions/workflows/dsh-go-russian-apply.yml , выбрать branch `dsh-go-russian-integration`, `tests_only=true`, `publish_apk=false`, затем запустить workflow. После появления run ID проверю каждый job/step и исправлю ошибки; APK packaging останется выключенным.
+
+
+## 2026-12-14 — Уточнение Android preflight headers и неудачная README replacement попытка
+
+- Удалён `X-OpenAI-No-Http-Logging: 1` из диагностического request и соответствующее unit assertion: это undocumented logging-control header, не необходимый для честного DSH identity, поэтому не включаем его без подтверждённого контракта.
+- Текущий диагностический request ограничен обычными/правдивыми значениями: DSH User-Agent, `OAI-Client-Type: android`, существующий `OAI-Device-Id`, `Accept: text/event-stream`, `Content-Type: application/json`, `Accept-Language`, body `{}`. Не задаётся `OAI-Package-Name` и не копируется official ChatGPT identity.
+- Автоматизированная попытка убрать упоминание logging header из README завершилась на проверке anchor: README такого упоминания не содержал. До ошибки успешно обновлены только client и test; README не изменён и не потерял данные. Повторно перечитанный README уже соответствует текущему поведению.
