@@ -556,6 +556,7 @@ void main() {
       };
       return http.Response(
         'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-persisted'})}\n\n'
+        'data: ${jsonEncode({'type': 'title_generation', 'title': 'Persisted conversation title'})}\n\n'
         'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
         200,
         headers: {'content-type': 'text/event-stream'},
@@ -583,6 +584,28 @@ void main() {
       if (request.url.path == '/backend-anon/models') {
         return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
       }
+      if (request.method == 'GET' && request.url.path == '/backend-anon/conversation/conversation-persisted') {
+        return http.Response(jsonEncode({
+          'current_node': 'assistant-persisted-1',
+          'mapping': {
+            'assistant-persisted-1': {
+              'parent': 'user-persisted-1',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['First persisted answer']},
+              },
+            },
+            'user-persisted-1': {
+              'parent': 'root',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['Return a short confirmation.']},
+              },
+            },
+            'root': {'parent': null, 'message': null},
+          },
+        }), 200);
+      }
       resumedBody = jsonDecode(request.body) as Map<String, dynamic>;
       final frame = {
         'o': 'replace',
@@ -603,6 +626,18 @@ void main() {
     });
     final second = await _startHarness(secondUpstream, resetPreferences: false);
     try {
+      final restoredHistory = await second.localClient.get(
+        Uri.parse('http://127.0.0.1:${second.runtime.port}/v1/chat/history'),
+        headers: {
+          'Authorization': 'Bearer ${second.draft().apiKey}',
+          'x-deepseek-harness-session-id': sessionId,
+        },
+      );
+      expect(restoredHistory.statusCode, HttpStatus.ok);
+      expect(
+        (jsonDecode(restoredHistory.body) as Map<String, dynamic>)['title'],
+        'Persisted conversation title',
+      );
       final followUp = {
         'model': 'auto',
         'stream': true,
