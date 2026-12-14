@@ -428,7 +428,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         onNeedsInteraction: () => _ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true),
       )) {
         if (session != null) {
-          if (event.conversationUrl != null) session.conversationUrl = event.conversationUrl;
+          if (_isGuestConversationUrl(event.conversationUrl)) session.conversationUrl = event.conversationUrl;
           if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
         }
         if (event.actualModel != null) actualModel = event.actualModel!;
@@ -460,7 +460,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       }
       if (session != null && session.conversationUrl == null) {
         final currentUrl = await browser.currentUrl;
-        if (currentUrl != null && currentUrl.startsWith('https://chatgpt.com/')) session.conversationUrl = currentUrl;
+        if (_isGuestConversationUrl(currentUrl)) session.conversationUrl = currentUrl;
       }
       _hasSuccessfulTurn = true;
       _hasGenerationError = false;
@@ -497,6 +497,13 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       _activeRequests--;
       notifyListeners();
     }
+  }
+
+  bool _isGuestConversationUrl(String? raw) {
+    final uri = raw == null ? null : Uri.tryParse(raw);
+    if (uri == null || uri.scheme != 'https' || uri.host != 'chatgpt.com') return false;
+    return uri.pathSegments.length >= 2 &&
+        const {'c', 'uc'}.contains(uri.pathSegments.first);
   }
 
   Future<void> _sendJson(HttpResponse response, int status, Object body) async {
