@@ -172,6 +172,57 @@ void main() {
       }
     });
 
+    test('reference language translation uses camelCase fields and parses translation', () async {
+      final mock = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/backend-anon/language-learning-block/translate');
+        expect(request.headers['OAI-Device-Id'], deviceId);
+        expect(request.headers['X-OpenAI-Target-Path'], '/backend-anon/language-learning-block/translate');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body, {
+          'text': 'Guten Morgen',
+          'targetLanguageCode': 'English',
+          'sourceLanguageCode': 'German',
+        });
+        expect(body.containsKey('target_language'), isFalse);
+        final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(names.intersection({
+          'oai-package-name', 'oai-client-type', 'x-device-tier',
+          'x-sentinel-payload', 'user-agent', 'chatgpt-account-id',
+        }), isEmpty);
+        return http.Response(jsonEncode({'translation': 'Good morning'}), 200);
+      });
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final translated = await client.translate(
+          deviceId: deviceId,
+          text: 'Guten Morgen',
+          targetLanguageCode: 'English',
+          sourceLanguageCode: 'German',
+        );
+        expect(translated, 'Good morning');
+      } finally {
+        client.close();
+      }
+    });
+
+    test('translation rejects empty text locally before any upstream request', () async {
+      var calls = 0;
+      final client = ChatGptAnonClient(client: MockClient((request) async {
+        calls++;
+        return http.Response('{}', 200);
+      }));
+      try {
+        await expectLater(
+          client.translate(deviceId: deviceId, text: '  ', targetLanguageCode: 'English'),
+          throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'invalid_translation')),
+        );
+        expect(calls, 0);
+      } finally {
+        client.close();
+      }
+    });
+
     test('model discovery follows enabled versions, not the unrelated enable_infer flag', () async {
       final mock = MockClient((request) async => http.Response(jsonEncode({
         'models': [
