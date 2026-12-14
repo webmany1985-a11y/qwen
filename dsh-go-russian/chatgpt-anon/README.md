@@ -188,3 +188,6 @@ The diagnostics page now shows each model's reasoning type, enabled server-side 
 ## Device reset and quota behavior
 
 The reference session's `rotateDevice()` replaces its device ID after an hourly cap and `reset()` calls that rotation before clearing history. DSH intentionally does not rotate device IDs or clear a quota bucket. Starting a new DSH session ID creates a fresh conversation cursor while retaining the same persisted DSH device identity and upstream quota accounting. This keeps conversation reset separate from quota reset.
+
+
+The authenticated `GET /v1/models` response includes the reference model capability fields (`reasoning_type`, `enabled_tools`, `enabled_for_inference`, `unavailable_reason`, and `context_window`). Restored assistant history entries also retain their model slug and normalized finish reason alongside citations.
