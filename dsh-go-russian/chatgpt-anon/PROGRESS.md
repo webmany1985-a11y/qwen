@@ -971,3 +971,14 @@ No live request, prompt, challenge attempt, quota use, APK packaging, or device 
 The reference session's rotateDevice() changes device UUID after hourly quota cap; reset() calls it and clears history. DSH intentionally does not rotate device IDs or clear quota. A new DSH session ID starts a fresh conversation cursor while preserving the same device identity and upstream quota accounting. README d799a1e8c42d2b40e22be394280c2b85f6849beb; ledger e5d4bec3f408dab03811325a061861d2e718b46e; checkpoint 7bcefb0ecac8c0cb79a70610f56264bcddafd09b.
 
 Current CI run 49280381909 validates source/workflow SHA f9269651f7a9d094a2a2070482c949a4a3bebffc; subsequent changes were documentation only.
+
+
+## 2026-12-14 — Model catalogue and history metadata parity
+
+The authenticated GET /v1/models response now exposes reasoning_type, enabled_tools, enabled_for_inference, unavailable_reason and context_window for each model. Restored assistant history messages now preserve model slug and normalized finish_reason in addition to validated citations.
+
+Commits: models response c28805d075c5592e5fb71b17701f5f9b9a2f0556; models test 4d88560e948f04f44c766ee36d6cb204323309da; history metadata 14b62d29661dc52d7776052bab2ca556984db217; history test e112f70bd9f08df3cf4816c5c186bad3fbe3ae55; README 0891dc39e41d72f102feebba8857b7a51e51781e; ledger a500e468906682a0df9f4e010dbfa90d78ff4ed3; checkpoint acaec5975c0cbf40a3f6af896030020b08987659.
+
+Run 49280381909 on SHA f9269651f7a9d094a2a2070482c949a4a3bebffc predates these changes and remained at Kotlin compile at last poll. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
+
+No live generation request, prompt, challenge attempt, quota use, APK packaging, or device change occurred.
