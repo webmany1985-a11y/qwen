@@ -36,6 +36,18 @@ class _FakeProviderBackend implements ProviderBackend {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _StreamingClient extends http.BaseClient {
+  _StreamingClient(this.onSend);
+
+  final Future<http.StreamedResponse> Function(http.BaseRequest request) onSend;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) => onSend(request);
+
+  @override
+  void close() {}
+}
+
 class _FakeProviderActions extends ProviderActions {
   _FakeProviderActions(Ref ref, this.onSave) : super(ref);
   final void Function(ProviderDraft draft) onSave;
@@ -53,7 +65,7 @@ class _FakeProviderActions extends ProviderActions {
   Future<void> delete(CustomProvider provider) async {}
 }
 
-Future<_Harness> _startHarness(MockClient upstream, {bool resetPreferences = true}) async {
+Future<_Harness> _startHarness(http.Client upstream, {bool resetPreferences = true}) async {
   if (resetPreferences) SharedPreferences.setMockInitialValues({});
   late ProvidersSnapshot snapshot;
   ProviderDraft? capturedDraft;
@@ -517,6 +529,107 @@ void main() {
       expect((resumedBody?['messages'] as List).single['content']['parts'].single, 'Continue after restart.');
     } finally {
       await _stopHarness(second);
+    }
+  });
+
+  test('failed partial turn rolls back to the last confirmed upstream cursor', () async {
+    var generationCalls = 0;
+    Map<String, dynamic>? retryBody;
+    final upstream = _StreamingClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}))),
+          HttpStatus.ok,
+        );
+      }
+      generationCalls++;
+      if (generationCalls == 1) {
+        final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-confirmed'};
+        final frame = {
+          'o': 'replace', 'p': '/message', 'v': {
+            'id': 'assistant-confirmed',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'auto'},
+            'content': {'parts': ['Confirmed answer']},
+          },
+        };
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('data: ${jsonEncode(resume)}\n\ndata: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n')),
+          HttpStatus.ok,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      }
+      if (generationCalls == 2) {
+        final controller = StreamController<List<int>>();
+        final resume = {'type': 'resume_conversation_token', 'conversation_id': 'unconfirmed-conversation'};
+        final frame = {
+          'o': 'replace', 'p': '/message', 'v': {
+            'id': 'assistant-unconfirmed',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'auto'},
+            'content': {'parts': ['Partial unconfirmed answer']},
+          },
+        };
+        controller.add(utf8.encode('data: ${jsonEncode(resume)}\n\n'));
+        controller.add(utf8.encode('data: ${jsonEncode(frame)}\n\n'));
+        controller.addError(StateError('simulated upstream stream interruption'));
+        controller.close();
+        return http.StreamedResponse(controller.stream, HttpStatus.ok, headers: {'content-type': 'text/event-stream'});
+      }
+      retryBody = jsonDecode(await request.finalize().bytesToString()) as Map<String, dynamic>;
+      final frame = {
+        'o': 'replace', 'p': '/message', 'v': {
+          'id': 'assistant-recovered',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Recovered answer']},
+        },
+      };
+      return http.StreamedResponse(
+        Stream.value(utf8.encode('data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n')),
+        HttpStatus.ok,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': 'dsh-cursor-rollback',
+      };
+      final first = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      expect(first.statusCode, HttpStatus.ok);
+      expect(first.body, contains('Confirmed answer'));
+
+      final second = await harness.localClient.post(uri, headers: headers, body: jsonEncode({
+        'model': 'auto',
+        'stream': true,
+        'messages': [
+          {'role': 'user', 'content': 'first'},
+          {'role': 'assistant', 'content': 'Confirmed answer'},
+          {'role': 'user', 'content': 'turn that will be interrupted'},
+        ],
+      }));
+      expect(second.statusCode, HttpStatus.ok);
+      expect(second.body, contains('simulated upstream stream interruption'));
+
+      final third = await harness.localClient.post(uri, headers: headers, body: jsonEncode({
+        'model': 'auto',
+        'stream': true,
+        'messages': [
+          {'role': 'user', 'content': 'first'},
+          {'role': 'assistant', 'content': 'Confirmed answer'},
+          {'role': 'user', 'content': 'retry after interruption'},
+        ],
+      }));
+      expect(third.statusCode, HttpStatus.ok);
+      expect(third.body, contains('Recovered answer'));
+      expect(retryBody?['conversation_id'], 'conversation-confirmed');
+      expect(retryBody?['parent_message_id'], 'assistant-confirmed');
+    } finally {
+      await _stopHarness(harness);
     }
   });
 
