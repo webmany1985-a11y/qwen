@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.8  
+**Версия:** 2.9  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -288,3 +288,11 @@
 - At the last check, run `49249201591` had progressed to step 34, Upload integrated source tree; ARM64 runtime build and remaining upgrade/auth-bridge checks were still pending. It is not yet a terminal workflow SUCCESS.
 - Runs `49249361374` (source SHA `4fe20f7e8c3675414bbbfad7dce49c6e25600232`), `49249469368` (SHA `ec1612537d97a7aec2f99c4e123366bb5b685535`) and `49249876518` (SHA `e1a5809d3a5c0e8fd78f4c251787a769756f17db`) remained at Android Gradle compile at the same check. These later SHAs include unusual-activity error mapping and runtime message changes, so their tests are still required.
 - Run `49248895940` remains a pre-compilation Maven Central 429 failure; it is superseded by the retry run `49249201591`, whose relevant Flutter tests have passed.
+
+
+## 2026-12-14 — Error-code and model-filter tests passed
+
+- Runtime-only run `49249361374`, source SHA `4fe20f7e8c3675414bbbfad7dce49c6e25600232`: Android Kotlin compile SUCCESS; Node 22/24 regressions SUCCESS; unified provider diagnostics SUCCESS; ChatGPT Anonymous session-header seam SUCCESS; ChatGPT Anonymous bridge protocol/integration compile tests SUCCESS. This SHA includes model-version filtering and `unusual_activity` classification tests.
+- At last check run `49249361374` had passed the ChatGPT test step and was in Russian localization regression tests; ARM64 runtime build and remaining upgrade/auth-bridge checks were pending.
+- Runtime message localization commit `e1a5809d3a5c0e8fd78f4c251787a769756f17db` is being validated by run `49249876518`; it was still at Android Kotlin compile at last check.
+- Run `49249201591` (SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`) has also passed ChatGPT protocol tests and reached ARM64 runtime build; it predates the unusual_activity classification commit.
