@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.4  
+**Версия:** 2.5  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -241,3 +241,12 @@
 - Physical-phone quota task `dsh-anon-limits-values-20261214-0849` returned: `blocked_features` includes `image_gen` with `limit=0` and reset in 4 weeks, and `deep_research` with `limit=null`; `limits_progress` reports `file_upload remaining=3` (reset 2026-12-15), `paste_text_to_file remaining=3` (reset 2026-12-15), and `dictation remaining=1` (reset 2026-12-21). Default/intended model is `auto`. These are non-chat feature limits; the response did not expose a text-chat remaining quota. Therefore the observed 403/unusual-activity and force-login gate are not established as chat-quota exhaustion.
 - Run `49245246102` is terminal SUCCESS; its Android compile, Anonymous bridge/session tests, Sentinel probe, localization, ARM64 runtime build, upgrade contract and auth-bridge smoke passed. APK packaging and upload were SKIPPED.
 - Latest checked branch HEAD before this plan append: `5588eaf5c89acffab27e914d30a2dbe54e179208`. Application client/runtime/installer code remains unchanged; no inference prompt was sent and no APK was packaged.
+
+
+## 2026-12-14 — Model-picker semantics and legacy cookie hypothesis
+
+- Run `49248490308` (SHA `5a602826072d030013b2835e683eb4ddb3ccea37`) compared both current and legacy catalogues. Both return the same five model records, each with `enable_infer=false`; however, the same response contains `versions` entries `6` and `auto` with `enabled=true`, slugs `gpt-6` and `auto`, and an `Instant` preset for `gpt-6`. Categories identify Auto and Instant. The enabled versions, not top-level `enable_infer`, are the model-picker availability contract.
+- An intermediate change `42d115e2c1b31ab6e02decfcd39ebc4d650da2d0` incorrectly filtered on `enable_infer=false` and would have removed all models. Corrected in client `ba7f2fef42c6d6c6e5597f3c390bb1bb5407bf5e`, tests `672b2057f87bdd2b702a58ea1b271daa09205e87`, and runtime error text `42a39429200ed012920d32c57f890d1f8f32f9dc`: use `versions.enabled/slugs` when present; fallback to all parsed models for older responses without version metadata. Expected current picker: `gpt-6` and `auto`.
+- Phone cookie probe `dsh-anon-init-cookie-probe-20261214-0850` showed `conversation/init` sets Cloudflare cookie names `__cf_bm`, `__cflb`, `_cfuvid`. Follow-up no-message test `dsh-anon-legacy-no-message-cookie-probe-20261214-0853` POSTed an empty `messages` array to legacy `/backend-anon/conversation` with and without those server-issued cookies; both returned HTTP 403, application/json, 121 bytes. Thus cookie persistence alone does not clear the legacy server block. No prompt was sent.
+- Current runtime-only validation for the corrected version filter is run `49248895940` on SHA `8d6dc13a9888461cdc2a63a2d84f0561682e0947`; check its terminal result before treating the code change as verified. Earlier incorrect run `49248690270` was on SHA `42d115e2c1b31ab6e02decfcd39ebc4d650da2d0` and must not validate the corrected code.
+- None of these changes remove the primary generation blocker: actual phone Sentinel still says `force_login=true` and requires PoW/Turnstile/`so`. No real prompt, no challenge-solving, no browser or WebView.
