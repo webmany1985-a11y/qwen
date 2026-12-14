@@ -284,13 +284,17 @@ void main() {
                 'metadata': {
                   'content_references': [
                     {
-                      'title': 'Source title',
-                      'url': 'https://example.com/source',
-                      'attribution': 'Example',
-                    },
-                    {
-                      'title': 'Unsafe',
-                      'url': 'javascript:alert(1)',
+                      'items': [
+                        {
+                          'title': 'Source title',
+                          'url': 'https://example.com/source',
+                          'attribution': 'Example',
+                        },
+                        {
+                          'title': 'Unsafe',
+                          'url': 'javascript:alert(1)',
+                        },
+                      ],
                     },
                   ],
                 },
