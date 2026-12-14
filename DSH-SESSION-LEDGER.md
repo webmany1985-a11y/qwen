@@ -3683,3 +3683,21 @@ Next: inspect _providerId declaration and all references in the actual upstream 
 The earlier analyzer warning `_providerId` was confirmed on historical candidate SHA `9c872cc4a78f3fa36665ae02a2a59583c2b8ba8f` only. It is NOT present in the current branch source: `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime.dart` at current HEAD `a6cf9c4f753ea764e7ccbbae3bff3f3a602f9db9` has blob `067be327cf957abb2675a0519432257f0208d2ca` and contains no `_providerId` declaration/reference. Comparing `90ee94af...` to current HEAD shows 23 commits ahead and exactly one runtime-source file changed (3 deletions), removing the unused field. Therefore do not remove or otherwise alter the current runtime for that stale warning. The 53 info-level lints remain informational; targeted analyzer on the current HEAD still needs fresh confirmation.
 
 A rerun of the prior failed job was queued against old run `49300472506` (old source SHA `90ee94af...`), job ID `151766422494`; it is not authoritative for current HEAD. A new runtime-only workflow will be dispatched from current branch HEAD after this append-only record. Current code is source-verified to have no `_providerId`; tests/analyzer/build on this exact HEAD remain pending.
+
+
+## 2026-12-14 — Confirmed runtime-only CI success after removing stale provider state
+
+Source fix: commit `f629f2d24f1722afd86011c54e63bf8a2f87f1b2` (`[runtime-only] fix(anon): remove write-only provider id state`). The diff removes only the unused `_providerId` field, its write after provider registration, and its reset on disable; no routing/session behavior depended on it. Current runtime source blob is `067be327cf957abb2675a0519432257f0208d2ca` and contains no `_providerId`.
+
+Authoritative CI evidence for that exact source SHA: workflow run `49302305429`, job `151697518510`, completed SUCCESS. Confirmed steps:
+- Android Kotlin source compile: SUCCESS (`BUILD SUCCESSFUL`, 7m33s).
+- ChatGPT Anonymous DSH session-header seam tests: SUCCESS.
+- ChatGPT Anonymous protocol/runtime integration suite: SUCCESS, 71 tests passed.
+- Targeted Dart analyzer: SUCCESS; 53 findings are info-level only, no warning/error (the former unused-field warning is gone).
+- Node 22/24 OAuth/SIWC regressions, unified provider diagnostics, Antigravity metadata contract, localization tests: SUCCESS.
+- ARM64 Android runtime build, upgrade contract, Antigravity exclusion, real DSH auth-bridge smoke: SUCCESS.
+- APK packaging/signing/hash/upload/publication: SKIPPED intentionally by runtime-only marker. Live model/generation/Sentinel/MWeb probes: SKIPPED because no probe marker was supplied. Thus this run proves source/runtime build and mocked regressions, not live ChatGPT generation or Android APK readiness.
+
+The older Maven Central HTTP 429 on run `49300472506` was transient/repository-specific; the later run above passed after resilient Maven mirror configuration. A separate exact-current-doc-head run `49321895038` was dispatched from SHA `796689df3ce8e997d1a2affcee0f28162b115d44` and was still in progress at the last poll (step 18 Android Kotlin compile). It is not yet a terminal result; poll before claiming it passed.
+
+Current Anonymous state remains Stage C: local implementation and runtime checks are green, but direct live generation remains unconfirmed. No prompt was sent by this CI run, no challenge was solved, and no APK was packaged or installed.
