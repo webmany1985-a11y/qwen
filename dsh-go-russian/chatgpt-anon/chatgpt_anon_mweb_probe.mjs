@@ -4,8 +4,10 @@ import { randomUUID } from 'node:crypto';
 const base = 'https://chatgpt.com';
 const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
-const expectedReply = 'DSH anonymous MWeb direct HTTP generation probe passed.';
-const prompt = 'Reply exactly with this text and nothing else: ' + expectedReply;
+const expectedReply = 'forty-two';
+// Keep the expected answer out of the prompt so an echoed user message
+// cannot be mistaken for an assistant response.
+const prompt = 'What is six times seven? Answer in English words only.';
 const timezone = 'Europe/Minsk';
 const timezoneOffsetMinutes = '-180';
 
@@ -195,7 +197,7 @@ async function main() {
   const assistantBlocks = [...responseBody.matchAll(/<p data-assistant-stream-block="" data-assistant-stream-block-index="(\d+)">(.*?)<\/p>/gs)];
   const conversationIdPresent = /data-conversation-id="[^"]+"/.test(responseBody);
   const messageIdPresent = /data-message-id="[^"]+"/.test(responseBody);
-  const expectedSeen = responseBody.includes(expectedReply);
+  const expectedSeen = assistantBlocks.some((block) => block[2].toLowerCase().includes(expectedReply));
   console.log(JSON.stringify({
     stage: 'mweb_conversation_updates',
     status: updates.status,
@@ -207,7 +209,7 @@ async function main() {
     expected_reply_marker_seen: expectedSeen,
     safe_error_text: safeError(responseBody),
   }));
-  if (updates.status === 200 && expectedSeen) {
+  if (updates.status === 200 && assistantBlocks.length > 0 && expectedSeen) {
     console.log('stage=mweb_generation result=success');
   } else {
     console.log('stage=mweb_generation result=not_confirmed');
