@@ -155,7 +155,7 @@ void main() {
       }
       expect(request.url.host, 'android.chat.openai.com');
       expect(request.url.path, '/backend-anon/sentinel/chat-requirements');
-      probeRequest = request as http.Request;
+      probeRequest = request;
       return http.Response(jsonEncode({
         'token': 'secret-probe-token',
         'force_login': false,
