@@ -177,3 +177,6 @@ For `response_format: {type: json_object}`, the bridge now ports the reference J
 
 
 Plain-text file context can be passed through the local bridge as a bounded `text_attachments` array of `{name, content}` objects. It accepts up to 16 files, 256 KiB per file and 1 MiB combined; binary/image attachments are rejected rather than silently misrepresented. Each file is labeled and inserted into the prompt before the current turn, matching the reference's text-only attachment behavior.
+
+
+Conversation history now also joins all textual message parts, strips private-use markers before display, and preserves each assistant message's validated HTTP/HTTPS citations in the returned history object.
