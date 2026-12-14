@@ -399,10 +399,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.ok, {'translation': translated});
     } catch (error) {
       final status = error is ChatGptAnonHttpException ? switch (error.status) {
+        400 || 422 => HttpStatus.badRequest,
         401 => HttpStatus.unauthorized,
         403 => HttpStatus.forbidden,
         429 => HttpStatus.tooManyRequests,
-        422 => HttpStatus.badRequest,
         _ => HttpStatus.badGateway,
       } : HttpStatus.badGateway;
       await _sendJson(response, status, {'error': {'message': _describeError(error)}});
@@ -654,10 +654,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         } catch (_) {}
       } else if (!responseStarted) {
         final status = error is ChatGptAnonHttpException ? switch (error.status) {
+          400 || 422 => HttpStatus.badRequest,
           401 => HttpStatus.unauthorized,
           403 => HttpStatus.forbidden,
           429 => HttpStatus.tooManyRequests,
-          422 => HttpStatus.badRequest,
           _ => HttpStatus.badGateway,
         } : HttpStatus.badGateway;
         try { await _sendJson(response, status, {'error': {'message': _describeError(error)}}); } catch (_) {}
