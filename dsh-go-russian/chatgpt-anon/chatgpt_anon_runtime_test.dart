@@ -318,6 +318,84 @@ void main() {
     }
   });
 
+  test('validated reference turn options reach the upstream request body', () async {
+    Map<String, dynamic>? sentBody;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      sentBody = jsonDecode(request.body) as Map<String, dynamic>;
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Options accepted']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'force_use_search': true,
+          'force_use_tools': false,
+          'force_use_canvas': true,
+          'thinking_effort': 'extended',
+          'service_tier': 'priority',
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Options accepted'));
+      expect(sentBody?['force_use_search'], isTrue);
+      expect(sentBody?['force_use_tools'], isFalse);
+      expect(sentBody?['force_use_canvas'], isTrue);
+      expect(sentBody?['thinking_effort'], 'extended');
+      expect(sentBody?['service_tier'], 'priority');
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('unsupported reference turn options fail locally before upstream generation', () async {
+    var generationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      generationCalls++;
+      return http.Response('unexpected', 500);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({..._chatBody(), 'thinking_effort': 'maximum'}),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('thinking_effort'));
+      expect(generationCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('authenticated local translation route uses an isolated utility device id', () async {
     String? catalogueDeviceId;
     String? translationDeviceId;
