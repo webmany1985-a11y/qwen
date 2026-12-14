@@ -88,6 +88,26 @@ void main() {
       expect(ChatGptAnonProtocol.resolveModelAlias('gpt-6'), 'gpt-6');
     });
 
+    test('citation parser accepts HTTP sources and excludes unsafe schemes', () {
+      final citations = ChatGptAnonProtocol.parseCitations([
+        {
+          'items': [
+            {'title': 'A source', 'url': 'https://example.com/article', 'attribution': 'Example News'},
+            {'title': 'Unsafe', 'url': 'javascript:alert(1)'},
+            {'url': 'https://example.org/other'},
+          ],
+        },
+      ]);
+      expect(citations, hasLength(2));
+      expect(citations.first.title, 'A source');
+      expect(citations.first.attribution, 'Example News');
+      expect(citations.last.title, 'https://example.org/other');
+      expect(
+        ChatGptAnonProtocol.formatCitations([...citations, citations.first]),
+        '\n\nSources:\n-A source — Example News: https://example.com/article\n- https://example.org/other: https://example.org/other',
+      );
+    });
+
     test('conversation history follows parent links rather than map order', () {
       final detail = ChatGptAnonProtocol.parseConversationDetail(
         jsonEncode({
