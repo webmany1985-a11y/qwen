@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../lib/state/provider_backend.dart';
 import '../../lib/state/models_state.dart';
 import '../../lib/state/providers_state.dart';
-import '../../lib/providers/chatgpt_anon_client.dart';
+import '../../lib/providers/chatgpt_anon_guest_transport.dart';
+import '../../lib/providers/chatgpt_anon_guest_webview.dart';
 import '../../lib/providers/chatgpt_anon_runtime.dart';
 import '../../lib/ui/providers/chatgpt_anon_page.dart';
 import '../../lib/ui/providers/providers_page.dart';
@@ -22,6 +22,7 @@ typedef _Harness = ({
   ChatGptAnonRuntime runtime,
   http.Client localClient,
   ProviderDraft Function() draft,
+  _FakeGuestBrowser browser,
 });
 
 class _FakeProviderBackend implements ProviderBackend {
@@ -53,15 +54,111 @@ class _FakeProviderActions extends ProviderActions {
   Future<void> delete(CustomProvider provider) async {}
 }
 
-Future<_Harness> _startHarness(MockClient upstream) async {
+class _FakeGuestBrowserNotifier extends ChatGptAnonGuestWebViewControllerNotifier {
+  _FakeGuestBrowserNotifier(this.browser);
+  final ChatGptAnonGuestBrowser browser;
+
+  @override
+  ChatGptAnonGuestBrowser? build() => browser;
+}
+
+class _FakeGuestBrowser implements ChatGptAnonGuestBrowser {
+  final StreamController<Map<String, Object?>> _events =
+      StreamController<Map<String, Object?>>.broadcast(sync: true);
+  final List<String> loadedUrls = [];
+  final List<String> prompts = [];
+  String? _currentUrl;
+  int _conversationCounter = 0;
+  bool challengeFirst = false;
+  bool holdNext = false;
+
+  @override
+  Stream<Map<String, Object?>> get events => _events.stream;
+
+  @override
+  Future<String?> get currentUrl async => _currentUrl;
+
+  void _emit(Map<String, Object?> message) {
+    _events.add({'type': 'bridgeMessage', 'data': jsonEncode(message)});
+  }
+
+  void _ready({bool challenge = false}) {
+    _emit({'type': 'driverStatus', 'ready': !challenge, 'challenge': challenge});
+  }
+
+  @override
+  Future<void> loadGuest([String url = 'https://chatgpt.com/']) async {
+    _currentUrl = url;
+    loadedUrls.add(url);
+    if (challengeFirst) {
+      challengeFirst = false;
+      _ready(challenge: true);
+      Timer(const Duration(milliseconds: 25), _ready);
+    } else {
+      _ready();
+    }
+  }
+
+  @override
+  Future<String?> evaluate(String script) async {
+    if (script.contains('inspect()')) {
+      _ready();
+      return null;
+    }
+    if (script.contains('.send(')) {
+      final match = RegExp(r'\.send\((.*)\)$').firstMatch(script);
+      if (match == null) throw StateError('send payload not found');
+      final payload = jsonDecode(match.group(1)!) as Map<String, dynamic>;
+      final requestId = payload['requestId'] as String;
+      prompts.add(payload['prompt'] as String);
+      _emit({'type': 'started', 'requestId': requestId});
+      if (holdNext) {
+        holdNext = false;
+        return null;
+      }
+      _emit({'type': 'delta', 'requestId': requestId, 'text': 'Guest reply'});
+      if (_currentUrl == null || !_currentUrl!.contains('/c/')) {
+        _conversationCounter++;
+        _currentUrl = 'https://chatgpt.com/c/guest-$_conversationCounter';
+      }
+      _emit({
+        'type': 'done',
+        'requestId': requestId,
+        'text': 'Guest reply',
+        'conversationUrl': _currentUrl,
+        'assistantMessageId': 'assistant-$_conversationCounter',
+      });
+      return null;
+    }
+    if (script.contains('.cancel(')) {
+      final match = RegExp(r'\.cancel\((.*)\)$').firstMatch(script);
+      if (match != null) {
+        final requestId = jsonDecode(match.group(1)!) as String;
+        _emit({'type': 'cancelled', 'requestId': requestId});
+      }
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> close() => _events.close();
+}
+
+Future<_Harness> _startHarness({
+  bool challengeFirst = false,
+  bool holdNext = false,
+}) async {
   SharedPreferences.setMockInitialValues({});
   late ProvidersSnapshot snapshot;
   ProviderDraft? capturedDraft;
   snapshot = const ProvidersSnapshot(supported: true, local: true);
+  final browser = _FakeGuestBrowser()
+    ..challengeFirst = challengeFirst
+    ..holdNext = holdNext;
   final container = ProviderContainer(overrides: [
     providerBackendProvider.overrideWithValue(_FakeProviderBackend()),
     customProvidersProvider.overrideWith((ref) async => snapshot),
-    // Keep the route-registration tests isolated from the real host connection.
+    // Keep route-registration tests independent of the live host connection.
     modelCatalogProvider.overrideWith((ref) async => null),
     providerActionsProvider.overrideWith((ref) => _FakeProviderActions(ref, (draft) {
       capturedDraft = draft;
@@ -80,10 +177,9 @@ Future<_Harness> _startHarness(MockClient upstream) async {
         ],
       );
     })),
-    chatGptAnonRuntimeProvider.overrideWith((ref) => ChatGptAnonRuntime(
-      ref,
-      clientFactory: () => ChatGptAnonClient(client: upstream),
-    )),
+    chatGptAnonGuestWebViewControllerProvider.overrideWith(
+      () => _FakeGuestBrowserNotifier(browser),
+    ),
   ]);
   final runtime = container.read(chatGptAnonRuntimeProvider);
   await runtime.enableProvider();
@@ -93,24 +189,48 @@ Future<_Harness> _startHarness(MockClient upstream) async {
     runtime: runtime,
     localClient: localClient,
     draft: () => capturedDraft ?? (throw StateError('provider draft was not saved')),
+    browser: browser,
   );
 }
 
 Future<void> _stopHarness(_Harness harness) async {
   await harness.runtime.disableProvider();
   harness.localClient.close();
+  await harness.browser.close();
   harness.container.dispose();
 }
 
-Map<String, Object?> _chatBody() => {
+Map<String, Object?> _chatBody({String message = 'Return a short confirmation.'}) => {
   'model': 'auto',
   'stream': true,
   'messages': [
-    {'role': 'user', 'content': 'Return a short confirmation.'},
+    {'role': 'user', 'content': message},
   ],
 };
 
+Future<http.Response> _send(
+  _Harness harness, {
+  Map<String, Object?>? body,
+  String sessionId = 'dsh-session-one',
+}) {
+  return harness.localClient.post(
+    Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+    headers: {
+      'Authorization': 'Bearer ${harness.draft().apiKey}',
+      'Content-Type': 'application/json',
+      'x-deepseek-harness-session-id': sessionId,
+    },
+    body: jsonEncode(body ?? _chatBody()),
+  );
+}
+
 void main() {
+  test('ChatGPT anonymous runtime and provider page are wired into Flutter', () {
+    expect(chatGptAnonRuntimeProvider, isNotNull);
+    expect(const ChatGptAnonPage(), isA<Widget>());
+    expect(const ProvidersPage(), isA<Widget>());
+  });
+
   test('Anonymous default is initialized once and preserves a later valid owner choice', () {
     expect(shouldPreserveChatGptAnonDefault(
       previouslyInitialized: false,
@@ -126,21 +246,8 @@ void main() {
     ), isFalse);
   });
 
-  test('ChatGPT anonymous runtime and provider page are wired into Flutter', () {
-    expect(chatGptAnonRuntimeProvider, isNotNull);
-    expect(const ChatGptAnonPage(), isA<Widget>());
-    expect(const ProvidersPage(), isA<Widget>());
-  });
-
-  test('loopback bridge requires its generated bearer key and lists real models', () async {
-    final upstream = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/backend-anon/models');
-      return http.Response(jsonEncode({
-        'models': [{'slug': 'auto', 'title': 'Auto'}],
-      }), 200);
-    });
-    final harness = await _startHarness(upstream);
+  test('loopback bridge requires its generated bearer key and exposes only auto', () async {
+    final harness = await _startHarness();
     try {
       expect(harness.runtime.error, contains('основной маршрут не выбран'));
       final base = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/models');
@@ -151,236 +258,129 @@ void main() {
       });
       expect(allowed.statusCode, HttpStatus.ok);
       expect(jsonDecode(allowed.body)['data'][0]['id'], 'auto');
+      expect(harness.draft().models.single.id, 'auto');
       expect(harness.draft().baseUrl, matches(RegExp(r'^http://127\.0\.0\.1:\d+/v1$')));
       expect(harness.runtime.providerEnabled, isTrue);
       expect(harness.runtime.hasSuccessfulTurn, isFalse);
       expect(harness.runtime.statusLabel, contains('основной маршрут не выбран'));
-      expect(harness.runtime.statusLabel, isNot(contains('завершилась ошибкой')));
     } finally {
       await _stopHarness(harness);
     }
   });
 
-  for (final entry in {403: 'unusual activity', 429: 'rate limit'}.entries) {
-    test('loopback bridge preserves upstream HTTP ${entry.key}', () async {
-      final upstream = MockClient((request) async {
-        if (request.url.path == '/backend-anon/models') {
-          return http.Response(jsonEncode({
-            'models': [{'slug': 'auto', 'title': 'Auto'}],
-          }), 200);
-        }
-        expect(request.url.path, '/backend-anon/conversation');
-        expect(request.headers['OAI-Device-Id'], isNotEmpty);
-        final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
-        expect(names.intersection({
-          'oai-package-name', 'oai-client-type', 'x-device-tier', 'x-sentinel-payload',
-        }), isEmpty);
-        return http.Response(jsonEncode({'detail': entry.value}), entry.key);
-      });
-      final harness = await _startHarness(upstream);
-      try {
-        final response = await harness.localClient.post(
-          Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
-          headers: {
-            'Authorization': 'Bearer ${harness.draft().apiKey}',
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(_chatBody()),
-        );
-        expect(response.statusCode, entry.key);
-        expect(response.body, contains(entry.value));
-        expect(harness.runtime.error, contains(entry.value));
-        expect(harness.runtime.statusLabel, contains('завершилась ошибкой'));
-        expect(harness.runtime.hasSuccessfulTurn, isFalse);
-      } finally {
-        await _stopHarness(harness);
-      }
-    });
-  }
-
-  test('successful generation clears a previous upstream refusal in the status UI', () async {
-    var conversationCalls = 0;
-    final upstream = MockClient((request) async {
-      if (request.url.path == '/backend-anon/models') {
-        return http.Response(jsonEncode({
-          'models': [{'slug': 'auto', 'title': 'Auto'}],
-        }), 200);
-      }
-      conversationCalls++;
-      if (conversationCalls == 1) {
-        return http.Response(jsonEncode({'detail': 'unusual activity'}), 403);
-      }
-      final frame = {
-        'o': 'replace',
-        'p': '/message',
-        'v': {
-          'author': {'role': 'assistant'},
-          'content': {'parts': ['Recovered']},
-        },
-      };
-      return http.Response('data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n', 200);
-    });
-    final harness = await _startHarness(upstream);
+  test('ordinary DSH chat streams the official guest-page reply through the local provider', () async {
+    final harness = await _startHarness();
     try {
-      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
-      final headers = {
-        'Authorization': 'Bearer ${harness.draft().apiKey}',
-        'Content-Type': 'application/json',
-      };
-      final rejected = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
-      expect(rejected.statusCode, HttpStatus.forbidden);
-      expect(harness.runtime.error, contains('unusual activity'));
-      expect(harness.runtime.hasSuccessfulTurn, isFalse);
-
-      final recovered = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
-      expect(recovered.statusCode, HttpStatus.ok);
-      expect(recovered.body, contains('Recovered'));
-      expect(harness.runtime.error, isNull);
+      final response = await _send(harness);
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.headers['content-type'], contains('text/event-stream'));
+      expect(response.body, contains('Guest reply'));
+      expect(response.body, contains('[DONE]'));
+      expect(harness.browser.prompts, ['Return a short confirmation.']);
       expect(harness.runtime.hasSuccessfulTurn, isTrue);
       expect(harness.runtime.statusLabel, contains('генерация прошла успешно'));
+      expect(harness.runtime.error, isNull);
     } finally {
       await _stopHarness(harness);
     }
   });
 
-  test('loopback bridge rejects function tools before calling upstream', () async {
-    var conversationCalls = 0;
-    final upstream = MockClient((request) async {
-      if (request.url.path == '/backend-anon/models') {
-        return http.Response(jsonEncode({
-          'models': [{'slug': 'auto', 'title': 'Auto'}],
-        }), 200);
-      }
-      conversationCalls++;
-      return http.Response('unexpected', 500);
-    });
-    final harness = await _startHarness(upstream);
+  test('guest browser requires manual interaction when a page check is present', () async {
+    final harness = await _startHarness(challengeFirst: true);
     try {
-      final body = {
+      final response = await _send(harness);
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Guest reply'));
+      expect(harness.container.read(chatGptAnonGuestWebViewVisibleProvider), isTrue);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('DSH session URLs continue the same guest conversation and isolate other chats', () async {
+    final harness = await _startHarness();
+    try {
+      final first = await _send(harness, body: _chatBody(message: 'First DSH turn.'));
+      expect(first.statusCode, HttpStatus.ok);
+      expect(harness.browser.prompts.last, 'First DSH turn.');
+      final firstConversation = harness.browser.currentUrl;
+
+      final followUp = await _send(harness, body: {
+        'model': 'auto',
+        'stream': true,
+        'messages': [
+          {'role': 'user', 'content': 'First DSH turn.'},
+          {'role': 'assistant', 'content': 'Guest reply'},
+          {'role': 'user', 'content': 'Continue the same DSH chat.'},
+        ],
+      });
+      expect(followUp.statusCode, HttpStatus.ok);
+      expect(harness.browser.prompts.last, 'Continue the same DSH chat.');
+      expect(harness.browser.currentUrl, firstConversation);
+
+      final other = await _send(
+        harness,
+        body: _chatBody(message: 'A separate DSH conversation.'),
+        sessionId: 'dsh-session-two',
+      );
+      expect(other.statusCode, HttpStatus.ok);
+      expect(harness.browser.prompts.last, 'A separate DSH conversation.');
+      expect(harness.browser.loadedUrls.last, 'https://chatgpt.com/');
+      expect(harness.browser.currentUrl, isNot(firstConversation));
+
+      final returnToFirst = await _send(
+        harness,
+        body: {
+          'model': 'auto',
+          'stream': true,
+          'messages': [
+            {'role': 'user', 'content': 'First DSH turn.'},
+            {'role': 'assistant', 'content': 'Guest reply'},
+            {'role': 'user', 'content': 'Continue after switching away.'},
+          ],
+        },
+      );
+      expect(returnToFirst.statusCode, HttpStatus.ok);
+      expect(harness.browser.loadedUrls.last, firstConversation);
+      expect(harness.browser.prompts.last, 'Continue after switching away.');
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('loopback bridge rejects function tools before invoking the guest page', () async {
+    final harness = await _startHarness();
+    try {
+      final response = await _send(harness, body: {
         ..._chatBody(),
         'tools': [
           {'type': 'function', 'function': {'name': 'unsafe_to_execute'}},
         ],
-      };
-      final response = await harness.localClient.post(
-        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
-        headers: {
-          'Authorization': 'Bearer ${harness.draft().apiKey}',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(body),
-      );
+      });
       expect(response.statusCode, HttpStatus.badRequest);
       expect(response.body, contains('function tools'));
-      expect(conversationCalls, 0);
+      expect(harness.browser.prompts, isEmpty);
     } finally {
       await _stopHarness(harness);
     }
   });
 
-  test('uses the DSH session id to continue upstream conversations without mixing chats', () async {
-    final requests = <Map<String, dynamic>>[];
-    final upstream = MockClient((request) async {
-      if (request.url.path == '/backend-anon/models') {
-        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
-      }
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      requests.add(body);
-      final index = requests.length;
-      final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-1'};
-      final frame = {
-        'o': 'replace',
-        'p': '/message',
-        'v': {
-          'id': 'assistant-$index',
-          'author': {'role': 'assistant'},
-          'metadata': {'model_slug': 'auto'},
-          'content': {'parts': ['Answer $index']},
-        },
-      };
-      return http.Response(
-        'data: ${jsonEncode(resume)}\n\ndata: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
-        200,
-        headers: {'content-type': 'text/event-stream'},
-      );
-    });
-    final harness = await _startHarness(upstream);
-    try {
-      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
-      final headers = {
-        'Authorization': 'Bearer ${harness.draft().apiKey}',
-        'Content-Type': 'application/json',
-        'x-deepseek-harness-session-id': 'dsh-session-one',
-      };
-      final first = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
-      expect(first.statusCode, HttpStatus.ok);
-
-      final followUp = {
-        'model': 'auto',
-        'stream': true,
-        'messages': [
-          {'role': 'user', 'content': 'Return a short confirmation.'},
-          {'role': 'assistant', 'content': 'Answer 1'},
-          {'role': 'user', 'content': 'Continue with the second turn.'},
-        ],
-      };
-      final second = await harness.localClient.post(uri, headers: headers, body: jsonEncode(followUp));
-      expect(second.statusCode, HttpStatus.ok);
-      expect(requests[1]['conversation_id'], 'conversation-1');
-      expect(requests[1]['parent_message_id'], 'assistant-1');
-      expect((requests[1]['messages'] as List).single['content']['parts'].single, 'Continue with the second turn.');
-
-      final otherHeaders = {...headers, 'x-deepseek-harness-session-id': 'dsh-session-two'};
-      final other = await harness.localClient.post(uri, headers: otherHeaders, body: jsonEncode(_chatBody()));
-      expect(other.statusCode, HttpStatus.ok);
-      expect(requests[2].containsKey('conversation_id'), isFalse);
-      expect((requests[2]['messages'] as List).single['content']['parts'].single, contains('Return a short confirmation.'));
-    } finally {
-      await _stopHarness(harness);
-    }
-  });
-
-  test('loopback bridge converts upstream SSE to OpenAI chat completion chunks', () async {
-    final upstream = MockClient((request) async {
-      if (request.url.path == '/backend-anon/models') {
-        return http.Response(jsonEncode({
-          'models': [{'slug': 'auto', 'title': 'Auto'}],
-        }), 200);
-      }
-      final frame = {
-        'o': 'replace',
-        'p': '/message',
-        'v': {
-          'author': {'role': 'assistant'},
-          'metadata': {'model_slug': 'auto'},
-          'content': {'parts': ['DSH bridge stream OK']},
-        },
-      };
-      return http.Response(
-        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
-        200,
-        headers: {'content-type': 'text/event-stream'},
-      );
-    });
-    final harness = await _startHarness(upstream);
-    try {
-      final response = await harness.localClient.post(
-        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
-        headers: {
-          'Authorization': 'Bearer ${harness.draft().apiKey}',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(_chatBody()),
-      );
-      expect(response.statusCode, HttpStatus.ok);
-      expect(response.headers['content-type'], contains('text/event-stream'));
-      expect(response.body, contains('DSH bridge stream OK'));
-      expect(response.body, contains('[DONE]'));
-      expect(harness.runtime.hasSuccessfulTurn, isTrue);
-      expect(harness.runtime.statusLabel, contains('генерация прошла успешно'));
-      expect(harness.runtime.error, isNull);
-    } finally {
-      await _stopHarness(harness);
-    }
+  test('guest browser cancellation invokes the visible page stop action', () async {
+    final browser = _FakeGuestBrowser()..holdNext = true;
+    final abort = Completer<void>();
+    final transport = ChatGptAnonGuestTransport(browser);
+    final future = transport.send(
+      prompt: 'Cancel this guest request.',
+      conversationUrl: null,
+      abortTrigger: abort.future,
+      onNeedsInteraction: () {},
+    ).toList();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    abort.complete();
+    await expectLater(
+      future,
+      throwsA(isA<ChatGptAnonProtocolException>()),
+    );
+    await browser.close();
   });
 }
