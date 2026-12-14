@@ -404,7 +404,7 @@ void main() {
         'enabled_tools': ['web_search'],
         'enable_infer': false,
         'reason': 'unsupported_model',
-        'context_window': 128000,
+        'max_tokens': 128000,
       })!;
       final response = ChatGptAnonProtocol.modelsResponse([model]);
       final item = (response['data'] as List).single as Map;
