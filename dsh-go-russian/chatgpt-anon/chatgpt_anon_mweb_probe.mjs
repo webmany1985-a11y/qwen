@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 
 const base = 'https://chatgpt.com';
-const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
+const userAgent = 'DSH/1.4.1 (Android 13; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
 
 function safeShape(value) {
@@ -47,7 +47,7 @@ async function main() {
     'user-agent': userAgent,
     'oai-device-id': deviceId,
     'oai-client-version': buildId,
-    'oai-language': 'en-US',
+    'oai-language': 'ru-RU',
   };
 
   // Diagnostic only: send no browser proof, cookies, CAPTCHA, or fabricated
@@ -95,6 +95,8 @@ async function main() {
     status: finalize.status,
     content_type: finalize.headers.get('content-type') ?? 'none',
     requirements_token_present: typeof finalizeData?.token === 'string' && finalizeData.token.length > 0,
+    persona: typeof finalizeData?.persona === 'string' ? finalizeData.persona : null,
+    force_login: finalizeData?.force_login === true,
     response_keys: finalizeData && typeof finalizeData === 'object' ? Object.keys(finalizeData).sort() : [],
     body_length: finalizeText.length,
     error_code: typeof finalizeData?.error?.code === 'string' ? finalizeData.error.code : null,
@@ -112,13 +114,17 @@ async function main() {
     const nativeContext = {
       app_name: 'dsh-android',
       has_web_push_capabilities: false,
+      is_dark_mode: true,
+      screen_height: 1650,
+      screen_width: 720,
+      pixel_ratio: 2,
     };
     const form = new URLSearchParams({
       conversationRetryOwner: JSON.stringify({ mode: 'anonymous', sessionEpoch: null }),
       conversationState: JSON.stringify(conversationState),
       clientContextualInfo: JSON.stringify(nativeContext),
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      timezoneOffsetMinutes: String(new Date().getTimezoneOffset()),
+      timezone: 'Europe/Minsk',
+      timezoneOffsetMinutes: '-180',
     });
     const conversationPrepare = await fetch(
       base + '/unauth-mweb/conversation/prepare?lightweight_authenticated=0',
