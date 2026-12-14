@@ -49,3 +49,15 @@ No automatic retries are made for generation. HTTP 403 and 429 remain distinct a
 ## Validation policy
 
 Mock tests validate DSH's local bridge only; they do not prove live upstream generation. A working integration requires a real ChatGPT response through the ordinary DSH composer, plus streaming, cancellation and session continuity checks. CI results must be tied to the exact source SHA. APK packaging is deferred until the Anonymous-only source and tests pass.
+
+## New direct Anonymous endpoint candidate — research only
+
+Third-party reverse-engineered sources currently describe a newer direct HTTP chain:
+
+- `POST /backend-anon/sentinel/chat-requirements`
+- `POST /backend-anon/f/conversation/prepare`
+- `POST /backend-anon/f/conversation` (SSE)
+
+This differs from the legacy `/backend-anon/conversation` path used by the current DSH client. It is not an official OpenAI API contract and is not implemented yet.
+
+`chatgpt_anon_sentinel_probe.mjs` is an opt-in, one-shot requirements-only diagnostic. It fetches the public landing page for the current build ID, then makes one Sentinel requirements POST with a DSH-owned UUID and `p: null`. It does not send cookies, account credentials, browser fingerprint headers, Sentinel/Turnstile values, or fabricated browser context; it does not solve a challenge, retry, or send a conversation. Run only with workflow marker `[chatgpt-anon-sentinel-probe]`.
