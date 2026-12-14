@@ -1012,3 +1012,12 @@ Ledger append 5d77d2ee8a65e849f3c751015064f84fe1873fd1; checkpoint append 1865d1
 Current run 49281623545, job 151625644286, SHA f33223b4a75dbb1f6cf69296c71af1495dcdd9a1. Live Gradle logs show kotlin-gradle-plugin 1.8.22 POM/module/JAR downloaded from maven.aliyun.com/repository/central; no Maven Central HTTP 429 in current logs. Kotlin 2.3.0 artifacts also resolve from the mirror. This confirms the buildscript mirror injection reaches project buildscript classpaths and fixes the dependency-resolution failure. Android Kotlin compile remains in progress; Dart analyzer has not run yet; no artifact yet. APK steps remain excluded.
 
 Ledger append 1d73095e625b3fbc90f7e4a2d006a49569b5547f; checkpoint append fdeea8a49835c29e8d990c37faa2b26245278a69.
+
+
+## 2026-12-14 — Kotlin compile passed in current exact CI run
+
+Run 49281623545, job 151625644286, source/workflow SHA f33223b4a75dbb1f6cf69296c71af1495dcdd9a1 has passed Android Kotlin compile (runtime-only, no APK), Gradle mirror setup, Antigravity metadata contract and Node 22/24 OAuth regressions. Logs confirm Kotlin Gradle plugin 1.8.22 and 2.3.0 artifacts downloaded from Aliyun central, with no Maven Central 429.
+
+At last poll it was running unified provider diagnostics regressions. Anonymous Flutter protocol/runtime suite, Dart analyzer, ARM64 runtime, upgrade contract, auth-bridge smoke and source artifact are pending. This is partial CI success only; no live Anonymous inference proof.
+
+Ledger append 6c1f76796c3c33aee06f121e7e731c0ac89fdc1c; checkpoint append 1ecc7f941815b5d2d3717232d5368ffd1c218d2b.
