@@ -13,7 +13,8 @@ test('driver uses the visible ChatGPT DOM and exposes send, cancel, and manual-i
   assert.match(source, /window\.__dshAnonGuestDriver = \{ inspect, send, cancel \}/);
   assert.match(source, /type: 'needsInteraction'/);
   assert.match(source, /type: 'delta'/);
-  assert.match(source, /type: 'done'/);
+  assert.match(source, /finish\('done'\)/);
+  assert.match(source, /finish\('cancelled'\)/);
   assert.match(source, /data-message-author-role="assistant"/);
 });
 
