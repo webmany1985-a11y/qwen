@@ -77,6 +77,20 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
                   title: Text(row['feature_name']?.toString() ?? 'feature'),
                   subtitle: Text('Осталось: ' + (row['remaining']?.toString() ?? 'не сообщено') + ' · Сброс: ' + (row['reset_after']?.toString() ?? 'не сообщён')),
                 ),
+            for (final row in (limits['model_limits'] is List ? limits['model_limits'] as List : const []))
+              if (row is Map)
+                ListTile(
+                  dense: true,
+                  title: const Text('Ограничение модели'),
+                  subtitle: Text(row['model_slug']?.toString() ?? 'модель не указана'),
+                ),
+            for (final row in (limits['blocked_features'] is List ? limits['blocked_features'] as List : const []))
+              if (row is Map)
+                ListTile(
+                  dense: true,
+                  title: const Text('Недоступная функция'),
+                  subtitle: Text(row['name']?.toString() ?? 'функция не указана'),
+                ),
           ],
           if (runtime.activeRequests > 0) Text('Активных запросов: ' + runtime.activeRequests.toString()),
         ],
