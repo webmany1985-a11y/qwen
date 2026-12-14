@@ -199,3 +199,9 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Android Kotlin compile step 17 passed. Antigravity metadata contract and Node 22/24 OAuth/SIWC regressions passed.
 - Unified provider diagnostics regression was in progress at last query; session-header, Anonymous runtime/protocol Flutter tests, localization and ARM64 runtime build remain.
 - Runtime-only trigger does not enable opt-in legacy Anonymous model/generation probes. No legacy POST repeated; no APK package or device validation yet.
+
+## Runtime-only CI retry — 2026-12-14
+
+- Run `49211213478` / job `151391119796` / SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`: Android Kotlin compile and unified provider diagnostics passed; Node 22/24 OAuth regressions passed. Step 25 failed only because `guest_web_driver_test.mjs` expected literal `type: 'done'` instead of the driver's `finish('done')` call. Corrected in `e07009be144b7eb0e8367ba26a0c5157cc2e49f1`.
+- Flutter Anonymous tests did not run in that attempt because the Node step failed. No live probes or APK packaging ran.
+- Retry run `49212213093` / job `151394296258` on commit `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1` is in progress.
