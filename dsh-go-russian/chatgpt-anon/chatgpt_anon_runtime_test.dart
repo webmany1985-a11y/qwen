@@ -65,7 +65,7 @@ class _FakeProviderActions extends ProviderActions {
   Future<void> delete(CustomProvider provider) async {}
 }
 
-Future<_Harness> _startHarness(http.Client upstream, {bool resetPreferences = true}) async {
+Future<_Harness> _startHarness(http.Client upstream, {bool resetPreferences = true, bool isAndroid = false}) async {
   if (resetPreferences) SharedPreferences.setMockInitialValues({});
   late ProvidersSnapshot snapshot;
   ProviderDraft? capturedDraft;
@@ -95,6 +95,7 @@ Future<_Harness> _startHarness(http.Client upstream, {bool resetPreferences = tr
     chatGptAnonRuntimeProvider.overrideWith((ref) => ChatGptAnonRuntime(
       ref,
       clientFactory: () => ChatGptAnonClient(client: upstream),
+      isAndroid: () => isAndroid,
     )),
   ]);
   final runtime = container.read(chatGptAnonRuntimeProvider);
@@ -142,6 +143,111 @@ void main() {
     expect(chatGptAnonRuntimeProvider, isNotNull);
     expect(const ChatGptAnonPage(), isA<Widget>());
     expect(const ProvidersPage(), isA<Widget>());
+  });
+
+  test('Android-host requirements probe uses persistent DSH identity and sends no prompt', () async {
+    http.Request? probeRequest;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      expect(request.url.host, 'android.chat.openai.com');
+      expect(request.url.path, '/backend-anon/sentinel/chat-requirements');
+      probeRequest = request as http.Request;
+      return http.Response(jsonEncode({
+        'token': 'secret-probe-token',
+        'force_login': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final harness = await _startHarness(upstream, isAndroid: true);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final persistentDeviceId = preferences.getString('chatgpt_anon_device_id');
+      expect(persistentDeviceId, isNotNull);
+
+      final result = await harness.runtime.probeAndroidHostRequirements();
+      final request = probeRequest;
+      expect(request, isNotNull);
+      final headers = {
+        for (final entry in request!.headers.entries) entry.key.toLowerCase(): entry.value,
+      };
+      expect(request.method, 'POST');
+      expect(request.body, '{}');
+      expect(request.followRedirects, isFalse);
+      expect(headers['oai-device-id'], persistentDeviceId);
+      expect(headers['oai-client-type'], 'android');
+      expect(headers['user-agent'], 'DSH/1.4.1+1 (Android)');
+      expect(headers['accept'], 'text/event-stream');
+      expect(headers['content-type'], 'application/json');
+      expect(headers['x-openai-no-http-logging'], '1');
+      expect(headers.containsKey('oai-package-name'), isFalse);
+      expect(headers.containsKey('oai-client-version'), isFalse);
+      expect(headers.keys.any((key) => key.contains('sentinel') || key.contains('turnstile') || key.contains('proof')), isFalse);
+      expect(result.statusCode, HttpStatus.ok);
+      expect(result.tokenPresent, isTrue);
+      expect(result.requirementsClearForNoMessagePrepare, isTrue);
+      expect(result.responseKeys, contains('token'));
+      expect(result.toString(), isNot(contains('secret-probe-token')));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('Android-host requirements probe reports login and challenge gates without another request', () async {
+    var probePosts = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      probePosts++;
+      expect(request.url.path, '/backend-anon/sentinel/chat-requirements');
+      return http.Response(jsonEncode({
+        'token': 'secret-probe-token',
+        'force_login': true,
+        'persona': 'chatgpt-noauth',
+        'proofofwork': {'required': true},
+        'turnstile': {'required': true},
+        'so': {'required': true},
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final harness = await _startHarness(upstream, isAndroid: true);
+    try {
+      final result = await harness.runtime.probeAndroidHostRequirements();
+      expect(probePosts, 1);
+      expect(result.forceLogin, isTrue);
+      expect(result.persona, 'chatgpt-noauth');
+      expect(result.hasRequiredChallenge, isTrue);
+      expect(result.requirementsClearForNoMessagePrepare, isFalse);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('Android-host requirements probe is rejected outside Android', () async {
+    var probePosts = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      probePosts++;
+      return http.Response('{}', 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      await expectLater(
+        harness.runtime.probeAndroidHostRequirements(),
+        throwsA(isA<StateError>()),
+      );
+      expect(probePosts, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
   });
 
   test('loopback bridge requires its generated bearer key and lists real models', () async {
