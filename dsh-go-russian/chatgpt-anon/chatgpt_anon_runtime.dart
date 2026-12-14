@@ -545,7 +545,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (error.status == 429) return 'Anonymous endpoint rate limit (HTTP 429). ' + error.detail;
       return 'Anonymous endpoint HTTP ' + error.status.toString() + ' (' + error.code + '). ' + error.detail;
     }
-    if (error is ChatGptAnonProtocolException) return error.code + ': ' + error.message;
+    if (error is ChatGptAnonProtocolException) {
+      if (error.code == 'no_supported_models') {
+        return 'Anonymous перечисляет модели, но сервер помечает все как недоступные для генерации (enable_infer=false / unsupported_model).';
+      }
+      return error.code + ': ' + error.message;
+    }
     return error.toString();
   }
 

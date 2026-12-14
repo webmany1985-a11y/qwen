@@ -63,11 +63,20 @@ void main() {
       expect(body.containsKey('X-Sentinel-Payload'), isFalse);
     });
 
-    test('model parser skips malformed entries and keeps unknown context null', () {
-      final model = ChatGptAnonModel.fromJson({'slug': 'm1', 'title': 'Model One'});
+    test('model parser preserves inference eligibility and unsupported reason', () {
+      final model = ChatGptAnonModel.fromJson({
+        'slug': 'm1',
+        'title': 'Model One',
+        'enable_infer': false,
+        'reason': 'unsupported_model',
+      });
       expect(model?.id, 'm1');
       expect(model?.name, 'Model One');
       expect(model?.contextWindow, isNull);
+      expect(model?.enabledForInference, isFalse);
+      expect(model?.unavailableReason, 'unsupported_model');
+      final unknown = ChatGptAnonModel.fromJson({'slug': 'm2', 'title': 'Model Two'});
+      expect(unknown?.enabledForInference, isNull);
       expect(ChatGptAnonModel.fromJson({'title': 'missing slug'}), isNull);
     });
 
@@ -156,6 +165,43 @@ void main() {
         expect(models, hasLength(1));
         expect(models.single.id, 'gpt-test');
         expect(models.single.contextWindow, 32000);
+      } finally {
+        client.close();
+      }
+    });
+
+    test('model discovery excludes models explicitly disabled for inference', () async {
+      final mock = MockClient((request) async => http.Response(jsonEncode({
+        'models': [
+          {'slug': 'disabled', 'title': 'Disabled', 'enable_infer': false, 'reason': 'unsupported_model'},
+          {'slug': 'enabled', 'title': 'Enabled', 'enable_infer': true},
+          {'slug': 'unknown', 'title': 'Unknown'},
+        ],
+      }), 200));
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final models = await client.models(deviceId);
+        expect(models.map((model) => model.id), ['enabled', 'unknown']);
+      } finally {
+        client.close();
+      }
+    });
+
+    test('model discovery fails explicitly when every model is disabled for inference', () async {
+      final mock = MockClient((request) async => http.Response(jsonEncode({
+        'models': [
+          {'slug': 'gpt-6', 'title': 'GPT-6', 'enable_infer': false, 'reason': 'unsupported_model'},
+          {'slug': 'auto', 'title': 'Auto', 'enable_infer': false, 'reason': 'unsupported_model'},
+        ],
+      }), 200));
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        await expectLater(
+          client.models(deviceId),
+          throwsA(isA<ChatGptAnonProtocolException>()
+            .having((error) => error.code, 'code', 'no_supported_models')
+            .having((error) => error.message, 'message', contains('unsupported_model'))),
+        );
       } finally {
         client.close();
       }

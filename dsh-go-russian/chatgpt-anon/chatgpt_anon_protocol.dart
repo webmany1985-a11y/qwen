@@ -4,12 +4,14 @@ import 'dart:math';
 import 'dart:typed_data';
 
 class ChatGptAnonModel {
-  const ChatGptAnonModel({required this.id, required this.name, this.contextWindow, this.reasoningType, this.enabledTools = const []});
+  const ChatGptAnonModel({required this.id, required this.name, this.contextWindow, this.reasoningType, this.enabledTools = const [], this.enabledForInference, this.unavailableReason});
   final String id;
   final String name;
   final int? contextWindow;
   final String? reasoningType;
   final List<String> enabledTools;
+  final bool? enabledForInference;
+  final String? unavailableReason;
 
   static ChatGptAnonModel? fromJson(Object? raw) {
     if (raw is! Map || raw['slug'] is! String) return null;
@@ -20,6 +22,8 @@ class ChatGptAnonModel {
       contextWindow: raw['max_tokens'] is int ? raw['max_tokens'] as int : null,
       reasoningType: raw['reasoning_type']?.toString(),
       enabledTools: raw['enabled_tools'] is List ? (raw['enabled_tools'] as List).map((e) => e.toString()).toList() : const [],
+      enabledForInference: raw['enable_infer'] is bool ? raw['enable_infer'] as bool : null,
+      unavailableReason: raw['reason'] is String ? raw['reason'] as String : null,
     );
   }
 }

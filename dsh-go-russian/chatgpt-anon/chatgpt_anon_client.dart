@@ -31,7 +31,17 @@ class ChatGptAnonClient {
     if (response.statusCode != 200) throw _error(response.statusCode, response.body);
     final decoded = jsonDecode(response.body);
     if (decoded is! Map || decoded['models'] is! List) throw const ChatGptAnonProtocolException('invalid_models', 'models response must contain a models array');
-    return [for (final item in decoded['models'] as List) if (ChatGptAnonModel.fromJson(item) case final model?) model];
+    final parsed = [for (final item in decoded['models'] as List) if (ChatGptAnonModel.fromJson(item) case final model?) model];
+    final available = parsed.where((model) => model.enabledForInference != false).toList();
+    if (parsed.isNotEmpty && available.isEmpty) {
+      final reasons = parsed.map((model) => model.unavailableReason).whereType<String>().toSet();
+      final reason = reasons.length == 1 ? ': ${reasons.single}' : '';
+      throw ChatGptAnonProtocolException(
+        'no_supported_models',
+        'anonymous catalogue returned ${parsed.length} models but none is enabled for inference${reason}',
+      );
+    }
+    return available;
   }
 
   Future<Map<String, dynamic>> limits(String deviceId) async {
