@@ -2806,3 +2806,11 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Earlier run `49210678805` is still in progress at Android Kotlin compile step 17 on SHA `e6820731a834496af32a17511e503a4ceb7ae4b4`; it predates some latest Dart interface/test fixes and is not current-source validation.
 - Latest runtime-only trigger commit: `dfddfa6e45e36187aabcf1b2438610849273c1cf`; exact CI run pending. No live generation or device/APK action.
 - Next: query this trigger's workflow run and validate the latest exact source. Fix any compile/test failures before packaging.
+
+## 2026-12-14 — CI failure diagnosis: guest browser interface
+
+- Run `49210678805`, job `151389418063`, exact SHA `e6820731a834496af32a17511e503a4ceb7ae4b4`: step 17 failed while Gradle invoked Flutter's `:app:compileFlutterBuildArm64Debug`. Exact Dart compiler error: `chatgpt_anon_page.dart:76:42 The method clearGuestData isn't defined for ChatGptAnonGuestBrowser`.
+- Cause: UI called the profile-clear method through the new browser abstraction, but the abstraction did not declare it. Corrected by adding `Future<bool> clearGuestData()` to the interface and implementing it in the fake browser. Commits `07754d3e187e8e9ba7ec96f1428245a7aca9762e` and `0aa9a63dd8249fc4fb8ceb6f934afe916a7cf859`.
+- The Kotlin plugin compile was not reached, so the prior Kotlin lambda fix remains unverified by CI.
+- Run `49211213478` on SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf` is in progress at Kotlin compile step 17; it includes the interface fix but not later hardening.
+- Next: use the result of `49211213478`, then trigger final runtime-only CI on the latest source SHA.
