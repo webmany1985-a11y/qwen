@@ -732,6 +732,124 @@ void main() {
     }
   });
 
+  test('authenticated history route restores the same-device conversation transcript', () async {
+    String? generationDeviceId;
+    String? historyDeviceId;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      if (request.method == 'POST' && request.url.path == '/backend-anon/conversation') {
+        generationDeviceId = request.headers['OAI-Device-Id'];
+        final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-history'};
+        final frame = {
+          'o': 'replace',
+          'p': '/message',
+          'v': {
+            'id': 'assistant-history',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'auto'},
+            'content': {'parts': ['Answer from first turn']},
+          },
+        };
+        return http.Response(
+          'data: ${jsonEncode(resume)}\n\ndata: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      }
+      expect(request.method, 'GET');
+      expect(request.url.path, '/backend-anon/conversation/conversation-history');
+      historyDeviceId = request.headers['OAI-Device-Id'];
+      expect(request.headers['X-OpenAI-Target-Path'], request.url.path);
+      return http.Response(jsonEncode({
+        'title': 'Restored title',
+        'current_node': 'assistant-1',
+        'mapping': {
+          'assistant-1': {
+            'parent': 'user-1',
+            'message': {
+              'author': {'role': 'assistant'},
+              'content': {'parts': ['Answer from first turn']},
+            },
+          },
+          'user-1': {
+            'parent': 'root',
+            'message': {
+              'author': {'role': 'user'},
+              'content': {'parts': ['Question from first turn']},
+            },
+          },
+          'root': {
+            'parent': null,
+            'message': {
+              'author': {'role': 'system'},
+              'content': {'parts': ['system scaffolding']},
+            },
+          },
+        },
+      }), 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': 'dsh-history-session',
+      };
+      final chat = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: headers,
+        body: jsonEncode(_chatBody()),
+      );
+      expect(chat.statusCode, HttpStatus.ok);
+
+      final history = await harness.localClient.get(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/history'),
+        headers: headers,
+      );
+      expect(history.statusCode, HttpStatus.ok);
+      final detail = jsonDecode(history.body) as Map<String, dynamic>;
+      expect(detail['id'], 'conversation-history');
+      expect(detail['title'], 'Restored title');
+      expect(detail['messages'], [
+        {'role': 'user', 'content': 'Question from first turn'},
+        {'role': 'assistant', 'content': 'Answer from first turn'},
+      ]);
+      expect(historyDeviceId, generationDeviceId);
+      final preferences = await SharedPreferences.getInstance();
+      expect(historyDeviceId, preferences.getString('chatgpt_anon_device_id'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('history route does not send an upstream request for a session without a conversation', () async {
+    var historyCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      historyCalls++;
+      return http.Response('{}', 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.get(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/history'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'x-deepseek-harness-session-id': 'dsh-empty-history',
+        },
+      );
+      expect(response.statusCode, HttpStatus.notFound);
+      expect(response.body, contains('No upstream conversation'));
+      expect(historyCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('uses the DSH session id to continue upstream conversations without mixing chats', () async {
     final requests = <Map<String, dynamic>>[];
     final upstream = MockClient((request) async {
