@@ -735,3 +735,11 @@ CI observations:
 - Run `49258369390` on SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671` passed Kotlin compile, Anonymous session seam and Flutter protocol/runtime suite, including malformed JSON diagnostics. It was still uploading integrated source at last poll; ARM64 runtime/auth smoke pending.
 - Run `49259154178` on SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` contains HTTP 400 preservation tests; it was still at Kotlin compile at last poll.
 - The latest inline quota metadata code/tests now need an exact-HEAD CI run. The trigger commit below carries `anon-reference-transport-ci`; APK steps remain excluded.
+
+
+
+## 2026-12-14 — Fixed exact-HEAD compile failure in inline quota propagation
+
+Run `49260166394` exposed a real Dart compile error in the new inline metadata handler: `_limitsSnapshot` did not exist; the runtime's backing field is `_limits` and the public getter is `limitsSnapshot`. Corrected the assignment to `_limits = event.limitsSnapshot`. No test assertion or design changed. Fix commit: `0137b51198300d813a7df07f947ee6762b85a8e6`.
+
+This was a source compile failure, not Maven/network or Kotlin source failure. Triggering a fresh `anon-reference-transport-ci` run on the fixed exact HEAD; APK packaging remains excluded.
