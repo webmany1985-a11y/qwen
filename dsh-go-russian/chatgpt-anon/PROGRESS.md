@@ -424,3 +424,12 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - The approved scope remains Anonymous in the ordinary DSH chat composer/runtime. Continue technical research and implementation of Anonymous alternatives; do not replace the goal with WebView, SIWC, Codex, or another provider. SIWC is inactive per the owner-approved Anonymous checkpoint.
 - The assistant incorrectly appended WebView-positive notes and triggered diagnostic APK workflow run `49227665600` on SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`. This was not an owner-approved source decision. No source code was changed by these documentation commits. The run cannot be cancelled with the available GitHub tools; if it produces an artifact, do not distribute or install it as an approved build. This is a process error, not project progress.
 - Do not use the resulting WebView APK as the working build. Return to code audit of `chatgpt_anon_client.dart`, `chatgpt_anon_runtime.dart`, and the existing direct Anonymous transport; identify and test alternative Anonymous routes without challenge spoofing or fabricated attestation. Do not repeat the same failed legacy request unchanged.
+
+
+## 2026-12-14 — Authoritative Anonymous-only plan
+
+- Owner requested a rewritten plan to prevent future context recovery from reviving old goals.
+- Active plan: `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md` (version 2.0). It explicitly rejects WebView, makes SIWC/OAuth inactive, and sets ChatGPT Anonymous in the ordinary DSH chat as the sole active goal.
+- The 2026-12-11 SIWC plan is marked superseded; the 2026-12-10 roadmap's ChatGPT/SIWC priority is superseded; this checkpoint is pointed to the new plan. Historical text is retained for audit only.
+- New plan commit: `2203370777b54a11cdb6a40bba5a26e97146fb40`. Old plan banner commit: `8de1f0e4b37bcffbf7843e7f6ed3955e28f45a4f`. Roadmap banner commit: `e28f333a833dc6ddcf10c63c54589ee7eb8c84bb`. Checkpoint banner commit is recorded in GitHub history immediately after this progress update.
+- No application source code changed. Next work must start at Stage A of the new plan: audit and remove the unapproved WebView path while preserving useful direct Anonymous bridge work. Do not start APK packaging until the Anonymous-only source and tests are validated.
