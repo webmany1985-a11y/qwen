@@ -3592,3 +3592,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
   - `src/core/sentinel.mjs`, blob `8ed88e3c5463367e4debcbeaef2b1ebdd593efa6`, contains prepare/finalize and PoW solver paths.
 - This independent implementation confirms the same two branches already observed: mobile anonymous is attestation-gated; web/MWeb anonymous depends on Cloudflare/Sentinel/PoW/Turnstile machinery. Its proposed Web path is not a DSH no-challenge alternative and is not copied.
 - Static public source audit only; no live endpoint, prompt, challenge attempt, proxy or quota use.
+
+
+
+## 2026-12-14 — Maven mirror fix now confirmed resolving Kotlin 1.8.22
+
+- Inspected live logs for exact current run `49281623545`, job `151625644286`, source/workflow SHA `f33223b4a75dbb1f6cf69296c71af1495dcdd9a1`.
+- The Android Kotlin compile step has now downloaded `kotlin-gradle-plugin:1.8.22` POM, module metadata and Gradle JAR from `https://maven.aliyun.com/repository/central`; no Maven Central HTTP 429 appears in the current job log. It is also resolving the newer Kotlin 2.3.0 plugin for another Flutter dependency from the same mirror.
+- This confirms the buildscript mirror injection reaches project plugin classpaths and resolves the exact dependency that failed in run `49277750275`. Kotlin compilation itself is still `in_progress`; do not mark the build step successful until terminal job status.
+- Current run also includes the new Dart static-analysis step, which has not run yet because Android Kotlin compilation is still active. No artifacts yet; APK packaging remains excluded by marker.
