@@ -391,6 +391,10 @@ class ChatGptAnonProtocol {
           'owned_by': 'chatgpt-anonymous',
           'name': model.name,
           if (model.contextWindow != null) 'context_window': model.contextWindow,
+          if (model.reasoningType != null) 'reasoning_type': model.reasoningType,
+          if (model.enabledTools.isNotEmpty) 'enabled_tools': model.enabledTools,
+          if (model.enabledForInference != null) 'enabled_for_inference': model.enabledForInference,
+          if (model.unavailableReason != null) 'unavailable_reason': model.unavailableReason,
         },
     ],
   };
