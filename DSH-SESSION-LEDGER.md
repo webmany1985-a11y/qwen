@@ -3095,3 +3095,8 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49249201591` on SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88` also passed the ChatGPT protocol tests and reached ARM64 runtime build, but predates unusual_activity classification.
 - Runtime message localization commit `e1a5809d3a5c0e8fd78f4c251787a769756f17db` is being validated by run `49249876518`, still at Android Kotlin compile at last check.
 - Plan version 2.9 commit `7b4f1c5397b0e9a58a96c41ce68d94eb3b811967`.
+
+
+## 2026-12-14 — Ledger correction: run 492493 job ID
+
+- Correction to the immediately preceding entry: exact job ID for run `49249361374` is `151515247187`. The placeholder `151517...` in the previous ledger line was not a valid job ID; use `151515247187` for step/log retrieval.
