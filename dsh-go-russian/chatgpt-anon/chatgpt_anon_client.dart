@@ -41,10 +41,22 @@ class ChatGptAnonClient {
     },
   };
 
+  Object? _decodeJsonResponse(String body, String context) {
+    try {
+      return jsonDecode(body);
+    } on FormatException catch (error) {
+      final excerpt = body.substring(0, body.length.clamp(0, 300).toInt());
+      throw ChatGptAnonProtocolException(
+        'malformed_${context}_json',
+        'response body is not valid JSON: $excerpt (${error.message})',
+      );
+    }
+  }
+
   Future<List<ChatGptAnonModel>> models(String deviceId) async {
     final response = await _client.get(Uri.https('android.chat.openai.com', '/backend-anon/models'), headers: _headers(deviceId, targetPath: '/backend-anon/models')).timeout(idleTimeout);
     if (response.statusCode != 200) throw _error(response.statusCode, response.body);
-    final decoded = jsonDecode(response.body);
+    final decoded = _decodeJsonResponse(response.body, 'models');
     if (decoded is! Map || decoded['models'] is! List) throw const ChatGptAnonProtocolException('invalid_models', 'models response must contain a models array');
     final parsed = [for (final item in decoded['models'] as List) if (ChatGptAnonModel.fromJson(item) case final model?) model];
     // The top-level enable_infer flag is not the model-picker availability
@@ -85,7 +97,7 @@ class ChatGptAnonClient {
       body: jsonEncode({'conversation_mode_kind': 'primary_assistant'}),
     ).timeout(idleTimeout);
     if (response.statusCode != 200) throw _error(response.statusCode, response.body);
-    final decoded = jsonDecode(response.body);
+    final decoded = _decodeJsonResponse(response.body, 'limits');
     if (decoded is! Map) throw const ChatGptAnonProtocolException('invalid_limits', 'limits response must be an object');
     return Map<String, dynamic>.from(decoded);
   }
@@ -119,12 +131,7 @@ class ChatGptAnonClient {
       }),
     ).timeout(idleTimeout);
     if (response.statusCode != 200) throw _error(response.statusCode, response.body);
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(response.body);
-    } on FormatException catch (error) {
-      throw ChatGptAnonProtocolException('malformed_translation_json', error.toString());
-    }
+    final decoded = _decodeJsonResponse(response.body, 'translation');
     if (decoded is! Map) {
       throw const ChatGptAnonProtocolException('invalid_translation', 'translation response must be an object');
     }
