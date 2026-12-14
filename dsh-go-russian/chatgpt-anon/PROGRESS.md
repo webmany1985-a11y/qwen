@@ -610,3 +610,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Phone cookie task dsh-anon-init-cookie-probe-20261214-0850 found conversation/init sets Cloudflare cookie names __cf_bm, __cflb, _cfuvid. Follow-up dsh-anon-legacy-no-message-cookie-probe-20261214-0853 sent an empty-messages request to legacy /backend-anon/conversation with and without those server-issued cookies; both returned HTTP 403, application/json, 121 bytes. Cookie persistence alone does not clear the block. No prompt was sent.
 - Corrected runtime-only CI is run 49248895940 on SHA 8d6dc13a9888461cdc2a63a2d84f0561682e0947; terminal result pending at this entry. Earlier run 49248690270 tested the incorrect filter on SHA 42d115... and is not validation of the corrected code.
 - The primary blocker remains unchanged: physical phone Sentinel requires login/PoW/Turnstile/so. No prompt or challenge-solving; no WebView.
+
+
+## 2026-12-14 — Runtime-only CI retry after Maven Central 429 [runtime-only]
+
+- Corrected model-version source/test changes are present in branch; run `49248895940`, job `151513668729`, SHA `8d6dc13a9888461cdc2a63a2d84f0561682e0947`, failed at step 17 before Kotlin/Dart source compilation.
+- Exact external failure: HTTP 429 Too Many Requests from Maven Central while resolving `org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2` for Flutter's Gradle build. Google Maven did not contain the plugin marker; Gradle Plugin Portal fallback did not resolve. No Dart/Kotlin source diagnostic was emitted; all subsequent tests/build steps were skipped.
+- This is dependency-resolution/rate-limit failure, not evidence against the model-version code. Earlier run `49214643160` had the same Maven 429 on attempt 1 and passed on retry attempt 2. Triggering one fresh runtime-only retry; verify exact SHA and Flutter Anonymous tests.
