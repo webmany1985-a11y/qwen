@@ -3100,3 +3100,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 ## 2026-12-14 — Ledger correction: run 492493 job ID
 
 - Correction to the immediately preceding entry: exact job ID for run `49249361374` is `151515247187`. The placeholder `151517...` in the previous ledger line was not a valid job ID; use `151515247187` for step/log retrieval.
+
+
+## 2026-12-14 — Runtime-only run 492492 terminal SUCCESS
+
+- Run `49249201591`, job `151514698886`, SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`, terminal SUCCESS.
+- Step results: 17 Android Kotlin compile SUCCESS; 18 Antigravity metadata contract SUCCESS; 21/23 Node 22/24 OAuth regressions SUCCESS; 24 unified provider diagnostics SUCCESS; 25 Anonymous session-header seam SUCCESS; 26 Anonymous bridge protocol/integration compile tests SUCCESS (includes enabled-versions model-filter tests); 32 Russian localization SUCCESS; 34 integrated source upload SUCCESS; 36 ARM64 runtime build SUCCESS; 37 runtime-upgrade contract SUCCESS; 38 Antigravity exclusion SUCCESS; 40 real DSH auth-bridge smoke SUCCESS.
+- Steps 41–53, including APK packaging, signing, APK hash, upload and release, were SKIPPED by runtime-only mode. No APK produced.
+- This validates the model-version filtering code. It predates the later unusual_activity classification/runtime message commits; those are in runs 49249361374 and 49249876518.
+- Updated plan v3.0 commit `74f55c42d007185ec761f14792713702f2a4c70c`; progress commit `25590c5b34fcec8c4df8ec526b7b076bf7abcf99`.
