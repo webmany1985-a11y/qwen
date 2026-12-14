@@ -314,3 +314,16 @@
 - Public source audit: 6Kmfi6HP/chatgpt2api-cf uses official Android app identity headers, pooled/rotated device UUIDs after upstream refusals, and configurable egress placement. Do not copy these mechanisms into truthful DSH identity transport.
 - No new live endpoint call, challenge response, prompt, inference quota use, APK packaging/install, or device setting change occurred. Stage C remains open; no real ChatGPT Anonymous answer is confirmed.
 - Next: inspect terminal CI and exact logs on run 49300472506; if source tests/analyzer pass, continue ARM64 runtime, upgrade contract, Antigravity exclusion, auth-bridge smoke and artifact checks. Continue looking for a direct Anonymous route that accepts truthful DSH identity without browser-only context or challenge solving.
+
+
+## 2026-12-14 — Deferred fallback candidate: Android client identity
+
+The project owner requested that the alternative observed in 6Kmfi6HP/chatgpt2api-cf be retained as a fallback implementation candidate, to be considered only if the approved direct ChatGPT Anonymous path cannot be made to work.
+
+Candidate characteristics observed in the public reference: ChatGPT Android application identity headers (Android User-Agent, package/client identity fields) and a pool/rotation of device UUIDs after upstream refusals. This is a static reference observation, not evidence that the method is reliable, authorized for DSH, or sufficient to pass current server-side eligibility checks.
+
+Sequencing: keep ChatGPT Anonymous as the sole active implementation. Do not start the Android-identity candidate in parallel. Activate a separate feasibility/design stage only after Anonymous has been conclusively closed as unsuccessful with current CI and endpoint evidence recorded.
+
+Before any implementation, separately verify the official Android integration contract, required Play Integrity/device attestation, supported enrollment/credential flow, and whether DSH can obtain and present genuine authorized app/device credentials. Do not assume that changing or rotating identifiers resolves an attestation or eligibility rejection; do not implement identity rotation as a way to evade 401/403/429 or anti-abuse controls. Any future candidate must use legitimately provisioned identity and truthful device state, preserve server error semantics, and have isolated tests and diagnostics. No code from the reference has been copied; no identity rotation, live request, challenge attempt, prompt, or quota use was performed for this note.
+
+Status: DEFERRED BACKUP CANDIDATE — not active, not implemented, not validated. Current work remains the direct Anonymous transport and its runtime-only CI.
