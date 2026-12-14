@@ -830,6 +830,116 @@ void main() {
     }
   });
 
+  test('failed turn restores the last confirmed conversation title', () async {
+    var generation = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      if (request.method == 'GET') {
+        expect(request.url.path, '/backend-anon/conversation/conversation-title-rollback');
+        return http.Response(jsonEncode({
+          'current_node': 'assistant-1',
+          'mapping': {
+            'assistant-1': {
+              'parent': 'user-1',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['Confirmed answer']},
+              },
+            },
+            'user-1': {
+              'parent': 'root',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['First question']},
+              },
+            },
+            'root': {'parent': null, 'message': null},
+          },
+        }), 200);
+      }
+      generation++;
+      if (generation == 1) {
+        final resume = {
+          'type': 'resume_conversation_token',
+          'conversation_id': 'conversation-title-rollback',
+        };
+        final title = {'type': 'title_generation', 'title': 'Confirmed title'};
+        final frame = {
+          'o': 'replace',
+          'p': '/message',
+          'v': {
+            'id': 'assistant-title-1',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'auto'},
+            'content': {'parts': ['Confirmed answer']},
+          },
+        };
+        return http.Response(
+          'data: ${jsonEncode(resume)}\n\n'
+          'data: ${jsonEncode(title)}\n\n'
+          'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      }
+      final changedTitle = {'type': 'title_generation', 'title': 'Unconfirmed title'};
+      final partial = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-title-2',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Partial answer']},
+        },
+      };
+      final controller = StreamController<List<int>>();
+      controller.add(utf8.encode('data: ${jsonEncode(changedTitle)}\n\n'));
+      controller.add(utf8.encode('data: ${jsonEncode(partial)}\n\n'));
+      controller.addError(StateError('simulated title turn interruption'));
+      controller.close();
+      return http.StreamedResponse(
+        controller.stream,
+        HttpStatus.ok,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': 'dsh-title-rollback',
+      };
+      final first = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      expect(first.statusCode, HttpStatus.ok);
+
+      final second = await harness.localClient.post(uri, headers: headers, body: jsonEncode({
+        'model': 'auto',
+        'stream': true,
+        'messages': [
+          {'role': 'user', 'content': 'First question'},
+          {'role': 'assistant', 'content': 'Confirmed answer'},
+          {'role': 'user', 'content': 'Interrupt this title update'},
+        ],
+      }));
+      expect(second.statusCode, HttpStatus.ok);
+      expect(second.body, contains('simulated title turn interruption'));
+
+      final history = await harness.localClient.get(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/history'),
+        headers: headers,
+      );
+      expect(history.statusCode, HttpStatus.ok);
+      expect((jsonDecode(history.body) as Map<String, dynamic>)['title'], 'Confirmed title');
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('anonymous web citations are appended to the DSH reply', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
