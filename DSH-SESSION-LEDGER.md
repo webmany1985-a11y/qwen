@@ -3485,3 +3485,17 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - CI run `49277147868` on SHA `e6a0eda2f2e3ea69c6d8e8b7a05925c21aefbd71` reached Android Kotlin compile at last poll; it predates the text-attachment implementation. No exact-HEAD CI pass yet.
 - No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes. Attachment behavior is mock-tested only.
 - Next: append this batch to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on the final docs HEAD, inspect exact Flutter tests, Kotlin compile, ARM64 runtime, auth smoke and artifacts, then continue remaining reference parity and Stage C research.
+
+
+
+## 2026-12-14 — Preserved citations and clean text in restored conversation history
+
+- Audited the reference `TurnParser._emitCitations()`: upstream `metadata.content_references` is an array of reference objects, each containing an `items` array; citations live on those items. Rechecked DSH `parseCitations()`, which intentionally accepts only HTTP/HTTPS URLs with a host.
+- The first history-citation regression fixture incorrectly placed `title/url` directly on a reference object. Static readback against the parser contract caught this before CI; corrected both protocol history and JSON-mode runtime fixtures to the actual nested `items` shape. Fixture correction commits: `51f86390736ad67b8cbc2ffa26592dae2866ac47` and `6b4bad4f35b70413558df2465dd710c22e81d81b`.
+- History parsing now joins all string parts rather than only the first, strips private-use markers using the existing protocol sanitizer, and includes validated citations on assistant history messages as structured `citations` entries. Protocol implementation commit `1794206d9e6c1e948778b06daa2e57a081c5bfc0`, blob `ed54de395bddfc9a0cf0e83f3481da8f738a6222`.
+- Added history regression with nested citation items and a non-HTTP URL (which must be excluded), multi-part answer text and a PUA marker. Test commit `d582029aea60cbf06ce27c68bbc9f75472269f4b`; PUA escape was initially double-escaped in the fixture, caught by readback and corrected in `dc71bb089453f779366af03ab0a5b5a3a6cc3ccc`. Latest protocol test blob `cfa7556f261b112dde946e76766271fef308e1d4`.
+- Updated JSON-mode runtime citation fixture to use the real nested reference shape in commit `6b4bad4f35b70413558df2465dd710c22e81d81b`, latest runtime test blob `a0f7b234c44fec97502565a39f823b26bc3ae14a`.
+- README updated with citation-aware history behavior in commit `02b87376699c8ad5ca08ee4a867cbcaecdf657a8`, blob `29c90e3b60f76c6f2b0807e45d15cac8022f982a`.
+- The last marker CI run `49277750275` is on older SHA `d6563cd3738c449eecf25298caf274a5685dee9d` and remained in Android Kotlin compile at last poll; it predates the history citation/PUA changes. No exact-HEAD CI pass yet.
+- No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes. These are source/test changes only.
+- Next: append to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on latest docs HEAD, inspect Flutter protocol/runtime suite and build steps; continue remaining reference parity and Stage C research.
