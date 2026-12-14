@@ -100,6 +100,9 @@ class _FakeGuestBrowser implements ChatGptAnonGuestBrowser {
   }
 
   @override
+  Future<bool> clearGuestData() async => true;
+
+  @override
   Future<String?> evaluate(String script) async {
     if (script.contains('inspect()')) {
       _ready();
