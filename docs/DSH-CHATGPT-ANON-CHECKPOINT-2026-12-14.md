@@ -486,3 +486,10 @@ Further inspection of run 49300452508 / job 151691076604 (candidate SHA 9c872cc4
 - The newest final-source run 49300472506 / SHA 90ee94af517ace225a460dabfd6b90c1d2b608d9 remains blocked earlier at Android dependency resolution by Maven Central HTTP 429, so it has not yet re-executed these 71 tests and analyzer on the exact final SHA.
 
 Next: inspect _providerId declaration and all references in the actual upstream submodule source; resolve the warning with a minimal behavior-preserving change; rerun the full targeted 71-test suite + analyzer on final SHA. Separately mitigate Maven 429 using repository/mirror configuration or bounded retries; do not alter app dependency versions as a workaround. Keep real upstream generation and Android E2E unconfirmed.
+
+
+## 2026-12-14 — Corrected analyzer finding and fresh-head CI dispatch
+
+The earlier analyzer warning `_providerId` was confirmed on historical candidate SHA `9c872cc4a78f3fa36665ae02a2a59583c2b8ba8f` only. It is NOT present in the current branch source: `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime.dart` at current HEAD `a6cf9c4f753ea764e7ccbbae3bff3f3a602f9db9` has blob `067be327cf957abb2675a0519432257f0208d2ca` and contains no `_providerId` declaration/reference. Comparing `90ee94af...` to current HEAD shows 23 commits ahead and exactly one runtime-source file changed (3 deletions), removing the unused field. Therefore do not remove or otherwise alter the current runtime for that stale warning. The 53 info-level lints remain informational; targeted analyzer on the current HEAD still needs fresh confirmation.
+
+A rerun of the prior failed job was queued against old run `49300472506` (old source SHA `90ee94af...`), job ID `151766422494`; it is not authoritative for current HEAD. A new runtime-only workflow will be dispatched from current branch HEAD after this append-only record. Current code is source-verified to have no `_providerId`; tests/analyzer/build on this exact HEAD remain pending.
