@@ -205,3 +205,10 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Run `49211213478` / job `151391119796` / SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`: Android Kotlin compile and unified provider diagnostics passed; Node 22/24 OAuth regressions passed. Step 25 failed only because `guest_web_driver_test.mjs` expected literal `type: 'done'` instead of the driver's `finish('done')` call. Corrected in `e07009be144b7eb0e8367ba26a0c5157cc2e49f1`.
 - Flutter Anonymous tests did not run in that attempt because the Node step failed. No live probes or APK packaging ran.
 - Retry run `49212213093` / job `151394296258` on commit `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1` is in progress.
+
+## Latest retry CI progress — 2026-12-14
+
+- Run `49212213093` / job `151394296258` on source SHA `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`.
+- Android Kotlin compile, Antigravity metadata contract, Node 22 OAuth/SIWC and Node 24 OAuth/SIWC steps passed.
+- Unified provider diagnostics step 24 is in progress; guest-driver/session-header tests and Anonymous Flutter tests are pending.
+- Runtime-only marker skips old live probes and release APK packaging. No device validation.
