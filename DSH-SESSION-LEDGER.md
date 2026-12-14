@@ -3538,3 +3538,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - The marker run `49279883629` is on pre-follow-up SHA `2e0ae5b46cb157c3059d7c1242d7a797324e08ec`; it includes the initial mirror injection (including the now-removed project-level block) and the corrected tests. At last poll it was still in Android Kotlin compile, job `151619637062`, with no failed steps and no artifacts yet. It cannot validate the final workflow file.
 - Current branch HEAD after final mirror scope adjustment is `4326c382dca838f7a3f9d9d59a904f67f63394f3`. A new marker run is required on a later docs HEAD. The final run must prove both the test fixes and the buildscript-only mirror adjustment.
 - No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes.
+
+
+
+## 2026-12-14 — Clarified reference reset versus quota rotation
+
+- Re-read the exact reference `lordmacu/chatgpt_free/lib/src/core/session.dart` reset implementation. `rotateDevice()` replaces the device UUID, clears conversation/title/parent cursor, and deletes the abandoned device's persisted conversation key; `reset()` calls that rotation and clears local history. The reference invokes rotation after the hourly cap, so it is explicitly coupled to quota reset.
+- DSH does not port device rotation/quota reset. Its session map is keyed by the DSH session ID; a new DSH session ID creates a fresh conversation cursor while retaining the same persisted DSH device ID and upstream quota bucket. This is a new conversation, not a quota reset.
+- Documented this distinction in README commit `d799a1e8c42d2b40e22be394280c2b85f6849beb`, blob `0354acd892237a5f2481207cd609f082c24ca6c3`.
+- Current source/workflow CI run `49280381909` targets source/workflow HEAD `f9269651f7a9d094a2a2070482c949a4a3bebffc`; README-only clarification does not change compiled source or workflow. Run remains in progress at Flutter setup at last poll; use its exact SHA for validation.
+- No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes.
