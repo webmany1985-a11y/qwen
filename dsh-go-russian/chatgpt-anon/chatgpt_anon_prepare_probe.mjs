@@ -2,7 +2,6 @@
 import { randomUUID } from 'node:crypto';
 
 const base = 'https://chatgpt.com';
-const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
 
 function headerValue(response, name) {
@@ -14,10 +13,7 @@ async function main() {
   // No cookies, account session, browser fingerprint, or proxy are used.
   const landing = await fetch(base + '/', {
     method: 'GET',
-    headers: {
-      accept: 'text/html',
-      'user-agent': userAgent,
-    },
+    headers: { accept: 'text/html' },
     redirect: 'manual',
     signal: AbortSignal.timeout(15000),
   });
@@ -50,7 +46,6 @@ async function main() {
     headers: {
       accept: 'application/json',
       'content-type': 'application/json',
-      'user-agent': userAgent,
       'oai-device-id': deviceId,
       'oai-client-version': buildId,
     },
