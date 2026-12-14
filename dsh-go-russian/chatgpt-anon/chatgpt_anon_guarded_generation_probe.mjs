@@ -64,7 +64,8 @@ async function main() {
   const so = data?.so ?? null;
   const arkose = data?.arkose ?? null;
   const blocked = {
-    force_login: data?.force_login === true,
+    force_login: data?.force_login !== false,
+    persona_not_anonymous: data?.persona !== 'chatgpt-noauth',
     proof_of_work: challengeRequired(pow),
     turnstile: challengeRequired(turnstile),
     so: challengeRequired(so),
