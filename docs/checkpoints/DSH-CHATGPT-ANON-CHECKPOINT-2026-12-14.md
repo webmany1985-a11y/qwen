@@ -192,3 +192,10 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Run `49210678805` / job `151389418063` / SHA `e6820731a834496af32a17511e503a4ceb7ae4b4` failed at Flutter compile because `ChatGptAnonGuestBrowser.clearGuestData` was missing from the interface. Fixed in `07754d3e187e8e9ba7ec96f1428245a7aca9762e` and test fake `0aa9a63dd8249fc4fb8ceb6f934afe916a7cf859`. It did not reach Kotlin compilation.
 - Current-source run `49211213478` / job `151391119796` is running on source SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`, at step 17 Android Kotlin compile. The current branch HEAD is `6cadee29e868953e3e64d29b7ed8b964fa7a4e9b`; comparison confirms the 7 commits after the CI source SHA are documentation-only. Thus the run validates the current code once complete.
 - The previous Kotlin callback type fix has not yet been confirmed because the older run stopped during Flutter compilation. Await current run.
+
+## Current-source CI progress — 2026-12-14
+
+- Run `49211213478` / job `151391119796` on source SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`.
+- Android Kotlin compile step 17 passed. Antigravity metadata contract and Node 22/24 OAuth/SIWC regressions passed.
+- Unified provider diagnostics regression was in progress at last query; session-header, Anonymous runtime/protocol Flutter tests, localization and ARM64 runtime build remain.
+- Runtime-only trigger does not enable opt-in legacy Anonymous model/generation probes. No legacy POST repeated; no APK package or device validation yet.
