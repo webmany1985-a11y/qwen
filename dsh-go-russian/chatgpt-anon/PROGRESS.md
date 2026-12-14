@@ -1040,3 +1040,16 @@ Ledger append 6c1f76796c3c33aee06f121e7e731c0ac89fdc1c; checkpoint append 1ecc7f
 - Read public reference implementation 6Kmfi6HP/chatgpt2api-cf (GitHub: https://github.com/6Kmfi6HP/chatgpt2api-cf), including src/client.ts and src/device.ts. It claims an Android client identity (ChatGPT Android User-Agent, package name and client type), maintains a pool of device UUIDs and replaces/rotates identities after upstream 401/403/429; README also describes configurable Cloudflare egress placement. These mechanisms are not copied into DSH because they would replace truthful DSH identity with official-app impersonation and identity/egress rotation.
 - Research result: these public implementations do not establish a new route usable by the current DSH client under the approved Anonymous-only constraints. They reinforce the existing evidence that the old legacy route is rejected and current new/MWeb routes require challenge/browser prerequisites. No live request, challenge response, prompt, quota use, or device change was made during this source audit.
 - Next: wait for runtime-only CI runs 49300274846 / 49300452508 / 49300472506 to reach terminal states; inspect exact logs and analyzer/runtime/auth-smoke results. Continue searching for a direct Anonymous route that accepts truthful DSH identity without fabricated browser context or challenge solving.
+
+
+## 2026-12-14 — Deferred fallback candidate: Android client identity
+
+The project owner requested that the alternative observed in 6Kmfi6HP/chatgpt2api-cf be retained as a fallback implementation candidate, to be considered only if the approved direct ChatGPT Anonymous path cannot be made to work.
+
+Candidate characteristics observed in the public reference: ChatGPT Android application identity headers (Android User-Agent, package/client identity fields) and a pool/rotation of device UUIDs after upstream refusals. This is a static reference observation, not evidence that the method is reliable, authorized for DSH, or sufficient to pass current server-side eligibility checks.
+
+Sequencing: keep ChatGPT Anonymous as the sole active implementation. Do not start the Android-identity candidate in parallel. Activate a separate feasibility/design stage only after Anonymous has been conclusively closed as unsuccessful with current CI and endpoint evidence recorded.
+
+Before any implementation, separately verify the official Android integration contract, required Play Integrity/device attestation, supported enrollment/credential flow, and whether DSH can obtain and present genuine authorized app/device credentials. Do not assume that changing or rotating identifiers resolves an attestation or eligibility rejection; do not implement identity rotation as a way to evade 401/403/429 or anti-abuse controls. Any future candidate must use legitimately provisioned identity and truthful device state, preserve server error semantics, and have isolated tests and diagnostics. No code from the reference has been copied; no identity rotation, live request, challenge attempt, prompt, or quota use was performed for this note.
+
+Status: DEFERRED BACKUP CANDIDATE — not active, not implemented, not validated. Current work remains the direct Anonymous transport and its runtime-only CI.
