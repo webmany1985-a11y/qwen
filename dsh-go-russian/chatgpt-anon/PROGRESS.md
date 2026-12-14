@@ -914,3 +914,16 @@ Commits: history parser 1794206d9e6c1e948778b06daa2e57a081c5bfc0; fixture correc
 The previous marker run 49277750275 is on older SHA d6563cd3738c449eecf25298caf274a5685dee9d and was still in Kotlin compile at last poll; it cannot validate this history change. This progress update carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
 
 No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred.
+
+
+## 2026-12-14 — Model capability diagnostics and attachment bounds
+
+The diagnostics page now exposes the model capability metadata parsed from the reference catalogue: reasoning type, enabled tools, inference availability/unavailability reason and context window. Parser regression commit 7565a938e6426499cfc838e82320ba92f6046310; page commit 80dc6a21075bfdd2c69d9ac3468acd212dbd042a.
+
+Text attachment helper tests now explicitly enforce the 16-file, 256 KiB/file and 1 MiB aggregate limits. Regression commit ff43461ffcf19ce98384dc93e7943fcf5ccae2a3.
+
+README commit 9d1407625a130bd18d2fff0fb0ae783a1409bd34; ledger append a0dbed4a6ac0dbdd246e3b705420460cfd801442; checkpoint append 48e89639cd1e50105b0300507d2aa171618a925c.
+
+Previous CI run 49278270711 on SHA 8148d1a932f3edb800b5497c2a7879e5e753b23f was still in Flutter setup at last poll and predates these changes. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
+
+No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred.
