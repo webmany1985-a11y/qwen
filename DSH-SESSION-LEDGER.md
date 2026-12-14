@@ -2814,3 +2814,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - The Kotlin plugin compile was not reached, so the prior Kotlin lambda fix remains unverified by CI.
 - Run `49211213478` on SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf` is in progress at Kotlin compile step 17; it includes the interface fix but not later hardening.
 - Next: use the result of `49211213478`, then trigger final runtime-only CI on the latest source SHA.
+
+## 2026-12-14 — Current-source CI progress: Android compile passed
+
+- Run `49211213478`, job `151391119796`, exact source SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`.
+- Step 17 Android Kotlin compile: SUCCESS. This confirms the Flutter app compile and native Kotlin compile progressed past the prior interface and callback errors.
+- Antigravity metadata contract regression: SUCCESS. Node 22 OAuth/SIWC regressions: SUCCESS. Node 24 OAuth/SIWC regressions: SUCCESS.
+- Step 24 unified provider diagnostics regression was in progress at last query; Flutter session-header, Anonymous runtime/protocol, localization, and ARM64 runtime steps remain pending.
+- The legacy live model-catalogue and generation probes are opt-in behind separate commit markers; this runtime-only run does not enable them. No repeated legacy Anonymous POST.
+- This is not an APK package or live Android generation test. No device was touched.
