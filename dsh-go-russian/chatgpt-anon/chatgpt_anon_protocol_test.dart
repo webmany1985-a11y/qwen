@@ -255,6 +255,59 @@ void main() {
       ]);
     });
 
+    test('conversation history preserves assistant citations and all text parts', () {
+      final detail = ChatGptAnonProtocol.parseConversationDetail(
+        jsonEncode({
+          'current_node': 'assistant',
+          'mapping': {
+            'assistant': {
+              'parent': 'user',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['Answer ', 'continued.']},
+                'metadata': {
+                  'content_references': [
+                    {
+                      'title': 'Source title',
+                      'url': 'https://example.com/source',
+                      'attribution': 'Example',
+                    },
+                    {
+                      'title': 'Unsafe',
+                      'url': 'javascript:alert(1)',
+                    },
+                  ],
+                },
+              },
+            },
+            'user': {
+              'parent': 'root',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['Question']},
+              },
+            },
+            'root': {'parent': null, 'message': null},
+          },
+        }),
+        conversationId: 'conversation-citations',
+      );
+      expect(detail['messages'], [
+        {'role': 'user', 'content': 'Question'},
+        {
+          'role': 'assistant',
+          'content': 'Answer continued.',
+          'citations': [
+            {
+              'title': 'Source title',
+              'url': 'https://example.com/source',
+              'attribution': 'Example',
+            },
+          ],
+        },
+      ]);
+    });
+
     test('conversation history safely stops on cyclic or missing parent nodes', () {
       final detail = ChatGptAnonProtocol.parseConversationDetail(
         jsonEncode({
