@@ -953,3 +953,14 @@ This progress commit carries anon-reference-transport-ci for a new exact-HEAD ru
 - Context recovery log: docs/session-log/2026-12-14-chatgpt-anon-context-recovery.md (created in commit f7925aa2b75b5f119aabb31686b6d60204e2b41b).
 - No source code/device change, APK, live prompt, challenge attempt, quota use, or device setting change occurred in this audit.
 - Next: trigger a fresh runtime-only workflow on this branch with commit marker anon-reference-transport-ci, inspect exact-SHA tests/build/auth-smoke results, keep APK packaging skipped, then continue Stage C route research under the Anonymous-only constraints.
+
+
+## 2026-12-14 — Final Maven mirror scope correction
+
+The Gradle mirror workaround is now limited to project.buildscript.repositories, injected by gradle.beforeProject before Flutter plugin build scripts. The first version also injected project.repositories; removed that block because it could conflict with settings repository modes and was unnecessary for the observed android_file_picker buildscript Kotlin plugin resolution failure.
+
+Final workflow commit 4326c382dca838f7a3f9d9d59a904f67f63394f3 (blob c8413abc35853a852ec0132f22123627fb89591c). Ledger append 14fccf158daaefc887a3c908d5e69582b997e738; checkpoint append cc2961ed142d8a209a1a45c86dd9e2e9b9d8d8d3.
+
+Run 49279883629 is on older SHA 2e0ae5b46cb157c3059d7c1242d7a797324e08ec, includes the initial mirror setup with the project.repositories block, and remains in Kotlin compile at last poll. It cannot validate the final workflow file. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
+
+No live request, prompt, challenge attempt, quota use, APK packaging, or device change occurred.
