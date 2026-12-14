@@ -366,3 +366,10 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Model picker uses versions.enabled/slugs and returns gpt-6 and auto; top-level enable_infer=false is not the picker gate.
 - Active plan version 2.6. Runtime-only CI runs 49249201591, 49249361374, 49249469368 and the run for e1a5809 were still in Gradle compile at the time of this checkpoint. Run 49248895940 failed before compilation due Maven Central 429. Do not claim code tests passed until exact corrected SHA has terminal SUCCESS.
 - Actual inference remains blocked: old legacy route 403 unusual activity even with build ID/cookies/init; new f and MWeb routes report force_login=true and required PoW/Turnstile/so. No APK, no device changes, no WebView/SIWC.
+
+
+## Checkpoint update — APK artifact safety
+
+- Unapproved WebView run 49227665600 completed SUCCESS on rejected SHA 42d8a4ddd23e0bbfe2567b6faf5066a8372504a5. APK artifact 16725788201 (dsh-go-1.4.1-russian-arm64-apk, 228,104,388 bytes) and integrated source artifact 16724325942 exist, but must not be installed, distributed, or treated as current. They contain the rejected WebView transport.
+- Older APK run 49169473065 predates WebView and the current Anonymous changes; not current.
+- No approved APK has been packaged from current Anonymous-only source.
