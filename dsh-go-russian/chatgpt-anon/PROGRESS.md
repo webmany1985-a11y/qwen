@@ -841,3 +841,21 @@ CI:
 - No exact-HEAD CI pass for the options implementation yet. This progress commit carries anon-reference-transport-ci to validate current source/tests; APK packaging, signing and publication remain excluded.
 
 No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. Current source behavior is mock-tested only; actual Anonymous inference remains unproven.
+
+
+## 2026-12-14 — Preserved upstream finish reasons
+
+Reference TurnParser reads finish_details.type and falls back to message status. DSH previously hardcoded stop for all completions. It now preserves the normalized upstream result:
+- max_tokens/length → length
+- safety/content_filter → content_filter
+- tool_calls → tool_calls
+- normal completion/unknown → stop
+
+The normalized value is carried in the final client delta and returned in both terminal SSE chunks and non-streamed Chat Completion JSON. Commits: protocol abe281a268509fc5d51a22c3df7b4d2fbc654164; client b5779421f495ec8e356df42473bef8d8bc3afa76; runtime f8b2615e8ba1ffc0ed9f60de84b6820e2ee1235b; protocol test b78e95381c5a46f3bb3c12368e90a0e014d38310; runtime test 7f32ac334345761f6fecc90cb857496ecb91f68d. README note commit 9c136c3303c0c8926f3cfe3baba4c29d25c51c8c.
+
+Current CI status:
+- Run 49276027775 on SHA 1ef9d28675b8a20018d2641a8b3041735dfb0a3d is still in progress at Flutter setup and predates finish-reason changes.
+- Run 49275287004 on SHA 4b49773a61c508273c4ae4160266fca4911ca308 is still in progress at Kotlin compile and predates turn-options and finish-reason changes.
+- No current exact-HEAD CI pass. This progress commit carries anon-reference-transport-ci for a new run after all source/docs updates. APK packaging/signing/release remain excluded.
+
+No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, device installation or device setting change occurred.
