@@ -2857,3 +2857,9 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Root cause from code path: constructor's unawaited `restoreIfConfigured()` could overlap `enableProvider()`; restore could see no configured provider and stop the server after enable had bound it. This matches the five refused loopback connections.
 - Fixed with a shared `_restoreInFlight` future; enable/disable wait for restore, and restore returns while startup is already active. Removed unused boolean restore state. Commits `5ef0d8565067077a967b69a0ddd0221d65ef76b5`, `eb81094b6dac7decd0cdd3a2c44cf412da446533`.
 - Current retry run `49214643160`, job `151402113189`, source SHA `3928df8c78c7515c921d2a1de110ed66b884d503`, in progress. Confirm the five loopback tests on this SHA before treating the race as fixed.
+
+## 2026-12-14 — Retry blocked by Maven Central rate limit
+
+- Run `49214643160`, job `151402113189`, source SHA `3928df8c78c7515c921d2a1de110ed66b884d503`: failed at step 17 before source compilation. Google Maven lacked the Gradle Kotlin DSL 6.4.2 plugin marker; Maven Central fallback returned HTTP 429 Too Many Requests for the plugin marker POM. No source compiler diagnostic.
+- Steps 18–51 skipped; the loopback startup-race tests did not run on this fix.
+- Classified as external dependency-resolution rate limiting, not a code defect. Previous CI compiled the unchanged Kotlin plugin; latest code changes are Dart runtime lifecycle logic. One retry after the rate-limit window is appropriate.
