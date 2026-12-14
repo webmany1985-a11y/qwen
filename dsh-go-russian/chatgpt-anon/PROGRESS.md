@@ -991,3 +991,10 @@ The workflow now runs dart analyze on the ChatGPT anonymous bridge protocol, cli
 Workflow commit a2bb5b4a26585c296d429934f00bfb96f46c0868; blob e01e5a2f3212914380f224243aa651cf95c9d891. Ledger append e23b82b87207f15c01c36f531ea3ecef726ff12c; checkpoint append 1a7bbfd1cb099c9c4e2297a62919cd2e5c31ff2f.
 
 Run 49281231062 on SHA cff3ea2167ebe9b6692ad247f58ae854066dd32e predates the new analysis step and latest model/history source updates. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
+
+
+## 2026-12-14 — Additional public anonymous-route audit
+
+Inspected yukkcat/chatgpt2api at commit f76c8310f018b52ae7f9b4b67675ff985b297ae8. Its utils/pow.py (blob 65f48138189510d7345da1795f7a17ad18dac6ce) builds the legacy Sentinel requirements config and implements SHA3-512 PoW. Its services/openai_backend_api.py (blob d611f3489a5d3aa389c1e8fc3afba4d4b0f79a59) calls requirements prepare, solves PoW/Turnstile when required, finalizes, then calls the legacy conversation route; it aborts when Arkose is required. This is another challenge-solving implementation, not a challenge-free Anonymous path. No solver or generated challenge data was copied.
+
+Ledger append 364b420816e8e4b683683a3ba6daf584e49a685b; checkpoint append 8e08b3b072a22d70855293e9d49f1de43fffe81f.
