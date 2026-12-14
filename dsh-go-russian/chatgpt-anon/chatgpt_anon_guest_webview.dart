@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'chatgpt_anon_guest_transport.dart';
+
 class ChatGptAnonGuestWebViewControllerNotifier extends Notifier<ChatGptAnonGuestWebViewController?> {
   @override
   ChatGptAnonGuestWebViewController? build() => null;
@@ -41,7 +43,7 @@ final chatGptAnonGuestWebViewStatusProvider = NotifierProvider<
   ChatGptAnonGuestWebViewStatusNotifier.new,
 );
 
-class ChatGptAnonGuestWebViewController {
+class ChatGptAnonGuestWebViewController implements ChatGptAnonGuestBrowser {
   ChatGptAnonGuestWebViewController._(int viewId)
       : _methods = MethodChannel('dsh.chatgpt.guest/methods/$viewId'),
         _events = EventChannel('dsh.chatgpt.guest/events/$viewId');
