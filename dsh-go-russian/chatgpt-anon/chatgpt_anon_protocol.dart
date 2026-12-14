@@ -244,13 +244,23 @@ class ChatGptAnonProtocol {
         final role = author is Map ? author['role'] : null;
         final content = message['content'];
         final parts = content is Map ? content['parts'] : null;
-        final text = parts is List && parts.isNotEmpty && parts.first is String
-            ? parts.first as String
-            : '';
+        final text = parts is List ? parts.whereType<String>().join() : '';
         if ((role == 'user' || role == 'assistant') && text.trim().isNotEmpty) {
+          final metadata = message['metadata'];
+          final contentReferences = metadata is Map ? metadata['content_references'] : null;
+          final citations = role == 'assistant' ? parseCitations(contentReferences) : const <ChatGptAnonCitation>[];
           messages.add({
             'role': role,
             'content': text,
+            if (citations.isNotEmpty)
+              'citations': [
+                for (final citation in citations)
+                  {
+                    'title': citation.title,
+                    'url': citation.url,
+                    if (citation.attribution != null) 'attribution': citation.attribution,
+                  },
+              ],
           });
         }
       }
