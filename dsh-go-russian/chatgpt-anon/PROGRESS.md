@@ -724,3 +724,14 @@ CI trigger: latest response-diagnostic changes need exact-HEAD validation; this 
 - The reference repository's latest source commit/push is 2026-08-21 (`ad21eea487783c56574202aa4140d2ae5b782c2f`). README describes a real-turn live test and translation live tests, but these are reverse-engineered package claims and not proof of current December upstream availability. DSH's own December physical-phone 403 remains authoritative for the legacy conversation route.
 - Commits: client HTTP classification `5d334b4146f2a7e96e083dc450e16640f8bea619`; runtime status preservation `b90b69db1c72c92c3cae8efbbecfac870d1dd208`; client regression `964b9ab3637e405d666fe9a3cc90e5d08eccc1b7`; runtime regression `27998c1b3d2d05a10786e7946606b39e91f68d88`.
 - CI trigger: these source/test changes need exact-HEAD validation; this update carries `anon-reference-transport-ci`. APK steps remain excluded.
+
+
+
+## 2026-12-14 — Inline quota metadata from real turns
+
+The reference SSE parser handles `conversation_detail_metadata` frames emitted during a turn. DSH now preserves this event in `ChatGptAnonTextDelta.limitsSnapshot` and updates the runtime's live limits snapshot as soon as the frame arrives; the existing page immediately displays the updated remaining counts, model caps and blocked features. Added client and loopback runtime tests for this frame. Commits: protocol DTO `437a6ade1de454b6bf34febe909484305ffa2df2`, client parser `1f15eb2983eb020b93f026bf58cfe369b532478d`, runtime update `ce545fab36c48fbf3575d60cfacb62d9eb37d71b`, client test `0dfd9cc29ff0f23711f6615789328bd41e2ab14e`, runtime test `64bb0ccbb47ee04a650d8576c44a2a5b124ba6c4`.
+
+CI observations:
+- Run `49258369390` on SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671` passed Kotlin compile, Anonymous session seam and Flutter protocol/runtime suite, including malformed JSON diagnostics. It was still uploading integrated source at last poll; ARM64 runtime/auth smoke pending.
+- Run `49259154178` on SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` contains HTTP 400 preservation tests; it was still at Kotlin compile at last poll.
+- The latest inline quota metadata code/tests now need an exact-HEAD CI run. The trigger commit below carries `anon-reference-transport-ci`; APK steps remain excluded.
