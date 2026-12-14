@@ -311,3 +311,14 @@ First action on resume: verify current branch HEAD; poll the next marker run; in
 - Latest blobs: protocol e0ad4433f5d5ccb73c3ea8029a3ff6c72305ea7d; runtime 02b77029714f853bb004efa9eb9d0d097f3c8df4; protocol tests cfa7556f261b112dde946e76766271fef308e1d4; runtime tests a0f7b234c44fec97502565a39f823b26bc3ae14a.
 - CI run 49277750275 on SHA d6563cd3738c449eecf25298caf274a5685dee9d remained in Kotlin compile at last poll; it predates attachment and history-citation changes. Exact-HEAD run required.
 - Stage C remains unchanged: known direct route prepare works but requirements force_login=true and PoW/Turnstile/so required. No prompt or challenge-solving attempt. Continue research for a route accepting truthful DSH identity.
+
+
+
+## Checkpoint update — model capability UI and attachment limits
+
+- Diagnostics page now displays model slug, reasoning type, enabled server-side tools, inference availability/unavailability reason and context window. Parser already carried these fields; UI now exposes them.
+- Model capability parser regression: commit 7565a938e6426499cfc838e82320ba92f6046310, blob 2fe84c82741e4cd646945a5c0edc2f044ed80df2. UI commit 80dc6a21075bfdd2c69d9ac3468acd212dbd042a, blob bde0bdee73cc4f432bbe59e5f6afc46fae33de0c.
+- Added attachment boundary regression for max 16 files, 256 KiB/file and 1 MiB combined: commit ff43461ffcf19ce98384dc93e7943fcf5ccae2a3, blob 86215454519de4f3287694f89db6d581890abbb0.
+- README updated: 9d1407625a130bd18d2fff0fb0ae783a1409bd34.
+- CI run 49278270711 on SHA 8148d1a932f3edb800b5497c2a7879e5e753b23f was in progress at Flutter setup at last poll; it predates the new UI and boundary tests. Need a fresh exact-HEAD run after this checkpoint.
+- No live requests/prompts/challenge attempts, quota use, APK packaging, or device changes. Stage C gate unchanged.
