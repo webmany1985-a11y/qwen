@@ -116,10 +116,11 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       _localKey = ChatGptAnonProtocol.newLocalKey();
       _utilityDeviceId ??= ChatGptAnonProtocol.newDeviceId();
       _client = _clientFactory();
-      // This is a real model-list request, not an assumed/static catalogue.
-      // An honest-client rejection is surfaced and never bypassed.
+      // Reference client uses one throwaway probe identity for catalogue,
+      // utility translation and client-level limits. Keep catalogue discovery
+      // off the persistent chat device ID; session limits still use _deviceId.
       _hasSuccessfulTurn = false;
-      _models = await _client!.models(_deviceId!);
+      _models = await _client!.models(_utilityDeviceId!);
       if (_models.isEmpty) throw const ChatGptAnonProtocolException('empty_catalog', 'anonymous endpoint returned no models');
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       _port = _server!.port;
