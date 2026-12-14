@@ -104,8 +104,20 @@ async function main() {
     console.log('stage=mweb_generation result=skipped reason=requirements_finalize_failed');
     return;
   }
-  if (finalizeData.force_login !== false) {
-    console.log('stage=mweb_generation result=skipped reason=force_login_not_explicitly_false');
+  const pow = prepareData?.proofofwork ?? prepareData?.proof_of_work ?? null;
+  const turnstile = prepareData?.turnstile ?? null;
+  const so = prepareData?.so ?? null;
+  const arkose = prepareData?.arkose ?? null;
+  const challengeGate = {
+    force_login: finalizeData.force_login !== false,
+    persona_not_anonymous: finalizeData.persona !== 'chatgpt-noauth',
+    proof_of_work: Boolean(pow && pow.required !== false),
+    turnstile: Boolean(turnstile && turnstile.required !== false),
+    so: Boolean(so && so.required !== false),
+    arkose: Boolean(arkose && arkose.required !== false),
+  };
+  if (Object.values(challengeGate).some(Boolean)) {
+    console.log(JSON.stringify({ stage: 'mweb_generation', result: 'skipped', reason: 'server_requirements_not_satisfied_without_challenge', challenge_gate: challengeGate }));
     return;
   }
 
@@ -180,7 +192,7 @@ async function main() {
     },
   );
   const responseBody = await updates.text();
-  const assistantBlocks = [...responseBody.matchAll(/<p data-assistant-stream-block="" data-assistant-stream-block-index="(\\d+)">(.*?)<\\/p>/gs)];
+  const assistantBlocks = [...responseBody.matchAll(/<p data-assistant-stream-block="" data-assistant-stream-block-index="(\d+)">(.*?)<\/p>/gs)];
   const conversationIdPresent = /data-conversation-id="[^"]+"/.test(responseBody);
   const messageIdPresent = /data-message-id="[^"]+"/.test(responseBody);
   const expectedSeen = responseBody.includes(expectedReply);
