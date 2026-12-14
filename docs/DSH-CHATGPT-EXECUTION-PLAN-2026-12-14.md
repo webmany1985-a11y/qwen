@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.7  
+**Версия:** 2.8  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -280,3 +280,11 @@
 - Earlier unapproved workflow run `49227665600` completed SUCCESS on SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`, which contains the rejected WebView transport. It produced artifact `16725788201` (`dsh-go-1.4.1-russian-arm64-apk`, 228,104,388 bytes) and integrated source artifact `16724325942`. These artifacts are **not approved**, are not Anonymous-only, and must not be installed, distributed, or described as the current working APK.
 - The last earlier APK run `49169473065` predates the WebView transport and also predates the current direct Anonymous work; it is not the current build.
 - No approved APK has been packaged from the current Anonymous-only source. Keep packaging disabled until the direct Anonymous transport and runtime tests are verified.
+
+
+## 2026-12-14 — Corrected model filter passed Flutter protocol tests
+
+- Runtime-only run `49249201591`, source SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`, job `151514698886`: Android Kotlin compile SUCCESS; Antigravity metadata contract SUCCESS; Node 22/24 OAuth regressions SUCCESS; unified provider diagnostics SUCCESS; ChatGPT Anonymous session-header seam tests SUCCESS; ChatGPT Anonymous bridge protocol/integration compile tests SUCCESS; Russian localization regressions SUCCESS. The model-version filter tests are included in step 26 and passed.
+- At the last check, run `49249201591` had progressed to step 34, Upload integrated source tree; ARM64 runtime build and remaining upgrade/auth-bridge checks were still pending. It is not yet a terminal workflow SUCCESS.
+- Runs `49249361374` (source SHA `4fe20f7e8c3675414bbbfad7dce49c6e25600232`), `49249469368` (SHA `ec1612537d97a7aec2f99c4e123366bb5b685535`) and `49249876518` (SHA `e1a5809d3a5c0e8fd78f4c251787a769756f17db`) remained at Android Gradle compile at the same check. These later SHAs include unusual-activity error mapping and runtime message changes, so their tests are still required.
+- Run `49248895940` remains a pre-compilation Maven Central 429 failure; it is superseded by the retry run `49249201591`, whose relevant Flutter tests have passed.
