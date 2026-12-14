@@ -859,3 +859,23 @@ Current CI status:
 - No current exact-HEAD CI pass. This progress commit carries anon-reference-transport-ci for a new run after all source/docs updates. APK packaging/signing/release remain excluded.
 
 No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, device installation or device setting change occurred.
+
+
+## 2026-12-14 — JSON response-format parity
+
+Ported the reference JSON reply helper and integrated it with OpenAI response_format json_object:
+
+- Strips a leading Markdown code fence and extracts valid outer JSON objects/arrays when prose surrounds them.
+- Invalid replies return HTTP 502 with invalid_json_reply and a bounded diagnostic excerpt.
+- Non-streamed JSON returns normalized content. Streamed JSON is buffered until validation and emits only the extracted JSON, never preamble/fences.
+- Citation footers are omitted in JSON mode to preserve valid JSON.
+- Upstream conversation cursor and JSON-mode state are committed before local decoding. A local JSON parse failure after a completed upstream turn does not roll back the already-advanced conversation.
+- Non-streamed upstream rewrites are accepted safely; streamed non-JSON rewrites after emitted text still fail closed.
+- Commits: helper e4c1a4c9e082a1b13e4e8632e5704e6b2423ac23; newline fix 7b49912f2ae06bee40a20758825894f09b8f4545; runtime integration f3dc13c75df77bf84ad4a487c567d510be75b3c2; protocol tests abaeff7c60ac1fad94925394caf5f7b5e86a9a86; nonstream JSON/citation test 5cae8ee156c2cf9919694c51dfcd9fb5d65370df; invalid JSON cursor-commit test 3bf1dcea271f0972d79a7e4359e0e448919d3c2f; streamed JSON test aa0e182c1a61c37e83e9ab70db5c976e578dc10b.
+- README updated: 2dc56f2f1564e97e280479fddf2a35e92123a8b6. Ledger append: f8188a973f94b54380709f86b77c8929e0fd5111. Checkpoint append: 49234448f51894f0b5737472ff1465c60d9cc072.
+
+CI:
+- Run 49276536411 on SHA 72aeab89ce581d56a73c506525748b3ee4d54c66 was still in progress at checkout and predates JSON changes.
+- No exact-HEAD CI pass for JSON changes yet. This progress commit carries anon-reference-transport-ci for a new run; APK packaging/signing/release remain excluded.
+
+No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred. Mock tests are not live inference evidence.
