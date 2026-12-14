@@ -479,3 +479,9 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Checked the source SHA behind prior diagnostic APK run `49169473065` (`02d87804dd2b93d7209f6f816a72b8b0f7a2f317`): it contains `chatgpt_anon_runtime.dart` and `chatgpt_anon_client.dart` with direct Anonymous HTTP, and no guest WebView transport. It predates the latest restore-race/cancellation fixes and installer cleanup, so it is not the current build.
 - Checked source SHA behind the APK previously installed on the device, run `48952902988` (`d4b9e34e9ce977ff59e03b31d6a9e55df51fe6fc`): ChatGPT Anonymous runtime/client and installer files are absent there. Therefore the currently recorded installed APK cannot validate this Anonymous integration.
 - No APK was installed or replaced. Build a fresh APK only after current exact-HEAD runtime-only validation; request explicit approval before installing it on the phone.
+
+
+## 2026-12-14 — Exact-HEAD validation and one-shot Sentinel probe trigger
+
+- Current source includes the direct Anonymous restoration, protocol DTO cleanup, installer cleanup/source gate, and `chatgpt_anon_sentinel_probe.mjs`.
+- Trigger runtime-only CI on this exact branch head. The opt-in probe will perform only a landing-page GET and a single `/backend-anon/sentinel/chat-requirements` POST with `p:null`; no conversation, challenge solving, retry, proxy, browser identity, or APK packaging.
