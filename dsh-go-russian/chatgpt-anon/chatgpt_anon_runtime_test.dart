@@ -578,9 +578,13 @@ void main() {
             'model_slug': 'auto',
             'content_references': [
               {
-                'title': 'Reference',
-                'url': 'https://example.com/reference',
-                'attribution': 'Example',
+                'items': [
+                  {
+                    'title': 'Reference',
+                    'url': 'https://example.com/reference',
+                    'attribution': 'Example',
+                  },
+                ],
               },
             ],
           },
