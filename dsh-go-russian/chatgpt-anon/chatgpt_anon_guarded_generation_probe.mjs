@@ -4,8 +4,10 @@ import { randomUUID } from 'node:crypto';
 const base = 'https://chatgpt.com';
 const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
-const expectedReply = 'DSH anonymous direct HTTP generation probe passed.';
-const prompt = 'Reply exactly with this text and nothing else: ' + expectedReply;
+const expectedReply = 'forty-two';
+// The expected answer deliberately does not appear in the prompt, so an
+// echoed user message cannot be mistaken for an assistant reply.
+const prompt = 'What is six times seven? Answer in English words only.';
 
 function value(response, name) {
   return response.headers.get(name) ?? 'none';
@@ -159,7 +161,7 @@ async function main() {
     signal: AbortSignal.timeout(90000),
   });
   const body = await response.text();
-  const expectedSeen = body.includes(expectedReply);
+  const expectedSeen = body.toLowerCase().includes(expectedReply);
   const doneSeen = /data:\s*\[DONE\]/.test(body);
   console.log(JSON.stringify({
     stage: 'conversation',
@@ -173,7 +175,7 @@ async function main() {
       catch { return []; }
     })(),
   }));
-  if (response.status === 200 && expectedSeen) {
+  if (response.status === 200 && expectedSeen && doneSeen) {
     console.log('stage=generation result=success');
   } else {
     console.log('stage=generation result=not_confirmed');
