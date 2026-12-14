@@ -830,6 +830,26 @@ void main() {
     }
   });
 
+  test('loopback preflight allows the DSH session header required for continuity', () async {
+    final upstream = MockClient((request) async {
+      return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final request = http.Request(
+        'OPTIONS',
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+      )..headers['Access-Control-Request-Headers'] =
+          'authorization,content-type,x-deepseek-harness-session-id';
+      final response = await harness.localClient.send(request);
+      expect(response.statusCode, HttpStatus.noContent);
+      final allowed = response.headers['access-control-allow-headers'] ?? '';
+      expect(allowed.toLowerCase(), contains('x-deepseek-harness-session-id'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('authenticated history route restores the same-device conversation transcript', () async {
     String? generationDeviceId;
     String? historyDeviceId;
