@@ -779,3 +779,23 @@ The latest branch HEAD adds a runtime test proving that `refreshLimits()` uses t
 The previous exact run `49262554123` on `aff4fb3721de3f00f010f0599420a7f636e82819` completed SUCCESS. It passed the precompile Maven mirror setup, Android Kotlin compile, Anonymous session-header seam, Flutter protocol/runtime suite (41 tests, including translation, model alias gating, session restoration and rollback), 131 related Flutter tests, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, and real DSH auth-bridge smoke. Only the integrated source artifact was uploaded; APK/NDK/signing/package/release steps were skipped. This run predates the new limits-identity regression test.
 
 This update carries `anon-reference-transport-ci` to request a new exact-HEAD run. APK packaging remains excluded.
+
+
+
+## 2026-12-14 — Reference conversation history and JSON-mode parity
+
+Continued porting the reference client's session behavior without changing the existing upstream generation route:
+
+- Added a bounded, same-device conversation detail GET client for `/backend-anon/conversation/{id}`. Conversation IDs are validated before network access; the request uses the session's persistent DSH device ID and truthful headers.
+- Added a defensive conversation-tree parser. It walks `current_node` through parent links (not map order), ignores system/empty nodes, detects cycles, returns chronological user/assistant messages and preserves the backend title. Malformed JSON or missing mapping fails explicitly.
+- Exposed authenticated loopback `GET /v1/chat/history`, scoped to `x-deepseek-harness-session-id`. It restores the stored cursor before fetching, rejects missing/busy sessions, preserves upstream 401/403/404/429 status, and never mutates the saved cursor or transcript on empty/malformed history. CORS preflight now explicitly permits the DSH session header required for continuity.
+- Ported the reference's JSON-mode retraction semantics. A successful JSON-mode turn records `json_mode_used` with the conversation cursor (storage schema v2); the next ordinary turn sends an explicit instruction to stop JSON-only output. Failed turns roll back the JSON-mode flag with the cursor. Version-1 stored session records remain readable and default to JSON mode off.
+- Added parser/client/runtime regressions for shuffled conversation maps, cycles, malformed details, unsafe IDs, same-device history retrieval, empty-session behavior, CORS preflight, and JSON-mode retraction after runtime restart.
+
+Implementation commits: parser `6bd7bc46af1fb07cdca5df15d0f2223bce461d85`; runtime history route `acc4e10b3b1c7717f4c4ec1a4670a4e2a56de478`; protocol tests `2506c1cdbaa7175f679650ab9be8da793d90a5b2`; client history tests `92a5b1d6fdeea1b17f92da73686262ebdebdb8b9`; runtime history tests `c734b2c2f684d43faad6163e36e9131e67cae51f`; history handler cleanup `40d4860ba841563c8b79c46a164b7294af96111e`; JSON-mode state `bc1a558c3b019f6607272a7aadd3bd99e539a4e6`; JSON-mode restart test `9a792a1f68023488d57211167068686a14db247c`; removed meaningless test assertion `61e766a41e3ef246cf6dc9f8bf954029d7555155`; repaired the client history method after an incomplete generated patch `02ab4bb42923e6fcf9ce07c01222cf1c60228afb`; CORS preflight regression `99a37dba600fd2f9eab8e0297ff81bfe12ebf044`.
+
+Failure recorded: initial history-client patch `e9b415bcf18213c5b071d0b925376579d65129c6` was malformed because the inserted method was split around its regular-expression terminator, leaving the Dart source syntactically invalid. No such state is being treated as verified. Rebuilt the file from its exact pre-insertion parent blob and reinserted the method using explicit code-unit validation and path concatenation; current client source was read back and confirmed structurally complete (one class, one conversation method, one translation method, one send method, closing class brace).
+
+No live upstream request, conversation fetch, generation prompt, challenge attempt or quota-consuming call was made. This history feature is covered only by mock tests and does not prove that the real endpoint accepts DSH. Existing legacy generation 403 remains unresolved. The current run `49272437921` validates the prior exact SHA `598aa6aafb242239308ac04cdae5f93dfcf80af2`, not these later history/JSON changes.
+
+This update carries `anon-reference-transport-ci` to validate the current implementation HEAD. APK/NDK/signing/package/release remain excluded.
