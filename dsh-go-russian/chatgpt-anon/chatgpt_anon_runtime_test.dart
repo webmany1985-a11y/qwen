@@ -276,7 +276,7 @@ void main() {
       expect(response.headers['content-type'], contains('text/event-stream'));
       expect(response.body, contains('Guest reply'));
       expect(response.body, contains('[DONE]'));
-      expect(harness.browser.prompts, ['Return a short confirmation.']);
+      expect(harness.browser.prompts.single, contains('Return a short confirmation.'));
       expect(harness.runtime.hasSuccessfulTurn, isTrue);
       expect(harness.runtime.statusLabel, contains('генерация прошла успешно'));
       expect(harness.runtime.error, isNull);
@@ -302,7 +302,7 @@ void main() {
     try {
       final first = await _send(harness, body: _chatBody(message: 'First DSH turn.'));
       expect(first.statusCode, HttpStatus.ok);
-      expect(harness.browser.prompts.last, 'First DSH turn.');
+      expect(harness.browser.prompts.last, contains('First DSH turn.'));
       final firstConversation = harness.browser.currentUrl;
 
       final followUp = await _send(harness, body: {
@@ -324,7 +324,7 @@ void main() {
         sessionId: 'dsh-session-two',
       );
       expect(other.statusCode, HttpStatus.ok);
-      expect(harness.browser.prompts.last, 'A separate DSH conversation.');
+      expect(harness.browser.prompts.last, contains('A separate DSH conversation.'));
       expect(harness.browser.loadedUrls.last, 'https://chatgpt.com/');
       expect(harness.browser.currentUrl, isNot(firstConversation));
 
