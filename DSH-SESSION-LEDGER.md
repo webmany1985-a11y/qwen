@@ -3331,3 +3331,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Corrected one assignment to `_limits = event.limitsSnapshot` in commit `0137b51198300d813a7df07f947ee6762b85a8e6`, blob `08b9a095f421f259df1bf45cb91ed62b12d11087`. No test or behavior contract changed.
 - This is a genuine source compile failure, not a network/Maven failure or Kotlin source issue. Previous successful CI runs remain valid for their earlier SHAs only.
 - Progress trigger commit `ae131326a963bc61363fa370ef24538593340510`, blob `e3a8c48a7529c144493becccb1f6c7e42e4cd7c9`, schedules a new exact-HEAD run with APK steps skipped. Verify the corrected build and inline limits tests before claiming success.
+
+
+
+## 2026-12-14 — Translation HTTP 400 parity CI terminal SUCCESS
+
+- Run `49259154178`, job `151548411807`, exact SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b`, completed terminal SUCCESS at 2026-12-14T10:06:49Z.
+- Confirmed SUCCESS: Kotlin/Flutter build path, Anonymous session-header seam, Flutter protocol/runtime suite including malformed JSON handling and unsupported translation language HTTP 400 pass-through, localization, integrated source upload, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, real DSH auth-bridge smoke.
+- All live Anonymous probes and all APK/NDK/signing/packaging/hash/upload/release steps SKIPPED. Only artifact: integrated source `16738830477`, size 657,947,817 bytes, digest `sha256:44c63355e57a68122fb7ecc88c74d4a2bb5675fb32a03743a7ee34a52e21cadc`; no APK.
+- This SHA predates the inline `conversation_detail_metadata` assignment and its tests; the subsequent run `49260166394` exposed the nonexistent `_limitsSnapshot` setter and failed. That defect is fixed in `0137b511`; fresh validation is run `49261509818` on SHA `ae131326a963bc61363fa370ef24538593340510`, currently active.
