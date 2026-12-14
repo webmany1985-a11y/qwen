@@ -230,6 +230,23 @@ void main() {
       }
     });
 
+    test('unsupported translation language preserves upstream HTTP 400', () async {
+      final client = ChatGptAnonClient(client: MockClient((request) async =>
+        http.Response(jsonEncode({'detail': 'Invalid target language'}), 400),
+      ));
+      try {
+        await expectLater(
+          client.translate(deviceId: deviceId, text: 'hello', targetLanguageCode: 'en-GB'),
+          throwsA(isA<ChatGptAnonHttpException>()
+            .having((error) => error.status, 'status', 400)
+            .having((error) => error.code, 'code', 'invalid_request')
+            .having((error) => error.detail, 'detail', contains('Invalid target language'))),
+        );
+      } finally {
+        client.close();
+      }
+    });
+
     test('translation rejects empty text locally before any upstream request', () async {
       var calls = 0;
       final client = ChatGptAnonClient(client: MockClient((request) async {
