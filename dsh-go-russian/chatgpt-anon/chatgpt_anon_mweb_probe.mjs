@@ -147,6 +147,9 @@ async function main() {
       conduit_token_present: typeof conversationPrepareData?.conduit_token === 'string'
         && conversationPrepareData.conduit_token.length > 0,
       body_length: conversationPrepareText.length,
+      safe_error_text: conversationPrepareText.trim().length <= 120
+        && /^[A-Za-z0-9 _:-]+$/.test(conversationPrepareText.trim())
+        ? conversationPrepareText.trim() : null,
       error_code: typeof conversationPrepareData?.error?.code === 'string'
         ? conversationPrepareData.error.code : null,
     }));
