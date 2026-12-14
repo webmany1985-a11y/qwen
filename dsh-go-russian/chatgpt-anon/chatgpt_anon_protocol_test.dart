@@ -392,6 +392,26 @@ void main() {
       );
     });
 
+    test('OpenAI models endpoint includes reference capability metadata', () {
+      final model = ChatGptAnonModel.fromJson({
+        'slug': 'gpt-test',
+        'title': 'GPT Test',
+        'reasoning_type': 'reasoning',
+        'enabled_tools': ['web_search'],
+        'enable_infer': false,
+        'reason': 'unsupported_model',
+        'context_window': 128000,
+      })!;
+      final response = ChatGptAnonProtocol.modelsResponse([model]);
+      final item = (response['data'] as List).single as Map;
+      expect(item['id'], 'gpt-test');
+      expect(item['reasoning_type'], 'reasoning');
+      expect(item['enabled_tools'], ['web_search']);
+      expect(item['enabled_for_inference'], isFalse);
+      expect(item['unavailable_reason'], 'unsupported_model');
+      expect(item['context_window'], 128000);
+    });
+
     test('delta applier appends, replaces, truncates and removes', () {
       final applier = ChatGptAnonDeltaApplier();
       applier.apply({'o': 'replace', 'p': '/message/content/parts/0', 'v': 'Hello'});
