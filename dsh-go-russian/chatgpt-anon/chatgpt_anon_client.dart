@@ -238,7 +238,7 @@ class ChatGptAnonClient {
             401 => 'unauthorized',
             403 => 'forbidden_or_ineligible',
             429 => 'rate_limited',
-            422 => 'invalid_request',
+            400 || 422 => 'invalid_request',
             >= 500 => 'server_error',
             _ => 'http_error',
           };
