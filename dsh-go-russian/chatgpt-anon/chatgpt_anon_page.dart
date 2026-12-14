@@ -64,7 +64,19 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
             ListTile(
               dense: true,
               title: Text(model.name),
-              subtitle: Text(model.id),
+              subtitle: Text(
+                [
+                  model.id,
+                  if (model.reasoningType != null && model.reasoningType!.isNotEmpty)
+                    'Reasoning: ${model.reasoningType}',
+                  if (model.enabledTools.isNotEmpty)
+                    'Tools: ${model.enabledTools.join(', ')}',
+                  if (model.enabledForInference == false)
+                    'Unavailable: ${model.unavailableReason ?? 'not enabled'}',
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               trailing: model.contextWindow == null ? null : Text(model.contextWindow.toString()),
             ),
           if (runtime.limitsSnapshot case final limits?) ...[
