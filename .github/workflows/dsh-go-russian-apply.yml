@@ -482,6 +482,34 @@ jobs:
         with:
           gradle-version: 9.3.1
 
+      - name: Configure resilient Maven mirrors before Android source compilation
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          init_dir="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+          mkdir -p "$init_dir"
+          cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { url = uri("https://maven.google.com") }
+                  maven { url = uri("https://dl.google.com/dl/android/maven2") }
+                  gradlePluginPortal()
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+              }
+          }
+          GRADLE
+          echo "GRADLE_PRECOMPILE_MAVEN_MIRRORS_CONFIGURED"
+          cat "$init_dir/00-dsh-maven-mirrors.gradle"
+
       - name: Compile Android Kotlin sources (no APK packaging)
         working-directory: upstream/app/android
         shell: bash
@@ -779,8 +807,8 @@ jobs:
           chmod 600 app/release-key.p12 key.properties
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
-      - name: Configure resilient Maven repositories for every Gradle build
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+      - name: Configure resilient Maven repositories for release APK Gradle build
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         shell: bash
         run: |
           set -euo pipefail
