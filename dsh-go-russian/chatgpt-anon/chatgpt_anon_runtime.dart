@@ -28,6 +28,7 @@ class _ChatGptAnonSessionState {
   String? conversationId;
   String? parentMessageId;
   bool busy = false;
+  bool restored = false;
 }
 
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
@@ -408,6 +409,63 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
   }
 
+  String _sessionStorageKey(String deviceId, String sessionId) =>
+      'chatgpt_anon_session:$deviceId:${base64Url.encode(utf8.encode(sessionId))}';
+
+  Future<void> _restoreSessionState(
+    _ChatGptAnonSessionState state,
+    String? sessionId,
+    String deviceId,
+  ) async {
+    if (state.restored) return;
+    state.restored = true;
+    if (sessionId == null || sessionId.isEmpty) return;
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final raw = preferences.getString(_sessionStorageKey(deviceId, sessionId));
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded['version'] != 1) return;
+      final conversationId = decoded['conversation_id'];
+      final parentMessageId = decoded['parent_message_id'];
+      if (conversationId is String && conversationId.isNotEmpty &&
+          parentMessageId is String && parentMessageId.isNotEmpty) {
+        state.conversationId = conversationId;
+        state.parentMessageId = parentMessageId;
+      }
+    } catch (_) {
+      // A damaged or unavailable local cursor must not prevent a new chat.
+      // It is intentionally not paired with a different device id.
+    }
+  }
+
+  Future<void> _persistSessionState(
+    _ChatGptAnonSessionState state,
+    String? sessionId,
+    String deviceId,
+  ) async {
+    if (sessionId == null || sessionId.isEmpty) return;
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final key = _sessionStorageKey(deviceId, sessionId);
+      final conversationId = state.conversationId;
+      final parentMessageId = state.parentMessageId;
+      if (conversationId == null || conversationId.isEmpty ||
+          parentMessageId == null || parentMessageId.isEmpty) {
+        await preferences.remove(key);
+        return;
+      }
+      await preferences.setString(key, jsonEncode({
+        'version': 1,
+        'conversation_id': conversationId,
+        'parent_message_id': parentMessageId,
+      }));
+    } catch (_) {
+      // Persistence is best-effort; a local storage failure must not turn a
+      // successfully completed upstream answer into a failed chat request.
+    }
+  }
+
   _ChatGptAnonSessionState? _sessionFor(String? rawId) {
     if (rawId == null || rawId.isEmpty || rawId.length > 128 || RegExp(r'[\r\n\0]').hasMatch(rawId)) return null;
     final existing = _sessions.remove(rawId);
@@ -478,12 +536,18 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return;
     }
 
-    final session = _sessionFor(request.headers.value('x-deepseek-harness-session-id'));
+    final rawSessionId = request.headers.value('x-deepseek-harness-session-id');
+    final session = _sessionFor(rawSessionId);
     if (session?.busy == true) {
       await _sendJson(response, HttpStatus.conflict, {'error': {'message': 'A request is already active for this DSH conversation.'}});
       return;
     }
-    if (session != null) session.busy = true;
+    if (session != null) {
+      // Set busy before awaiting storage so two concurrent requests cannot
+      // both restore and advance the same upstream cursor.
+      session.busy = true;
+      await _restoreSessionState(session, rawSessionId, deviceId);
+    }
     // Keep the last confirmed upstream cursor until the new turn completes.
     // The reference session implementation rolls back all staged state on
     // failure; dropping these IDs here would silently fork the next DSH turn.
@@ -548,6 +612,13 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         }
       }
       if (output.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'ChatGPT anonymous returned no assistant text');
+      if (session != null) {
+        if (session.conversationId == null || session.parentMessageId == null) {
+          session.conversationId = null;
+          session.parentMessageId = null;
+        }
+        await _persistSessionState(session, rawSessionId, deviceId);
+      }
       if (streamMode) {
         response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: const {}, finishReason: 'stop')));
         response.write('data: [DONE]\n\n');
@@ -555,10 +626,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         responseStarted = true;
       } else {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output));
-      }
-      if (session != null && (session.conversationId == null || session.parentMessageId == null)) {
-        session.conversationId = null;
-        session.parentMessageId = null;
       }
       _hasSuccessfulTurn = true;
       _hasGenerationError = false;
