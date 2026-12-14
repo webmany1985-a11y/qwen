@@ -63,6 +63,7 @@ class ChatGptAnonTextDelta {
     this.assistantMessageId,
     this.limitsSnapshot,
     this.citations,
+    this.finishReason,
   });
   final String text;
   final bool isReset;
@@ -72,6 +73,7 @@ class ChatGptAnonTextDelta {
   final String? assistantMessageId;
   final Map<String, dynamic>? limitsSnapshot;
   final List<ChatGptAnonCitation>? citations;
+  final String? finishReason;
 }
 
 class ChatGptAnonProtocol {
@@ -369,17 +371,51 @@ class ChatGptAnonProtocol {
     ],
   };
 
-  static Map<String, Object?> completion({required String id, required String model, required String text}) => {
+  static Map<String, Object?> completion({
+    required String id,
+    required String model,
+    required String text,
+    String finishReason = 'stop',
+  }) => {
     'id': id,
     'object': 'chat.completion',
     'created': DateTime.now().millisecondsSinceEpoch ~/ 1000,
     'model': model,
     'choices': [
-      {'index': 0, 'message': {'role': 'assistant', 'content': text}, 'finish_reason': 'stop'},
+      {'index': 0, 'message': {'role': 'assistant', 'content': text}, 'finish_reason': finishReason},
     ],
   };
 
   static String sseFrame(Object? data) => 'data: ' + jsonEncode(data) + '\n\n';
+
+  static String? extractFinishReason(Map<String, dynamic> document) {
+    final message = document['message'];
+    if (message is! Map) return null;
+    final metadata = message['metadata'];
+    if (metadata is Map) {
+      final details = metadata['finish_details'];
+      if (details is Map && details['type'] is String) {
+        return _openAiFinishReason(details['type'] as String);
+      }
+    }
+    final status = message['status'];
+    return status is String ? _openAiFinishReason(status) : null;
+  }
+
+  static String _openAiFinishReason(String upstream) {
+    switch (upstream) {
+      case 'max_tokens':
+      case 'length':
+        return 'length';
+      case 'content_filter':
+      case 'safety':
+        return 'content_filter';
+      case 'tool_calls':
+        return 'tool_calls';
+      default:
+        return 'stop';
+    }
+  }
 
   static String stripPuaMarkers(String text) {
     final structured = RegExp(r'\uE200([^\uE202]*)\uE202([\s\S]*?)\uE201');
