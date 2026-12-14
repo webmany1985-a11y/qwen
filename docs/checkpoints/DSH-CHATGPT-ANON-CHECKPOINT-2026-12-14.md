@@ -307,3 +307,18 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Prepare response: HTTP 200, `cf_mitigated=none`, JSON, keys `conduit_token,status`, `conduit_token_present=true`. The conduit token was not logged or persisted.
 - Confirmed: direct Anonymous conversation-prepare handshake is reachable without challenge values. Not confirmed: whether the final conversation endpoint accepts a request without PoW/Turnstile, and no inference/streaming has been tested.
 - Latest branch HEAD before this documentation update: `f300e0654ea3310f0d829ca6440bbf5486653bf0`. Existing MWeb probes `49244843683` and `49244933785` and Sentinel-required-flags probe `49244757934` remain in progress; their results are still unknown. Do not send a prompt until required challenge flags and MWeb results are reviewed.
+
+
+## Checkpoint update — MWeb and direct Anonymous diagnostics (2026-12-14)
+
+**Active goal remains:** ChatGPT Anonymous in the ordinary DSH chat. WebView rejected; SIWC/OAuth inactive. Continue only under `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`.
+
+- Stage A/B remain confirmed on SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`, runtime-only CI `49242585177` SUCCESS. The active runtime uses direct `ChatGptAnonClient`; ChatGPT-specific WebView transport is removed. App source blobs for client/runtime/installer remain identical to that baseline at the latest comparison.
+- Direct Sentinel: HTTP 200, persona `chatgpt-noauth`, `force_login=true`, PoW/Turnstile/`so` all required. Direct no-message conduit prepare: HTTP 200 with conduit token. Guarded direct generation run `49246151263` skipped before prompt.
+- MWeb requirements prepare/finalize: HTTP 200, but PoW/Turnstile/`so` required and `force_login=true`. MWeb conversation prepare with `clientContextualInfo` omitted: HTTP 200 with conduit token. With a DSH/native object in that field: HTTP 400 `Invalid clientContextualInfo`. No browser-like values should be fabricated.
+- MWeb updates no-prompt request after a same-session no-message prepare returned HTTP 409 with empty body. This does not establish valid-prompt behavior. No prompt was sent. Guarded MWeb run `49246545057` skipped at the server gate; no generation.
+- Corrected MWeb probe regex syntax error and strengthened gate; failure evidence is in runs `49246437466` and `49246463177`, corrected run `49246545057` passed. No source runtime code was changed.
+- Latest checked branch head before this checkpoint append: `ba9bea7026b03e11e36e8fc29bbd3568dcfcb199`; subsequent plan/progress/README commits are documentation only. No APK packaging or device operation.
+- Older runtime-only CI runs `49244757934`, `49244843683`, `49244933785`, `49245246102` were still active at later build/test stages; check their terminal status before using results.
+
+**Next action:** continue Stage C research for a direct Anonymous route that the server permits without browser impersonation or solving required challenges. Do not send any prompt while `force_login=true` or any challenge is required. Keep the existing Flutter direct client unchanged until a valid upstream flow is demonstrated.
