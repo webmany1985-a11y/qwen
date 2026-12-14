@@ -517,3 +517,12 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Отдельно: неутверждённый WebView APK artifact `16725788201`, run `49227665600`, SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`, digest `sha256:99f6dbe2bb816efc63cb05760dff9667be361b8db3d136d1d96283121d51e344`. Не использовать, не распространять, не устанавливать как рабочую сборку.
 
 **Следующий шаг:** завершить run `49244757934`; по boolean-результатам определить обязательность PoW/Turnstile/so. Затем исследовать прямой HTTP conversation prepare на новом Anonymous endpoint без challenge-solving, browser impersonation, proxy rotation или фальшивых client signals. Не отправлять conversation prompt до подтверждения, что prerequisites могут быть выполнены честным DSH-клиентом.
+
+
+## 2026-12-14 — Direct conduit prepare accepted without challenge data
+
+- Isolated workflow `49245032160`, source SHA `a9597355dfa97a815051ed4b1f73c4f9bdafebec`, completed SUCCESS: https://github.com/webmany1985-a11y/qwen/actions/runs/49245032160.
+- The probe performed a public landing GET (HTTP 200, build ID present), then exactly one no-message `POST /backend-anon/f/conversation/prepare` using DSH User-Agent, DSH UUID and current build ID. No Sentinel, PoW, Turnstile, cookies, browser fingerprint, proxy, prompt, or conversation request was sent.
+- Prepare returned HTTP 200, `cf_mitigated=none`, JSON content type, response keys `conduit_token,status`, and `conduit_token_present=true`. The conduit token itself was not logged or persisted.
+- Confirmed: the direct Anonymous conduit-prepare handshake is reachable over plain HTTP with DSH identity and no challenge values. Not confirmed: the final conversation endpoint; the requirements token/PoW/Turnstile prerequisites; successful inference or streaming.
+- Next: wait for exact challenge requirement flags from run `49244757934` and the direct MWeb requirements probe from run `49244843683`. Then determine whether any direct conversation route can proceed without challenge solving or browser identity. No generation prompt until that is established.
