@@ -3312,3 +3312,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Confirmed SUCCESS: Kotlin compile, Node regressions, unified provider diagnostics, Anonymous session-header seam, Flutter protocol/runtime suite (including malformed JSON diagnostic test), localization, integrated source upload, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, host DSH install and real auth-bridge smoke.
 - All live Anonymous probes and all APK/NDK/signing/packaging/hash/upload/release steps SKIPPED. Only artifact: integrated source `16737418911`, size 657,946,388 bytes, digest `sha256:8d4ecc2838849025f70e4ee4a37695a4de0d725a2b23627901ffc6420708f0bd`; no APK.
 - This SHA validates bounded JSON diagnostics but predates HTTP 400 preservation and inline conversation-detail quota metadata. Run `49259154178` on SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` covers HTTP 400 mapping; run `49260166394` on SHA `7da89619db6fa6a444272b5c2a153238e6509641` covers inline quota metadata. Both were still in progress at last poll.
+
+
+
+## 2026-12-14 — Self-contained continuation checkpoint created
+
+- Created `docs/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md` as a self-contained recovery point with current objective, active plan constraints, repo/branch/HEAD, changed paths, source blob SHAs, implemented features, CI run IDs and exact SHAs, upstream evidence, open blockers and next steps.
+- Checkpoint commit: `d753a491a8acff51ec1dba33e41640b46753a48b`; file blob `c2a8ac812c60c44f4ae0fe438dd53881bac89adc`; readback verified (11,759 bytes; includes first-message handoff text).
+- Checkpoint records branch HEAD before checkpoint commit as `77d9dad6bf2de823f335779fb3144bfeee6606bd`; current branch HEAD after checkpoint is the checkpoint commit above.
+- Active CI at checkpoint: `49259154178` / SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` at ARM64 runtime build; `49260166394` / SHA `7da89619db6fa6a444272b5c2a153238e6509641` at Android Kotlin compile. Continue polling; do not treat as terminal until exact run status confirms.
