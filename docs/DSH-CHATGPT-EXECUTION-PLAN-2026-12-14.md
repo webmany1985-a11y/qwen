@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.6  
+**Версия:** 2.7  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -273,3 +273,10 @@
 - Corrected model availability uses `versions.enabled/slugs`; current live enabled slugs are `gpt-6` and `auto`. The top-level `enable_infer=false` flag is retained as raw metadata and is not used as a model-picker gate.
 - Runtime-only runs `49249201591`, `49249361374`, `49249469368` and the latest run for commit `e1a5809` were still in progress at Android Gradle compile when last checked. Run `49248895940` failed before compilation due Maven Central 429. Do not claim the corrected source tests passed until a terminal SUCCESS on a SHA containing the client/test/runtime commits.
 - No real ChatGPT answer, no APK, no device changes. Current confirmed blocker remains upstream Anonymous access: legacy routes return 403 unusual activity; new `backend-anon/f` and MWeb requirements say force login and require PoW/Turnstile/`so`. This is not a proven chat-quota exhaustion.
+
+
+## 2026-12-14 — Unapproved WebView build artifact identified
+
+- Earlier unapproved workflow run `49227665600` completed SUCCESS on SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`, which contains the rejected WebView transport. It produced artifact `16725788201` (`dsh-go-1.4.1-russian-arm64-apk`, 228,104,388 bytes) and integrated source artifact `16724325942`. These artifacts are **not approved**, are not Anonymous-only, and must not be installed, distributed, or described as the current working APK.
+- The last earlier APK run `49169473065` predates the WebView transport and also predates the current direct Anonymous work; it is not the current build.
+- No approved APK has been packaged from the current Anonymous-only source. Keep packaging disabled until the direct Anonymous transport and runtime tests are verified.
