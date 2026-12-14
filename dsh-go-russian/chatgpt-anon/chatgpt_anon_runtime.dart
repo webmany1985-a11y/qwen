@@ -17,6 +17,13 @@ import 'chatgpt_anon_protocol.dart';
 
 typedef ChatGptAnonClientFactory = ChatGptAnonClient Function();
 
+/// Do not overwrite a valid owner-selected new-chat default after Anonymous
+/// has been initialized once. Reapply only for first setup or a stale selection.
+bool shouldPreserveChatGptAnonDefault({
+  required bool previouslyInitialized,
+  required bool currentSelectionValid,
+}) => previouslyInitialized && currentSelectionValid;
+
 class _ChatGptAnonSessionState {
   String? conversationId;
   String? parentMessageId;
@@ -192,29 +199,34 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Makes Anonymous the new-chat default once, but only after DSH's live
-  /// model catalog confirms that the just-registered local route is selectable.
-  /// A later user choice is never overwritten on subsequent app launches.
+  /// Applies Anonymous as the new-chat default on first successful setup.
+  /// Once initialized, a valid later selection made by the owner is preserved.
   Future<bool> _ensurePrimaryModel(String routeId) async {
     try {
-      // Anonymous is the ChatGPT route replacement, not a one-time suggestion.
-      // Re-assert it after each local-engine restore so the normal DSH new-chat
-      // path keeps using this provider instead of the native ChatGPT route.
       final preferences = await SharedPreferences.getInstance();
       _ref.invalidate(modelCatalogProvider);
       final catalog = await _ref.read(modelCatalogProvider.future);
       if (catalog == null) return false;
       final candidates = catalog.models.where((model) => model.provider == routeId).toList();
       if (candidates.isEmpty) return false;
+
+      final settings = await _ref.read(engineSettingsProvider.future);
+      if (settings == null || !canEditDefaultModel(settings)) return false;
+      final initialized = preferences.getBool('chatgpt_anon_primary_route_selected') == true;
+      final currentSelection = defaultModelSelection(settings);
+      if (shouldPreserveChatGptAnonDefault(
+        previouslyInitialized: initialized,
+        currentSelectionValid: isValidModelSelection(catalog, currentSelection),
+      )) {
+        return true;
+      }
+
       final model = candidates.where((entry) => entry.id == 'auto').firstOrNull ?? candidates.first;
       final selection = ModelSelection(
         provider: model.provider,
         model: model.id,
         reasoningEffort: startingEffort(model),
       );
-
-      final settings = await _ref.read(engineSettingsProvider.future);
-      if (settings == null || !canEditDefaultModel(settings)) return false;
       final editor = _ref.read(engineSettingsProvider.notifier).edit(settings);
       if (!editor.active) return false;
       final ok = await editor.write(
