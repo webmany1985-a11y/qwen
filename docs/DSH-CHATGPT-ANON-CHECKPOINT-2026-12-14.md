@@ -350,3 +350,12 @@ Append this triage to progress, trigger fresh anon-reference-transport-ci on the
 - Final workflow blob: c8413abc35853a852ec0132f22123627fb89591c.
 - Run 49279883629 on SHA 2e0ae5b46cb157c3059d7c1242d7a797324e08ec includes the earlier version with both project and buildscript mirrors; it was still in Android Kotlin compile at last poll. It cannot validate the final workflow file.
 - Ledger note: 14fccf158daaefc887a3c908d5e69582b997e738. Next append a progress marker and trigger a new exact-HEAD run; inspect Flutter tests and whether Kotlin 1.8.22 resolves through buildscript mirrors.
+
+
+
+## Checkpoint update — quota rotation boundary
+
+- Reference lordmacu session.dart rotateDevice() changes the device UUID after hourly quota cap and clears its conversation cursor; reset() calls rotateDevice() and clears local history. This is a quota-bucket rotation behavior, not merely a conversation reset.
+- DSH does not rotate device IDs or reset quota. A new DSH session ID starts a fresh conversation cursor while retaining the same persisted DSH device identity and upstream quota accounting.
+- README note commit d799a1e8c42d2b40e22be394280c2b85f6849beb; ledger append e5d4bec3f408dab03811325a061861d2e718b46e.
+- The current exact source/workflow CI run is 49280381909 on SHA f9269651f7a9d094a2a2070482c949a4a3bebffc. README/ledger/checkpoint-only commits after that SHA do not change compiled source or workflow; report CI evidence against f9269651 exactly.
