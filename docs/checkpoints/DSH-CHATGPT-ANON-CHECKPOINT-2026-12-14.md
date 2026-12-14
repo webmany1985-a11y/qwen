@@ -237,3 +237,11 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Run `49214643160` / job `151402113189` / SHA `3928df8c78c7515c921d2a1de110ed66b884d503` failed before compilation: Maven Central HTTP 429 for `org.gradle.kotlin.kotlin-dsl:6.4.2` marker POM after Google Maven returned resource missing.
 - This is external dependency resolution, not a source diagnostic. Flutter runtime tests were skipped; loopback race fix remains unverified.
 - Retry once after rate-limit window; if 429 repeats, separate tests-only validation from the Android Gradle compile.
+
+
+## 2026-12-14 — Owner correction: continue Anonymous, do not use WebView
+
+- Owner explicitly corrected the assistant: WebView was never approved; do not use it. Continue the existing ChatGPT Anonymous route. This is the active direction and overrides assistant-authored WebView migration claims and any contrary interpretation in earlier notes.
+- The approved scope remains Anonymous in the ordinary DSH chat composer/runtime. Continue technical research and implementation of Anonymous alternatives; do not replace the goal with WebView, SIWC, Codex, or another provider. SIWC is inactive per the owner-approved Anonymous checkpoint.
+- The assistant incorrectly appended WebView-positive notes and triggered diagnostic APK workflow run `49227665600` on SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`. This was not an owner-approved source decision. No source code was changed by these documentation commits. The run cannot be cancelled with the available GitHub tools; if it produces an artifact, do not distribute or install it as an approved build. This is a process error, not project progress.
+- Do not use the resulting WebView APK as the working build. Return to code audit of `chatgpt_anon_client.dart`, `chatgpt_anon_runtime.dart`, and the existing direct Anonymous transport; identify and test alternative Anonymous routes without challenge spoofing or fabricated attestation. Do not repeat the same failed legacy request unchanged.
