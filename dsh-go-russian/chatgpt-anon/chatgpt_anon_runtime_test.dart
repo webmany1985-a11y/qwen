@@ -549,6 +549,42 @@ void main() {
     }
   });
 
+  test('truncated upstream stream is not reported as a completed turn', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final frame = {
+        'o': 'replace', 'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'content': {'parts': ['partial']},
+        },
+      };
+      return http.Response('data: ${jsonEncode(frame)}\n\n', 200,
+          headers: {'content-type': 'text/event-stream'});
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+      };
+      final buffered = await harness.localClient.post(uri, headers: headers, body: jsonEncode(_chatBody()));
+      expect(buffered.statusCode, HttpStatus.badGateway);
+      expect(buffered.body, contains('incomplete_sse'));
+      final streamed = await harness.localClient.post(uri, headers: headers,
+          body: jsonEncode({..._chatBody(), 'stream': true}));
+      expect(streamed.body, contains('partial'));
+      expect(streamed.body, contains('incomplete_sse'));
+      expect(streamed.body, isNot(contains('data: [DONE]')));
+      expect(streamed.body, isNot(contains('"finish_reason":"stop"')));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('streamed JSON mode buffers raw text and emits only extracted JSON', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {

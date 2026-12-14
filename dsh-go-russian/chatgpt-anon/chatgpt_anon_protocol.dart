@@ -543,6 +543,10 @@ class ChatGptAnonProtocol {
         yield ChatGptAnonFrame(event, data);
         event = null;
       }
+      // EOF is not proof of a completed turn: the connection may have been
+      // interrupted after a partial answer. Only the explicit marker above
+      // allows the bridge to report a successful completion.
+      throw const ChatGptAnonProtocolException('incomplete_sse', 'upstream stream ended without a completion marker');
     } on FormatException catch (error) {
       throw ChatGptAnonProtocolException('malformed_sse', error.toString());
     }

@@ -455,6 +455,14 @@ void main() {
       expect(frames.single.data, '{"text":"café"}');
     });
 
+    test('SSE reader rejects EOF without completion marker after partial data', () async {
+      final bytes = utf8.encode('data: {"text":"partial"}\n\n');
+      await expectLater(
+        ChatGptAnonProtocol.readSse(Stream.value(bytes)).toList(),
+        throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'incomplete_sse')),
+      );
+    });
+
     test('bounded request body preserves split UTF-8 and rejects oversized streams', () async {
       final bytes = utf8.encode('hello café');
       final decoded = await ChatGptAnonProtocol.readBoundedUtf8(

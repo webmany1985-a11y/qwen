@@ -871,7 +871,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (streamMode && responseStarted) {
         try {
           response.write(ChatGptAnonProtocol.sseFrame({'error': {'message': _describeError(error)}}));
-          response.write('data: [DONE]\n\n');
+          // Do not emit the success terminator after a partial-stream error.
           await response.close();
         } catch (_) {}
       } else if (!responseStarted) {
