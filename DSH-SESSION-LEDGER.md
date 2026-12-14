@@ -3280,3 +3280,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49257770426`, SHA `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`: step 17 Kotlin compile SUCCESS; step 25 session-header seam SUCCESS; step 26 ChatGPT Anonymous Flutter protocol/runtime suite SUCCESS. It additionally includes the limits UI for `model_limits` and `blocked_features`. At poll, integrated source upload was in progress; ARM64 runtime build and auth smoke were pending. Run not yet terminal.
 - Neither SHA includes the later malformed JSON diagnostics and HTTP 400 translation pass-through changes. Those are in run `49258369390` / SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671` (still compiling at last poll) and run `49259154178` / SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b` (setup/compile pending at last poll).
 - These step-level successes are direct evidence that translation, session restoration, alias gating, rollback and limits UI tests compile and pass on their exact SHAs. They are not yet full-workflow terminal successes and do not validate real upstream inference.
+
+
+
+## 2026-12-14 — Reference transport runtime CI runs 492576 and 492577 terminal SUCCESS
+
+- Run `49257632936`, job `151543225061`, SHA `67c51747f08568abe0a780b9b13e607b8e34850f`, completed terminal SUCCESS at 2026-12-14T09:57:28Z. Confirmed Kotlin compile, Anonymous session-header seam, Flutter protocol/runtime suite, localization, integrated source upload, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, and real DSH auth-bridge smoke all SUCCESS. This SHA includes translation client/local route, separate utility ID, persisted session cursor and restart test, model aliases and live-catalogue gating, plus failed partial-stream cursor rollback regression.
+- Run `49257770426`, job `151543695122`, SHA `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`, completed terminal SUCCESS at 2026-12-14T09:57:57Z. Same source/runtime checks SUCCESS, including Flutter protocol/runtime suite and limits UI parity for per-model caps and blocked features.
+- Both runs explicitly SKIPPED all Anonymous live probes, NDK, signing, APK packaging, APK runtime tests, hash/signing, upload and release publication. Each produced only the integrated source artifact:
+  - Run 492576: artifact `16737651078`, size 657,943,993 bytes, digest `sha256:23714efcbeea29b6a02dd95873b7626d23454a297999113ea8dec559c540446a`.
+  - Run 492577: artifact `16737916028`, size 657,945,773 bytes, digest `sha256:a540a238af78ebe243bc20158264182f2e87365077e2147309e4fe792c649f93`.
+- These are full workflow terminal successes on their exact SHAs, but predate later HTTP 400/malformed JSON fixes and the inline `conversation_detail_metadata` quota propagation. Those later changes need their own exact-SHA run. They do not prove real Anonymous generation.
