@@ -416,3 +416,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - The latest successful runtime-only run `49214643160` verified Android Kotlin compilation, ChatGPT session seam tests, bridge protocol/integration compile tests, ARM64 runtime build and real DSH auth-bridge smoke. It deliberately skipped APK packaging and live ChatGPT generation.
 - The previous diagnostic APK from run `49169473065` predates the guest-WebView transport and is not the current integration build.
 - This commit triggers a fresh `[diagnostic-apk]` build from the current source. Artifact availability, APK hash and packaging result must be read from the resulting workflow run; successful packaging alone does not prove live ChatGPT generation.
+
+
+## 2026-12-14 — Owner correction: continue Anonymous, do not use WebView
+
+- Owner explicitly corrected the assistant: WebView was never approved; do not use it. Continue the existing ChatGPT Anonymous route. This is the active direction and overrides assistant-authored WebView migration claims and any contrary interpretation in earlier notes.
+- The approved scope remains Anonymous in the ordinary DSH chat composer/runtime. Continue technical research and implementation of Anonymous alternatives; do not replace the goal with WebView, SIWC, Codex, or another provider. SIWC is inactive per the owner-approved Anonymous checkpoint.
+- The assistant incorrectly appended WebView-positive notes and triggered diagnostic APK workflow run `49227665600` on SHA `42d8a4ddd23e0bbfe2567b6faf5066a8372504a5`. This was not an owner-approved source decision. No source code was changed by these documentation commits. The run cannot be cancelled with the available GitHub tools; if it produces an artifact, do not distribute or install it as an approved build. This is a process error, not project progress.
+- Do not use the resulting WebView APK as the working build. Return to code audit of `chatgpt_anon_client.dart`, `chatgpt_anon_runtime.dart`, and the existing direct Anonymous transport; identify and test alternative Anonymous routes without challenge spoofing or fabricated attestation. Do not repeat the same failed legacy request unchanged.
