@@ -58,7 +58,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   Map<String, dynamic>? _limits;
   bool _active = false;
   bool _starting = false;
-  bool _restoring = false;
   Future<void>? _restoreInFlight;
   bool _providerEnabled = false;
   bool _hasSuccessfulTurn = false;
@@ -262,7 +261,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
 
   Future<void> _restoreIfConfiguredImpl() async {
     if (_starting) return;
-    _restoring = true;
     try {
       final backend = _ref.read(providerBackendProvider);
       if (backend == null || !backend.isLocal) {
@@ -284,7 +282,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       _error = 'Не удалось восстановить ChatGPT Anonymous: ' + _describeError(error);
       notifyListeners();
     } finally {
-      _restoring = false;
       notifyListeners();
     }
   }
