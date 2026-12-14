@@ -769,3 +769,13 @@ Triggering a new exact-HEAD run with `anon-reference-transport-ci`; verify the m
 The prior CI fix only enabled the existing mirror step that runs after Android source compilation; that was too late. Re-read the exact workflow order and confirmed compile step 17 executes before the release-APK mirror step 43. Added a precompile Gradle init script immediately after Gradle setup and before `:app:compileArm64DebugKotlin`. It injects Aliyun Google/Central/Gradle Plugin mirrors, Google Maven storage mirror, direct Google Maven and Gradle Plugin Portal into pluginManagement and dependencyResolutionManagement. The later mirror step is again limited to release APK builds and excluded from Anonymous CI. Workflow commit: `ee8a4c01de1960fd4f5ef5a8fcaa0a2736b84905`.
 
 The previous mirror-only run failed because the mirrors were configured too late; this change addresses the actual ordering defect. New exact-HEAD CI run will verify the precompile step runs before Gradle and the plugin resolves without Maven Central 429.
+
+
+
+## 2026-12-14 — Exact-HEAD validation requested for session/probe identity regression
+
+The latest branch HEAD adds a runtime test proving that `refreshLimits()` uses the persistent chat device ID, while the model catalogue uses the dedicated reference probe ID. This is the intended reference split: the client-level probe ID is shared for catalogue/translation; each chat session's device ID is used for generation and session limits. Test commit: `d55cb9aa74eb1636bcdf4a676f6a1a3c1a7886f4`.
+
+The previous exact run `49262554123` on `aff4fb3721de3f00f010f0599420a7f636e82819` completed SUCCESS. It passed the precompile Maven mirror setup, Android Kotlin compile, Anonymous session-header seam, Flutter protocol/runtime suite (41 tests, including translation, model alias gating, session restoration and rollback), 131 related Flutter tests, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, and real DSH auth-bridge smoke. Only the integrated source artifact was uploaded; APK/NDK/signing/package/release steps were skipped. This run predates the new limits-identity regression test.
+
+This update carries `anon-reference-transport-ci` to request a new exact-HEAD run. APK packaging remains excluded.
