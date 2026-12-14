@@ -359,3 +359,13 @@ Append this triage to progress, trigger fresh anon-reference-transport-ci on the
 - DSH does not rotate device IDs or reset quota. A new DSH session ID starts a fresh conversation cursor while retaining the same persisted DSH device identity and upstream quota accounting.
 - README note commit d799a1e8c42d2b40e22be394280c2b85f6849beb; ledger append e5d4bec3f408dab03811325a061861d2e718b46e.
 - The current exact source/workflow CI run is 49280381909 on SHA f9269651f7a9d094a2a2070482c949a4a3bebffc. README/ledger/checkpoint-only commits after that SHA do not change compiled source or workflow; report CI evidence against f9269651 exactly.
+
+
+
+## Checkpoint update — model catalogue and history metadata
+
+- Authenticated GET /v1/models now includes reasoning_type, enabled_tools, enabled_for_inference, unavailable_reason and context_window for each model, in addition to the OpenAI list envelope.
+- Restored assistant history entries now preserve model slug and normalized finish reason alongside citations.
+- Commits: models response c28805d075c5592e5fb71b17701f5f9b9a2f0556; models test 4d88560e948f04f44c766ee36d6cb204323309da; history metadata 14b62d29661dc52d7776052bab2ca556984db217; history test e112f70bd9f08df3cf4816c5c186bad3fbe3ae55; README 0891dc39e41d72f102feebba8857b7a51e51781e.
+- Source blobs: protocol models/history updates 8c9296e24d4ded5c937fecc17359869f628eb862; models regression 895354f8e10cf9b548f680d80b4889cf5f2e1101; history regression fb77d7db032e5c8b5fcf5993231da3edb2997d0c.
+- CI run 49280381909 on SHA f9269651f7a9d094a2a2070482c949a4a3bebffc was still in Kotlin compile at last poll; it predates these changes. New exact-HEAD run required after progress marker.
