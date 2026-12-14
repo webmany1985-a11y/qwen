@@ -278,9 +278,17 @@ class ChatGptAnonProtocol {
           final metadata = message['metadata'];
           final contentReferences = metadata is Map ? metadata['content_references'] : null;
           final citations = role == 'assistant' ? parseCitations(contentReferences) : const <ChatGptAnonCitation>[];
+          final modelSlug = metadata is Map && metadata['model_slug'] is String
+              ? metadata['model_slug'] as String
+              : null;
+          final finishReason = role == 'assistant'
+              ? extractFinishReason({'message': message})
+              : null;
           messages.add({
             'role': role,
             'content': text,
+            if (role == 'assistant' && modelSlug != null && modelSlug.isNotEmpty) 'model': modelSlug,
+            if (finishReason != null) 'finish_reason': finishReason,
             if (citations.isNotEmpty)
               'citations': [
                 for (final citation in citations)
