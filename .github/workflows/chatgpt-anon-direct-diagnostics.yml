@@ -164,3 +164,55 @@ jobs:
             safe_error_text:safe.length<=120&&/^[A-Za-z0-9 _:-]+$/.test(safe)?safe:null,
           }));
           NODE
+
+      - name: Validate MWeb update after prepare without a prompt
+        working-directory: dsh-go-russian/chatgpt-anon
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomUUID } from 'node:crypto';
+          const base='https://chatgpt.com', ua='DSH/1.4.1 (Android; Anonymous HTTP diagnostic)', did=randomUUID();
+          const landing=await fetch(base+'/',{headers:{accept:'text/html','user-agent':ua},signal:AbortSignal.timeout(15000)});
+          const html=await landing.text(), build=html.match(/data-build=["']([^"']+)["']/i)?.[1]??null;
+          if(!landing.ok||!build){console.log(JSON.stringify({stage:'mweb_update_after_prepare',skipped:'landing_unavailable',status:landing.status}));process.exit(0);}
+          const h={accept:'application/json','content-type':'application/json','user-agent':ua,'oai-device-id':did,'oai-client-version':build,'oai-language':'en-US'};
+          const rp=await fetch(base+'/unauth-mweb/sentinel/chat-requirements/prepare',{method:'POST',headers:h,body:JSON.stringify({p:null}),signal:AbortSignal.timeout(15000)});
+          const rd=await rp.json().catch(()=>null);
+          if(!rp.ok||typeof rd?.prepare_token!=='string'){console.log(JSON.stringify({stage:'mweb_update_after_prepare',skipped:'requirements_prepare_failed',status:rp.status}));process.exit(0);}
+          const rf=await fetch(base+'/unauth-mweb/sentinel/chat-requirements/finalize',{method:'POST',headers:h,body:JSON.stringify({prepare_token:rd.prepare_token}),signal:AbortSignal.timeout(15000)});
+          const fd=await rf.json().catch(()=>null);
+          if(!rf.ok||typeof fd?.token!=='string'){console.log(JSON.stringify({stage:'mweb_update_after_prepare',skipped:'requirements_finalize_failed',status:rf.status}));process.exit(0);}
+          const sid=randomUUID(), state={messages:[],parentMessageId:'client-created-root',userMessageCount:0};
+          const formHeaders={...h,accept:'*/*','content-type':'application/x-www-form-urlencoded;charset=UTF-8','oai-session-id':sid};
+          const prepForm=new URLSearchParams({
+            conversationRetryOwner:JSON.stringify({mode:'anonymous',sessionEpoch:null}),
+            conversationState:JSON.stringify(state),
+            timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
+            timezoneOffsetMinutes:String(new Date().getTimezoneOffset()),
+          });
+          const cp=await fetch(base+'/unauth-mweb/conversation/prepare?lightweight_authenticated=0',{method:'POST',headers:formHeaders,body:prepForm,signal:AbortSignal.timeout(15000)});
+          const cd=await cp.json().catch(()=>null);
+          if(!cp.ok||typeof cd?.conduit_token!=='string'){const t=await cp.text().catch(()=>'');console.log(JSON.stringify({stage:'mweb_update_after_prepare',skipped:'conversation_prepare_failed',status:cp.status,body_length:t.length}));process.exit(0);}
+          const updateForm=new URLSearchParams({
+            conversationState:JSON.stringify(state),
+            messageMetadata:'{}',
+            'oai-session-id':sid,
+            imageAttachments:'[]',
+            pendingImageUploads:'[]',
+            chatRequirementsToken:fd.token,
+          });
+          const update=await fetch(base+'/unauth-mweb/conversation/updates?lightweight_authenticated=0&operationId='+randomUUID(),{
+            method:'POST',
+            headers:{...formHeaders,accept:'text/vnd.openai.web-mobile-partial+html'},
+            body:updateForm,
+            signal:AbortSignal.timeout(15000),
+          });
+          const body=await update.text(), safe=body.trim();
+          console.log(JSON.stringify({
+            stage:'mweb_update_after_prepare_without_prompt',
+            status:update.status,
+            content_type:update.headers.get('content-type')??'none',
+            body_length:body.length,
+            safe_error_text:safe.length<=120&&/^[A-Za-z0-9 _:-]+$/.test(safe)?safe:null,
+          }));
+          NODE
