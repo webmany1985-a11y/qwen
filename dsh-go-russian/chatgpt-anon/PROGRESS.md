@@ -408,3 +408,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Exact external error: HTTP 429 Too Many Requests from `https://repo.maven.apache.org/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.4.2/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.4.2.pom`; Google Maven did not contain that plugin marker, and Maven Central rate-limited the fallback. No Dart/Kotlin source diagnostic was emitted.
 - This is an external dependency-resolution/rate-limit failure, not evidence against the startup-race fix. Steps 18–51 were skipped; the five loopback tests therefore remain unverified on the fix.
 - Prior CI run `49212213093` successfully compiled the unchanged Kotlin plugin; the latest changes are Dart runtime lifecycle code. Retry the failed job once after the rate limit window.
+
+
+## 2026-12-14 — Current guest transport diagnostic APK
+
+- Current branch HEAD before this source-path trigger: `99d6de0b56990dc0fd5fcf201e7f176af8080598`; the ChatGPT guest-WebView transport implementation and its latest successful runtime-only CI are included in this tree.
+- The latest successful runtime-only run `49214643160` verified Android Kotlin compilation, ChatGPT session seam tests, bridge protocol/integration compile tests, ARM64 runtime build and real DSH auth-bridge smoke. It deliberately skipped APK packaging and live ChatGPT generation.
+- The previous diagnostic APK from run `49169473065` predates the guest-WebView transport and is not the current integration build.
+- This commit triggers a fresh `[diagnostic-apk]` build from the current source. Artifact availability, APK hash and packaging result must be read from the resulting workflow run; successful packaging alone does not prove live ChatGPT generation.
