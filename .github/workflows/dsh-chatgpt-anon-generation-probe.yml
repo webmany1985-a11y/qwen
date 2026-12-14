@@ -1,0 +1,34 @@
+name: DSH ChatGPT Anonymous guarded generation probe
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - .github/workflows/dsh-chatgpt-anon-generation-probe.yml
+      - dsh-go-russian/chatgpt-anon/chatgpt_anon_guarded_generation_probe.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-guarded-generation-probe]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out exact pushed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+
+      - name: Run challenge-gated direct Anonymous generation probe
+        working-directory: dsh-go-russian/chatgpt-anon
+        run: |
+          node --check chatgpt_anon_guarded_generation_probe.mjs
+          node chatgpt_anon_guarded_generation_probe.mjs
