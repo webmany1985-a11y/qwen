@@ -780,7 +780,7 @@ jobs:
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Configure resilient Maven repositories for every Gradle build
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
