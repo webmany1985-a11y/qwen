@@ -99,6 +99,60 @@ async function main() {
     body_length: finalizeText.length,
     error_code: typeof finalizeData?.error?.code === 'string' ? finalizeData.error.code : null,
   }));
+
+  if (finalize.ok && typeof finalizeData?.token === 'string' && finalizeData.token.length > 0) {
+    // Register a no-message MWeb session using truthful DSH/native context.
+    // No browser viewport, web-push capability, cookies, or synthetic signals.
+    const sessionId = randomUUID();
+    const conversationState = {
+      messages: [],
+      parentMessageId: 'client-created-root',
+      userMessageCount: 0,
+    };
+    const nativeContext = {
+      app_name: 'dsh-android',
+      has_web_push_capabilities: false,
+    };
+    const form = new URLSearchParams({
+      conversationRetryOwner: JSON.stringify({ mode: 'anonymous', sessionEpoch: null }),
+      conversationState: JSON.stringify(conversationState),
+      clientContextualInfo: JSON.stringify(nativeContext),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      timezoneOffsetMinutes: String(new Date().getTimezoneOffset()),
+    });
+    const conversationPrepare = await fetch(
+      base + '/unauth-mweb/conversation/prepare?lightweight_authenticated=0',
+      {
+        method: 'POST',
+        headers: {
+          ...headers,
+          accept: '*/*',
+          'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'oai-session-id': sessionId,
+        },
+        body: form,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(15000),
+      },
+    );
+    const conversationPrepareText = await conversationPrepare.text();
+    let conversationPrepareData = null;
+    try { conversationPrepareData = JSON.parse(conversationPrepareText); } catch {}
+    console.log(JSON.stringify({
+      stage: 'mweb_conversation_prepare',
+      status: conversationPrepare.status,
+      content_type: conversationPrepare.headers.get('content-type') ?? 'none',
+      response_keys: conversationPrepareData && typeof conversationPrepareData === 'object'
+        ? Object.keys(conversationPrepareData).sort() : [],
+      conduit_token_present: typeof conversationPrepareData?.conduit_token === 'string'
+        && conversationPrepareData.conduit_token.length > 0,
+      body_length: conversationPrepareText.length,
+      error_code: typeof conversationPrepareData?.error?.code === 'string'
+        ? conversationPrepareData.error.code : null,
+    }));
+  } else {
+    console.log('stage=mweb_conversation_prepare skipped=requirements_token_not_issued');
+  }
 }
 
 main().catch((error) => {
