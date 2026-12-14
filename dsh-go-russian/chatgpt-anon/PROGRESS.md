@@ -897,3 +897,20 @@ CI:
 - No exact-HEAD CI pass for attachment changes yet. This progress commit carries anon-reference-transport-ci for a new run; APK packaging/signing/release remain excluded.
 
 No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred. Current feature behavior is mock-tested only.
+
+
+## 2026-12-14 — History citation fidelity and PUA cleanup
+
+Restored conversation history now:
+- joins all textual content parts rather than only the first;
+- strips private-use markers before returning display text;
+- preserves validated assistant citations in structured history entries;
+- accepts the actual upstream content_references[] -> items[] shape and filters non-HTTP/HTTPS URLs.
+
+The first new history test fixture used a flattened citation object; source readback caught the mismatch with parseCitations before CI, and both history and JSON-mode fixtures now use nested items. A PUA test escape was also corrected after readback from a literal escaped sequence to the actual Dart private-use escape.
+
+Commits: history parser 1794206d9e6c1e948778b06daa2e57a081c5bfc0; fixture corrections 51f86390736ad67b8cbc2ffa26592dae2866ac47 and 6b4bad4f35b70413558df2465dd710c22e81d81b; history regression d582029aea60cbf06ce27c68bbc9f75472269f4b; PUA fixture correction dc71bb089453f779366af03ab0a5b5a3a6cc3ccc; README 02b87376699c8ad5ca08ee4a867cbcaecdf657a8.
+
+The previous marker run 49277750275 is on older SHA d6563cd3738c449eecf25298caf274a5685dee9d and was still in Kotlin compile at last poll; it cannot validate this history change. This progress update carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
+
+No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred.
