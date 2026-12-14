@@ -664,3 +664,19 @@ Deliberately not ported: the fixed `X-Sentinel-Payload` containing a static Play
 Updated `chatgpt_anon_protocol_test.dart` to assert the newly ported headers, uniqueness of per-turn trace IDs, and continued absence of app/package spoofing, User-Agent spoofing and Sentinel payload. The test file and Dart client are included by the existing idempotent installer; the workflow runs the Flutter protocol/runtime suite.
 
 No live endpoint call or prompt was sent. No APK/device action was taken. These source changes have not yet been CI-verified. They do not prove that the legacy `/backend-anon/conversation` endpoint will accept DSH; the previously observed 403 remains unresolved and the unchanged legacy POST was not repeated.
+
+
+
+## 2026-12-14 — Translation endpoint and durable DSH session restoration
+
+Continued porting independent features from `lordmacu/chatgpt_free`:
+
+- Added `ChatGptAnonClient.translate()` for `POST /backend-anon/language-learning-block/translate`. It validates non-empty text/target locally, sends the reference endpoint's camelCase `targetLanguageCode` and optional `sourceLanguageCode`, sets `X-OpenAI-Target-Path`, and accepts the response keys `translation`, `translated_text`, or `text`.
+- Exposed the utility through the authenticated loopback route `POST /v1/translate`. Local JSON uses `text`, `target_language`, and optional `source_language`; response is `{"translation":"..." }`. The request body is bounded to 1 MiB, and the route uses a dedicated utility device ID rather than the chat device ID so translation does not share the conversation quota identity.
+- Added durable upstream cursor restoration keyed by both the persisted DSH anonymous device ID and the validated DSH session ID. Successful turns save versioned `conversation_id` and `parent_message_id` in SharedPreferences; the next runtime instance restores them before sending the next turn. State is persisted only after a complete successful answer; failed turns retain the previous confirmed cursor. Corrupt/missing local state falls back to a new conversation rather than blocking chat.
+- Added protocol tests for translation wire shape, camelCase field names, honest identity headers, and local empty-input rejection. Added runtime tests for the authenticated `/v1/translate` route, isolated utility identity, input validation, and session cursor restoration across runtime restart.
+- Existing cursor rollback fix remains in place. No quota rotation, fake attestation, package identity spoofing, emulator User-Agent or browser challenge solver was added.
+
+Source commits: client `a8607a2faa2e580adad00a19d1687cfa547ec286`; translation route `aa2d260f9af609060ac9e740b9a8a14073b49bcc`; client tests `b4855ac67250f6ec79cbe92c7efaa5008fbe3f`; runtime route test `d7c6703a936f9d7a25d3b7bb5bfe8238e2cc197a`; durable cursor implementation `92f4d4fc584dc54e6a1f91e8eaef4374a3252671`; restart regression test `fc7a0607523feffebd3fa08e3aafe70163e8884d`.
+
+Validation status: code and tests have been committed and readback inspected, but the new tests have not yet run on the exact final HEAD. The existing `anon-reference-transport-ci` workflow on parent SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0` is still running and cannot validate these later commits. Trigger a fresh CI run on the final docs HEAD; inspect all steps and logs before claiming the port passes.
