@@ -3016,3 +3016,15 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49245246102` on SHA `e23020bab6662eb1b5c428b273b7428629569e5a` remained in progress at ARM64 runtime build step 36 on last check; generation probe was skipped by gate.
 - No inference was submitted by these runs. No APK artifact was built from them. The results are not transferable to a different source SHA without checking changed application files.
 - Updated plan version 2.2 commit `1fcd610fb4fb482908e2d46af420c5e2de209121`; progress commit `20bfa18fa5fdba758189c9f3f5d100db8cf89242`; README commit `4b38d90c6cab7f0d829419f34eeea2048a4fd4ae`; checkpoint commit `0f2d44f802c2a34ec84c5c6e219b11732ca6b518`.
+
+
+## 2026-12-14 — Physical Android Anonymous network verification
+
+- Inspected the private phone-control repository `webmany1985-a11y/telefon-kanal` and read exact JARVIS result JSONs; no duplicate tasks were issued. Current phone channel HEAD at inspection: `ad8ef23081ab89f7733f58bdf2108980cb07cb74`.
+- Read-only task `dsh-anon-direct-http-phone-probe-20261214-0844` completed `ok` at `2026-12-14T08:44:17.885829Z`: landing 200; `backend-anon/sentinel/chat-requirements` 200; persona `chatgpt-noauth`; `force_login=true`; PoW/Turnstile/`so` each required; `backend-anon/f/conversation/prepare` 200 with conduit token. MWeb requirements prepare/finalize 200, `force_login=true`, persona `chatgpt-noauth`; MWeb conversation prepare without clientContextualInfo 200 with conduit token. No prompt or challenge response.
+- Read-only task `dsh-anon-mweb-device-updates-token-20261214-0844` completed `ok` at `2026-12-14T08:45:42.048101Z`: landing and requirements prepare/finalize 200; MWeb conversation prepare 200; then MWeb `conversation/updates` with no prompt, no challenge data, and server-issued cookies/conduit token in memory returned HTTP 409, empty body. Cookie names only were printed; no cookie/token values persisted or logged.
+- Earlier task `dsh-anon-mweb-device-no-prompt-updates-20261214-0843` failed before HTTP because Android shell `printf: Argument list too long` while processing the landing response. This failed attempt is retained; later streaming/header-safe task superseded it.
+- Read-only task `dsh-anon-legacy-models-init-phone-20261214-0845` completed `ok` at `2026-12-14T08:45:51.120054Z`: `android.chat.openai.com/backend-anon/models` GET 200 with five models `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`; `conversation/init` no-prompt POST 200 with limits/metadata fields. No generation POST.
+- Device context read-only: Android 13 / SDK 33, locale `ru_RU`; DSH process running and official ChatGPT app foregrounded. No device/app/account/settings changes.
+- This confirms Sentinel gate from the actual phone network; CI-only restriction hypothesis excluded. It does not prove inference. Do not send prompt while `force_login=true` or any challenge is required.
+- Updated plan v2.3 commit `19f40119b6613908ce39e548846c0903776df9f7`; progress commit `cc856f28e1328a060b1323d339f85d75df276c29`; README commit `103ba70aebe9170afab92f4a235957f5877885b4`; checkpoint commit `5bb40e12bd62092c9af14ebc8988b80cece37b13`.
