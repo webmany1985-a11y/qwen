@@ -171,3 +171,12 @@ Do not resume SIWC as the main route or start Gemini, Qwen Chat, Claude, DeepSee
 - Previous run `49209657325` / job `151386128430` / SHA `51533408c86b20f24d7171c4529bac1a978adea2` failed before Dart/Node tests at Android Kotlin compile line 241 with nullable lambda type mismatch. Fix commit `c7905b2456824f60d912ca593c2136225ba15e94`.
 - CI trigger commit `e6820731a834496af32a17511e503a4ceb7ae4b4`; pending. No live generation, APK/device validation, or account/device setting changes.
 - Next: inspect the runtime-only CI result on that exact SHA and fix any errors before considering APK/device validation.
+
+## 2026-12-14 — Current source hardening checkpoint
+
+- Guest browser transport now uses one cached EventChannel stream shared by host and runtime; cancellation interrupts both page-readiness wait and active generation; page/renderer errors are surfaced; restored conversation URLs are validated before sending a last-turn-only prompt; stale session mappings are cleared so retry sends full DSH history; clearing the isolated profile also clears session mappings and is blocked during active generation.
+- Cancellation preserves prior success status. Runtime tests and fake browser interface updated.
+- Kotlin callback fix remains `c7905b2456824f60d912ca593c2136225ba15e94`.
+- Earlier CI run `49210678805` on SHA `e6820731a834496af32a17511e503a4ceb7ae4b4` is still in progress at Kotlin compile step 17 and predates the latest Dart/interface fixes.
+- Current-source runtime-only trigger commit `dfddfa6e45e36187aabcf1b2438610849273c1cf`; CI run pending.
+- No live generation, APK packaging, or device validation.
