@@ -3340,3 +3340,13 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Confirmed SUCCESS: Kotlin/Flutter build path, Anonymous session-header seam, Flutter protocol/runtime suite including malformed JSON handling and unsupported translation language HTTP 400 pass-through, localization, integrated source upload, ARM64 runtime build, runtime-upgrade contract, Antigravity exclusion, real DSH auth-bridge smoke.
 - All live Anonymous probes and all APK/NDK/signing/packaging/hash/upload/release steps SKIPPED. Only artifact: integrated source `16738830477`, size 657,947,817 bytes, digest `sha256:44c63355e57a68122fb7ecc88c74d4a2bb5675fb32a03743a7ee34a52e21cadc`; no APK.
 - This SHA predates the inline `conversation_detail_metadata` assignment and its tests; the subsequent run `49260166394` exposed the nonexistent `_limitsSnapshot` setter and failed. That defect is fixed in `0137b511`; fresh validation is run `49261509818` on SHA `ae131326a963bc61363fa370ef24538593340510`, currently active.
+
+
+
+## 2026-12-14 — Probe identity aligned with reference client
+
+- Re-read reference `client.dart` and confirmed one `_probeDeviceId` is shared by client-level model catalogue, client-level limits and translation. Individual `ChatGptSession` instances use their own persistent device ID for generation and session-specific limits.
+- DSH now calls `models(_utilityDeviceId)` at startup; `translate()` already uses that same utility ID; chat generation and `refreshLimits()` continue to use persistent `_deviceId`. Runtime commit `0a62344c59a4b5039c158fcea1d9228b2b6f389c`, blob `667623c3e851c6e5e609e3ca93af91eaecd2d192`.
+- Updated runtime test to assert catalogue and translation share the utility ID and it differs from persisted `chatgpt_anon_device_id`. Test commit `5e32525fdf1507ec5d21b4c0dc6d04003e1d5c49`, blob `678490453c4f16dc7945c70f4707ae26ca127ade`.
+- Progress marker commit `0880e54e94f090ff66372d77182124a763432fca`, blob `a962493bb003a4da3a393872a99178d0749e0286`, requests exact-HEAD CI.
+- The previous run `49260166394` exposed and documented a nonexistent limits setter; fix `0137b511` is in the new run `49261509818`. That run is still in progress at Kotlin/Dart compile at last poll. New shared-probe changes require another exact-SHA run.
