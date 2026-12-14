@@ -16,6 +16,7 @@ import 'chatgpt_anon_client.dart';
 import 'chatgpt_anon_protocol.dart';
 
 typedef ChatGptAnonClientFactory = ChatGptAnonClient Function();
+typedef ChatGptAnonPlatformCheck = bool Function();
 
 /// Do not overwrite a valid owner-selected new-chat default after Anonymous
 /// has been initialized once. Reapply only for first setup or a stale selection.
@@ -39,8 +40,12 @@ final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((r
 /// It uses a DSH-owned device id and never impersonates the official Android
 /// package or manufactures a Play Integrity result.
 class ChatGptAnonRuntime extends ChangeNotifier {
-  ChatGptAnonRuntime(this._ref, {ChatGptAnonClientFactory? clientFactory})
-      : _clientFactory = clientFactory ?? ChatGptAnonClient.new {
+  ChatGptAnonRuntime(
+    this._ref, {
+    ChatGptAnonClientFactory? clientFactory,
+    ChatGptAnonPlatformCheck? isAndroid,
+  })  : _clientFactory = clientFactory ?? ChatGptAnonClient.new,
+        _isAndroid = isAndroid ?? (() => Platform.isAndroid) {
     _ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
       if (next?.isLocal == true) {
         unawaited(restoreIfConfigured());
@@ -53,6 +58,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
   final Ref _ref;
   final ChatGptAnonClientFactory _clientFactory;
+  final ChatGptAnonPlatformCheck _isAndroid;
 
   HttpServer? _server;
   StreamSubscription<HttpRequest>? _subscription;
@@ -72,6 +78,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   bool _hasGenerationError = false;
   int _activeRequests = 0;
   String? _error;
+  ChatGptAnonRequirementsProbeResult? _androidRequirementsProbeResult;
+  bool _androidRequirementsProbeInFlight = false;
 
   bool get isActive => _active;
   bool get isStarting => _starting;
@@ -80,6 +88,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   int get activeRequests => _activeRequests;
   int? get port => _port;
   String? get error => _error;
+  bool get isAndroidPlatform => _isAndroid();
+  bool get androidRequirementsProbeInFlight => _androidRequirementsProbeInFlight;
+  ChatGptAnonRequirementsProbeResult? get androidRequirementsProbeResult => _androidRequirementsProbeResult;
   List<ChatGptAnonModel> get models => List.unmodifiable(_models);
   Map<String, dynamic>? get limitsSnapshot => _limits == null ? null : Map<String, dynamic>.from(_limits!);
 
@@ -152,6 +163,46 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       rethrow;
     }
     notifyListeners();
+  }
+
+  /// Runs one requirements-only request against the Android Anonymous host.
+  /// It reuses the existing persistent DSH device id and never creates a new
+  /// identity, sends a prompt, or submits challenge material.
+  Future<ChatGptAnonRequirementsProbeResult> probeAndroidHostRequirements() async {
+    if (!_isAndroid()) {
+      throw StateError('Проверка Android Anonymous доступна только внутри Android-приложения DSH.');
+    }
+    if (_androidRequirementsProbeInFlight) {
+      throw StateError('Проверка Android Anonymous уже выполняется.');
+    }
+    _androidRequirementsProbeInFlight = true;
+    _androidRequirementsProbeResult = null;
+    notifyListeners();
+
+    ChatGptAnonClient? temporaryClient;
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final deviceId = _deviceId ?? preferences.getString('chatgpt_anon_device_id');
+      if (deviceId == null || deviceId.length < 16) {
+        throw StateError(
+          'Нет сохранённого DSH device id. Сначала один раз запусти ChatGPT Anonymous; проверка сама не создаёт новую identity.',
+        );
+      }
+      final ChatGptAnonClient client;
+      if (_client != null) {
+        client = _client!;
+      } else {
+        temporaryClient = _clientFactory();
+        client = temporaryClient;
+      }
+      final result = await client.probeAndroidHostRequirements(deviceId);
+      _androidRequirementsProbeResult = result;
+      return result;
+    } finally {
+      temporaryClient?.close();
+      _androidRequirementsProbeInFlight = false;
+      notifyListeners();
+    }
   }
 
   Future<void> enableProvider() async {
