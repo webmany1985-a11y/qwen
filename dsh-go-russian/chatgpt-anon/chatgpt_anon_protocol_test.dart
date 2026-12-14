@@ -88,6 +88,102 @@ void main() {
       expect(ChatGptAnonProtocol.resolveModelAlias('gpt-6'), 'gpt-6');
     });
 
+    test('conversation history follows parent links rather than map order', () {
+      final detail = ChatGptAnonProtocol.parseConversationDetail(
+        jsonEncode({
+          'title': 'Restored conversation',
+          'current_node': 'assistant-2',
+          'mapping': {
+            // Deliberately shuffled: chronological order is not map order.
+            'assistant-2': {
+              'parent': 'user-2',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['Second answer']},
+              },
+            },
+            'root': {
+              'parent': null,
+              'message': {
+                'author': {'role': 'system'},
+                'content': {'parts': ['hidden system']},
+              },
+            },
+            'assistant-1': {
+              'parent': 'user-1',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['First answer']},
+              },
+            },
+            'user-2': {
+              'parent': 'assistant-1',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['Second question']},
+              },
+            },
+            'user-1': {
+              'parent': 'root',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['First question']},
+              },
+            },
+          },
+        }),
+        conversationId: 'conversation-1',
+      );
+      expect(detail['id'], 'conversation-1');
+      expect(detail['title'], 'Restored conversation');
+      expect(detail['messages'], [
+        {'role': 'user', 'content': 'First question'},
+        {'role': 'assistant', 'content': 'First answer'},
+        {'role': 'user', 'content': 'Second question'},
+        {'role': 'assistant', 'content': 'Second answer'},
+      ]);
+    });
+
+    test('conversation history safely stops on cyclic or missing parent nodes', () {
+      final detail = ChatGptAnonProtocol.parseConversationDetail(
+        jsonEncode({
+          'current_node': 'a',
+          'mapping': {
+            'a': {
+              'parent': 'b',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['Answer']},
+              },
+            },
+            'b': {
+              'parent': 'a',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['Question']},
+              },
+            },
+          },
+        }),
+        conversationId: 'cycle',
+      );
+      expect(detail['messages'], [
+        {'role': 'user', 'content': 'Question'},
+        {'role': 'assistant', 'content': 'Answer'},
+      ]);
+    });
+
+    test('conversation history rejects malformed JSON and absent mapping', () {
+      expect(
+        () => ChatGptAnonProtocol.parseConversationDetail('{bad', conversationId: 'c1'),
+        throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'malformed_conversation_json')),
+      );
+      expect(
+        () => ChatGptAnonProtocol.parseConversationDetail('{}', conversationId: 'c1'),
+        throwsA(isA<ChatGptAnonProtocolException>().having((e) => e.code, 'code', 'invalid_conversation')),
+      );
+    });
+
     test('delta applier appends, replaces, truncates and removes', () {
       final applier = ChatGptAnonDeltaApplier();
       applier.apply({'o': 'replace', 'p': '/message/content/parts/0', 'v': 'Hello'});
