@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.3  
+**Версия:** 2.4  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -49,7 +49,7 @@
 - Legacy direct Flutter client пока всё ещё использует `android.chat.openai.com/backend-anon/models`, `/conversation/init`, `/conversation`. Его единственный зафиксированный generation POST дал HTTP 403 `Unusual activity`; неизменённый запрос не повторять.
 - Runtime-only run `49244757934` на SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348` завершился SUCCESS: Android Kotlin compile, Anonymous session-header seam, bridge protocol/integration compile, Sentinel requirements probe, localization regression, ARM64 runtime build, upgrade contract и real DSH auth-bridge smoke — SUCCESS; APK packaging/upload — SKIPPED. Sentinel probe подтвердил PoW/Turnstile/so required и `force_login=true`.
 - Runtime-only runs `49244843683` (SHA `707dc088e78175517238bafcfc03050d0396624b`) и `49244933785` (SHA `7ad10df34982e3ab1291170867c27553453adc51`) завершились SUCCESS: Kotlin/Node/bridge/localization tests, ARM64 runtime build, upgrade contract и auth-bridge smoke — SUCCESS; MWeb requirements probe — SUCCESS; APK packaging/upload — SKIPPED. MWeb requirements prepare/finalize вернули 200, но не сняли challenge gate.
-- Run `49245246102` на SHA `e23020bab6662eb1b5c428b273b7428629569e5a` при последней проверке ещё выполнял ARM64 runtime build; Sentinel probe — SUCCESS, generation probe — SKIPPED, APK packaging не подтверждён. Дождаться terminal result.
+- Run `49245246102` на SHA `e23020bab6662eb1b5c428b273b7428629569e5a` завершился terminal SUCCESS: Sentinel probe SUCCESS, ARM64 runtime build, upgrade contract и auth-bridge smoke SUCCESS; generation probe SKIPPED; APK packaging/signing/hash/upload SKIPPED.
 
 ### 3.3 Пока НЕ подтверждено
 
@@ -232,3 +232,12 @@
 - Phone task `dsh-anon-legacy-models-init-phone-20261214-0845` completed `ok`: legacy Android model catalogue GET returned HTTP 200 with `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`; legacy `conversation/init` POST returned HTTP 200 and a limits/metadata object. No generation POST was sent.
 - Device inspection showed Android 13 / SDK 33, locale `ru_RU`; DSH process was running and official ChatGPT app was foregrounded. This was read-only inspection; no app launch, settings change, account change, or data deletion occurred.
 - This confirms the same Anonymous Sentinel gate on the actual phone network, not only GitHub Actions: `force_login=true` plus required PoW/Turnstile/`so`. Do not send a prompt or add challenge-solving/browser impersonation. The no-prompt 409 does not establish how a valid prompt would be handled.
+
+
+## 2026-12-14 — Model catalogue and no-prompt quota preflight
+
+- Lightweight direct diagnostics run `49247428589` (SHA `4f281a5080247583c21ae9bd3f43129311659d67`) SUCCESS: current `https://chatgpt.com/backend-anon/models?iim=false&is_gizmo=false` and legacy `https://android.chat.openai.com/backend-anon/models` both returned HTTP 200 without a custom User-Agent. Both returned the same five slugs: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. The current response model item has the exact fields consumed by `ChatGptAnonModel.fromJson` (`slug`, `title`, `max_tokens`, `reasoning_type`, `enabled_tools`, among others). No model-catalogue code change is needed.
+- Lightweight direct diagnostics run `49247765385` (SHA `5588eaf5c89acffab27e914d30a2dbe54e179208`) SUCCESS: legacy `POST /backend-anon/conversation/init` with the exact current client body and no custom User-Agent returned HTTP 200; `default_model_slug=auto`, `model_limits_count=0`, `limits_progress_count=3`. This is preflight metadata, not generation.
+- Physical-phone quota task `dsh-anon-limits-values-20261214-0849` returned: `blocked_features` includes `image_gen` with `limit=0` and reset in 4 weeks, and `deep_research` with `limit=null`; `limits_progress` reports `file_upload remaining=3` (reset 2026-12-15), `paste_text_to_file remaining=3` (reset 2026-12-15), and `dictation remaining=1` (reset 2026-12-21). Default/intended model is `auto`. These are non-chat feature limits; the response did not expose a text-chat remaining quota. Therefore the observed 403/unusual-activity and force-login gate are not established as chat-quota exhaustion.
+- Run `49245246102` is terminal SUCCESS; its Android compile, Anonymous bridge/session tests, Sentinel probe, localization, ARM64 runtime build, upgrade contract and auth-bridge smoke passed. APK packaging and upload were SKIPPED.
+- Latest checked branch HEAD before this plan append: `5588eaf5c89acffab27e914d30a2dbe54e179208`. Application client/runtime/installer code remains unchanged; no inference prompt was sent and no APK was packaged.
