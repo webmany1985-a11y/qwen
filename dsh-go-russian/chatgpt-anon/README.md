@@ -171,3 +171,6 @@ The current DSH no-message prepare probe confirms a conduit token can be obtaine
 
 
 The bridge also preserves upstream turn completion semantics: reference finish details are normalized to OpenAI finish reasons (`max_tokens` → `length`, safety/content filtering → `content_filter`, normal completion → `stop`) for both streamed and non-streamed Chat Completions.
+
+
+For `response_format: {type: json_object}`, the bridge now ports the reference JSON extraction behavior: it removes a leading Markdown fence, extracts a valid outer object/array when prose surrounds it, and rejects non-JSON replies. JSON-mode streaming is buffered until validation so raw prose/fences are never emitted as if they were valid JSON. Citation footers are omitted in JSON mode to preserve valid JSON. The upstream conversation cursor remains committed if local JSON decoding fails after the upstream turn has completed.
