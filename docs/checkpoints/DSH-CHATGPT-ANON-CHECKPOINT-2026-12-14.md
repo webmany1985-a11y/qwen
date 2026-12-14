@@ -231,3 +231,9 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Run `49213475729` passed Kotlin compile, provider diagnostics, Node tests 7/7 and 17 protocol tests, but five runtime tests failed with loopback connection refused; direct guest cancellation passed.
 - Source diagnosis: unawaited initial restore could stop the server while `enableProvider()` was starting it. Added serialized `_restoreInFlight` and made enable/disable await pending restore. Commits `5ef0d8565067077a967b69a0ddd0221d65ef76b5`, `eb81094b6dac7decd0cdd3a2c44cf412da446533`.
 - Retry `49214643160` / job `151402113189` on SHA `3928df8c78c7515c921d2a1de110ed66b884d503` is in progress. The race is not considered fixed until the loopback tests pass.
+
+## Maven dependency rate-limit checkpoint — 2026-12-14
+
+- Run `49214643160` / job `151402113189` / SHA `3928df8c78c7515c921d2a1de110ed66b884d503` failed before compilation: Maven Central HTTP 429 for `org.gradle.kotlin.kotlin-dsl:6.4.2` marker POM after Google Maven returned resource missing.
+- This is external dependency resolution, not a source diagnostic. Flutter runtime tests were skipped; loopback race fix remains unverified.
+- Retry once after rate-limit window; if 429 repeats, separate tests-only validation from the Android Gradle compile.
