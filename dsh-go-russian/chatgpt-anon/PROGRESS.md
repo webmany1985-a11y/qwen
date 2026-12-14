@@ -1,3 +1,5 @@
+> **CURRENT OWNER DIRECTIVE (2026-12-14):** Work only on direct ChatGPT Anonymous in the ordinary DSH chat. WebView/browser transport is rejected and must not be reintroduced. SIWC/OAuth is not the active goal. Historical WebView entries below are retained for audit only; they are not current implementation instructions. The authoritative execution plan is `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`.
+
 # ChatGPT anonymous — DSH Flutter bridge progress
 
 Date: 2026-12-12
@@ -433,3 +435,15 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - The 2026-12-11 SIWC plan is marked superseded; the 2026-12-10 roadmap's ChatGPT/SIWC priority is superseded; this checkpoint is pointed to the new plan. Historical text is retained for audit only.
 - New plan commit: `2203370777b54a11cdb6a40bba5a26e97146fb40`. Old plan banner commit: `8de1f0e4b37bcffbf7843e7f6ed3955e28f45a4f`. Roadmap banner commit: `e28f333a833dc6ddcf10c63c54589ee7eb8c84bb`. Checkpoint banner commit is recorded in GitHub history immediately after this progress update.
 - No application source code changed. Next work must start at Stage A of the new plan: audit and remove the unapproved WebView path while preserving useful direct Anonymous bridge work. Do not start APK packaging until the Anonymous-only source and tests are validated.
+
+
+## 2026-12-14 — Stage A: restore direct Anonymous-only runtime
+
+- Reverted the active runtime transport from the guest browser back to `ChatGptAnonClient` direct HTTP calls. Preserved the default-model owner-choice safeguard from the pre-browser baseline and added the later provider restore serialization fix (`_restoreInFlight`, awaited by enable/disable) to avoid the previously diagnosed loopback startup race.
+- Preserved cancellation semantics: a cancelled request no longer overwrites a previous successful-generation status. Non-cancellation errors still clear success and surface diagnostics.
+- Restored the direct Anonymous provider page with model and limits controls, and restored the direct HTTP mocked integration tests from the pre-browser baseline. These tests are not live inference evidence.
+- Removed unapproved WebView source files: `chatgpt_anon_guest_transport.dart`, `chatgpt_anon_guest_webview.dart`, `android/ChatGptGuestWebViewPlugin.kt`, `guest_web_driver.js`, and `guest_web_driver_test.mjs`.
+- Reworked `apply-chatgpt-anon.py`: it no longer copies or registers WebView components; it removes stale generated browser Dart/JS/Kotlin files, the Flutter asset entry, app root host/import, and Android plugin registration while retaining app-startup initialization of the direct Anonymous runtime.
+- Rewrote README to document the direct HTTP Anonymous architecture and accurately separate catalogue GET success from the one recorded generation POST HTTP 403. No retry of the failed POST was made.
+- Commits for this stage: runtime `6fa1d8b34861d11fe711f03173d0147dccf586b5`; page `4da74dddde80a3d81f0bed799a11b8424a5f4406`; direct runtime tests `ab622708e965467882797b621c265ac5b754292e`; installer cleanup `194bd856d3e76de62220837048777e0cfe9e0060`; WebView source deletions `06bb402c8603e1ca1658201f2098a31bcf1a0a06`, `42f65dff889599569f4dde1cd033ec98689396c2`, `b4b328d48c803ed9cb2eff38b2f1e315a1b2d0c7`, `cca9d78dc8e00c486a4ad3313cf48270f2f5aeff`, `26641c520cae8b660ac283508e314944756d70ac`.
+- Validation still pending: run Python syntax/installer tests and current-source Flutter protocol/runtime tests; inspect generated source tree for zero active WebView references; inspect final diff and CI on exact HEAD. No APK packaging, device installation, or live inference request was made.
