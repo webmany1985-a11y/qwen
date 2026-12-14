@@ -3569,3 +3569,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Workflow commit `a2bb5b4a26585c296d429934f00bfb96f46c0868`, blob `e01e5a2f3212914380f224243aa651cf95c9d891`. Readback verified YAML block indentation and shell line continuations.
 - Current run `49281231062` on SHA `cff3ea2167ebe9b6692ad247f58ae854066dd32e` was still at checkout at last poll; it predates the new analysis step and the latest workflow commit.
 - Next exact-HEAD CI run must verify: corrected protocol/runtime tests, Dart analyzer, Kotlin compile with buildscript mirrors, ARM64 runtime, auth smoke, source artifact and skipped APK packaging.
+
+
+
+## 2026-12-14 — Additional public anonymous-route audit: legacy requirements implementations still solve challenges
+
+- GitHub code search found a second direct anonymous implementation family in `yukkcat/chatgpt2api` at commit `f76c8310f018b52ae7f9b4b67675ff985b297ae8`.
+- Inspected exact source, not README only:
+  - `utils/pow.py`, blob `65f48138189510d7345da1795f7a17ad18dac6ce`, builds the legacy `gAAAAAC` requirements config from User-Agent/script-source/data-build inputs and implements SHA3-512 proof-of-work generation; if it cannot solve, it emits a fallback failure token. Its proof-token helper requires the PoW solver to succeed.
+  - `services/openai_backend_api.py`, blob `d611f3489a5d3aa389c1e8fc3afba4d4b0f79a59`, calls `/backend-anon/sentinel/chat-requirements/prepare`, conditionally solves PoW, calls a Turnstile solver when required, finalizes with prepare/proof/Turnstile tokens, and only then uses legacy `/backend-anon/conversation`. It aborts when Arkose is required.
+- This is not a new challenge-free route. It is another reverse-engineered implementation that supplies generated proof/Turnstile challenge material. Do not copy its solver or use its generated tokens in DSH; this matches the active plan's explicit requirement not to synthesize missing challenge responses.
+- No live requests/prompts/challenge attempts or quota use; static source audit only.
