@@ -75,7 +75,7 @@ class ChatGptAnonRequirementsProbeResult {
       jsonValid &&
       tokenPresent &&
       forceLogin == false &&
-      persona != 'chatgpt-noauth' &&
+      persona == null &&
       !hasRequiredChallenge &&
       !hasUnknownChallenge;
 }
@@ -142,10 +142,11 @@ class ChatGptAnonClient {
       ..body = '{}';
 
     final response = await _client.send(request).timeout(connectTimeout);
-    final body = await response.stream
-        .transform(utf8.decoder)
-        .join()
-        .timeout(idleTimeout);
+    final body = await ChatGptAnonProtocol.readBoundedUtf8(
+      response.stream,
+      maxBytes: 512 * 1024,
+      idleTimeout: idleTimeout,
+    );
 
     Map<String, dynamic>? parsed;
     try {
