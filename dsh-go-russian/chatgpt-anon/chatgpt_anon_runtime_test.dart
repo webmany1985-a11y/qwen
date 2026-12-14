@@ -1179,8 +1179,8 @@ void main() {
             'content': {'parts': ['Partial unconfirmed answer']},
           },
         };
-        controller.add(utf8.encode('data: ${jsonEncode(resume)}\\n\\n'));
-        controller.add(utf8.encode('data: ${jsonEncode(frame)}\\n\\n'));
+        controller.add(utf8.encode('data: ${jsonEncode(resume)}\n\n'));
+        controller.add(utf8.encode('data: ${jsonEncode(frame)}\n\n'));
         controller.addError(StateError('simulated upstream stream interruption'));
         controller.close();
         return http.StreamedResponse(controller.stream, HttpStatus.ok, headers: {'content-type': 'text/event-stream'});
