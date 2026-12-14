@@ -174,3 +174,11 @@ SIWC сейчас не является основным маршрутом и �
 **WebView — не цель и не отдельная ветка проекта.** Уже имеющаяся WebView-заготовка — только экспериментальный транспортный кандидат внутри Anonymous. Приостановить её развитие. Возвращаться к ней только если конкретный аудит текущего Anonymous bridge покажет, что она технически необходима; до такого доказательства приоритет — аудит и доведение текущего Anonymous маршрута. Не путать исследование транспорта с готовой интеграцией и не позволять ему вытеснить основную задачу.
 
 Другие провайдеры и Account Runtime Gateway не начинать до закрытия ChatGPT Anonymous. Codex не использовать вместо ChatGPT и не расходовать Codex quota. При каждом продолжении перечитывать это уточнение и сверять следующий шаг с ним.
+
+## 2026-12-14 — Active Anonymous transport amendment
+
+The SIWC-first text above is superseded by the Anonymous priority lock already appended. The WebView pause has now been lifted only because source research found the honest mobile anonymous route requires Play Integrity attestation and direct web clients use anti-abuse challenge machinery that DSH will not spoof or solve.
+
+The existing isolated official ChatGPT guest page is now the selected transport **inside Anonymous**. It is not a new provider and does not change the main objective. Ordinary DSH chat continues through the local OpenAI-compatible provider bridge; the bridge drives the visible ChatGPT guest composer, forwards incremental DOM text, maps DSH session IDs to guest conversation URLs, and cancels through the page's visible stop control. Manual security checks remain user-completed.
+
+Current honest limitations: only `auto` is exposed; structured guest quota is unavailable; browser conversation URL mapping is process-local (if unavailable after restart, full DSH history is resent); tools/multimodal are not supported by this bridge. Live Android generation is not yet confirmed. Do not copy or implement proof-of-work, Turnstile, Cloudflare or Sentinel solvers, or spoof mobile app identity/attestation.
