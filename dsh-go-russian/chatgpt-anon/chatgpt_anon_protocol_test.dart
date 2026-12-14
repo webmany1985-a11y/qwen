@@ -104,7 +104,7 @@ void main() {
       expect(citations.last.title, 'https://example.org/other');
       expect(
         ChatGptAnonProtocol.formatCitations([...citations, citations.first]),
-        '\n\nSources:\n-A source — Example News: https://example.com/article\n- https://example.org/other: https://example.org/other',
+        '\n\nSources:\n- A source — Example News: https://example.com/article\n- https://example.org/other: https://example.org/other',
       );
     });
 
