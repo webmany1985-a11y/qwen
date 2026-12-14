@@ -142,3 +142,29 @@ The bridge now classifies a 403 body containing Unusual activity as unusual_acti
 ### APK artifact status (2026-12-14)
 
 The only newly completed APK workflow found is run 49227665600 on rejected WebView source SHA 42d8a4ddd23e0bbfe2567b6faf5066a8372504a5. Its artifact 16725788201 is not approved and must not be installed or distributed. No APK has been packaged from the current Anonymous-only source. The older 49169473065 APK predates the WebView transport and the current Anonymous work, so it is not current either.
+
+
+
+## Reference parity currently ported
+
+The direct DSH client has now ported the independent, non-attestation parts of `lordmacu/chatgpt_free`:
+
+- Legacy model aliases are resolved to backend slugs and checked against the live model catalogue.
+- Translation uses the reference language-learning endpoint and its camelCase language-code fields.
+- Conversation detail is fetched with the same DSH device ID; the parent-linked history parser restores chronological user/assistant turns and title.
+- Session conversation/parent cursors, JSON-mode state, and generated titles persist per DSH device + DSH session. Failed turns roll back cursor, JSON-mode and title state to the last confirmed turn.
+- Citation metadata is restricted to HTTP/HTTPS links, deduplicated and appended to completed replies.
+- Reference turn options are exposed through the local Chat Completions bridge: `force_use_search`, `force_use_tools`, `force_use_canvas`, `thinking_effort` (`standard`, `extended`, `max`) and `service_tier` (`standard`, `priority`). Invalid values fail locally before an upstream generation request.
+- Empty conversation control IDs and empty titles are ignored; accepted titles are trimmed.
+
+These are DSH source-level changes with mocked protocol/integration regressions. They do not prove that the real upstream generation endpoint accepts DSH.
+
+## Updated upstream route audit
+
+The reference implementation's legacy Android endpoint family (`android.chat.openai.com/backend-anon/conversation`) is no longer a viable inference path in the current environment: the previously recorded DSH request returned HTTP 403 `Unusual activity`. Recent public reverse-engineered sources also describe the classic anonymous conversation route as retired and use the newer `chatgpt.com/backend-anon/f/conversation` chain instead:
+
+- [gpt4free OpenaiChat implementation](https://github.com/xtekky/gpt4free/blob/main/g4f/Provider/needs_auth/OpenaiChat.py) documents the web-mobile guest surface and the retired classic endpoint.
+- [Rafix4x/chatgpt-api](https://github.com/Rafix4x/chatgpt-api) documents the Sentinel requirements -> conduit prepare -> conversation SSE chain.
+- [itsmejrb1/chatgpt-anon-api](https://github.com/itsmejrb1/chatgpt-anon-api) documents the same chain and explicitly uses PoW/Turnstile challenge solving.
+
+The current DSH no-message prepare probe confirms a conduit token can be obtained, but the live requirements response reports `force_login=true` and PoW, Turnstile and `so` required. MWeb requirements finalize likewise reports `force_login=true` and required challenge flags. No prompt has been sent to either route. The third-party implementations' challenge solvers, browser/device impersonation, synthetic attestation, cookies and proxy/egress rotation are not copied into DSH. The next valid route must accept a truthful DSH client without those mechanisms; otherwise the exact blocker is recorded and research continues.
