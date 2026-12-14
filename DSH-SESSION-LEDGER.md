@@ -3291,3 +3291,15 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
   - Run 492576: artifact `16737651078`, size 657,943,993 bytes, digest `sha256:23714efcbeea29b6a02dd95873b7626d23454a297999113ea8dec559c540446a`.
   - Run 492577: artifact `16737916028`, size 657,945,773 bytes, digest `sha256:a540a238af78ebe243bc20158264182f2e87365077e2147309e4fe792c649f93`.
 - These are full workflow terminal successes on their exact SHAs, but predate later HTTP 400/malformed JSON fixes and the inline `conversation_detail_metadata` quota propagation. Those later changes need their own exact-SHA run. They do not prove real Anonymous generation.
+
+
+
+## 2026-12-14 — Inline conversation-detail quota propagation implemented
+
+- Inspected reference `turn_parser.dart`: it consumes `conversation_detail_metadata` control frames and parses `limits_progress`, `model_limits`, and `blocked_features`. DSH previously discarded this event because it handled only resume-token and title controls.
+- DSH `ChatGptAnonTextDelta` now carries optional `limitsSnapshot` (protocol commit `437a6ade1de454b6bf34febe909484305ffa2df2`, blob `ef30774487961f437ef885039cfaf390484be926`). Client captures `conversation_detail_metadata` and forwards the snapshot on the next delta or final event (client commit `1f15eb2983eb020b93f026bf58cfe369b532478d`, blob `12d385d6ce5cc88a7ad672e809a82e24be42a37e`). Runtime updates `_limitsSnapshot` and notifies the page immediately (runtime commit `ce545fab36c48fbf3575d60cfacb62d9eb37d71b`, blob `60917db32419a69579272161ae61be0768408e98`).
+- Added client parser fixture/test commit `0dfd9cc29ff0f23711f6615789328bd41e2ab14e`, blob `b025e781b566ecda2edc8d759a55b1862aebeb4d4`; added runtime/UI state test commit `64bb0ccbb47ee04a650d8576c44a2a5b124ba6c4`, blob `e5f582bfd28d260bb224507b406479a88bc6bccc`.
+- Run `49258369390`, SHA `6dd608d91d0d4a20c4b55e322c8a286eb81e8671`, has passed Kotlin compile, Anonymous session-header seam and Flutter protocol/runtime test step; includes bounded malformed JSON diagnostics. It was still at integrated source upload; ARM64 runtime and auth smoke pending at last poll.
+- Run `49259154178`, SHA `e18929588170cf2909d2576f1210bbef8ef2eb4b`, includes HTTP 400 client/runtime translation pass-through and their tests; still at Kotlin compile at last poll.
+- Progress trigger commit `7da89619db6fa6a444272b5c2a153238e6509641`, blob `f9d8c5e6bbd58a6116f321b6be53d22123a5e279`, requests exact-HEAD CI for inline limits metadata and HTTP 400 handling; APK packaging remains disabled.
+- No live requests, prompts, challenge-solving, quota use, APK or device operations.
