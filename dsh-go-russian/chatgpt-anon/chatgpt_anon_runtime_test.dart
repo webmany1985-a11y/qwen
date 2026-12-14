@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../lib/state/provider_backend.dart';
 import '../../lib/state/models_state.dart';
 import '../../lib/state/providers_state.dart';
+import '../../lib/providers/chatgpt_anon_protocol.dart';
 import '../../lib/providers/chatgpt_anon_guest_transport.dart';
 import '../../lib/providers/chatgpt_anon_guest_webview.dart';
 import '../../lib/providers/chatgpt_anon_runtime.dart';
