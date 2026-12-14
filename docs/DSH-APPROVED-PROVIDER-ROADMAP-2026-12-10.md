@@ -1,3 +1,7 @@
+> **CHATGPT PRIORITY UPDATE — 2026-12-14.** The ChatGPT/SIWC instructions in this historical roadmap are superseded by [the current Anonymous-only execution plan](DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md). For ChatGPT, use Anonymous in the ordinary DSH chat; do not use WebView or SIWC/OAuth. The remaining provider roadmap is not the active task until ChatGPT Anonymous is closed or the owner changes priorities.
+
+---
+
 # DSH — УТВЕРЖДЁННЫЙ ПЛАН РЕАЛИЗАЦИИ ПЯТИ ПРОВАЙДЕРОВ
 
 **ПРИОРИТЕТНЫЙ ДОКУМЕНТ.** Если старые заметки, исследования, handoff-файлы или журналы противоречат этому плану, действуют решения ниже. Это зафиксированное уточнение пользователя от 2026-12-10; не восстанавливать прежнюю очередность и не подменять цели.
