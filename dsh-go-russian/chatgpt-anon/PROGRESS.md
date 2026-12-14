@@ -879,3 +879,21 @@ CI:
 - No exact-HEAD CI pass for JSON changes yet. This progress commit carries anon-reference-transport-ci for a new run; APK packaging/signing/release remain excluded.
 
 No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred. Mock tests are not live inference evidence.
+
+
+## 2026-12-14 — Ported bounded text attachments
+
+Reference TextAttachment is now supported through a local bridge extension:
+- Request field: text_attachments: [{name, content}, ...].
+- Each file is labeled and included before the current prompt.
+- Limits: 16 files, 256 KiB per file, 1 MiB combined.
+- Empty, malformed, wrong-type and oversized attachments are rejected locally with HTTP 400 before upstream generation.
+- Binary/image attachments are explicitly unsupported; no upload endpoint or fabricated file pointer is used.
+- Protocol commit 291e2d484ab7d7f06b33e04c7105198359f08f2f; newline/regex fix c6c0988902aae009d266fc9f1dae8bfa69589413; runtime 466fea8a41f63308acf845b4064077374a718c59; protocol tests 8b8c2564b9510bea8eb7cf7b46963cdc16e8eedb; runtime tests 58b1f79db400ed6b566134c21e53279dbb7348c8; README 278db43e9c574e37627c913abad0676e97fdabdf.
+- Ledger append a8e30a1dc5cbaa12e163888a94659c050ce2e6cd; checkpoint append d79267caa934872a0b29a0f31248d67d2066544e.
+
+CI:
+- Run 49277147868 on SHA e6a0eda2f2e3ea69c6d8e8b7a05925c21aefbd71 reached Kotlin compile at last poll; it predates attachment support.
+- No exact-HEAD CI pass for attachment changes yet. This progress commit carries anon-reference-transport-ci for a new run; APK packaging/signing/release remain excluded.
+
+No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred. Current feature behavior is mock-tested only.
