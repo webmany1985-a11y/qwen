@@ -628,6 +628,18 @@ jobs:
         working-directory: upstream/app
         run: flutter test test/providers/chatgpt_anon_protocol_test.dart test/providers/chatgpt_anon_runtime_test.dart
 
+      - name: Analyze ChatGPT anonymous bridge source and tests
+        timeout-minutes: 5
+        working-directory: upstream/app
+        run: |
+          dart analyze \
+            lib/providers/chatgpt_anon_protocol.dart \
+            lib/providers/chatgpt_anon_client.dart \
+            lib/providers/chatgpt_anon_runtime.dart \
+            lib/ui/providers/chatgpt_anon_page.dart \
+            test/providers/chatgpt_anon_protocol_test.dart \
+            test/providers/chatgpt_anon_runtime_test.dart
+
       - name: Probe anonymous ChatGPT model catalogue with DSH identity only
         if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-live-probe]') }}
         timeout-minutes: 2
