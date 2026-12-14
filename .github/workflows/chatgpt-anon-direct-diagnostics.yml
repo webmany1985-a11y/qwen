@@ -51,10 +51,9 @@ jobs:
           node --input-type=module <<'NODE'
           import { randomUUID } from 'node:crypto';
           const base = 'https://chatgpt.com';
-          const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
           const deviceId = randomUUID();
           const landing = await fetch(base + '/', {
-            headers: { accept: 'text/html', 'user-agent': userAgent },
+            headers: { accept: 'text/html' },
             signal: AbortSignal.timeout(15000),
           });
           const html = await landing.text();
@@ -66,7 +65,7 @@ jobs:
           const headers = {
             accept: 'application/json',
             'content-type': 'application/json',
-            'user-agent': userAgent,
+            
             'oai-device-id': deviceId,
             'oai-client-version': buildId,
             'oai-language': 'en-US',
@@ -126,13 +125,12 @@ jobs:
           node --input-type=module <<'NODE'
           import { randomUUID } from 'node:crypto';
           const base='https://chatgpt.com';
-          const userAgent='DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
           const deviceId=randomUUID();
-          const landing=await fetch(base+'/',{headers:{accept:'text/html','user-agent':userAgent},signal:AbortSignal.timeout(15000)});
+          const landing=await fetch(base+'/',{headers:{accept:'text/html'},signal:AbortSignal.timeout(15000)});
           const html=await landing.text();
           const buildId=html.match(/data-build=["']([^"']+)["']/i)?.[1]??null;
           if(!landing.ok||!buildId){console.log(JSON.stringify({stage:'mweb_updates_no_prompt',skipped:'landing_unavailable',status:landing.status}));process.exit(0);}
-          const jsonHeaders={accept:'application/json','content-type':'application/json','user-agent':userAgent,'oai-device-id':deviceId,'oai-client-version':buildId,'oai-language':'en-US'};
+          const jsonHeaders={accept:'application/json','content-type':'application/json','oai-device-id':deviceId,'oai-client-version':buildId,'oai-language':'en-US'};
           const req=await fetch(base+'/unauth-mweb/sentinel/chat-requirements/prepare',{method:'POST',headers:jsonHeaders,body:JSON.stringify({p:null}),signal:AbortSignal.timeout(15000)});
           const reqData=await req.json().catch(()=>null);
           if(!req.ok||typeof reqData?.prepare_token!=='string'){console.log(JSON.stringify({stage:'mweb_updates_no_prompt',skipped:'requirements_prepare_failed',status:req.status}));process.exit(0);}
@@ -171,11 +169,11 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { randomUUID } from 'node:crypto';
-          const base='https://chatgpt.com', ua='DSH/1.4.1 (Android; Anonymous HTTP diagnostic)', did=randomUUID();
-          const landing=await fetch(base+'/',{headers:{accept:'text/html','user-agent':ua},signal:AbortSignal.timeout(15000)});
+          const base='https://chatgpt.com', did=randomUUID();
+          const landing=await fetch(base+'/',{headers:{accept:'text/html'},signal:AbortSignal.timeout(15000)});
           const html=await landing.text(), build=html.match(/data-build=["']([^"']+)["']/i)?.[1]??null;
           if(!landing.ok||!build){console.log(JSON.stringify({stage:'mweb_update_after_prepare',skipped:'landing_unavailable',status:landing.status}));process.exit(0);}
-          const h={accept:'application/json','content-type':'application/json','user-agent':ua,'oai-device-id':did,'oai-client-version':build,'oai-language':'en-US'};
+          const h={accept:'application/json','content-type':'application/json','oai-device-id':did,'oai-client-version':build,'oai-language':'en-US'};
           const rp=await fetch(base+'/unauth-mweb/sentinel/chat-requirements/prepare',{method:'POST',headers:h,body:JSON.stringify({p:null}),signal:AbortSignal.timeout(15000)});
           const rd=await rp.json().catch(()=>null);
           if(!rp.ok||typeof rd?.prepare_token!=='string'){console.log(JSON.stringify({stage:'mweb_update_after_prepare',skipped:'requirements_prepare_failed',status:rp.status}));process.exit(0);}
