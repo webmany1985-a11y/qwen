@@ -631,6 +631,107 @@ void main() {
     }
   });
 
+  test('JSON mode is explicitly retracted after a runtime restart', () async {
+    const sessionId = 'dsh-json-mode-session';
+    String? firstPrompt;
+    final firstUpstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      firstPrompt = ((body['messages'] as List).single['content'] as Map)['parts'].single as String;
+      final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-json'};
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-json-1',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['{"ok":true}']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(resume)}\n\ndata: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final first = await _startHarness(firstUpstream);
+    try {
+      final response = await first.localClient.post(
+        Uri.parse('http://127.0.0.1:${first.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${first.draft().apiKey}',
+          'Content-Type': 'application/json',
+          'x-deepseek-harness-session-id': sessionId,
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'response_format': {'type': 'json_object'},
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(firstPrompt, contains('Respond with valid JSON only'));
+      final preferences = await SharedPreferences.getInstance();
+      final raw = preferences.getString('chatgpt_anon_session:${preferences.getString('chatgpt_anon_device_id')}:ZHN o');
+      expect(raw, isNull); // Session keys are opaque and are asserted via behavior after restart.
+    } finally {
+      await _stopHarness(first);
+    }
+
+    String? followUpPrompt;
+    final secondUpstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      followUpPrompt = ((body['messages'] as List).single['content'] as Map)['parts'].single as String;
+      final resume = {'type': 'resume_conversation_token', 'conversation_id': 'conversation-json'};
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-json-2',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Ordinary prose restored']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(resume)}\n\ndata: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final second = await _startHarness(secondUpstream, resetPreferences: false);
+    try {
+      final response = await second.localClient.post(
+        Uri.parse('http://127.0.0.1:${second.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${second.draft().apiKey}',
+          'Content-Type': 'application/json',
+          'x-deepseek-harness-session-id': sessionId,
+        },
+        body: jsonEncode({
+          'model': 'auto',
+          'stream': true,
+          'messages': [
+            {'role': 'user', 'content': 'Give me JSON.'},
+            {'role': 'assistant', 'content': '{"ok":true}'},
+            {'role': 'user', 'content': 'Now answer in ordinary prose.'},
+          ],
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Ordinary prose restored'));
+      expect(followUpPrompt, contains('Stop answering in JSON'));
+      expect(followUpPrompt, isNot(contains('Respond with valid JSON only')));
+    } finally {
+      await _stopHarness(second);
+    }
+  });
+
   test('failed partial turn rolls back to the last confirmed upstream cursor', () async {
     var generationCalls = 0;
     Map<String, dynamic>? retryBody;
