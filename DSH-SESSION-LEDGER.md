@@ -3238,3 +3238,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
   - `49257632936` SHA `67c51747f08568abe0a780b9b13e607b8e34850f`, job `151543225061`, was setting up Flutter stable.
 - New marker push is expected from `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`; confirm run creation and then inspect exact-SHA job steps. None of the older runs validates the latest UI commit.
 - No live endpoint calls, prompts, challenge solving, quota consumption, APK/device operations. All current progress is source implementation and mock-test coverage; real Anonymous inference remains unconfirmed.
+
+
+
+## 2026-12-14 — Bounded upstream JSON diagnostics added
+
+- Ported the reference parser's bounded malformed-response diagnostics to DSH client methods for model catalogue, conversation limits and translation. Invalid JSON now produces stable protocol error codes `malformed_models_json`, `malformed_limits_json`, or `malformed_translation_json` and includes no more than 300 response characters in the diagnostic. Client commit `8735a9f30416c3c4618a108644c6e672a4253a59`, blob `3172765a50c19943dc3c279023fe771861c58289`.
+- Added a regression test for malformed translation JSON and bounded excerpt. Test commit `af7cb75292fd84965306fee350b0fb891813bb09`, blob `2a2182a1f81e09773b04f44f01cad7e157b5460e`.
+- Progress/CI marker commit `6dd608d91d0d4a20c4b55e322c8a286eb81e8671`, blob `cd89ac8ece8516bb0b04f55ff94d790441757eb9`. This is in the workflow's path filter and requests exact-HEAD validation with APK steps skipped.
+- Latest source readback before progress update verified: runtime `8d4c3b48c6f325b202dd6635ad2eac33c63ee036`; client after malformed JSON change `3172765a50c19943dc3c279023fe771861c58289`; protocol test after malformed JSON test `2a2182a1f81e09773b04f44f01cad7e157b5460e`; runtime test `a210acc222218b7338f07e30bdbc1e417d6ebc4b`; page `75ff72bdfded650404e9174ec22d39289b66d330`.
+- At last poll, run `49256148959` on older SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0` had passed Flutter protocol/runtime tests and reached ARM64 runtime build; no failures. Runs `49257126823`, `49257632936`, `49257770426` remained at Android Kotlin compilation with no reported failures. They validate older SHAs and do not include the malformed JSON change.
+- No endpoint probes, generation prompts, challenge solving, quota consumption, APK or device operations. Continue exact-HEAD CI and then inspect remaining reference parity.
