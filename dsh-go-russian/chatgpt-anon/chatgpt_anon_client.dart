@@ -297,6 +297,7 @@ class ChatGptAnonClient {
       assistantMessageId: assistantMessageId,
       limitsSnapshot: inlineLimits,
       citations: citations,
+      finishReason: ChatGptAnonProtocol.extractFinishReason(applier.document),
     );
   }
 
