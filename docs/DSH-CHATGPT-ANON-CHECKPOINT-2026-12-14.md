@@ -688,3 +688,13 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Во время автоматического редактирования первая попытка вставить тесты не нашла ожидаемую сигнатуру helper; update_file не вызывался и файлы не изменились. Фактический helper был перечитан, затем тесты вставлены по точному anchor. Отдельно упрощено присваивание temporary client для non-null flow.
 - В локальном container нет Dart/Flutter SDK; runtime-only GitHub Actions — обязательная проверка перед дальнейшим шагом. APK не собирался/не устанавливался; live request не отправлялся; prompt/quota не использовались.
 - Следующий шаг: запустить runtime-only workflow на текущем HEAD, исправить все ошибки до зелёного результата. После этого отдельно запросить явное согласие на diagnostic APK install для одного реального no-prompt Android test; без согласия не устанавливать.
+
+
+## 2026-12-14 — Runtime-only CI не стартовал через доступный GitHub connector
+
+- После source/test updates создан checkpoint commit `5505b31bacdcc81d1f3ac6c0fd91d56e5345828b` с message `[runtime-only]`; изменённый путь `dsh-go-russian/chatgpt-anon/PROGRESS.md` попадает под push path filter workflow.
+- GitHub workflow `dsh-go-russian-apply.yml` проверен через REST: workflow ID `433099624`, state `active`; в нём есть `workflow_dispatch` inputs `tests_only` и `publish_apk`, а push job принимает marker `[runtime-only]`.
+- Однако `fetch_commit_workflow_runs(commit_sha=5505b31..., event=push)` вернул пустой список; commit status endpoint вернул `total_count=0`, `state=pending`, без statuses. Причина отсутствия push-triggered run пока не установлена. Нельзя утверждать, что workflow запущен или что тесты прошли.
+- Проверены доступные GitHub tools: есть GET/fetch, inspect run/jobs/logs и rerun существующих jobs, но нет workflow-dispatch action; GitHub fetch connector принимает только GET. В локальном container отсутствуют `dart` и `flutter`. Поэтому выполнить новые Dart/Flutter тесты из этой сессии доступным способом пока нельзя.
+- Это конкретный блокер верификации, не ошибка исходников: источник/тесты закоммичены, но CI для нового SHA не запущен. APK не собирался/не публиковался/не устанавливался.
+- Единственный необходимый ручной шаг: открыть https://github.com/webmany1985-a11y/qwen/actions/workflows/dsh-go-russian-apply.yml , выбрать branch `dsh-go-russian-integration`, `tests_only=true`, `publish_apk=false`, затем запустить workflow. После появления run ID проверю каждый job/step и исправлю ошибки; APK packaging останется выключенным.
