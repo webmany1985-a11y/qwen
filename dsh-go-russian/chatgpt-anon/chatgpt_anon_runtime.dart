@@ -30,6 +30,7 @@ class _ChatGptAnonSessionState {
   bool busy = false;
   bool restored = false;
   bool jsonModeUsed = false;
+  String? title;
 }
 
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
@@ -398,9 +399,15 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         deviceId: deviceId,
         conversationId: conversationId,
       );
+      // The title control event may arrive before the history endpoint has
+      // populated its detail response. Prefer the backend detail when present.
+      final responseDetail = Map<String, Object?>.from(detail);
+      if (responseDetail['title'] == null && session.title != null) {
+        responseDetail['title'] = session.title;
+      }
       // History is read-only: even an empty or partial transcript must not
       // mutate the last confirmed conversation cursor.
-      await _sendJson(response, HttpStatus.ok, detail);
+      await _sendJson(response, HttpStatus.ok, responseDetail);
     } catch (error) {
       final status = error is ChatGptAnonHttpException ? switch (error.status) {
         400 || 422 => HttpStatus.badRequest,
@@ -492,10 +499,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       final raw = preferences.getString(_sessionStorageKey(deviceId, sessionId));
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
-      if (decoded is! Map || (decoded['version'] != 1 && decoded['version'] != 2)) return;
+      if (decoded is! Map ||
+          (decoded['version'] != 1 && decoded['version'] != 2 && decoded['version'] != 3)) return;
       final conversationId = decoded['conversation_id'];
       final parentMessageId = decoded['parent_message_id'];
       state.jsonModeUsed = decoded['json_mode_used'] == true;
+      state.title = decoded['title'] is String ? decoded['title'] as String : null;
       if (conversationId is String && conversationId.isNotEmpty &&
           parentMessageId is String && parentMessageId.isNotEmpty) {
         state.conversationId = conversationId;
@@ -524,10 +533,11 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         return;
       }
       await preferences.setString(key, jsonEncode({
-        'version': 2,
+        'version': 3,
         'conversation_id': conversationId,
         'parent_message_id': parentMessageId,
         'json_mode_used': state.jsonModeUsed,
+        if (state.title != null) 'title': state.title,
       }));
     } catch (_) {
       // Persistence is best-effort; a local storage failure must not turn a
@@ -673,6 +683,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         if (event.citations != null) {
           citations = event.citations!;
         }
+        if (event.title != null && session != null) {
+          session.title = event.title;
+        }
         if (session != null) {
           if (event.conversationId != null) session.conversationId = event.conversationId;
           if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
@@ -731,6 +744,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         session.conversationId = previousConversationId;
         session.parentMessageId = previousParentMessageId;
         session.jsonModeUsed = previousJsonModeUsed;
+        // A failed turn must not publish a title that came from its partial stream.
+        // The title is persisted only after the turn completes successfully.
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
       if (!cancelled) {
