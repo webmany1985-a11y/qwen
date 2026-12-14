@@ -3373,3 +3373,11 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Restored the later mirror step to its original release-APK-only condition and renamed it accordingly; the new precompile mirror step is what covers `anon-reference-transport-ci`.
 - Workflow commit `ee8a4c01de1960fd4f5ef5a8fcaa0a2736b84905`, blob `d1d1624d87f64d422e33f77b2906db909f742c80`; progress marker commit `aff4fb3721de3f00f010f0599420a7f636e82819`, blob `7cb0d178700cd1b1b40da8ead2fbabca52a6a1b9`.
 - Previous run `49261509818` failed due Maven Central 429 because the mirrors were configured too late; exact log evidence is in the prior ledger entry. New run must prove precompile mirror step SUCCESS before Kotlin/Dart compile.
+
+
+
+## 2026-12-14 — Checkpoint refreshed after CI mirror diagnosis
+
+- Appended a self-contained update to `docs/DSH-CHATGPT-ANON-CHECKPOINT-2026-12-14.md` covering current branch HEAD `b750d2430df35e6d9ec4cb3fdbc9673790cc8daf`, probe identity parity, inline limits fix, Maven 429 diagnosis, workflow mirror placement, exact source blobs, and current CI run IDs.
+- Checkpoint update commit `0873a08a6fbd5babb680d5e14e0d4f301ca2ce57`, file blob `051e3525118d902ae325c4dce0c1d1efa21f5874`; readback verification follows.
+- Current active validation: `49262554123` on SHA `aff4fb3721de3f00f010f0599420a7f636e82819`; confirm precompile mirror step is successful before interpreting later compile result.
