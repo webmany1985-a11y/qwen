@@ -106,6 +106,35 @@ void main() {
       );
     });
 
+    test('upstream finish details map to OpenAI finish reasons', () {
+      expect(ChatGptAnonProtocol.extractFinishReason({
+        'message': {
+          'metadata': {'finish_details': {'type': 'max_tokens'}},
+          'status': 'finished_successfully',
+        },
+      }), 'length');
+      expect(ChatGptAnonProtocol.extractFinishReason({
+        'message': {
+          'metadata': {'finish_details': {'type': 'safety'}},
+        },
+      }), 'content_filter');
+      expect(ChatGptAnonProtocol.extractFinishReason({
+        'message': {'status': 'finished_successfully'},
+      }), 'stop');
+      expect(ChatGptAnonProtocol.completion(
+        id: 'chatcmpl-test',
+        model: 'auto',
+        text: 'truncated',
+        finishReason: 'length',
+      )['choices'], [
+        {
+          'index': 0,
+          'message': {'role': 'assistant', 'content': 'truncated'},
+          'finish_reason': 'length',
+        },
+      ]);
+    });
+
     test('model parser preserves raw inference metadata without assuming picker availability', () {
       final model = ChatGptAnonModel.fromJson({
         'slug': 'm1',
