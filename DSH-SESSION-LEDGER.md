@@ -2965,3 +2965,12 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Response: HTTP 200, `cf_mitigated=none`, JSON, keys `conduit_token,status`, `conduit_token_present=true`. The conduit token was not logged or persisted. This confirms only the no-message prepare handshake.
 - The current exact branch has separate runtime-only runs pending: `49244757934` (challenge required flags) and `49244843683` (direct `unauth-mweb` requirements prepare/finalize). Their outcomes must be fetched before any conclusion. Existing successful run `49242585177` validates the restored direct-only source at SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`; no APK was packaged.
 - No application runtime code changed in this probe stage. No prompt or inference was sent. Next: inspect the two pending probe results, then decide whether an honest direct Anonymous conversation request is possible without challenge solving or browser identity.
+
+
+## 2026-12-14 — Direct Anonymous no-message conduit prepare accepted
+
+- Isolated probe workflow `49245032160` on SHA `a9597355dfa97a815051ed4b1f73c4f9bdafebec` completed SUCCESS. Job `151500690059` log verified public landing GET HTTP 200/build ID present, then one no-message `POST /backend-anon/f/conversation/prepare` returned HTTP 200, no Cloudflare mitigation, JSON response keys `conduit_token,status`, and `conduit_token_present=true`.
+- Probe used only DSH UUID/User-Agent and current build ID. No Sentinel, PoW, Turnstile, cookies, browser fingerprint, proxy, prompt, or conversation request. The returned conduit token was not logged or persisted.
+- This confirms no-message conduit preparation only. Final conversation POST, challenge requirements, inference, and streaming remain unverified. Do not send a prompt until required challenge flags are known and the MWeb no-challenge probe has been read.
+- Plan and checkpoint append-only status updates: plan commit `cb085a186d9569574ddddba9dbd597f563bf7002`; checkpoint commit `922e1e69766e3339ff0c67d0846e2d2d9f27d71f`.
+- At this time, Sentinel required-flags run `49244757934` and MWeb runs `49244843683` / `49244933785` are still in progress at/near Android Kotlin compilation. A log-fetch attempt for job `151500355936` returned HTTP 404 `BlobNotFound` while the job was in progress; retry only after it completes. No source runtime code changed and no APK was packaged or installed.
