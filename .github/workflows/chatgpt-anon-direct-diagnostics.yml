@@ -232,6 +232,9 @@ jobs:
           const oldResponse=await fetch('https://android.chat.openai.com/backend-anon/models',{headers:{...headers},signal:AbortSignal.timeout(15000)});
           const oldBody=await oldResponse.text(); let oldData=null; try{oldData=JSON.parse(oldBody);}catch{}
           const oldModels=Array.isArray(oldData?.models)?oldData.models:Array.isArray(oldData?.data)?oldData.data:[];
+          const exactLegacyResponse=await fetch('https://android.chat.openai.com/backend-anon/models',{headers:{accept:'application/json','oai-device-id':did},signal:AbortSignal.timeout(15000)});
+          const exactLegacyBody=await exactLegacyResponse.text(); let exactLegacyData=null; try{exactLegacyData=JSON.parse(exactLegacyBody);}catch{}
+          const exactLegacyModels=Array.isArray(exactLegacyData?.models)?exactLegacyData.models:Array.isArray(exactLegacyData?.data)?exactLegacyData.data:[];
           const summarize=(items)=>items.slice(0,40).map(x=>({
             slug:typeof x==='string'?x:(x?.slug??x?.id??x?.model_slug??null),
             title:x?.title??null,
@@ -244,6 +247,7 @@ jobs:
             stage:'anonymous_models',
             current_endpoint:{status:response.status,content_type:response.headers.get('content-type')??'none',top_level_keys:data&&typeof data==='object'?Object.keys(data).sort():[],model_count:models.length,models:summarize(models),versions:Array.isArray(data?.versions)?data.versions.map(v=>({id:v.id,enabled:v.enabled,slugs:v.slugs??[],presets:(v.intelligence_presets??[]).map(p=>({model_slug:p.model_slug,lane:p.lane,preset_type:p.preset_type}))})):[],categories:Array.isArray(data?.categories)?data.categories.map(v=>({category:v.category,name:v.human_category_name,default_model:v.default_model,supported_models:v.supported_models??[]})):[],first_model_keys:models[0]&&typeof models[0]==='object'?Object.keys(models[0]).sort():[],body_length:body.length},
             legacy_android_endpoint_with_build_id:{status:oldResponse.status,content_type:oldResponse.headers.get('content-type')??'none',top_level_keys:oldData&&typeof oldData==='object'?Object.keys(oldData).sort():[],model_count:oldModels.length,models:summarize(oldModels),versions:Array.isArray(oldData?.versions)?oldData.versions.map(v=>({id:v.id,enabled:v.enabled,slugs:v.slugs??[],presets:(v.intelligence_presets??[]).map(p=>({model_slug:p.model_slug,lane:p.lane,preset_type:p.preset_type}))})):[],categories:Array.isArray(oldData?.categories)?oldData.categories.map(v=>({category:v.category,name:v.human_category_name,default_model:v.default_model,supported_models:v.supported_models??[]})):[],body_length:oldBody.length},
+            legacy_android_endpoint_exact_client_headers:{status:exactLegacyResponse.status,content_type:exactLegacyResponse.headers.get('content-type')??'none',model_count:exactLegacyModels.length,models:summarize(exactLegacyModels),versions:Array.isArray(exactLegacyData?.versions)?exactLegacyData.versions.map(v=>({id:v.id,enabled:v.enabled,slugs:v.slugs??[]})):[],categories:Array.isArray(exactLegacyData?.categories)?exactLegacyData.categories.map(v=>({category:v.category,default_model:v.default_model,supported_models:v.supported_models??[]})):[],body_length:exactLegacyBody.length},
           }));
           NODE
 
