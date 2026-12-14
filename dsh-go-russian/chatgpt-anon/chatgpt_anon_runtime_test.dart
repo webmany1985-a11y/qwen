@@ -291,6 +291,33 @@ void main() {
     }
   });
 
+  test('session limits use the persistent chat device id, not the probe id', () async {
+    String? catalogueDeviceId;
+    String? limitsDeviceId;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        catalogueDeviceId = request.headers['OAI-Device-Id'];
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      expect(request.url.path, '/backend-anon/conversation/init');
+      limitsDeviceId = request.headers['OAI-Device-Id'];
+      return http.Response(jsonEncode({
+        'limits_progress': [{'feature_name': 'text', 'remaining': 7, 'reset_after': '2026-12-15T00:00:00Z'}],
+      }), 200);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      await harness.runtime.refreshLimits();
+      final preferences = await SharedPreferences.getInstance();
+      final chatDeviceId = preferences.getString('chatgpt_anon_device_id');
+      expect(catalogueDeviceId, isNot(chatDeviceId));
+      expect(limitsDeviceId, chatDeviceId);
+      expect(harness.runtime.limitsSnapshot?['limits_progress'], isA<List>());
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('authenticated local translation route uses an isolated utility device id', () async {
     String? catalogueDeviceId;
     String? translationDeviceId;
