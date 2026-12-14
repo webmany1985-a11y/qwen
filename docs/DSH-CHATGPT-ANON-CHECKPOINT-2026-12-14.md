@@ -705,3 +705,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Удалён `X-OpenAI-No-Http-Logging: 1` из диагностического request и соответствующее unit assertion: это undocumented logging-control header, не необходимый для честного DSH identity, поэтому не включаем его без подтверждённого контракта.
 - Текущий диагностический request ограничен обычными/правдивыми значениями: DSH User-Agent, `OAI-Client-Type: android`, существующий `OAI-Device-Id`, `Accept: text/event-stream`, `Content-Type: application/json`, `Accept-Language`, body `{}`. Не задаётся `OAI-Package-Name` и не копируется official ChatGPT identity.
 - Автоматизированная попытка убрать упоминание logging header из README завершилась на проверке anchor: README такого упоминания не содержал. До ошибки успешно обновлены только client и test; README не изменён и не потерял данные. Повторно перечитанный README уже соответствует текущему поведению.
+
+
+## 2026-12-14 — Runtime-only CI повторно запущен после analyzer fix
+
+- После удаления единственного analyzer warning создан push-triggered workflow run **49388863092** (run 1380) на точном SHA `168ddfca2a6920e2aa96e189d012f2f51c3f18fa`, message `docs(dsh): record analyzer fix and rerun runtime checks [runtime-only]`.
+- На последней проверке run находится в `in_progress`; шаги восстановления patchset, Flutter setup/dependencies, ARB/XML validation и Gradle setup завершены успешно; активен `Compile Android Kotlin sources (no APK packaging)`. Failed steps пока не зарегистрированы.
+- Попытка получить live job log до завершения вернула GitHub API 404 BlobNotFound; это ограничение выдачи логов для текущего активного job, не ошибка сборки. Проверка статуса выполняется через GitHub Actions job summaries.
+- Результат analyzer после удаления cast ещё не получен. Не объявлять CI зелёным до завершения run 49388863092.
+- APK packaging/build/upload не запрашивались; реальный Android-host requirements probe и установка на телефон не выполнялись.
