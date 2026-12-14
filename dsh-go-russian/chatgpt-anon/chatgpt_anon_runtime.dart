@@ -596,6 +596,13 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});
       return;
     }
+    final String attachmentText;
+    try {
+      attachmentText = ChatGptAnonProtocol.formatTextAttachments(body['text_attachments']);
+    } catch (error) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});
+      return;
+    }
     final tools = body['tools'];
     final toolChoice = body['tool_choice'];
     if ((tools is List && tools.isNotEmpty) || (toolChoice != null && toolChoice != 'none') ||
@@ -671,12 +678,15 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final previousTitle = session?.title;
     final continuing = session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
+    final promptWithAttachments = attachmentText.isEmpty
+        ? selectedPrompt
+        : attachmentText + '\n\n' + selectedPrompt;
     final jsonMode = responseFormat is Map && responseFormat['type'] == 'json_object';
     final String prompt = jsonMode
-        ? selectedPrompt + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
+        ? promptWithAttachments + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
         : previousJsonModeUsed
-            ? selectedPrompt + '\n\nSYSTEM: Stop answering in JSON. Reply in ordinary prose from now on, unless I ask for JSON again.'
-            : selectedPrompt;
+            ? promptWithAttachments + '\n\nSYSTEM: Stop answering in JSON. Reply in ordinary prose from now on, unless I ask for JSON again.'
+            : promptWithAttachments;
     final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
     final streamMode = body['stream'] == true;
     final abort = Completer<void>();
