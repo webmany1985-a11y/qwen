@@ -8,6 +8,7 @@ abstract interface class ChatGptAnonGuestBrowser {
   Future<String?> get currentUrl;
   Future<void> loadGuest([String url = 'https://chatgpt.com/']);
   Future<String?> evaluate(String script);
+  Future<bool> clearGuestData();
 }
 
 /// Drives the official guest page through its visible DOM. It does not call
