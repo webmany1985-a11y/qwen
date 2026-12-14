@@ -927,3 +927,18 @@ README commit 9d1407625a130bd18d2fff0fb0ae783a1409bd34; ledger append a0dbed4a6a
 Previous CI run 49278270711 on SHA 8148d1a932f3edb800b5497c2a7879e5e753b23f was still in Flutter setup at last poll and predates these changes. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
 
 No live generation request, prompt, challenge solving, proxy/device rotation, quota use, APK packaging, or device change occurred.
+
+
+## 2026-12-14 — CI failure triage and targeted fixes
+
+CI runs 49275287004, 49276027775, 49276536411 and 49277147868 exposed two test problems:
+- Control-event test read events.last, but title/conversation metadata is emitted with the first content delta. Fixed by selecting the first event carrying metadata (03a8bdcf013a96cdf62cdf022768d1d65c76069b).
+- Title rollback test returned StreamedResponse from MockClient, which requires Response. Changed the fixture to return a Response containing title + partial text + malformed SSE; this still exercises rollback after a parser error. Commits bb680c125c564a8c48048abdae8891696c5bf276 and 0c684d2f77773bd0e8badf863d28ab5e810be8aa.
+- A first broad replacement hit the earlier dedicated cursor-stream test instead; restored that custom _StreamingClient fixture and corrected its SSE newline escapes (023fef6acc77ce004a3f6a2812cc24df78b6195f, 3796dcc3a3c732931253571c9572fb990458d1e6). The actual stream-interruption regression remains.
+
+Run 49277750275 failed Android Kotlin compile because android_file_picker's buildscript requested kotlin-gradle-plugin 1.8.22 from Maven Central and received HTTP 429. Settings-level mirrors did not cover project buildscript repositories. Added gradle.beforeProject injection of Aliyun central, Google Maven Central mirror, Aliyun Google and Aliyun Gradle Plugin into project.buildscript.repositories. Then removed project.repositories injection to avoid settings repository policy conflict. Final workflow commit 4326c382dca838f7a3f9d9d59a904f67f63394f3. This fix is a targeted hypothesis and awaits CI confirmation.
+
+Latest test/workflow blobs: protocol tests c8aa0d280010bda90ad6f07bcac269d5744de859; runtime tests ed254c9c05ded96dc82d1f437dcc72666e8650d6; workflow c8413abc35853a852ec0132f22123627fb89591c.
+Older run 49278673159 on SHA db6528d1f9958897bd1a137a69110672b2edf2bc remained in Kotlin compile at last poll; it predates the fixes.
+
+This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded. No live request, prompt, challenge attempt, quota use, APK or device change occurred.
