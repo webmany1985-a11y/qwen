@@ -5,6 +5,7 @@ const base = 'https://chatgpt.com';
 const userAgent = 'DSH/1.4.1 (Android; Anonymous HTTP diagnostic)';
 const deviceId = randomUUID();
 const expectedReply = 'DSH anonymous direct HTTP generation probe passed.';
+const prompt = 'Reply exactly with this text and nothing else: ' + expectedReply;
 
 function value(response, name) {
   return response.headers.get(name) ?? 'none';
@@ -122,7 +123,7 @@ async function main() {
     messages: [{
       id: messageId,
       author: { role: 'user' },
-      content: { content_type: 'text', parts: [expectedReply.replace('passed.', 'please reply exactly with: passed.')] },
+      content: { content_type: 'text', parts: [prompt] },
       status: 'finished_successfully',
       recipient: 'all',
       metadata: { model_slug: 'auto', default_model_slug: 'auto' },
@@ -157,7 +158,7 @@ async function main() {
     signal: AbortSignal.timeout(90000),
   });
   const body = await response.text();
-  const expectedSeen = body.includes('DSH anonymous direct HTTP generation probe please reply exactly with: passed.');
+  const expectedSeen = body.includes(expectedReply);
   const doneSeen = /data:\\s*\\[DONE\\]/.test(body);
   console.log(JSON.stringify({
     stage: 'conversation',
