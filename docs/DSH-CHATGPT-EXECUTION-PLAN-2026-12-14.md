@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.1  
+**Версия:** 2.2  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -39,22 +39,25 @@
 - Отдельный legacy client всё ещё использует `android.chat.openai.com/backend-anon/models`, `/backend-anon/conversation/init` и старый `/backend-anon/conversation`. Единственный исторический generation POST к старому endpoint вернул HTTP 403 `Unusual activity`; этот неизменённый запрос не повторять.
 - Известные reverse-engineered источники описывают новые прямые цепочки, но не являются официальным контрактом OpenAI. Их browser impersonation, TLS fingerprint spoofing, proxy rotation и challenge solvers не копируются.
 
-### 3.2 Текущие проверки в работе
+### 3.2 Последние live diagnostics (2026-12-14)
 
-- Run `49244757934` на SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348`: runtime-only CI с безопасными boolean-флагами обязательности PoW/Turnstile/so. Результат ещё не подтверждён; проверить run и step logs.
-- Run `49244843683` на SHA `707dc088e78175517238bafcfc03050d0396624b`: runtime-only CI с прямой HTTP проверкой `/unauth-mweb/sentinel/chat-requirements/prepare` и, если выдан prepare token, одного finalize запроса без challenge data. Результат ещё не подтверждён.
-- Run `49245246102` на SHA `e23020bab6662eb1b5c428b273b7428629569e5a`: повторная связанная Sentinel + no-message conduit probe без challenge data и без prompt. Результат ещё не подтверждён.
-- Отдельный isolated conduit probe workflow `49245032160` на SHA `a9597355dfa97a815051ed4b1f73c4f9bdafebec` завершился SUCCESS и подтвердил HTTP 200 + `conduit_token_present=true`.
+- Run `49245721294` (SHA `7945271ff7c7aa7b03745bde09c108ad465edeba`) подтвердил: landing GET 200; `/backend-anon/sentinel/chat-requirements` 200; persona `chatgpt-noauth`; `force_login=true`; PoW, Turnstile и `so` имеют `required=true`; no-message `/backend-anon/f/conversation/prepare` вернул 200 и conduit token.
+- Guarded direct generation run `49246151263` (SHA `1ed010c0370c4b9eb75fc799105e4b9b43153b83`) SUCCESS как диагностическая задача, но сама генерация **SKIPPED до отправки prompt**: challenge gate не пройден. Ни одного conversation POST не было.
+- MWeb run `49246545057` (SHA `72fad82fcb8087b8668099729a1f59e1f7a8c5b8`) SUCCESS как диагностическая задача, но generation **SKIPPED**: finalize вернул persona `chatgpt-noauth`, `force_login=true`; prepare response пометил PoW, Turnstile и `so` как обязательные.
+- No-context MWeb probe в run `49246625622` (SHA `bedcd38afbba5a6a74c7cdf8752b2a6770c85820`) подтвердил, что `POST /unauth-mweb/conversation/prepare` возвращает HTTP 200 и conduit token, если не отправлять `clientContextualInfo`. С DSH/native object в этом поле ранее был HTTP 400 `Invalid clientContextualInfo`.
+- В том же no-prompt run `49246625622` MWeb `conversation/updates` после успешного prepare, но без поля `prompt`, вернул HTTP 409 без тела. Это только отказ пустого/no-prompt запроса; не доказывает результат реального сообщения и не является проверкой inference.
+- Legacy direct Flutter client пока всё ещё использует `android.chat.openai.com/backend-anon/models`, `/conversation/init`, `/conversation`. Его единственный зафиксированный generation POST дал HTTP 403 `Unusual activity`; неизменённый запрос не повторять.
+- Runs `49244757934`, `49244843683`, `49244933785` и `49245246102` — runtime-only проверки старых SHA — при последнем чтении оставались in progress на последующих CI шагах. Проверить итоговые статусы; не переносить их результаты на новые SHA без сравнения исходников.
 
 ### 3.3 Пока НЕ подтверждено
 
-- Ни один запрос к новому `/backend-anon/f/conversation` с пользовательским сообщением ещё не отправлялся.
-- Реальная генерация ChatGPT Anonymous, ответ модели и streaming.
-- Требования к PoW/Turnstile/so и возможность штатного DSH-клиента пройти весь flow без challenge solving или browser identity.
-- Работа альтернативного `/unauth-mweb` flow без challenge data.
-- End-to-end cancellation/session continuity с новым upstream.
+- Реальная генерация ChatGPT Anonymous и содержательный ответ модели через новый direct/MWeb transport.
+- Streaming, cancellation и session continuity на реальном upstream.
+- Возможность DSH пройти текущий Sentinel gate без browser identity/challenge-solving: сервер сообщает `force_login=true` и обязательные PoW/Turnstile/`so`.
+- Возможность использовать MWeb updates с честным DSH-клиентом: no-context prepare прошёл, но no-prompt updates ответил 409; реальный prompt не отправлялся из-за challenge gate.
+- End-to-end работа обновлённого upstream в обычном DSH composer.
 - Источник, лимиты и reset фактической Anonymous-квоты.
-- Рабочая APK, содержащая финальный Anonymous-only transport без ChatGPT WebView.
+- Рабочая APK из финального Anonymous-only transport. APK packaging пока не запускался для текущего кода.
 
 ## 4. Порядок выполнения — не перескакивать
 
@@ -199,3 +202,13 @@
 - Prepare response: HTTP 200, `cf_mitigated=none`, JSON, keys `conduit_token,status`, `conduit_token_present=true`. The conduit token was not logged or persisted.
 - Confirmed: direct Anonymous conversation-prepare handshake is reachable without challenge values. Not confirmed: whether the final conversation endpoint accepts a request without PoW/Turnstile, and no inference/streaming has been tested.
 - Latest branch HEAD before this documentation update: `f300e0654ea3310f0d829ca6440bbf5486653bf0`. Existing MWeb probes `49244843683` and `49244933785` and Sentinel-required-flags probe `49244757934` remain in progress; their results are still unknown. Do not send a prompt until required challenge flags and MWeb results are reviewed.
+
+
+## 2026-12-14 — MWeb no-context handshake and challenge-gate update
+
+- MWeb `conversation/prepare` succeeds without `clientContextualInfo` (HTTP 200, conduit token present); adding a DSH-native object to that field previously returned HTTP 400 `Invalid clientContextualInfo`. Do not fill the field with browser-like or invented values.
+- MWeb requirements prepare/finalize return HTTP 200, but requirements still report PoW, Turnstile and `so` required, and finalize reports `force_login=true`. The guarded MWeb probe therefore stops before conversation preparation/updates and sends no prompt.
+- A separate no-prompt updates probe, after a valid no-message prepare in the same session, returned HTTP 409 with no body. This does not establish how a valid prompt would be handled; do not treat it as a successful generation probe.
+- Guarded MWeb script syntax issue: run `49246437466` failed at `chatgpt_anon_mweb_probe.mjs:183` with `SyntaxError: Invalid regular expression flags` due to double-escaped slash/backslash in the HTML block regex. Corrected regex and added explicit force-login/persona/PoW/Turnstile/so/Arkose gate in commit `72fad82fcb8087b8668099729a1f59e1f7a8c5b8`; syntax and guarded skip verified by run `49246545057`. Direct diagnostic run `49246463177` failed at the same syntax check; corrected and re-run as `49246625622` SUCCESS.
+- Direct client/runtime/installer application source blobs are unchanged from the stage A/B validated baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`: client blob `3dc4e8241560e6660ce3ccc7ad5e7ba0341e86b6`, runtime blob `df904738104b450325f3e7806026bee4ddac14c4`, installer blob `d29880a4a2c372ada2bc74d72ce255590d637832`. No app runtime integration was changed in these probe commits.
+- Latest checked branch HEAD before this plan append: `ba9bea7026b03e11e36e8fc29bbd3568dcfcb199`. No APK was packaged or installed.
