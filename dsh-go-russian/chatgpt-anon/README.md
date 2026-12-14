@@ -100,3 +100,10 @@ The MWeb diagnostic's initial HTML-block regex syntax error was corrected; the c
 ### Runtime-only CI verification (2026-12-14)
 
 The follow-up runs `49244757934`, `49244843683`, and `49244933785` all completed successfully on their recorded SHAs. They passed Android Kotlin compilation, ChatGPT Anonymous bridge/session tests, relevant localization regressions, ARM64 runtime build, runtime-upgrade contract, and real DSH auth-bridge smoke. Sentinel/MWeb diagnostic steps also completed. APK packaging, signing, hash verification and upload were skipped. These CI results validate build/runtime seams only; they do not establish that ChatGPT Anonymous returns a real model response. Run `49245246102` was still running at ARM64 runtime build on its own SHA at the last check.
+
+
+### Physical Android network result (2026-12-14)
+
+Read-only probes from the actual Android device reproduced the CI result: direct Anonymous Sentinel requirements returned HTTP 200 but `force_login=true` and PoW, Turnstile, and `so` all required; direct no-message conduit prepare returned 200. MWeb requirements finalize also returned 200 with `force_login=true`; no-context MWeb conversation prepare returned 200 with a conduit token. MWeb updates after prepare, with no prompt and no challenge data, returned HTTP 409 with an empty body. No prompt or challenge response was sent.
+
+The legacy Android model catalogue and `conversation/init` still return HTTP 200 on the phone network; the catalogue lists `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, and `auto`. This confirms catalogue/limits access only, not inference. The current blocker is the explicit Anonymous requirements gate, not a CI-only network issue. See the latest phone evidence recorded in `PROGRESS.md` and the active plan.
