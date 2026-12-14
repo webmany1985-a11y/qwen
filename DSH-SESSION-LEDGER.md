@@ -3433,3 +3433,17 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Readback verified current source blobs after option port: protocol `b1e5e515b29315269ce60ce3a72b0adbfcc9ae9f`, client `d02190936e0868a50fecc64886a635b740b2c202`, runtime `ad7519f03ea91e0692db25a12a7bfcfbec75f8c2`, protocol tests `8134cddc907a5713730f2367302e2922436f97b4`, runtime tests `c9aeb37785b01434c66e5ca770ed2472b328d514`.
 - No live endpoint calls, prompt, challenge solving, proxy/device rotation, APK packaging, device installation or device setting change. No inference quota consumed. Source changes are not CI-verified yet.
 - Next: append this implementation to the checkpoint and progress file, trigger a fresh `anon-reference-transport-ci` run on the latest exact HEAD, inspect test/compile/runtime/artifact results, then continue Stage C research for a direct Anonymous route that works without fabricated attestation or challenge solving.
+
+
+
+## 2026-12-14 — Preserved upstream finish reasons in OpenAI-compatible responses
+
+- Continued the reference SSE parser audit. Reference `TurnParser._finishReason()` reads `message.metadata.finish_details.type` and falls back to message status. DSH previously hardcoded `finish_reason: stop` for every streamed and non-streamed response.
+- Added `ChatGptAnonProtocol.extractFinishReason()`: reads upstream finish details/status and normalizes `max_tokens|length` to OpenAI `length`, `safety|content_filter` to `content_filter`, `tool_calls` to `tool_calls`, and normal completion/unknown values to `stop`.
+- Added optional `finishReason` to `ChatGptAnonTextDelta`; the client emits it on the final delta after the SSE stream is complete.
+- Runtime now forwards the normalized finish reason in the terminal SSE chunk and non-streamed Chat Completion JSON instead of hardcoding `stop`.
+- Protocol implementation commit `abe281a268509fc5d51a22c3df7b4d2fbc654164`, blob `e972c062252a0b212b1c9b20dfbad073bbf56261`; client commit `b5779421f495ec8e356df42473bef8d8bc3afa76`, blob `5e4e94e15d5884e66c00ca09ca9c2755cec6d4ce`; runtime commit `f8b2615e8ba1ffc0ed9f60de84b6820e2ee1235b`, blob `3ceede3d9d40d8cebc4a36d8a3aeec7cd33b2486`; protocol regression `b78e95381c5a46f3bb3c12368e90a0e014d38310`, blob `4d152c37bbf1ad6cb3e01b415f094d059cffc0f8`; streamed runtime regression `7f32ac334345761f6fecc90cb857496ecb91f68d`, blob `805acabfa58a558ff3c16a3a2d720ef12c7c7a08`.
+- README updated with finish-reason behavior in commit `9c136c3303c0c8926f3cfe3baba4c29d25c51c8c`, blob `994108ebfa8c39d7a1ed6bb9d70483ba1882de2f`.
+- Exact-HEAD CI run `49276027775` remains `in_progress` on SHA `1ef9d28675b8a20018d2641a8b3041735dfb0a3d`; it was still at Flutter setup at last poll and predates finish-reason changes. Older run `49275287004` remains `in_progress` at Kotlin compile on SHA `4b49773a61c508273c4ae4160266fca4911ca308`. Neither can validate current finish-reason source.
+- No live requests/prompts/challenge attempts, no quota use, no APK packaging or device changes. These source/test changes remain unverified by CI until a new exact-HEAD run completes.
+- Next: append finish-reason work to checkpoint/progress, trigger fresh `anon-reference-transport-ci` on final docs HEAD, inspect exact Flutter tests and build artifacts, then continue reference parity and Stage C research.
