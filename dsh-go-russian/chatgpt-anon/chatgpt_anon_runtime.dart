@@ -640,6 +640,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     var responseStarted = false;
     var output = '';
     var actualModel = model;
+    var citations = <ChatGptAnonCitation>[];
     _activeRequests++;
     notifyListeners();
     unawaited(response.done.then<void>((_) {}, onError: (Object _) {
@@ -669,6 +670,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           _limits = event.limitsSnapshot;
           notifyListeners();
         }
+        if (event.citations != null) {
+          citations = event.citations!;
+        }
         if (session != null) {
           if (event.conversationId != null) session.conversationId = event.conversationId;
           if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
@@ -692,6 +696,17 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         }
       }
       if (output.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'ChatGPT anonymous returned no assistant text');
+      final citationSuffix = ChatGptAnonProtocol.formatCitations(citations);
+      if (citationSuffix.isNotEmpty) {
+        output += citationSuffix;
+        if (streamMode) {
+          await beginStream();
+          response.write(ChatGptAnonProtocol.sseFrame(
+            ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: {'content': citationSuffix}),
+          ));
+          await response.flush();
+        }
+      }
       if (session != null) {
         if (session.conversationId == null || session.parentMessageId == null) {
           session.conversationId = null;
