@@ -3225,3 +3225,16 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Run `49256148959` / job `151538200875` is still reported `in_progress` on SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0`; log tail at 09:42:11Z showed Gradle Kotlin instrumentation transforms with cache disabled and no failure. Run `49257126823` / job `151541534783` is also `in_progress` on SHA `3e3cd0f8cb41a1015ad786e662ea1c8c444c00af`; it was in Android Kotlin compilation at last poll. Neither run includes the latest model-alias/rollback test commits.
 - Latest source changes have been read back from GitHub after writes. No live endpoint was called, no generation prompt was sent, no challenge was solved, no user quota consumed, no APK/device operation occurred.
 - Next: trigger a fresh `anon-reference-transport-ci` push from a file under `dsh-go-russian/chatgpt-anon/**` on the latest HEAD. Inspect the new exact-SHA run; ensure Flutter protocol/runtime tests reach and pass (especially persistence across restart, translation route, alias gating, and failed partial-stream rollback). Continue porting and verifying reference session/limits/history behavior after CI feedback.
+
+
+
+## 2026-12-14 — Limits UI parity and exact-HEAD validation dispatch
+
+- Ported the reference limits snapshot's remaining visible fields into the DSH provider page: per-model caps from `model_limits[].model_slug` and unavailable capabilities from `blocked_features[].name`, alongside existing `limits_progress` remaining/reset display. Commit `0bd821ed2837de8a1b0558be47895ec6557013c3`, blob `75ff72bdfded650404e9174ec22d39289b66d330`.
+- Updated progress with this UI change and a CI marker in path-filtered `dsh-go-russian/chatgpt-anon/PROGRESS.md`; commit `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`, blob `8cd695e5ac6ad591225b43a319ec55373efde342`.
+- At last poll, three marker workflows remained active, all on earlier SHAs:
+  - `49256148959` SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0`, job `151538200875`, had progressed to unified provider diagnostics regression tests.
+  - `49257126823` SHA `3e3cd0f8cb41a1015ad786e662ea1c8c444c00af`, job `151541534783`, still reported Android Kotlin compilation.
+  - `49257632936` SHA `67c51747f08568abe0a780b9b13e607b8e34850f`, job `151543225061`, was setting up Flutter stable.
+- New marker push is expected from `61cb1efcc7d238ce72b3a4f3b73d100f63a0833e`; confirm run creation and then inspect exact-SHA job steps. None of the older runs validates the latest UI commit.
+- No live endpoint calls, prompts, challenge solving, quota consumption, APK/device operations. All current progress is source implementation and mock-test coverage; real Anonymous inference remains unconfirmed.
