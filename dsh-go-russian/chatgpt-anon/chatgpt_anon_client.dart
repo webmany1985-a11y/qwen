@@ -229,10 +229,14 @@ class ChatGptAnonClient {
       final value = Map<String, dynamic>.from(decoded);
       final type = value['type'];
       if (type is String) {
-        if (type == 'resume_conversation_token' && value['conversation_id'] is String) {
+        if (type == 'resume_conversation_token' &&
+            value['conversation_id'] is String &&
+            (value['conversation_id'] as String).isNotEmpty) {
           title['conversationId'] = value['conversation_id'] as String;
-        } else if (type == 'title_generation' && value['title'] is String) {
-          title['title'] = value['title'] as String;
+        } else if (type == 'title_generation' &&
+            value['title'] is String &&
+            (value['title'] as String).trim().isNotEmpty) {
+          title['title'] = (value['title'] as String).trim();
         } else if (type == 'conversation_detail_metadata') {
           inlineLimits = value;
         }
