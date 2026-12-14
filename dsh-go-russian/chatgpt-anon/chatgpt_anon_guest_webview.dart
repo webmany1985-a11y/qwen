@@ -9,11 +9,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'chatgpt_anon_guest_transport.dart';
 
-class ChatGptAnonGuestWebViewControllerNotifier extends Notifier<ChatGptAnonGuestWebViewController?> {
+class ChatGptAnonGuestWebViewControllerNotifier extends Notifier<ChatGptAnonGuestBrowser?> {
   @override
-  ChatGptAnonGuestWebViewController? build() => null;
+  ChatGptAnonGuestBrowser? build() => null;
 
-  void setController(ChatGptAnonGuestWebViewController? value) => state = value;
+  void setController(ChatGptAnonGuestBrowser? value) => state = value;
 }
 
 class ChatGptAnonGuestWebViewVisibleNotifier extends Notifier<bool> {
@@ -31,7 +31,7 @@ class ChatGptAnonGuestWebViewStatusNotifier extends Notifier<String> {
 }
 
 final chatGptAnonGuestWebViewControllerProvider = NotifierProvider<
-    ChatGptAnonGuestWebViewControllerNotifier, ChatGptAnonGuestWebViewController?>(
+    ChatGptAnonGuestWebViewControllerNotifier, ChatGptAnonGuestBrowser?>(
   ChatGptAnonGuestWebViewControllerNotifier.new,
 );
 final chatGptAnonGuestWebViewVisibleProvider = NotifierProvider<
@@ -126,7 +126,7 @@ class ChatGptAnonGuestWebViewHost extends ConsumerStatefulWidget {
 }
 
 class _ChatGptAnonGuestWebViewHostState extends ConsumerState<ChatGptAnonGuestWebViewHost> {
-  void _onControllerCreated(ChatGptAnonGuestWebViewController controller) {
+  void _onControllerCreated(ChatGptAnonGuestBrowser controller) {
     ref.read(chatGptAnonGuestWebViewControllerProvider.notifier).setController(controller);
   }
 
