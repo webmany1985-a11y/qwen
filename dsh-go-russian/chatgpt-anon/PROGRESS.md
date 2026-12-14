@@ -1053,3 +1053,13 @@ Sequencing: keep ChatGPT Anonymous as the sole active implementation. Do not sta
 Before any implementation, separately verify the official Android integration contract, required Play Integrity/device attestation, supported enrollment/credential flow, and whether DSH can obtain and present genuine authorized app/device credentials. Do not assume that changing or rotating identifiers resolves an attestation or eligibility rejection; do not implement identity rotation as a way to evade 401/403/429 or anti-abuse controls. Any future candidate must use legitimately provisioned identity and truthful device state, preserve server error semantics, and have isolated tests and diagnostics. No code from the reference has been copied; no identity rotation, live request, challenge attempt, prompt, or quota use was performed for this note.
 
 Status: DEFERRED BACKUP CANDIDATE — not active, not implemented, not validated. Current work remains the direct Anonymous transport and its runtime-only CI.
+
+
+## 2026-12-14 — Anonymous CI analyzer failure and source correction
+
+- Runtime-only run 49300274846, job 151690451134, source SHA af63f67987ee88a349c04e454b587e512bbaef93: the dedicated Anonymous protocol/runtime suite completed successfully with 71 tests passed.
+- The following Dart analyzer step exited 2. Its only warning-level diagnostic was `unused_field` for `ChatGptAnonRuntime._providerId`; the field was assigned after provider registration and cleared on disable, but never read. The other 53 diagnostics were info-level lint notices. This is a source cleanliness failure, not a failing runtime assertion.
+- Removed the dead field and its two write-only assignments in commit f629f2d24f1722afd86011c54e63bf8a2f87f1b2. The route ID continues to be passed directly to `_ensurePrimaryModel(id)`; provider lookup is performed by the existing snapshot lookup, so the removed cached field was redundant.
+- Exact diff reviewed: only the unused field and its assignments were removed. No transport, session, model, UI, or error behavior was changed.
+- Validation still required: a fresh runtime-only workflow on f629f2d24f1722afd86011c54e63bf8a2f87f1b2 must pass Dart analysis and downstream ARM64 runtime/auth-bridge checks. No successful CI run for this correction has been observed yet.
+- Earlier exact run 49300472506 on SHA 90ee94af517ace225a460dabfd6b90c1d2b608d9 remained in Android Kotlin source compilation at the latest poll; it does not contain this correction. Runs 49300452508 and 49300060871 are older SHAs and do not validate it.
