@@ -593,7 +593,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         parentMessageId: continuing ? session?.parentMessageId : null,
       )) {
         if (event.limitsSnapshot != null) {
-          _limitsSnapshot = event.limitsSnapshot;
+          _limits = event.limitsSnapshot;
           notifyListeners();
         }
         if (session != null) {
