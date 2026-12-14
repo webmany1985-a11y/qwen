@@ -942,3 +942,14 @@ Latest test/workflow blobs: protocol tests c8aa0d280010bda90ad6f07bcac269d5744de
 Older run 49278673159 on SHA db6528d1f9958897bd1a137a69110672b2edf2bc remained in Kotlin compile at last poll; it predates the fixes.
 
 This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded. No live request, prompt, challenge attempt, quota use, APK or device change occurred.
+
+
+## 2026-12-14 — Context recovery in a new assistant session
+
+- Reopened the current Anonymous execution plan v3.0, checkpoint, progress, README and ledger. Current goal remains direct ChatGPT Anonymous in the ordinary DSH chat; WebView and SIWC/OAuth remain out of scope; no other provider work.
+- Reconfirmed recorded evidence: direct Sentinel requirements return HTTP 200 but require force_login=true and PoW/Turnstile/so; no-message conduit prepare returns HTTP 200; MWeb has the same challenge gate; legacy generation returns HTTP 403 Unusual activity. No route has yet returned a real answer. Do not send a prompt while the gate is unmet or repeat the unchanged legacy POST.
+- Audited CI run 49246140807 on main SHA 3a33bc68e82d4fc010a22985d6a8a1c5bc37465b: generic “Сборка Домашки” failed because root gradlew was absent. This is not the Anonymous runtime-only workflow and must not be treated as evidence about the active branch.
+- The previous known branch workflow repair is 4326c382dca838f7a3f9d9d59a904f67f63394f3; run 49278673159 predates the corrected Flutter fixtures and mirror fix. Fresh exact-tip validation is required.
+- Context recovery log: docs/session-log/2026-12-14-chatgpt-anon-context-recovery.md (created in commit f7925aa2b75b5f119aabb31686b6d60204e2b41b).
+- No source code/device change, APK, live prompt, challenge attempt, quota use, or device setting change occurred in this audit.
+- Next: trigger a fresh runtime-only workflow on this branch with commit marker anon-reference-transport-ci, inspect exact-SHA tests/build/auth-smoke results, keep APK packaging skipped, then continue Stage C route research under the Anonymous-only constraints.
