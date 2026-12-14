@@ -114,3 +114,10 @@ The legacy Android model catalogue and `conversation/init` still return HTTP 200
 Both current `chatgpt.com/backend-anon/models?iim=false&is_gizmo=false` and legacy `android.chat.openai.com/backend-anon/models` return HTTP 200 without a custom User-Agent and expose the same five model slugs: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. The current parser already understands the returned model fields; no catalogue code change is needed. The legacy `conversation/init` preflight also returns HTTP 200 with default model `auto` and three non-chat `limits_progress` entries.
 
 The phone's returned feature limits are for image generation, deep research, file upload, paste-to-file and dictation; no text-chat remaining quota was exposed. In particular, `image_gen limit=0` is not a text-chat quota. The current generation blocker remains the explicit Sentinel gate (`force_login=true`, PoW/Turnstile/`so` required), not a demonstrated chat-quota exhaustion.
+
+
+### Model picker availability and cookie check (2026-12-14)
+
+The live model catalogue sets `enable_infer=false` on all model records, but its `versions` array explicitly marks `gpt-6` and `auto` as enabled; the Instant preset points to `gpt-6`. The bridge now follows `versions.enabled/slugs` and therefore exposes `gpt-6` and `auto`, rather than treating `enable_infer` as a general chat gate. Older responses without `versions` retain the old model-list fallback.
+
+The legacy `conversation/init` response sets Cloudflare cookies `__cf_bm`, `__cflb`, `_cfuvid`. A no-message POST to legacy `/backend-anon/conversation` returned HTTP 403 both with and without those server-issued cookies. Cookie persistence alone does not solve the legacy refusal. No prompt was sent.
