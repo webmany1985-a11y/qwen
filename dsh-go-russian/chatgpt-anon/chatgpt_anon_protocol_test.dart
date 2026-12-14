@@ -151,9 +151,11 @@ void main() {
         expect(request.url.path, '/backend-anon/models');
         expect(request.headers['OAI-Device-Id'], deviceId);
         final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(request.headers['X-OpenAI-Target-Path'], '/backend-anon/models');
+        expect(request.headers['Accept-Language'], 'en-US,en;q=0.9');
         expect(names.intersection({
           'oai-package-name', 'oai-client-type', 'x-device-tier',
-          'x-sentinel-payload', 'x-openai-target-path',
+          'x-sentinel-payload', 'user-agent', 'chatgpt-account-id',
         }), isEmpty);
         return http.Response(jsonEncode({
           'models': [{'slug': 'gpt-test', 'title': 'Test model', 'max_tokens': 32000}],
@@ -224,9 +226,15 @@ void main() {
         expect(request.url.path, '/backend-anon/conversation');
         expect(request.headers['OAI-Device-Id'], deviceId);
         final names = request.headers.keys.map((name) => name.toLowerCase()).toSet();
+        expect(request.headers['X-OpenAI-Target-Path'], '/backend-anon/conversation');
+        expect(request.headers['Cache-Control'], 'no-cache');
+        expect(request.headers['oai-session-id'], isNotEmpty);
+        expect(request.headers['x-oai-convo-session-id'], isNotEmpty);
+        expect(request.headers['x-oai-turn-trace-id'], isNotEmpty);
+        expect(request.headers['oai-session-id'], isNot(request.headers['x-oai-convo-session-id']));
         expect(names.intersection({
           'oai-package-name', 'oai-client-type', 'x-device-tier',
-          'x-sentinel-payload', 'x-openai-target-path',
+          'x-sentinel-payload', 'user-agent', 'chatgpt-account-id',
         }), isEmpty);
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['action'], 'next');
