@@ -561,3 +561,12 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Runtime-only CI runs `49244757934`, `49244843683`, `49244933785`, `49245246102` were still active at later build/test stages on older SHAs when checked. Their results must be read from exact run/job/step evidence; no APK packaging or device installation is part of these runs.
 - No application runtime source change, APK packaging, APK installation, device/account/network setting change, challenge solving, proxy rotation, browser impersonation, or prompt submission occurred in this update.
 - Next: continue searching for a direct Anonymous path that is actually permitted by the server's current requirements; do not send a prompt while `force_login` or any challenge requirement is active. Keep the existing direct runtime isolated until an upstream route is verified.
+
+
+## 2026-12-14 — Runtime-only CI runs completed
+
+- Run `49244757934`, SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348`, job `151499784293`: terminal SUCCESS. Android Kotlin compile, Anonymous session-header seam, bridge protocol/integration compile, Sentinel requirements probe, localization regression, ARM64 runtime build, runtime-upgrade contract and real DSH auth-bridge smoke all passed. APK packaging/signing/hash/upload skipped. Sentinel result: persona `chatgpt-noauth`, `force_login=true`, PoW/Turnstile/`so` required.
+- Run `49244843683`, SHA `707dc088e78175517238bafcfc03050d0396624b`, job `151500052271`: terminal SUCCESS. Kotlin/Node/bridge/localization tests, MWeb requirements probe, ARM64 runtime build, runtime-upgrade contract and auth-bridge smoke passed. APK packaging/signing/hash/upload skipped. MWeb requirements prepare/finalize returned HTTP 200; no prompt was sent.
+- Run `49244933785`, SHA `7ad10df34982e3ab1291170867c27553453adc51`, job `151500355936`: terminal SUCCESS with same relevant test/build results; MWeb requirements probe passed; APK packaging/signing/hash/upload skipped. No prompt was sent.
+- Run `49245246102`, SHA `e23020bab6662eb1b5c428b273b7428629569e5a`, was still in progress at ARM64 runtime build step 36 on last check. Sentinel requirements probe passed; generation probe was skipped by gate. Recheck terminal status.
+- These runs are runtime-only validations on their exact SHAs, not current APK builds and not evidence of live Anonymous generation.
