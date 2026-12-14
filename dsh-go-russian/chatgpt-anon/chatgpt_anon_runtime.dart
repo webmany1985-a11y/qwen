@@ -322,7 +322,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (request.method == 'OPTIONS') {
         response.statusCode = HttpStatus.noContent;
         response.headers.set('Access-Control-Allow-Origin', 'http://127.0.0.1');
-        response.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+        response.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Deepseek-Harness-Session-Id');
         response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         await response.close();
         return;
@@ -339,6 +339,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.modelsResponse(_models));
         return;
       }
+      if (request.method == 'GET' && request.uri.path == '/v1/chat/history') {
+        await _handleHistory(request);
+        return;
+      }
       if (request.method == 'POST' && request.uri.path == '/v1/translate') {
         await _handleTranslate(request);
         return;
@@ -350,6 +354,72 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.notFound, {'error': {'message': 'Unknown local ChatGPT bridge route.'}});
     } catch (error) {
       try { await _sendJson(response, HttpStatus.internalServerError, {'error': {'message': _describeError(error)}}); } catch (_) {}
+    }
+  }
+
+  Future<void> _handleHistory(HttpRequest request) async {
+    final response = request.response;
+    final rawSessionId = request.headers.value('x-deepseek-harness-session-id');
+    final session = _sessionFor(rawSessionId);
+    if (session == null) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'A valid DSH conversation session header is required.'},
+      });
+      return;
+    }
+    if (session.busy) {
+      await _sendJson(response, HttpStatus.conflict, {
+        'error': {'message': 'A request is already active for this DSH conversation.'},
+      });
+      return;
+    }
+    final client = _client;
+    final deviceId = _deviceId;
+    if (client == null || deviceId == null) {
+      await _sendJson(response, HttpStatus.serviceUnavailable, {
+        'error': {'message': 'ChatGPT anonymous bridge is not active.'},
+      });
+      return;
+    }
+    session.busy = true;
+    _activeRequests++;
+    notifyListeners();
+    try {
+      await _restoreSessionState(session, rawSessionId, deviceId);
+      final conversationId = session.conversationId;
+      if (conversationId == null || conversationId.isEmpty) {
+        await _sendJson(response, HttpStatus.notFound, {
+          'error': {'message': 'No upstream conversation is stored for this DSH session.'},
+        });
+        return;
+      }
+      final detail = await client.conversation(
+        deviceId: deviceId,
+        conversationId: conversationId,
+      );
+      final messages = detail['messages'];
+      if (messages is List && messages.isNotEmpty) {
+        // A malformed/empty transcript must never erase the last confirmed
+        // cursor or local conversation state.
+        await _sendJson(response, HttpStatus.ok, detail);
+      } else {
+        await _sendJson(response, HttpStatus.ok, detail);
+      }
+    } catch (error) {
+      final status = error is ChatGptAnonHttpException ? switch (error.status) {
+        400 || 422 => HttpStatus.badRequest,
+        401 => HttpStatus.unauthorized,
+        403 => HttpStatus.forbidden,
+        404 => HttpStatus.notFound,
+        429 => HttpStatus.tooManyRequests,
+        >= 500 => HttpStatus.badGateway,
+        _ => HttpStatus.badGateway,
+      } : HttpStatus.badGateway;
+      await _sendJson(response, status, {'error': {'message': _describeError(error)}});
+    } finally {
+      session.busy = false;
+      _activeRequests--;
+      notifyListeners();
     }
   }
 
