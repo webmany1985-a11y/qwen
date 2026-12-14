@@ -683,6 +683,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     var responseStarted = false;
     var output = '';
     var actualModel = model;
+    var finishReason = 'stop';
     var citations = <ChatGptAnonCitation>[];
     _activeRequests++;
     notifyListeners();
@@ -729,6 +730,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
         }
         if (event.actualModel != null) actualModel = event.actualModel!;
+        if (event.finishReason != null) finishReason = event.finishReason!;
         if (event.isReset) {
           if (output.isNotEmpty) throw const ChatGptAnonProtocolException('response_rewritten', 'upstream rewrote already-streamed text; OpenAI deltas cannot retract prior tokens');
           output = event.text;
@@ -767,12 +769,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         await _persistSessionState(session, rawSessionId, deviceId);
       }
       if (streamMode) {
-        response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: const {}, finishReason: 'stop')));
+        response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: actualModel, delta: const {}, finishReason: finishReason)));
         response.write('data: [DONE]\n\n');
         await response.close();
         responseStarted = true;
       } else {
-        await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output));
+        await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output, finishReason: finishReason));
       }
       _hasSuccessfulTurn = true;
       _hasGenerationError = false;
