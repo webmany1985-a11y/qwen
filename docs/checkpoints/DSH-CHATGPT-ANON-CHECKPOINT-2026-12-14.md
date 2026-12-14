@@ -225,3 +225,9 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Run `49213475729` / job `151398375726` / source SHA `4620052c54f5186eebf26322198b723f0318bc71` remains in progress at step 17 Android Kotlin compile.
 - Visible log output shows Gradle instrumentation dependency transforms, no compiler diagnostic; last visible timestamp `2026-12-14T04:40:34Z`. Cause is unknown.
 - Await terminal result. If it fails/times out, inspect complete logs to distinguish Gradle runner/dependency issue from source compile.
+
+## Loopback bridge startup race — fix pending validation
+
+- Run `49213475729` passed Kotlin compile, provider diagnostics, Node tests 7/7 and 17 protocol tests, but five runtime tests failed with loopback connection refused; direct guest cancellation passed.
+- Source diagnosis: unawaited initial restore could stop the server while `enableProvider()` was starting it. Added serialized `_restoreInFlight` and made enable/disable await pending restore. Commits `5ef0d8565067077a967b69a0ddd0221d65ef76b5`, `eb81094b6dac7decd0cdd3a2c44cf412da446533`.
+- Retry `49214643160` / job `151402113189` on SHA `3928df8c78c7515c921d2a1de110ed66b884d503` is in progress. The race is not considered fixed until the loopback tests pass.
