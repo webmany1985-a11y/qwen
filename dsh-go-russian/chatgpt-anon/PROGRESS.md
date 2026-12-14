@@ -447,3 +447,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Rewrote README to document the direct HTTP Anonymous architecture and accurately separate catalogue GET success from the one recorded generation POST HTTP 403. No retry of the failed POST was made.
 - Commits for this stage: runtime `6fa1d8b34861d11fe711f03173d0147dccf586b5`; page `4da74dddde80a3d81f0bed799a11b8424a5f4406`; direct runtime tests `ab622708e965467882797b621c265ac5b754292e`; installer cleanup `194bd856d3e76de62220837048777e0cfe9e0060`; WebView source deletions `06bb402c8603e1ca1658201f2098a31bcf1a0a06`, `42f65dff889599569f4dde1cd033ec98689396c2`, `b4b328d48c803ed9cb2eff38b2f1e315a1b2d0c7`, `cca9d78dc8e00c486a4ad3313cf48270f2f5aeff`, `26641c520cae8b660ac283508e314944756d70ac`.
 - Validation still pending: run Python syntax/installer tests and current-source Flutter protocol/runtime tests; inspect generated source tree for zero active WebView references; inspect final diff and CI on exact HEAD. No APK packaging, device installation, or live inference request was made.
+
+
+## 2026-12-14 — Direct-only source gate and CI validation trigger
+
+- Updated the DSH apply workflow to run only `dsh_session_header_test.mjs`; browser-driver syntax/tests are no longer part of ChatGPT validation.
+- Added a post-installer source gate that fails if the generated DSH app contains the ChatGPT guest WebView Dart/JS/Kotlin files, imports, host, native plugin registration, or bundled driver asset. It also requires the direct client/session fields and ordinary runtime startup wiring.
+- Triggering runtime-only CI on the current direct Anonymous source. This does not enable either opt-in live probe and skips APK packaging. The legacy generation POST will not be repeated.
