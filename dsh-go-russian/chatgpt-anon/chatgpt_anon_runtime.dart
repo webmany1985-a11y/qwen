@@ -55,6 +55,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   StreamSubscription<HttpRequest>? _subscription;
   ChatGptAnonClient? _client;
   String? _deviceId;
+  String? _utilityDeviceId;
   String? _localKey;
   String? _providerId;
   int? _port;
@@ -112,6 +113,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         await preferences.setString('chatgpt_anon_device_id', _deviceId!);
       }
       _localKey = ChatGptAnonProtocol.newLocalKey();
+      _utilityDeviceId ??= ChatGptAnonProtocol.newDeviceId();
       _client = _clientFactory();
       // This is a real model-list request, not an assumed/static catalogue.
       // An honest-client rejection is surfaced and never bypassed.
@@ -335,6 +337,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.modelsResponse(_models));
         return;
       }
+      if (request.method == 'POST' && request.uri.path == '/v1/translate') {
+        await _handleTranslate(request);
+        return;
+      }
       if (request.method == 'POST' && request.uri.path == '/v1/chat/completions') {
         await _handleChat(request);
         return;
@@ -342,6 +348,63 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.notFound, {'error': {'message': 'Unknown local ChatGPT bridge route.'}});
     } catch (error) {
       try { await _sendJson(response, HttpStatus.internalServerError, {'error': {'message': _describeError(error)}}); } catch (_) {}
+    }
+  }
+
+  Future<void> _handleTranslate(HttpRequest request) async {
+    final response = request.response;
+    Map<String, dynamic> body;
+    try {
+      final raw = await ChatGptAnonProtocol.readBoundedUtf8(
+        request,
+        maxBytes: 1024 * 1024,
+        idleTimeout: const Duration(seconds: 30),
+      );
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) throw const FormatException('request body must be an object');
+      body = Map<String, dynamic>.from(decoded);
+    } catch (error) {
+      final status = error is TimeoutException
+          ? HttpStatus.requestTimeout
+          : error is ChatGptAnonProtocolException && error.code == 'request_too_large'
+              ? HttpStatus.requestEntityTooLarge
+              : HttpStatus.badRequest;
+      await _sendJson(response, status, {'error': {'message': 'Invalid translation request: $error'}});
+      return;
+    }
+    final text = body['text'];
+    final target = body['target_language'];
+    final source = body['source_language'];
+    if (text is! String || text.trim().isEmpty || target is! String || target.trim().isEmpty ||
+        (source != null && source is! String)) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'Translation requires non-empty text and target_language; source_language must be a string when supplied.'},
+      });
+      return;
+    }
+    final client = _client;
+    final deviceId = _utilityDeviceId;
+    if (client == null || deviceId == null) {
+      await _sendJson(response, HttpStatus.serviceUnavailable, {'error': {'message': 'ChatGPT anonymous bridge is not active.'}});
+      return;
+    }
+    try {
+      final translated = await client.translate(
+        deviceId: deviceId,
+        text: text,
+        targetLanguageCode: target,
+        sourceLanguageCode: source as String?,
+      );
+      await _sendJson(response, HttpStatus.ok, {'translation': translated});
+    } catch (error) {
+      final status = error is ChatGptAnonHttpException ? switch (error.status) {
+        401 => HttpStatus.unauthorized,
+        403 => HttpStatus.forbidden,
+        429 => HttpStatus.tooManyRequests,
+        422 => HttpStatus.badRequest,
+        _ => HttpStatus.badGateway,
+      } : HttpStatus.badGateway;
+      await _sendJson(response, status, {'error': {'message': _describeError(error)}});
     }
   }
 
