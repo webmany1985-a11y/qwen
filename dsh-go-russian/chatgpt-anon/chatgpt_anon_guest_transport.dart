@@ -64,6 +64,12 @@ class ChatGptAnonGuestTransport {
       }
 
       await _waitUntilReady(iterator, onNeedsInteraction, abortTrigger);
+      if (conversationUrl != null && !_sameConversation(await _browser.currentUrl, conversationUrl)) {
+        throw const ChatGptAnonProtocolException(
+          'session_not_restored',
+          'The saved ChatGPT guest conversation could not be restored. Retry to send the DSH chat history as a new guest conversation.',
+        );
+      }
       if (aborted) {
         throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled before send');
       }
@@ -192,6 +198,19 @@ class ChatGptAnonGuestTransport {
       }
     }
     throw TimeoutException('ChatGPT guest page readiness timed out.');
+  }
+
+  bool _sameConversation(String? current, String target) {
+    final currentUri = current == null ? null : Uri.tryParse(current);
+    final targetUri = Uri.tryParse(target);
+    if (currentUri == null || targetUri == null) return false;
+    if (currentUri.scheme != 'https' || targetUri.scheme != 'https') return false;
+    if (currentUri.host != 'chatgpt.com' || targetUri.host != 'chatgpt.com') return false;
+    if (currentUri.pathSegments.length < 2 || targetUri.pathSegments.length < 2) return false;
+    const validRoots = {'c', 'uc'};
+    return validRoots.contains(currentUri.pathSegments.first) &&
+        validRoots.contains(targetUri.pathSegments.first) &&
+        currentUri.pathSegments.last == targetUri.pathSegments.last;
   }
 
   Map<String, Object?>? _decodeBridgeMessage(Map<String, Object?> event) {
