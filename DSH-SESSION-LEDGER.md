@@ -2985,3 +2985,11 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Metadata diagnostic run `49244757934` on SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348` remains in progress at Android Kotlin compile step 17 at this ledger update. MWeb diagnostic runs `49244843683` and `49244933785` are also in progress; wait for their step results before deciding next action.
 - A prior attempted GitHub file update against stale blob SHA failed with HTTP 409 because branch HEAD had advanced. No file was overwritten; re-fetched latest HEAD/blob and appended this record safely.
 - HEAD before this append: `f041f90ddf17aaf24b679d986dd77211591afeea`. No app source code changed in this documentation update.
+
+
+## 2026-12-14 — Direct Anonymous research: Android reference rejection and CI log retrieval
+
+- Inspected pinned public reference `lordmacu/chatgpt_free@ad21eea487783c56574202aa4140d2ae5b782c2f`. It uses direct Android HTTP/SSE, but sends official `com.openai.chatgpt` package name, ChatGPT Android User-Agent/version/device tier, `ChatGPT-Account-ID`, and a static Play Integrity failure blob in `X-Sentinel-Payload`. This is not a truthful DSH identity and is not adopted. Existing DSH transport deliberately does not send those fields or fabricated attestation.
+- Public `chatgpt-anon-api` reference likewise advertises spoofed device-fingerprint construction and Sentinel/PoW/Turnstile VM solving; it is research evidence only and not an implementation source for DSH.
+- Attempted to fetch live logs for in-progress Kotlin compile jobs `151499784293` and `151500355936`; GitHub Actions logs endpoint returned HTTP 404 `BlobNotFound` while the jobs remained in progress. This is a log-availability failure, not evidence that CI failed. Recheck after the jobs complete.
+- No application source changes in this research step. No prompts, conversation POSTs, challenge solving, spoofed identity, or APK packaging performed.
