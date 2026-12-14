@@ -2898,3 +2898,14 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Fresh external source check: current gpt4free OpenaiChat source describes `chatgpt.com/unauth-mweb` as the replacement guest surface and says the classic `backend-anon/f/conversation` no longer serves unauthenticated requests. It documents prepare/finalize/updates endpoints and HTML partial-update responses, not the old JSON SSE contract. Source: https://github.com/xtekky/gpt4free/blob/main/g4f/Provider/needs_auth/OpenaiChat.py (web result checked 2026-12-14).
 - A separate technical write-up reports plain HTTP can obtain preliminary MWeb tokens but the final conversation update returns `conversation-document-upgrade-required` unless the browser-side proof/partial-document handshake is satisfied. Source: https://scrape.do/blog/chatgpt-scraping/ (web result checked 2026-12-14). This is secondary evidence, not an official API contract.
 - Engineering conclusion: the existing direct client is stale relative to the publicly documented guest transport. A direct MWeb adapter is a research candidate only; do not copy anti-abuse challenge solvers, fabricate tokens, or reintroduce WebView. Continue looking for an Anonymous route that DSH can call directly and legitimately. No source code was changed in this audit.
+
+
+## 2026-12-14 — Authoritative ChatGPT plan rewritten to Anonymous-only
+
+- Owner requested that the plan be rewritten so future work does not revert to outdated goals.
+- Created authoritative plan: `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`, commit `2203370777b54a11cdb6a40bba5a26e97146fb40`.
+- Marked `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` as superseded, retaining it only as historical context; banner commit `8de1f0e4b37bcffbf7843e7f6ed3955e28f45a4f`.
+- New binding owner decisions: ChatGPT Anonymous in the ordinary DSH chat is the only active ChatGPT goal; WebView transport is rejected; SIWC/OAuth is not the active goal; no other providers or Codex substitution. The new plan supersedes contrary older ChatGPT instructions and assistant-authored architecture changes.
+- New plan separates confirmed facts from unknowns: legacy Anonymous models GET returned HTTP 200 with five model IDs; the only recorded old inference POST returned HTTP 403 unusual activity; neither proves working generation. WebView-triggered APK run `49227665600` is unapproved and its output is not a working release.
+- Branch HEAD was `e362f2b5b144ba41ed3f367e98e041014ae6e1ef` before the plan commit. Re-fetch branch HEAD after this journal commit and verify both plan files and this entry.
+- No application source code changed in this planning step; no APK was installed or distributed.
