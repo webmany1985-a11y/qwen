@@ -354,3 +354,14 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Step 24 unified provider diagnostics regression is currently in progress. Next: session-header seam tests, Anonymous bridge/runtime Flutter tests, localization regressions and ARM64 runtime build.
 - The opt-in legacy model-catalogue probe and legacy generation probe are gated by separate commit markers and are not enabled by this runtime-only commit. No old Anonymous POST was repeated.
 - This run does not package an APK and does not validate live browser generation/device behavior.
+
+## 2026-12-14 — CI driver-test assertion corrected; revalidation triggered
+
+- Run `49211213478` / job `151391119796` on SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`:
+  - Android Kotlin compile step 17: SUCCESS.
+  - Unified provider diagnostics step 24: SUCCESS.
+  - Node 22/24 OAuth/SIWC regressions: SUCCESS.
+  - Step 25 failed in `guest_web_driver_test.mjs:16`, not in the session-header helper: the test expected literal source text `type: 'done'`, but the driver emits completion through `finish('done')`. The runtime implementation is intentional; the static test assertion was stale.
+  - Flutter Anonymous tests and subsequent steps were skipped because step 25 failed. No live probes or APK packaging ran.
+- Updated the test to assert `finish('done')` and `finish('cancelled')` in commit `e07009be144b7eb0e8367ba26a0c5157cc2e49f1`.
+- Triggering another runtime-only CI on the latest source; next result must include Flutter Anonymous runtime/protocol tests.
