@@ -39,13 +39,14 @@ class ChatGptAnonFrame {
 }
 
 class ChatGptAnonTextDelta {
-  const ChatGptAnonTextDelta(this.text, {this.isReset = false, this.actualModel, this.title, this.conversationId, this.assistantMessageId});
+  const ChatGptAnonTextDelta(this.text, {this.isReset = false, this.actualModel, this.title, this.conversationId, this.assistantMessageId, this.conversationUrl});
   final String text;
   final bool isReset;
   final String? actualModel;
   final String? title;
   final String? conversationId;
   final String? assistantMessageId;
+  final String? conversationUrl;
 }
 
 class ChatGptAnonProtocol {
