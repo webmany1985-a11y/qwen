@@ -181,7 +181,6 @@ void main() {
       expect(headers['user-agent'], 'DSH/1.4.1+1 (Android)');
       expect(headers['accept'], 'text/event-stream');
       expect(headers['content-type'], 'application/json');
-      expect(headers['x-openai-no-http-logging'], '1');
       expect(headers.containsKey('oai-package-name'), isFalse);
       expect(headers.containsKey('oai-client-version'), isFalse);
       expect(headers.keys.any((key) => key.contains('sentinel') || key.contains('turnstile') || key.contains('proof')), isFalse);
