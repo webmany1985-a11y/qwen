@@ -1307,14 +1307,11 @@ void main() {
           'content': {'parts': ['Partial answer']},
         },
       };
-      final controller = StreamController<List<int>>();
-      controller.add(utf8.encode('data: ${jsonEncode(changedTitle)}\n\n'));
-      controller.add(utf8.encode('data: ${jsonEncode(partial)}\n\n'));
-      controller.addError(StateError('simulated title turn interruption'));
-      controller.close();
-      return http.StreamedResponse(
-        controller.stream,
-        HttpStatus.ok,
+      return http.Response(
+        'data: ${jsonEncode(changedTitle)}\n\n'
+        'data: ${jsonEncode(partial)}\n\n'
+        'data: {malformed-json}\n\n',
+        200,
         headers: {'content-type': 'text/event-stream'},
       );
     });
