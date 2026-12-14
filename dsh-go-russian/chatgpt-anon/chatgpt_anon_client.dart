@@ -182,6 +182,11 @@ class ChatGptAnonClient {
     required Future<void> abortTrigger,
     String? conversationId,
     String? parentMessageId,
+    bool? forceUseSearch,
+    bool? forceUseTools,
+    bool? forceUseCanvas,
+    String? thinkingEffort,
+    String? serviceTier,
   }) async* {
     final body = ChatGptAnonProtocol.buildConversationBody(
       message: prompt,
@@ -189,6 +194,11 @@ class ChatGptAnonClient {
       id: ChatGptAnonProtocol.newDeviceId(),
       conversationId: conversationId,
       parentMessageId: parentMessageId,
+      forceUseSearch: forceUseSearch,
+      forceUseTools: forceUseTools,
+      forceUseCanvas: forceUseCanvas,
+      thinkingEffort: thinkingEffort,
+      serviceTier: serviceTier,
     );
     final request = http.AbortableRequest('POST', Uri.https('android.chat.openai.com', '/backend-anon/conversation'), abortTrigger: abortTrigger)
       ..headers.addAll({
