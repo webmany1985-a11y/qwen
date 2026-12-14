@@ -369,6 +369,83 @@ void main() {
     }
   });
 
+  test('invalid JSON decoding keeps the completed upstream cursor committed', () async {
+    var historyRequested = false;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      if (request.method == 'GET' && request.url.path == '/backend-anon/conversation/conversation-json-committed') {
+        historyRequested = true;
+        return http.Response(jsonEncode({
+          'current_node': 'assistant-json-invalid',
+          'mapping': {
+            'assistant-json-invalid': {
+              'parent': 'user-json-invalid',
+              'message': {
+                'author': {'role': 'assistant'},
+                'content': {'parts': ['Not JSON']},
+              },
+            },
+            'user-json-invalid': {
+              'parent': 'root',
+              'message': {
+                'author': {'role': 'user'},
+                'content': {'parts': ['Return JSON']},
+              },
+            },
+            'root': {'parent': null, 'message': null},
+          },
+        }), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-json-invalid',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['This is not JSON']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-json-committed'})}\n\n'
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': 'dsh-json-committed',
+      };
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: headers,
+        body: jsonEncode({
+          ..._chatBody(),
+          'stream': false,
+          'response_format': {'type': 'json_object'},
+        }),
+      );
+      expect(response.statusCode, HttpStatus.badGateway);
+      expect(response.body, contains('invalid_json_reply'));
+
+      final history = await harness.localClient.get(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/history'),
+        headers: headers,
+      );
+      expect(history.statusCode, HttpStatus.ok);
+      expect(historyRequested, isTrue);
+      expect(history.body, contains('Return JSON'));
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('JSON response_format returns extracted JSON without appending citations', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
