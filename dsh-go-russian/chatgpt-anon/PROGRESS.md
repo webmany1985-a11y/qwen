@@ -697,3 +697,11 @@ CI trigger note: the workflow's push path filter excludes `DSH-SESSION-LEDGER.md
 
 
 CI trigger: latest model-alias and failed-stream rollback changes are ready for exact-HEAD validation. This commit carries `anon-reference-transport-ci`; the workflow must run the Flutter protocol/runtime suites and ARM64 runtime checks while skipping all APK packaging/signing/publication steps.
+
+
+
+## 2026-12-14 — Limits display parity
+
+The Anonymous provider page now also renders `model_limits[].model_slug` and `blocked_features[].name` from the same live `conversation/init` response, alongside existing per-feature remaining counts and reset timestamps. This ports the user-visible part of the reference `Limits` snapshot instead of silently hiding model caps and blocked capabilities. UI commit: `0bd821ed2837de8a1b0558be47895ec6557013c3`.
+
+CI trigger: the latest UI and transport changes are under `dsh-go-russian/chatgpt-anon/**`; this update carries the `anon-reference-transport-ci` marker. The expected run validates source, Flutter protocol/runtime tests and ARM64 runtime, and must skip APK packaging/signing/publication.
