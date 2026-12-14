@@ -1,0 +1,33 @@
+name: DSH ChatGPT Anonymous MWeb requirements probe
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - .github/workflows/dsh-chatgpt-anon-mweb-probe.yml
+      - dsh-go-russian/chatgpt-anon/chatgpt_anon_mweb_probe.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out exact pushed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+
+      - name: Run no-challenge MWeb requirements probe
+        working-directory: dsh-go-russian/chatgpt-anon
+        run: |
+          node --check chatgpt_anon_mweb_probe.mjs
+          node chatgpt_anon_mweb_probe.mjs
