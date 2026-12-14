@@ -63,6 +63,49 @@ void main() {
       expect(body.containsKey('X-Sentinel-Payload'), isFalse);
     });
 
+    test('reference turn options are emitted only when explicitly supplied', () {
+      final body = ChatGptAnonProtocol.buildConversationBody(
+        message: 'Search and reason.',
+        model: 'gpt-test',
+        id: 'message-options',
+        forceUseSearch: true,
+        forceUseTools: false,
+        forceUseCanvas: true,
+        thinkingEffort: 'extended',
+        serviceTier: 'priority',
+      );
+      expect(body['force_use_search'], isTrue);
+      expect(body['force_use_tools'], isFalse);
+      expect(body['force_use_canvas'], isTrue);
+      expect(body['thinking_effort'], 'extended');
+      expect(body['service_tier'], 'priority');
+      final defaults = ChatGptAnonProtocol.buildConversationBody(
+        message: 'Plain.',
+        model: 'auto',
+        id: 'message-defaults',
+      );
+      expect(defaults.containsKey('force_use_search'), isFalse);
+      expect(defaults.containsKey('force_use_tools'), isFalse);
+      expect(defaults.containsKey('force_use_canvas'), isFalse);
+      expect(defaults.containsKey('thinking_effort'), isFalse);
+      expect(defaults.containsKey('service_tier'), isFalse);
+    });
+
+    test('unsupported thinking effort and service tier are rejected locally', () {
+      expect(
+        () => ChatGptAnonProtocol.buildConversationBody(
+          message: 'x', model: 'auto', id: 'm', thinkingEffort: 'maximum',
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => ChatGptAnonProtocol.buildConversationBody(
+          message: 'x', model: 'auto', id: 'm', serviceTier: 'turbo',
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('model parser preserves raw inference metadata without assuming picker availability', () {
       final model = ChatGptAnonModel.fromJson({
         'slug': 'm1',
