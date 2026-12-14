@@ -147,6 +147,67 @@ class ChatGptAnonProtocol {
     throw const FormatException('ChatGPT anonymous bridge currently supports text-only messages');
   }
 
+  /// Parses the anonymous conversation tree into chronological text turns.
+  /// The backend's mapping order is unspecified; follow current_node -> parent
+  /// links and reverse the collected chain instead of trusting map order.
+  static Map<String, Object?> parseConversationDetail(
+    String body, {
+    required String conversationId,
+  }) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(body);
+    } on FormatException catch (error) {
+      final excerpt = body.substring(0, body.length.clamp(0, 300).toInt());
+      throw ChatGptAnonProtocolException(
+        'malformed_conversation_json',
+        'conversation $conversationId is not JSON: $excerpt (${error.message})',
+      );
+    }
+    if (decoded is! Map) {
+      throw const ChatGptAnonProtocolException(
+        'invalid_conversation',
+        'conversation detail must be a JSON object',
+      );
+    }
+    final mapping = decoded['mapping'];
+    if (mapping is! Map) {
+      throw const ChatGptAnonProtocolException(
+        'invalid_conversation',
+        'conversation detail has no mapping object',
+      );
+    }
+    final messages = <Map<String, Object?>>[];
+    final seen = <String>{};
+    Object? node = decoded['current_node'];
+    while (node is String && seen.add(node)) {
+      final entry = mapping[node];
+      if (entry is! Map) break;
+      final message = entry['message'];
+      if (message is Map) {
+        final author = message['author'];
+        final role = author is Map ? author['role'] : null;
+        final content = message['content'];
+        final parts = content is Map ? content['parts'] : null;
+        final text = parts is List && parts.isNotEmpty && parts.first is String
+            ? parts.first as String
+            : '';
+        if ((role == 'user' || role == 'assistant') && text.trim().isNotEmpty) {
+          messages.add({
+            'role': role,
+            'content': text,
+          });
+        }
+      }
+      node = entry['parent'];
+    }
+    return {
+      'id': conversationId,
+      'title': decoded['title'] is String ? decoded['title'] : null,
+      'messages': messages.reversed.toList(growable: false),
+    };
+  }
+
   static Map<String, Object?> buildConversationBody({
     required String message,
     required String model,
