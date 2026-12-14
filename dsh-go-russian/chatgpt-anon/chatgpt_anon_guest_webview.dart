@@ -50,11 +50,13 @@ class ChatGptAnonGuestWebViewController implements ChatGptAnonGuestBrowser {
 
   final MethodChannel _methods;
   final EventChannel _events;
+  late final Stream<Map<String, Object?>> _eventStream =
+      _events.receiveBroadcastStream().map((event) {
+    if (event is Map) return event.map((key, value) => MapEntry(key.toString(), value));
+    return <String, Object?>{'type': 'invalidEvent'};
+  }).asBroadcastStream();
 
-  Stream<Map<String, Object?>> get events => _events.receiveBroadcastStream().map((event) {
-        if (event is Map) return event.map((key, value) => MapEntry(key.toString(), value));
-        return <String, Object?>{'type': 'invalidEvent'};
-      });
+  Stream<Map<String, Object?>> get events => _eventStream;
 
   Future<void> loadGuest([String url = 'https://chatgpt.com/']) =>
       _methods.invokeMethod<void>('loadGuest', {'url': url});
