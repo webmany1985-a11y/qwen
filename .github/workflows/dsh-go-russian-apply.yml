@@ -39,7 +39,7 @@ jobs:
     # Explicit markers separate provider-only regression runs, Qwen subscription prototype tests, runtime-only checks, diagnostic APK releases, and final APK releases. The former Qwen WebView candidate marker is retired.
     # [qwen-subscription-tests] validates Qwen Account Plus/Pro source only; [qwen-subscription-apk] validates and builds an APK artifact only (no release/install); [diagnostic-apk] builds/uploads a side-by-side artifact; [final-apk] publishes a direct test release; [runtime-only] skips APK packaging.
     # 2026-12-13: verify the bounded SIWC fresh-authorization retry in packaged assets; artifact only, no device installation.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, 'anon-reference-transport-ci') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -737,7 +737,7 @@ jobs:
           DSH_TEST_PREFIX="$RUNNER_TEMP/dsh-host-prefix" node --test app/tool/engine_auth/siwc-provider.test.mjs
 
       - name: Install pinned Android NDK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -746,7 +746,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
 
       - name: Configure persistent Android release signing key
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         working-directory: upstream/app/android
         shell: bash
         env:
@@ -780,7 +780,7 @@ jobs:
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Configure resilient Maven repositories for every Gradle build
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -841,7 +841,7 @@ jobs:
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
       - name: Probe Android Gradle Plugin artifact mirrors
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -872,7 +872,7 @@ jobs:
           done
 
       - name: Probe Maven Central dependency mirrors
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -909,7 +909,7 @@ jobs:
           ARTIFACTS
 
       - name: Build release arm64 APK with transient-network retries
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -933,7 +933,7 @@ jobs:
         timeout-minutes: 60
 
       - name: Run Android runtime engine-upgrade regression tests
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         working-directory: upstream/app/android
         shell: bash
         run: |
@@ -953,7 +953,7 @@ jobs:
           ./gradlew ":app:$TASK" --no-daemon
 
       - name: Verify APK and calculate SHA-256
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -964,7 +964,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Verify SIWC diagnostics inside release APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1021,7 +1021,7 @@ jobs:
 
       # Final APK gate: decode compiled Android binary XML with aapt; never grep raw AXML bytes.
       - name: Verify packaged ChatGPT bounded fresh-auth retry, app return, and token exchange
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1107,7 +1107,7 @@ jobs:
           PY
 
       - name: Upload Russian DSH Go APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-1.4.1-russian-arm64-apk
@@ -1118,7 +1118,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ((github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && contains(github.event.head_commit.message, '[final-apk]'))) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') && ((github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && contains(github.event.head_commit.message, '[final-apk]'))) }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}
