@@ -365,3 +365,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
   - Flutter Anonymous tests and subsequent steps were skipped because step 25 failed. No live probes or APK packaging ran.
 - Updated the test to assert `finish('done')` and `finish('cancelled')` in commit `e07009be144b7eb0e8367ba26a0c5157cc2e49f1`.
 - Triggering another runtime-only CI on the latest source; next result must include Flutter Anonymous runtime/protocol tests.
+
+## 2026-12-14 — Retry CI has passed native compilation and earlier regressions
+
+- Retry run `49212213093`, job `151394296258`, source SHA `a6f1b03a29a1dfccaf8bccd805438e298b8d2aa1`.
+- Confirmed SUCCESS: step 17 Android Kotlin compile; step 18 Antigravity metadata contract; step 21 Node 22 OAuth/SIWC regressions; step 23 Node 24 OAuth/SIWC regressions.
+- Step 24 unified provider diagnostics regression is in progress. Next: step 25 session-header + guest-driver Node tests (the stale assertion is now fixed), step 26 Anonymous Flutter protocol/runtime tests, localization regressions and ARM64 runtime build.
+- Opt-in legacy model/generation probes are not enabled by this runtime-only commit; release APK packaging steps are also excluded. No live generation, APK artifact or device validation yet.
