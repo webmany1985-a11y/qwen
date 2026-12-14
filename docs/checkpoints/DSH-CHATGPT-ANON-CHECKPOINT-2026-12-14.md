@@ -339,3 +339,13 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Legacy Android models GET and `conversation/init` no-prompt POST both HTTP 200 on phone; models: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. This is catalogue/limits only, not inference.
 - Phone tasks: `dsh-anon-direct-http-phone-probe-20261214-0844`, `dsh-anon-mweb-device-updates-token-20261214-0844`, `dsh-anon-legacy-models-init-phone-20261214-0845`. Earlier no-prompt task failed before HTTP due Android shell `printf: Argument list too long`; the later task succeeded.
 - Current plan version 2.3. The actual device check removes the hypothesis that the CI-only network caused the force-login/challenge gate. Continue Stage C without submitting a prompt or solving challenges.
+
+
+## Checkpoint update — catalogue, limits and final runtime-only CI
+
+- Current and legacy Anonymous model catalogue endpoints both return HTTP 200 without custom User-Agent and the same five model slugs: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. The current `ChatGptAnonModel.fromJson` parser is compatible; no catalogue code change needed.
+- Legacy `conversation/init` with the exact client body returns HTTP 200, default model `auto`, 0 model_limits and 3 limits_progress rows.
+- Phone quota extraction: image_gen limit 0, reset in 4 weeks; deep_research limit null; file_upload remaining 3 (reset 2026-12-15); paste_text_to_file remaining 3 (reset 2026-12-15); dictation remaining 1 (reset 2026-12-21). No text-chat remaining quota was exposed. Do not interpret image_gen limit 0 as chat quota exhaustion.
+- Runtime-only run `49245246102` is terminal SUCCESS; APK packaging/upload skipped. Runs `49244757934`, `49244843683`, `49244933785` also SUCCESS; none prove live generation or produce APK.
+- Current blocker remains actual Sentinel/force-login gate on the physical phone: force_login true and PoW/Turnstile/so required. No prompt was sent.
+- Active plan is version 2.4 in `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`.
