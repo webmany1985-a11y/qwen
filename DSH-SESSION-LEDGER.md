@@ -3580,3 +3580,15 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
   - `services/openai_backend_api.py`, blob `d611f3489a5d3aa389c1e8fc3afba4d4b0f79a59`, calls `/backend-anon/sentinel/chat-requirements/prepare`, conditionally solves PoW, calls a Turnstile solver when required, finalizes with prepare/proof/Turnstile tokens, and only then uses legacy `/backend-anon/conversation`. It aborts when Arkose is required.
 - This is not a new challenge-free route. It is another reverse-engineered implementation that supplies generated proof/Turnstile challenge material. Do not copy its solver or use its generated tokens in DSH; this matches the active plan's explicit requirement not to synthesize missing challenge responses.
 - No live requests/prompts/challenge attempts or quota use; static source audit only.
+
+
+
+## 2026-12-14 — Public mobile/web reference explicitly documents attestation and Cloudflare challenge dependencies
+
+- Audited `etrnkz/chatgpt-unofficial-api` at commit `b4dff161b8d81160d2f37c77d8e3b9c45b6ac4b7`:
+  - `src/app/index.mjs`, blob `3dd179ae22abadcfe8e9a63758c25e4ad6a471fa`, constructs the mobile client with official Android package/client identity, Android User-Agent, and an `oai-android-play-integrity-token-failed` header; it can attach a Play Integrity token. Its own code comment says the anonymous mobile conversation endpoint enforces Google Play Integrity and a 403 unusual-activity response means anonymous mobile is rejected.
+  - `README.md`, blob `bbd09cafa490a1da1148a91f7570bca16171baed`, explicitly says Mobile Anonymous mode requires hardware attestation and recommends the Web backend for unauthenticated chat.
+  - `src/web/index.mjs`, blob `e1c336882e95af8f1e471043b06e618b37655e5c`, imports and configures `CFBypass`, `solvePow`, `solveMwebPow` and `TurnstileVM`; it bootstraps MWeb identity/cookies and supports proxy/retry behavior.
+  - `src/core/sentinel.mjs`, blob `8ed88e3c5463367e4debcbeaef2b1ebdd593efa6`, contains prepare/finalize and PoW solver paths.
+- This independent implementation confirms the same two branches already observed: mobile anonymous is attestation-gated; web/MWeb anonymous depends on Cloudflare/Sentinel/PoW/Turnstile machinery. Its proposed Web path is not a DSH no-challenge alternative and is not copied.
+- Static public source audit only; no live endpoint, prompt, challenge attempt, proxy or quota use.
