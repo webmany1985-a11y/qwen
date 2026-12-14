@@ -761,3 +761,11 @@ Run `49261509818` failed before Dart/Flutter tests because the marker excluded t
 Removed the `anon-reference-transport-ci` exclusion from the Maven mirror step condition so this CI marker now receives the same Aliyun/Google Storage/Gradle Plugin Portal mirror-first configuration as other Gradle builds. Workflow commit: `bff6f6a608529d3b19d9b61a9231758a5abd30d9`.
 
 Triggering a new exact-HEAD run with `anon-reference-transport-ci`; verify the mirror step runs before Kotlin/Dart compile and APK steps remain skipped.
+
+
+
+## 2026-12-14 — Maven mirror injection moved before Kotlin/Dart compile
+
+The prior CI fix only enabled the existing mirror step that runs after Android source compilation; that was too late. Re-read the exact workflow order and confirmed compile step 17 executes before the release-APK mirror step 43. Added a precompile Gradle init script immediately after Gradle setup and before `:app:compileArm64DebugKotlin`. It injects Aliyun Google/Central/Gradle Plugin mirrors, Google Maven storage mirror, direct Google Maven and Gradle Plugin Portal into pluginManagement and dependencyResolutionManagement. The later mirror step is again limited to release APK builds and excluded from Anonymous CI. Workflow commit: `ee8a4c01de1960fd4f5ef5a8fcaa0a2736b84905`.
+
+The previous mirror-only run failed because the mirrors were configured too late; this change addresses the actual ordering defect. New exact-HEAD CI run will verify the precompile step runs before Gradle and the plugin resolves without Maven Central 429.
