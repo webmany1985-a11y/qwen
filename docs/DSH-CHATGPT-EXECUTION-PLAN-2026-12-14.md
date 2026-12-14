@@ -1,6 +1,6 @@
 # DSH — АКТУАЛЬНЫЙ ПЛАН CHATGPT ANONYMOUS
 
-**Версия:** 2.9  
+**Версия:** 3.0  
 **Дата:** 14 декабря 2026 года  
 **Статус:** действующий приоритетный план, подтверждённый владельцем проекта  
 **Репозиторий:** `webmany1985-a11y/qwen`  
@@ -296,3 +296,10 @@
 - At last check run `49249361374` had passed the ChatGPT test step and was in Russian localization regression tests; ARM64 runtime build and remaining upgrade/auth-bridge checks were pending.
 - Runtime message localization commit `e1a5809d3a5c0e8fd78f4c251787a769756f17db` is being validated by run `49249876518`; it was still at Android Kotlin compile at last check.
 - Run `49249201591` (SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`) has also passed ChatGPT protocol tests and reached ARM64 runtime build; it predates the unusual_activity classification commit.
+
+
+## 2026-12-14 — Runtime-only run 492492 completed successfully
+
+- Run `49249201591`, job `151514698886`, source SHA `f862fdbd32e364bf35dfd5a48f01a95d0792fa88`, terminal SUCCESS. Confirmed: Android Kotlin compile; Antigravity metadata contract; Node 22/24 OAuth regressions; unified provider diagnostics; ChatGPT Anonymous session-header seam; ChatGPT Anonymous bridge protocol/integration compile tests (including enabled-versions model filtering); Russian localization; integrated source upload; ARM64 runtime build; runtime upgrade contract; Antigravity runtime exclusion; real DSH auth-bridge smoke.
+- APK packaging, APK hash/signing, APK upload and release publication were all SKIPPED by runtime-only mode. This run produces no APK.
+- This run validates the model-version filter but predates the later unusual_activity error classification and localized runtime message. Those later changes are covered by runs `49249361374` and `49249876518`, still pending at last check.
