@@ -149,3 +149,14 @@ Deliver Anonymous as a real route in the **ordinary DSH chat composer/runtime**,
 **Do not drift into WebView work.** The already-added isolated WebView is only an experimental possible transport inside Anonymous, not a separate provider or project goal. Its development is paused. Revisit it only if a concrete audit proves the current Anonymous bridge cannot meet the goal without it. Until then, focus on auditing and completing the existing Anonymous route. Do not remove the experimental files without a separate impact review.
 
 Do not resume SIWC as the main route or start Gemini, Qwen Chat, Claude, DeepSeek or Account Runtime Gateway before Anonymous is closed, unless the owner explicitly changes priorities. Never substitute Codex or consume Codex quota for ChatGPT.
+
+## 2026-12-14 — Latest continuation checkpoint: ordinary-chat integration audit
+
+- Current active goal remains ChatGPT Anonymous in the ordinary DSH chat. SIWC inactive; WebView paused; no other providers.
+- Pinned DSH host source inspected at `ccch1mneyyy/dsh-go` SHA `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`. `ChatScreen._ensureSession` carries a manually selected pending model into the created session. Anonymous uses the standard OpenAI-compatible provider catalogue and engine `agent-default-model`, so the route is intended to serve ordinary chat.
+- Confirmed session header helper scopes `x-deepseek-harness-session-id` to the local `http://127.0.0.1:<port>/v1` provider. Dart runtime maps it to upstream conversation/parent IDs in memory. Restart persistence still needs review.
+- Confirmed current client still targets legacy `backend-anon`; prior real generation 403 `unusual activity` remains the live-inference blocker. Do not retry the same request unchanged.
+- Third-party gpt4free current source describes `unauth-mweb` as the replacement guest surface; it requires Sentinel proof-of-work and returns completed HTML partial updates. This is not official API documentation. Do not implement proof-token/challenge generation. WebView remains paused; research direct alternatives first.
+- Source fix: `927d9d5feed8347c6f31024c1d005a4dd6eb70c6` changes default selection policy to preserve a valid owner-selected model after the first Anonymous setup. Test commit `ba244230e322ff656ff9c5a5f5cd24ca43881a9e` adds policy regression coverage.
+- CI trigger/progress commit: `51533408c86b20f24d7171c4529bac1a978adea2`; pending result. No live generation, APK/device action or settings change.
+- Next: inspect exact CI run for `51533408c86b20f24d7171c4529bac1a978adea2`; if green, proceed with session persistence/cancellation audit and direct Anonymous route research.
