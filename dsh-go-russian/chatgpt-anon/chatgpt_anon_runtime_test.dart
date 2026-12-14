@@ -53,8 +53,8 @@ class _FakeProviderActions extends ProviderActions {
   Future<void> delete(CustomProvider provider) async {}
 }
 
-Future<_Harness> _startHarness(MockClient upstream) async {
-  SharedPreferences.setMockInitialValues({});
+Future<_Harness> _startHarness(MockClient upstream, {bool resetPreferences = true}) async {
+  if (resetPreferences) SharedPreferences.setMockInitialValues({});
   late ProvidersSnapshot snapshot;
   ProviderDraft? capturedDraft;
   snapshot = const ProvidersSnapshot(supported: true, local: true);
@@ -352,6 +352,99 @@ void main() {
       expect(conversationCalls, 0);
     } finally {
       await _stopHarness(harness);
+    }
+  });
+
+  test('restores the upstream cursor for the same DSH session after runtime restart', () async {
+    final sessionId = 'dsh-persisted-session';
+    final firstUpstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-persisted-1',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['First persisted answer']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-persisted'})}\n\n'
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final first = await _startHarness(firstUpstream);
+    try {
+      final response = await first.localClient.post(
+        Uri.parse('http://127.0.0.1:${first.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${first.draft().apiKey}',
+          'Content-Type': 'application/json',
+          'x-deepseek-harness-session-id': sessionId,
+        },
+        body: jsonEncode(_chatBody()),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('First persisted answer'));
+    } finally {
+      await _stopHarness(first);
+    }
+
+    Map<String, dynamic>? resumedBody;
+    final secondUpstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      resumedBody = jsonDecode(request.body) as Map<String, dynamic>;
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-persisted-2',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Restored follow-up answer']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-persisted'})}\n\n'
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final second = await _startHarness(secondUpstream, resetPreferences: false);
+    try {
+      final followUp = {
+        'model': 'auto',
+        'stream': true,
+        'messages': [
+          {'role': 'user', 'content': 'Return a short confirmation.'},
+          {'role': 'assistant', 'content': 'First persisted answer'},
+          {'role': 'user', 'content': 'Continue after restart.'},
+        ],
+      };
+      final response = await second.localClient.post(
+        Uri.parse('http://127.0.0.1:${second.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${second.draft().apiKey}',
+          'Content-Type': 'application/json',
+          'x-deepseek-harness-session-id': sessionId,
+        },
+        body: jsonEncode(followUp),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Restored follow-up answer'));
+      expect(resumedBody?['conversation_id'], 'conversation-persisted');
+      expect(resumedBody?['parent_message_id'], 'assistant-persisted-1');
+      expect((resumedBody?['messages'] as List).single['content']['parts'].single, 'Continue after restart.');
+    } finally {
+      await _stopHarness(second);
     }
   });
 
