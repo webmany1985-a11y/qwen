@@ -186,3 +186,9 @@ Do not resume SIWC as the main route or start Gemini, Qwen Chat, Claude, DeepSee
 The earlier WebView pause condition has been met by the route audit. Current third-party technical evidence distinguishes mobile Anonymous (requires Play Integrity) from browser guest routes (Cloudflare/Sentinel/Turnstile checks). DSH will not spoof app identity or reproduce challenge/proof-token solvers.
 
 The already-isolated official ChatGPT guest WebView is now the active transport inside Anonymous, not a separate provider or goal. The local OpenAI-compatible provider routes the ordinary DSH composer through the visible guest page. The driver forwards incremental DOM text, supports manual checks, stop/cancellation and DSH-session-to-conversation URL mapping. Only the `auto` alias is exposed; structured quota is unavailable; tools/multimodal are not supported; session URLs are process-local with full DSH history fallback if a URL cannot be restored. Live Android generation remains unconfirmed until device validation.
+
+## CI status update — 2026-12-14
+
+- Run `49210678805` / job `151389418063` / SHA `e6820731a834496af32a17511e503a4ceb7ae4b4` failed at Flutter compile because `ChatGptAnonGuestBrowser.clearGuestData` was missing from the interface. Fixed in `07754d3e187e8e9ba7ec96f1428245a7aca9762e` and test fake `0aa9a63dd8249fc4fb8ceb6f934afe916a7cf859`. It did not reach Kotlin compilation.
+- Current-source run `49211213478` / job `151391119796` is running on source SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf`, at step 17 Android Kotlin compile. The current branch HEAD is `6cadee29e868953e3e64d29b7ed8b964fa7a4e9b`; comparison confirms the 7 commits after the CI source SHA are documentation-only. Thus the run validates the current code once complete.
+- The previous Kotlin callback type fix has not yet been confirmed because the older run stopped during Flutter compilation. Await current run.
