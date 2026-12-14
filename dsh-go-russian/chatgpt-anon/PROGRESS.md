@@ -751,3 +751,13 @@ This was a source compile failure, not Maven/network or Kotlin source failure. T
 Rechecked reference `client.dart`: its single `_probeDeviceId` is used for model catalogue, client-level limits and translation, while each chat session has its own persistent device ID. DSH now uses its dedicated utility/probe ID for model catalogue and translation; chat generation and per-session `conversation/init` limits continue using the persistent chat device ID. Updated the runtime regression to assert catalogue and translation share the probe ID and that it differs from the chat device ID. Runtime commit `0a62344c59a4b5039c158fcea1d9228b2b6f389c`; test commit `5e32525fdf1507ec5d21b4c0dc6d04003e1d5c49`.
 
 CI trigger: latest probe-identity parity needs exact-HEAD validation; this progress update carries `anon-reference-transport-ci`. APK steps remain excluded.
+
+
+
+## 2026-12-14 — CI Maven 429 root cause and mirror condition fixed
+
+Run `49261509818` failed before Dart/Flutter tests because the marker excluded the workflow's resilient Maven mirror setup. The log shows repeated HTTP 429 from `repo.maven.apache.org` resolving `org.gradle.kotlin.kotlin-dsl:6.4.2`, then Gradle reports the plugin cannot be resolved. This is an external repository rate-limit failure, not a Dart source error.
+
+Removed the `anon-reference-transport-ci` exclusion from the Maven mirror step condition so this CI marker now receives the same Aliyun/Google Storage/Gradle Plugin Portal mirror-first configuration as other Gradle builds. Workflow commit: `bff6f6a608529d3b19d9b61a9231758a5abd30d9`.
+
+Triggering a new exact-HEAD run with `anon-reference-transport-ci`; verify the mirror step runs before Kotlin/Dart compile and APK steps remain skipped.
