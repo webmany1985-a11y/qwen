@@ -401,3 +401,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Fix: serialize restore calls through `_restoreInFlight`; `enableProvider()` and `disableProvider()` await any pending restore; restore now exits if server startup is already underway. Removed the obsolete boolean restore guard.
 - Source commits: `5ef0d8565067077a967b69a0ddd0221d65ef76b5`, `eb81094b6dac7decd0cdd3a2c44cf412da446533`.
 - Next: trigger a new runtime-only CI. Treat the race as fixed only if the five loopback bridge tests pass on the new exact SHA. No live probes or APK packaging.
+
+## 2026-12-14 — Retry blocked before tests by Maven Central HTTP 429
+
+- Run `49214643160`, job `151402113189`, source SHA `3928df8c78c7515c921d2a1de110ed66b884d503` failed at step 17 before Flutter/Kotlin source compilation.
+- Exact external error: HTTP 429 Too Many Requests from `https://repo.maven.apache.org/maven2/org/gradle/kotlin/kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.4.2/org.gradle.kotlin.kotlin-dsl.gradle.plugin-6.4.2.pom`; Google Maven did not contain that plugin marker, and Maven Central rate-limited the fallback. No Dart/Kotlin source diagnostic was emitted.
+- This is an external dependency-resolution/rate-limit failure, not evidence against the startup-race fix. Steps 18–51 were skipped; the five loopback tests therefore remain unverified on the fix.
+- Prior CI run `49212213093` successfully compiled the unchanged Kotlin plugin; the latest changes are Dart runtime lifecycle code. Retry the failed job once after the rate limit window.
