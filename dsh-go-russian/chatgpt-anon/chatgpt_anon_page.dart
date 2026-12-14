@@ -45,7 +45,7 @@ class _ChatGptAnonPageState extends ConsumerState<ChatGptAnonPage> {
         children: [
           Text(runtime.statusLabel, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          const Text('Отдельный анонимный маршрут ChatGPT. Он использует собственный DSH device id и не подменяет официальное Android-приложение или Play Integrity. Подключение подтверждает только каталог моделей; доступность генерации показывается отдельно после успешного ответа.'),
+          const Text('Анонимный маршрут через официальный гостевой интерфейс ChatGPT. DSH не подменяет Android-приложение, Play Integrity или защитные токены. Сейчас доступна одна модель-псевдоним auto; фактическая генерация подтверждается только ответом из обычного чата.'),
           const SizedBox(height: 16),
           Card(
             child: Padding(
