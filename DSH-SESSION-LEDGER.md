@@ -2844,3 +2844,9 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Added explicit protocol import to `chatgpt_anon_runtime_test.dart`, commit `809be91da7e0b0fb9a7a0ac8e1fc0615ebfbb3b5`.
 - Test-only commit `809be91...` did not trigger workflow because it lacked the runtime-only marker; run `49213461058` completed skipped. This is expected workflow gating, not a test result.
 - Runtime-only trigger commit `4620052c54f5186eebf26322198b723f0318bc71`; run `49213475729`, job `151398375726`, in progress. This retry will compile the corrected test and run Flutter Anonymous runtime tests.
+
+## 2026-12-14 — Gradle CI delay observed; root cause unknown
+
+- Run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71` is still in progress at Android Kotlin compile step 17.
+- Available logs show Gradle 9.3.1 instrumentation dependency transforms; no Dart/Kotlin compiler error is present in the visible log. Last visible log timestamp `2026-12-14T04:40:34Z`; subsequent log output has not appeared.
+- Cause is unknown. Do not label as a source defect or success until terminal status and full logs are available. No code change made in response to the delay.
