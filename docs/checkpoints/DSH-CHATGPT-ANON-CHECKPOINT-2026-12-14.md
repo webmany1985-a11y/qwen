@@ -212,3 +212,10 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Android Kotlin compile, Antigravity metadata contract, Node 22 OAuth/SIWC and Node 24 OAuth/SIWC steps passed.
 - Unified provider diagnostics step 24 is in progress; guest-driver/session-header tests and Anonymous Flutter tests are pending.
 - Runtime-only marker skips old live probes and release APK packaging. No device validation.
+
+## Flutter runtime test import fix — 2026-12-14
+
+- Run `49212213093` passed Kotlin compile, provider diagnostics, and Node session-header/guest-driver tests 7/7. Flutter step 26 failed only because the runtime test file did not import the library defining `ChatGptAnonProtocolException`; 17 protocol tests passed.
+- Added explicit `chatgpt_anon_protocol.dart` import in commit `809be91da7e0b0fb9a7a0ac8e1fc0615ebfbb3b5`.
+- Non-marker test commit was skipped by workflow gating (run `49213461058`); this was not a test run.
+- Current runtime-only retry: run `49213475729`, job `151398375726`, source SHA `4620052c54f5186eebf26322198b723f0318bc71`, in progress.
