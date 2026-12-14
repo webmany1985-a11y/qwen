@@ -1,0 +1,178 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'chatgpt_anon_protocol.dart';
+
+abstract interface class ChatGptAnonGuestBrowser {
+  Stream<Map<String, Object?>> get events;
+  Future<String?> get currentUrl;
+  Future<void> loadGuest([String url]);
+  Future<String?> evaluate(String script);
+}
+
+/// Drives the official guest page through its visible DOM. It does not call
+/// private HTTP endpoints or synthesize browser/security credentials.
+class ChatGptAnonGuestTransport {
+  ChatGptAnonGuestTransport(this._browser, {this.readyTimeout = const Duration(minutes: 2)});
+
+  final ChatGptAnonGuestBrowser _browser;
+  final Duration readyTimeout;
+
+  Stream<ChatGptAnonTextDelta> send({
+    required String prompt,
+    required String? conversationUrl,
+    required Future<void> abortTrigger,
+    required void Function() onNeedsInteraction,
+  }) async* {
+    if (prompt.trim().isEmpty) {
+      throw const ChatGptAnonProtocolException('empty_prompt', 'guest prompt must not be empty');
+    }
+
+    final requestId = ChatGptAnonProtocol.newDeviceId();
+    final events = StreamController<Map<String, Object?>>();
+    final subscription = _browser.events.listen(
+      events.add,
+      onError: events.addError,
+    );
+    final iterator = StreamIterator<Map<String, Object?>>(events.stream);
+    var aborted = false;
+
+    try {
+      final currentUrl = await _browser.currentUrl;
+      if (conversationUrl == null) {
+        // The root guest page starts a separate browser conversation for a
+        // new DSH session. Existing DSH sessions navigate back to their URL.
+        await _browser.loadGuest('https://chatgpt.com/');
+      } else if (currentUrl != conversationUrl) {
+        await _browser.loadGuest(conversationUrl);
+      } else {
+        // Re-emit readiness for an already-loaded conversation.
+        await _browser.evaluate('window.__dshAnonGuestDriver?.inspect()');
+      }
+
+      await _waitUntilReady(iterator, onNeedsInteraction);
+      await _browser.evaluate(
+        'window.__dshAnonGuestDriver.send(${jsonEncode({'requestId': requestId, 'prompt': prompt})})',
+      );
+
+      unawaited(abortTrigger.then((_) async {
+        aborted = true;
+        try {
+          await _browser.evaluate(
+            'window.__dshAnonGuestDriver?.cancel(${jsonEncode(requestId)})',
+          );
+        } catch (_) {
+          // The page may be navigating or the renderer may have stopped.
+        }
+      }));
+
+      while (await iterator.moveNext()) {
+        if (aborted) {
+          throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled');
+        }
+        final message = _decodeBridgeMessage(iterator.current);
+        if (message == null || message['requestId'] != requestId) continue;
+
+        switch (message['type']) {
+          case 'started':
+            break;
+          case 'delta':
+            final text = message['text'];
+            if (text is String && text.isNotEmpty) {
+              yield ChatGptAnonTextDelta(text, actualModel: 'auto');
+            }
+            break;
+          case 'reset':
+            final text = message['text'];
+            if (text is String) {
+              yield ChatGptAnonTextDelta(text, isReset: true, actualModel: 'auto');
+            }
+            break;
+          case 'done':
+            yield ChatGptAnonTextDelta(
+              '',
+              actualModel: 'auto',
+              assistantMessageId: message['assistantMessageId'] is String
+                  ? message['assistantMessageId'] as String
+                  : null,
+              conversationUrl: message['conversationUrl'] is String
+                  ? message['conversationUrl'] as String
+                  : null,
+            );
+            return;
+          case 'cancelled':
+            throw const ChatGptAnonProtocolException('cancelled', 'guest browser request was cancelled');
+          case 'needsInteraction':
+            onNeedsInteraction();
+            throw ChatGptAnonProtocolException(
+              'interaction_required',
+              message['message']?.toString() ?? 'Complete the visible ChatGPT guest-page check and retry.',
+            );
+          case 'error':
+            throw ChatGptAnonProtocolException(
+              message['code']?.toString() ?? 'guest_browser_error',
+              message['message']?.toString() ?? 'The ChatGPT guest page could not complete the request.',
+            );
+        }
+      }
+      throw const ChatGptAnonProtocolException('guest_stream_ended', 'guest page event stream ended before completion');
+    } on TimeoutException {
+      onNeedsInteraction();
+      throw const ChatGptAnonProtocolException(
+        'guest_page_not_ready',
+        'ChatGPT guest page did not become ready. Open it and complete any visible check.',
+      );
+    } finally {
+      await iterator.cancel();
+      await subscription.cancel();
+      await events.close();
+    }
+  }
+
+  Future<void> _waitUntilReady(
+    StreamIterator<Map<String, Object?>> iterator,
+    void Function() onNeedsInteraction,
+  ) async {
+    final deadline = DateTime.now().add(readyTimeout);
+    while (DateTime.now().isBefore(deadline)) {
+      final remaining = deadline.difference(DateTime.now());
+      if (!await iterator.moveNext().timeout(remaining)) break;
+      final event = iterator.current;
+      final eventType = event['type'];
+      if (eventType == 'pageError' || eventType == 'httpError' || eventType == 'sslError' || eventType == 'rendererGone') {
+        throw ChatGptAnonProtocolException(
+          'guest_page_${eventType.toString()}',
+          event['description']?.toString() ?? 'The ChatGPT guest page failed to load.',
+        );
+      }
+      final message = _decodeBridgeMessage(event);
+      if (message == null) continue;
+      final type = message['type'];
+      if (type == 'driverStatus' || type == 'driverReady') {
+        if (message['challenge'] == true || message['ready'] != true) {
+          onNeedsInteraction();
+          continue;
+        }
+        return;
+      }
+      if (type == 'needsInteraction') {
+        onNeedsInteraction();
+      }
+    }
+    throw TimeoutException('ChatGPT guest page readiness timed out.');
+  }
+
+  Map<String, Object?>? _decodeBridgeMessage(Map<String, Object?> event) {
+    if (event['type'] != 'bridgeMessage' || event['data'] is! String) return null;
+    try {
+      final decoded = jsonDecode(event['data'] as String);
+      if (decoded is Map) {
+        return decoded.map((key, value) => MapEntry(key.toString(), value));
+      }
+    } catch (_) {
+      // Ignore unrelated or malformed page messages; the page driver reports
+      // request-scoped failures through its own typed events.
+    }
+    return null;
+  }
+}
