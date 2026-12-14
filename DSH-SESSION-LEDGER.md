@@ -2798,3 +2798,11 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 - Previous CI run `49209657325`, job `151386128430`, SHA `51533408c86b20f24d7171c4529bac1a978adea2`, failed at Android Kotlin compile step 17 before any Dart/Node tests. Exact error: `ChatGptGuestWebViewPlugin.kt:241:90 Argument type mismatch: actual type is '() -> Unit?', but '() -> Unit' was expected.` Fixed by explicitly declaring `val deliver: () -> Unit`; commit `c7905b2456824f60d912ca593c2136225ba15e94`.
 - Runtime-only CI trigger/progress commit: `e6820731a834496af32a17511e503a4ceb7ae4b4`; result pending. No APK, device, live generation, or account/settings action.
 - Next: verify CI for the exact trigger SHA, repair any new compile/test errors, then prepare a device-validation build only after source CI passes. Keep Anonymous as the only active provider.
+
+## 2026-12-14 — Guest transport hardening and current-source CI trigger
+
+- Additional hardening after the first integration: cache one shared EventChannel stream; support abort while waiting for manual page checks; surface page/renderer failures during generation; validate restored conversation URLs before sending a last-turn-only prompt; clear stale mapping so the next retry sends full DSH history; clear DSH session mapping with guest profile; block profile clear during active generation; preserve prior success status on cancellation.
+- Updated the browser interface and runtime fake tests. The installer copies the transport file and JS driver asset.
+- Earlier run `49210678805` is still in progress at Android Kotlin compile step 17 on SHA `e6820731a834496af32a17511e503a4ceb7ae4b4`; it predates some latest Dart interface/test fixes and is not current-source validation.
+- Latest runtime-only trigger commit: `dfddfa6e45e36187aabcf1b2438610849273c1cf`; exact CI run pending. No live generation or device/APK action.
+- Next: query this trigger's workflow run and validate the latest exact source. Fix any compile/test failures before packaging.
