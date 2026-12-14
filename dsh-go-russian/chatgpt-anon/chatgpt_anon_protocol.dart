@@ -391,12 +391,12 @@ class ChatGptAnonProtocol {
   static String extractJsonReply(String reply) {
     var text = reply.trim();
     if (text.startsWith('```')) {
-      final lines = text.split('\\n');
+      final lines = text.split('\n');
       lines.removeAt(0);
       if (lines.isNotEmpty && lines.last.trimLeft().startsWith('```')) {
         lines.removeLast();
       }
-      text = lines.join('\\n').trim();
+      text = lines.join('\n').trim();
     }
     for (final pair in const [('{', '}'), ('[', ']')]) {
       final start = text.indexOf(pair.$1);
