@@ -107,3 +107,10 @@ The follow-up runs `49244757934`, `49244843683`, and `49244933785` all completed
 Read-only probes from the actual Android device reproduced the CI result: direct Anonymous Sentinel requirements returned HTTP 200 but `force_login=true` and PoW, Turnstile, and `so` all required; direct no-message conduit prepare returned 200. MWeb requirements finalize also returned 200 with `force_login=true`; no-context MWeb conversation prepare returned 200 with a conduit token. MWeb updates after prepare, with no prompt and no challenge data, returned HTTP 409 with an empty body. No prompt or challenge response was sent.
 
 The legacy Android model catalogue and `conversation/init` still return HTTP 200 on the phone network; the catalogue lists `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, and `auto`. This confirms catalogue/limits access only, not inference. The current blocker is the explicit Anonymous requirements gate, not a CI-only network issue. See the latest phone evidence recorded in `PROGRESS.md` and the active plan.
+
+
+### Model catalogue and usage preflight (2026-12-14)
+
+Both current `chatgpt.com/backend-anon/models?iim=false&is_gizmo=false` and legacy `android.chat.openai.com/backend-anon/models` return HTTP 200 without a custom User-Agent and expose the same five model slugs: `gpt-5-6`, `gpt-5-6-mini`, `gpt-6`, `gpt-6-mini`, `auto`. The current parser already understands the returned model fields; no catalogue code change is needed. The legacy `conversation/init` preflight also returns HTTP 200 with default model `auto` and three non-chat `limits_progress` entries.
+
+The phone's returned feature limits are for image generation, deep research, file upload, paste-to-file and dictation; no text-chat remaining quota was exposed. In particular, `image_gen limit=0` is not a text-chat quota. The current generation blocker remains the explicit Sentinel gate (`force_login=true`, PoW/Turnstile/`so` required), not a demonstrated chat-quota exhaustion.
