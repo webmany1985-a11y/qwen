@@ -322,3 +322,11 @@ The already-isolated official ChatGPT guest WebView is now the active transport 
 - Older runtime-only CI runs `49244757934`, `49244843683`, `49244933785`, `49245246102` were still active at later build/test stages; check their terminal status before using results.
 
 **Next action:** continue Stage C research for a direct Anonymous route that the server permits without browser impersonation or solving required challenges. Do not send any prompt while `force_login=true` or any challenge is required. Keep the existing Flutter direct client unchanged until a valid upstream flow is demonstrated.
+
+
+## Checkpoint update — runtime-only CI terminal results (2026-12-14)
+
+- Runtime-only runs `49244757934` (SHA `1fcb7bea5f05ec08adefcac8863c70a0e183f348`), `49244843683` (SHA `707dc088e78175517238bafcfc03050d0396624b`) and `49244933785` (SHA `7ad10df34982e3ab1291170867c27553453adc51`) are terminal SUCCESS. Kotlin compile, Anonymous bridge/session tests, localization regressions, ARM64 runtime build, runtime-upgrade contract and real DSH auth-bridge smoke passed. APK packaging/signing/hash/upload were SKIPPED.
+- Run `49245246102` (SHA `e23020bab6662eb1b5c428b273b7428629569e5a`) remained in progress at ARM64 runtime build step 36 on last check; its generation probe was skipped by the Sentinel gate.
+- These runs do not prove live ChatGPT Anonymous generation and do not provide a current APK.
+- Latest plan/progress/README updates are in the active docs. Keep working from `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md` version 2.2. Application client/runtime/installer code remains unchanged from validated baseline SHA `5f200408f42f142822c55ff7d75ef6af2b603f75`.
