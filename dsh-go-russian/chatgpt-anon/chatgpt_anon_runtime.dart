@@ -29,6 +29,7 @@ class _ChatGptAnonSessionState {
   String? parentMessageId;
   bool busy = false;
   bool restored = false;
+  bool jsonModeUsed = false;
 }
 
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
@@ -491,9 +492,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       final raw = preferences.getString(_sessionStorageKey(deviceId, sessionId));
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
-      if (decoded is! Map || decoded['version'] != 1) return;
+      if (decoded is! Map || (decoded['version'] != 1 && decoded['version'] != 2)) return;
       final conversationId = decoded['conversation_id'];
       final parentMessageId = decoded['parent_message_id'];
+      state.jsonModeUsed = decoded['json_mode_used'] == true;
       if (conversationId is String && conversationId.isNotEmpty &&
           parentMessageId is String && parentMessageId.isNotEmpty) {
         state.conversationId = conversationId;
@@ -522,9 +524,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         return;
       }
       await preferences.setString(key, jsonEncode({
-        'version': 1,
+        'version': 2,
         'conversation_id': conversationId,
         'parent_message_id': parentMessageId,
+        'json_mode_used': state.jsonModeUsed,
       }));
     } catch (_) {
       // Persistence is best-effort; a local storage failure must not turn a
@@ -622,11 +625,15 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     // failure; dropping these IDs here would silently fork the next DSH turn.
     final previousConversationId = session?.conversationId;
     final previousParentMessageId = session?.parentMessageId;
+    final previousJsonModeUsed = session?.jsonModeUsed ?? false;
     final continuing = session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
-    final String prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
+    final jsonMode = responseFormat is Map && responseFormat['type'] == 'json_object';
+    final String prompt = jsonMode
         ? selectedPrompt + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
-        : selectedPrompt;
+        : previousJsonModeUsed
+            ? selectedPrompt + '\n\nSYSTEM: Stop answering in JSON. Reply in ordinary prose from now on, unless I ask for JSON again.'
+            : selectedPrompt;
     final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
     final streamMode = body['stream'] == true;
     final abort = Completer<void>();
@@ -690,6 +697,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           session.conversationId = null;
           session.parentMessageId = null;
         }
+        session.jsonModeUsed = jsonMode;
         await _persistSessionState(session, rawSessionId, deviceId);
       }
       if (streamMode) {
@@ -707,6 +715,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (session != null) {
         session.conversationId = previousConversationId;
         session.parentMessageId = previousParentMessageId;
+        session.jsonModeUsed = previousJsonModeUsed;
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
       if (!cancelled) {
