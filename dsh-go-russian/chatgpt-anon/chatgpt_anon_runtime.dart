@@ -60,7 +60,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   String? _deviceId;
   String? _utilityDeviceId;
   String? _localKey;
-  String? _providerId;
   int? _port;
   List<ChatGptAnonModel> _models = const [];
   final Map<String, _ChatGptAnonSessionState> _sessions = {};
@@ -195,7 +194,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     if (provider == null) throw StateError('DSH did not return the ChatGPT anonymous route.');
     final count = await actions.test(provider);
     if (count < 1) throw StateError('Local ChatGPT anonymous bridge returned no models to DSH.');
-    _providerId = id;
     _providerEnabled = true;
     _hasSuccessfulTurn = false;
     _hasGenerationError = false;
@@ -303,7 +301,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final existing = _findProvider(snapshot);
     if (existing != null) await _ref.read(providerActionsProvider).delete(existing);
     _providerEnabled = false;
-    _providerId = null;
     _hasSuccessfulTurn = false;
     _sessions.clear();
     await _stopServer();
