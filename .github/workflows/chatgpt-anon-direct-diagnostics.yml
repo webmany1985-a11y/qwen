@@ -274,3 +274,58 @@ jobs:
             body_length:body.length,
           }));
           NODE
+
+      - name: Compare legacy no-message POST with exact DSH headers and cookie persistence
+        working-directory: dsh-go-russian/chatgpt-anon
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomUUID } from 'node:crypto';
+          const did=randomUUID(), cookies=new Map();
+          const remember=(response)=>{
+            for(const raw of (response.headers.getSetCookie?.()??[])){
+              const pair=raw.split(';',1)[0], i=pair.indexOf('=');
+              if(i>0) cookies.set(pair.slice(0,i),pair.slice(i+1));
+            }
+          };
+          const cookieHeader=()=>[...cookies].map(([k,v])=>k+'='+v).join('; ');
+          const headers={accept:'application/json','oai-device-id':did};
+          const models=await fetch('https://android.chat.openai.com/backend-anon/models',{headers,signal:AbortSignal.timeout(15000)});
+          remember(models);
+          const init=await fetch('https://android.chat.openai.com/backend-anon/conversation/init',{
+            method:'POST',
+            headers:{...headers,'content-type':'application/json'},
+            body:JSON.stringify({conversation_mode_kind:'primary_assistant'}),
+            signal:AbortSignal.timeout(15000),
+          });
+          remember(init);
+          const body={
+            action:'next',
+            parent_message_id:'client-created-root',
+            messages:[],
+            model:'auto',
+            history_and_training_disabled:false,
+            fork_from_shared_post:false,
+            supported_encodings:['v1'],
+            supports_buffering:true,
+            force_use_sse:true,
+            stream:true,
+            client_prepare_state:'none',
+          };
+          const send=async(withCookies)=>{
+            const h={...headers,accept:'text/event-stream, application/json','content-type':'application/json'};
+            if(withCookies) h.cookie=cookieHeader();
+            const response=await fetch('https://android.chat.openai.com/backend-anon/conversation',{
+              method:'POST',headers:h,body:JSON.stringify(body),signal:AbortSignal.timeout(12000),
+            });
+            await response.body?.cancel();
+            return {status:response.status,content_type:response.headers.get('content-type')??'none',cookie_names:[...cookies.keys()]};
+          };
+          console.log(JSON.stringify({
+            stage:'legacy_no_message_cookie_comparison',
+            models_status:models.status,
+            init_status:init.status,
+            no_cookie:await send(false),
+            with_server_cookies:await send(true),
+          }));
+          NODE
