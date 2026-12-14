@@ -705,3 +705,11 @@ CI trigger: latest model-alias and failed-stream rollback changes are ready for 
 The Anonymous provider page now also renders `model_limits[].model_slug` and `blocked_features[].name` from the same live `conversation/init` response, alongside existing per-feature remaining counts and reset timestamps. This ports the user-visible part of the reference `Limits` snapshot instead of silently hiding model caps and blocked capabilities. UI commit: `0bd821ed2837de8a1b0558be47895ec6557013c3`.
 
 CI trigger: the latest UI and transport changes are under `dsh-go-russian/chatgpt-anon/**`; this update carries the `anon-reference-transport-ci` marker. The expected run validates source, Flutter protocol/runtime tests and ARM64 runtime, and must skip APK packaging/signing/publication.
+
+
+
+## 2026-12-14 — Bounded malformed-response diagnostics
+
+The client now wraps malformed JSON from models, limits, and translation responses in stable protocol error codes and includes at most 300 characters of response excerpt, matching the reference parser's bounded-diagnostic behavior. Added a translation regression asserting the code and bounded excerpt. Client commit `8735a9f30416c3c4618a108644c6e672a4253a59`; test commit `af7cb75292fd84965306fee350b0fb891813bb09`.
+
+CI trigger: latest response-diagnostic changes need exact-HEAD validation; this progress update carries `anon-reference-transport-ci`. The marker must continue to skip APK packaging/signing/publication.
