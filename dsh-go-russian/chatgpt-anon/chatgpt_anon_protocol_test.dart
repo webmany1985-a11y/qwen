@@ -596,6 +596,46 @@ void main() {
       }
     });
 
+    test('empty conversation control metadata is ignored and titles are trimmed', () async {
+      final mock = MockClient((request) async {
+        final controls = [
+          {'type': 'resume_conversation_token', 'conversation_id': ''},
+          {'type': 'title_generation', 'title': ''},
+          {'type': 'title_generation', 'title': '   '},
+          {'type': 'title_generation', 'title': '  Confirmed title  '},
+          {'type': 'resume_conversation_token', 'conversation_id': 'conversation-valid'},
+        ];
+        final frame = {
+          'o': 'replace',
+          'p': '/message',
+          'v': {
+            'id': 'assistant-control',
+            'author': {'role': 'assistant'},
+            'metadata': {'model_slug': 'gpt-test'},
+            'content': {'parts': ['A valid answer']},
+          },
+        };
+        final wire = [
+          for (final control in controls) 'data: ${jsonEncode(control)}\n\n',
+          'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        ].join();
+        return http.Response(wire, 200, headers: {'content-type': 'text/event-stream'});
+      });
+      final client = ChatGptAnonClient(client: mock);
+      try {
+        final events = await client.send(
+          deviceId: deviceId,
+          model: 'gpt-test',
+          prompt: 'hello',
+          abortTrigger: Completer<void>().future,
+        ).toList();
+        expect(events.last.title, 'Confirmed title');
+        expect(events.last.conversationId, 'conversation-valid');
+      } finally {
+        client.close();
+      }
+    });
+
     test('malformed JSON SSE frames fail explicitly instead of being silently dropped', () async {
       final mock = MockClient((request) async => http.Response(
         'data: this-is-not-json\n\n',
