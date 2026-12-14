@@ -1,3 +1,7 @@
+> **CURRENT PLAN OVERRIDE — 2026-12-14.** Continue only under `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md`. Owner decision: ChatGPT Anonymous in the ordinary DSH chat; WebView rejected; SIWC/OAuth is not the active goal. Any contrary historical notes below are superseded and must not drive implementation.
+
+---
+
 # DSH checkpoint — ChatGPT Anonymous route replacement
 
 Date: 2026-12-14
