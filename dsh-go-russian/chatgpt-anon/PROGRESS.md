@@ -638,3 +638,11 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Model picker uses versions.enabled/slugs (live enabled slugs gpt-6 and auto), not top-level enable_infer=false. Current corrected model filter and tests are awaiting runtime-only CI terminal success.
 - Runtime-only runs 49249201591, 49249361374, 49249469368 and 49249876518 were still at Android Gradle compile when last checked. Run 49248895940 failed before source compilation due Maven Central HTTP 429. No corrected-code test result is confirmed yet.
 - No APK packaging or device changes. No WebView/SIWC, no challenge-solving. Real Anonymous generation remains blocked by upstream unusual_activity and force_login/challenge requirements.
+
+
+## 2026-12-14 — Runtime-only source validation completed [skip ci]
+
+- Run 49249201591 / job 151514698886 / SHA f862fdbd32e364bf35dfd5a48f01a95d0792fa88 terminal SUCCESS.
+- Passed: Android Kotlin compile; Antigravity metadata contract; Node 22/24 OAuth regressions; unified provider diagnostics; ChatGPT Anonymous session-header seam; ChatGPT Anonymous bridge protocol/integration compile tests (including enabled-versions model filtering); Russian localization; integrated source upload; ARM64 runtime build; runtime upgrade contract; Antigravity runtime exclusion; real DSH auth-bridge smoke.
+- APK packaging, APK hash/signing, APK upload and release publication all SKIPPED by runtime-only mode. No APK produced.
+- Later run 49249361374 on SHA 4fe20f7e8c3675414bbbfad7dce49c6e25600232 includes unusual_activity error classification and has passed the ChatGPT protocol tests; ARM64 runtime build still pending. Run 49249876518 on SHA e1a5809d3a5c0e8fd78f4c251787a769756f17db includes the localized runtime message and was still at Android Kotlin compile at last check.
