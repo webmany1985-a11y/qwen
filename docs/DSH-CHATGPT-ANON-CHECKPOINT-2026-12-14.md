@@ -369,3 +369,12 @@ Append this triage to progress, trigger fresh anon-reference-transport-ci on the
 - Commits: models response c28805d075c5592e5fb71b17701f5f9b9a2f0556; models test 4d88560e948f04f44c766ee36d6cb204323309da; history metadata 14b62d29661dc52d7776052bab2ca556984db217; history test e112f70bd9f08df3cf4816c5c186bad3fbe3ae55; README 0891dc39e41d72f102feebba8857b7a51e51781e.
 - Source blobs: protocol models/history updates 8c9296e24d4ded5c937fecc17359869f628eb862; models regression 895354f8e10cf9b548f680d80b4889cf5f2e1101; history regression fb77d7db032e5c8b5fcf5993231da3edb2997d0c.
 - CI run 49280381909 on SHA f9269651f7a9d094a2a2070482c949a4a3bebffc was still in Kotlin compile at last poll; it predates these changes. New exact-HEAD run required after progress marker.
+
+
+
+## Checkpoint update — Dart static analysis
+
+- CI now runs dart analyze on the ChatGPT anonymous bridge protocol, client, runtime, diagnostics page and both dedicated test files after the Flutter protocol/runtime tests.
+- Workflow commit a2bb5b4a26585c296d429934f00bfb96f46c0868; blob e01e5a2f3212914380f224243aa651cf95c9d891. Readback verified the YAML block and shell continuation lines.
+- Run 49281231062 on SHA cff3ea2167ebe9b6692ad247f58ae854066dd32e predates this analysis step and latest model/history source updates. Trigger fresh anon-reference-transport-ci after progress append.
+- Final mirror setup remains project.buildscript.repositories only; no project.repositories injection. APK packaging/signing/release must stay skipped.
