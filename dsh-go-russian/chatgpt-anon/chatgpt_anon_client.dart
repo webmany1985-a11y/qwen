@@ -14,6 +14,72 @@ class ChatGptAnonHttpException implements Exception {
   String toString() => 'ChatGPT anonymous HTTP $status ($code): $detail';
 }
 
+class ChatGptAnonRequirementsProbeResult {
+  const ChatGptAnonRequirementsProbeResult({
+    required this.statusCode,
+    required this.jsonValid,
+    required this.tokenPresent,
+    required this.responseKeys,
+    required this.bodyLength,
+    this.contentType,
+    this.cfMitigated,
+    this.persona,
+    this.forceLogin,
+    this.proofOfWorkPresent = false,
+    this.proofOfWorkRequired,
+    this.turnstilePresent = false,
+    this.turnstileRequired,
+    this.soPresent = false,
+    this.soRequired,
+    this.arkosePresent = false,
+    this.arkoseRequired,
+    this.errorCode,
+  });
+
+  final int statusCode;
+  final bool jsonValid;
+  final bool tokenPresent;
+  final List<String> responseKeys;
+  final int bodyLength;
+  final String? contentType;
+  final String? cfMitigated;
+  final String? persona;
+  final bool? forceLogin;
+  final bool proofOfWorkPresent;
+  final bool? proofOfWorkRequired;
+  final bool turnstilePresent;
+  final bool? turnstileRequired;
+  final bool soPresent;
+  final bool? soRequired;
+  final bool arkosePresent;
+  final bool? arkoseRequired;
+  final String? errorCode;
+
+  bool get hasRequiredChallenge =>
+      proofOfWorkRequired == true ||
+      turnstileRequired == true ||
+      soRequired == true ||
+      arkoseRequired == true;
+
+  bool get hasUnknownChallenge =>
+      (proofOfWorkPresent && proofOfWorkRequired == null) ||
+      (turnstilePresent && turnstileRequired == null) ||
+      (soPresent && soRequired == null) ||
+      (arkosePresent && arkoseRequired == null);
+
+  /// Conservative preflight only. This does not authorize or perform a
+  /// conversation request; it merely says the requirements response did not
+  /// report a login/challenge gate.
+  bool get requirementsClearForNoMessagePrepare =>
+      statusCode == 200 &&
+      jsonValid &&
+      tokenPresent &&
+      forceLogin == false &&
+      persona != 'chatgpt-noauth' &&
+      !hasRequiredChallenge &&
+      !hasUnknownChallenge;
+}
+
 class ChatGptAnonClient {
   ChatGptAnonClient({http.Client? client, this.connectTimeout = const Duration(seconds: 10), this.idleTimeout = const Duration(seconds: 60)}) : _client = client ?? http.Client();
 
@@ -51,6 +117,90 @@ class ChatGptAnonClient {
         'response body is not valid JSON: $excerpt (${error.message})',
       );
     }
+  }
+
+  /// Reads only the Android Anonymous requirements endpoint. This is a
+  /// no-prompt diagnostic: it never submits a conversation or challenge data.
+  /// The caller must pass the already-persisted DSH device id.
+  Future<ChatGptAnonRequirementsProbeResult> probeAndroidHostRequirements(
+    String deviceId,
+  ) async {
+    final request = http.Request(
+      'POST',
+      Uri.https('android.chat.openai.com', '/backend-anon/sentinel/chat-requirements'),
+    )
+      ..followRedirects = false
+      ..headers.addAll({
+        'Accept': 'text/event-stream',
+        'Content-Type': 'application/json',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'OAI-Device-Id': deviceId,
+        'OAI-Client-Type': 'android',
+        'User-Agent': 'DSH/1.4.1+1 (Android)',
+        'X-OpenAI-No-Http-Logging': '1',
+      })
+      ..body = '{}';
+
+    final response = await _client.send(request).timeout(connectTimeout);
+    final body = await response.stream
+        .transform(utf8.decoder)
+        .join()
+        .timeout(idleTimeout);
+
+    Map<String, dynamic>? parsed;
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map) parsed = Map<String, dynamic>.from(decoded);
+    } on FormatException {
+      parsed = null;
+    }
+
+    Object? field(String primary, [String? alternate]) =>
+        parsed?[primary] ?? (alternate == null ? null : parsed?[alternate]);
+    bool present(Object? value) => value != null && value != false;
+    bool? requiredFlag(Object? value) {
+      if (value is bool) return value;
+      if (value is Map && value['required'] is bool) {
+        return value['required'] as bool;
+      }
+      return null;
+    }
+
+    final proofOfWork = field('proofofwork', 'proof_of_work');
+    final turnstile = field('turnstile');
+    final so = field('so');
+    final arkose = field('arkose', 'arkose_challenge');
+    final error = parsed?['error'];
+    final errorMap = error is Map ? error : null;
+    final errorCode = errorMap?['code'] is String
+        ? errorMap!['code'] as String
+        : parsed?['error_code'] is String
+            ? parsed!['error_code'] as String
+            : null;
+    final keys = parsed?.keys.toList() ?? <String>[];
+    keys.sort();
+
+    return ChatGptAnonRequirementsProbeResult(
+      statusCode: response.statusCode,
+      jsonValid: parsed != null,
+      tokenPresent: parsed?['token'] is String &&
+          (parsed!['token'] as String).isNotEmpty,
+      responseKeys: List.unmodifiable(keys),
+      bodyLength: body.length,
+      contentType: response.headers['content-type'],
+      cfMitigated: response.headers['cf-mitigated'],
+      persona: parsed?['persona'] is String ? parsed!['persona'] as String : null,
+      forceLogin: parsed?['force_login'] is bool ? parsed!['force_login'] as bool : null,
+      proofOfWorkPresent: present(proofOfWork),
+      proofOfWorkRequired: requiredFlag(proofOfWork),
+      turnstilePresent: present(turnstile),
+      turnstileRequired: requiredFlag(turnstile),
+      soPresent: present(so),
+      soRequired: requiredFlag(so),
+      arkosePresent: present(arkose),
+      arkoseRequired: requiredFlag(arkose),
+      errorCode: errorCode,
+    );
   }
 
   Future<List<ChatGptAnonModel>> models(String deviceId) async {
