@@ -67,3 +67,10 @@ This differs from the legacy `/backend-anon/conversation` path used by the curre
 The plain DSH HTTP diagnostic reached the landing page (HTTP 200, build ID present) and the Sentinel requirements endpoint (HTTP 200, no Cloudflare mitigation). Sending `p: null` returned a requirements token, a proof-of-work challenge, and a Turnstile object. This proves only that the requirements endpoint is reachable; it does not prove that the conversation prepare or generation endpoints accept the DSH client. No proof was solved and no conversation was sent.
 
 The next diagnostic is a no-message `/backend-anon/f/conversation/prepare` request with honest DSH headers and without Sentinel proof, Turnstile, browser fingerprint, cookies, or TLS impersonation. It will only test whether a conduit token can be obtained; no prompt or inference will be sent.
+
+
+### No-message conduit prepare result (2026-12-14)
+
+A separate plain-HTTP diagnostic then called `POST https://chatgpt.com/backend-anon/f/conversation/prepare` with a minimal no-message payload and truthful DSH headers. The landing GET returned HTTP 200 and the prepare endpoint returned HTTP 200 with a `conduit_token`. No Sentinel, proof-of-work, Turnstile, cookie, browser-fingerprint, proxy, or TLS-impersonation data was sent. The token value was not logged or persisted. No prompt or inference request was sent. See workflow run [49245032160](https://github.com/webmany1985-a11y/qwen/actions/runs/49245032160) and `chatgpt_anon_prepare_probe.mjs`.
+
+This confirms only that the no-message conduit handshake works over plain DSH HTTP. The final `/backend-anon/f/conversation` request, its required Sentinel fields, and real generation remain unverified. The Flutter client still uses the legacy `android.chat.openai.com/backend-anon/conversation` path; the new chain is research-only until a guarded live inference probe succeeds.
