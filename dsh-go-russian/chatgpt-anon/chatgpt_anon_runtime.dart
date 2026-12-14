@@ -12,9 +12,10 @@ import '../state/engine_settings_state.dart';
 import '../state/model_defaults_state.dart';
 import '../state/models_state.dart';
 import '../state/providers_state.dart';
-import 'chatgpt_anon_guest_transport.dart';
-import 'chatgpt_anon_guest_webview.dart';
+import 'chatgpt_anon_client.dart';
 import 'chatgpt_anon_protocol.dart';
+
+typedef ChatGptAnonClientFactory = ChatGptAnonClient Function();
 
 /// Do not overwrite a valid owner-selected new-chat default after Anonymous
 /// has been initialized once. Reapply only for first setup or a stale selection.
@@ -24,18 +25,19 @@ bool shouldPreserveChatGptAnonDefault({
 }) => previouslyInitialized && currentSelectionValid;
 
 class _ChatGptAnonSessionState {
-  String? conversationUrl;
+  String? conversationId;
   String? parentMessageId;
   bool busy = false;
 }
 
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
 
-/// Local OpenAI-compatible bridge for the official ChatGPT guest page.
-/// The page handles its own browser checks; DSH does not spoof app identity,
-/// Play Integrity, Sentinel tokens or private API requests.
+/// Local OpenAI Chat Completions bridge for the anonymous Android endpoint.
+/// It uses a DSH-owned device id and never impersonates the official Android
+/// package or manufactures a Play Integrity result.
 class ChatGptAnonRuntime extends ChangeNotifier {
-  ChatGptAnonRuntime(this._ref) {
+  ChatGptAnonRuntime(this._ref, {ChatGptAnonClientFactory? clientFactory})
+      : _clientFactory = clientFactory ?? ChatGptAnonClient.new {
     _ref.listen<ProviderBackend?>(providerBackendProvider, (previous, next) {
       if (next?.isLocal == true) {
         unawaited(restoreIfConfigured());
@@ -47,9 +49,12 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     unawaited(restoreIfConfigured());
   }
   final Ref _ref;
+  final ChatGptAnonClientFactory _clientFactory;
 
   HttpServer? _server;
   StreamSubscription<HttpRequest>? _subscription;
+  ChatGptAnonClient? _client;
+  String? _deviceId;
   String? _localKey;
   String? _providerId;
   int? _port;
@@ -62,7 +67,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   bool _providerEnabled = false;
   bool _hasSuccessfulTurn = false;
   bool _hasGenerationError = false;
-  bool _guestBrowserBusy = false;
   int _activeRequests = 0;
   String? _error;
 
@@ -86,7 +90,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           ? 'Последняя генерация прошла успешно'
           : 'Маршрут DSH зарегистрирован; генерация ещё не проверена';
     }
-    return 'Гостевой маршрут подготовлен; осталось включить его в DSH';
+    return 'Модели получены; осталось включить маршрут DSH';
   }
 
   Future<void> start() async {
@@ -101,13 +105,19 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     _hasGenerationError = false;
     notifyListeners();
     try {
+      final preferences = await SharedPreferences.getInstance();
+      _deviceId = preferences.getString('chatgpt_anon_device_id');
+      if (_deviceId == null || _deviceId!.length < 16) {
+        _deviceId = ChatGptAnonProtocol.newDeviceId();
+        await preferences.setString('chatgpt_anon_device_id', _deviceId!);
+      }
       _localKey = ChatGptAnonProtocol.newLocalKey();
-      // Expose one explicit auto alias only. This is not a live upstream
-      // model catalogue, so do not copy mobile-app model names into this route.
-      _models = const [
-        ChatGptAnonModel(id: 'auto', name: 'ChatGPT Guest (auto)'),
-      ];
+      _client = _clientFactory();
+      // This is a real model-list request, not an assumed/static catalogue.
+      // An honest-client rejection is surfaced and never bypassed.
       _hasSuccessfulTurn = false;
+      _models = await _client!.models(_deviceId!);
+      if (_models.isEmpty) throw const ChatGptAnonProtocolException('empty_catalog', 'anonymous endpoint returned no models');
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       _port = _server!.port;
       _subscription = _server!.listen(
@@ -126,22 +136,16 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
 
   Future<void> refreshLimits() async {
-    // The guest web surface does not expose structured quota metadata.
-    // Keep this explicit rather than querying the unrelated mobile endpoint.
-    _limits = {'available': false, 'reason': 'Guest web quota is not exposed as structured data.'};
-    notifyListeners();
-  }
-
-  Future<void> clearGuestProfile() async {
-    if (_guestBrowserBusy) throw StateError('Wait for the active guest generation to finish before clearing its profile.');
-    final browser = _ref.read(chatGptAnonGuestWebViewControllerProvider);
-    if (browser == null) throw StateError('The ChatGPT guest browser is not mounted.');
-    final cleared = await browser.clearGuestData();
-    if (!cleared) throw StateError('The isolated ChatGPT guest profile could not be cleared.');
-    _sessions.clear();
-    _hasSuccessfulTurn = false;
-    _hasGenerationError = false;
-    _error = null;
+    final client = _client;
+    final deviceId = _deviceId;
+    if (client == null || deviceId == null) throw StateError('ChatGPT anonymous bridge is not running.');
+    try {
+      _limits = await client.limits(deviceId);
+      _error = null;
+    } catch (error) {
+      _error = _describeError(error);
+      rethrow;
+    }
     notifyListeners();
   }
 
@@ -400,25 +404,24 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return;
     }
     final model = body['model'] is String ? body['model'] as String : 'auto';
-    if (model != 'auto') {
-      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'The anonymous guest web route currently exposes only the auto model.'}});
+    if (model != 'auto' && !_models.any((entry) => entry.id == model)) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'Unknown ChatGPT anonymous model: ' + model}});
       return;
     }
-    final browser = _ref.read(chatGptAnonGuestWebViewControllerProvider);
-    if (browser == null) {
-      _ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true);
-      await _sendJson(response, HttpStatus.serviceUnavailable, {'error': {'message': 'The ChatGPT guest browser is not mounted yet. Retry after the guest page opens.'}});
+    final client = _client;
+    final deviceId = _deviceId;
+    if (client == null || deviceId == null) {
+      await _sendJson(response, HttpStatus.serviceUnavailable, {'error': {'message': 'ChatGPT anonymous bridge is not active.'}});
       return;
     }
 
     final session = _sessionFor(request.headers.value('x-deepseek-harness-session-id'));
-    if (session?.busy == true || _guestBrowserBusy) {
-      await _sendJson(response, HttpStatus.conflict, {'error': {'message': 'The ChatGPT guest browser is already handling another DSH conversation.'}});
+    if (session?.busy == true) {
+      await _sendJson(response, HttpStatus.conflict, {'error': {'message': 'A request is already active for this DSH conversation.'}});
       return;
     }
     if (session != null) session.busy = true;
-    _guestBrowserBusy = true;
-    final continuing = session?.conversationUrl != null;
+    final continuing = session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
     final String prompt = responseFormat is Map && responseFormat['type'] == 'json_object'
         ? selectedPrompt + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
@@ -446,15 +449,16 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         response.write(ChatGptAnonProtocol.sseFrame(ChatGptAnonProtocol.chunk(id: id, model: model, delta: const {'role': 'assistant'})));
         await response.flush();
       }
-      final guestTransport = ChatGptAnonGuestTransport(browser);
-      await for (final event in guestTransport.send(
+      await for (final event in client.send(
+        deviceId: deviceId,
+        model: model,
         prompt: prompt,
-        conversationUrl: continuing ? session?.conversationUrl : null,
         abortTrigger: abort.future,
-        onNeedsInteraction: () => _ref.read(chatGptAnonGuestWebViewVisibleProvider.notifier).setVisible(true),
+        conversationId: continuing ? session?.conversationId : null,
+        parentMessageId: continuing ? session?.parentMessageId : null,
       )) {
         if (session != null) {
-          if (_isGuestConversationUrl(event.conversationUrl)) session.conversationUrl = event.conversationUrl;
+          if (event.conversationId != null) session.conversationId = event.conversationId;
           if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
         }
         if (event.actualModel != null) actualModel = event.actualModel!;
@@ -484,16 +488,17 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       } else {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output));
       }
-      if (session != null && session.conversationUrl == null) {
-        final currentUrl = await browser.currentUrl;
-        if (_isGuestConversationUrl(currentUrl)) session.conversationUrl = currentUrl;
+      if (session != null && (session.conversationId == null || session.parentMessageId == null)) {
+        session.conversationId = null;
+        session.parentMessageId = null;
       }
       _hasSuccessfulTurn = true;
       _hasGenerationError = false;
       _error = null;
     } catch (error) {
-      if (error is ChatGptAnonProtocolException && error.code == 'session_not_restored' && session != null) {
-        session.conversationUrl = null;
+      if (session != null) {
+        session.conversationId = null;
+        session.parentMessageId = null;
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
       if (!cancelled) {
@@ -510,29 +515,21 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           await response.close();
         } catch (_) {}
       } else if (!responseStarted) {
-        final status = error is ChatGptAnonProtocolException ? switch (error.code) {
-          'interaction_required' => 428,
-          'guest_page_not_ready' => 428,
-          'guest_browser_busy' => HttpStatus.conflict,
-          'cancelled' => 499,
+        final status = error is ChatGptAnonHttpException ? switch (error.status) {
+          401 => HttpStatus.unauthorized,
+          403 => HttpStatus.forbidden,
+          429 => HttpStatus.tooManyRequests,
+          422 => HttpStatus.badRequest,
           _ => HttpStatus.badGateway,
         } : HttpStatus.badGateway;
         try { await _sendJson(response, status, {'error': {'message': _describeError(error)}}); } catch (_) {}
       }
     } finally {
       if (session != null) session.busy = false;
-      _guestBrowserBusy = false;
       if (!abort.isCompleted) abort.complete();
       _activeRequests--;
       notifyListeners();
     }
-  }
-
-  bool _isGuestConversationUrl(String? raw) {
-    final uri = raw == null ? null : Uri.tryParse(raw);
-    if (uri == null || uri.scheme != 'https' || uri.host != 'chatgpt.com') return false;
-    return uri.pathSegments.length >= 2 &&
-        const {'c', 'uc'}.contains(uri.pathSegments.first);
   }
 
   Future<void> _sendJson(HttpResponse response, int status, Object body) async {
@@ -543,6 +540,11 @@ class ChatGptAnonRuntime extends ChangeNotifier {
   }
 
   String _describeError(Object error) {
+    if (error is ChatGptAnonHttpException) {
+      if (error.status == 403) return 'Endpoint rejected the honest DSH client (HTTP 403). No official-app identity or attestation spoofing is attempted. ' + error.detail;
+      if (error.status == 429) return 'Anonymous endpoint rate limit (HTTP 429). ' + error.detail;
+      return 'Anonymous endpoint HTTP ' + error.status.toString() + ' (' + error.code + '). ' + error.detail;
+    }
     if (error is ChatGptAnonProtocolException) return error.code + ': ' + error.message;
     return error.toString();
   }
@@ -555,6 +557,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     _port = null;
     _localKey = null;
     _active = false;
+    _client?.close();
+    _client = null;
   }
 
   @override
