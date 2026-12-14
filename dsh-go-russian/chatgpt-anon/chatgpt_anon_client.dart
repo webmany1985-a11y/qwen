@@ -179,6 +179,7 @@ class ChatGptAnonClient {
     var emitted = '';
     var actualModel = model;
     String? assistantMessageId;
+    Map<String, dynamic>? inlineLimits;
     var title = <String, String>{};
     await for (final frame in ChatGptAnonProtocol.readSse(response.stream.timeout(idleTimeout))) {
       final Object? decoded;
@@ -198,6 +199,8 @@ class ChatGptAnonClient {
           title['conversationId'] = value['conversation_id'] as String;
         } else if (type == 'title_generation' && value['title'] is String) {
           title['title'] = value['title'] as String;
+        } else if (type == 'conversation_detail_metadata') {
+          inlineLimits = value;
         }
         continue;
       }
@@ -220,14 +223,28 @@ class ChatGptAnonClient {
         final delta = reset ? clean : clean.substring(emitted.length);
         emitted = clean;
         if (delta.isNotEmpty || reset) {
-          yield ChatGptAnonTextDelta(delta, isReset: reset, actualModel: actualModel,
-            title: title.remove('title'), conversationId: title.remove('conversationId'), assistantMessageId: assistantMessageId);
+          yield ChatGptAnonTextDelta(
+            delta,
+            isReset: reset,
+            actualModel: actualModel,
+            title: title.remove('title'),
+            conversationId: title.remove('conversationId'),
+            assistantMessageId: assistantMessageId,
+            limitsSnapshot: inlineLimits,
+          );
+          inlineLimits = null;
         }
       }
     }
     if (emitted.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'endpoint completed without assistant text');
-    yield ChatGptAnonTextDelta('', actualModel: actualModel,
-      title: title.remove('title'), conversationId: title.remove('conversationId'), assistantMessageId: assistantMessageId);
+    yield ChatGptAnonTextDelta(
+      '',
+      actualModel: actualModel,
+      title: title.remove('title'),
+      conversationId: title.remove('conversationId'),
+      assistantMessageId: assistantMessageId,
+      limitsSnapshot: inlineLimits,
+    );
   }
 
   ChatGptAnonHttpException _error(int status, String body) {
