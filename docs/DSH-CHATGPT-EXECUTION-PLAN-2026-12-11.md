@@ -1,3 +1,7 @@
+> **SUPERSEDED 2026-12-14. DO NOT USE THIS PLAN TO DIRECT CURRENT WORK.** The active plan is [DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md](DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md). Current owner decision: ChatGPT Anonymous in the ordinary DSH chat only; WebView is rejected; SIWC/OAuth is not the active goal. This file is retained as historical context only. If any content below conflicts with the 2026-12-14 plan, the 2026-12-14 plan wins.
+
+---
+
 # DSH — рабочий план закрытия ChatGPT
 
 **Версия:** 1.0  
