@@ -397,14 +397,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         deviceId: deviceId,
         conversationId: conversationId,
       );
-      final messages = detail['messages'];
-      if (messages is List && messages.isNotEmpty) {
-        // A malformed/empty transcript must never erase the last confirmed
-        // cursor or local conversation state.
-        await _sendJson(response, HttpStatus.ok, detail);
-      } else {
-        await _sendJson(response, HttpStatus.ok, detail);
-      }
+      // History is read-only: even an empty or partial transcript must not
+      // mutate the last confirmed conversation cursor.
+      await _sendJson(response, HttpStatus.ok, detail);
     } catch (error) {
       final status = error is ChatGptAnonHttpException ? switch (error.status) {
         400 || 422 => HttpStatus.badRequest,
