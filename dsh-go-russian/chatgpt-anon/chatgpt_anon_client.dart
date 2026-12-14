@@ -137,7 +137,6 @@ class ChatGptAnonClient {
         'OAI-Device-Id': deviceId,
         'OAI-Client-Type': 'android',
         'User-Agent': 'DSH/1.4.1+1 (Android)',
-        'X-OpenAI-No-Http-Logging': '1',
       })
       ..body = '{}';
 
