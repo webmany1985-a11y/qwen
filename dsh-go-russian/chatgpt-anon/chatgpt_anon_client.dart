@@ -32,16 +32,35 @@ class ChatGptAnonClient {
     final decoded = jsonDecode(response.body);
     if (decoded is! Map || decoded['models'] is! List) throw const ChatGptAnonProtocolException('invalid_models', 'models response must contain a models array');
     final parsed = [for (final item in decoded['models'] as List) if (ChatGptAnonModel.fromJson(item) case final model?) model];
-    final available = parsed.where((model) => model.enabledForInference != false).toList();
-    if (parsed.isNotEmpty && available.isEmpty) {
-      final reasons = parsed.map((model) => model.unavailableReason).whereType<String>().toSet();
-      final reason = reasons.length == 1 ? ': ${reasons.single}' : '';
-      throw ChatGptAnonProtocolException(
-        'no_supported_models',
-        'anonymous catalogue returned ${parsed.length} models but none is enabled for inference${reason}',
-      );
+    // The top-level enable_infer flag is not the model-picker availability
+    // contract: the live catalogue currently sets it false even for the
+    // enabled Auto and GPT-6 versions. Use the explicit versions.enabled/slugs
+    // metadata when the server provides it; older catalogues without versions
+    // retain the historical all-models fallback.
+    final rawVersions = decoded['versions'];
+    if (rawVersions is List) {
+      final enabledSlugs = <String>{};
+      var hasVersionEligibility = false;
+      for (final rawVersion in rawVersions) {
+        if (rawVersion is! Map || rawVersion['enabled'] is! bool) continue;
+        hasVersionEligibility = true;
+        if (rawVersion['enabled'] != true || rawVersion['slugs'] is! List) continue;
+        for (final slug in rawVersion['slugs'] as List) {
+          if (slug is String && slug.isNotEmpty) enabledSlugs.add(slug);
+        }
+      }
+      if (hasVersionEligibility) {
+        final available = parsed.where((model) => enabledSlugs.contains(model.id)).toList();
+        if (parsed.isNotEmpty && available.isEmpty) {
+          throw ChatGptAnonProtocolException(
+            'no_available_models',
+            'anonymous catalogue returned ${parsed.length} models but no enabled version slug matched them',
+          );
+        }
+        return available;
+      }
     }
-    return available;
+    return parsed;
   }
 
   Future<Map<String, dynamic>> limits(String deviceId) async {
