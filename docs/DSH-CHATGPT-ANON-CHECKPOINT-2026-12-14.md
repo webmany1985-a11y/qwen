@@ -400,3 +400,13 @@ Append this triage to progress, trigger fresh anon-reference-transport-ci on the
   - Web client (blob e1c336882e95af8f1e471043b06e618b37655e5c) uses CFBypass, PoW, MWeb PoW and TurnstileVM; Sentinel source (blob 8ed88e3c5463367e4debcbeaef2b1ebdd593efa6) includes prepare/finalize and PoW.
 - This is not a no-challenge alternative; no code copied. No live requests/prompts/challenges/proxies/quota used.
 - Ledger append 5d77d2ee8a65e849f3c751015064f84fe1873fd1.
+
+
+
+## Checkpoint update — Kotlin Maven mirror resolution evidence
+
+- Exact run 49281623545, job 151625644286, source/workflow SHA f33223b4a75dbb1f6cf69296c71af1495dcdd9a1.
+- Live Gradle log confirms org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.22 POM, module and Gradle JAR are downloading from maven.aliyun.com/repository/central. No repo.maven.apache.org HTTP 429 appears in the current log. Kotlin 2.3.0 plugin artifacts also resolve from the mirror.
+- This confirms the buildscript mirror injection reaches project plugin classpaths and resolves the exact dependency that failed earlier. Kotlin compilation remains in_progress; do not mark it passed until terminal status.
+- Dart analyze step has not run yet; APK packaging remains excluded by marker. No artifacts yet.
+- Ledger append 1d73095e625b3fbc90f7e4a2d006a49569b5547f.
