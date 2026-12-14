@@ -183,3 +183,8 @@ Conversation history now also joins all textual message parts, strips private-us
 
 
 The diagnostics page now shows each model's reasoning type, enabled server-side tools, inference availability/unavailability reason, and context window rather than only its slug.
+
+
+## Device reset and quota behavior
+
+The reference session's `rotateDevice()` replaces its device ID after an hourly cap and `reset()` calls that rotation before clearing history. DSH intentionally does not rotate device IDs or clear a quota bucket. Starting a new DSH session ID creates a fresh conversation cursor while retaining the same persisted DSH device identity and upstream quota accounting. This keeps conversation reset separate from quota reset.
