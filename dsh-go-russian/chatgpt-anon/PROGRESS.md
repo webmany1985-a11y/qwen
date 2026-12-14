@@ -680,3 +680,7 @@ Continued porting independent features from `lordmacu/chatgpt_free`:
 Source commits: client `a8607a2faa2e580adad00a19d1687cfa547ec286`; translation route `aa2d260f9af609060ac9e740b9a8a14073b49bcc`; client tests `b4855ac67250f6ec79cbe92c7efaa5008fbe3f`; runtime route test `d7c6703a936f9d7a25d3b7bb5bfe8238e2cc197a`; durable cursor implementation `92f4d4fc584dc54e6a1f91e8eaef4374a3252671`; restart regression test `fc7a0607523feffebd3fa08e3aafe70163e8884d`.
 
 Validation status: code and tests have been committed and readback inspected, but the new tests have not yet run on the exact final HEAD. The existing `anon-reference-transport-ci` workflow on parent SHA `068dd5bb46b61b9d72f3c52b2612b84d19a80fc0` is still running and cannot validate these later commits. Trigger a fresh CI run on the final docs HEAD; inspect all steps and logs before claiming the port passes.
+
+
+
+CI trigger note: the workflow's push path filter excludes `DSH-SESSION-LEDGER.md`, so the ledger-only marker commit does not dispatch Actions. This progress-file update is intentionally under `dsh-go-russian/chatgpt-anon/**` and uses the `anon-reference-transport-ci` commit marker to validate the current implementation HEAD. The marker excludes APK packaging/signing/publication; it still runs source/runtime checks.
