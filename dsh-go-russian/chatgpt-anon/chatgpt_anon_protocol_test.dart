@@ -280,7 +280,7 @@ void main() {
               'parent': 'user',
               'message': {
                 'author': {'role': 'assistant'},
-                'content': {'parts': ['Answer ', 'continued.']},
+                'content': {'parts': ['Answer ', '\\uE000', 'continued.']},
                 'metadata': {
                   'content_references': [
                     {
