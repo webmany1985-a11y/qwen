@@ -982,3 +982,12 @@ Commits: models response c28805d075c5592e5fb71b17701f5f9b9a2f0556; models test 4
 Run 49280381909 on SHA f9269651f7a9d094a2a2070482c949a4a3bebffc predates these changes and remained at Kotlin compile at last poll. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
 
 No live generation request, prompt, challenge attempt, quota use, APK packaging, or device change occurred.
+
+
+## 2026-12-14 — Added Dart static analysis to CI
+
+The workflow now runs dart analyze on the ChatGPT anonymous bridge protocol, client, runtime, diagnostics page and both dedicated test files after Flutter tests. This separates static-analysis evidence from test compilation.
+
+Workflow commit a2bb5b4a26585c296d429934f00bfb96f46c0868; blob e01e5a2f3212914380f224243aa651cf95c9d891. Ledger append e23b82b87207f15c01c36f531ea3ecef726ff12c; checkpoint append 1a7bbfd1cb099c9c4e2297a62919cd2e5c31ff2f.
+
+Run 49281231062 on SHA cff3ea2167ebe9b6692ad247f58ae854066dd32e predates the new analysis step and latest model/history source updates. This progress commit carries anon-reference-transport-ci for a new exact-HEAD run. APK packaging/signing/release remain excluded.
