@@ -86,3 +86,12 @@ The follow-up probes confirmed that the new direct endpoints are reachable but d
 - No challenge was solved, no browser/device identity was spoofed, no proxy rotation was used, and no prompt was sent. These two endpoint variants are not currently usable under the Anonymous-only, no-WebView, no-challenge-solving requirements. This does not prove that every possible Anonymous route is unavailable; further direct-route research remains open.
 
 Probe evidence: [Sentinel/conduit run 49245721294](https://github.com/webmany1985-a11y/qwen/actions/runs/49245721294), [guarded generation run 49246151263](https://github.com/webmany1985-a11y/qwen/actions/runs/49246151263), [MWeb conversation-prepare run 49245671130](https://github.com/webmany1985-a11y/qwen/actions/runs/49245671130), and [MWeb error-text run 49245784180](https://github.com/webmany1985-a11y/qwen/actions/runs/49245784180).
+
+
+### MWeb follow-up (2026-12-14)
+
+A later no-context probe refined the earlier `Invalid clientContextualInfo` result: the MWeb `conversation/prepare` endpoint returns HTTP 200 with a conduit token when the request omits `clientContextualInfo` entirely. Supplying the attempted DSH/native object in that field returns HTTP 400; do not invent browser dimensions, browser push capability, or `app_name=chatgpt.com` to satisfy it.
+
+This still does not make MWeb a usable DSH transport. Its requirements prepare response marks proof-of-work, Turnstile and `so` as required, and finalize reports `force_login=true`. The guarded probe stops before any prompt. A no-prompt `conversation/updates` request after prepare returned HTTP 409 with an empty body; this is not an inference test. No real prompt, conversation update, browser emulation, or challenge-solving was performed. See [guarded MWeb probe 49246545057](https://github.com/webmany1985-a11y/qwen/actions/runs/49246545057) and [no-prompt direct diagnostics 49246625622](https://github.com/webmany1985-a11y/qwen/actions/runs/49246625622).
+
+The MWeb diagnostic's initial HTML-block regex syntax error was corrected; the current probe passes Node syntax validation and refuses generation unless the server explicitly reports `force_login=false`, persona `chatgpt-noauth`, and no required/unknown PoW, Turnstile, `so`, or Arkose challenge.
