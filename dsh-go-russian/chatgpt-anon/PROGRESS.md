@@ -339,3 +339,10 @@ Generation probe trigger: one POST only, DSH identity only, no retry. Workflow c
 - Earlier runtime-only run `49210678805` is still running at Android Kotlin compile step 17 on older SHA `e6820731a834496af32a17511e503a4ceb7ae4b4`; it does not include all of the latest interface and Dart fixes. It must not be used as validation for current source.
 - New runtime-only CI is triggered by this progress commit; exact source SHA and run ID will be recorded after GitHub reports them.
 - No live generation, APK packaging, device installation, or device/account setting changes.
+
+## 2026-12-14 — CI result: interface compile error isolated and fixed
+
+- Run `49210678805` / job `151389418063` on SHA `e6820731a834496af32a17511e503a4ceb7ae4b4` completed FAILURE at step 17. Gradle itself configured and began `:app:compileFlutterBuildArm64Debug`; Dart compile failed at `lib/ui/providers/chatgpt_anon_page.dart:76:42`: `clearGuestData` was called on `ChatGptAnonGuestBrowser`, but the interface did not yet declare it. This was an interface mismatch in the browser transport integration, not the Kotlin callback fix.
+- Corrected by adding `Future<bool> clearGuestData()` to `ChatGptAnonGuestBrowser` and implementing it in the runtime fake. Source/test commits: `07754d3e187e8e9ba7ec96f1428245a7aca9762e`, `0aa9a63dd8249fc4fb8ceb6f934afe916a7cf859`.
+- Kotlin compilation itself was not reached; this run therefore does not validate the native plugin.
+- Newer run `49211213478` on SHA `dfddfa6e45e36187aabcf1b2438610849273c1cf` is in progress at Android Kotlin compile step 17 and includes the interface fix. It still predates the latest URL/cancellation/EventChannel hardening commits. Wait for its result; current-source CI is separately required.
