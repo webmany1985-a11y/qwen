@@ -29,7 +29,7 @@ for name, target in copies.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, target)
 
-# Forward DSH's durable session id only to the local Anonymous loopback route.
+# Forward DSH's durable session id and auxiliary request purpose only to the local Anonymous loopback route.
 bridge_lib = root / 'runtime/bridge/dsh-go-bridge/lib'
 bridge_helper = source / 'dsh_session_header.mjs'
 bridge_helper_target = bridge_lib / 'chatgpt-anon-session-header.js'
@@ -88,7 +88,7 @@ def replace_runtime_once(old: str, new: str, label: str) -> None:
     build_runtime.write_text(text.replace(old, new, 1), encoding='utf-8')
 
 replace_runtime_once(
-    'RUNTIME_REVISION="${RUNTIME_REVISION:-r15}"  # r14 + per-family DNS under PRoot, input recovery, session deletion and upload resolver fixes, title and boot cache work; DSH as r12',
+    'RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"  # r16 + isolate Anonymous compaction requests and reset upstream cursor after DSH history replacement',
     'RUNTIME_REVISION="${RUNTIME_REVISION:-r16}"  # r15 + ChatGPT Anonymous model-specific compaction budgets; DSH remains pinned at 0.2.2-rc.1',
     'bump DSH runtime revision for Anonymous compaction policy',
 )
@@ -107,7 +107,7 @@ replace_runtime_once(
 )
 replace_runtime_once(
     'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
-    'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/chatgpt_anon_compaction_policy.py"; sha256 "$HERE/tests/smoke-chatgpt-anon-compaction.mjs"',
+    'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/chatgpt_anon_compaction_policy.py"; sha256 "$HERE/tests/smoke-chatgpt-anon-compaction.mjs"; sha256 "$bridge/lib/chatgpt-anon-session-header.js"',
     'include Anonymous compaction patch and test in runtime identity',
 )
 
