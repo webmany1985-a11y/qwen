@@ -29,14 +29,15 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +            const currentScopes = Array.isArray(current?.payload?.scopes) ? current.payload.scopes : []
 +            if (current?.kind === 'grant' && (id !== 'openai' || currentScopes.includes('chatgpt.tokens.use.direct'))) await this.#ensureRoute(id)
            })
-@@ -681,7 +685,8 @@
+@@ -681,8 +685,9 @@
      // Pi AI commits through CredentialStore.modify(). A late cancel cannot undo
      // a grant that has already committed; trust the durable record as authority.
      const stored = await credentials.readRecord(recordKeyFor('openai'))
 -    if (stored?.kind !== 'grant' || stored.payload?.type !== 'oauth') {
 +    const scopes = Array.isArray(stored?.payload?.scopes) ? stored.payload.scopes : []
 +    if (stored?.kind !== 'grant' || stored.payload?.type !== 'oauth' || !scopes.includes('chatgpt.tokens.use.direct')) {
-       throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant with direct-plan scope')
+-      throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant')
++      throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant with direct-plan scope')
      }
      try {
 
