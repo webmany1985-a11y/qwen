@@ -1347,3 +1347,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Replaced the initial config-module smoke with a runtime-level `BasicCompactionEngine` integration smoke: successful short-history switches for `gpt-6` and `auto`; negative check that a 65,536 adapter reservation still fails; negative check that unrelated providers retain 65,536 headroom; real pressure compaction checks the 4,096 default summary cap and explicit per-model override cap.
 - Removed an unnecessary `versions` fixture from the Dart test; the model catalogue fixture now contains only the two actual model rows.
 - No CI run occurred against the incorrect `lib/config.js` target. Next CI will validate the corrected bundle patch against the actual pinned npm package.
+
+
+## 2026-12-15 — Verify DSH model maxTokens reaches compaction reservation
+
+- Checked exact DSH 0.2.2-rc.1 source at `deepseek-ai/deepseek-harness@66491b05`: `ProviderModelSpec.toJson()` serializes `maxTokens`; `llm-pi-ai/catalog.ts` stores an explicitly supplied profile model `entry.maxTokens` in `configuredMaxTokens`; `adapter.ts:modelInfo()` exposes that value as `defaultMaxTokens`. The compaction engine's `reservedCompletionTokens()` uses `header.config.maxTokens ?? info.defaultMaxTokens ?? 0`. Thus the new per-model 8,192 value directly replaces the 65,536 adapter default when the request envelope does not carry an explicit maxTokens.
+- Important boundary: an explicit `header.config.maxTokens=65536` still takes precedence over adapter defaults. The real-engine smoke includes a negative case for that situation; the archive bytes are still unavailable here, so whether the reported 65,536 was explicit or defaulted cannot yet be independently distinguished.
+- The pinned compaction package source confirms the 65,536 headroom default and that both completion reservation and headroom are validated before pressure measurement. The route-scoped `resolveTargetPolicy` patch covers the latter and the summary output cap.
+- Corrected patcher targets the only shipped bundle file `lib/index.js` (not `lib/config.js`); the runtime build now syntax-checks that bundle. Real-engine Node smoke covers both model IDs, the 65,536 negative cases, unrelated-provider isolation, and summary cap override behavior.
