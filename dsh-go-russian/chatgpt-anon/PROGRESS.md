@@ -1490,3 +1490,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Added a runtime regression fixture with a function tool schema and tool_choice=auto on a compaction request; it asserts the service call succeeds and no tool schema reaches the upstream conversation request.
 - Also made the header hook fail closed for unknown auxiliary purposes: only ordinary requests and purpose=compaction may carry the DSH session id; other auxiliary calls do not share the user cursor.
 - Local Node header suite: 4 passed, 0 failed. Dart regression verification awaits runtime-only CI.
+
+
+## 2026-12-15T07:50:02Z — Correct invalid-session newline fixture and retrigger latest runtime-only CI
+
+- Commit 079d5ffa9c849398497d97b7d9fee84be95d8d47 corrected the invalid-session test value from a literal backslash+n to an actual newline, so it now exercises the CR/LF rejection path instead of testing a valid session id.
+- Run 49491489076 was skipped because that test-only commit did not include the [runtime-only] trigger marker. This progress-only commit carries the trigger on the corrected latest source state.
+- The in-flight run 49491222246 is on prior code SHA 5f442aae407bb3d72ee36e56a1647e476b524f7d and therefore does not include this fixture correction.
+- No source behavior changed in this trigger commit. Latest runtime-only validation should be associated with the commit created here; APK packaging and live probes remain excluded.
