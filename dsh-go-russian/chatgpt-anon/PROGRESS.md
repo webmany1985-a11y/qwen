@@ -1597,3 +1597,15 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 
 - Before moving the candidate response-format change to the working branch, exact diff read-back found the newly added mock SSE response fixture had doubled Dart newline escapes. This would emit literal backslash-n text rather than SSE frame separators.
 - Corrected the fixture to the same single-escape convention used by adjacent runtime tests. The candidate commit was never pushed and no CI was started for the malformed fixture. Rebuilt the candidate from the last green base `e448855f71bc22ffda83897490b37476e3b27f85`; branch HEAD remains unchanged until final diff verification.
+
+
+## 2026-12-15T11:28:05.008Z — Text response-format and compaction guard CI verified green
+
+- Branch `dsh-go-russian-integration` HEAD `4e775f409a93917c3f05fedb2b2d7b1ad0ca6860`; GitHub Actions run `49526587120` completed SUCCESS on this exact SHA. Check run `apply-russian-patches` is green. URL: https://github.com/webmany1985-a11y/qwen/actions/runs/49526587120.
+- Confirmed in CI logs: `text response_format is accepted as ordinary text mode` passed; request shape reported `response_format=map(type=text)`; the upstream body did not receive a response_format field and the returned content was ordinary text.
+- Confirmed in CI logs: DSH default optional tools test passed; `tools=list(count=1)` with `tool_choice=auto` is ignored by the text-only route and not executed. This is explicitly not tool-calling support. `tool_choice=required` rejection test passed. Unsupported `json_schema` rejection test passed; `json_object` test passed.
+- Compaction regression passed with `response_format:{type:text}`, optional tool declarations and `tool_choice:auto`; CI log confirms compaction history flattening is scoped to compaction, the compaction/restart checkpoint test passed, and the same-session overlap guard passed. ARM64 runtime smoke emitted `CHATGPT_ANON_COMPACTION_BUDGET_REGRESSION_OK`.
+- Also passed: Android Kotlin source compilation (step 18, no APK packaging), ChatGPT Anonymous protocol/runtime Flutter tests (27), Dart analysis (28), Russian localization regression (34), ARM64 runtime build (38), runtime upgrade contract (39), Antigravity exclusion (40), host DSH install (41), and AuthBridge smoke (42). No failed steps.
+- Runtime-only safeguards held: NDK/signing/APK build/APK verification/APK upload/direct release steps 43–55 were skipped. No APK was built, uploaded, published, or installed.
+- The server-side `force_login=true` / required-challenge gate remains unresolved; this commit does not change it. Optional tool offers remain ignored rather than executed, and required tool calls remain explicitly rejected.
+- Next: continue diagnosing the independent server-side gate from its own evidence; do not infer it was removed by local compatibility changes. No APK action is pending from this CI run.
