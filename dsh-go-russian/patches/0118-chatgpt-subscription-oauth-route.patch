@@ -1433,7 +1433,7 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
  const overlay = join(guest, 'auth.patch.yml')
  writeFileSync(overlay, `- insert:\n    - id: dsh-app-auth\n      name: ${join(guest, 'index.mjs')}\n`)
  
-@@ -112,21 +112,32 @@
+@@ -112,21 +112,33 @@
  
    console.log('== appAuth/list on a fresh home')
    const fresh = await value('appAuth/list')
@@ -1452,10 +1452,12 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
 -    console.log(`== ${provider}: begin → open → cancel`)
 +    console.log(`== ${provider}: begin → ${expectedPhase} → cancel`)
      const { attemptId } = await value('appAuth/begin', { provider })
-     const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
+-    const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
 -    const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
 -    check(step.phase === 'open' && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
 -    check(redirect === `http://localhost:${port}${provider === 'anthropic' ? '/callback' : '/auth/callback'}`, `redirect_uri ${redirect}`)
++    const phases = provider === 'openai' ? ['prompt', 'failed', 'cancelled'] : ['open', 'prompt', 'failed', 'cancelled']
++    const step = await pollUntil(attemptId, phases)
 +    const auth = step.url ? new URL(step.url) : undefined
 +    const redirect = auth?.searchParams.get('redirect_uri')
 +    check(step.phase === expectedPhase && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? auth.origin + auth.pathname : '-'}`)
@@ -1474,7 +1476,7 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
      await value('appAuth/cancel', { attemptId })
      const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
      check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
-@@ -140,22 +151,30 @@
+@@ -140,22 +152,30 @@
    const credentialsFile = join(dshHome, '.credentials.yaml')
    const existing = existsSync(credentialsFile) ? readFileSync(credentialsFile, 'utf8') : 'version: 1\n'
    const records = existing.includes('\nrecords:') ? '' : 'records:\n'
