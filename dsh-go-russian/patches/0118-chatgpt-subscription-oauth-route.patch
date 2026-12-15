@@ -1,0 +1,414 @@
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -2,22 +2,22 @@
+ //
+ // dsh-app auth bridge: the state machine behind the `appAuth` Remote service.
+ //
+-// DSH 0.2.1 already ships subscription sign-in. The built-in `llm-pi-ai` adapter
+-// registers one `ctx.authorization` flow per pi-ai provider that has a login
+-// (`llm-pi-ai/openai-codex` for ChatGPT, `llm-pi-ai/anthropic` for Claude), and
+-// the flow stores pi-ai's OAuth grant through `ctx.credentials` (credentials-local
+-// writes it to `$DSH_HOME/.credentials.yaml` as `{kind: grant, payload}`). What
+-// 0.2.1 lacks is a client-facing way to start one, so this module does what the
+-// DeepSeek account platform does internally (`ctx.authorization.begin`) and turns
+-// the flow's notices and prompts into a small polled state machine:
++// DSH 0.2.1 ships built-in Pi AI sign-in flows for Codex and Claude. Pi AI 1.4.0
++// also provides a separate ChatGPT subscription OAuth route (`openai`) with the
++// `chatgpt.tokens.use.direct` scope, but llm-pi-ai does not register it because
++// that flow requires a stable installation UUID. This app bridge supplies a
++// DSH-home UUID and invokes the same Pi AI provider login through its credential
++// store. Codex remains a distinct route; it is never labelled as ChatGPT.
++// The bridge also exposes the existing provider flows through a polled state
++// machine:
+ //
+ //   begin → starting → open | device | prompt → done | failed | cancelled
+ //                       (answer() replies to a pending paste prompt)
+@@ -30,20 +30,20 @@
+ // tests drive it with a fake context.
+ 
+ import { randomUUID } from 'node:crypto'
++import { mkdir, readFile, writeFile } from 'node:fs/promises'
++import { dirname } from 'node:path'
+ import { createServer } from 'node:net'
+ 
+ /** The subscriptions this bridge signs in to, keyed by pi-ai provider id (= llm-pi-ai route id). */
+ export const PROVIDERS = Object.freeze({
+-  'openai-codex': Object.freeze({
++  openai: Object.freeze({
+     displayName: 'ChatGPT',
++    // ChatGPT subscription OAuth requires this fixed callback port.
++    callbackPort: 1455,
++  }),
++  'openai-codex': Object.freeze({
++    displayName: 'Codex',
+     // pi-ai's Codex login listens on this fixed port only; when it cannot bind
+     // it, the login continues with the pasted redirect URL alone.
+     callbackPort: 1455,
+@@ -87,8 +87,8 @@
+   badPaste: '粘贴的内容不对，再试一次',
+   unavailable: '引擎暂时不能登录，重启引擎后再试',
+   busy: '上一次登录还没结束，稍后再试',
++  callbackBusy: '回调端口 1455 正被另一个 OpenAI/Codex 登录占用，请结束或取消另一个登录后重试',
++  apiKeyConflict: 'OpenAI 路由已配置 API Key。为避免覆盖，请先移除该 API Key，再连接 ChatGPT 订阅',
+   generic: '授权没有完成，再试一次',
+   expired: '这次登录已失效，请重新开始',
+   signOut: '退出登录没有完成，再试一次',
+@@ -115,34 +115,34 @@
+ 
+ export const recordKeyFor = (provider) => `${RECORD_SCOPE}/${provider}`
+ 
++const DEVICE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
++
++/** Persist one stable, app-owned UUID for OpenAI's agent-host registration. */
++export async function getOrCreateDeviceId(path) {
++  if (typeof path !== 'string' || path.length === 0) {
++    throw Object.assign(new Error('DSH installation identity path is unavailable'), { code: 'APP_AUTH_DEVICE_ID_PATH_INVALID' })
++  }
++  await mkdir(dirname(path), { recursive: true, mode: 0o700 })
++  try {
++    const existing = (await readFile(path, 'utf8')).trim()
++    if (DEVICE_ID_PATTERN.test(existing)) return existing
++    throw Object.assign(new Error('Stored DSH installation identity is not a UUID'), { code: 'APP_AUTH_DEVICE_ID_INVALID' })
++  } catch (error) {
++    if (error?.code !== 'ENOENT') throw error
++  }
++  const generated = randomUUID()
++  try {
++    await writeFile(path, `${generated}\\n`, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
++    return generated
++  } catch (error) {
++    // Two engine starts can race on first use; the winner's UUID is canonical.
++    if (error?.code !== 'EEXIST') throw error
++    const existing = (await readFile(path, 'utf8')).trim()
++    if (DEVICE_ID_PATTERN.test(existing)) return existing
++    throw Object.assign(new Error('Stored DSH installation identity is not a UUID'), { code: 'APP_AUTH_DEVICE_ID_INVALID' })
++  }
++}
++
+ /** Whether a TCP port can be bound right now (pi-ai binds it a moment later). */
+ export function portIsFree(port, host = process.env.PI_OAUTH_CALLBACK_HOST || '127.0.0.1') {
+   return new Promise((resolve) => {
+@@ -182,9 +182,9 @@
+   const codes = chain.map((e) => (typeof e?.code === 'string' ? e.code : '')).filter(Boolean)
+   const text = chain.map((e) => (e instanceof Error ? `${e.name} ${e.message}` : String(e))).join(' | ')
+   if (codes.some((c) => c === 'NO_FLOW' || c === 'UNKNOWN_METHOD' || c === 'NO_CREDENTIAL_STORE')) return ERRORS.unavailable
++  if (codes.includes('APP_AUTH_CREDENTIAL_CONFLICT')) return ERRORS.apiKeyConflict
+   if (codes.includes('ALREADY_IN_FLIGHT')) return ERRORS.busy
++  if (/port 1455 is in use|EADDRINUSE/i.test(text)) return ERRORS.callbackBusy
+   if (/authorization failed/i.test(text)) return ERRORS.denied
+   if (/state mismatch|missing authorization code/i.test(text)) return ERRORS.badPaste
+   const network = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENETUNREACH', 'EHOSTUNREACH']
+@@ -210,8 +210,8 @@
+  * claims carry the email and plan; a Claude token is opaque.
+  */
+ export function accountOf(provider, payload) {
+-  if (provider !== 'openai-codex' || !isObject(payload)) return undefined
++  if ((provider !== 'openai' && provider !== 'openai-codex') || !isObject(payload)) return undefined
+   const claims = jwtClaims(payload.access)
+   if (!claims) return undefined
+   const profile = claims['https://api.openai.com/profile']
+@@ -290,8 +290,8 @@
+   #settingsNs
+   #fetch
+   #siwc
++  #openaiLogin
++  #deviceIdPath
+   #usageFlight = new Map()
+   #usageLast = new Map()
+   #attempts = new Map()
+@@ -309,8 +309,8 @@
+     settingsNs = SETTINGS_NS,
+     fetch = globalThis.fetch,
+     siwc = () => undefined,
++    openaiLogin,
++    deviceIdPath,
+   }) {
+     this.#get = get
+     this.#log = log
+@@ -321,8 +321,8 @@
+     this.#settingsNs = settingsNs
+     this.#fetch = fetch
+     this.#siwc = siwc
++    this.#openaiLogin = openaiLogin
++    this.#deviceIdPath = deviceIdPath
+   }
+ 
+   // ── Remote methods ──────────────────────────────────────────────────────
+@@ -336,8 +336,8 @@
+    */
+   async usage(provider) {
+     const spec = this.#spec(provider)
+-    if (spec.siwc) return { provider, status: 'unsupported', windows: [] }
++    if (spec.siwc || provider === 'openai') return { provider, status: 'unsupported', windows: [] }
+     const result = (status, reason) => ({ provider, status, windows: [], ...(reason ? { reason } : {}) })
+     try {
+       const credentials = this.#get('credentials')
+@@ -486,20 +486,20 @@
+       throw new this.#RemoteError('app-auth/unknown-provider', '不支持这个登录方式', {})
+     }
+     this.#prune()
+-    // Tapping "sign in" again replaces the attempt in flight (DSH runs one per key).
+-    const previous = this.#liveByProvider.get(provider)
+-    if (previous !== undefined) {
++    // ChatGPT subscription OAuth and Codex both bind 1455. Never let their
++    // callback servers overlap, even though they are separate provider IDs.
++    const callbackProviders = new Set(['openai', 'openai-codex'])
++    const conflictIds = callbackProviders.has(provider) ? [...callbackProviders] : [provider]
++    const previousAttempts = [...new Set(conflictIds.map((id) => this.#liveByProvider.get(id)).filter(Boolean))]
++    for (const previous of previousAttempts) {
+       previous.cancelRequested = true
+       this.#abort(previous)
+       await settleWithin(previous.done, 5000)
+     }
++    const replaced = previousAttempts.length > 0
+     const attempt = new Attempt(randomUUID(), provider)
+     this.#attempts.set(attempt.id, attempt)
+     this.#liveByProvider.set(provider, attempt)
+@@ -508,8 +508,8 @@
+       this.#abort(attempt)
+     }, this.#ttlMs)
+     attempt.timer.unref?.()
+-    attempt.done = this.#run(attempt, spec, previous !== undefined, newAccount === true)
++    attempt.done = this.#run(attempt, spec, replaced, newAccount === true)
+     return { attemptId: attempt.id }
+   }
+ 
+@@ -612,11 +612,11 @@
+     if (spec.siwc) return this.#runSiwc(attempt, spec.siwc, newAccount)
+     const key = recordKeyFor(provider)
+     try {
++      if (provider === 'openai') {
++        await this.#runOpenAi(attempt, replaced)
++        this.#finish(attempt, 'done')
++        return
++      }
+       const authorization = this.#get('authorization')
+       if (authorization?.describe?.(key) === undefined) {
+         throw Object.assign(new Error(`no authorization flow for ${key}`), { code: 'NO_FLOW' })
+@@ -659,50 +659,50 @@
+     }
+   }
+ 
++  async #runOpenAi(attempt, replaced) {
++    const credentials = this.#get('credentials')
++    if (credentials === undefined) throw Object.assign(new Error('credentials service is absent'), { code: 'NO_CREDENTIAL_STORE' })
++    if (typeof this.#openaiLogin !== 'function') throw Object.assign(new Error('ChatGPT subscription OAuth is not wired'), { code: 'NO_FLOW' })
++    if (replaced) for (let i = 0; i < 15 && !(await this.#probePort(1455)); i++) await sleep(100)
++    if (!(await this.#probePort(1455))) throw new Error('Port 1455 is in use by another OpenAI or Codex login')
++    attempt.callbackLikely = true
++    const path = typeof this.#deviceIdPath === 'function' ? await this.#deviceIdPath() : this.#deviceIdPath
++    const deviceId = await getOrCreateDeviceId(path)
++    if (attempt.controller.signal.aborted) throw new Error('withdrawn before ChatGPT login')
++    this.#log(`openai: ChatGPT subscription OAuth started (${attempt.id})`)
++    await this.#openaiLogin({
++      credentials,
++      interaction: {
++        signal: attempt.controller.signal,
++        notify: (notice) => this.#onNotice(attempt, {
++          url: notice?.url,
++          code: notice?.code,
++          message: notice?.instructions ?? notice?.message,
++        }),
++        prompt: (prompt) => this.#onPrompt(attempt, {
++          kind: prompt?.kind === 'select' || prompt?.type === 'select' ? 'select'
++            : prompt?.kind === 'secret' || prompt?.type === 'secret' ? 'secret' : 'text',
++          options: prompt?.options,
++          message: prompt?.message,
++          placeholder: prompt?.placeholder,
++          signal: prompt?.signal,
++        }),
++      },
++      options: { getDeviceId: () => deviceId, agentName: 'DSH' },
++    })
++    if (attempt.controller.signal.aborted) throw new Error('ChatGPT login cancelled before commit')
++    const stored = await credentials.readRecord(recordKeyFor('openai'))
++    if (stored?.kind !== 'grant' || stored.payload?.type !== 'oauth') {
++      throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant')
++    }
++    try {
++      await this.#serialized(() => this.#ensureRoute('openai'))
++    } catch (error) {
++      // The grant is stored; list() declares the route on its next call.
++      this.#log(`openai: declaring the ChatGPT route failed: ${redact(error?.message ?? error)}`)
++    }
++  }
++
+   async #runSiwc(attempt, siwc, newAccount) {
+     try {
+       await siwc.oauth.signIn({
+@@ -781,9 +781,9 @@
+       attempt.controller.signal.addEventListener('abort', withdraw, { once: true })
+       attempt.pending = pending
+       attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
+-      if (attempt.url !== undefined && attempt.callbackLikely) attempt.set('open', COPY.open)
++      if (attempt.provider === 'openai') attempt.set('prompt', COPY.prompt)
++      else if (attempt.url !== undefined && attempt.callbackLikely) attempt.set('open', COPY.open)
+       else attempt.set('prompt', COPY.prompt)
+     })
+   }
+@@ -846,19 +846,19 @@
+   /** Declares `providers.<id>` (catalog route: only a display name) unless some route already exists. */
+   async #ensureRoute(provider) {
+     const { settings, section } = this.#section()
+-    if (isObject(section.value?.providers?.[provider])) return false
++    if (isObject(section.value?.providers?.[provider])) {
++      // The previous bridge labelled the Codex route "ChatGPT". Migrate only
++      // that bridge-owned default; preserve inherited and user-customized names.
++      const own = section.user?.providers?.[provider]
++      if (provider === 'openai-codex' && isObject(own) && own.displayName === 'ChatGPT' && !own.apiKeyEnv) {
++        await settings.mutate(this.#settingsNs, [
++          { op: 'set', path: ['providers', provider, 'displayName'], value: 'Codex' },
++        ])
++        this.#log('openai-codex: legacy ChatGPT label migrated to Codex')
++      }
++      return false
++    }
+     await settings.mutate(this.#settingsNs, [
+       { op: 'set', path: ['providers', provider], value: { displayName: PROVIDERS[provider].displayName } },
+     ])
+
+diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
+--- a/app/assets/engine/auth/index.mjs
++++ b/app/assets/engine/auth/index.mjs
+@@ -1,8 +1,8 @@
+ // SPDX-License-Identifier: MIT
+ //
+ // dsh-app auth bridge: DSH plugin that exposes subscription sign-in (ChatGPT,
+-// Claude) to the app as the `appAuth` Remote service:
++// Codex, Claude) to the app as the `appAuth` Remote service:
+ //
+ //   appAuth/list                  → {providers: [{id, signedIn, account?}]}
+ //   appAuth/usage {provider}      → {provider, status, windows, plan?}
+@@ -33,7 +33,7 @@
+ import { pathToFileURL } from 'node:url'
+ 
+ import { AuthBridge } from './bridge.mjs'
++import { createOpenAiLogin } from './openai-login.mjs'
+ 
+ /** Where the dsh-app rootfs installs DSH (the `dsh` shim runs this file). */
+ const GUEST_DSH_BIN = '/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js'
+@@ -73,26 +73,26 @@
+   constructor(ctx) {
+     super(ctx, 'appAuth')
+     for (const mark of markRemoteMethods) mark.call(this)
+-    this.bridge = new AuthBridge({ get: (name) => ctx.get(name), RemoteError, siwc: () => this.#siwc })
++    let openaiLoginFactory
++    const openaiLogin = async (args) => {
++      openaiLoginFactory ??= Promise.all([
++        hostImport('@earendil-works/pi-ai'),
++        hostImport('@earendil-works/pi-ai/providers/openai'),
++      ]).then(([piAi, openai]) => createOpenAiLogin({
++        createModels: piAi.createModels,
++        openaiProvider: openai.openaiProvider,
++      }))
++      return (await openaiLoginFactory)(args)
++    }
++    const deviceIdPath = async () => {
++      const { dshHomePath } = await hostImport('@deepseek-ai/dsh-home-paths')
++      return dshHomePath('identity', 'openai-agent-host-id')
++    }
++    this.bridge = new AuthBridge({
++      get: (name) => ctx.get(name), RemoteError, siwc: () => this.#siwc,
++      openaiLogin, deviceIdPath,
++    })
+     ctx.effect(() => () => this.bridge.dispose(), 'appAuth: sign-in attempts')
+     // The same authorization writer survives replacement of the LLM owner.
+     let oauthReady
+
+diff --git a/app/assets/engine/auth/openai-login.mjs b/app/assets/engine/auth/openai-login.mjs
+new file mode 100644
+--- /dev/null
++++ b/app/assets/engine/auth/openai-login.mjs
+@@ -0,0 +1,91 @@
++// SPDX-License-Identifier: MIT
++// The ChatGPT subscription OAuth route uses Pi AI's native OpenAI provider.
++// This adapter gives a short-lived Models collection the same credential plane
++// as llm-pi-ai, so its OAuth grant is immediately usable by the real DSH route.
++
++const RECORD_SCOPE = 'llm-pi-ai'
++const OPENAI_PROVIDER = 'openai'
++
++const recordKeyFor = (providerId) => `${RECORD_SCOPE}/${providerId}`
++
++function jsonImage(value) {
++  if (Array.isArray(value)) return value.map((entry) => entry === undefined ? null : jsonImage(entry))
++  if (typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype) {
++    const image = {}
++    for (const [key, member] of Object.entries(value)) if (member !== undefined) image[key] = jsonImage(member)
++    return image
++  }
++  return value
++}
++
++function toPiCredential(record) {
++  if (record === undefined) return undefined
++  if (record.kind === 'api-key') {
++    return {
++      type: 'api_key',
++      ...(record.key === undefined ? {} : { key: record.key }),
++      ...(record.env === undefined ? {} : { env: { ...record.env } }),
++    }
++  }
++  return record.payload
++}
++
++function toRecord(credential) {
++  if (credential.type === 'api_key') {
++    return {
++      kind: 'api-key',
++      ...(credential.key === undefined ? {} : { key: credential.key }),
++      ...(credential.env === undefined ? {} : { env: { ...credential.env } }),
++    }
++  }
++  return { kind: 'grant', payload: jsonImage(credential) }
++}
++
++/** Pi AI CredentialStore backed by DSH's existing llm-pi-ai/openai record. */
++export function createPiAiCredentialStore(credentials) {
++  if (!credentials || typeof credentials.readRecord !== 'function' ||
++      typeof credentials.modifyRecord !== 'function' || typeof credentials.deleteRecord !== 'function') {
++    throw Object.assign(new Error('DSH credentials service is unavailable'), { code: 'NO_CREDENTIAL_STORE' })
++  }
++  return {
++    async read(providerId) {
++      if (providerId !== OPENAI_PROVIDER) return undefined
++      return toPiCredential(await credentials.readRecord(recordKeyFor(providerId)))
++    },
++    async list() {
++      const record = await credentials.readRecord(recordKeyFor(OPENAI_PROVIDER))
++      if (record === undefined) return []
++      return [{ providerId: OPENAI_PROVIDER, type: record.kind === 'api-key' ? 'api_key' : 'oauth' }]
++    },
++    async modify(providerId, mutate) {
++      if (providerId !== OPENAI_PROVIDER) throw new Error(`Unsupported provider credential: ${providerId}`)
++      const stored = await credentials.modifyRecord(recordKeyFor(providerId), async (current) => {
++        if (current?.kind === 'api-key') {
++          throw Object.assign(new Error('An API-key credential already occupies llm-pi-ai/openai; refusing to overwrite it'), {
++            code: 'APP_AUTH_CREDENTIAL_CONFLICT',
++          })
++        }
++        const next = await mutate(toPiCredential(current))
++        return next === undefined ? undefined : toRecord(next)
++      })
++      return toPiCredential(stored)
++    },
++    async delete(providerId) {
++      if (providerId !== OPENAI_PROVIDER) return
++      await credentials.deleteRecord(recordKeyFor(providerId))
++    },
++  }
++}
++
++/** Uses Pi AI's own openai OAuth implementation, not Codex or developer API-key auth. */
++export function createOpenAiLogin({ createModels, openaiProvider }) {
++  if (typeof createModels !== 'function' || typeof openaiProvider !== 'function') {
++    throw new TypeError('Pi AI createModels and openaiProvider are required')
++  }
++  return async ({ credentials, interaction, options }) => {
++    const models = createModels({ credentials: createPiAiCredentialStore(credentials) })
++    models.setProvider(openaiProvider())
++    return models.login(OPENAI_PROVIDER, 'oauth', interaction, options)
++  }
++}
++
