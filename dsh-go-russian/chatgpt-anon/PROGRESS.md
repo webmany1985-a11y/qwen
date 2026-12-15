@@ -1736,3 +1736,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 
 - Prior APK run `49532557762` had all persistent signing secrets configured and produced artifact `16880325154`; SHA-256 `45694e85d96114d586fd7fb968789f4af795281e90d1ccc540eb8572cd93364b`.
 - It predates the new Android-host preflight safe-summary logging/test, so do not reuse it for the current probe. Compare certificate fingerprint on the next APK before recommending it as an in-place update.
+
+
+### Runtime-only CI progress on workflow-fix SHA — 2026-12-15
+
+- Run `49627388682` / SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`: success so far for Android Kotlin compile, metadata contract, Node 22/24 OAuth regression, provider diagnostics, ChatGPT Anonymous session-header seam, bridge protocol/integration tests, Dart analyzer, Russian localization, source artifact upload, and runtime cache.
+- ARM64 runtime build is still in progress; runtime upgrade, Antigravity exclusion, AuthBridge smoke, and job completion remain pending. Live network probes and APK packaging were skipped by `[runtime-only]` as intended.
+- Next if the entire run passes: build one `[diagnostic-apk]` artifact, verify SHA/signing, and leave installation to the owner.
