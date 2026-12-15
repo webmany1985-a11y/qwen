@@ -161,6 +161,31 @@ class ChatGptAnonProtocol {
     return blocks.join('\n\n');
   }
 
+  /// Fingerprints durable DSH compaction checkpoints carried in message history.
+  /// Only internal checkpoint framing participates; ordinary user text is ignored.
+  static String? compactionFingerprint(Object? raw) {
+    if (raw is! List) throw const FormatException('messages must be an array');
+    final checkpoints = <List<String>>[];
+    for (final item in raw) {
+      if (item is! Map) throw const FormatException('each message must be an object');
+      final role = item['role']?.toString() ?? '';
+      final content = _textContent(item['content']);
+      if (content.contains('<compacted-summary>') || content.contains('</compacted-summary>')) {
+        checkpoints.add([role, content]);
+      }
+    }
+    if (checkpoints.isEmpty) return null;
+    final bytes = utf8.encode(jsonEncode(checkpoints));
+    var hashA = 0x811c9dc5;
+    var hashB = 0x9e3779b9;
+    for (final byte in bytes) {
+      hashA = ((hashA ^ byte) * 0x01000193) & 0xffffffff;
+      hashB = ((hashB ^ (byte + 0x9d)) * 0x85ebca6b) & 0xffffffff;
+    }
+    return hashA.toRadixString(16).padLeft(8, '0') +
+        hashB.toRadixString(16).padLeft(8, '0');
+  }
+
   static String lastUserMessage(Object? raw) {
     if (raw is! List) throw const FormatException('messages must be an array');
     for (final item in raw.reversed) {
