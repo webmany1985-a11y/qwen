@@ -518,6 +518,14 @@ jobs:
                   maven { url = uri("https://maven.aliyun.com/repository/google") }
                   maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
+              // bcpkix 1.81 requests bcutil-jdk15to18 in the dynamic range
+              // [1.81,1.82). Pin both modules here as in the release build so
+              // runtime-only compilation does not need Maven Central metadata
+              // (which returned HTTP 429 on hosted runners).
+              project.configurations.configureEach {
+                  resolutionStrategy.force("org.bouncycastle:bcutil-jdk15to18:1.81")
+                  resolutionStrategy.force("org.bouncycastle:bcprov-jdk15to18:1.81")
+              }
           }
           GRADLE
           echo "GRADLE_PRECOMPILE_MAVEN_MIRRORS_CONFIGURED"
