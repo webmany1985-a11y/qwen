@@ -1218,3 +1218,124 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
          expect(backend.calls.where((c) => c.startsWith('poll:')), ['poll:att-1', 'poll:att-1', 'poll:att-2']);
          expect(browser.opened, [Uri.parse(_a), Uri.parse(_b)]);
          expect(find.byKey(const ValueKey('failed')), findsNothing);
+
+diff --git a/app/tool/engine_auth/openai-subscription.test.mjs b/app/tool/engine_auth/openai-subscription.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/app/tool/engine_auth/openai-subscription.test.mjs
+@@ -0,0 +1,115 @@
++import assert from 'node:assert/strict'
++import { createRequire } from 'node:module'
++import { join } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { test } from 'node:test'
++
++import { createOpenAiLogin, createPiAiCredentialStore } from '../../assets/engine/auth/openai-login.mjs'
++
++class MemoryCredentials {
++  records = new Map()
++
++  async readRecord(key) {
++    return this.records.get(key)
++  }
++
++  async modifyRecord(key, mutate) {
++    const next = await mutate(this.records.get(key))
++    if (next !== undefined) this.records.set(key, next)
++    return this.records.get(key)
++  }
++
++  async deleteRecord(key) {
++    this.records.delete(key)
++  }
++}
++
++test('Pi AI credential adapter refuses to overwrite an existing OpenAI API key', async () => {
++  const credentials = new MemoryCredentials()
++  credentials.records.set('llm-pi-ai/openai', { kind: 'api-key', key: 'test-key' })
++  const store = createPiAiCredentialStore(credentials)
++  await assert.rejects(
++    store.modify('openai', async () => ({ type: 'oauth', access: 'access', refresh: 'refresh', expires: 1 })),
++    (error) => error.code === 'APP_AUTH_CREDENTIAL_CONFLICT',
++  )
++  assert.deepEqual(await credentials.readRecord('llm-pi-ai/openai'), { kind: 'api-key', key: 'test-key' })
++})
++
++const dshPrefix = process.env.DSH_TEST_PREFIX
++
++test('Pi AI OpenAI OAuth requests the ChatGPT direct-token scope and persists the openai grant', {
++  skip: !dshPrefix && 'DSH_TEST_PREFIX is not set; the host DSH runtime is required',
++}, async () => {
++  const require = createRequire(join(dshPrefix, 'package.json'))
++  const [piAi, openaiModule] = await Promise.all([
++    import(pathToFileURL(require.resolve('@earendil-works/pi-ai')).href),
++    import(pathToFileURL(require.resolve('@earendil-works/pi-ai/providers/openai')).href),
++  ])
++  assert.equal(typeof piAi.createModels, 'function')
++  assert.equal(typeof openaiModule.openaiProvider, 'function')
++  const provider = openaiModule.openaiProvider()
++  assert.equal(provider.id, 'openai')
++  assert.equal(provider.auth.oauth.isSubscription, true)
++  assert.equal(provider.auth.oauth.loginLabel, 'Sign in with ChatGPT')
++
++  const credentials = new MemoryCredentials()
++  const login = createOpenAiLogin({ createModels: piAi.createModels, openaiProvider: openaiModule.openaiProvider })
++  const originalFetch = globalThis.fetch
++  let tokenRequest
++  let authorizationUrl
++  const deviceId = '123e4567-e89b-42d3-a456-426614174000'
++  globalThis.fetch = async (input, init) => {
++    tokenRequest = { url: String(input), body: String(init?.body ?? '') }
++    return new Response(JSON.stringify({
++      access_token: 'unit-access-token',
++      refresh_token: 'unit-refresh-token',
++      id_token: 'unit-id-token',
++      expires_in: 3600,
++      scope: 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct',
++    }), { status: 200, headers: { 'content-type': 'application/json' } })
++  }
++  try {
++    const credential = await login({
++      credentials,
++      interaction: {
++        signal: new AbortController().signal,
++        notify: (notice) => {
++          if (notice.type === 'auth_url') authorizationUrl = notice.url
++        },
++        prompt: async (prompt) => {
++          assert.equal(prompt.type, 'manual_code')
++          const auth = new URL(authorizationUrl)
++          const callback = new URL('http://localhost:1455/auth/callback')
++          callback.searchParams.set('code', 'unit-auth-code')
++          callback.searchParams.set('state', auth.searchParams.get('state'))
++          callback.searchParams.set('client_id', auth.searchParams.get('client_id'))
++          return callback.toString()
++        },
++      },
++      options: { getDeviceId: () => deviceId, agentName: 'DSH' },
++    })
++
++    const auth = new URL(authorizationUrl)
++    const scopes = auth.searchParams.get('scope').split(/\\s+/)
++    assert.equal(auth.searchParams.get('agent_name_hint'), 'DSH')
++    assert.equal(auth.searchParams.get('ext_agent_host_id'), `urn:uuid:${deviceId}`)
++    assert.equal(auth.searchParams.get('redirect_uri'), 'http://localhost:1455/auth/callback')
++    assert.ok(scopes.includes('chatgpt.tokens.use.direct'))
++    assert.ok(scopes.includes('resource.invoke'))
++    assert.match(tokenRequest.url, /^https:\\/\\/auth\\.openai\\.com\\/oauth\\/token$/)
++    assert.match(tokenRequest.body, /grant_type=authorization_code/)
++    assert.equal(credential.type, 'oauth')
++    assert.ok(credential.scopes.includes('chatgpt.tokens.use.direct'))
++
++    const stored = await credentials.readRecord('llm-pi-ai/openai')
++    assert.equal(stored.kind, 'grant')
++    assert.equal(stored.payload.type, 'oauth')
++    assert.equal(stored.payload.access, 'unit-access-token')
++    assert.equal(stored.payload.refresh, 'unit-refresh-token')
++    assert.equal(stored.payload.clientId, auth.searchParams.get('client_id'))
++    assert.equal(await credentials.readRecord('llm-pi-ai/openai-codex'), undefined)
++  } finally {
++    globalThis.fetch = originalFetch
++  }
++})
++
