@@ -4335,3 +4335,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - SIWC remains owner-confirmed as previously attempted and not working; no retry.
 - Workflow update commit `da057700af5180d6749ad243e25c3d086d7a6258` adds an explicit runtime-only Flutter step for `model_selection_scope_test.dart`, `model_invalidation_scope_test.dart` and `model_sheet_test.dart`. The trigger was refreshed in commit `44d0c03c51b592be7f89e99ff36abd2445550fba`.
 - New DSH integration workflow run `49638884926` on SHA `da057700af5180d6749ad243e25c3d086d7a6258` was in progress at last poll; patch application and localization resource validation passed; Flutter SDK setup was in progress. Original runtime-only run `49638634937` on SHA `cf3d871553e774526fdbda703d5e04331430a873` had progressed through Flutter dependency setup and was compiling Android Kotlin. No final CI conclusion yet.
+
+
+## 2026-12-15T — CI monitoring and log-access attempt
+
+- Tried to fetch live logs for in-progress job `152879101931`; GitHub log endpoint returned HTTP 404 `BlobNotFound` while the job was still running. This does not indicate a test failure; logs are not yet available through this connector. A generic REST fetch of the individual job URL was also rejected by the connector as an unallowed endpoint. No alternate/private endpoint was attempted.
+- At last poll, DSH runtime-only workflow runs `49638634937` (trigger SHA `cf3d871553e774526fdbda703d5e04331430a873`), `49638884926` (workflow SHA `da057700af5180d6749ad243e25c3d086d7a6258`) and `49638928124` (trigger SHA `44d0c03c51b592be7f89e99ff36abd2445550fba`) were still in progress at `Compile Android Kotlin sources (no APK packaging)`. All had passed the 116-patch apply and ARB/XML validation stages; Flutter dependencies and localization generation passed. The two newer runs include the explicit targeted model-switch test step, which has not yet started.
+- Companion pinned compaction inspection run `49638634919` completed successfully; it is unrelated to the multi-model app regression.
+- No APK build/package/install, live provider request, prompt, challenge or quota was initiated by these runtime-only runs.
+- Next: wait for Android Kotlin compile and targeted Flutter regression results; inspect job logs after completion, then record pass/fail and any exact failure. Current code change is a test-only patch; no production provider/runtime behavior has been changed yet.
