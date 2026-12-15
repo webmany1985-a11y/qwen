@@ -84,7 +84,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 117 active patches in order
+      - name: Verify and apply all 118 active patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 117); do
+          for number in $(seq -f "%04g" 1 118); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -584,20 +584,32 @@ jobs:
           bridge = Path("assets/engine/auth/bridge.mjs").read_text(encoding="utf-8")
           tests = Path("tool/engine_auth/bridge.test.mjs").read_text(encoding="utf-8")
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
-          # The active 117-patch baseline deliberately excludes deferred SIWC
+          subscription_tests = Path("test/providers/subscriptions_test.dart").read_text(encoding="utf-8")
+          subscription_error_tests = Path("test/providers/subscription_error_test.dart").read_text(encoding="utf-8")
+          # The active 118-patch baseline deliberately excludes deferred SIWC
           # plan-use work. Keep the Codex subscription route labelled as Codex;
           # the separate SIWC diagnostic route is not an inference provider.
           if "'openai-codex': Object.freeze({" not in bridge or "displayName: 'Codex'" not in bridge:
               raise SystemExit("The existing Codex subscription route is missing or mislabeled")
-          if "openai-codex" not in tests or "openai-codex" not in smoke:
-              raise SystemExit("Codex route regression coverage is missing")
+          if "openai-codex" not in tests or "displayName: 'Codex'" not in tests or "displayName: 'ChatGPT'" in tests:
+              raise SystemExit("Codex bridge regression fixtures have a missing or stale route label")
+          if "openai-codex" not in smoke or '"displayName":"Codex"' not in smoke or '"displayName":"ChatGPT"' in smoke:
+              raise SystemExit("Codex live smoke assertions have a missing or stale route label")
+          if "ProviderGroup('openai-codex', 'Codex'" not in subscription_tests or "ProviderProfile(route: 'openai-codex', displayName: 'Codex')" not in subscription_tests:
+              raise SystemExit("Codex subscription UI fixtures are missing the explicit Codex label")
+          if "ProviderGroup('openai-codex', 'ChatGPT'" in subscription_tests:
+              raise SystemExit("The Codex subscription UI still has a misleading ChatGPT provider label")
+          if "ProviderGroup('openai-codex', 'Codex'" not in subscription_error_tests or "name: 'Codex', message: 'token expired'" not in subscription_error_tests:
+              raise SystemExit("Codex subscription error fixtures have a missing or stale provider label")
+          if "name: 'ChatGPT', message: 'token expired'" in subscription_error_tests:
+              raise SystemExit("The Codex subscription error fixture still uses the ChatGPT label")
           if "openai-siwc" not in bridge or "openai-siwc" not in tests:
               raise SystemExit("The separate SIWC diagnostic route is missing")
           if "planEnabled: false" not in tests or "status: 'unsupported'" not in tests:
               raise SystemExit("SIWC's non-inference/unsupported-usage state is not covered")
           if "openai: Object.freeze({" in bridge:
               raise SystemExit("A direct ChatGPT route appeared; update the route-scope contract before accepting it")
-          print("OPENAI_ROUTE_SCOPE_OK: Codex remains separate; SIWC is non-inference; no direct ChatGPT Free route is present")
+          print("OPENAI_ROUTE_SCOPE_OK: Codex is labelled separately; SIWC is non-inference; no direct ChatGPT Free route is present")
           PY
 
       - name: Run OAuth bridge and SIWC regression tests
