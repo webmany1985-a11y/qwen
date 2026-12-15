@@ -1609,3 +1609,15 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Runtime-only safeguards held: NDK/signing/APK build/APK verification/APK upload/direct release steps 43–55 were skipped. No APK was built, uploaded, published, or installed.
 - The server-side `force_login=true` / required-challenge gate remains unresolved; this commit does not change it. Optional tool offers remain ignored rather than executed, and required tool calls remain explicitly rejected.
 - Next: continue diagnosing the independent server-side gate from its own evidence; do not infer it was removed by local compatibility changes. No APK action is pending from this CI run.
+
+
+
+## 2026-12-15T14:34+03:00 — Revalidate local runtime fix; live generation remains gated
+
+- Live branch HEAD at start of this check was `72861f9193f2323abc52b344df00e224ed08fc8c`, a docs-only child of green code SHA `4e775f409a93917c3f05fedb2b2d7b1ad0ca6860`. Current runtime and runtime-test blob SHAs exactly match the green SHA: `d04cd839733d32f737fa96ffe920b0f0e5006fc5` and `6ab33569e202674858da4d3b7c9270273af5d9e4`.
+- Runtime-only workflow #1447 (`49526587120`) is SUCCESS on `4e775f4...`; runtime Flutter tests (83), Dart analysis, Android Kotlin source compilation, ARM64 runtime build, upgrade contract, Antigravity exclusion, host DSH install, and AuthBridge smoke passed. Live probes and APK packaging steps were skipped. Docs-only HEAD commit uses `[skip ci]`; no separate CI run exists on it.
+- Read-back of current runtime confirms the local 400 compatibility changes: `response_format:{type:text}` is accepted; optional tool offers with auto choice are ignored and never executed; required tool choices and unsupported `json_schema` remain rejected. CI tests are mock-upstream tests, not live generation.
+- The ordinary client still POSTs directly to Android Anonymous `/backend-anon/conversation` without acquiring a Sentinel requirements token or a conversation-prepare conduit token. The separate requirements probe is read-only/no-prompt diagnostics and does not submit challenge material.
+- Latest supplied phone preflight on 2026-12-15 at 12:02 local returned HTTP 200 but `force_login=true` and required PoW, Turnstile, and SO; it did not launch generation. Earlier generation POST returned 403 `Unusual activity`; exact cause remains unknown. No fresh server probe was run in this check.
+- No challenge bypass, synthetic token, client impersonation, or identity masking was attempted. No shell/device-control tool was available in this chat, so no phone commands were run. No APK was built or installed: given the known server gate and lack of a compliant challenge/login flow, an APK attempt cannot currently meet the real-answer acceptance criterion.
+- Status: local compatibility fix confirmed by source and mock CI; live HTTP 400 disappearance, request reaching generation, substantive answer, and second-message history are not confirmed. Continue only when the server offers a legitimate login/challenge path or requirements no longer block generation; then decide whether one diagnostic APK is needed for shell-only phone validation.
