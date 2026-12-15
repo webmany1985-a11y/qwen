@@ -1,71 +1,204 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import path from 'node:path';
 
-const prefix = process.argv[2];
-if (!prefix) throw new Error('usage: smoke-chatgpt-anon-compaction.mjs <dsh-runtime-prefix>');
+const prefix = path.resolve(process.argv[2] ?? '');
+if (!process.argv[2]) throw new Error('usage: node smoke-chatgpt-anon-compaction.mjs <dsh-prefix>');
+const require = createRequire(path.join(prefix, 'package.json'));
+const load = async (name) => import(pathToFileURL(require.resolve(name)).href);
 
-const configPath = join(
-  prefix,
-  'node_modules',
-  '@deepseek-ai',
-  'dsh-compaction-basic',
-  'lib',
-  'config.js',
-);
-const {
-  resolveConfig,
-  resolveTargetPolicy,
-  resolveCompactSpec,
-} = await import(pathToFileURL(configPath).href);
+const [{ Context }, llm, sessionModule, { default: SessionProjectionRegistry }, { default: TokenMeter },
+  { default: BasicCompactionEngine }, { agentEvents }] = await Promise.all([
+  load('@deepseek-ai/cordis'),
+  load('@deepseek-ai/dsh-llm'),
+  load('@deepseek-ai/dsh-session'),
+  load('@deepseek-ai/dsh-session-projection'),
+  load('@deepseek-ai/dsh-token-meter'),
+  load('@deepseek-ai/dsh-compaction-basic'),
+  load('@deepseek-ai/dsh-agent'),
+]);
 
-const defaults = resolveConfig();
-for (const provider of [
-  'custom-chatgpt-anonymous-dsh',
-  'custom-chatgpt-anonymous-dsh-2',
-]) {
-  for (const model of ['gpt-6', 'auto']) {
-    const policy = resolveTargetPolicy(defaults, { provider, model });
-    assert.equal(policy.headroomTokens, 4096, `${provider}/${model} headroom`);
-    assert.equal(policy.maxTokens, 4096, `${provider}/${model} summary cap`);
-    const spec = resolveCompactSpec(policy, 34834, 8192);
-    assert.equal(spec.thresholdTokens, 22546, `${provider}/${model} pressure threshold`);
-    assert.equal(spec.retainTokens, 4262, `${provider}/${model} retained tail`);
-    assert.equal(spec.maxTokens, 4096, `${provider}/${model} summary output cap`);
+const { default: LlmRuntime, LlmAdapter, LlmError, createUserMessage, createMessage } = llm;
+const { Session, SessionId } = sessionModule;
+const signal = new AbortController().signal;
+
+class ScriptedAdapter extends LlmAdapter {
+  constructor(contextWindow, defaultMaxTokens) {
+    super();
+    this.contextWindow = contextWindow;
+    this.defaultMaxTokens = defaultMaxTokens;
+    this.calls = [];
+  }
+  async resolveModel(provider, model) {
+    return {
+      provider,
+      id: model,
+      name: model,
+      context: { contextWindow: this.contextWindow },
+      defaultMaxTokens: this.defaultMaxTokens,
+    };
+  }
+  async *stream(options) {
+    this.calls.push(options);
+    yield { type: 'block-start', index: 0, blockType: 'text' };
+    yield { type: 'text-delta', index: 0, text: 'compaction checkpoint' };
+    yield { type: 'finish', reason: { kind: 'stop' } };
   }
 }
 
-const unrelated = resolveTargetPolicy(defaults, {
-  provider: 'unrelated-provider',
-  model: 'gpt-6',
-});
-assert.equal(unrelated.headroomTokens, 65536);
-assert.equal(unrelated.maxTokens, 65536);
-assert.throws(
-  () => resolveCompactSpec(unrelated, 34834, 65536),
-  /reserves 65536 completion tokens/,
-);
+function makeSession(provider, model) {
+  const session = Session.create(SessionId('chatgpt-anon-compaction-budget'));
+  const text = 'fixture '.repeat(80);
+  for (let turn = 1; turn <= 4; turn++) {
+    session.append('turn/start', { turn });
+    session.append('user/message', createUserMessage({
+      content: [{ type: 'text', text: text + ' user ' + turn }],
+      source: { kind: 'user' },
+    }), { surfaceOp: 'append' });
+    session.append('step/start', { turn, step: 1 });
+    if (turn === 1) {
+      session.append('request/header', {
+        header: { config: { provider, model } },
+        reason: 'initial',
+      });
+    }
+    session.append('assistant/message', {
+      stream: [],
+      turn,
+      step: 1,
+      message: createMessage({
+        role: 'assistant',
+        content: [{ type: 'text', text: text + ' assistant ' + turn }],
+        source: { kind: 'model', provider, model },
+      }),
+    }, { surfaceOp: 'append' });
+    session.append('step/end', { turn, step: 1 });
+    session.append('turn/end', { turn, reason: { kind: 'completed' } });
+  }
+  session.append('turn/start', { turn: 5 });
+  return session;
+}
 
-const explicit = resolveConfig({
-  modelPolicies: [{
-    provider: 'custom-chatgpt-anonymous-dsh',
-    model: 'gpt-6',
-    headroomTokens: 2048,
-    maxTokens: 1024,
-  }],
-});
-const explicitPolicy = resolveTargetPolicy(explicit, {
-  provider: 'custom-chatgpt-anonymous-dsh',
-  model: 'gpt-6',
-});
-assert.equal(explicitPolicy.headroomTokens, 2048);
-assert.equal(explicitPolicy.maxTokens, 1024);
+function makeHarness({
+  destinationProvider = 'custom-chatgpt-anonymous-dsh',
+  destinationMaxTokens = 8192,
+  config = {},
+} = {}) {
+  const ctx = new Context();
+  void new LlmRuntime(ctx);
+  new SessionProjectionRegistry(ctx);
+  void new TokenMeter(ctx);
 
-const unrelatedModel = resolveTargetPolicy(defaults, {
-  provider: 'custom-chatgpt-anonymous-dsh',
-  model: 'gpt-6-mini',
-});
-assert.equal(unrelatedModel.headroomTokens, 65536);
-assert.equal(unrelatedModel.maxTokens, 65536);
+  const oldAdapter = new ScriptedAdapter(1_000_000, 8192);
+  const destinationAdapter = new ScriptedAdapter(34834, destinationMaxTokens);
+  ctx.llm.registerAdapter(['old-unavailable'], oldAdapter);
+  ctx.llm.registerAdapter([destinationProvider], destinationAdapter);
+  new BasicCompactionEngine(ctx, config);
+  return { ctx, oldAdapter, destinationAdapter };
+}
 
-console.log('CHATGPT_ANON_COMPACTION_BUDGET_OK');
+async function preStep(ctx, owner, selection) {
+  return agentEvents(ctx, owner).waterfall(
+    'agent/pre-step',
+    { messages: [], turn: 5, step: 1, signal, modelSelection: selection },
+    () => Promise.resolve({ kind: 'enter', messages: [] }),
+  );
+}
+
+async function request(ctx, owner, selection) {
+  return agentEvents(ctx, owner).waterfall(
+    'agent/request',
+    { turn: 5, step: 1, signal },
+    () => Promise.resolve(selection),
+  );
+}
+
+async function attemptSwitch(harness, model) {
+  const session = makeSession('old-unavailable', 'old-model');
+  const owner = { session, options: { provider: 'old-unavailable', model: 'old-model' } };
+  const selection = { provider: 'custom-chatgpt-anonymous-dsh', model };
+  await preStep(harness.ctx, owner, selection);
+  const resolved = await request(harness.ctx, owner, selection);
+  assert.deepEqual(resolved, selection);
+  assert.equal(session.requestHeader().config.provider, 'old-unavailable');
+  assert.equal(harness.destinationAdapter.calls.length, 0, 'short history should not call the summarizer');
+}
+
+for (const model of ['gpt-6', 'auto']) {
+  const harness = makeHarness();
+  try {
+    await attemptSwitch(harness, model);
+    console.log(`ANON_COMPACTION_SWITCH_OK:${model}`);
+  } finally {
+    await harness.ctx.fiber.dispose();
+  }
+}
+
+// The route-scoped headroom cannot mask an omitted provider-model maxTokens cap.
+{
+  const harness = makeHarness({ destinationMaxTokens: 65536 });
+  try {
+    const session = makeSession('old-unavailable', 'old-model');
+    const owner = { session, options: { provider: 'old-unavailable', model: 'old-model' } };
+    const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
+    await preStep(harness.ctx, owner, selection);
+    await assert.rejects(
+      request(harness.ctx, owner, selection),
+      (error) => {
+        assert.ok(error instanceof LlmError);
+        assert.equal(error.code, 'MODEL_SWITCH_COMPACTION_FAILED');
+        assert.match(error.message, /reserves 65536 completion tokens/);
+        return true;
+      },
+    );
+    console.log('ANON_COMPLETION_RESERVATION_CAP_REQUIRED_OK');
+  } finally {
+    await harness.ctx.fiber.dispose();
+  }
+}
+
+// The route-specific policy must not lower the budget for unrelated providers.
+{
+  const harness = makeHarness({ destinationProvider: 'unrelated-provider' });
+  try {
+    const session = makeSession('old-unavailable', 'old-model');
+    const owner = { session, options: { provider: 'old-unavailable', model: 'old-model' } };
+    const selection = { provider: 'unrelated-provider', model: 'gpt-6' };
+    await preStep(harness.ctx, owner, selection);
+    await assert.rejects(
+      request(harness.ctx, owner, selection),
+      (error) => {
+        assert.ok(error instanceof LlmError);
+        assert.equal(error.code, 'MODEL_SWITCH_COMPACTION_FAILED');
+        assert.match(error.message, /65536 headroom tokens/);
+        return true;
+      },
+    );
+    console.log('UNRELATED_PROVIDER_BUDGET_UNCHANGED_OK');
+  } finally {
+    await harness.ctx.fiber.dispose();
+  }
+}
+
+// A user-supplied exact model policy remains authoritative over the scoped fallback.
+{
+  const harness = makeHarness({
+    config: {
+      modelPolicies: [{
+        provider: 'custom-chatgpt-anonymous-dsh',
+        model: 'gpt-6',
+        headroomTokens: 2048,
+        maxTokens: 1024,
+      }],
+    },
+  });
+  try {
+    await attemptSwitch(harness, 'gpt-6');
+    console.log('EXPLICIT_ANON_MODEL_POLICY_REMAINS_AUTHORITATIVE_OK');
+  } finally {
+    await harness.ctx.fiber.dispose();
+  }
+}
+
+console.log('CHATGPT_ANON_COMPACTION_BUDGET_REGRESSION_OK');
