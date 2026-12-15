@@ -55,7 +55,7 @@
 - Therefore the current phone's default provider remains **unconfirmed**; the archive does not prove that `deepseek-official` is selected. The DeepSeek account route model catalog is confirmed to load two models, but there is still no actual inference request/result.
 - Do not label issue #13491 as the confirmed device root cause. Patch 0115 addresses a verified DSH source defect and a matching upstream failure mode; device correlation remains a hypothesis until default provider is captured or a fresh-session inference test proves it.
 
-## 2026-12-15T — DeepSeek workspace consolidation
+## 2026-12-15 — DeepSeek workspace consolidation
 
 - Создана отдельная рабочая папка `dsh-go-russian/deepseek/`, по структуре аналогичная `dsh-go-russian/chatgpt-anon/`.
 - В папку переносится рабочая точка входа и копируются текущие DeepSeek progress notes и patch 0115; исходные `providers/deepseek/` и канонический patch в `dsh-go-russian/patches/` оставлены на месте, чтобы не ломать существующие ссылки и workflow.
