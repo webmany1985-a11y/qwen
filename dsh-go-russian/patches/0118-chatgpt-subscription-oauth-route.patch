@@ -423,20 +423,18 @@ new file mode 100644
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
-@@ -11,9 +11,11 @@
+@@ -11,8 +11,10 @@
  // when DSH_INSTALL (default: ~/.dsh-runtime's global npm install) is missing.
  
  import assert from 'node:assert/strict'
 +import { randomUUID } from 'node:crypto'
  import { existsSync } from 'node:fs'
 -import { homedir } from 'node:os'
--import { join } from 'node:path'
 +import { mkdtemp, readFile, rm } from 'node:fs/promises'
 +import { homedir, tmpdir } from 'node:os'
-+import { dirname, join } from 'node:path'
+ import { join } from 'node:path'
  import { test } from 'node:test'
  
- import { AuthBridge, BridgeError, COPY, ERRORS, accountOf, describeFailure, redact } from '../../assets/engine/auth/bridge.mjs'
 @@ -28,6 +30,15 @@
    async deleteRecord(key) {
      this.records.delete(key)
@@ -534,7 +532,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    assert.deepEqual(settings.user, { providers: { anthropic: { displayName: 'Claude' } } })
    // A user's own route for the provider is never replaced.
    settings.user.providers.anthropic = { displayName: 'Mine', apiKeyEnv: 'K' }
-@@ -473,12 +493,86 @@
+@@ -473,12 +493,100 @@
  
  test('unknown provider and unknown attempt', async () => {
    const { bridge } = setup()
@@ -619,10 +617,24 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  await waitFor(bridge, chatgpt.attemptId, phase('done'))
 +})
 +
++test('legacy ChatGPT label on the Codex route is migrated without overwriting custom labels', async () => {
++  const { bridge, credentials, settings } = setup()
++  settings.user = { providers: { 'openai-codex': { displayName: 'ChatGPT' } } }
++  credentials.records.set('llm-pi-ai/openai-codex', { kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } })
++  await bridge.list()
++  assert.equal(settings.user.providers['openai-codex'].displayName, 'Codex')
++
++  const custom = setup()
++  custom.settings.user = { providers: { 'openai-codex': { displayName: 'My Codex' } } }
++  custom.credentials.records.set('llm-pi-ai/openai-codex', { kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } })
++  await custom.bridge.list()
++  assert.equal(custom.settings.user.providers['openai-codex'].displayName, 'My Codex')
++})
++
  test('official OpenAI is published only with its own adapter and preserves the old routes', async () => {
    const callback = deferred()
    const revocation = deferred()
-@@ -581,10 +675,13 @@
+@@ -581,10 +689,13 @@
  })
  
  test('accountOf: email, then plan, never for an opaque token', () => {
@@ -636,7 +648,6 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
  })
  
  test('dispose withdraws live attempts', async () => {
-
 diff --git a/packages/dsh_client/lib/src/subscriptions_api.dart b/packages/dsh_client/lib/src/subscriptions_api.dart
 --- a/packages/dsh_client/lib/src/subscriptions_api.dart
 +++ b/packages/dsh_client/lib/src/subscriptions_api.dart
@@ -954,7 +965,32 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
      testWidgets('no bridge on the engine: no rows, no gap', (tester) async {
        await _pump(
          tester,
-@@ -200,7 +226,7 @@
+@@ -190,6 +216,24 @@
+     });
+   });
+ 
++
++  testWidgets('manual redirect prompt keeps the browser URL available for reopening and copying', (tester) async {
++    final bridge = FakeSubscriptionBackend(steps: const [
++      LoginStep(
++        phase: LoginPhase.prompt,
++        url: _url,
++        message: 'Complete sign-in in your browser, or paste the final redirect URL here:',
++        placeholder: 'http://127.0.0.1:1455/auth/callback',
++      ),
++    ]);
++    final browser = await _openSheet(tester, bridge);
++    expect(browser.opened, [Uri.parse(_url)]);
++    expect(find.byKey(const ValueKey('prompt')), findsOneWidget);
++    expect(find.text(appL10n.engineSubscriptionReopen), findsOneWidget);
++    expect(find.text(appL10n.commonCopyLink), findsOneWidget);
++    expect(find.byType(TextField), findsOneWidget);
++  });
++
+   group('official OpenAI', () {
+     testWidgets('local Android shows OpenAI under DeepSeek and starts SIWC in the shared sheet', (tester) async {
+       final bridge = FakeSubscriptionBackend(
+@@ -200,7 +244,7 @@
        await _pump(tester, const ProvidersPage(), [
          ...providerOverrides(FakeProviderBackend(profiles: const [_officialProfile]), subscriptions: bridge),
          operatingSystemProvider.overrideWithValue('android'),
@@ -963,7 +999,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          accountBrowserProvider.overrideWithValue(browser),
        ]);
        final officialCard = find.widgetWithText(ListPageCard, appL10n.engineProvidersOfficial);
-@@ -237,7 +263,7 @@
+@@ -237,7 +281,7 @@
          await _pump(tester, const ProvidersPage(), [
            ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
            operatingSystemProvider.overrideWithValue('android'),
@@ -972,7 +1008,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          ]);
          final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
          await tester.tap(find.descendant(of: openAi, matching: find.byType(LoginCapsule)));
-@@ -391,7 +417,7 @@
+@@ -391,7 +435,7 @@
        final browser = await _openSheet(tester, bridge);
        expect(find.text('登录 ChatGPT'), findsOneWidget);
        expect(find.text('在浏览器中完成登录'), findsOneWidget);
@@ -981,7 +1017,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(browser.opened, [Uri.parse(_url)]);
  
        final before = bridge.polls;
-@@ -600,7 +626,7 @@
+@@ -600,7 +644,7 @@
        final bridge = _CancellationBridge(failPoll: true);
        try {
          await _openSheet(tester, bridge);
@@ -990,7 +1026,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1']);
          await tester.pump(const Duration(seconds: 1));
          expect(bridge.polls, 2);
-@@ -701,8 +727,8 @@
+@@ -701,8 +745,8 @@
          await tester.tap(find.text('再试一次'));
          await settle(tester);
          expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), [
@@ -1001,7 +1037,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          ]);
          expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1', 'poll:att-2']);
          expect(find.text('在浏览器中完成登录'), findsOneWidget);
-@@ -774,7 +800,7 @@
+@@ -774,7 +818,7 @@
        final bridge = FakeSubscriptionBackend(statuses: [..._signedInChatGpt]);
        await _pump(tester, const _PageOpener(), [
          ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
@@ -1010,7 +1046,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        ]);
        await tester.tap(find.text('open'));
        await settle(tester);
-@@ -788,13 +814,13 @@
+@@ -788,13 +832,13 @@
        expect(find.text('退出 ChatGPT？'), findsOneWidget);
        await tester.tap(find.text('取消'));
        await settle(tester);
@@ -1026,7 +1062,6 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(find.byType(SubscriptionPage), findsNothing);
      });
    });
-
 diff --git a/app/lib/ui/chat/usage_sheet.dart b/app/lib/ui/chat/usage_sheet.dart
 --- a/app/lib/ui/chat/usage_sheet.dart
 +++ b/app/lib/ui/chat/usage_sheet.dart
