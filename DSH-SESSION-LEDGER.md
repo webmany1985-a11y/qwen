@@ -3969,3 +3969,12 @@ Commit `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1` reduces each of four completed
 ## 2026-12-15 — Post-trigger diff scope audit
 
 Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a93214597c50c923bb2f9abea`: 33 commits ahead, only five files changed (PROGRESS, ledger, checkpoint, execution plan, and compaction smoke test); no additional production source files changed after initial implementation. First compare call used wrong argument name `repository_full_name`; schema required `repo_full_name`, corrected call succeeded.
+
+
+## 2026-12-15T07:18:00.365Z — Latest-head compaction regression revalidation queued
+
+- Branch HEAD verified before trigger: `efbb5cb13ae5e68bd5d1b3dd9dc5fc71b5bab301`; tree `1caf5384c7e7521650bc1ffe2b0f98a28654ef5a`. The two preceding commits are documentation-only; the compaction source implementation is unchanged.
+- The prior runtime-only run `49482084926` completed SUCCESS on `809cd79efdb64707503f14080b66a70a3ad63ddb`. Its logs explicitly contain `CHATGPT_ANON_COMPACTION_BUDGET_REGRESSION_OK`, `ANON_SUMMARY_USES_BOUNDED_DEFAULT_CAP_OK`, and `EXPLICIT_ANON_MODEL_POLICY_REMAINS_AUTHORITATIVE_OK`; it also passed Flutter tests/analyzer, Android Kotlin compile, ARM64 DSH runtime build, and host auth smoke. It did not package an APK or run live inference.
+- After that run, commit `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1` changed the Node compaction smoke fixture from four 8,000-word turns to four 5,000-word turns to keep the selected summary input within the 26,642-token budget. This is a test-only adjustment, but the latest fixture has not yet been run in the full runtime-only workflow.
+- No production source changes were made for this revalidation. Queue a new runtime-only workflow on the current branch head; live prompts and APK packaging remain excluded.
+- Next: inspect the new run by exact head SHA, every job/step and smoke log; then audit service compaction/history isolation separately.
