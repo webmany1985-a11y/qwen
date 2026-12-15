@@ -3934,3 +3934,8 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 ## 2026-12-15 — Same-provider smoke refinement
 
 The Node runtime smoke now models the actual user transition within one provider: `custom-chatgpt-anonymous-dsh/gpt-6` ↔ `custom-chatgpt-anonymous-dsh/auto`. The large-history tests align the pending turn with turn 5 and pass the current model selection explicitly. Commit `776be0a80f9eebbf06bb8dc29a418658da889f07`. Run `49478878517` is executing on earlier SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`, so it does not contain this refinement; a final run on latest HEAD is still required.
+
+
+## 2026-12-15 — Runtime smoke failure and correction
+
+Run `49478878517` on SHA `af5e90d42d29ded0be335cabf2a8d2719494c464` failed in runtime build step 38. Patcher output was `CHATGPT_ANON_COMPACTION_POLICY_PATCH_OK`; switch cases for GPT-6 and Auto and negative controls for 65,536 completion reservation and unrelated-provider headroom all passed. Exact failure was `AssertionError 0 !== 1` at smoke line 219: the summary-cap test expected a call after `agent/pre-step`, but that event path did not trigger compaction in the harness. Reworked both summary-cap tests to trigger via actual `agent/request` model switch with large history, asserting default summary cap 4,096 and explicit override 1,024. Correction commit `a6c493a64c4899f2dfbc95ecc1d491f56dbea331`. No live probes or APK steps ran; rerun required.
