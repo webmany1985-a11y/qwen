@@ -743,3 +743,8 @@ Prior run `49388863092` (SHA `168ddfca2a6921d1f3ac6c0fd91d56e5345828b`) complete
 ## Adapter mapping confirmation 2026-12-15
 
 At pinned DSH source `deepseek-ai/deepseek-harness@66491b05`, `ProviderModelSpec.toJson()` serializes `maxTokens`; `llm-pi-ai/catalog.ts` turns explicit model entry maxTokens into `configuredMaxTokens`; `adapter.ts:modelInfo()` exposes it as `defaultMaxTokens`. Compaction reserves `header.config.maxTokens ?? info.defaultMaxTokens ?? 0`. The Anonymous model-spec value 8,192 therefore corrects the adapter-default path. An explicit request-envelope `maxTokens=65536` still takes precedence; the real-engine smoke tests this negative case. Since the archive is not attached to this chat, whether the reported value was explicit or defaulted remains unverified.
+
+
+## Same-provider smoke refinement 2026-12-15
+
+Latest smoke commit `776be0a80f9eebbf06bb8dc29a418658da889f07` now tests the exact same-provider switch `gpt-6` ↔ `auto`, plus aligned turn-5 large-history pressure compaction. Current run `49478878517` is on earlier SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`; it cannot validate this refinement. Queue a final runtime-only run on latest HEAD after the current run closes.
