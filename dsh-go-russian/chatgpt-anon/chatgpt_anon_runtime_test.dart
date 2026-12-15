@@ -1819,9 +1819,9 @@ void main() {
       };
       final title = isCompaction ? 'Internal summary title' : 'Original user conversation';
       return http.Response(
-        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': conversationId})}\\n\\n'
-        'data: ${jsonEncode({'type': 'title_generation', 'title': title})}\\n\\n'
-        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': conversationId})}\n\n'
+        'data: ${jsonEncode({'type': 'title_generation', 'title': title})}\n\n'
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
         200,
         headers: {'content-type': 'text/event-stream'},
       );
@@ -1857,6 +1857,7 @@ void main() {
       );
       expect(compaction.statusCode, HttpStatus.ok);
       expect(compaction.body, contains('Internal summary output'));
+      expect(first.runtime.hasSuccessfulTurn, isTrue);
       expect(firstRequests, hasLength(2));
       expect(firstRequests[1].containsKey('conversation_id'), isFalse);
       final servicePrompt = (firstRequests[1]['messages'] as List)
@@ -1897,8 +1898,8 @@ void main() {
         },
       };
       return http.Response(
-        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-after-compaction'})}\\n\\n'
-        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-after-compaction'})}\n\n'
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
         200,
         headers: {'content-type': 'text/event-stream'},
       );
@@ -2003,13 +2004,14 @@ void main() {
         },
       };
       responseGate.complete(http.Response(
-        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-compaction-busy'})}\\n\\n'
-        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-compaction-busy'})}\n\n'
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
         200,
         headers: {'content-type': 'text/event-stream'},
       ));
       final compaction = await compactionFuture;
       expect(compaction.statusCode, HttpStatus.ok);
+      expect(harness.runtime.hasSuccessfulTurn, isFalse);
     } finally {
       if (!responseGate.isCompleted) {
         responseGate.complete(http.Response('{}', 500));
