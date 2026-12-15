@@ -610,6 +610,12 @@ jobs:
               raise SystemExit("The direct ChatGPT subscription route is missing")
           if "'openai-codex': Object.freeze({\n    displayName: 'Codex'" not in bridge:
               raise SystemExit("The separate Codex route is missing")
+          if "apiKeyEnv" not in bridge or "APP_AUTH_CREDENTIAL_CONFLICT" not in bridge:
+              raise SystemExit("OpenAI API-key/subscription conflict protection is missing")
+          if "refuses API-key credentials" not in tests:
+              raise SystemExit("Bridge tests do not cover the API-key conflict")
+          if "chatgpt.tokens.use.direct" not in smoke:
+              raise SystemExit("Real-runtime smoke does not verify the direct ChatGPT scope")
           if "displayName: 'Codex'" not in tests or "displayName: 'ChatGPT'" not in tests:
               raise SystemExit("Bridge tests do not cover the distinct route labels")
           if "userProviders.openai" not in smoke or "userProviders['openai-codex']" not in smoke:
