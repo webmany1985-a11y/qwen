@@ -284,10 +284,6 @@ void main() {
         {'slug': 'gpt-6', 'title': 'GPT-6', 'max_tokens': 34834},
         {'slug': 'auto', 'title': 'Auto', 'max_tokens': 34834},
       ],
-      'versions': [
-        {'id': '6', 'enabled': true, 'slugs': ['gpt-6']},
-        {'id': 'auto', 'enabled': true, 'slugs': ['auto']},
-      ],
     }), 200));
     final harness = await _startHarness(upstream);
     try {
