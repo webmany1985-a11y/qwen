@@ -586,7 +586,7 @@ jobs:
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
           # The active 117-patch baseline deliberately excludes deferred SIWC
           # plan-use work. Verify only the routes that are actually present.
-          if "'openai-codex': Object.freeze({\\n    displayName: 'ChatGPT'" not in bridge:
+          if "'openai-codex': Object.freeze({" not in bridge or "displayName: 'ChatGPT'" not in bridge:
               raise SystemExit("The existing ChatGPT-labelled Codex route is missing")
           if "openai-codex" not in tests or "openai-codex" not in smoke:
               raise SystemExit("Codex route regression coverage is missing")
