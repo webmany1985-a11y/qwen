@@ -758,3 +758,8 @@ Run `49478878517` (SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`) applied the p
 ## Multi-turn smoke fixture 2026-12-15
 
 Latest test commit `514e235c0e9f05876ee34cec856a15619cc67191` expands summary-cap history to four completed 8,000-word turns plus pending turn 5, ensuring a safe compactable range. Run `49480507510` is on earlier SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc`; it does not contain this refinement.
+
+
+## Retry-tolerant compaction smoke 2026-12-15
+
+Latest test commit `b5afdebf44072517ffebbb119541322bd8e49d1f` asserts at least one compaction summary and that all summary calls use the bounded output cap, allowing multiple safe compaction retries. Run `49480507510` started before this commit and does not validate it.
