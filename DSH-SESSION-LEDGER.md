@@ -4009,3 +4009,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Local Node v22.16.0 header suite: 4 passed, 0 failed. Dart runtime test verification is pending.
 - Runtime-only CI run 49491222246 is running on exact code SHA 5f442aae407bb3d72ee36e56a1647e476b524f7d. Older concurrent runs 49490203086 (d490b1d), 49490285998 (44d1f75), and 49486758909 (11a6b9d) are not substitutes for this latest SHA.
 - No APK packaging, live generation probe, or device operation. Next: follow 49491222246 through Kotlin compile, Anonymous runtime tests, tool-enabled compaction test, runtime build, and auth-bridge checks.
+
+
+## 2026-12-15T07:52:28Z — CI result reconciliation and corrected header fixture
+
+- Runtime-only run 49486758909 completed SUCCESS on old code SHA 11a6b9d95c2c9102998e01b7b82254eed7912d2e. Confirmed steps: Android/Kotlin compile; OAuth/SIWC and provider diagnostics; ChatGPT Anonymous session-header seam; Anonymous protocol/runtime tests and Dart analysis; Russian localization; integrated source upload; ARM64 runtime build; runtime upgrade contract; real DSH AuthBridge smoke. This validates baseline build infrastructure only, not the new compaction isolation changes.
+- Run 49490285998 on SHA 44d1f75ffac22d95b94c4930e878479eef0b1914 completed FAILURE at step 26 (Node session-header seam). Exact assertion failure was the invalid-session fixture written as literal backslash+n, which is not CR/LF. No source runtime test ran after this step.
+- Corrected the fixture in commit 079d5ffa9c849398497d97b7d9fee84be95d8d47 to use an actual newline. Local Node v22.16.0 suite: 4 passed, 0 failed. Trigger commit d7130b060587002c4a12e754539233973ab0a2a1 starts the latest runtime-only CI.
+- Latest run 49491596982 is in progress on code SHA d7130b060587002c4a12e754539233973ab0a2a1; it has passed patch application, Flutter dependency resolution and resource/l10n checks, and is currently at Android Kotlin compilation. No failure recorded yet.
+- Older run 49490203086 on d490b1d and 49491222246 on 5f442aae are not current source; the former later failed at the same invalid newline fixture, and the latter is still running on a pre-fix test SHA.
+- No APK packaging, live ChatGPT generation probe, or device operation was performed. Next: follow 49491596982 through Kotlin compile, Node header seam, Dart runtime tests including tool-enabled compaction, Dart analysis, runtime build, and auth-bridge smoke.
