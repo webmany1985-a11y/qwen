@@ -100,3 +100,37 @@ Key facts:
 5. Do not mark ChatGPT Provider complete. Do not start another provider while the owner has explicitly reopened ChatGPT as the only active target.
 
 No application source, workflow, provider settings, device settings, account settings, APK installation, OAuth attempt, live prompt, challenge response, Codex quota or API billing was changed or used during this update.
+
+
+## Addendum — official installed APK inventory and CI route-guard correction (2026-12-15T22:37–22:39Z)
+
+### Installed APK now confirmed
+
+The earlier statement that the original APK was absent referred to the uploaded files/repository, not to the phone. A read-only package inventory through the phone channel confirms the official Play Store-installed app:
+- package `com.openai.chatgpt`;
+- versionName `1.2026.342`, versionCode `2634224`;
+- minSdk 32, targetSdk 37;
+- installer `com.android.vending`;
+- base APK size 106,037,336 bytes; SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+
+The first on-device static inventory task completed but produced no manifest/DEX evidence because `toybox strings` is unavailable. A second read-only grep/unzip inventory task and a separate bounded static-string task are queued; no result is yet recorded.
+
+A separate task created six 20-MiB (last part ~1.1 MiB) temporary chunks under `/data/local/tmp/dsh-chatgpt-base-parts-20261215t223722`. Their SHA-256 values and the original source SHA are in phone-channel result `gotovo/dsh-chatgpt-base-apk-chunk-readonly-20261215t223722.json`. These chunks have not been transferred to the model workspace. Do not delete or transfer them without explicit authorization; do not treat them as analyzed APK content. The original installed APK was not modified.
+
+### CI failure and exact cause
+
+Run `49663226235` (#1519), code SHA `7c6aed4684fcdcdd3214ba837a6796536967e3bf`, completed with failure at workflow step 21, `Verify current OpenAI route scope (Codex and SIWC)`.
+- Android Kotlin source compilation (step 18) passed.
+- Antigravity model metadata contract regression (step 19) passed.
+- Node 22 setup (step 20) passed.
+- Exact failure: `The existing ChatGPT-labelled Codex route is missing`.
+- Root cause confirmed: active patch `0100-openai-route-labels.patch` intentionally changes `openai-codex` route `displayName` from `ChatGPT` to `Codex`. The workflow guard still expected `displayName: 'ChatGPT'`; it was stale and contradicted patch 0100. This is a test assertion mismatch, not a provider runtime failure.
+- Corrected only the route-scope assertion in `.github/workflows/dsh-go-russian-apply.yml` to require `displayName: 'Codex'` and updated its success message. The guard still requires separate SIWC diagnostic route coverage and `planEnabled: false` / `status: 'unsupported'`, and still rejects a direct `openai` route.
+- Fix commit: `37d13630643ca8072e7072e4a3f247a0a5c3eca8`; workflow blob `490b340f8b679648bb3abec05dfebadc018fef93`. No provider source, auth, token, endpoint or model code was changed.
+- New runtime-only validation run `49665319496` (#1520) was queued for exact commit `37d136...`. Await its result before claiming the correction passes CI.
+
+### Current checkpoint
+
+- Current DSH branch HEAD at this addendum: `37d13630643ca8072e7072e4a3f247a0a5c3eca8`.
+- ChatGPT Free inference remains unimplemented/unconfirmed. Codex remains separately labelled and must not be used as a substitute.
+- Next: poll run `49665319496`; poll phone mailbox for the two read-only APK static inventory tasks; continue analysis using their outputs only. The temporary chunk files are not authorized for transfer/deletion at this checkpoint.
