@@ -3,6 +3,7 @@
 
 The pinned source has earlier Claude patches that insert lines into this file.
 Keep the preimage check exact and line-numbered so an upstream change fails closed.
+The route and catalog assertions use two leading source spaces after patches 0001–0117.
 """
 from pathlib import Path
 import sys
