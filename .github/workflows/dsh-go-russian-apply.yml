@@ -175,6 +175,8 @@ jobs:
           print(f"PATCH_0046_STRICT_HUNKS_OK={changed}")
           PY
             else
+              # Patch 0118 uses zero-context only for three unique smoke labels;
+              # its preflight asserts exact line numbers and one matching occurrence.
               if [ "$number" = "0118" ]; then
                 smoke="$GITHUB_WORKSPACE/upstream/app/tool/engine_auth/smoke-real-dsh.mjs"
                 python3 - "$smoke" <<'PY'
