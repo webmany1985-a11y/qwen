@@ -1,0 +1,408 @@
+diff --git a/app/assets/engine/auth/openai-login.mjs b/app/assets/engine/auth/openai-login.mjs
+--- a/app/assets/engine/auth/openai-login.mjs
++++ b/app/assets/engine/auth/openai-login.mjs
+@@ -76,6 +76,7 @@
+     async delete(providerId) {
+       if (providerId !== OPENAI_PROVIDER) return
+-      await credentials.deleteRecord(recordKeyFor(providerId))
++      const record = await credentials.readRecord(recordKeyFor(providerId))
++      if (record?.kind === 'grant') await credentials.deleteRecord(recordKeyFor(providerId))
+     },
+   }
+ }
+
+diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
+--- a/app/assets/engine/auth/bridge.mjs
++++ b/app/assets/engine/auth/bridge.mjs
+@@ -434,2 +434,4 @@
+-      let signedIn = record?.kind === 'grant' && record.payload !== undefined
++      const scopes = Array.isArray(record?.payload?.scopes) ? record.payload.scopes : []
++      let signedIn = record?.kind === 'grant' && record.payload !== undefined &&
++        (id !== 'openai' || scopes.includes('chatgpt.tokens.use.direct'))
+       if (signedIn && id === 'openai') {
+@@ -399,3 +443,5 @@
+           await this.#serialized(async () => {
+-            if ((await credentials.readRecord(recordKeyFor(id)))?.kind === 'grant') await this.#ensureRoute(id)
++            const current = await credentials.readRecord(recordKeyFor(id))
++            const currentScopes = Array.isArray(current?.payload?.scopes) ? current.payload.scopes : []
++            if (current?.kind === 'grant' && (id !== 'openai' || currentScopes.includes('chatgpt.tokens.use.direct'))) await this.#ensureRoute(id)
+           })
+@@ -681,7 +685,8 @@
+     // Pi AI commits through CredentialStore.modify(). A late cancel cannot undo
+     // a grant that has already committed; trust the durable record as authority.
+     const stored = await credentials.readRecord(recordKeyFor('openai'))
+-    if (stored?.kind !== 'grant' || stored.payload?.type !== 'oauth') {
++    const scopes = Array.isArray(stored?.payload?.scopes) ? stored.payload.scopes : []
++    if (stored?.kind !== 'grant' || stored.payload?.type !== 'oauth' || !scopes.includes('chatgpt.tokens.use.direct')) {
+-      throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant')
++      throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant with direct-plan scope')
+     }
+     try {
+
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -564,1 +564,1 @@
+-      kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, refresh: 'refresh-token', expires: Date.now() + 3600e3 },
++      kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, refresh: 'refresh-token', expires: Date.now() + 3600e3, scopes: ['chatgpt.tokens.use.direct'] },
+@@ -606,1 +606,1 @@
+-    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } }))
++    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, scopes: ['chatgpt.tokens.use.direct'] } }))
+@@ -590,10 +721,51 @@
+ test('dispose withdraws live attempts', async () => {
+   const { bridge, authorization } = setup()
+   authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
+   const { attemptId } = await bridge.begin('openai-codex')
+   await waitFor(bridge, attemptId, phase('open'))
+   bridge.dispose()
+   await waitFor(bridge, attemptId, phase('cancelled'))
+ })
+ 
++test('ChatGPT is not connected unless the stored OAuth grant includes direct plan scope', async () => {
++  const { bridge, credentials, settings } = setup()
++  credentials.records.set('llm-pi-ai/openai', {
++    kind: 'grant',
++    payload: { type: 'oauth', access: CODEX_TOKEN, scopes: ['openid', 'profile', 'email'] },
++  })
++  const listed = await bridge.list()
++  assert.equal(listed.providers.find((entry) => entry.id === 'openai')?.signedIn, false)
++  assert.equal(settings.user.providers?.openai, undefined)
++
++  const openaiLogin = async ({ credentials: store }) => {
++    await store.modifyRecord('llm-pi-ai/openai', async () => ({
++      kind: 'grant',
++      payload: { type: 'oauth', access: CODEX_TOKEN, scopes: ['openid'] },
++    }))
++  }
++  const attempt = setup({ openaiLogin })
++  const { attemptId } = await attempt.bridge.begin('openai')
++  assert.equal((await waitFor(attempt.bridge, attemptId, phase('failed'))).phase, 'failed')
++  assert.equal(attempt.settings.user.providers?.openai, undefined)
++})
++
++test('ChatGPT sign-out removes only its OAuth grant and leaves Codex and API-key connections intact', async () => {
++  const { bridge, credentials, settings } = setup()
++  credentials.records.set('llm-pi-ai/openai', { kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, scopes: ['chatgpt.tokens.use.direct'] } })
++  credentials.records.set('llm-pi-ai/openai-codex', { kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } })
++  credentials.records.set('llm-pi-ai/anthropic', { kind: 'api-key', key: 'sk-user-key' })
++  settings.user = { providers: {
++    openai: { displayName: 'ChatGPT' },
++    'openai-codex': { displayName: 'Codex' },
++    anthropic: { displayName: 'Claude', apiKeyEnv: 'ANTHROPIC_API_KEY' },
++  } }
++  await bridge.signOut('openai')
++  assert.equal(credentials.records.has('llm-pi-ai/openai'), false)
++  assert.equal(credentials.records.get('llm-pi-ai/openai-codex')?.kind, 'grant')
++  assert.equal(credentials.records.get('llm-pi-ai/anthropic')?.kind, 'api-key')
++  assert.equal(settings.user.providers.openai, undefined)
++  assert.deepEqual(settings.user.providers['openai-codex'], { displayName: 'Codex' })
++  assert.deepEqual(settings.user.providers.anthropic, { displayName: 'Claude', apiKeyEnv: 'ANTHROPIC_API_KEY' })
++})
++
+ // ── the plugin shell against a real DSH install ───────────────────────────
+
+diff --git a/app/tool/engine_auth/openai-oauth.test.mjs b/app/tool/engine_auth/openai-oauth.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/app/tool/engine_auth/openai-oauth.test.mjs
+@@ -0,0 +1,300 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import { createServer } from 'node:net'
++import { mkdtemp, readFile, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { test } from 'node:test'
++
++import { createPiAiCredentialStore } from '../../assets/engine/auth/openai-login.mjs'
++import { getOrCreateDeviceId } from '../../assets/engine/auth/bridge.mjs'
++
++const prefix = process.env.DSH_TEST_PREFIX
++if (!prefix) throw new Error('DSH_TEST_PREFIX is required to test the pinned runtime Pi AI provider')
++const piAiRoot = join(prefix, 'node_modules', '@earendil-works', 'pi-ai')
++const [{ openaiProvider }] = await Promise.all([
++  import(pathToFileURL(join(piAiRoot, 'dist', 'providers', 'openai.js')).href),
++])
++const provider = openaiProvider()
++const oauth = provider.auth.oauth
++assert.ok(oauth, 'the OpenAI provider must expose OAuth')
++const DIRECT_SCOPE = 'chatgpt.tokens.use.direct'
++const FULL_SCOPE = `openid profile email offline_access resource.invoke ${DIRECT_SCOPE}`
++const DEVICE_ID = '123e4567-e89b-42d3-a456-426614174000'
++
++function response(body, status = 200) {
++  return new Response(JSON.stringify(body), {
++    status,
++    headers: { 'content-type': 'application/json' },
++  })
++}
++
++function tokenBody(overrides = {}) {
++  return {
++    access_token: 'test-access-token',
++    refresh_token: 'test-refresh-token',
++    expires_in: 3600,
++    id_token: 'test-id-token',
++    scope: FULL_SCOPE,
++    ...overrides,
++  }
++}
++
++async function waitForAuthUrl(notices) {
++  for (let i = 0; i < 100; i++) {
++    const notice = notices.find((item) => item?.type === 'auth_url')
++    if (notice) return notice
++    await new Promise((resolve) => setImmediate(resolve))
++  }
++  throw new Error('Pi AI did not publish its ChatGPT authorization URL')
++}
++
++async function waitForPortFree() {
++  for (let i = 0; i < 50; i++) {
++    const server = createServer()
++    const free = await new Promise((resolve) => {
++      server.once('error', () => resolve(false))
++      server.listen(1455, '127.0.0.1', () => server.close(() => resolve(true)))
++    })
++    if (free) return
++    await new Promise((resolve) => setTimeout(resolve, 20))
++  }
++  throw new Error('ChatGPT callback port 1455 did not become free')
++}
++
++function interactionFor(notices, signal = new AbortController().signal) {
++  return {
++    signal,
++    notify: (notice) => notices.push(notice),
++    prompt: ({ signal: promptSignal }) => new Promise((resolve, reject) => {
++      if (promptSignal.aborted) {
++        reject(new Error('prompt aborted'))
++        return
++      }
++      promptSignal.addEventListener('abort', () => reject(new Error('prompt aborted')), { once: true })
++    }),
++  }
++}
++
++async function completeCallback(authUrl, originalFetch, extra = {}) {
++  const callback = new URL(authUrl.searchParams.get('redirect_uri'))
++  callback.searchParams.set('code', 'stub-authorization-code')
++  callback.searchParams.set('state', authUrl.searchParams.get('state'))
++  callback.searchParams.set('client_id', 'oaiapp-dsh-test')
++  for (const [key, value] of Object.entries(extra)) callback.searchParams.set(key, value)
++  return originalFetch(callback)
++}
++
++function fakeCredentialService(initial = {}) {
++  const records = new Map(Object.entries(initial))
++  return {
++    records,
++    async readRecord(key) { return records.get(key) },
++    async modifyRecord(key, mutate) {
++      const next = await mutate(records.get(key))
++      if (next === undefined) records.delete(key)
++      else records.set(key, next)
++      return next
++    },
++    async deleteRecord(key) { records.delete(key) },
++  }
++}
++
++test('Pi AI openai provider is ChatGPT subscription OAuth on Responses API', () => {
++  assert.equal(provider.id, 'openai')
++  assert.equal(provider.baseUrl, 'https://api.openai.com/v1')
++  assert.equal(oauth.isSubscription, true)
++  assert.equal(oauth.loginLabel, 'Sign in with ChatGPT')
++  assert.equal(typeof oauth.refresh, 'function')
++  assert.equal(oauth.revoke, undefined, 'this Pi AI OAuth implementation has no remote revoke operation')
++})
++
++test('credential adapter refuses API-key replacement and preserves it on OAuth cleanup', async () => {
++  const apiKeyRecord = { kind: 'api-key', key: 'keep-this-key', env: { OPENAI_API_KEY: 'keep-this-key' } }
++  const credentials = fakeCredentialService({ 'llm-pi-ai/openai': apiKeyRecord })
++  const store = createPiAiCredentialStore(credentials)
++
++  assert.deepEqual(await store.read('openai'), {
++    type: 'api_key',
++    key: 'keep-this-key',
++    env: { OPENAI_API_KEY: 'keep-this-key' },
++  })
++  assert.deepEqual(await store.list(), [{ providerId: 'openai', type: 'api_key' }])
++  await assert.rejects(
++    store.modify('openai', async () => ({ type: 'oauth', access: 'replacement' })),
++    (error) => error?.code === 'APP_AUTH_CREDENTIAL_CONFLICT',
++  )
++  await store.delete('openai')
++  assert.deepEqual(credentials.records.get('llm-pi-ai/openai'), apiKeyRecord)
++
++  await credentials.modifyRecord('llm-pi-ai/openai', async () => ({
++    kind: 'grant',
++    payload: { type: 'oauth', access: 'oauth-access', refresh: 'oauth-refresh', scopes: [DIRECT_SCOPE] },
++  }))
++  assert.deepEqual(await store.list(), [{ providerId: 'openai', type: 'oauth' }])
++  assert.equal((await store.read('openai')).access, 'oauth-access')
++  await store.delete('openai')
++  assert.equal(credentials.records.has('llm-pi-ai/openai'), false)
++})
++
++test('real Pi AI OAuth flow uses DSH identity, direct-plan scope, issued client ID, and refreshes tokens', async (t) => {
++  await waitForPortFree()
++  const originalFetch = globalThis.fetch
++  const tokenRequests = []
++  globalThis.fetch = async (input, init = {}) => {
++    const url = String(input)
++    if (url.startsWith('http://127.0.0.1:1455/')) return originalFetch(input, init)
++    assert.equal(url, 'https://auth.openai.com/api/accounts/oauth/token')
++    const body = new URLSearchParams(init.body)
++    tokenRequests.push(body)
++    if (body.get('grant_type') === 'authorization_code') return response(tokenBody())
++    if (body.get('grant_type') === 'refresh_token') {
++      return response(tokenBody({
++        access_token: 'refreshed-access-token',
++        refresh_token: 'refreshed-refresh-token',
++      }))
++    }
++    throw new Error(`Unexpected grant type: ${body.get('grant_type')}`)
++  }
++  t.after(() => { globalThis.fetch = originalFetch })
++
++  const notices = []
++  const login = oauth.login(interactionFor(notices), {
++    getDeviceId: () => DEVICE_ID,
++    agentName: 'DSH',
++  })
++  const notice = await waitForAuthUrl(notices)
++  const authUrl = new URL(notice.url)
++  assert.equal(authUrl.searchParams.get('client_id'), 'dynamic_agent_client')
++  assert.equal(authUrl.searchParams.get('agent_name_hint'), 'DSH')
++  assert.equal(authUrl.searchParams.get('ext_agent_host_id'), `urn:uuid:${DEVICE_ID}`)
++  assert.equal(authUrl.searchParams.get('resource'), 'https://api.openai.com/v1')
++  assert.equal(authUrl.searchParams.get('redirect_uri'), 'http://127.0.0.1:1455/auth/callback')
++  assert.ok(authUrl.searchParams.get('scope').split(/\s+/).includes(DIRECT_SCOPE))
++  assert.equal(authUrl.searchParams.get('code_challenge_method'), 'S256')
++
++  const callbackResponse = await completeCallback(authUrl, originalFetch)
++  assert.equal(callbackResponse.status, 200)
++  const credential = await login
++  assert.equal(credential.type, 'oauth')
++  assert.equal(credential.clientId, 'oaiapp-dsh-test')
++  assert.ok(credential.scopes.includes(DIRECT_SCOPE))
++
++  const authorizationRequest = tokenRequests[0]
++  assert.equal(authorizationRequest.get('grant_type'), 'authorization_code')
++  assert.equal(authorizationRequest.get('client_id'), 'oaiapp-dsh-test')
++  assert.equal(authorizationRequest.get('code'), 'stub-authorization-code')
++  assert.equal(authorizationRequest.get('redirect_uri'), 'http://127.0.0.1:1455/auth/callback')
++  assert.equal(authorizationRequest.get('resource'), 'https://api.openai.com/v1')
++  const verifier = authorizationRequest.get('code_verifier')
++  assert.ok(verifier)
++  assert.equal(
++    authUrl.searchParams.get('code_challenge'),
++    createHash('sha256').update(verifier).digest('base64url'),
++  )
++
++  const refreshed = await oauth.refresh(credential, new AbortController().signal)
++  assert.equal(refreshed.access, 'refreshed-access-token')
++  assert.equal(refreshed.refresh, 'refreshed-refresh-token')
++  assert.equal(refreshed.clientId, 'oaiapp-dsh-test')
++  assert.equal(tokenRequests[1].get('grant_type'), 'refresh_token')
++  assert.equal(tokenRequests[1].get('client_id'), 'oaiapp-dsh-test')
++  assert.equal(tokenRequests[1].get('refresh_token'), 'test-refresh-token')
++})
++
++test('Pi AI rejects a successful identity exchange without direct ChatGPT-plan scope', async (t) => {
++  await waitForPortFree()
++  const originalFetch = globalThis.fetch
++  globalThis.fetch = async (input, init = {}) => {
++    if (String(input).startsWith('http://127.0.0.1:1455/')) return originalFetch(input, init)
++    return response(tokenBody({ scope: 'openid profile email offline_access resource.invoke' }))
++  }
++  t.after(() => { globalThis.fetch = originalFetch })
++
++  const notices = []
++  const login = oauth.login(interactionFor(notices), {
++    getDeviceId: () => DEVICE_ID,
++    agentName: 'DSH',
++  })
++  const notice = await waitForAuthUrl(notices)
++  const callbackResponse = await completeCallback(new URL(notice.url), originalFetch)
++  assert.equal(callbackResponse.status, 200)
++  await assert.rejects(login, new RegExp(DIRECT_SCOPE))
++})
++
++test('Pi AI handles access_denied without exchanging an authorization code', async (t) => {
++  await waitForPortFree()
++  const originalFetch = globalThis.fetch
++  let tokenRequests = 0
++  globalThis.fetch = async (input, init = {}) => {
++    if (String(input).startsWith('http://127.0.0.1:1455/')) return originalFetch(input, init)
++    tokenRequests++
++    return response(tokenBody())
++  }
++  t.after(() => { globalThis.fetch = originalFetch })
++
++  const notices = []
++  const login = oauth.login(interactionFor(notices), {
++    getDeviceId: () => DEVICE_ID,
++    agentName: 'DSH',
++  })
++  const notice = await waitForAuthUrl(notices)
++  const callbackResponse = await completeCallback(new URL(notice.url), originalFetch, { error: 'access_denied' })
++  assert.equal(callbackResponse.status, 400)
++  await assert.rejects(login, /authorization failed: access_denied/)
++  assert.equal(tokenRequests, 0)
++})
++
++test('Pi AI cancellation withdraws the pending login before token exchange', async (t) => {
++  await waitForPortFree()
++  const originalFetch = globalThis.fetch
++  let tokenRequests = 0
++  globalThis.fetch = async (input, init = {}) => {
++    if (String(input).startsWith('http://127.0.0.1:1455/')) return originalFetch(input, init)
++    tokenRequests++
++    return response(tokenBody())
++  }
++  t.after(() => { globalThis.fetch = originalFetch })
++
++  const controller = new AbortController()
++  const notices = []
++  const login = oauth.login(interactionFor(notices, controller.signal), {
++    getDeviceId: () => DEVICE_ID,
++    agentName: 'DSH',
++  })
++  await waitForAuthUrl(notices)
++  controller.abort()
++  await assert.rejects(login, /Login cancelled|prompt aborted/)
++  assert.equal(tokenRequests, 0)
++})
++
++test('Pi AI reports callback port conflict instead of opening a misleading login', async (t) => {
++  await waitForPortFree()
++  const blocker = createServer()
++  await new Promise((resolve, reject) => {
++    blocker.once('error', reject)
++    blocker.listen(1455, '127.0.0.1', resolve)
++  })
++  t.after(() => new Promise((resolve) => blocker.close(resolve)))
++
++  const notices = []
++  await assert.rejects(
++    oauth.login(interactionFor(notices), { getDeviceId: () => DEVICE_ID, agentName: 'DSH' }),
++    /Port 1455 is in use/,
++  )
++  assert.equal(notices.some((item) => item?.type === 'auth_url'), false)
++})
++
++test('DSH installation UUID survives a fresh bridge call and concurrent first creation', async (t) => {
++  const root = await mkdtemp(join(tmpdir(), 'dsh-openai-identity-'))
++  t.after(() => rm(root, { recursive: true, force: true }))
++  const path = join(root, 'identity', 'openai-agent-host-id')
++  const [first, concurrent] = await Promise.all([
++    getOrCreateDeviceId(path),
++    getOrCreateDeviceId(path),
++  ])
++  assert.equal(first, concurrent)
++  assert.equal(await getOrCreateDeviceId(path), first)
++  assert.equal((await readFile(path, 'utf8')).trim(), first)
++})
