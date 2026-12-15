@@ -1020,36 +1020,160 @@ void main() {
     }
   });
 
-  test('loopback bridge rejects function tools before calling upstream', () async {
-    var conversationCalls = 0;
+  test('request-shape diagnostics never include message, tool, or schema contents', () {
+    final summary = chatGptAnonRequestShapeDiagnostic({
+      'messages': [{'role': 'user', 'content': 'private-message-marker'}],
+      'tools': [
+        {'type': 'function', 'function': {
+          'name': 'private-tool-name',
+          'parameters': {'type': 'object', 'properties': {'secret': {'type': 'string'}}},
+        }},
+      ],
+      'tool_choice': 'auto',
+      'response_format': {
+        'type': 'json_schema',
+        'json_schema': {'name': 'private-schema-name', 'schema': {'secret': 'private-schema-marker'}},
+      },
+    });
+    expect(summary, contains('tools=list(count=1)'));
+    expect(summary, contains('tool_choice=string(auto)'));
+    expect(summary, contains('response_format=map(type=json_schema)'));
+    expect(summary, isNot(contains('private-message-marker')));
+    expect(summary, isNot(contains('private-tool-name')));
+    expect(summary, isNot(contains('private-schema-name')));
+    expect(summary, isNot(contains('private-schema-marker')));
+  });
+
+  test('mock DSH default agent request with optional tools succeeds as text-only Anonymous', () async {
+    Map<String, dynamic>? sentUpstreamBody;
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
         return http.Response(jsonEncode({
           'models': [{'slug': 'auto', 'title': 'Auto'}],
         }), 200);
       }
-      conversationCalls++;
-      return http.Response('unexpected', 500);
+      sentUpstreamBody = jsonDecode(request.body) as Map<String, dynamic>;
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Anonymous text-only answer']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
     });
     final harness = await _startHarness(upstream);
     try {
-      final body = {
-        ..._chatBody(),
-        'tools': [
-          {'type': 'function', 'function': {'name': 'unsafe_to_execute'}},
-        ],
-      };
       final response = await harness.localClient.post(
         Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
         headers: {
           'Authorization': 'Bearer ${harness.draft().apiKey}',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode(body),
+        body: jsonEncode({
+          ..._chatBody(),
+          'tools': [
+            {
+              'type': 'function',
+              'function': {
+                'name': 'search_web',
+                'description': 'Search the web for current information.',
+                'parameters': {
+                  'type': 'object',
+                  'properties': {'query': {'type': 'string'}},
+                  'required': ['query'],
+                },
+              },
+            },
+          ],
+          'tool_choice': 'auto',
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.body, contains('Anonymous text-only answer'));
+      expect(sentUpstreamBody, isNotNull);
+      expect(sentUpstreamBody!.containsKey('tools'), isFalse);
+      expect(sentUpstreamBody!.containsKey('tool_choice'), isFalse);
+      final messages = sentUpstreamBody!['messages'] as List;
+      final content = (messages.single as Map)['content'] as Map;
+      expect((content['parts'] as List).single, contains('Return a short confirmation.'));
+      expect(harness.runtime.hasSuccessfulTurn, isTrue);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('Anonymous rejects DSH requests that require tool execution', () async {
+    var generationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      generationCalls++;
+      return http.Response('unexpected', 500);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'tools': [
+            {'type': 'function', 'function': {'name': 'must_execute'}},
+          ],
+          'tool_choice': 'required',
+        }),
       );
       expect(response.statusCode, HttpStatus.badRequest);
-      expect(response.body, contains('function tools'));
-      expect(conversationCalls, 0);
+      expect(response.body, contains('required function tools'));
+      expect(generationCalls, 0);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('Anonymous continues to reject unsupported JSON Schema response format', () async {
+    var generationCalls = 0;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      generationCalls++;
+      return http.Response('unexpected', 500);
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'response_format': {
+            'type': 'json_schema',
+            'json_schema': {'name': 'answer', 'schema': {'type': 'object'}},
+          },
+        }),
+      );
+      expect(response.statusCode, HttpStatus.badRequest);
+      expect(response.body, contains('response_format'));
+      expect(generationCalls, 0);
     } finally {
       await _stopHarness(harness);
     }

@@ -23,6 +23,57 @@ typedef ChatGptAnonPlatformCheck = bool Function();
 const int _chatGptAnonDshCompletionReservation = 8192;
 const Set<String> _chatGptAnonModelsWithBoundedCompletion = {'gpt-6', 'auto'};
 
+/// Returns only request-shape metadata safe for diagnostics. Never include
+/// message text, tool names, parameter schemas, credentials, or raw field values.
+String chatGptAnonRequestShapeDiagnostic(Map<String, dynamic> body) {
+  String typeLabel(Object? value) {
+    if (value == null) return 'null';
+    if (value is String) return 'string';
+    if (value is bool) return 'bool';
+    if (value is num) return 'number';
+    if (value is List) return 'list';
+    if (value is Map) return 'map';
+    return 'other';
+  }
+
+  String toolsLabel() {
+    if (!body.containsKey('tools')) return 'absent';
+    final value = body['tools'];
+    if (value is List) return 'list(count=${value.length})';
+    return typeLabel(value);
+  }
+
+  String choiceLabel() {
+    if (!body.containsKey('tool_choice')) return 'absent';
+    final value = body['tool_choice'];
+    if (value is String) {
+      return const {'auto', 'none', 'required'}.contains(value)
+          ? 'string($value)'
+          : 'string(other)';
+    }
+    return typeLabel(value);
+  }
+
+  String responseFormatLabel() {
+    if (!body.containsKey('response_format')) return 'absent';
+    final value = body['response_format'];
+    if (value is Map) {
+      final formatType = value['type'];
+      final safeType = formatType is String &&
+              const {'json_object', 'json_schema', 'text'}.contains(formatType)
+          ? formatType
+          : formatType == null
+              ? 'null'
+              : 'other';
+      return 'map(type=$safeType)';
+    }
+    return typeLabel(value);
+  }
+
+  return 'tools=${toolsLabel()}; tool_choice=${choiceLabel()}; '
+      'response_format=${responseFormatLabel()}';
+}
+
 /// Do not overwrite a valid owner-selected new-chat default after Anonymous
 /// has been initialized once. Reapply only for first setup or a stale selection.
 bool shouldPreserveChatGptAnonDefault({
@@ -678,14 +729,28 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
     final tools = body['tools'];
     final toolChoice = body['tool_choice'];
-    // The DSH compaction backend replays tool schemas for prefix-cache alignment,
-    // but its final instruction forbids tool calls. Ignore those declarations
-    // only for this service request; ordinary Anonymous requests still reject tools.
-    if ((!isCompactionRequest &&
-          ((tools is List && tools.isNotEmpty) || (toolChoice != null && toolChoice != 'none'))) ||
-        (responseFormat != null && !(responseFormat is Map && responseFormat['type'] == 'json_object'))) {
-      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; function tools and this response_format are not supported.'}});
+    if (body.containsKey('tools') ||
+        body.containsKey('tool_choice') ||
+        body.containsKey('response_format')) {
+      debugPrint('[ChatGPT Anonymous] DSH request shape: ${chatGptAnonRequestShapeDiagnostic(body)}');
+    }
+    // DSH's normal request builder offers optional tools with tool_choice=auto.
+    // Anonymous is deliberately text-only: ignore those optional declarations,
+    // but fail closed when DSH requires a tool call or sends malformed tool data.
+    final hasOptionalToolOffers = tools is List &&
+        tools.isNotEmpty &&
+        (toolChoice == null || toolChoice == 'auto' || toolChoice == 'none');
+    final malformedTools = tools != null && tools is! List;
+    final requiresUnsupportedToolCall =
+        toolChoice != null && toolChoice != 'auto' && toolChoice != 'none';
+    final unsupportedResponseFormat = responseFormat != null &&
+        !(responseFormat is Map && responseFormat['type'] == 'json_object');
+    if (malformedTools || requiresUnsupportedToolCall || unsupportedResponseFormat) {
+      await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; required function tools and this response_format are not supported.'}});
       return;
+    }
+    if (!isCompactionRequest && hasOptionalToolOffers) {
+      debugPrint('[ChatGPT Anonymous] Ignoring optional DSH function-tool offers; no tools are executed by this text-only route.');
     }
     final forceUseSearchRaw = body['force_use_search'];
     final forceUseToolsRaw = body['force_use_tools'];
