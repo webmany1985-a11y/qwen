@@ -110,6 +110,28 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
+            if [ "$number" = "0118" ]; then
+              python - "$GITHUB_WORKSPACE/upstream" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+targets = {
+ "app/assets/engine/auth/bridge.mjs": ["dsh-app auth bridge", "export const PROVIDERS", "export const ERRORS", "recordKeyFor", "let signedIn", "const previous =", "async #run(", "async #onPrompt", "async #ensureRoute"],
+ "app/lib/state/subscriptions_state.dart": ["String subscriptionLabel", "subscriptionProfileProvider"],
+ "app/lib/ui/providers/subscription_sheet.dart": ["String subscriptionLetter", "void _onStep", "class _PromptBody", "void didUpdateWidget", "final colors ="],
+ "app/test/chat/subscription_usage_state_test.dart": ["class _QuotaCarrier", "void main"],
+ "app/tool/engine_auth/smoke-real-dsh.mjs": ["for (const name", "appAuth/list on a fresh home", "for (const [provider", "const credentialsFile", "appAuth/signOut"],
+}
+for rel, needles in targets.items():
+ lines=(root/rel).read_text(encoding="utf-8").splitlines()
+ print(f"\n===== POST-0117 {rel} ({len(lines)} lines) =====")
+ for needle in needles:
+  hits=[i for i,line in enumerate(lines) if needle in line]
+  for i in hits[:2]:
+   lo=max(0,i-3); hi=min(len(lines),i+7)
+   print(f"-- {needle} at {i+1} --")
+   for n in range(lo,hi): print(f"{n+1}: {lines[n]}")
+PY
+            fi
             if [ "$number" = "0075" ]; then
               python - "$GITHUB_WORKSPACE/upstream/app/lib/ui/settings/appearance/theme_studio_controller.dart" <<'PY'
           import pathlib, sys
