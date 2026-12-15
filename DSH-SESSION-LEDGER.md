@@ -4424,3 +4424,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Original ChatGPT Play Store APK/split set remains absent; actual manifest/DEX/signature/OAuth/network implementation remain uninspected.
 - Added detailed append-only checkpoint `docs/session-log/2026-12-16-chatgpt-free-account-research-update.md`, commit `ab3bc514a424d636e144baebcef407658dd488f4`. No application source or workflow changed; no OAuth attempt, prompt, challenge response, device/account setting change, APK installation, Codex quota or API billing was used.
 - Next: poll run `49663226235` on exact code SHA `7c6aed...`; preserve SIWC 0118/0119 deferred and Anonymous candidate closed unless new evidence changes eligibility/gate; continue APK inspection only when the original APK/splits are available.
+
+
+## 2026-12-15T22:36:12Z — Checkpoint write verification and active CI log inspection
+
+- Re-read `docs/session-log/2026-12-16-chatgpt-free-account-research-update.md`; exact content is present, blob `54692fc0447aa1e3ef0e012dc1286f941983b1e0`, 10,667 characters.
+- Re-read `DSH-SESSION-LEDGER.md`; appended research entry is present, blob before this append `6130622dd1f60a3387bfcd599f134460a8d2e971`, 853,575 characters. No earlier journal history was replaced.
+- Confirmed the branch advanced to the two documentation commits `ab3bc514a424d636e144baebcef407658dd488f4` (new research checkpoint) and `19145a8d30fbd921660abc13c9a32173fe6ecd7f` (ledger append). GitHub Compare reports the branch identical to `19145a8d30fbd921660abc13c9a32173fe6ecd7f`; this is the current branch HEAD. A pre-existing intervening ledger-only commit was preserved because the latest ledger content was fetched immediately before appending.
+- Fetched the full job log for `49663226235`, job `152967223810` (2,114,285 characters). The latest available log line is `2026-12-15T22:32:51.9951879Z`, showing Gradle downloading Kotlin Gradle plugin 2.3.0 and related dependencies from the configured Aliyun Maven mirror. No explicit compile error or build success appears in the retrieved tail. The job still reports `in_progress`, with step 18 Android Kotlin source compilation active; downstream tests remain pending.
+- No source/workflow change, no retry of CI, no APK packaging, no live request, no account/device setting change and no provider quota use.
+- Next: poll `49663226235` until completion or a concrete terminal failure; then inspect the exact failing/successful step logs and record the result against SHA `7c6aed4684fcdcdd3214ba837a6796536967e3bf`.
