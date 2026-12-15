@@ -1730,3 +1730,9 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 
 - Runtime-only runs `49620134855` (source `b3e8978...`) and `49620143938` (source `7d9e20d...`) are both confirmed `success`. Both passed Android Kotlin compilation, OAuth/SIWC tests, provider diagnostics, ChatGPT Anonymous bridge tests/analyze, Russian localization tests, runtime build/upgrade checks, and AuthBridge smoke test. APK packaging and live network probes were skipped as intended.
 - These do not prove final import-cleanup SHA `8164d7d...`, live Android-host acceptance, or an APK. Run `49620216400` failed separately on Maven Central HTTP 429; pin fix is under test in run `49627388682`.
+
+
+### Previous diagnostic APK signing baseline — 2026-12-15
+
+- Prior APK run `49532557762` had all persistent signing secrets configured and produced artifact `16880325154`; SHA-256 `45694e85d96114d586fd7fb968789f4af795281e90d1ccc540eb8572cd93364b`.
+- It predates the new Android-host preflight safe-summary logging/test, so do not reuse it for the current probe. Compare certificate fingerprint on the next APK before recommending it as an in-place update.
