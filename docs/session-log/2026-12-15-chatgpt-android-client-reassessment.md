@@ -114,3 +114,13 @@ References:
 ## Diagnostics-export scope correction
 
 - Re-read the pinned diagnostics exporter and bundle implementation. The standard ZIP includes native engine log, app error log and bounded app evidence; it does **not** include Android logcat. The new Flutter `debugPrint` summary is therefore available through Android logcat, not automatically in the standard ZIP. The device follow-up must collect the relevant logcat lines or add a separately tested app-evidence export path; do not assume the ZIP contains them.
+
+
+## CI failure diagnosis and runtime-only Maven resolution fix — 2026-12-15
+
+- Re-polled runtime-only run `49620216400` (job `152813132205`, source SHA `8164d7dbb4f99bbd5ace05e61a733874b866a88e`). It failed at Gradle task `:app:mergeArm64DebugAssets`, resolving `org.bouncycastle:bcutil-jdk15to18:[1.81,1.82)`, pulled by `org.bouncycastle:bcpkix-jdk15to18:1.81`. Maven Central returned HTTP 429 for `maven-metadata.xml`. This is a dependency-resolution/rate-limit failure, not a Kotlin source compile diagnostic. APK build/package/publish and all later checks were skipped by the `[runtime-only]` marker.
+- The compile-only Gradle init script configured mirrors but omitted the exact BouncyCastle version pins already present in the release-build init script. Added matching `resolutionStrategy.force` pins for `bcutil-jdk15to18:1.81` and `bcprov-jdk15to18:1.81` to the compile-only `beforeProject` configuration.
+- Change committed to `.github/workflows/dsh-go-russian-apply.yml` as `2a15ac5068e707530d625cfc7adb2c2167d3b53c`; parent `b8b88627edee60e002981fccdaf1de464c9f243f`; workflow file blob `7b8bcd46e3de0f5306566240135cc840321d2a6d`. Diff review confirms only the 8-line comment/pinning block was added.
+- New runtime-only CI run `49627388682` is in progress on the exact new HEAD `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. No success claimed yet.
+- Owner clarified that Sign in with ChatGPT has already been attempted and does not work for this project. Mark it as previously tested/failed and do not propose or retry it absent materially changed eligibility or service behavior. The active target remains the owner's Android-client replacement route.
+- Next: inspect run `49627388682` through the Kotlin compile and downstream test steps; if it fails, diagnose the exact new error. If it passes, build a diagnostic APK artifact only (no install), then continue the Android-host probe. Device-side logcat capture still requires the owner's device interaction or a supported device/logcat connector.
