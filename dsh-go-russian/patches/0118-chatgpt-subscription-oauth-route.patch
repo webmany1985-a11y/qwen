@@ -74,7 +74,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +  }
 +  const generated = randomUUID()
 +  try {
-+    await writeFile(path, generated + '\\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 })
++    await writeFile(path, generated + String.fromCharCode(10), { encoding: 'utf8', flag: 'wx', mode: 0o600 })
 +    return generated
 +  } catch (error) {
 +    // Two engine starts can race on first use; the winner's UUID is canonical.
@@ -88,10 +88,12 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
  /** Whether a TCP port can be bound right now (pi-ai binds it a moment later). */
  export function portIsFree(port, host = process.env.PI_OAUTH_CALLBACK_HOST || '127.0.0.1') {
    return new Promise((resolve) => {
-@@ -136,7 +172,9 @@
+@@ -135,8 +171,10 @@
+   const chain = causes(error)
    const codes = chain.map((e) => (typeof e?.code === 'string' ? e.code : '')).filter(Boolean)
    const text = chain.map((e) => (e instanceof Error ? `${e.name} ${e.message}` : String(e))).join(' | ')
-   if (codes.some((c) => c === 'NO_FLOW' || c === 'UNKNOWN_METHOD' || c === 'NO_CREDENTIAL_STORE')) return ERRORS.unavailable
+-  if (codes.some((c) => c === 'NO_FLOW' || c === 'UNKNOWN_METHOD' || c === 'NO_CREDENTIAL_STORE')) return ERRORS.unavailable
++  if (codes.some((c) => c === 'NO_FLOW' || c === 'UNKNOWN_METHOD' || c === 'NO_CREDENTIAL_STORE' || c === 'APP_AUTH_DEVICE_ID_PATH_INVALID' || c === 'APP_AUTH_DEVICE_ID_INVALID')) return ERRORS.unavailable
 +  if (codes.includes('APP_AUTH_CREDENTIAL_CONFLICT')) return ERRORS.apiKeyConflict
    if (codes.includes('ALREADY_IN_FLIGHT')) return ERRORS.busy
 +  if (/port 1455 is in use|EADDRINUSE/i.test(text)) return ERRORS.callbackBusy
@@ -185,7 +187,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
        const authorization = this.#get('authorization')
        if (authorization?.describe?.(key) === undefined) {
          throw Object.assign(new Error(`no authorization flow for ${key}`), { code: 'NO_FLOW' })
-@@ -590,6 +643,51 @@
+@@ -590,6 +643,56 @@
      }
    }
  
@@ -193,7 +195,12 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +    const credentials = this.#get('credentials')
 +    if (credentials === undefined) throw Object.assign(new Error('credentials service is absent'), { code: 'NO_CREDENTIAL_STORE' })
 +    if (typeof this.#openaiLogin !== 'function') throw Object.assign(new Error('ChatGPT subscription OAuth is not wired'), { code: 'NO_FLOW' })
-+    if (replaced) for (let i = 0; i < 15 && !(await this.#probePort(1455)); i++) await sleep(100)
++    if (replaced) {
++      for (let i = 0; i < 15; i++) {
++        if (await this.#probePort(1455)) break
++        await new Promise((resolve) => setTimeout(resolve, 100))
++      }
++    }
 +    if (!(await this.#probePort(1455))) throw new Error('Port 1455 is in use by another OpenAI or Codex login')
 +    attempt.callbackLikely = true
 +    const path = typeof this.#deviceIdPath === 'function' ? await this.#deviceIdPath() : this.#deviceIdPath
@@ -237,7 +244,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    async #runSiwc(attempt, siwc, newAccount) {
      try {
        await siwc.oauth.signIn({
-@@ -668,7 +766,8 @@
+@@ -668,7 +771,8 @@
        attempt.controller.signal.addEventListener('abort', withdraw, { once: true })
        attempt.pending = pending
        attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
@@ -247,7 +254,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
        else attempt.set('prompt', COPY.prompt)
      })
    }
-@@ -731,7 +830,18 @@
+@@ -731,7 +835,18 @@
    /** Declares `providers.<id>` (catalog route: only a display name) unless some route already exists. */
    async #ensureRoute(provider) {
      const { settings, section } = this.#section()
@@ -412,3 +419,220 @@ new file mode 100644
 +  }
 +}
 +
+
+diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
+--- a/app/tool/engine_auth/bridge.test.mjs
++++ b/app/tool/engine_auth/bridge.test.mjs
+@@ -11,9 +11,11 @@
+ // when DSH_INSTALL (default: ~/.dsh-runtime's global npm install) is missing.
+ 
+ import assert from 'node:assert/strict'
++import { randomUUID } from 'node:crypto'
+ import { existsSync } from 'node:fs'
+-import { homedir } from 'node:os'
+-import { join } from 'node:path'
++import { mkdtemp, readFile, rm } from 'node:fs/promises'
++import { homedir, tmpdir } from 'node:os'
++import { dirname, join } from 'node:path'
+ import { test } from 'node:test'
+ 
+ import { AuthBridge, BridgeError, COPY, ERRORS, accountOf, describeFailure, redact } from '../../assets/engine/auth/bridge.mjs'
+@@ -28,6 +30,15 @@
+   async deleteRecord(key) {
+     this.records.delete(key)
+   }
++  async modifyRecord(key, mutate) {
++    const current = this.records.get(key)
++    const next = await mutate(current)
++    if (next !== undefined) this.records.set(key, next)
++    return this.records.get(key)
++  }
++  async listRecords() {
++    return [...this.records.entries()].map(([key, record]) => ({ key, ...record }))
++  }
+ }
+ 
+ /** `settings` over one namespace: a base layer plus the user layer mutate() edits. */
+@@ -46,11 +57,17 @@
+     assert.equal(ns, this.ns)
+     this.mutations.push(structuredClone(ops))
+     for (const op of ops) {
+-      const [head, key] = op.path
++      const [head, key, field] = op.path
+       assert.equal(head, 'providers')
+       this.user.providers ??= {}
+-      if (op.op === 'set') this.user.providers[key] = structuredClone(op.value)
+-      else delete this.user.providers[key]
++      if (op.op === 'set') {
++        if (field === undefined) this.user.providers[key] = structuredClone(op.value)
++        else {
++          this.user.providers[key] ??= {}
++          this.user.providers[key][field] = structuredClone(op.value)
++        }
++      } else if (field === undefined) delete this.user.providers[key]
++      else if (this.user.providers[key]) delete this.user.providers[key][field]
+     }
+   }
+ }
+@@ -174,20 +191,21 @@
+   return { promise, resolve, reject }
+ }
+ 
+-function setup({ ttlMs, portFree = true, settingsBase, withSettings = true, siwc } = {}) {
++function setup({ ttlMs, portFree = true, settingsBase, withSettings = true, siwc, openaiLogin, deviceIdPath } = {}) {
+   const credentials = new FakeCredentials()
+   const authorization = new FakeAuthorization(credentials)
+   const settings = withSettings ? new FakeSettings('llm-pi-ai', settingsBase) : undefined
+   const logs = []
+   const services = { credentials, authorization, settings }
++  const actualDeviceIdPath = deviceIdPath ?? join(tmpdir(), `dsh-openai-${randomUUID()}`, 'identity', 'openai-agent-host-id')
+   const bridge = new AuthBridge({
+     get: (name) => services[name],
+     log: (line) => logs.push(line),
+-    siwc,
++    siwc, openaiLogin, deviceIdPath: () => actualDeviceIdPath,
+     probePort: async () => portFree,
+     ...(ttlMs === undefined ? {} : { ttlMs }),
+   })
+-  return { bridge, credentials, authorization, settings, logs }
++  return { bridge, credentials, authorization, settings, logs, deviceIdPath: actualDeviceIdPath }
+ }
+ 
+ /** Polls until [predicate] holds for the step (the flow runs on the event loop). */
+@@ -227,10 +245,11 @@
+   const done = await waitFor(bridge, attemptId, phase('done'))
+   assert.deepEqual(done, { phase: 'done' })
+   assert.equal(credentials.records.get('llm-pi-ai/openai-codex')?.kind, 'grant')
+-  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'ChatGPT' } } })
++  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } })
+ 
+   assert.deepEqual(await bridge.list(), {
+     providers: [
++      { id: 'openai', signedIn: false },
+       { id: 'openai-codex', signedIn: true, account: 'tester@example.invalid' },
+       { id: 'anthropic', signedIn: false },
+     ],
+@@ -425,6 +444,7 @@
+ 
+   assert.deepEqual(await bridge.list(), {
+     providers: [
++      { id: 'openai', signedIn: false },
+       { id: 'openai-codex', signedIn: false },
+       { id: 'anthropic', signedIn: false },
+     ],
+@@ -448,11 +468,11 @@
+ 
+ test('list repairs a missing route for a stored grant and never declares one without it', async () => {
+   const { bridge, credentials, settings } = setup()
+-  assert.deepEqual((await bridge.list()).providers.map((p) => p.signedIn), [false, false])
++  assert.deepEqual((await bridge.list()).providers.map((p) => p.signedIn), [false, false, false])
+   assert.equal(settings.mutations.length, 0)
+   credentials.records.set('llm-pi-ai/anthropic', { kind: 'grant', payload: { type: 'oauth', access: 'opaque' } })
+   const { providers } = await bridge.list()
+-  assert.deepEqual(providers[1], { id: 'anthropic', signedIn: true })
++  assert.deepEqual(providers[2], { id: 'anthropic', signedIn: true })
+   assert.deepEqual(settings.user, { providers: { anthropic: { displayName: 'Claude' } } })
+   // A user's own route for the provider is never replaced.
+   settings.user.providers.anthropic = { displayName: 'Mine', apiKeyEnv: 'K' }
+@@ -473,12 +493,86 @@
+ 
+ test('unknown provider and unknown attempt', async () => {
+   const { bridge } = setup()
+-  await assert.rejects(bridge.begin('openai'), (e) => e.code === 'app-auth/unknown-provider')
++  await assert.rejects(bridge.begin('__proto__'), (e) => e.code === 'app-auth/unknown-provider')
+   await assert.rejects(bridge.begin(undefined), (e) => e.code === 'app-auth/unknown-provider')
+   await assert.rejects(bridge.signOut('__proto__'), (e) => e.code === 'app-auth/unknown-provider')
+   assert.deepEqual(bridge.poll('missing'), { phase: 'failed', error: ERRORS.expired })
+ })
+ 
++
++test('ChatGPT subscription uses the openai OAuth grant and a stable DSH installation UUID', async (t) => {
++  const root = await mkdtemp(join(tmpdir(), 'dsh-openai-bridge-'))
++  t.after(() => rm(root, { recursive: true, force: true }))
++  const deviceIdPath = join(root, 'identity', 'openai-agent-host-id')
++  const deviceIds = []
++  const openaiLogin = async ({ credentials, interaction, options }) => {
++    deviceIds.push(options.getDeviceId())
++    assert.equal(options.agentName, 'DSH')
++    const state = 'chatgpt-state'
++    interaction.notify({ type: 'auth_url', url: `https://auth.openai.com/oauth/authorize?state=${state}`, instructions: 'Complete sign-in' })
++    const redirect = await interaction.prompt({
++      type: 'manual_code', message: 'Paste the redirect URL',
++      placeholder: 'http://localhost:1455/auth/callback', signal: interaction.signal,
++    })
++    assert.equal(new URL(redirect).searchParams.get('state'), state)
++    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({
++      kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, refresh: 'refresh-token', expires: Date.now() + 3600e3 },
++    }))
++  }
++  const { bridge, credentials, settings, authorization } = setup({ openaiLogin, deviceIdPath })
++  const first = await bridge.begin('openai')
++  const prompt = await waitFor(bridge, first.attemptId, phase('prompt'))
++  assert.equal(prompt.url, 'https://auth.openai.com/oauth/authorize?state=chatgpt-state')
++  await bridge.answer(first.attemptId, 'http://localhost:1455/auth/callback?code=first&state=chatgpt-state')
++  await waitFor(bridge, first.attemptId, phase('done'))
++  assert.equal(credentials.records.get('llm-pi-ai/openai')?.kind, 'grant')
++  assert.deepEqual(settings.user, { providers: { openai: { displayName: 'ChatGPT' } } })
++  assert.deepEqual(authorization.requests, [], 'ChatGPT subscription uses Pi AI directly, not the Codex authorization flow')
++  assert.equal(deviceIds[0], (await readFile(deviceIdPath, 'utf8')).trim())
++  assert.equal(accountOf('openai', credentials.records.get('llm-pi-ai/openai').payload), 'tester@example.invalid')
++  assert.deepEqual(await bridge.usage('openai'), { provider: 'openai', status: 'unsupported', windows: [] })
++
++  await bridge.signOut('openai')
++  assert.equal(credentials.records.has('llm-pi-ai/openai'), false)
++  assert.equal((await readFile(deviceIdPath, 'utf8')).trim(), deviceIds[0], 'sign-out must not rotate the app installation identity')
++  const second = await bridge.begin('openai')
++  await waitFor(bridge, second.attemptId, phase('prompt'))
++  await bridge.answer(second.attemptId, 'http://localhost:1455/auth/callback?code=second&state=chatgpt-state')
++  await waitFor(bridge, second.attemptId, phase('done'))
++  assert.equal(deviceIds[1], deviceIds[0], 'the same DSH installation uses the same agent-host UUID')
++})
++
++test('ChatGPT OAuth refuses to start while the shared OpenAI/Codex callback port is occupied', async () => {
++  let calls = 0
++  const { bridge } = setup({ portFree: false, openaiLogin: async () => { calls++ } })
++  const { attemptId } = await bridge.begin('openai')
++  const failed = await waitFor(bridge, attemptId, phase('failed'))
++  assert.equal(failed.error, ERRORS.callbackBusy)
++  assert.equal(calls, 0)
++})
++
++test('starting ChatGPT OAuth withdraws an in-flight Codex callback owner', async (t) => {
++  const root = await mkdtemp(join(tmpdir(), 'dsh-openai-port-lock-'))
++  t.after(() => rm(root, { recursive: true, force: true }))
++  const openaiLogin = async ({ credentials, interaction }) => {
++    interaction.notify({ type: 'auth_url', url: 'https://auth.openai.com/oauth/authorize?state=chatgpt-state' })
++    await interaction.prompt({ type: 'manual_code', message: 'Paste redirect', signal: interaction.signal })
++    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } }))
++  }
++  const { bridge, authorization } = setup({ openaiLogin, deviceIdPath: join(root, 'identity', 'id') })
++  authorization.register('llm-pi-ai/openai-codex', async ({ signal, notify }) => {
++    notify({ url: 'https://auth.openai.com/oauth/authorize?state=codex-state' })
++    await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }))
++  })
++  const codex = await bridge.begin('openai-codex')
++  await waitFor(bridge, codex.attemptId, phase('open'))
++  const chatgpt = await bridge.begin('openai')
++  assert.equal(bridge.poll(codex.attemptId).phase, 'cancelled')
++  await waitFor(bridge, chatgpt.attemptId, phase('prompt'))
++  await bridge.answer(chatgpt.attemptId, 'http://localhost:1455/auth/callback?code=ok&state=chatgpt-state')
++  await waitFor(bridge, chatgpt.attemptId, phase('done'))
++})
++
+ test('official OpenAI is published only with its own adapter and preserves the old routes', async () => {
+   const callback = deferred()
+   const revocation = deferred()
+@@ -581,10 +675,13 @@
+ })
+ 
+ test('accountOf: email, then plan, never for an opaque token', () => {
++  assert.equal(accountOf('openai', { access: CODEX_TOKEN }), 'tester@example.invalid')
+   assert.equal(accountOf('openai-codex', { access: CODEX_TOKEN }), 'tester@example.invalid')
+   assert.equal(accountOf('openai-codex', { access: fakeCodexToken({ 'https://api.openai.com/auth': { chatgpt_plan_type: 'pro' } }) }), 'ChatGPT Pro')
+   assert.equal(accountOf('openai-codex', { access: 'not-a-jwt' }), undefined)
+   assert.equal(accountOf('anthropic', { access: CODEX_TOKEN }), undefined)
++  assert.equal(describeFailure(Object.assign(new Error('Port 1455 is in use'), { code: 'EADDRINUSE' })), ERRORS.callbackBusy)
++  assert.equal(describeFailure(Object.assign(new Error('credential conflict'), { code: 'APP_AUTH_CREDENTIAL_CONFLICT' })), ERRORS.apiKeyConflict)
+ })
+ 
+ test('dispose withdraws live attempts', async () => {
