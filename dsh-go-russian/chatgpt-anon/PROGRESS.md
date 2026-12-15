@@ -1498,3 +1498,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Run 49491489076 was skipped because that test-only commit did not include the [runtime-only] trigger marker. This progress-only commit carries the trigger on the corrected latest source state.
 - The in-flight run 49491222246 is on prior code SHA 5f442aae407bb3d72ee36e56a1647e476b524f7d and therefore does not include this fixture correction.
 - No source behavior changed in this trigger commit. Latest runtime-only validation should be associated with the commit created here; APK packaging and live probes remain excluded.
+
+
+## 2026-12-15T07:53:00.798Z — Session-header seam CI failure diagnosed and test fixture corrected
+
+- Runtime-only workflow `49490285998` ran on source SHA `44d1f75ffac22d95b94c4930e878479eef0b1914`. Android Kotlin source compilation passed; Antigravity metadata regression passed; Node 22 and Node 24 OAuth/SIWC regression suites passed; unified provider diagnostics passed (24 tests).
+- The workflow stopped at `Run ChatGPT anonymous DSH session-header seam tests`: 3/4 tests passed; the invalid-session fixture used a literal backslash+n rather than an actual newline, so the helper correctly accepted it as a valid session id. This was a test-fixture escaping error, not a production helper failure.
+- Corrected the fixture in commit `079d5ffa9c849398497d97b7d9fee84be95d8d47`; exact file now contains a single newline escape in the JavaScript string. Local Node 22.16.0 helper suite passed with the provider-scoped helper semantics.
+- No Dart bridge/protocol tests or runtime build ran in workflow `49490285998` because the Node seam test failed first. A fresh runtime-only workflow is required on the corrected HEAD.
