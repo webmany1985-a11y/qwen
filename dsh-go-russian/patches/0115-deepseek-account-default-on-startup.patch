@@ -1,0 +1,152 @@
+diff --git a/app/lib/state/account_api.dart b/app/lib/state/account_api.dart
+--- a/app/lib/state/account_api.dart
++++ b/app/lib/state/account_api.dart
+@@ -280,10 +280,28 @@ abstract interface class AccountApi {
+   /// Whether running agents are using the account route (sign-out would cancel them).
+   Future<bool> hasRunningAccountTasks();
+
+-  /// Saves the first available account model as the default when no API key is configured.
++  /// Initializes the account model only when the default is absent or already DeepSeek.
+   Future<void> initializeDefaultModel();
+ }
+
++/// Whether account startup may select a DeepSeek account model as the default.
++///
++/// Do not replace an unrelated provider selection or an explicit opt-out.
++/// A missing namespace/provider is an uninitialized profile and may be filled.
++bool shouldInitializeDeepSeekDefaultModel(Map<String, Object?>? defaults) {
++  if (defaults == null) return true;
++  if (defaults['rememberLastSelection'] == false) return false;
++  final provider = defaults['provider'];
++  if (provider == null) return true;
++  if (provider is! String || provider.isEmpty) return false;
++  return provider == 'deepseek-official' || provider == 'deepseek-account';
++}
++
+ class DshAccountApi implements AccountApi {
+   /// [callbackOrigin] must be the loopback origin the phone's browser can reach
+   /// (see [loopbackCallbackOrigin]); only the on-device engine qualifies.
+@@ -390,7 +408,10 @@ class DshAccountApi implements AccountApi {
+   @override
+   Future<void> initializeDefaultModel() async {
++    final settings = await client.describeSettings();
++    final defaults = settings.namespaces['agent-default-model']?.value;
++    if (!shouldInitializeDeepSeekDefaultModel(defaults)) return;
+     await client.rpc.call('session/initializeDefaultModel');
+   }
+ }
+
+diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
+--- a/app/lib/state/account_state.dart
++++ b/app/lib/state/account_state.dart
+@@ -296,6 +296,7 @@ class AccountController extends Notifier<AccountState> {
+   int _profileGeneration = 0;
+   int _apiGeneration = 0;
++  int? _defaultModelInitializationGeneration;
+   int? _viewGeneration;
+   int? _profileIdentityGeneration;
+
+@@ -705,15 +706,17 @@ class AccountController extends Notifier<AccountState> {
+     if (view.signedIn) {
+       _profileIdentityGeneration = null;
+       _set(next.copyWith(phase: AccountPhase.signedIn, clearAttempt: true, clearFailure: true));
+       if (prev.phase != AccountPhase.signedIn) {
+         _statusChanged();
+       }
++      unawaited(_initializeDefaultModelOnce(api, generation));
+       // Each accepted account snapshot can be the first frame after a mux
+       // reconnect. A retained signed-in phase must not suppress revalidation.
+       unawaited(refreshProfile());
+       if (run != null) {
+-        final api = _api;
+         _finish(run, SignInResult.success);
+-        if (api != null) unawaited(_afterSignIn(api, generation));
+       }
+       return;
+     }
+
++    _defaultModelInitializationGeneration = null;
++
+     if (attempt != null && attempt.phase.isActive) {
+       final stage = switch (attempt.phase) {
+         SignInPhase.initializing => SignInStage.preparing,
+@@ -785,13 +788,18 @@ class AccountController extends Notifier<AccountState> {
+-  Future<void> _afterSignIn(AccountApi api, int generation) async {
++  Future<void> _initializeDefaultModelOnce(AccountApi api, int generation) async {
++    if (_defaultModelInitializationGeneration == generation) return;
++    _defaultModelInitializationGeneration = generation;
+     try {
+-      // As DSH's own client does: the first account model becomes the default
+-      // when no API key is configured (the Host checks that itself).
++      // The Host selects an account model only when the app-side settings guard allows it.
+       await api.initializeDefaultModel();
+     } catch (_) {
+       // `session/provider-models-unavailable` and the like: the picker still works.
+     }
+     if (_scopeCurrent(api, generation)) ref.read(readListCredentialEpochProvider.notifier).advance();
+   }
+
+diff --git a/app/test/account/account_state_test.dart b/app/test/account/account_state_test.dart
+--- a/app/test/account/account_state_test.dart
++++ b/app/test/account/account_state_test.dart
+@@ -51,8 +51,27 @@ void main() {
+       await _flush();
+       expect(_state(c).phase, AccountPhase.signedIn);
+       expect(_state(c).profile?.name, '雾蓝');
+       expect(api.calls, contains('getProfile'));
++      expect(api.calls, contains('initializeDefaultModel'));
++    });
++
++    test('a pre-existing account initializes the default once per sign-in', () async {
++      final api = FakeAccountApi(initial: signedInView());
++      final c = _container(api: api);
++      await _flush();
++      expect(_state(c).phase, AccountPhase.signedIn);
++      expect(api.calls.where((call) => call == 'initializeDefaultModel'), hasLength(1));
++
++      api.emit(signedInView());
++      await _flush();
++      expect(api.calls.where((call) => call == 'initializeDefaultModel'), hasLength(1));
++
++      api.emit(signedOutView());
++      await _flush();
++      api.emit(signedInView());
++      await _flush();
++      expect(api.calls.where((call) => call == 'initializeDefaultModel'), hasLength(2));
+     });
+
+     test('a profile failure is flagged and keeps the login', () async {
+       final api = FakeAccountApi(initial: signedInView())..profileError = const AccountQueryFailed('profile');
+       final c = _container(api: api);
+       await _flush();
+
+diff --git a/app/test/account/account_api_test.dart b/app/test/account/account_api_test.dart
+new file mode 100644
+--- /dev/null
++++ b/app/test/account/account_api_test.dart
+@@ -0,0 +1,25 @@
++import 'package:dsh_app/state/account_api.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++void main() {
++  group('shouldInitializeDeepSeekDefaultModel', () {
++    test('fills only an absent or DeepSeek default', () {
++      expect(shouldInitializeDeepSeekDefaultModel(null), isTrue);
++      expect(shouldInitializeDeepSeekDefaultModel(const {}), isTrue);
++      expect(shouldInitializeDeepSeekDefaultModel(const {'provider': 'deepseek-official'}), isTrue);
++      expect(shouldInitializeDeepSeekDefaultModel(const {'provider': 'deepseek-account'}), isTrue);
++      expect(shouldInitializeDeepSeekDefaultModel(const {'provider': 'openai-siwc'}), isFalse);
++      expect(shouldInitializeDeepSeekDefaultModel(const {'provider': 'custom-provider'}), isFalse);
++    });
++
++    test('respects the explicit remember-last-selection opt-out', () {
++      expect(
++        shouldInitializeDeepSeekDefaultModel(const {
++          'provider': 'deepseek-official',
++          'rememberLastSelection': false,
++        }),
++        isFalse,
++      );
++    });
++  });
++}
