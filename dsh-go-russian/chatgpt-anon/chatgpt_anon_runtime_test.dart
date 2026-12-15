@@ -1784,4 +1784,238 @@ void main() {
       await _stopHarness(harness);
     }
   });
+  test('compaction requests are stateless and a changed DSH checkpoint starts a fresh upstream conversation after restart', () async {
+    const sessionId = 'dsh-compaction-isolation';
+    final firstRequests = <Map<String, dynamic>>[];
+    final firstUpstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      if (request.method == 'GET' &&
+          request.url.path == '/backend-anon/conversation/conversation-before-compaction') {
+        return http.Response(jsonEncode({
+          'title': 'Original user conversation',
+          'current_node': null,
+          'mapping': {},
+        }), 200);
+      }
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      firstRequests.add(body);
+      final isCompaction = firstRequests.length == 2;
+      final conversationId = isCompaction
+          ? 'conversation-summary-only'
+          : 'conversation-before-compaction';
+      final assistantId = isCompaction ? 'assistant-summary-only' : 'assistant-before-compaction';
+      final answer = isCompaction ? 'Internal summary output' : 'Original user answer';
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': assistantId,
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': [answer]},
+        },
+      };
+      final title = isCompaction ? 'Internal summary title' : 'Original user conversation';
+      return http.Response(
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': conversationId})}\\n\\n'
+        'data: ${jsonEncode({'type': 'title_generation', 'title': title})}\\n\\n'
+        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final first = await _startHarness(firstUpstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${first.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${first.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': sessionId,
+      };
+      final initial = await first.localClient.post(uri, headers: headers, body: jsonEncode({
+        'model': 'auto',
+        'stream': true,
+        'messages': [{'role': 'user', 'content': 'Original user question'}],
+      }));
+      expect(initial.statusCode, HttpStatus.ok);
+      expect(initial.body, contains('Original user answer'));
+
+      final compaction = await first.localClient.post(
+        uri,
+        headers: {...headers, 'x-dsh-request-purpose': 'compaction'},
+        body: jsonEncode({
+          'model': 'auto',
+          'stream': true,
+          'messages': [
+            {'role': 'user', 'content': 'Original user question'},
+            {'role': 'assistant', 'content': 'Original user answer'},
+            {'role': 'user', 'content': 'Summarize this conversation into a checkpoint.'},
+          ],
+        }),
+      );
+      expect(compaction.statusCode, HttpStatus.ok);
+      expect(compaction.body, contains('Internal summary output'));
+      expect(firstRequests, hasLength(2));
+      expect(firstRequests[1].containsKey('conversation_id'), isFalse);
+      final servicePrompt = (firstRequests[1]['messages'] as List)
+          .single['content']['parts'].single as String;
+      expect(servicePrompt, contains('Original user question'));
+      expect(servicePrompt, contains('Original user answer'));
+      expect(servicePrompt, contains('Summarize this conversation'));
+
+      final history = await first.localClient.get(
+        Uri.parse('http://127.0.0.1:${first.runtime.port}/v1/chat/history'),
+        headers: headers,
+      );
+      expect(history.statusCode, HttpStatus.ok);
+      expect(
+        (jsonDecode(history.body) as Map<String, dynamic>)['title'],
+        'Original user conversation',
+      );
+    } finally {
+      await _stopHarness(first);
+    }
+
+    final resumedRequests = <Map<String, dynamic>>[];
+    final secondUpstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      resumedRequests.add(body);
+      final index = resumedRequests.length;
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-after-compaction-$index',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Answer after compaction $index']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-after-compaction'})}\\n\\n'
+        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final second = await _startHarness(secondUpstream, resetPreferences: false);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${second.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${second.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': sessionId,
+      };
+      final compactedMessages = [
+        {'role': 'user', 'content': '<compacted-summary>Checkpoint A</compacted-summary>'},
+        {'role': 'user', 'content': 'Question after compaction'},
+      ];
+      final afterCompaction = await second.localClient.post(
+        uri,
+        headers: headers,
+        body: jsonEncode({'model': 'auto', 'stream': true, 'messages': compactedMessages}),
+      );
+      expect(afterCompaction.statusCode, HttpStatus.ok);
+      expect(resumedRequests, hasLength(1));
+      expect(resumedRequests[0].containsKey('conversation_id'), isFalse);
+      final restartedPrompt = (resumedRequests[0]['messages'] as List)
+          .single['content']['parts'].single as String;
+      expect(restartedPrompt, contains('Checkpoint A'));
+      expect(restartedPrompt, contains('Question after compaction'));
+
+      final followUp = await second.localClient.post(
+        uri,
+        headers: headers,
+        body: jsonEncode({
+          'model': 'auto',
+          'stream': true,
+          'messages': [
+            ...compactedMessages,
+            {'role': 'assistant', 'content': 'Answer after compaction 1'},
+            {'role': 'user', 'content': 'Follow-up after compaction'},
+          ],
+        }),
+      );
+      expect(followUp.statusCode, HttpStatus.ok);
+      expect(resumedRequests, hasLength(2));
+      expect(resumedRequests[1]['conversation_id'], 'conversation-after-compaction');
+      expect(resumedRequests[1]['parent_message_id'], 'assistant-after-compaction-1');
+      expect(
+        (resumedRequests[1]['messages'] as List).single['content']['parts'].single,
+        'Follow-up after compaction',
+      );
+    } finally {
+      await _stopHarness(second);
+    }
+  });
+
+  test('compaction and ordinary requests for one DSH session cannot overlap', () async {
+    final requestStarted = Completer<void>();
+    final responseGate = Completer<http.Response>();
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      if (!requestStarted.isCompleted) requestStarted.complete();
+      return responseGate.future;
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions');
+      final headers = {
+        'Authorization': 'Bearer ${harness.draft().apiKey}',
+        'Content-Type': 'application/json',
+        'x-deepseek-harness-session-id': 'dsh-compaction-busy',
+      };
+      final compactionFuture = harness.localClient.post(
+        uri,
+        headers: {...headers, 'x-dsh-request-purpose': 'compaction'},
+        body: jsonEncode({
+          'model': 'auto',
+          'stream': true,
+          'messages': [
+            {'role': 'user', 'content': 'History to summarize'},
+            {'role': 'user', 'content': 'Summarize this history'},
+          ],
+        }),
+      );
+      await requestStarted.future;
+      final concurrent = await harness.localClient.post(
+        uri,
+        headers: headers,
+        body: jsonEncode(_chatBody()),
+      );
+      expect(concurrent.statusCode, HttpStatus.conflict);
+
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'id': 'assistant-compaction-busy',
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Compaction completed']},
+        },
+      };
+      responseGate.complete(http.Response(
+        'data: ${jsonEncode({'type': 'resume_conversation_token', 'conversation_id': 'conversation-compaction-busy'})}\\n\\n'
+        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      ));
+      final compaction = await compactionFuture;
+      expect(compaction.statusCode, HttpStatus.ok);
+    } finally {
+      if (!responseGate.isCompleted) {
+        responseGate.complete(http.Response('{}', 500));
+      }
+      await _stopHarness(harness);
+    }
+  });
+
 }
