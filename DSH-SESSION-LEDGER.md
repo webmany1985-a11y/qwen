@@ -3949,3 +3949,8 @@ The summary-cap smoke now uses four completed 8,000-word turns plus pending turn
 ## 2026-12-15 — Retry-tolerant summary-cap smoke
 
 Commit `b5afdebf44072517ffebbb119541322bd8e49d1f` changes the large-history smoke to accept one or more compaction retries, requiring at least one summary event and asserting every summarizer call uses the expected 4,096 or explicit 1,024 cap. Current run `49480507510` predates this commit; next run must use latest HEAD.
+
+
+## 2026-12-15 — Both-model summary coverage
+
+Latest smoke commit `d7495b219e79fa16877efa1a95fc342527107098` adds large-history summary-cap checks in both directions, `gpt-6 → auto` and `auto → gpt-6`; every summary call must use 4,096, and the explicit gpt-6 override remains 1,024. A first scripted edit failed because its guessed variable anchor did not exist; the exact comment boundary was fetched and the replacement then succeeded without partial file modification. Run `49480507510` predates this commit.
