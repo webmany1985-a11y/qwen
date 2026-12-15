@@ -851,6 +851,34 @@ void main() {
       }
     });
 
+    test('compaction fingerprint tracks internal checkpoints and ignores ordinary messages', () {
+      const ordinary = [
+        {'role': 'user', 'content': 'hello'},
+        {'role': 'assistant', 'content': 'ordinary answer'},
+      ];
+      expect(ChatGptAnonProtocol.compactionFingerprint(ordinary), isNull);
+
+      const checkpointA = [
+        {'role': 'user', 'content': '<compacted-summary>Checkpoint A</compacted-summary>'},
+        {'role': 'user', 'content': 'next question'},
+      ];
+      const checkpointB = [
+        {'role': 'user', 'content': '<compacted-summary>Checkpoint B</compacted-summary>'},
+        {'role': 'user', 'content': 'next question'},
+      ];
+      final fingerprintA = ChatGptAnonProtocol.compactionFingerprint(checkpointA);
+      expect(fingerprintA, isNotNull);
+      expect(ChatGptAnonProtocol.compactionFingerprint(checkpointA), fingerprintA);
+      expect(ChatGptAnonProtocol.compactionFingerprint(checkpointB), isNot(fingerprintA));
+      expect(
+        ChatGptAnonProtocol.compactionFingerprint([
+          ...checkpointA,
+          {'role': 'assistant', 'content': 'another ordinary answer'},
+        ]),
+        fingerprintA,
+      );
+    });
+
     test('malformed JSON SSE frames fail explicitly instead of being silently dropped', () async {
       final mock = MockClient((request) async => http.Response(
         'data: this-is-not-json\n\n',
