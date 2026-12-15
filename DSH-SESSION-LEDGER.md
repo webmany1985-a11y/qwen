@@ -4404,3 +4404,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Added this source-level finding as an append-only addendum to `docs/session-log/2026-12-16-chatgpt-free-account-deep-research.md`; commit `d0f1bebaf8cd05b1a4546e28d5ef18a0fa592a78`, blob `73ef578bd6cab832ee57ae5144bbb0784050ecb5`.
 - Consequence: even a future successful Anonymous answer would prove only anonymous service access, not authenticated Free-account usage or Free quota. Do not mark this route as the requested provider.
 - No source code or workflow changes; no live request, prompt, challenge, account, device or quota use.
+
+## 2026-12-15T22:34:03Z — Checkpoint whitespace correction and read-back
+
+- Static text check found four intentional Markdown hard-break trailing-space lines in the new checkpoint metadata. Removed only those four trailing spaces; no content or historical journal entry changed.
+- Corrective documentation commit: `265d766acb8c8eded076a69e5caccf8475556a95`; checkpoint blob now `ffd168700f0a9972e45698b86f17342c6a65341f`.
+- Read-back check: checkpoint ends with newline and contains zero trailing-whitespace lines. Existing trailing whitespace detected in older lines of `DSH-SESSION-LEDGER.md` and `DSH-PROJECT-CONTEXT.md` predates this work and was deliberately left untouched to preserve history.
