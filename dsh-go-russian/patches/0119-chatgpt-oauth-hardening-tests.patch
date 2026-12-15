@@ -98,7 +98,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  assert.deepEqual(settings.user.providers['openai-codex'], { displayName: 'Codex' })
 +  assert.deepEqual(settings.user.providers.anthropic, { displayName: 'Claude', apiKeyEnv: 'ANTHROPIC_API_KEY' })
 +})
- 
++
  // ── the plugin shell against a real DSH install ───────────────────────────
 
 diff --git a/app/tool/engine_auth/openai-oauth.test.mjs b/app/tool/engine_auth/openai-oauth.test.mjs
