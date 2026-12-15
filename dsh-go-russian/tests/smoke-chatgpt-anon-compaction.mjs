@@ -232,7 +232,7 @@ for (const model of ['gpt-6', 'auto']) {
   }
 }
 
-// The scoped default summary cap is applied when either Anonymous model compacts.
+// The DSH summarizer requests a 4096-token target for either Anonymous model. The bridge does not forward max_tokens upstream; the post-compaction token-meter convergence check is the authoritative acceptance gate.
 for (const previousModel of ['gpt-6', 'auto']) {
   const harness = makeHarness();
   try {
@@ -256,7 +256,7 @@ for (const previousModel of ['gpt-6', 'auto']) {
     await harness.ctx.fiber.dispose();
   }
 }
-console.log('ANON_SUMMARY_USES_BOUNDED_DEFAULT_CAP_OK');
+console.log('ANON_SUMMARY_REQUEST_USES_4096_TOKEN_TARGET_OK');
 
 // A user-supplied exact model policy remains authoritative over the scoped fallback.
 {
