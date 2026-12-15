@@ -1,4 +1,5 @@
-Purpose: apply ordered patches 0116 and 0117 and run the pinned DSH source regressions for A→B→C→A provider selection inside one existing session and provider-neutral model capability parsing.
-This is a runtime/source test only. It must not build or publish an APK, install anything, access provider accounts, send live prompts, or consume provider quota.
+Purpose: apply ordered patches 0116, 0117 and 0118 and run the pinned DSH source regressions for A→B→C→A provider selection inside one existing session, provider-neutral model capability parsing, and separate ChatGPT subscription OAuth versus Codex routing.
+This is a runtime/source test only. It must not build or publish an APK, install anything, access provider accounts, send live prompts, or consume provider quota. The ChatGPT OAuth contract test uses the real Pi AI provider with a mocked token endpoint and a throwaway local callback server.
 Targeted Flutter regression step: model_selection_scope_test.dart, model_invalidation_scope_test.dart and model_sheet_test.dart.
 Targeted pure-Dart contract regression: packages/dsh_client/test/models_test.dart verifies explicit supported/unsupported/unknown states and legacy Host compatibility.
+Targeted Node OAuth regressions: bridge.test.mjs, openai-subscription.test.mjs, siwc-oauth.test.mjs and usage.test.mjs on Node 22/24; host-runtime smoke also runs openai-subscription.test.mjs with the pinned DSH runtime.
