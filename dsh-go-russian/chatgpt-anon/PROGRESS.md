@@ -1409,3 +1409,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Extended the default summary-cap smoke to run large-history model switches in both directions: `gpt-6 → auto` and `auto → gpt-6`. Both paths must invoke the summarizer, emit a `compaction/summary` event, and keep every summary call at 4,096 tokens. The explicit `gpt-6` model-policy override remains separately tested at 1,024.
 - Commit: `d7495b219e79fa16877efa1a95fc342527107098`. Current run `49480507510` started before this commit; next run must use latest HEAD.
 - Failed edit attempt: initial replacement searched for a non-existent `const defaultSummaryHarness` anchor; no file was changed by that attempt. Re-read the exact block and successfully replaced it using the existing comment boundary.
+
+
+## 2026-12-15 — Second runtime smoke result: safe-range fixture
+
+- Run `49480507510`, SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc`, completed with failure only in runtime build step 38. Patcher printed `CHATGPT_ANON_COMPACTION_POLICY_PATCH_OK`; same-provider switch checks for `gpt-6` and `auto`, the 65,536 completion-reservation negative control, and unrelated-provider isolation all passed.
+- Exact failure in summary smoke: `no safe compaction range can reduce context below threshold (37520 estimated tokens >= threshold 22546)` at `smoke-chatgpt-anon-compaction.mjs:237`. The test's then-current one-turn fixture contained only one huge user turn; `selectCompactableRange` correctly retained that sole turn and returned `null`. This is a test-fixture boundary, not a budget-policy patch failure.
+- Verified pinned `region.ts` at DSH source `66491b05`: range selection retains a recent tail and returns null when no older surface node can be compacted. Latest branch already replaces the one-turn fixture with four completed turns of 8,000 words plus pending turn 5; it also checks both switch directions and tolerates bounded retry counts.
+- No live ChatGPT requests or APK packaging occurred. Next runtime-only run must use latest HEAD, not SHA `2208ba4...`.
