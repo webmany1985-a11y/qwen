@@ -132,3 +132,10 @@ References:
 - Both runs passed Android Kotlin source compilation, Antigravity metadata contract regression, OAuth/SIWC regression tests on Node 22 and Node 24, provider diagnostics regressions, ChatGPT Anonymous session-header seam tests, bridge protocol/integration compile tests, Dart analysis, Russian localization regressions, runtime build, runtime upgrade-path checks, and real DSH AuthBridge smoke test. APK packaging and live ChatGPT network probes were skipped as intended by `[runtime-only]`.
 - These successes cover the safe diagnostics source and test before the import-order-only cleanup commit `8164d7d...`. They do not prove the final cleanup SHA, the later Maven pin fix, an APK, or live Android-host acceptance.
 - Run `49620216400` on `8164d7d...` separately failed due Maven Central HTTP 429 for BouncyCastle dynamic version metadata. The compile-only Gradle pin fix is being checked by run `49627388682` on `2a15ac5068e707530d625cfc7adb2c2167d3b53c`.
+
+
+## Prior diagnostic APK signing baseline — 2026-12-15
+
+- Inspected earlier diagnostic APK workflow run `49532557762` (source `f9e812f31896383e1ef610e34d2d060660f5d242`). Persistent Android signing secrets were present; log explicitly reports `PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED`. Build and APK verification succeeded; upload artifact `16880325154` (`dsh-go-1.4.1-russian-arm64-apk`) exists.
+- That APK predates the new Android-host preflight safe-summary logging and its regression test, so it is not the diagnostic build needed now. The next `[diagnostic-apk]` build should use the same persistent signing secret; compare signing certificate fingerprints before telling the owner it can update the installed side-by-side DSH app.
+- Previous APK SHA-256: `45694e85d96114d586fd7fb968789f4af795281e90d1ccc540eb8572cd93364b` (historical artifact only; not the upcoming build).
