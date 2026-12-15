@@ -1,0 +1,106 @@
+# ChatGPT Android-client replacement — owner priority update and diagnostics checkpoint
+
+Date: 2026-12-15 UTC
+Repository: `webmany1985-a11y/qwen`
+Branch: `dsh-go-russian-integration`
+
+## Owner direction
+
+The owner explicitly changed the active ChatGPT priority: investigate and build a DSH-owned Android client intended to replace the official ChatGPT Android app in the user experience, targeting the ChatGPT Android backend route rather than repeating the legacy anonymous web/MWeb probes.
+
+This reopens the Android-host candidate. It does not retroactively change the historical closeout of the current Anonymous build.
+
+## STOP-THE-LINE state before edits
+
+- Branch HEAD before source edits: `624189b8e7e4586327bc8b3df770beb6fee927af`.
+- Branch was fetched from GitHub immediately before edits.
+- The current ChatGPT Anonymous runtime/test files were read from that branch.
+- No local git working tree was available through the GitHub connector; repository branch and file/blob refs were used as the remote source of truth.
+- No APK was built, installed, published, or downloaded to a device in this stage. No device, account, network, region, VPN, timezone, or application settings were changed.
+- No prompt, conversation prepare, challenge response, or generation request was sent.
+
+## Source findings
+
+### Existing Android-host candidate
+
+The current DSH client already has a requirements-only probe:
+
+- `POST https://android.chat.openai.com/backend-anon/sentinel/chat-requirements`
+- Body: `{}`
+- Uses the persistent DSH-owned `chatgpt_anon_device_id`.
+- Sends truthful DSH Android client type and DSH User-Agent.
+- Does not send `OAI-Package-Name`, official ChatGPT package identity, Play Integrity, cookies, browser context, Sentinel/PoW/Turnstile/Arkose values, or a prompt.
+- It does not call conversation prepare or generation.
+
+The previous physical-device UI task tapped this diagnostic button, but no safe response fields/status were captured. The recorded result therefore remains inconclusive. The prior 403 from the legacy conversation endpoint is not evidence that this distinct Android-host requirements route was rejected.
+
+### Android app identity
+
+The pinned DSH Android source uses its own package identity (`io.github.ccch1mneyyy.dsh_app`; side build suffix `.test`), its own signing certificate, and a sideload-oriented targetSdk 28 configuration. It is not the official ChatGPT Android package.
+
+The official Play Integrity contract binds the verdict to the requesting app's package name and signing certificate. A genuine DSH integrity token would identify DSH, not ChatGPT. Adding the SDK alone cannot make DSH an official ChatGPT app. The remaining technical question is whether OpenAI offers/accepts a genuine DSH client identity or another authorized Android-client credential. No such server-side enrollment/allowlist contract has yet been confirmed.
+
+No package spoofing, forged attestation, identity rotation after refusal, or challenge bypass is part of this implementation.
+
+## Change made
+
+To prevent another lost Android-host preflight result, a safe summary is now written through Flutter `debugPrint` immediately after the requirements response is parsed.
+
+The summary includes only:
+- HTTP status and JSON-valid flag;
+- token presence, never token value;
+- force-login boolean;
+- PoW, Turnstile, SO and Arkose presence/required status;
+- whether an error code exists;
+- response-key count, body length, and whether Cloudflare mitigation metadata exists.
+
+It excludes device ID, token values, response body, arbitrary persona/error strings, cookies, and prompts.
+
+A regression test was added to assert that the log contains the safe gate flags and does not contain the mock token or persona value.
+
+Files changed:
+- `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime.dart`
+- `dsh-go-russian/chatgpt-anon/chatgpt_anon_runtime_test.dart`
+
+Commit chain:
+- Runtime change: `b3e8978372af8adc74ba677d27572a38b4ff86a4`
+- Test addition: `7d9e20d40b3a8cb66fb6ee1a135bc8b15b40e431`
+- Import-order cleanup: `8164d7dbb4f99bbd5ace05e61a733874b866a88e` (current HEAD at checkpoint creation)
+
+Final file blobs read back:
+- Runtime: `73d08bd9cff955981eaf03b260e3b5a54199ed42`
+- Runtime test: `be6d5b26352abbc5f055a7abfd5ad5a11f559409`
+
+## CI status
+
+Two runtime-only workflow runs were observed on their exact source commits:
+- Run `49620134855`, source SHA `b3e8978372af8adc74ba677d27572a38b4ff86a4`, job `152812846598`: in progress at last check.
+- Run `49620143938`, source SHA `7d9e20d40b3a8cb66fb6ee1a135bc8b15b40e431`, job `152812876411`: in progress at last check.
+
+Both runs had completed patch application and resource validation and were at Flutter setup. The final HEAD `8164d7dbb4f99bbd5ace05e61a733874b866a88e` differs from the second tested SHA only by Flutter import ordering. No CI success is claimed for the final HEAD. Fetching live job logs while the jobs were in progress returned GitHub `404 BlobNotFound`; this was a log-availability error, not a test failure.
+
+The workflow is runtime-only; APK packaging/publishing must remain skipped. Verify the exact run conclusion and test/analyzer steps before claiming the source change is validated.
+
+## Separate official integration discovery — not a silent route substitution
+
+Current OpenAI documentation now describes an open-source Sign in with ChatGPT flow that can grant eligible ChatGPT Plus/Pro plan usage to an app through OAuth credentials and the public Responses API. It uses:
+- PKCE and a registered/dynamically issued client ID;
+- user consent for `chatgpt.tokens.use.direct` and `resource.invoke`;
+- `GET https://api.openai.com/v1/models`;
+- `POST https://api.openai.com/v1/responses` with `store=false` and `stream=true`.
+
+OpenAI explicitly says this plan-use flow should use the public Responses API and not ChatGPT `backend-api` endpoints. It is therefore a distinct supported integration route, not the private Android-app backend route requested by the owner. DSH's historical SIWC attempts had a consent/eligibility blocker and an earlier `invalid_grant`; DSH partner eligibility and a live paid-plan inference result remain unconfirmed. Keep this as a separate fallback candidate, not as evidence that the Android-host route works.
+
+References:
+- https://developers.openai.com/siwc/quickstart
+- https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+- https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference
+- https://developers.android.com/google/play/integrity/verdicts
+
+## Next steps
+
+1. Read the terminal result and relevant test/analyzer logs for runs `49620134855` and `49620143938`; then obtain a runtime-only CI run for final HEAD if required.
+2. Keep the Android-host requirements diagnostic strictly no-prompt. After a validated diagnostic APK is built, do not install it until the owner explicitly authorizes that specific install.
+3. On a device, capture the safe preflight line from logcat/diagnostic export and classify the actual Android-host requirements response. Do not infer its status from the old UI task.
+4. Only if the server response exposes a legitimate login/enrollment/credential path, implement that exact path with DSH's real app identity and genuine credentials. If it explicitly requires official ChatGPT package attestation, record the exact server gate and do not counterfeit it.
+5. Keep real inference, streaming completion, cancellation, session continuity, and quota attribution as separate acceptance checks. A successful catalogue or requirements response is not a working provider.
