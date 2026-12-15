@@ -177,12 +177,27 @@ jobs:
             else
               if [ "$number" = "0118" ]; then
                 smoke="$GITHUB_WORKSPACE/upstream/app/tool/engine_auth/smoke-real-dsh.mjs"
-                echo "PATCH_0118_SMOKE_PREIMAGE"
-                grep -nE 'ChatGPT 1455|openai-codex.*ChatGPT|ChatGPT models' "$smoke" || true
-                sed -n '160,190p' "$smoke"
+                python3 - "$smoke" <<'PY'
+          from pathlib import Path
+          import sys
+          lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
+          checks = (
+              ("header", "callback server listening (ChatGPT 1455, Claude 53692)", 8),
+              ("route", "providers?.['openai-codex']", 172),
+              ("catalog", "ChatGPT models in the catalog:", 175),
+          )
+          for label, needle, expected_line in checks:
+              matches = [(i + 1, line) for i, line in enumerate(lines) if needle in line and "ChatGPT" in line]
+              if len(matches) != 1 or matches[0][0] != expected_line:
+                  raise SystemExit(f"PATCH_0118_PREIMAGE_MISMATCH {label}: {matches}")
+          print("PATCH_0118_PREIMAGE_OK: unique Codex smoke labels at expected lines")
+          PY
+                git -C "$GITHUB_WORKSPACE/upstream" apply --check --unidiff-zero "${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply --unidiff-zero "${matches[0]}"
+              else
+                git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
               fi
-              git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
-              git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
             fi
             echo "::endgroup::"
           done
