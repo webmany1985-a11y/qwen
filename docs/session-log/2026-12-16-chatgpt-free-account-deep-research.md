@@ -1,9 +1,9 @@
 # DSH — ChatGPT Free account / Android client deep research
 
-**Recorded:** 2026-12-15T22:30:55Z (2026-12-16 01:30:55 UTC+03)  
-**Repository:** `webmany1985-a11y/qwen`  
-**Branch:** `dsh-go-russian-integration`  
-**Baseline HEAD:** `7c6aed4684fcdcdd3214ba837a6796536967e3bf`  
+**Recorded:** 2026-12-15T22:30:55Z (2026-12-16 01:30:55 UTC+03)
+**Repository:** `webmany1985-a11y/qwen`
+**Branch:** `dsh-go-russian-integration`
+**Baseline HEAD:** `7c6aed4684fcdcdd3214ba837a6796536967e3bf`
 **Owner's current priority:** ChatGPT Provider using the user's ChatGPT Free account; no Codex substitution and no separate OpenAI API billing.
 
 ## 1. Scope and authority
