@@ -13,7 +13,7 @@ diff --git a/app/lib/state/account_api.dart b/app/lib/state/account_api.dart
 +/// Whether account startup may select a DeepSeek account model as the default.
 +///
 +/// Do not replace an unrelated provider selection or an explicit opt-out.
-+/// A missing namespace/provider is an uninitialized profile and may be filled.
++/// An absent namespace or provider is an uninitialized profile and may be filled.
 +bool shouldInitializeDeepSeekDefaultModel(Map<String, Object?>? defaults) {
 +  if (defaults == null) return true;
 +  if (defaults['rememberLastSelection'] == false) return false;
