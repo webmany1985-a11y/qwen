@@ -1431,3 +1431,9 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 
 - Reduced each of the four completed fixture turns from 8,000 to 5,000 words. With the pinned TokenMeter's observed estimate (~1.25 tokens/word), this puts the total history just above the 22,546 pressure threshold while the older range selected for summary remains within the 26,642 input budget (34,834 context − 8,192 completion reservation). This avoids testing a summary request whose own input would exceed the available context.
 - Commit: `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1`. Current run `49482084926` predates this adjustment; the next runtime-only run must use latest HEAD.
+
+
+## 2026-12-15 — Verify post-trigger diff scope
+
+- Compared run SHA `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest HEAD `3a27491eee738d4a93214597c50c923bb2f9abea`: 33 commits ahead, only five files changed, all append-only project logs/plans/checkpoint plus `dsh-go-russian/tests/smoke-chatgpt-anon-compaction.mjs`. No additional production-source files changed after the initial implementation.
+- First compare-tool call used `repository_full_name` instead of required `repo_full_name` and failed schema validation; corrected call succeeded with the scope above.
