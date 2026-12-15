@@ -104,3 +104,8 @@ References:
 3. On a device, capture the safe preflight line from logcat/diagnostic export and classify the actual Android-host requirements response. Do not infer its status from the old UI task.
 4. Only if the server response exposes a legitimate login/enrollment/credential path, implement that exact path with DSH's real app identity and genuine credentials. If it explicitly requires official ChatGPT package attestation, record the exact server gate and do not counterfeit it.
 5. Keep real inference, streaming completion, cancellation, session continuity, and quota attribution as separate acceptance checks. A successful catalogue or requirements response is not a working provider.
+
+
+## Documentation correction
+
+- The Android developer reference URL in the reference list above had a domain typo. Correct URL: https://developer.android.com/google/play/integrity/verdicts . No technical conclusion changes.
