@@ -3959,3 +3959,8 @@ Latest smoke commit `d7495b219e79fa16877efa1a95fc342527107098` adds large-histor
 ## 2026-12-15 — Safe-range smoke failure diagnosis
 
 Run `49480507510` on SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc` passed patcher, same-provider switch tests, 65,536 completion-reservation negative control, unrelated-provider isolation, Dart tests and analyzer, but failed in runtime smoke at summary compaction. Exact error: `no safe compaction range can reduce context below threshold (37520 estimated tokens >= threshold 22546)`. Pinned `region.ts` shows `selectCompactableRange` retains a recent tail and returns null when no older surface node can be compacted; the one-turn fixture had no safe older range. Latest branch now uses four completed 8,000-word turns plus pending turn 5 and tests both directions. No server probes or APK steps ran.
+
+
+## 2026-12-15 — Context-safe compaction fixture
+
+Commit `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1` reduces each of four completed smoke turns from 8,000 to 5,000 words. The prior fixture's estimated 40k-token total could make the compacted summary input exceed the 26,642-token message budget. The revised fixture is just above the 22,546 pressure threshold and keeps the selected older range within the summary input budget. Run `49482084926` predates this change.
