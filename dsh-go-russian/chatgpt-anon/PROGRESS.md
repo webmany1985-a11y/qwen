@@ -1370,3 +1370,16 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Refined the Node smoke to match the reported transition exactly: current Anonymous model `gpt-6` → `auto`, and the reverse direction, on the same `custom-chatgpt-anonymous-dsh` provider ID. The earlier smoke draft switched from a different provider; the new fixture tests the same-provider model-selection branch.
 - Aligned large-session fixture's pending turn with the `agent/pre-step` event (turn 5) and supplied the current model selection explicitly for pressure-compaction checks.
 - Commit: `776be0a80f9eebbf06bb8dc29a418658da889f07`. This commit is after run `49478878517` started on SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`; that run does not include this latest test refinement. A final runtime-only run on the latest HEAD is required after the current run closes.
+
+
+## 2026-12-15 — Runtime smoke failure and correction
+
+- Runtime-only run `49478878517`, run SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`, job `152317142576`, failed only in step 38 `Build arm64 Android runtime`. Earlier steps passed: 114-patch application, Kotlin compile, OAuth/SIWC tests, provider diagnostics, ChatGPT session-header/protocol tests, new Dart model-spec test, Dart analyzer, and Russian localization.
+- The runtime patcher executed successfully and printed `CHATGPT_ANON_COMPACTION_POLICY_PATCH_OK`. Node smoke also passed both model-switch cases and both negative controls:
+  - `ANON_COMPACTION_SWITCH_OK:gpt-6`
+  - `ANON_COMPACTION_SWITCH_OK:auto`
+  - `ANON_COMPLETION_RESERVATION_CAP_REQUIRED_OK`
+  - `UNRELATED_PROVIDER_BUDGET_UNCHANGED_OK`
+- Exact failure: `AssertionError: 0 !== 1` at `smoke-chatgpt-anon-compaction.mjs:219`; the summary-cap test expected a summarizer call after invoking `agent/pre-step`, but that event path did not trigger compaction in this harness. This is a smoke-fixture failure, not evidence that the route policy patch failed.
+- Corrected both summary-cap checks to trigger the actual `agent/request` model-switch path (`gpt-6` → `auto`) with large history, then assert the summary adapter receives `maxTokens=4096` by default and `maxTokens=1024` under explicit modelPolicies. The same-provider fixture is now aligned with the user's exact switch scenario.
+- Correction commit: `a6c493a64c4899f2dfbc95ecc1d491f56dbea331`. Next: append a runtime-only trigger on latest HEAD and rerun the full runtime build/smoke. No live probes or APK steps ran.
