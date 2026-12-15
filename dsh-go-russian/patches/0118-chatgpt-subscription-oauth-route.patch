@@ -558,7 +558,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +    interaction.notify({ type: 'auth_url', url: `https://auth.openai.com/oauth/authorize?state=${state}`, instructions: 'Complete sign-in' })
 +    const redirect = await interaction.prompt({
 +      type: 'manual_code', message: 'Paste the redirect URL',
-+      placeholder: 'http://localhost:1455/auth/callback', signal: interaction.signal,
++      placeholder: 'http://127.0.0.1:1455/auth/callback', signal: interaction.signal,
 +    })
 +    assert.equal(new URL(redirect).searchParams.get('state'), state)
 +    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({
@@ -569,7 +569,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  const first = await bridge.begin('openai')
 +  const prompt = await waitFor(bridge, first.attemptId, phase('prompt'))
 +  assert.equal(prompt.url, 'https://auth.openai.com/oauth/authorize?state=chatgpt-state')
-+  await bridge.answer(first.attemptId, 'http://localhost:1455/auth/callback?code=first&state=chatgpt-state')
++  await bridge.answer(first.attemptId, 'http://127.0.0.1:1455/auth/callback?code=first&state=chatgpt-state')
 +  await waitFor(bridge, first.attemptId, phase('done'))
 +  assert.equal(credentials.records.get('llm-pi-ai/openai')?.kind, 'grant')
 +  assert.deepEqual(settings.user, { providers: { openai: { displayName: 'ChatGPT' } } })
@@ -583,7 +583,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  assert.equal((await readFile(deviceIdPath, 'utf8')).trim(), deviceIds[0], 'sign-out must not rotate the app installation identity')
 +  const second = await bridge.begin('openai')
 +  await waitFor(bridge, second.attemptId, phase('prompt'))
-+  await bridge.answer(second.attemptId, 'http://localhost:1455/auth/callback?code=second&state=chatgpt-state')
++  await bridge.answer(second.attemptId, 'http://127.0.0.1:1455/auth/callback?code=second&state=chatgpt-state')
 +  await waitFor(bridge, second.attemptId, phase('done'))
 +  assert.equal(deviceIds[1], deviceIds[0], 'the same DSH installation uses the same agent-host UUID')
 +})
@@ -615,7 +615,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  const chatgpt = await bridge.begin('openai')
 +  assert.equal(bridge.poll(codex.attemptId).phase, 'cancelled')
 +  await waitFor(bridge, chatgpt.attemptId, phase('prompt'))
-+  await bridge.answer(chatgpt.attemptId, 'http://localhost:1455/auth/callback?code=ok&state=chatgpt-state')
++  await bridge.answer(chatgpt.attemptId, 'http://127.0.0.1:1455/auth/callback?code=ok&state=chatgpt-state')
 +  await waitFor(bridge, chatgpt.attemptId, phase('done'))
 +})
 +
@@ -1305,10 +1305,10 @@ new file mode 100644
 +        prompt: async (prompt) => {
 +          assert.equal(prompt.type, 'manual_code')
 +          const auth = new URL(authorizationUrl)
-+          const callback = new URL('http://localhost:1455/auth/callback')
++          const callback = new URL('http://127.0.0.1:1455/auth/callback')
 +          callback.searchParams.set('code', 'unit-auth-code')
 +          callback.searchParams.set('state', auth.searchParams.get('state'))
-+          callback.searchParams.set('client_id', auth.searchParams.get('client_id'))
++          callback.searchParams.set('client_id', 'issued-client-id')
 +          return callback.toString()
 +        },
 +      },
@@ -1319,11 +1319,12 @@ new file mode 100644
 +    const scopes = auth.searchParams.get('scope').split(/\\s+/)
 +    assert.equal(auth.searchParams.get('agent_name_hint'), 'DSH')
 +    assert.equal(auth.searchParams.get('ext_agent_host_id'), `urn:uuid:${deviceId}`)
-+    assert.equal(auth.searchParams.get('redirect_uri'), 'http://localhost:1455/auth/callback')
++    assert.equal(auth.searchParams.get('redirect_uri'), 'http://127.0.0.1:1455/auth/callback')
 +    assert.ok(scopes.includes('chatgpt.tokens.use.direct'))
 +    assert.ok(scopes.includes('resource.invoke'))
-+    assert.match(tokenRequest.url, /^https:\\/\\/auth\\.openai\\.com\\/oauth\\/token$/)
++    assert.match(tokenRequest.url, /^https:\\/\\/auth\\.openai\\.com\\/api\\/accounts\\/oauth\\/token$/)
 +    assert.match(tokenRequest.body, /grant_type=authorization_code/)
+    assert.match(tokenRequest.body, /client_id=issued-client-id/)
 +    assert.equal(credential.type, 'oauth')
 +    assert.ok(credential.scopes.includes('chatgpt.tokens.use.direct'))
 +
@@ -1332,7 +1333,7 @@ new file mode 100644
 +    assert.equal(stored.payload.type, 'oauth')
 +    assert.equal(stored.payload.access, 'unit-access-token')
 +    assert.equal(stored.payload.refresh, 'unit-refresh-token')
-+    assert.equal(stored.payload.clientId, auth.searchParams.get('client_id'))
++    assert.equal(stored.payload.clientId, 'issued-client-id')
 +    assert.equal(await credentials.readRecord('llm-pi-ai/openai-codex'), undefined)
 +  } finally {
 +    globalThis.fetch = originalFetch
