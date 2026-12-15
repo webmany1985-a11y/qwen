@@ -238,6 +238,7 @@ for (const model of ['gpt-6', 'auto']) {
   try {
     const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
     const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
+    await preStep(harness.ctx, owner, { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' });
     const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
     const resolved = await request(harness.ctx, owner, selection);
     assert.deepEqual(resolved, selection);
@@ -265,6 +266,7 @@ for (const model of ['gpt-6', 'auto']) {
   try {
     const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
     const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
+    await preStep(harness.ctx, owner, { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' });
     const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
     const resolved = await request(harness.ctx, owner, selection);
     assert.deepEqual(resolved, selection);
