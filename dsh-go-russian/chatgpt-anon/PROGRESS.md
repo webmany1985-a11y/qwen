@@ -1630,3 +1630,13 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Its `app-errors.json` contains two local HTTP 400s with the exact message that function tools and `response_format` are unsupported. Installed APK source SHA `28a634a...` has runtime blob `c5ee78...`; the fixed green runtime SHA `4e775f4...` has blob `d04cd8...`. The installed APK therefore does not contain the fix.
 - One new side-by-side diagnostic APK is justified. Runtime-only CI #1447 / `49526587120` is SUCCESS on exact code SHA `4e775f409a93917c3f05fedb2b2d7b1ad0ca6860`; 83 runtime tests and required runtime checks passed. Current branch HEAD before the trigger was docs-only `5530b621...`, with identical runtime/test blobs to the green SHA.
 - Trigger one `[diagnostic-apk]` artifact-only build; no direct Release and no source changes. Installation is not yet performed. Before `pm install -r`, validate APK SHA, package/version/signature match and data-preserving replacement path. Then test one normal message and a second in the same chat only if the first yields substantive content. Stop on any server login/challenge/403 gate without bypass.
+
+
+
+## 2026-12-15T12:04:37.149Z — Pre-install checks and shell-only device test path
+
+- Corrected earlier false statement about no shell access. GitHub Phone Channel read-only tasks confirmed the documented JARVIS shell route and available Android `input`, `uiautomator`, `am`, and `cmd` binaries. No screenshot or screen-sharing was used.
+- Current side APK is `1.4.1+12151622`, runtime r17; installed APK SHA-256 matches the prior artifact. Package signature marker is `32be38d3`; PackageManager supports replacement install (`install [-rtfdg]`, `-R` disallows replacement). Existing app data directory `/data/user/0/io.github.ccch1mneyyy.dsh_app.test` baseline is 6,447,248 KB. No device changes yet.
+- `--side` build preserves the side package identity `io.github.ccch1mneyyy.dsh_app.test`; build number is UTC+8 minute and will be later than installed 12151622. Runtime upgrade implementation/test contract preserves user root/workspace and packages; CI step #39 passed.
+- The two archived 400s were local pre-send guard responses. Their generic message alone does not prove which fields were present. Pinned DSH builder adds optional `tools` + `tool_choice:auto` when offers exist; `response_format` is conditional on JSON schema. The fixed runtime emits safe request-shape diagnostics for the next on-device attempt.
+- Run #1448 (`49532557762`) on `f9e812f...` is the only diagnostic APK build. All steps through Maven mirror probes have passed; APK build step 48 is in progress. Live probes are skipped; direct Release publication is not requested. No APK installed and no user data changed.
