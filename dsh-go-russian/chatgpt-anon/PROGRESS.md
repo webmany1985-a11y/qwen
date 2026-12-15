@@ -1581,3 +1581,19 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Static read-back of commit `ed15e9554755c50ef7a2f13d5453592e1ed95d5a` found the newly added mock SSE fixture had doubled Dart escape characters, which would emit literal backslash-n text instead of SSE frame separators. No production source was affected.
 - Corrected only the mock fixture to use the same newline escape convention as the existing runtime tests. The first CI run on the prior SHA remains a validation attempt against the uncorrected fixture and must not be used to certify the corrected HEAD.
 - Next: verify the exact test-file diff, then use the new runtime-only CI run as the authoritative result.
+
+
+## 2026-12-15T11:09:59.931Z — Verify e448855 CI; accept explicit text response format
+
+- Revalidated branch `dsh-go-russian-integration` at exact HEAD `e448855f71bc22ffda83897490b37476e3b27f85`. GitHub Actions run `49523376833` completed SUCCESS on this SHA; check run `apply-russian-patches` is green. ChatGPT Anonymous protocol/runtime integration compile tests (step 27), Dart analysis (28), Russian localization (34), ARM64 runtime build (38), runtime upgrade contract (39), Antigravity exclusion (40), host DSH install (41), and AuthBridge smoke (42) passed.
+- Runtime-only behavior was honored: live probes and unrelated provider suites were skipped; APK/NDK/signing/build/verification/upload/release steps 43–55 were skipped. No APK was built, uploaded, published, or installed.
+- Source audit found `response_format: {type: text}` was classified as unsupported by the common request guard, although diagnostic redaction already recognized the `text` type. `json_object` remains supported and `json_schema` remains intentionally rejected.
+- Existing compaction regression passed in step 27: compaction carries optional tool declarations with `tool_choice:auto`, flattens assistant tool-call/tool-result history into text markers, omits tools upstream, preserves original conversation history, and allows post-compaction continuation after runtime restart. Required tool execution remains explicitly rejected by the normal request guard.
+- Server-side `force_login=true` / required-challenge gate remains unresolved and is not changed by this local runtime work.
+- Follow-up change: allow `response_format:{type:text}` as ordinary text mode (without forwarding response_format upstream), add a normal-request regression, and exercise text response_format on the existing compaction fixture. Preserve rejection of `json_schema` and required tool calls. Validate only with a new `[runtime-only]` CI run; do not build an APK as part of this change.
+
+
+## 2026-12-15T11:10:54.166Z — Pre-push test-fixture review correction
+
+- Before moving the candidate response-format change to the working branch, exact diff read-back found the newly added mock SSE response fixture had doubled Dart newline escapes. This would emit literal backslash-n text rather than SSE frame separators.
+- Corrected the fixture to the same single-escape convention used by adjacent runtime tests. The candidate commit was never pushed and no CI was started for the malformed fixture. Rebuilt the candidate from the last green base `e448855f71bc22ffda83897490b37476e3b27f85`; branch HEAD remains unchanged until final diff verification.

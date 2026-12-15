@@ -704,6 +704,58 @@ void main() {
     }
   });
 
+  test('text response_format is accepted as ordinary text mode', () async {
+    Map<String, dynamic>? sentUpstreamBody;
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({'models': [{'slug': 'auto', 'title': 'Auto'}]}), 200);
+      }
+      sentUpstreamBody = jsonDecode(request.body) as Map<String, dynamic>;
+      final frame = {
+        'o': 'replace',
+        'p': '/message',
+        'v': {
+          'author': {'role': 'assistant'},
+          'metadata': {'model_slug': 'auto'},
+          'content': {'parts': ['Ordinary text response']},
+        },
+      };
+      return http.Response(
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
+        200,
+        headers: {'content-type': 'text/event-stream'},
+      );
+    });
+    final harness = await _startHarness(upstream);
+    try {
+      final response = await harness.localClient.post(
+        Uri.parse('http://127.0.0.1:${harness.runtime.port}/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer ${harness.draft().apiKey}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          ..._chatBody(),
+          'stream': false,
+          'response_format': {'type': 'text'},
+        }),
+      );
+      expect(response.statusCode, HttpStatus.ok);
+      final completion = jsonDecode(response.body) as Map<String, dynamic>;
+      final content = ((completion['choices'] as List).single as Map)['message']['content'];
+      expect(content, 'Ordinary text response');
+      expect(sentUpstreamBody, isNotNull);
+      expect(sentUpstreamBody!.containsKey('response_format'), isFalse);
+      final messages = sentUpstreamBody!['messages'] as List;
+      final prompt = (messages.single as Map)['content']['parts'].single as String;
+      expect(prompt, contains('Return a short confirmation.'));
+      expect(prompt, isNot(contains('Respond with valid JSON only')));
+      expect(harness.runtime.hasSuccessfulTurn, isTrue);
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('JSON response_format returns extracted JSON without appending citations', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
@@ -1982,6 +2034,7 @@ void main() {
             },
           ],
           'tool_choice': 'auto',
+          'response_format': {'type': 'text'},
           'messages': [
             {'role': 'user', 'content': 'Original user question'},
             {

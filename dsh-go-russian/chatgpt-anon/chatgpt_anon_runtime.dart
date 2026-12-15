@@ -744,7 +744,8 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final requiresUnsupportedToolCall =
         toolChoice != null && toolChoice != 'auto' && toolChoice != 'none';
     final unsupportedResponseFormat = responseFormat != null &&
-        !(responseFormat is Map && responseFormat['type'] == 'json_object');
+        !(responseFormat is Map &&
+            const {'json_object', 'text'}.contains(responseFormat['type']));
     if (malformedTools || requiresUnsupportedToolCall || unsupportedResponseFormat) {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; required function tools and this response_format are not supported.'}});
       return;
