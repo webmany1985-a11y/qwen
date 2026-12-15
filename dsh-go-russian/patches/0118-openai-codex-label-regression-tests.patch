@@ -5,8 +5,8 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
  //
  // DSH 0.2.1 already ships subscription sign-in. The built-in `llm-pi-ai` adapter
  // registers one `ctx.authorization` flow per pi-ai provider that has a login
-+// (`llm-pi-ai/openai-codex` for Codex, `llm-pi-ai/anthropic` for Claude), and
 -// (`llm-pi-ai/openai-codex` for ChatGPT, `llm-pi-ai/anthropic` for Claude), and
++// (`llm-pi-ai/openai-codex` for Codex, `llm-pi-ai/anthropic` for Claude), and
  // the flow stores pi-ai's OAuth grant through `ctx.credentials` (credentials-local
  // writes it to `$DSH_HOME/.credentials.yaml` as `{kind: grant, payload}`). What
  // 0.2.1 lacks is a client-facing way to start one, so this module does what the
@@ -18,8 +18,8 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
    const done = await waitFor(bridge, attemptId, phase('done'))
    assert.deepEqual(done, { phase: 'done' })
    assert.equal(credentials.records.get('llm-pi-ai/openai-codex')?.kind, 'grant')
-+  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } })
 -  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'ChatGPT' } } })
++  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } })
  
    assert.deepEqual(await bridge.list(), {
      providers: [
@@ -27,8 +27,8 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
  test('signOut removes the bridge route and the grant, keeps a user API-key route and api-key records', async () => {
    const { bridge, credentials, settings } = setup()
    credentials.records.set('llm-pi-ai/openai-codex', { kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } })
-+  settings.user = { providers: { 'openai-codex': { displayName: 'Codex' }, anthropic: { displayName: 'Anthropic', apiKeyEnv: 'ANTHROPIC_API_KEY' } } }
 -  settings.user = { providers: { 'openai-codex': { displayName: 'ChatGPT' }, anthropic: { displayName: 'Anthropic', apiKeyEnv: 'ANTHROPIC_API_KEY' } } }
++  settings.user = { providers: { 'openai-codex': { displayName: 'Codex' }, anthropic: { displayName: 'Anthropic', apiKeyEnv: 'ANTHROPIC_API_KEY' } } }
    credentials.records.set('llm-pi-ai/anthropic', { kind: 'api-key', key: 'sk-user-key' })
  
    assert.deepEqual(await bridge.signOut('openai-codex'), {})
@@ -40,8 +40,8 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
  // the one AppAuthGuest.kt writes, then checks over HTTP:
  //   - appAuth/list on a fresh home (nothing signed in, no route);
  //   - begin → poll reaches `open` with the real authorize URL and pi-ai's
-+//     callback server listening (Codex 1455, Claude 53692), then cancel;
 -//     callback server listening (ChatGPT 1455, Claude 53692), then cancel;
++//     callback server listening (Codex 1455, Claude 53692), then cancel;
  //   - a seeded fake grant (no real account) → list repairs the route and the
  //     provider's models appear → signOut removes route and grant.
  // No login is completed and nothing is sent to OpenAI or Anthropic.
@@ -49,12 +49,12 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
    await sleep(800) // credentials-local reloads on change
    const signedIn = await value('appAuth/list')
    check(signedIn.providers[0].signedIn === true && signedIn.providers[0].account === 'smoke@example.invalid', `list: ${JSON.stringify(signedIn.providers[0])}`)
-+  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
 -  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
++  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
    const catalog = await value('session/modelCatalog')
    const group = catalog.groups.find((g) => (g.provider ?? g.id) === 'openai-codex')
-+  check((group?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 -  check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
++  check((group?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
    await value('appAuth/signOut', { provider: 'openai-codex' })
    check((await piAi()).value.providers?.['openai-codex'] === undefined, 'signOut removed the route')
    check(!readFileSync(credentialsFile, 'utf8').includes('llm-pi-ai/openai-codex'), 'signOut deleted the grant')
@@ -63,8 +63,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
 @@ -1,4 +1,4 @@
-+// Codex / Claude sign-in: the 「订阅」 rows (hidden without the bridge), each
 -// ChatGPT / Claude sign-in: the 「订阅」 rows (hidden without the bridge), each
++// Codex / Claude sign-in: the 「订阅」 rows (hidden without the bridge), each
  // step of the sign-in sheet against a fake bridge, polling that stops with
  // the sheet, and the signed-in page's sign-out.
  
@@ -72,8 +72,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
  
  const _url = 'https://auth.example.com/oauth/authorize?state=abc';
  
-+const _signedInCodex = [
 -const _signedInChatGpt = [
++const _signedInCodex = [
    SubscriptionStatus(subscription: Subscription.chatgpt, signedIn: true, account: 'me@example.com'),
    SubscriptionStatus(subscription: Subscription.claude, signedIn: false),
  ];
@@ -81,8 +81,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
    defaultSelection: null,
    routableProviders: const ['openai-codex'],
    groups: const [
-+    ProviderGroup('openai-codex', 'Codex', [
 -    ProviderGroup('openai-codex', 'ChatGPT', [
++    ProviderGroup('openai-codex', 'Codex', [
        ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex'),
        ModelInfo(provider: 'openai-codex', id: 'gpt-5.1', name: 'gpt-5.1'),
      ]),
@@ -90,8 +90,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
  void main() {
    group('rows', () {
      testWidgets('signed in shows the account; signed out a 登录 capsule', (tester) async {
-+      final bridge = FakeSubscriptionBackend(statuses: _signedInCodex);
 -      final bridge = FakeSubscriptionBackend(statuses: _signedInChatGpt);
++      final bridge = FakeSubscriptionBackend(statuses: _signedInCodex);
        await _pump(
          tester,
          const ProvidersPage(),
@@ -99,8 +99,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
              profiles: const [
                gateway,
                // The bridge's own route: shown as the subscription, not again.
-+              ProviderProfile(route: 'openai-codex', displayName: 'Codex'),
 -              ProviderProfile(route: 'openai-codex', displayName: 'ChatGPT'),
++              ProviderProfile(route: 'openai-codex', displayName: 'Codex'),
              ],
              credentials: const {'CUSTOM_MYGW_API_KEY': 'k'},
            ),
@@ -108,8 +108,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow)))
            row.title ?? row.spot?.title(appL10n),
        ];
-+      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
 -      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT', 'Claude', 'My Gateway', '添加渠道']);
++      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
        // Plain letters, no brand marks: 「G」 and 「C」.
        expect(find.text('G'), findsOneWidget);
        expect(find.text('C'), findsOneWidget);
@@ -117,8 +117,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          providerOverrides(FakeProviderBackend(), subscriptions: FakeSubscriptionBackend(available: false)),
        );
        expect(find.text('订阅'), findsNothing);
-+      expect(find.text('Codex'), findsNothing);
 -      expect(find.text('ChatGPT'), findsNothing);
++      expect(find.text('Codex'), findsNothing);
        expect(find.text('Claude'), findsNothing);
      });
  
@@ -126,8 +126,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
    group('official OpenAI', () {
      testWidgets('local Android shows OpenAI under DeepSeek and starts SIWC in the shared sheet', (tester) async {
        final bridge = FakeSubscriptionBackend(
-+        statuses: [..._signedInCodex, _signedOutOfficial],
 -        statuses: [..._signedInChatGpt, _signedOutOfficial],
++        statuses: [..._signedInCodex, _signedOutOfficial],
          steps: const [LoginStep(phase: LoginPhase.open, url: _url)],
        );
        final browser = FakeBrowser();
@@ -135,8 +135,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(find.text('OpenAI'), findsOneWidget, reason: 'not repeated as a custom channel');
        expect(find.text('ChatGPT 官方订阅'), findsOneWidget);
        final legacyCard = find.widgetWithText(ListPageCard, appL10n.engineProvidersSubscription);
-+      expect(find.descendant(of: legacyCard, matching: find.text('Codex')), findsOneWidget);
 -      expect(find.descendant(of: legacyCard, matching: find.text('ChatGPT')), findsOneWidget);
++      expect(find.descendant(of: legacyCard, matching: find.text('Codex')), findsOneWidget);
        expect(find.descendant(of: legacyCard, matching: find.text('Claude')), findsOneWidget);
  
        final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
@@ -144,8 +144,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
      ]) {
        testWidgets('$os, local=$local, advertised=$advertised does not show OpenAI', (tester) async {
          final bridge = FakeSubscriptionBackend(
-+          statuses: [..._signedInCodex, if (advertised) _signedOutOfficial],
 -          statuses: [..._signedInChatGpt, if (advertised) _signedOutOfficial],
++          statuses: [..._signedInCodex, if (advertised) _signedOutOfficial],
          );
          final client = DshClient.withCarrier(FakeSettingsHost());
          addTearDown(client.close);
@@ -153,8 +153,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          ]);
          expect(bridge.calls, contains('list'));
          expect(find.text('OpenAI'), findsNothing);
-+        expect(find.text('Codex'), findsOneWidget);
 -        expect(find.text('ChatGPT'), findsOneWidget);
++        expect(find.text('Codex'), findsOneWidget);
          expect(find.text('Claude'), findsOneWidget);
        });
      }
@@ -162,8 +162,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          steps: const [LoginStep(phase: LoginPhase.open, url: _url)],
        );
        final browser = await _openSheet(tester, bridge);
-+      expect(find.text('登录 Codex'), findsOneWidget);
 -      expect(find.text('登录 ChatGPT'), findsOneWidget);
++      expect(find.text('登录 Codex'), findsOneWidget);
        expect(find.text('在浏览器中完成登录'), findsOneWidget);
        expect(bridge.calls.first, 'begin:openai-codex');
        expect(browser.opened, [Uri.parse(_url)]);
@@ -171,8 +171,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
  
    group('signed-in page', () {
      testWidgets('account, the models it brings, sign out with a confirm', (tester) async {
-+      final bridge = FakeSubscriptionBackend(statuses: [..._signedInCodex]);
 -      final bridge = FakeSubscriptionBackend(statuses: [..._signedInChatGpt]);
++      final bridge = FakeSubscriptionBackend(statuses: [..._signedInCodex]);
        await _pump(tester, const _PageOpener(), [
          ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
          modelCatalogProvider.overrideWith((ref) async => _codexCatalog),
@@ -180,8 +180,8 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
  
        await tester.tap(find.text('退出登录'));
        await settle(tester);
-+      expect(find.text('退出 Codex？'), findsOneWidget);
 -      expect(find.text('退出 ChatGPT？'), findsOneWidget);
++      expect(find.text('退出 Codex？'), findsOneWidget);
        await tester.tap(find.text('取消'));
        await settle(tester);
        expect(bridge.calls, isNot(contains('signOut:openai-codex')));
@@ -193,8 +193,8 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
  import '../shell/golden_harness.dart' show goldenApp, loadGoldenFonts;
  import 'support.dart';
  
-+const _codex = ProviderGroup('openai-codex', 'Codex', [
 -const _codex = ProviderGroup('openai-codex', 'ChatGPT', [
++const _codex = ProviderGroup('openai-codex', 'Codex', [
    ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex'),
    ModelInfo(provider: 'openai-codex', id: 'gpt-5.1', name: 'GPT-5.1'),
  ]);
@@ -202,8 +202,8 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
  }) => ModelCatalog(defaultSelection: null, routableProviders: const [], groups: groups, failures: failures);
  
  void main() {
-+  /// The Codex page, signed in; each catalog read takes the next answer
 -  /// The ChatGPT page, signed in; each catalog read takes the next answer
++  /// The Codex page, signed in; each catalog read takes the next answer
    /// from [reads] (a [ModelCatalog], null for "not connected", or an error
    /// to throw). Returns the number of reads so far.
    Future<int Function()> pumpPage(WidgetTester tester, List<Object?> reads) async {
@@ -211,8 +211,8 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
      await pumpPage(tester, [
        _catalog(
          groups: const [],
-+        failures: const [(provider: 'openai-codex', name: 'Codex', message: 'token expired')],
 -        failures: const [(provider: 'openai-codex', name: 'ChatGPT', message: 'token expired')],
++        failures: const [(provider: 'openai-codex', name: 'Codex', message: 'token expired')],
        ),
      ]);
      expect(noModels, findsNothing);
