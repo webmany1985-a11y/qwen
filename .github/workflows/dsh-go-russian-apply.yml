@@ -699,6 +699,10 @@ jobs:
           test/settings/chat_suggestions_test.dart
           test/tavern/tavern_session_usage_test.dart
 
+      - name: Run cross-provider same-session model switching regression
+        working-directory: upstream/app
+        run: flutter test test/chat/model_selection_scope_test.dart test/chat/model_invalidation_scope_test.dart test/chat/model_sheet_test.dart
+
       - name: Run Qwen subscription Flutter model test
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         working-directory: upstream/app
