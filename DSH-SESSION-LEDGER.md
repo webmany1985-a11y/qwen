@@ -4292,3 +4292,14 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Содержимое исходного приложения DSH не дублировалось целиком: патч 0115 применяется к pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`; карта затронутых файлов и тестов находится в `deepseek/source/README.md`. Это сохраняет единый источник исходников и не создаёт расходящиеся копии всего upstream приложения.
 - Проверка после создания: требуется перечитать все новые файлы и проверить актуальный HEAD/tree. Никакие runtime исходники, настройки устройства или APK не менялись; CI и live inference не запускались.
 - Статус: структура и материалы добавлены; полнота интеграции DeepSeek как работающего провайдера не подтверждена. Следующий шаг — CI и тесты патча 0115 на актуальном HEAD, затем проверка сохранённой account авторизации и реального inference.
+
+
+## 2026-12-15T — Owner-approved unified DSH multi-model goal
+
+- Owner explicitly approved a consolidated product goal: DSH replaces the official ChatGPT Android app in the user experience; one conversation can switch among ChatGPT, Claude, Gemini and other connected models without creating a new chat; canonical history/context/attachments/tool results persist; all tool-capable providers can use the shared DSH tool registry; one Android UI and provider-neutral runtime contract sit above independent provider adapters.
+- Full normative specification: `docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md` (created in commit `79803103304811240f3fba37481429b9e6d70163`).
+- This owner decision supersedes prior provider sequencing and any narrower single-provider-only active goal as product direction. Historical provider findings, closeouts and failed attempts remain immutable evidence and are not rewritten.
+- STOP-THE-LINE baseline checked before documentation change: repository `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, HEAD `6f90a9deaa2591210ee9605a49e3cfb9cddbacf2`. GitHub connector was the available remote source of truth; no local working-tree status was available through that connector.
+- Existing evidence reviewed: provider roadmap/matrix, provider READMEs, ChatGPT progress and 2026-12-15 Android-client reassessment. Existing ChatGPT Anonymous remains closed as not ready/technical blocker; Android-host preflight remains inconclusive; runtime-only CI run `49627388682` succeeded on SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c` but skipped live generation and APK packaging.
+- No application source/runtime files, device settings, APKs or user data were changed. No live provider request, prompt, challenge or quota was used.
+- Next: audit pinned DSH source/patch workflow for conversation store, model picker, provider routing, context/attachments, streaming/cancellation, tool registry/dispatch and tests; map implemented/partial/missing/unverified seams before code changes.
