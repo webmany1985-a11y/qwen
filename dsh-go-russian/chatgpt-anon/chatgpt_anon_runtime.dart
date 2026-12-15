@@ -654,7 +654,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final String lastUserMessage;
     final responseFormat = body['response_format'];
     try {
-      fullPrompt = ChatGptAnonProtocol.normalizeMessages(body['messages']);
+      fullPrompt = ChatGptAnonProtocol.normalizeMessages(body['messages'], allowToolHistory: isCompactionRequest);
       lastUserMessage = ChatGptAnonProtocol.lastUserMessage(body['messages']);
     } catch (error) {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});

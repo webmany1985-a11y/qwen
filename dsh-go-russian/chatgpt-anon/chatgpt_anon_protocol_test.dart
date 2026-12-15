@@ -53,6 +53,37 @@ void main() {
       expect(() => ChatGptAnonProtocol.normalizeMessages([{'role': 'user', 'content': 'x', 'tool_calls': []}]), throwsFormatException);
     });
 
+    test('flattens structured tool-call history into text only for compaction', () {
+      final messages = [
+        {'role': 'user', 'content': 'Read the project overview.'},
+        {
+          'role': 'assistant',
+          'content': null,
+          'tool_calls': [
+            {
+              'id': 'call-1',
+              'type': 'function',
+              'function': {
+                'name': 'read_file',
+                'arguments': '{"path":"README.md"}',
+              },
+            },
+          ],
+        },
+        {
+          'role': 'tool',
+          'tool_call_id': 'call-1',
+          'name': 'read_file',
+          'content': 'README contents',
+        },
+        {'role': 'assistant', 'content': 'I found the project overview.'},
+      ];
+      expect(() => ChatGptAnonProtocol.normalizeMessages(messages), throwsFormatException);
+      final prompt = ChatGptAnonProtocol.normalizeMessages(messages, allowToolHistory: true);
+      expect(prompt, contains('[TOOL CALL id=call-1] read_file arguments: {"path":"README.md"}'));
+      expect(prompt, contains('TOOL RESULT (read_file, call_id=call-1):\nREADME contents'));
+    });
+
     test('builds the verified request body subset and no identity headers', () {
       final body = ChatGptAnonProtocol.buildConversationBody(message: 'hello', model: 'gpt-test', id: 'message-1');
       expect(body['action'], 'next');

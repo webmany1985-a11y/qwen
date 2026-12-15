@@ -1860,6 +1860,26 @@ void main() {
           'tool_choice': 'auto',
           'messages': [
             {'role': 'user', 'content': 'Original user question'},
+            {
+              'role': 'assistant',
+              'content': null,
+              'tool_calls': [
+                {
+                  'id': 'call-1',
+                  'type': 'function',
+                  'function': {
+                    'name': 'read_file',
+                    'arguments': '{"path":"README.md"}',
+                  },
+                },
+              ],
+            },
+            {
+              'role': 'tool',
+              'tool_call_id': 'call-1',
+              'name': 'read_file',
+              'content': 'README contents',
+            },
             {'role': 'assistant', 'content': 'Original user answer'},
             {'role': 'user', 'content': 'Summarize this conversation into a checkpoint.'},
           ],
@@ -1875,6 +1895,8 @@ void main() {
           .single['content']['parts'].single as String;
       expect(servicePrompt, contains('Original user question'));
       expect(servicePrompt, contains('Original user answer'));
+      expect(servicePrompt, contains('[TOOL CALL id=call-1] read_file arguments: {"path":"README.md"}'));
+      expect(servicePrompt, contains('TOOL RESULT (read_file, call_id=call-1):\nREADME contents'));
       expect(servicePrompt, contains('Summarize this conversation'));
 
       final history = await first.localClient.get(

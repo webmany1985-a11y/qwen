@@ -1506,3 +1506,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - The workflow stopped at `Run ChatGPT anonymous DSH session-header seam tests`: 3/4 tests passed; the invalid-session fixture used a literal backslash+n rather than an actual newline, so the helper correctly accepted it as a valid session id. This was a test-fixture escaping error, not a production helper failure.
 - Corrected the fixture in commit `079d5ffa9c849398497d97b7d9fee84be95d8d47`; exact file now contains a single newline escape in the JavaScript string. Local Node 22.16.0 helper suite passed with the provider-scoped helper semantics.
 - No Dart bridge/protocol tests or runtime build ran in workflow `49490285998` because the Node seam test failed first. A fresh runtime-only workflow is required on the corrected HEAD.
+
+
+## 2026-12-15T07:56:30Z — Flatten structured tool-call history for service compaction
+
+- Exact pinned PiAI adapter source converts DSH assistant tool-call blocks into OpenAI Chat Completions tool_calls; tool results remain role=tool messages. The compaction region builder preserves these messages in its summary input.
+- ChatGptAnonProtocol previously rejected any tool_calls/function_call field. The bridge now converts those structures to explicit text markers only when allowToolHistory=true; ordinary user requests retain the existing rejection. Tool result labels retain tool name and call id for correlation.
+- Compaction runtime calls normalizeMessages with allowToolHistory only for purpose=compaction. Tool schemas/tool_choice remain ignored only for that service request and are never dispatched upstream.
+- Added protocol tests for structured tool-call and tool-result flattening, plus an end-to-end runtime compaction fixture containing a real tool call/result and assertions that the upstream request contains the textual history but no tools array.
+- Local Node header suite remains 4/4. Dart protocol/runtime tests and full runtime-only CI are pending.

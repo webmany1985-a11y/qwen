@@ -108,7 +108,7 @@ class ChatGptAnonProtocol {
 
   static bool authorized(String? header, String key) => key.isNotEmpty && header == 'Bearer $key';
 
-  static String normalizeMessages(Object? raw) {
+  static String normalizeMessages(Object? raw, {bool allowToolHistory = false}) {
     if (raw is! List) throw const FormatException('messages must be an array');
     final lines = <String>[
       'SYSTEM:\nThis ChatGPT anonymous bridge supports text only and cannot invoke external DSH function tools. Answer directly in text.',
@@ -120,16 +120,64 @@ class ChatGptAnonProtocol {
       if (!const ['system', 'developer', 'user', 'assistant', 'tool'].contains(role)) {
         throw FormatException('unsupported message role: $role');
       }
-      if (item.containsKey('tool_calls') || item.containsKey('function_call')) {
+      if (!allowToolHistory && (item.containsKey('tool_calls') || item.containsKey('function_call'))) {
         throw const FormatException('function calling is not supported by this bridge');
       }
       final content = _textContent(item['content']);
+      final toolHistory = allowToolHistory ? _formatToolHistory(item) : '';
+      final combinedContent = [content, toolHistory]
+          .where((part) => part.isNotEmpty)
+          .join('\n');
       if (role == 'user') hasUser = true;
-      final label = role == 'tool' ? 'TOOL RESULT' : role.toUpperCase();
-      lines.add('$label:\n$content');
+      final label = role == 'tool' ? 'TOOL RESULT' + _toolResultSuffix(item) : role.toUpperCase();
+      lines.add('$label:\n$combinedContent');
     }
     if (!hasUser) throw const FormatException('at least one user message is required');
     return lines.join('\n\n');
+  }
+
+  static String _formatToolHistory(Map item) {
+    final blocks = <String>[];
+    final rawToolCalls = item['tool_calls'];
+    if (rawToolCalls != null) {
+      if (rawToolCalls is! List) throw const FormatException('tool_calls must be an array');
+      for (final rawCall in rawToolCalls) {
+        if (rawCall is! Map) throw const FormatException('each tool_call must be an object');
+        final id = rawCall['id']?.toString();
+        final idSuffix = id == null || id.isEmpty ? '' : ' id=' + id;
+        final function = rawCall['function'];
+        if (function is Map) {
+          final name = function['name']?.toString() ?? 'unknown';
+          final rawArguments = function['arguments'];
+          final arguments = rawArguments == null
+              ? '{}'
+              : rawArguments is String ? rawArguments : jsonEncode(rawArguments);
+          blocks.add('[TOOL CALL' + idSuffix + '] ' + name + ' arguments: ' + arguments);
+        } else {
+          blocks.add('[TOOL CALL' + idSuffix + '] ' + jsonEncode(rawCall));
+        }
+      }
+    }
+    final rawFunctionCall = item['function_call'];
+    if (rawFunctionCall != null) {
+      if (rawFunctionCall is! Map) throw const FormatException('function_call must be an object');
+      final name = rawFunctionCall['name']?.toString() ?? 'unknown';
+      final rawArguments = rawFunctionCall['arguments'];
+      final arguments = rawArguments == null
+          ? '{}'
+          : rawArguments is String ? rawArguments : jsonEncode(rawArguments);
+      blocks.add('[FUNCTION CALL] ' + name + ' arguments: ' + arguments);
+    }
+    return blocks.join('\n');
+  }
+
+  static String _toolResultSuffix(Map item) {
+    final details = <String>[];
+    final name = item['name']?.toString();
+    final callId = item['tool_call_id']?.toString();
+    if (name != null && name.isNotEmpty) details.add(name);
+    if (callId != null && callId.isNotEmpty) details.add('call_id=' + callId);
+    return details.isEmpty ? '' : ' (' + details.join(', ') + ')';
   }
 
   static String formatTextAttachments(Object? raw) {
