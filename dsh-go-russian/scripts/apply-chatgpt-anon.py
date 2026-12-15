@@ -62,6 +62,55 @@ if 'lib/chatgpt-anon-session-header.js' not in package_text:
     package_text = package_text.replace(package_anchor, package_anchor + package_entry, 1)
 bridge_package.write_text(package_text, encoding='utf-8')
 
+# Patch the pinned DSH compaction engine after npm installation, before runtime sealing.
+# This is route-scoped to ChatGPT Anonymous GPT-6/Auto; unrelated providers keep stock defaults.
+test_root = source.parent / 'tests'
+runtime_policy = root / 'runtime/lib/chatgpt_anon_compaction_policy.py'
+runtime_smoke = root / 'runtime/tests/smoke-chatgpt-anon-compaction.mjs'
+for src, target in (
+    (test_root / 'patch-chatgpt-anon-compaction.py', runtime_policy),
+    (test_root / 'smoke-chatgpt-anon-compaction.mjs', runtime_smoke),
+):
+    if not src.is_file():
+        raise SystemExit(f'missing ChatGPT Anonymous compaction source asset: {src}')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, target)
+
+build_runtime = root / 'runtime/build-runtime.sh'
+
+def replace_runtime_once(old: str, new: str, label: str) -> None:
+    text = build_runtime.read_text(encoding='utf-8')
+    if new in text:
+        return
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f'{label}: expected exactly one runtime build anchor, found {count}')
+    build_runtime.write_text(text.replace(old, new, 1), encoding='utf-8')
+
+replace_runtime_once(
+    'RUNTIME_REVISION="${RUNTIME_REVISION:-r15}"  # r14 + per-family DNS under PRoot, input recovery, session deletion and upload resolver fixes, title and boot cache work; DSH as r12',
+    'RUNTIME_REVISION="${RUNTIME_REVISION:-r16}"  # r15 + ChatGPT Anonymous model-specific compaction budgets; DSH remains pinned at 0.2.2-rc.1',
+    'bump DSH runtime revision for Anonymous compaction policy',
+)
+replace_runtime_once(
+    '''  "${PY[@]}" patch-dsh --prefix "$prefix" --dsh-version "$DSH_VERSION" --target android --patches "$HERE/patches" \\
+    --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2
+  local bridge="$work/dsh-go-bridge"''',
+    '''  "${PY[@]}" patch-dsh --prefix "$prefix" --dsh-version "$DSH_VERSION" --target android --patches "$HERE/patches" \\
+    --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2
+  log "apply ChatGPT Anonymous model-specific compaction budgets"
+  python3 -I "$HERE/lib/chatgpt_anon_compaction_policy.py" "$prefix"
+  node --check "$prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/config.js"
+  node "$HERE/tests/smoke-chatgpt-anon-compaction.mjs" "$prefix"
+  local bridge="$work/dsh-go-bridge"''',
+    'apply Anonymous compaction policy to the pinned runtime build',
+)
+replace_runtime_once(
+    'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"',
+    'sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"; sha256 "$HERE/lib/chatgpt_anon_compaction_policy.py"; sha256 "$HERE/tests/smoke-chatgpt-anon-compaction.mjs"',
+    'include Anonymous compaction patch and test in runtime identity',
+)
+
 # Remove artifacts left by the previously installed experimental WebView path.
 # Anonymous uses the direct HTTP client; these files must not remain in the DSH build.
 stale_webview_files = [
