@@ -3999,3 +3999,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Follow-up test commit 1f829e61445c4db7dedfbddb152227f0253e5d13 corrected escaped SSE delimiters in runtime fixtures and asserts compaction preserves prior user-success status while service-only compaction does not mark a user turn. Commit 44d1f75ffac22d95b94c4930e878479eef0b1914 triggers runtime-only validation.
 - CI run 49490203086 is still running on d490b1d710a7b6b5d975c4ce0d67bd4a710580b9; CI run 49490285998 is running on latest source SHA 44d1f75ffac22d95b94c4930e878479eef0b1914. Stale rerun 49486758909 attempt 2 remains active on 11a6b9d95c2c9102998e01b7b82254eed7912d2e. No cancellation action is available in the connected GitHub toolset.
 - Do not treat skipped intermediate runs as validation. Next: follow run 49490285998 through clean-source patch installation, Kotlin compile, Anonymous Flutter tests, compaction runtime smoke, runtime build, and auth-bridge checks; diagnose any Maven 429 from its exact log.
+
+
+## 2026-12-15T07:48:03Z — Compaction tool-schema compatibility follow-up
+
+- Pinned DSH compaction-basic 0.2.2-rc.1 region builder copies session.requestHeader()?.tools into SummarizationInput when present; summarizeWithLlm sends those schemas on the auxiliary request. The Anonymous bridge previously rejected non-empty tools/tool_choice before inspecting request purpose, so compaction could fail on a tool-enabled conversation.
+- Commit 5f442aae407bb3d72ee36e56a1647e476b524f7d moves purpose validation before tool validation and ignores tool schemas/tool_choice only for purpose=compaction. Ordinary Anonymous requests still reject function tools; the bridge does not dispatch the summary's tool schemas. The runtime regression fixture now includes a function schema and tool_choice=auto and verifies no tools reach the upstream request.
+- The same commit makes the request-header hook fail closed for unknown auxiliary purposes; only the exact Anonymous provider, local loopback /v1 endpoint, ordinary requests, and compaction requests can carry the DSH session id.
+- Local Node v22.16.0 header suite: 4 passed, 0 failed. Dart runtime test verification is pending.
+- Runtime-only CI run 49491222246 is running on exact code SHA 5f442aae407bb3d72ee36e56a1647e476b524f7d. Older concurrent runs 49490203086 (d490b1d), 49490285998 (44d1f75), and 49486758909 (11a6b9d) are not substitutes for this latest SHA.
+- No APK packaging, live generation probe, or device operation. Next: follow 49491222246 through Kotlin compile, Anonymous runtime tests, tool-enabled compaction test, runtime build, and auth-bridge checks.
