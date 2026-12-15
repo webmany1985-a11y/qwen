@@ -1711,3 +1711,8 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - No APK build/install, device/account/network setting change, prompt, challenge response, prepare, or generation was performed in this stage.
 - Separate current OpenAI documentation discovery: open-source Sign in with ChatGPT can authorize eligible plan use through OAuth and `api.openai.com/v1/responses`, with `store=false` and `stream=true`. This is a separate supported route, not the private Android-app backend route requested by the owner; do not silently substitute it. DSH's previous SIWC attempts and eligibility/consent blocker remain separately recorded in the SIWC closeout.
 - Detailed checkpoint: `docs/session-log/2026-12-15-chatgpt-android-client-reassessment.md`.
+
+
+### Diagnostics-export scope correction — 2026-12-15
+
+- Re-read the pinned diagnostics exporter and bundle implementation: the standard ZIP includes native engine log, app error log and bounded app evidence, but not Android logcat. The newly added Flutter `debugPrint` summary is available in Android logcat only; do not assume it appears in the standard ZIP. Device follow-up must collect the relevant logcat lines or add a separately tested app-evidence export path.
