@@ -636,3 +636,393 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
  })
  
  test('dispose withdraws live attempts', async () => {
+
+diff --git a/packages/dsh_client/lib/src/subscriptions_api.dart b/packages/dsh_client/lib/src/subscriptions_api.dart
+--- a/packages/dsh_client/lib/src/subscriptions_api.dart
++++ b/packages/dsh_client/lib/src/subscriptions_api.dart
+@@ -1,12 +1,12 @@
+ /// Subscription sign-in through dsh-app's engine-side auth bridge
+ /// (`@dsh-app/auth`, service `appAuth`).
+ ///
+-/// DSH 0.2.1 already carries both sign-in flows: the built-in `llm-pi-ai`
+-/// adapter registers one authorization flow per pi-ai provider that has a
+-/// login (`llm-pi-ai/openai-codex`, `llm-pi-ai/anthropic`) and stores the
+-/// grant in the local credential store. It does not expose "begin a sign-in"
+-/// to clients, so the bridge does that and turns the flow's interaction into
+-/// a small polled state machine:
++/// ChatGPT subscription OAuth uses Pi AI's `openai` provider and the
++/// `chatgpt.tokens.use.direct` scope. Codex remains a separate
++/// `openai-codex` provider; Claude uses `anthropic`. The appAuth bridge
++/// starts the ChatGPT flow with a stable DSH installation UUID and stores the
++/// resulting grant in the same `llm-pi-ai/openai` credential record. It turns
++/// the flow's interaction into a small polled state machine:
+ ///
+ /// ```
+ /// beginLogin → attemptId
+@@ -25,7 +25,8 @@
+ 
+ /// A subscription the bridge can sign in to.
+ enum Subscription {
+-  chatgpt('openai-codex'),
++  chatgpt('openai'),
++  codex('openai-codex'),
+   claude('anthropic'),
+   chatgptOfficial('openai-siwc');
+ 
+
+diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscriptions_state.dart
+--- a/app/lib/state/subscriptions_state.dart
++++ b/app/lib/state/subscriptions_state.dart
+@@ -17,8 +17,10 @@
+ 
+ /// 订阅在界面上的名字。
+ String subscriptionLabel(Subscription s) => switch (s) {
+-  Subscription.chatgpt || Subscription.chatgptOfficial => 'ChatGPT',
++  Subscription.chatgpt => 'ChatGPT',
++  Subscription.codex => 'Codex',
+   Subscription.claude => 'Claude',
++  Subscription.chatgptOfficial => 'ChatGPT Official',
+ };
+ 
+ /// One short line for a failure of the bridge itself (not of the provider's
+@@ -156,7 +158,7 @@
+   ref.invalidate(modelCatalogProvider);
+ }
+ 
+-/// 订阅在 pi-ai 里的 route profile（`providers.openai-codex` 之类），
++/// 订阅在 pi-ai 里的 route profile（`providers.openai`、`providers.openai-codex` 之类），
+ /// 模型覆盖（上下文长度）从这里读写。未连接 / 引擎没挂 pi-ai / 桥还没声明
+ /// route 时为 null。
+ final subscriptionProfileProvider = FutureProvider.autoDispose.family<ProviderProfile?, Subscription>((
+
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -22,6 +22,7 @@
+ /// A subscription's monogram letter (a plain letter, no brand mark).
+ String subscriptionLetter(Subscription s) => switch (s) {
+   Subscription.chatgpt || Subscription.chatgptOfficial => 'G',
++  Subscription.codex => 'X',
+   Subscription.claude => 'C',
+ };
+ 
+@@ -100,7 +101,7 @@
+   void _onStep() {
+     if (!mounted) return;
+     final step = _session!.step;
+-    if (step.phase == LoginPhase.open && step.url != null && step.url != _opened) {
++    if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
+       unawaited(_open(step.url!));
+     }
+     if (step.phase == LoginPhase.done && _doneTimer == null) {
+@@ -171,6 +172,11 @@
+         controller: _answer,
+         hint: step.placeholder,
+         helper: step.message,
++        url: step.url,
++        browserFailed: _browserFailed,
++        copied: _copied == 'link',
++        onReopen: step.url == null ? null : () => unawaited(_open(step.url!)),
++        onCopy: step.url == null ? null : () => unawaited(_copy('link', step.url!)),
+         busy: session?.answering ?? false,
+         onSubmit: (value) => unawaited(session?.answer(value)),
+       ),
+@@ -441,6 +447,11 @@
+     required this.controller,
+     required this.hint,
+     required this.helper,
++    this.url,
++    required this.browserFailed,
++    required this.copied,
++    required this.onReopen,
++    required this.onCopy,
+     required this.busy,
+     required this.onSubmit,
+   });
+@@ -448,6 +459,11 @@
+   final TextEditingController controller;
+   final String? hint;
+   final String? helper;
++  final String? url;
++  final bool browserFailed;
++  final bool copied;
++  final VoidCallback? onReopen;
++  final VoidCallback? onCopy;
+   final bool busy;
+   final ValueChanged<String> onSubmit;
+ 
+@@ -468,7 +484,7 @@
+   void didUpdateWidget(_PromptBody oldWidget) {
+     super.didUpdateWidget(oldWidget);
+     // Another question on the same field: a paste still waiting was for the last one.
+-    if (oldWidget.helper != widget.helper || oldWidget.hint != widget.hint) cancelPaste();
++    if (oldWidget.helper != widget.helper || oldWidget.hint != widget.hint || oldWidget.url != widget.url) cancelPaste();
+   }
+ 
+   @override
+@@ -501,6 +517,7 @@
+     final l10n = context.l10n;
+     final theme = Theme.of(context);
+     final scheme = theme.colorScheme;
++    final colors = DshColors.of(context);
+     final ready = widget.controller.text.trim().isNotEmpty && !widget.busy;
+     return Column(
+       mainAxisSize: MainAxisSize.min,
+@@ -509,8 +526,25 @@
+         _Head(
+           badge: const _Badge(icon: AppIcons.apiKey),
+           title: promptTitle(widget.helper),
++          line: widget.browserFailed
++              ? Text(
++                  l10n.engineAccountBrowserFailed,
++                  textAlign: TextAlign.center,
++                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.warning),
++                )
++              : null,
+         ),
+         const SizedBox(height: 20),
++        if (widget.url != null) ...[
++          _Pair(
++            left: OutlinedButton(onPressed: widget.onReopen, child: Text(l10n.engineSubscriptionReopen)),
++            right: OutlinedButton(
++              onPressed: widget.onCopy,
++              child: Text(widget.copied ? l10n.commonCopied : l10n.commonCopyLink),
++            ),
++          ),
++          const SizedBox(height: 16),
++        ],
+         TextField(
+           controller: widget.controller,
+           autocorrect: false,
+
+diff --git a/packages/dsh_client/test/subscriptions_api_test.dart b/packages/dsh_client/test/subscriptions_api_test.dart
+--- a/packages/dsh_client/test/subscriptions_api_test.dart
++++ b/packages/dsh_client/test/subscriptions_api_test.dart
+@@ -59,7 +59,7 @@
+           ],
+         }),
+       });
+-      final usage = await DshClient.withCarrier(carrier).subscriptionUsage(Subscription.chatgpt);
++      final usage = await DshClient.withCarrier(carrier).subscriptionUsage(Subscription.codex);
+       expect(_sent(carrier), [
+         [
+           'appAuth/usage',
+@@ -90,7 +90,7 @@
+           ],
+         },
+       ]) {
+-        expect(() => SubscriptionUsage.fromJson(Subscription.chatgpt, value), throwsFormatException);
++        expect(() => SubscriptionUsage.fromJson(Subscription.codex, value), throwsFormatException);
+       }
+     });
+ 
+@@ -115,13 +115,16 @@
+ 
+   group('Subscription', () {
+     test('official ChatGPT has its own id, distinct from the legacy subscriptions', () {
+-      expect(Subscription.chatgpt.wire, 'openai-codex');
++      expect(Subscription.chatgpt.wire, 'openai');
++      expect(Subscription.codex.wire, 'openai-codex');
+       expect(Subscription.claude.wire, 'anthropic');
+-      expect(Subscription.fromWire('openai-codex'), Subscription.chatgpt);
++      expect(Subscription.fromWire('openai'), Subscription.chatgpt);
++      expect(Subscription.fromWire('openai-codex'), Subscription.codex);
+       expect(Subscription.fromWire('anthropic'), Subscription.claude);
+       expect(Subscription.chatgptOfficial.wire, 'openai-siwc');
+       expect(Subscription.fromWire('openai-siwc'), Subscription.chatgptOfficial);
+-      expect(Subscription.fromWire('openai'), isNull);
++      expect(Subscription.fromWire('openai-siwc'), Subscription.chatgptOfficial);
++      expect(Subscription.fromWire('unknown-provider'), isNull);
+       expect(Subscription.fromWire(null), isNull);
+     });
+   });
+@@ -131,7 +134,8 @@
+       final carrier = _ScriptedCarrier({
+         'appAuth/list': (_) => ok({
+           'providers': [
+-            {'id': 'openai-codex', 'signedIn': true, 'account': 'tester@example.invalid'},
++            {'id': 'openai', 'signedIn': true, 'account': 'tester@example.invalid'},
++            {'id': 'openai-codex', 'signedIn': false},
+             {'id': 'anthropic', 'signedIn': false},
+           ],
+         }),
+@@ -141,12 +145,12 @@
+       expect(_sent(carrier), [
+         ['appAuth/list', <String, Object?>{}],
+       ]);
+-      expect(list.map((s) => s.subscription), [Subscription.chatgpt, Subscription.claude]);
++      expect(list.map((s) => s.subscription), [Subscription.chatgpt, Subscription.codex, Subscription.claude]);
+       expect(list[0].signedIn, isTrue);
+       expect(list[0].account, 'tester@example.invalid');
+       expect(list[1].signedIn, isFalse);
+       expect(list[1].account, isNull);
+-      expect(list.map((s) => s.planEnabled), [null, null]);
++      expect(list.map((s) => s.planEnabled), [null, null, null]);
+     });
+ 
+     test('decodes the official grant separately from login state', () async {
+@@ -156,13 +160,14 @@
+             'appAuth/list': (_) => ok({
+               'providers': [
+                 {'id': 'openai-siwc', 'signedIn': true, 'account': 'official@example.invalid', 'planEnabled': ?enabled},
++                {'id': 'openai', 'signedIn': false},
+                 {'id': 'openai-codex', 'signedIn': false},
+               ],
+             }),
+           }),
+         );
+         final list = await client.subscriptions();
+-        expect(list.map((s) => s.subscription), [Subscription.chatgptOfficial, Subscription.chatgpt]);
++        expect(list.map((s) => s.subscription), [Subscription.chatgptOfficial, Subscription.chatgpt, Subscription.codex]);
+         expect(list.first.signedIn, isTrue);
+         expect(list.first.account, 'official@example.invalid');
+         expect(list.first.planEnabled, enabled is bool ? enabled : null);
+
+diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
+--- a/app/test/providers/subscriptions_test.dart
++++ b/app/test/providers/subscriptions_test.dart
+@@ -34,13 +34,13 @@
+   SubscriptionStatus(subscription: Subscription.claude, signedIn: false),
+ ];
+ 
+-final _codexCatalog = ModelCatalog(
++final _chatgptCatalog = ModelCatalog(
+   defaultSelection: null,
+-  routableProviders: const ['openai-codex'],
++  routableProviders: const ['openai'],
+   groups: const [
+-    ProviderGroup('openai-codex', 'ChatGPT', [
+-      ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex'),
+-      ModelInfo(provider: 'openai-codex', id: 'gpt-5.1', name: 'gpt-5.1'),
++    ProviderGroup('openai', 'ChatGPT', [
++      ModelInfo(provider: 'openai', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex'),
++      ModelInfo(provider: 'openai', id: 'gpt-5.1', name: 'gpt-5.1'),
+     ]),
+   ],
+   failures: const [],
+@@ -56,9 +56,9 @@
+ 
+ final _officialCatalog = ModelCatalog(
+   defaultSelection: null,
+-  routableProviders: ['openai-siwc', ..._codexCatalog.routableProviders],
++  routableProviders: ['openai-siwc', ..._chatgptCatalog.routableProviders],
+   groups: [
+-    ..._codexCatalog.groups,
++    ..._chatgptCatalog.groups,
+     const ProviderGroup('openai-siwc', 'OpenAI', [
+       ModelInfo(provider: 'openai-siwc', id: 'test-model', name: 'Official test model'),
+     ]),
+@@ -143,7 +143,7 @@
+             profiles: const [
+               gateway,
+               // The bridge's own route: shown as the subscription, not again.
+-              ProviderProfile(route: 'openai-codex', displayName: 'ChatGPT'),
++              ProviderProfile(route: 'openai', displayName: 'ChatGPT'),
+             ],
+             credentials: const {'CUSTOM_MYGW_API_KEY': 'k'},
+           ),
+@@ -163,6 +163,32 @@
+       expect(find.text('C'), findsOneWidget);
+     });
+ 
++
++    testWidgets('Codex remains a separate row from ChatGPT', (tester) async {
++      final bridge = FakeSubscriptionBackend(statuses: [
++        ..._signedInChatGpt,
++        const SubscriptionStatus(subscription: Subscription.codex, signedIn: true, account: 'codex@example.com'),
++      ]);
++      await _pump(
++        tester,
++        const ProvidersPage(),
++        providerOverrides(
++          FakeProviderBackend(profiles: const [
++            gateway,
++            ProviderProfile(route: 'openai', displayName: 'ChatGPT'),
++            ProviderProfile(route: 'openai-codex', displayName: 'Codex'),
++          ]),
++          subscriptions: bridge,
++        ),
++      );
++      expect(find.text('已登录 · me@example.com'), findsOneWidget);
++      expect(find.text('已登录 · codex@example.com'), findsOneWidget);
++      expect(find.text('ChatGPT'), findsOneWidget);
++      expect(find.text('Codex'), findsOneWidget);
++      expect(find.text('G'), findsOneWidget);
++      expect(find.text('X'), findsOneWidget);
++    });
++
+     testWidgets('no bridge on the engine: no rows, no gap', (tester) async {
+       await _pump(
+         tester,
+@@ -200,7 +226,7 @@
+       await _pump(tester, const ProvidersPage(), [
+         ...providerOverrides(FakeProviderBackend(profiles: const [_officialProfile]), subscriptions: bridge),
+         operatingSystemProvider.overrideWithValue('android'),
+-        modelCatalogProvider.overrideWith((ref) async => _codexCatalog),
++        modelCatalogProvider.overrideWith((ref) async => _chatgptCatalog),
+         accountBrowserProvider.overrideWithValue(browser),
+       ]);
+       final officialCard = find.widgetWithText(ListPageCard, appL10n.engineProvidersOfficial);
+@@ -237,7 +263,7 @@
+         await _pump(tester, const ProvidersPage(), [
+           ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
+           operatingSystemProvider.overrideWithValue('android'),
+-          modelCatalogProvider.overrideWith((ref) async => _codexCatalog),
++          modelCatalogProvider.overrideWith((ref) async => _chatgptCatalog),
+         ]);
+         final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
+         await tester.tap(find.descendant(of: openAi, matching: find.byType(LoginCapsule)));
+@@ -391,7 +417,7 @@
+       final browser = await _openSheet(tester, bridge);
+       expect(find.text('登录 ChatGPT'), findsOneWidget);
+       expect(find.text('在浏览器中完成登录'), findsOneWidget);
+-      expect(bridge.calls.first, 'begin:openai-codex');
++      expect(bridge.calls.first, 'begin:openai');
+       expect(browser.opened, [Uri.parse(_url)]);
+ 
+       final before = bridge.polls;
+@@ -600,7 +626,7 @@
+       final bridge = _CancellationBridge(failPoll: true);
+       try {
+         await _openSheet(tester, bridge);
+-        expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), ['begin:openai-codex']);
++        expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), ['begin:openai']);
+         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1']);
+         await tester.pump(const Duration(seconds: 1));
+         expect(bridge.polls, 2);
+@@ -701,8 +727,8 @@
+         await tester.tap(find.text('再试一次'));
+         await settle(tester);
+         expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), [
+-          'begin:openai-codex',
+-          'begin:openai-codex',
++          'begin:openai',
++          'begin:openai',
+         ]);
+         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1', 'poll:att-2']);
+         expect(find.text('在浏览器中完成登录'), findsOneWidget);
+@@ -774,7 +800,7 @@
+       final bridge = FakeSubscriptionBackend(statuses: [..._signedInChatGpt]);
+       await _pump(tester, const _PageOpener(), [
+         ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
+-        modelCatalogProvider.overrideWith((ref) async => _codexCatalog),
++        modelCatalogProvider.overrideWith((ref) async => _chatgptCatalog),
+       ]);
+       await tester.tap(find.text('open'));
+       await settle(tester);
+@@ -788,13 +814,13 @@
+       expect(find.text('退出 ChatGPT？'), findsOneWidget);
+       await tester.tap(find.text('取消'));
+       await settle(tester);
+-      expect(bridge.calls, isNot(contains('signOut:openai-codex')));
++      expect(bridge.calls, isNot(contains('signOut:openai')));
+ 
+       await tester.tap(find.text('退出登录'));
+       await settle(tester);
+       await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
+       await settle(tester);
+-      expect(bridge.calls, contains('signOut:openai-codex'));
++      expect(bridge.calls, contains('signOut:openai'));
+       expect(find.byType(SubscriptionPage), findsNothing);
+     });
+   });
