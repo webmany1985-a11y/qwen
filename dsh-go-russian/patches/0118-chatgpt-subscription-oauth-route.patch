@@ -1495,10 +1495,10 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
 +    `      expires: ${expiry}`,
 +    ...fields.map((field) => `      ${field}`),
 +    '',
-+  ].join('\\n')
++  ].join(String.fromCharCode(10))
 +  const openaiGrant = grant('openai', ['clientId: fake', 'scopes:', '  - chatgpt.tokens.use.direct', '  - resource.invoke'])
 +  const codexGrant = grant('openai-codex', ['accountId: fake'])
-+  writeFileSync(credentialsFile, `${existing.trimEnd()}\\n${records}${openaiGrant}${codexGrant}`)
++  writeFileSync(credentialsFile, `${existing.trimEnd()}${String.fromCharCode(10)}${records}${openaiGrant}${codexGrant}`)
    chmodSync(credentialsFile, 0o600)
    await sleep(800) // credentials-local reloads on change
    const signedIn = await value('appAuth/list')
