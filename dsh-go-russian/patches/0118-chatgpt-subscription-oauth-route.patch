@@ -521,6 +521,15 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
  }
  
  /** Polls until [predicate] holds for the step (the flow runs on the event loop). */
+@@ -215,7 +233,7 @@
+   const open = await waitFor(bridge, attemptId, phase('open'))
+   assert.deepEqual(open, {
+     phase: 'open',
+-    url: 'https://auth.openai.com/oauth/authorize?state=state-1',
++    url: 'https://auth.openai.com/api/accounts/authorize?state=state-1',
+     placeholder: 'http://localhost:1455/auth/callback',
+     message: COPY.open,
+   })
 @@ -227,10 +245,11 @@
    const done = await waitFor(bridge, attemptId, phase('done'))
    assert.deepEqual(done, { phase: 'done' })
@@ -534,6 +543,24 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
        { id: 'openai-codex', signedIn: true, account: 'tester@example.invalid' },
        { id: 'anthropic', signedIn: false },
      ],
+@@ -265,7 +284,7 @@
+   const prompt = await waitFor(bridge, attemptId, phase('prompt'))
+   assert.deepEqual(prompt, {
+     phase: 'prompt',
+-    url: 'https://auth.openai.com/oauth/authorize?state=state-1',
++    url: 'https://auth.openai.com/api/accounts/authorize?state=state-1',
+     placeholder: 'http://localhost:1455/auth/callback',
+     message: COPY.prompt,
+   })
+@@ -326,7 +345,7 @@
+   authorization.register('llm-pi-ai/openai-codex', async ({ signal, notify, prompt }) => {
+     flowSignal = signal
+     await prompt({ kind: 'select', message: 'm', options: [{ id: 'browser', label: 'b' }] })
+-    notify({ message: 'open', url: 'https://auth.openai.com/oauth/authorize?state=s' })
++    notify({ message: 'open', url: 'https://auth.openai.com/api/accounts/authorize?state=s' })
+     await prompt({ kind: 'text', message: 'paste', placeholder: 'p' }).catch((error) => {
+       promptError = error
+       throw error
 @@ -425,6 +444,7 @@
  
    assert.deepEqual(await bridge.list(), {
@@ -577,7 +604,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +    deviceIds.push(options.getDeviceId())
 +    assert.equal(options.agentName, 'DSH')
 +    const state = 'chatgpt-state'
-+    interaction.notify({ type: 'auth_url', url: `https://auth.openai.com/oauth/authorize?state=${state}`, instructions: 'Complete sign-in' })
++    interaction.notify({ type: 'auth_url', url: `https://auth.openai.com/api/accounts/authorize?state=${state}`, instructions: 'Complete sign-in' })
 +    const redirect = await interaction.prompt({
 +      type: 'manual_code', message: 'Paste the redirect URL',
 +      placeholder: 'http://127.0.0.1:1455/auth/callback', signal: interaction.signal,
@@ -590,7 +617,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  const { bridge, credentials, settings, authorization } = setup({ openaiLogin, deviceIdPath })
 +  const first = await bridge.begin('openai')
 +  const prompt = await waitFor(bridge, first.attemptId, phase('prompt'))
-+  assert.equal(prompt.url, 'https://auth.openai.com/oauth/authorize?state=chatgpt-state')
++  assert.equal(prompt.url, 'https://auth.openai.com/api/accounts/authorize?state=chatgpt-state')
 +  await bridge.answer(first.attemptId, 'http://127.0.0.1:1455/auth/callback?code=first&state=chatgpt-state')
 +  await waitFor(bridge, first.attemptId, phase('done'))
 +  assert.equal(credentials.records.get('llm-pi-ai/openai')?.kind, 'grant')
@@ -643,13 +670,13 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  const root = await mkdtemp(join(tmpdir(), 'dsh-openai-port-lock-'))
 +  t.after(() => rm(root, { recursive: true, force: true }))
 +  const openaiLogin = async ({ credentials, interaction }) => {
-+    interaction.notify({ type: 'auth_url', url: 'https://auth.openai.com/oauth/authorize?state=chatgpt-state' })
++    interaction.notify({ type: 'auth_url', url: 'https://auth.openai.com/api/accounts/authorize?state=chatgpt-state' })
 +    await interaction.prompt({ type: 'manual_code', message: 'Paste redirect', signal: interaction.signal })
 +    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } }))
 +  }
 +  const { bridge, authorization } = setup({ openaiLogin, deviceIdPath: join(root, 'identity', 'id') })
 +  authorization.register('llm-pi-ai/openai-codex', async ({ signal, notify }) => {
-+    notify({ url: 'https://auth.openai.com/oauth/authorize?state=codex-state' })
++    notify({ url: 'https://auth.openai.com/api/accounts/authorize?state=codex-state' })
 +    await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }))
 +  })
 +  const codex = await bridge.begin('openai-codex')
