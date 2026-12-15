@@ -3964,3 +3964,8 @@ Run `49480507510` on SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc` passed patch
 ## 2026-12-15 — Context-safe compaction fixture
 
 Commit `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1` reduces each of four completed smoke turns from 8,000 to 5,000 words. The prior fixture's estimated 40k-token total could make the compacted summary input exceed the 26,642-token message budget. The revised fixture is just above the 22,546 pressure threshold and keeps the selected older range within the summary input budget. Run `49482084926` predates this change.
+
+
+## 2026-12-15 — Post-trigger diff scope audit
+
+Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a93214597c50c923bb2f9abea`: 33 commits ahead, only five files changed (PROGRESS, ledger, checkpoint, execution plan, and compaction smoke test); no additional production source files changed after initial implementation. First compare call used wrong argument name `repository_full_name`; schema required `repo_full_name`, corrected call succeeded.
