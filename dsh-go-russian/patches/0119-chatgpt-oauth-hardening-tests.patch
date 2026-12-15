@@ -48,7 +48,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 @@ -606,1 +606,1 @@
 -    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } }))
 +    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, scopes: ['chatgpt.tokens.use.direct'] } }))
-@@ -590,11 +701,51 @@
+@@ -590,11 +721,51 @@
  test('dispose withdraws live attempts', async () => {
    const { bridge, authorization } = setup()
    authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
