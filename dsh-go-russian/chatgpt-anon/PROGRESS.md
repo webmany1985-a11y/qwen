@@ -1657,3 +1657,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 ## 2026-12-15T12:22:56.922Z — Install command correction
 
 - Exact device `pm help` does not expose `--pkg`; use standard `pm install -r <verified-apk-path>` only. APK package identity was independently parsed as `io.github.ccch1mneyyy.dsh_app.test`; version and signature match the existing side package. No install performed yet.
+
+
+## 2026-12-15T12:48:00Z — Latest installed APK diagnostics
+
+- Device confirms installed APK 1.4.1+12152002, package io.github.ccch1mneyyy.dsh_app.test; on-device APK SHA-256 45694e85d96114d586fd7fb968789f4af795281e90d1ccc540eb8572cd93364b matches the verified CI artifact. Runtime r17 is running and local bridge is listening.
+- Latest ZIP dsh-go-diagnostics-20261215-153806.zip, SHA-256 091147b5659e51ebbac831028cf8fbb15c8584098153309395c5d4500837d33e, passes integrity check. app-errors.json has no former local 400; it has two generic Connection errors (empty stacks) and one upstream Anonymous HTTP 403 Unusual activity, correlation ID 04fbc88e-31b5-4930-9411-efa14fe60d49.
+- Confirmed: local request-compatibility fix works in the installed APK. Not confirmed: real inference. Current legacy /backend-anon/conversation route remains subject to upstream refusal; prior same-day requirements preflight returned force_login=true and PoW/Turnstile/SO required. No prompt retry or challenge bypass.
+- Diagnostics limitation: providers.json has no separate Anonymous provider state; engine.log/logcat do not retain safe request-shape/correlation details. Two generic connection errors remain unattributed. Next: continue direct-route source research without repeating the gated request; consider a narrowly scoped diagnostics patch before any further APK build.
