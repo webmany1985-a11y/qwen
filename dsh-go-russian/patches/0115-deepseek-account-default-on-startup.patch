@@ -1,7 +1,7 @@
 diff --git a/app/lib/state/account_api.dart b/app/lib/state/account_api.dart
 --- a/app/lib/state/account_api.dart
 +++ b/app/lib/state/account_api.dart
-@@ -280,10 +280,28 @@ abstract interface class AccountApi {
+@@ -280,10 +280,23 @@ abstract interface class AccountApi {
    /// Whether running agents are using the account route (sign-out would cancel them).
    Future<bool> hasRunningAccountTasks();
 
@@ -26,7 +26,7 @@ diff --git a/app/lib/state/account_api.dart b/app/lib/state/account_api.dart
  class DshAccountApi implements AccountApi {
    /// [callbackOrigin] must be the loopback origin the phone's browser can reach
    /// (see [loopbackCallbackOrigin]); only the on-device engine qualifies.
-@@ -390,7 +408,10 @@ class DshAccountApi implements AccountApi {
+@@ -393,5 +406,8 @@ class DshAccountApi implements AccountApi {
    @override
    Future<void> initializeDefaultModel() async {
 +    final settings = await client.describeSettings();
@@ -39,14 +39,14 @@ diff --git a/app/lib/state/account_api.dart b/app/lib/state/account_api.dart
 diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
 --- a/app/lib/state/account_state.dart
 +++ b/app/lib/state/account_state.dart
-@@ -296,6 +296,7 @@ class AccountController extends Notifier<AccountState> {
+@@ -298,4 +298,5 @@ class AccountController extends Notifier<AccountState> {
    int _profileGeneration = 0;
    int _apiGeneration = 0;
 +  int? _defaultModelInitializationGeneration;
    int? _viewGeneration;
    int? _profileIdentityGeneration;
 
-@@ -705,15 +706,17 @@ class AccountController extends Notifier<AccountState> {
+@@ -705,18 +706,19 @@ class AccountController extends Notifier<AccountState> {
      if (view.signedIn) {
        _profileIdentityGeneration = null;
        _set(next.copyWith(phase: AccountPhase.signedIn, clearAttempt: true, clearFailure: true));
@@ -68,9 +68,8 @@ diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
 +    _defaultModelInitializationGeneration = null;
 +
      if (attempt != null && attempt.phase.isActive) {
-       final stage = switch (attempt.phase) {
-         SignInPhase.initializing => SignInStage.preparing,
-@@ -785,13 +788,18 @@ class AccountController extends Notifier<AccountState> {
+
+@@ -788,9 +791,11 @@ class AccountController extends Notifier<AccountState> {
 -  Future<void> _afterSignIn(AccountApi api, int generation) async {
 +  Future<void> _initializeDefaultModelOnce(AccountApi api, int generation) async {
 +    if (_defaultModelInitializationGeneration == generation) return;
@@ -89,14 +88,19 @@ diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
 diff --git a/app/test/account/account_state_test.dart b/app/test/account/account_state_test.dart
 --- a/app/test/account/account_state_test.dart
 +++ b/app/test/account/account_state_test.dart
-@@ -51,8 +51,27 @@ void main() {
+@@ -46,12 +46,31 @@ void main() {
+     test('a login made elsewhere loads the profile', () async {
+       final api = FakeAccountApi();
+       final c = _container(api: api);
+       await _flush();
+       api.emit(signedInView());
        await _flush();
        expect(_state(c).phase, AccountPhase.signedIn);
        expect(_state(c).profile?.name, '雾蓝');
        expect(api.calls, contains('getProfile'));
 +      expect(api.calls, contains('initializeDefaultModel'));
-+    });
-+
+     });
+
 +    test('a pre-existing account initializes the default once per sign-in', () async {
 +      final api = FakeAccountApi(initial: signedInView());
 +      final c = _container(api: api);
@@ -113,12 +117,11 @@ diff --git a/app/test/account/account_state_test.dart b/app/test/account/account
 +      api.emit(signedInView());
 +      await _flush();
 +      expect(api.calls.where((call) => call == 'initializeDefaultModel'), hasLength(2));
-     });
-
++    });
++
      test('a profile failure is flagged and keeps the login', () async {
        final api = FakeAccountApi(initial: signedInView())..profileError = const AccountQueryFailed('profile');
        final c = _container(api: api);
-       await _flush();
 
 diff --git a/app/test/account/account_api_test.dart b/app/test/account/account_api_test.dart
 new file mode 100644
