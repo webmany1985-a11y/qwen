@@ -1,0 +1,28 @@
+diff --git a/app/test/chat/model_selection_scope_test.dart b/app/test/chat/model_selection_scope_test.dart
+--- a/app/test/chat/model_selection_scope_test.dart
++++ b/app/test/chat/model_selection_scope_test.dart
+@@ -291,5 +291,24 @@
+         hold.finish();
+       }
+     }, hold: hold);
+   });
++
++  test('switches providers A to B to C and back within the same session', () => scenario((h) async {
++    // Synthetic route IDs exercise the session model-selection contract only;
++    // provider authentication and live inference are separate acceptance tests.
++    const choices = [
++      ModelSelection(provider: 'provider-a', model: 'model-a'),
++      ModelSelection(provider: 'provider-b', model: 'model-b'),
++      ModelSelection(provider: 'provider-c', model: 'model-c'),
++      ModelSelection(provider: 'provider-a', model: 'model-a'),
++    ];
++    final transcript = h.state.items;
++    for (final choice in choices) {
++      expect(await h.chat.setModel(choice), isTrue);
++      expect(h.state.model!.toJson(), choice.toJson());
++      expect(identical(h.state.items, transcript), isTrue);
++    }
++    expect(h.methods, List.filled(choices.length, 'session/selectModel'));
++    _trace(h, 'cross-provider-same-session', result: true);
++  }));
+ }
