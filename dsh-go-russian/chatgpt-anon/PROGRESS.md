@@ -1457,3 +1457,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Runtime revision bumped to r17 and the generated helper is included in runtime identity hashing.
 - Previous latest-head run `49486758909` failed before Node/runtime smoke due Maven Central HTTP 429 resolving `org.bouncycastle:bcutil-jdk15to18:[1.81,1.82)`; this is an external dependency-resolution failure, not a Kotlin source diagnostic. Flutter/Dart steps before that step passed; compaction runtime smoke was not reached. Re-run the full runtime-only workflow on this change.
 - No live generation probe, APK packaging, device installation, or account/network changes were performed.
+
+
+## 2026-12-15T07:39:58Z — Scope DSH session metadata to the exact Anonymous provider
+
+- The pinned PiAI request-header context exposes provider, model, baseURL, optional sessionId and purpose. The previous helper checked only loopback URL shape, so a different local provider on 127.0.0.1/.../v1 could receive DSH session metadata.
+- Added an exact provider guard for custom-chatgpt-anonymous-dsh before contributing either session or compaction-purpose headers. Existing loopback and /v1 checks remain.
+- Added a regression case using the same loopback URL with another provider; both session and purpose headers must remain absent.
+- Local Node v22.16.0: 4 header tests passed, 0 failed.
+- This commit is the explicit runtime-only workflow trigger for the already committed compaction-isolation implementation; APK packaging and live generation probes remain excluded.

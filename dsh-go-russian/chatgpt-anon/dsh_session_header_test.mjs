@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CHATGPT_ANON_PROVIDER_ID,
   CHATGPT_ANON_REQUEST_PURPOSE_HEADER,
   CHATGPT_ANON_SESSION_HEADER,
   contributeChatGptAnonSessionHeader,
 } from './dsh_session_header.mjs';
 
-const request = (baseURL, sessionId, purpose) => ({ baseURL, sessionId, purpose });
+const request = (baseURL, sessionId, purpose, provider = CHATGPT_ANON_PROVIDER_ID) => ({
+  provider, model: 'auto', baseURL, sessionId, purpose,
+});
 
 test('forwards the durable DSH session id only to the local Anonymous OpenAI route', () => {
   const headers = new Headers();
@@ -39,18 +42,16 @@ test('forwards the compaction purpose only to the local Anonymous route', () => 
   assert.equal(ordinary.has(CHATGPT_ANON_REQUEST_PURPOSE_HEADER), false);
 });
 
-test('does not forward session or purpose metadata to remote or unrelated routes', () => {
-  for (const baseURL of [
-    'https://api.openai.com/v1',
-    'http://127.0.0.1:43123/v2',
-    'http://localhost:43123/v1',
-  ]) {
+test('does not forward session or purpose metadata to remote, unrelated or different-provider routes', () => {
+  const cases = [
+    request('https://api.openai.com/v1', 'session-1', 'compaction'),
+    request('http://127.0.0.1:43123/v2', 'session-1', 'compaction'),
+    request('http://localhost:43123/v1', 'session-1', 'compaction'),
+    request('http://127.0.0.1:43123/v1', 'session-1', 'compaction', 'other-local-provider'),
+  ];
+  for (const candidate of cases) {
     const headers = new Headers();
-    contributeChatGptAnonSessionHeader(
-      request(baseURL, 'session-1', 'compaction'),
-      headers,
-      () => headers,
-    );
+    contributeChatGptAnonSessionHeader(candidate, headers, () => headers);
     assert.equal(headers.has(CHATGPT_ANON_SESSION_HEADER), false);
     assert.equal(headers.has(CHATGPT_ANON_REQUEST_PURPOSE_HEADER), false);
   }
@@ -64,7 +65,7 @@ test('preserves an explicitly supplied session header and ignores invalid sessio
     () => existing,
   );
   assert.equal(existing.get(CHATGPT_ANON_SESSION_HEADER), 'explicit');
-  for (const sessionId of ['', 'x'.repeat(129), 'bad\nvalue']) {
+  for (const sessionId of ['', 'x'.repeat(129), 'bad\\nvalue']) {
     const headers = new Headers();
     contributeChatGptAnonSessionHeader(
       request('http://127.0.0.1:43123/v1', sessionId),

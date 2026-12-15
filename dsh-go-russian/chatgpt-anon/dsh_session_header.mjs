@@ -1,7 +1,12 @@
 export const CHATGPT_ANON_SESSION_HEADER = 'x-deepseek-harness-session-id';
 export const CHATGPT_ANON_REQUEST_PURPOSE_HEADER = 'x-dsh-request-purpose';
+export const CHATGPT_ANON_PROVIDER_ID = 'custom-chatgpt-anonymous-dsh';
 
 export function contributeChatGptAnonSessionHeader(request, headers, next) {
+  // This hook sees every pi-ai provider. Never leak DSH session metadata to
+  // another local OpenAI-compatible provider that happens to use loopback.
+  if (request?.provider !== CHATGPT_ANON_PROVIDER_ID) return next();
+
   let endpoint;
   try {
     endpoint = new URL(request?.baseURL);
