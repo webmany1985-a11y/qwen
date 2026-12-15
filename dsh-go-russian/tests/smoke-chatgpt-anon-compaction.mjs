@@ -104,7 +104,7 @@ function makeLargeSession(provider, model) {
   }, { surfaceOp: 'append' });
   session.append('step/end', { turn: 1, step: 1 });
   session.append('turn/end', { turn: 1, reason: { kind: 'completed' } });
-  session.append('turn/start', { turn: 2 });
+  session.append('turn/start', { turn: 5 });
   return session;
 }
 
