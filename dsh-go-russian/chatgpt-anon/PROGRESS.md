@@ -1363,3 +1363,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Runtime-only verification requested by commit marker `[runtime-only]`: Flutter/Dart provider-spec test, Python patcher execution, Node package smoke, Android Kotlin compile, ARM64 DSH runtime build, and host auth smoke. APK packaging, Android live probe, and user-device installation remain excluded.
 - Key implementation commits now in branch: runtime model cap `4518fbbc64717d184f2abe84c04b85c384ddce3b`; build integration `ecad5b0aa5311715f3dd1e70208adab5925312f2`; corrected package patcher `d5b460909fce09cdf7045068d2a3b785dbf2b246`; real-engine smoke `b2680ab6bfed8e5f3d23f81f401076cedc97331b` and `e6cd46e84279bfe89bae9512758225fe28ae86a1`; build entrypoint check `bb36fc6882b2ac4a8b6a43d3832e2ff35bef5361`.
 - Status remains implementation committed / CI pending until the new run's exact SHA, steps and logs are checked.
+
+
+## 2026-12-15 — Same-provider switch smoke refinement
+
+- Refined the Node smoke to match the reported transition exactly: current Anonymous model `gpt-6` → `auto`, and the reverse direction, on the same `custom-chatgpt-anonymous-dsh` provider ID. The earlier smoke draft switched from a different provider; the new fixture tests the same-provider model-selection branch.
+- Aligned large-session fixture's pending turn with the `agent/pre-step` event (turn 5) and supplied the current model selection explicitly for pressure-compaction checks.
+- Commit: `776be0a80f9eebbf06bb8dc29a418658da889f07`. This commit is after run `49478878517` started on SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`; that run does not include this latest test refinement. A final runtime-only run on the latest HEAD is required after the current run closes.
