@@ -3914,3 +3914,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - New regression coverage: Dart provider-spec assertions; Node package smoke covers 34,834 context / 8,192 completion reservation, 4,096 headroom and summary cap, explicit override precedence, and unaffected providers/models. Runtime recipe r16 and build identity hashing include the patcher and smoke test.
 - Commits: `25e089cd291e40c332d5e585563a64b87337a352`, `59cd8e3865ad7196cffc9d401c6124dc77414c16`, `4518fbbc64717d184f2abe84c04b85c384ddce3b`, `4aa55a02181bbc84aef22d66dfbbc0a981a64ae1`, `ecad5b0aa5311715f3dd1e70208adab5925312f2`, `4fe4d7ec38a79d1b39d5ca07b4fe86f4dd90a6f9`.
 - Status: implementation committed, CI pending. No new server probe or prompt; historical 403 not retried; no APK/device/settings actions.
+
+
+## 2026-12-15 — Compaction bundle correction and prior CI closure
+
+- Prior runtime-only CI run `49388863092` (run 1380) has now completed successfully on source SHA `168ddfca2a6920e2aa96e189d012f2f51c3f18fa`; job `152007245399` success. Kotlin source compile, ChatGPT Anonymous tests/analyzer, ARM64 runtime build and host DSH auth smoke passed. Android live probes and APK packaging were skipped. This run predates the new compaction-budget changes.
+- Pinned `@deepseek-ai/dsh-compaction-basic@0.2.2-rc.1` package metadata confirms only `lib/index.js` is shipped; `lib/config.js` is not present. The first patcher draft targeted the wrong file. Corrected before CI to patch the bundled `lib/index.js`; the build-time syntax check now targets that same entrypoint.
+- Replaced the preliminary smoke with a real `BasicCompactionEngine` integration smoke covering GPT-6/Auto model switches, the 65,536 completion-reservation negative case, unrelated-provider isolation, actual pressure compaction summary cap 4,096, and explicit model-policy summary cap 1,024. The Dart model fixture was simplified to catalogue rows only.
+- No runtime build or CI was run against the incorrect file target. The next run will test the corrected patch against the exact pinned package.
