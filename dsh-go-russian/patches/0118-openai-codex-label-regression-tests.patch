@@ -36,29 +36,23 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
-@@ -5,7 +5,7 @@
- // the one AppAuthGuest.kt writes, then checks over HTTP:
- //   - appAuth/list on a fresh home (nothing signed in, no route);
+@@ -7,3 +7,3 @@
  //   - begin → poll reaches `open` with the real authorize URL and pi-ai's
 -//     callback server listening (ChatGPT 1455, Claude 53692), then cancel;
 +//     callback server listening (Codex 1455, Claude 53692), then cancel;
  //   - a seeded fake grant (no real account) → list repairs the route and the
- //     provider's models appear → signOut removes route and grant.
- // No login is completed and nothing is sent to OpenAI or Anthropic.
-@@ -148,10 +148,10 @@
-   await sleep(800) // credentials-local reloads on change
-   const signedIn = await value('appAuth/list')
+@@ -168,5 +168,5 @@
    check(signedIn.providers[0].signedIn === true && signedIn.providers[0].account === 'smoke@example.invalid', `list: ${JSON.stringify(signedIn.providers[0])}`)
+   const claudeGrant = signedIn.providers.find((provider) => provider.id === 'anthropic')
+   check(claudeGrant?.signedIn === true, `Anthropic list: ${JSON.stringify(claudeGrant)}`)
+   check(JSON.stringify((await piAi()).user?.providers?.anthropic) === '{"displayName":"Claude"}', 'route llm-pi-ai.providers.anthropic = {displayName: Claude}')
 -  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
-+  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
-   const catalog = await value('session/modelCatalog')
-   const group = catalog.groups.find((g) => (g.provider ?? g.id) === 'openai-codex')
+   check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
+@@ -175,3 +175,3 @@
 -  check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
-+  check((group?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
-   await value('appAuth/signOut', { provider: 'openai-codex' })
-   check((await piAi()).value.providers?.['openai-codex'] === undefined, 'signOut removed the route')
-   check(!readFileSync(credentialsFile, 'utf8').includes('llm-pi-ai/openai-codex'), 'signOut deleted the grant')
-
+   check((group?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
+   const claudeGroup = catalog.groups.find((g) => (g.provider ?? g.id) === 'anthropic')
+   check((claudeGroup?.models?.length ?? 0) > 0, `Claude models in the catalog: ${(claudeGroup?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
@@ -216,3 +210,4 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
        ),
      ]);
      expect(noModels, findsNothing);
+
