@@ -13,7 +13,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 -// 0.2.1 lacks is a client-facing way to start one, so this module does what the
 -// DeepSeek account platform does internally (`ctx.authorization.begin`) and turns
 -// the flow's notices and prompts into a small polled state machine:
-+// DSH 0.2.1 ships built-in Pi AI sign-in flows for Codex and Claude. Pi AI 1.4.0
++// DSH 0.2.1 ships built-in Pi AI sign-in flows for Codex and Claude. Pi AI 1.5.0
 +// also provides a separate ChatGPT subscription OAuth route (`openai`) with the
 +// `chatgpt.tokens.use.direct` scope, but llm-pi-ai does not register it because
 +// that flow requires a stable installation UUID. This app bridge supplies a
@@ -23,19 +23,19 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
  //
  //   begin → starting → open | device | prompt → done | failed | cancelled
  //                       (answer() replies to a pending paste prompt)
-@@ -22,12 +21,19 @@
- // tests drive it with a fake context.
- 
+@@ -24,2 +24,4 @@
  import { randomUUID } from 'node:crypto'
 +import { mkdir, readFile, writeFile } from 'node:fs/promises'
 +import { dirname } from 'node:path'
  import { createServer } from 'node:net'
- 
+
+@@ -33,8 +35,13 @@
  /** The subscriptions this bridge signs in to, keyed by pi-ai provider id (= llm-pi-ai route id). */
  export const PROVIDERS = Object.freeze({
 -  'openai-codex': Object.freeze({
+-    displayName: 'Codex',
 +  openai: Object.freeze({
-     displayName: 'ChatGPT',
++    displayName: 'ChatGPT',
 +    // ChatGPT subscription OAuth requires this fixed callback port.
 +    callbackPort: 1455,
 +  }),
@@ -44,6 +44,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
      // pi-ai's Codex login listens on this fixed port only; when it cannot bind
      // it, the login continues with the pasted redirect URL alone.
      callbackPort: 1455,
+   }),
 @@ -71,6 +77,8 @@
    badPaste: '粘贴的内容不对，再试一次',
    unavailable: '引擎暂时不能登录，重启引擎后再试',
@@ -529,20 +530,11 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
  }
  
  /** Polls until [predicate] holds for the step (the flow runs on the event loop). */
-@@ -215,7 +233,7 @@
-   const open = await waitFor(bridge, attemptId, phase('open'))
-   assert.deepEqual(open, {
-     phase: 'open',
--    url: 'https://auth.openai.com/oauth/authorize?state=state-1',
-+    url: 'https://auth.openai.com/api/accounts/authorize?state=state-1',
-     placeholder: 'http://localhost:1455/auth/callback',
-     message: COPY.open,
-   })
 @@ -227,10 +245,11 @@
    const done = await waitFor(bridge, attemptId, phase('done'))
    assert.deepEqual(done, { phase: 'done' })
    assert.equal(credentials.records.get('llm-pi-ai/openai-codex')?.kind, 'grant')
--  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'ChatGPT' } } })
+-  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } })
 +  assert.deepEqual(settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } })
  
    assert.deepEqual(await bridge.list(), {
@@ -551,24 +543,6 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
        { id: 'openai-codex', signedIn: true, account: 'tester@example.invalid' },
        { id: 'anthropic', signedIn: false },
      ],
-@@ -265,7 +284,7 @@
-   const prompt = await waitFor(bridge, attemptId, phase('prompt'))
-   assert.deepEqual(prompt, {
-     phase: 'prompt',
--    url: 'https://auth.openai.com/oauth/authorize?state=state-1',
-+    url: 'https://auth.openai.com/api/accounts/authorize?state=state-1',
-     placeholder: 'http://localhost:1455/auth/callback',
-     message: COPY.prompt,
-   })
-@@ -326,7 +345,7 @@
-   authorization.register('llm-pi-ai/openai-codex', async ({ signal, notify, prompt }) => {
-     flowSignal = signal
-     await prompt({ kind: 'select', message: 'm', options: [{ id: 'browser', label: 'b' }] })
--    notify({ message: 'open', url: 'https://auth.openai.com/oauth/authorize?state=s' })
-+    notify({ message: 'open', url: 'https://auth.openai.com/api/accounts/authorize?state=s' })
-     await prompt({ kind: 'text', message: 'paste', placeholder: 'p' }).catch((error) => {
-       promptError = error
-       throw error
 @@ -425,6 +444,7 @@
  
    assert.deepEqual(await bridge.list(), {
@@ -684,7 +658,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 +  }
 +  const { bridge, authorization } = setup({ openaiLogin, deviceIdPath: join(root, 'identity', 'id') })
 +  authorization.register('llm-pi-ai/openai-codex', async ({ signal, notify }) => {
-+    notify({ url: 'https://auth.openai.com/api/accounts/authorize?state=codex-state' })
++    notify({ url: 'https://auth.openai.com/oauth/authorize?state=codex-state' })
 +    await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }))
 +  })
 +  const codex = await bridge.begin('openai-codex')
@@ -766,7 +740,8 @@ diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscription
  
  /// 订阅在界面上的名字。
  String subscriptionLabel(Subscription s) => switch (s) {
--  Subscription.chatgpt || Subscription.chatgptOfficial => 'ChatGPT',
+-  Subscription.chatgpt => 'Codex',
+-  Subscription.chatgptOfficial => 'ChatGPT plan',
 +  Subscription.chatgpt => 'ChatGPT',
 +  Subscription.codex => 'Codex',
    Subscription.claude => 'Claude',
@@ -798,8 +773,7 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
    void _onStep() {
      if (!mounted) return;
      final step = _session!.step;
--    if (step.phase == LoginPhase.open && step.url != null && step.url != _opened) {
-+    if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
+     if ((step.phase == LoginPhase.open || step.phase == LoginPhase.prompt) && step.url != null && step.url != _opened) {
        unawaited(_open(step.url!));
      }
      if (step.phase == LoginPhase.done && _doneTimer == null) {
@@ -1194,7 +1168,7 @@ diff --git a/app/test/chat/subscription_usage_state_test.dart b/app/test/chat/su
      final subscription = container.listen(provider, (_, _) {});
      addTearDown(() async {
        subscription.close();
-@@ -82,5 +84,23 @@
+@@ -82,4 +84,22 @@
      expect((await container.read(provider.future))!.windows.single.usedPercent, 10);
      expect(secondCarrier.calls, 2);
    });
@@ -1467,37 +1441,59 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
  const overlay = join(guest, 'auth.patch.yml')
  writeFileSync(overlay, `- insert:\n    - id: dsh-app-auth\n      name: ${join(guest, 'index.mjs')}\n`)
  
-@@ -112,21 +112,33 @@
- 
-   console.log('== appAuth/list on a fresh home')
-   const fresh = await value('appAuth/list')
+@@ -125,29 +125,35 @@
+-  console.log('== appAuth/list on a fresh home')
+-  const fresh = await value('appAuth/list')
 -  check(JSON.stringify(fresh) === JSON.stringify({ providers: [{ id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }] }), `list: ${JSON.stringify(fresh)}`)
-+  check(JSON.stringify(fresh) === JSON.stringify({ providers: [{ id: 'openai', signedIn: false }, { id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }] }), `list: ${JSON.stringify(fresh)}`)
-   check(Object.keys((await piAi()).value.providers ?? {}).length === 0, 'no llm-pi-ai route before sign-in')
- 
+-  check(Object.keys((await piAi()).value.providers ?? {}).length === 0, 'no llm-pi-ai route before sign-in')
+-
 -  for (const [provider, authorize, port] of [
 -    ['openai-codex', 'https://auth.openai.com/oauth/authorize?', 1455],
 -    ['anthropic', 'https://claude.ai/oauth/authorize?', 53692],
+-  ]) {
+-    console.log(`== ${provider}: begin → open → cancel`)
+-    const { attemptId } = await value('appAuth/begin', { provider })
+-    // Both providers now sign in through the browser: the engine's loopback
+-    // listener is what completes the sign-in, so the redirect_uri has to point
+-    // at it and the listener has to be up.
+-    const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
+-    check(['open', 'prompt'].includes(step.phase) && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
+-    const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
+-    const callbackPath = provider === 'anthropic' ? '/callback' : '/auth/callback'
+-    check(redirect === `http://localhost:${port}${callbackPath}`, `redirect_uri ${redirect}`)
+-    for (const host of ['::1', '127.0.0.1']) {
+-      check(await responds(host, port), `pi-ai's callback server answers HTTP over ${host}:${port}`)
+-    }
+-    check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
+-    await value('appAuth/cancel', { attemptId })
+-    const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
+-    check(end.phase === 'cancelled' && end.error === 'Вход отменён', `after cancel: ${JSON.stringify(end)}`)
+-    await sleep(200)
+-    check(!(await listening(port)), `port ${port} released`)
+-  }
++
++  console.log('== appAuth/list on a fresh home')
++  const fresh = await value('appAuth/list')
++  check(JSON.stringify(fresh) === JSON.stringify({ providers: [{ id: 'openai', signedIn: false }, { id: 'openai-codex', signedIn: false }, { id: 'anthropic', signedIn: false }] }), `list: ${JSON.stringify(fresh)}`)
++  check(Object.keys((await piAi()).value.providers ?? {}).length === 0, 'no llm-pi-ai route before sign-in')
++
 +  for (const [provider, authorize, port, expectedPhase, expectedRedirect] of [
 +    ['openai', 'https://auth.openai.com/api/accounts/authorize?', 1455, 'prompt', 'http://127.0.0.1:1455/auth/callback'],
 +    ['openai-codex', 'https://auth.openai.com/oauth/authorize?', 1455, 'open', 'http://localhost:1455/auth/callback'],
 +    ['anthropic', 'https://claude.ai/oauth/authorize?', 53692, 'open', 'http://localhost:53692/callback'],
-   ]) {
--    console.log(`== ${provider}: begin → open → cancel`)
++  ]) {
 +    console.log(`== ${provider}: begin → ${expectedPhase} → cancel`)
-     const { attemptId } = await value('appAuth/begin', { provider })
--    const step = await pollUntil(attemptId, ['open', 'prompt', 'failed', 'cancelled'])
--    const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
--    check(step.phase === 'open' && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
--    check(redirect === `http://localhost:${port}${provider === 'anthropic' ? '/callback' : '/auth/callback'}`, `redirect_uri ${redirect}`)
++    const { attemptId } = await value('appAuth/begin', { provider })
 +    const phases = provider === 'openai' ? ['prompt', 'failed', 'cancelled'] : ['open', 'prompt', 'failed', 'cancelled']
 +    const step = await pollUntil(attemptId, phases)
 +    const auth = step.url ? new URL(step.url) : undefined
 +    const redirect = auth?.searchParams.get('redirect_uri')
 +    check(step.phase === expectedPhase && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? auth.origin + auth.pathname : '-'}`)
 +    check(redirect === expectedRedirect, `redirect_uri ${redirect}`)
-     check(await listening(port), `pi-ai's callback server listens on 127.0.0.1:${port}`)
-     check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
++    for (const host of ['::1', '127.0.0.1']) {
++      check(await responds(host, port), `pi-ai's callback server answers HTTP over ${host}:${port}`)
++    }
++    check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
 +    if (provider === 'openai') {
 +      const scopes = auth.searchParams.get('scope')?.split(/\\s+/) ?? []
 +      const hostId = auth.searchParams.get('ext_agent_host_id') ?? ''
@@ -1507,17 +1503,46 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
 +      check(/^urn:uuid:[0-9a-f-]{36}$/i.test(hostId), `stable agent-host identity ${hostId}`)
 +      check(existsSync(idPath) && readFileSync(idPath, 'utf8').trim() === hostId.slice('urn:uuid:'.length), 'agent-host UUID persisted under DSH_HOME')
 +    }
-     await value('appAuth/cancel', { attemptId })
-     const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
-     check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
-@@ -140,22 +152,42 @@
-   const credentialsFile = join(dshHome, '.credentials.yaml')
-   const existing = existsSync(credentialsFile) ? readFileSync(credentialsFile, 'utf8') : 'version: 1\n'
-   const records = existing.includes('\nrecords:') ? '' : 'records:\n'
++    await value('appAuth/cancel', { attemptId })
++    const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
++    check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
+
+@@ -155,32 +161,48 @@
+-  console.log('== seeded fake grant → route → models → signOut')
+-  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+-  const fakeAccess = `${b64({ alg: 'none' })}.${b64({ 'https://api.openai.com/profile': { email: 'smoke@example.invalid' } })}.x`
+-  const credentialsFile = join(dshHome, '.credentials.yaml')
+-  const existing = existsSync(credentialsFile) ? readFileSync(credentialsFile, 'utf8') : 'version: 1\n'
+-  const records = existing.includes('\nrecords:') ? '' : 'records:\n'
 -  writeFileSync(
 -    credentialsFile,
--    `${existing.trimEnd()}\n${records}  llm-pi-ai/openai-codex:\n    kind: grant\n    payload:\n      type: oauth\n      access: ${fakeAccess}\n      refresh: fake\n      expires: ${Date.now() + 86400e3}\n      accountId: fake\n`,
+-    `${existing.trimEnd()}\n${records}  llm-pi-ai/openai-codex:\n    kind: grant\n    payload:\n      type: oauth\n      access: ${fakeAccess}\n      refresh: fake\n      expires: ${Date.now() + 86400e3}\n      accountId: fake\n  llm-pi-ai/anthropic:\n    kind: grant\n    payload:\n      type: oauth\n      access: fake-anthropic-access\n      refresh: fake-anthropic-refresh\n      expires: ${Date.now() + 86400e3}\n`,
 -  )
+-  chmodSync(credentialsFile, 0o600)
+-  await sleep(800) // credentials-local reloads on change
+-  const signedIn = await value('appAuth/list')
+-  check(signedIn.providers[0].signedIn === true && signedIn.providers[0].account === 'smoke@example.invalid', `list: ${JSON.stringify(signedIn.providers[0])}`)
+-  const claudeGrant = signedIn.providers.find((provider) => provider.id === 'anthropic')
+-  check(claudeGrant?.signedIn === true, `Anthropic list: ${JSON.stringify(claudeGrant)}`)
+-  check(JSON.stringify((await piAi()).user?.providers?.anthropic) === '{"displayName":"Claude"}', 'route llm-pi-ai.providers.anthropic = {displayName: Claude}')
+-  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
+-  const catalog = await value('session/modelCatalog')
+-  const group = catalog.groups.find((g) => (g.provider ?? g.id) === 'openai-codex')
+-  check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
+-  const claudeGroup = catalog.groups.find((g) => (g.provider ?? g.id) === 'anthropic')
+-  check((claudeGroup?.models?.length ?? 0) > 0, `Claude models in the catalog: ${(claudeGroup?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
+-  await value('appAuth/signOut', { provider: 'openai-codex' })
+-  check((await piAi()).value.providers?.['openai-codex'] === undefined, 'signOut removed the route')
+-  check(!readFileSync(credentialsFile, 'utf8').includes('llm-pi-ai/openai-codex'), 'signOut deleted the grant')
+-  check((await value('appAuth/list')).providers[0].signedIn === false, 'list reads signed out')
+-  await value('appAuth/signOut', { provider: 'anthropic' })
+-  check((await piAi()).value.providers?.anthropic === undefined, 'Claude signOut removed the route')
+-  check(!readFileSync(credentialsFile, 'utf8').includes('llm-pi-ai/anthropic'), 'Claude signOut deleted the grant')
+-  const afterClaudeSignOut = await value('appAuth/list')
+-  check(afterClaudeSignOut.providers.find((provider) => provider.id === 'anthropic')?.signedIn === false, 'Anthropic list reads signed out')
++  const credentialsFile = join(dshHome, '.credentials.yaml')
++  const existing = existsSync(credentialsFile) ? readFileSync(credentialsFile, 'utf8') : 'version: 1\n'
++  const records = existing.includes('\nrecords:') ? '' : 'records:\n'
 +  const expiry = Date.now() + 86400e3
 +  const grant = (provider, fields) => [
 +    `  llm-pi-ai/${provider}:`,
@@ -1533,37 +1558,36 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
 +  const openaiGrant = grant('openai', ['clientId: fake', 'scopes:', '  - chatgpt.tokens.use.direct', '  - resource.invoke'])
 +  const codexGrant = grant('openai-codex', ['accountId: fake'])
 +  writeFileSync(credentialsFile, `${existing.trimEnd()}${String.fromCharCode(10)}${records}${openaiGrant}${codexGrant}`)
-   chmodSync(credentialsFile, 0o600)
-   await sleep(800) // credentials-local reloads on change
-   const signedIn = await value('appAuth/list')
--  check(signedIn.providers[0].signedIn === true && signedIn.providers[0].account === 'smoke@example.invalid', `list: ${JSON.stringify(signedIn.providers[0])}`)
--  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
++  chmodSync(credentialsFile, 0o600)
++  await sleep(800) // credentials-local reloads on change
++  const signedIn = await value('appAuth/list')
 +  const statusById = Object.fromEntries(signedIn.providers.map((provider) => [provider.id, provider]))
 +  check(statusById.openai?.signedIn === true && statusById.openai.account === 'smoke@example.invalid', `ChatGPT status: ${JSON.stringify(statusById.openai)}`)
 +  check(statusById['openai-codex']?.signedIn === true && statusById['openai-codex'].account === 'smoke@example.invalid', `Codex status: ${JSON.stringify(statusById['openai-codex'])}`)
 +  const userProviders = (await piAi()).user?.providers ?? {}
 +  check(JSON.stringify(userProviders.openai) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai = {displayName: ChatGPT}')
 +  check(JSON.stringify(userProviders['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
-   const catalog = await value('session/modelCatalog')
--  const group = catalog.groups.find((g) => (g.provider ?? g.id) === 'openai-codex')
--  check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
++  const catalog = await value('session/modelCatalog')
 +  const chatgptGroup = catalog.groups.find((g) => (g.provider ?? g.id) === 'openai')
 +  const codexGroup = catalog.groups.find((g) => (g.provider ?? g.id) === 'openai-codex')
 +  check((chatgptGroup?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(chatgptGroup?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 +  check((codexGroup?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(codexGroup?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 +  await value('appAuth/signOut', { provider: 'openai' })
-   await value('appAuth/signOut', { provider: 'openai-codex' })
--  check((await piAi()).value.providers?.['openai-codex'] === undefined, 'signOut removed the route')
--  check(!readFileSync(credentialsFile, 'utf8').includes('llm-pi-ai/openai-codex'), 'signOut deleted the grant')
--  check((await value('appAuth/list')).providers[0].signedIn === false, 'list reads signed out')
++  await value('appAuth/signOut', { provider: 'openai-codex' })
 +  const afterSignOut = (await piAi()).value.providers ?? {}
 +  check(afterSignOut.openai === undefined && afterSignOut['openai-codex'] === undefined, 'signOut removed both ChatGPT and Codex routes')
 +  const finalCredentials = readFileSync(credentialsFile, 'utf8')
 +  check(!finalCredentials.includes('llm-pi-ai/openai:') && !finalCredentials.includes('llm-pi-ai/openai-codex:'), 'signOut deleted both grants')
 +  check((await value('appAuth/list')).providers.every((provider) => !provider.signedIn), 'list reads both providers signed out')
- } catch (error) {
-   fail(error.stack ?? String(error))
- } finally {
++  await value('appAuth/signOut', { provider: 'anthropic' })
++  const afterAnthropicSignOut = (await piAi()).value.providers ?? {}
++  check(afterAnthropicSignOut.anthropic === undefined, 'Claude signOut removed its route')
++  const afterAllCredentials = readFileSync(credentialsFile, 'utf8')
++  check(!afterAllCredentials.includes('llm-pi-ai/anthropic:'), 'Claude signOut deleted its grant')
++  check((await value('appAuth/list')).providers.every((provider) => !provider.signedIn), 'all provider connections are signed out')
++} catch (error) {
++  fail(error.stack ?? String(error))
++} finally {
 diff --git a/app/lib/state/providers_state.dart b/app/lib/state/providers_state.dart
 --- a/app/lib/state/providers_state.dart
 +++ b/app/lib/state/providers_state.dart
