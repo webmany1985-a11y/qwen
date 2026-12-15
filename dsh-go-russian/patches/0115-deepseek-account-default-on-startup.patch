@@ -4,12 +4,12 @@ diff --git a/app/lib/state/account_api.dart b/app/lib/state/account_api.dart
 @@ -280,10 +280,23 @@ abstract interface class AccountApi {
    /// Whether running agents are using the account route (sign-out would cancel them).
    Future<bool> hasRunningAccountTasks();
-
+ 
 -  /// Saves the first available account model as the default when no API key is configured.
 +  /// Initializes the account model only when the default is absent or already DeepSeek.
    Future<void> initializeDefaultModel();
  }
-
+ 
 +/// Whether account startup may select a DeepSeek account model as the default.
 +///
 +/// Do not replace an unrelated provider selection or an explicit opt-out.
@@ -64,12 +64,15 @@ diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
        }
        return;
      }
-
+ 
 +    _defaultModelInitializationGeneration = null;
 +
      if (attempt != null && attempt.phase.isActive) {
 
-@@ -788,9 +791,11 @@ class AccountController extends Notifier<AccountState> {
+diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
+--- a/app/lib/state/account_state.dart
++++ b/app/lib/state/account_state.dart
+@@ -788,10 +790,11 @@ class AccountController extends Notifier<AccountState> {
 -  Future<void> _afterSignIn(AccountApi api, int generation) async {
 +  Future<void> _initializeDefaultModelOnce(AccountApi api, int generation) async {
 +    if (_defaultModelInitializationGeneration == generation) return;
@@ -100,7 +103,7 @@ diff --git a/app/test/account/account_state_test.dart b/app/test/account/account
        expect(api.calls, contains('getProfile'));
 +      expect(api.calls, contains('initializeDefaultModel'));
      });
-
+ 
 +    test('a pre-existing account initializes the default once per sign-in', () async {
 +      final api = FakeAccountApi(initial: signedInView());
 +      final c = _container(api: api);
