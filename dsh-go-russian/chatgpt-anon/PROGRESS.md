@@ -1425,3 +1425,9 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Smoke now uses four completed 8,000-word turns plus pending turn 5; performs pre-step and actual same-provider request switching; checks large-history compaction in both directions (`gpt-6 → auto`, `auto → gpt-6`); requires at least one summary event and validates all summary calls use 4,096 tokens, while the explicit gpt-6 override remains 1,024.
 - The previous run `49480507510` failed because its older one-turn fixture had no safe compactable range. The latest fixture addresses that exact boundary, confirmed against pinned `selectCompactableRange` source.
 - Queueing a fresh `[runtime-only]` run on this exact HEAD. Live probes and APK packaging remain excluded.
+
+
+## 2026-12-15 — Keep compaction smoke input within summary context
+
+- Reduced each of the four completed fixture turns from 8,000 to 5,000 words. With the pinned TokenMeter's observed estimate (~1.25 tokens/word), this puts the total history just above the 22,546 pressure threshold while the older range selected for summary remains within the 26,642 input budget (34,834 context − 8,192 completion reservation). This avoids testing a summary request whose own input would exceed the available context.
+- Commit: `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1`. Current run `49482084926` predates this adjustment; the next runtime-only run must use latest HEAD.
