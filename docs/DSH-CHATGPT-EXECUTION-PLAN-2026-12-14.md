@@ -566,3 +566,19 @@ The current ChatGPT Anonymous implementation phase is closed as **not ready / te
 **Next active project stage:** Account Runtime Gateway design/source audit, per the approved roadmap. This stage must preserve independent provider adapters and exact credential/entitlement/billing semantics; it must not fabricate access where no supported route exists.
 
 Full evidence and handoff: `docs/session-log/2026-12-15-chatgpt-anonymous-current-build-closeout.md`.
+
+# Owner priority override — 2026-12-15
+
+The owner explicitly superseded the next-stage handoff in this plan. Do not proceed to Account Runtime Gateway while the owner-directed ChatGPT Android-client replacement investigation is active.
+
+New active priority: build a DSH-owned Android client intended to replace the official ChatGPT Android app in the user experience, and determine whether OpenAI's Android-host backend route will accept DSH's genuine app identity and authorized credentials.
+
+This does not reopen or erase the historical closeout of the previous Anonymous build. It reopens the distinct Android-host candidate. The existing `/backend-anon/sentinel/chat-requirements` probe remains requirements-only and no-prompt; its previous physical-device response was not captured, so its status remains inconclusive.
+
+Do not impersonate the official ChatGPT package, forge Play Integrity/Sentinel evidence, rotate device identity after a refusal, or bypass login/challenge gates. If the server requires official-package attestation, record the exact response and seek a supported DSH enrollment/credential path. Do not claim that a User-Agent or package-name header alone establishes app identity.
+
+The immediate diagnostic source change and CI status are recorded in:
+- `dsh-go-russian/chatgpt-anon/PROGRESS.md`
+- `docs/session-log/2026-12-15-chatgpt-android-client-reassessment.md`
+
+The open-source Sign in with ChatGPT / Responses API route remains a distinct fallback candidate, not a silent replacement for the owner-requested Android backend route.
