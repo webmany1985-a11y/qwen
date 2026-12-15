@@ -3929,3 +3929,8 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Pinned DSH source at `deepseek-ai/deepseek-harness@66491b05` confirms `ProviderModelSpec.toJson()` writes `maxTokens`; `llm-pi-ai/catalog.ts` stores an explicit model entry maxTokens in `configuredMaxTokens`; `adapter.ts:modelInfo()` returns it as `defaultMaxTokens`. The compaction engine reserves `header.config.maxTokens ?? info.defaultMaxTokens ?? 0`. The new 8,192 model entry therefore changes the default reservation when no explicit request-level cap exists.
 - Explicit request-level `header.config.maxTokens=65536` still wins over adapter defaults. The smoke tests that case as a negative control. The reported archive is not attached in this conversation, so the raw event cannot yet show whether the 65,536 value was explicit or adapter-defaulted.
 - The 0.2.2-rc.1 compaction bundle is shipped as `lib/index.js` only. Patcher and runtime syntax check now use that entrypoint; smoke uses the real `BasicCompactionEngine`.
+
+
+## 2026-12-15 — Same-provider smoke refinement
+
+The Node runtime smoke now models the actual user transition within one provider: `custom-chatgpt-anonymous-dsh/gpt-6` ↔ `custom-chatgpt-anonymous-dsh/auto`. The large-history tests align the pending turn with turn 5 and pass the current model selection explicitly. Commit `776be0a80f9eebbf06bb8dc29a418658da889f07`. Run `49478878517` is executing on earlier SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`, so it does not contain this refinement; a final run on latest HEAD is still required.
