@@ -233,7 +233,7 @@ for (const model of ['gpt-6', 'auto']) {
   try {
     const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
     const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
-    await preStep(harness.ctx, owner, undefined);
+    await preStep(harness.ctx, owner, { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' });
     assert.equal(harness.destinationAdapter.calls.length, 1);
     assert.equal(harness.destinationAdapter.calls[0].maxTokens, 4096);
     assert.equal(session.snapshotEvents().filter((event) => event.type === 'compaction/summary').length, 1);
@@ -258,7 +258,7 @@ for (const model of ['gpt-6', 'auto']) {
   try {
     const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
     const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
-    await preStep(harness.ctx, owner, undefined);
+    await preStep(harness.ctx, owner, { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' });
     assert.equal(harness.destinationAdapter.calls.length, 1);
     assert.equal(harness.destinationAdapter.calls[0].maxTokens, 1024);
     console.log('EXPLICIT_ANON_MODEL_POLICY_REMAINS_AUTHORITATIVE_OK');
