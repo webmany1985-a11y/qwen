@@ -3904,3 +3904,13 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Попытка получить live job log до завершения вернула GitHub API 404 BlobNotFound; это ограничение выдачи логов для текущего активного job, не ошибка сборки. Проверка статуса выполняется через GitHub Actions job summaries.
 - Результат analyzer после удаления cast ещё не получен. Не объявлять CI зелёным до завершения run 49388863092.
 - APK packaging/build/upload не запрашивались; реальный Android-host requirements probe и установка на телефон не выполнялись.
+
+
+## 2026-12-15 — ChatGPT Anonymous local compaction budget
+
+- Report received: three `auto` switch failures at 09:06; `gpt-6` and `auto` both show 65,536 completion reservation versus 34,834 context window. No Android preflight or new server result was present in the reported archive. Archive bytes were not attached to this conversation; exact archive evidence remains unverified here.
+- Root mechanism confirmed in DSH source/package contracts: `ProviderModelSpec` supports a per-model `maxTokens`; Anonymous route registration had not supplied it. The pinned `dsh-compaction-basic@0.2.2-rc.1` defaults also use 65,536 headroom and summary cap, and model-switch preflight resolves both output reservation and headroom before proceeding.
+- Implementation: Anonymous `gpt-6` and `auto` now set DSH-local model `maxTokens=8192`; runtime build applies a target-scoped compaction policy `headroomTokens=4096`, summary `maxTokens=4096` only for `custom-chatgpt-anonymous-dsh[/numeric-suffix]` + `gpt-6|auto`. Explicit exact modelPolicies win; unrelated routes remain on defaults.
+- New regression coverage: Dart provider-spec assertions; Node package smoke covers 34,834 context / 8,192 completion reservation, 4,096 headroom and summary cap, explicit override precedence, and unaffected providers/models. Runtime recipe r16 and build identity hashing include the patcher and smoke test.
+- Commits: `25e089cd291e40c332d5e585563a64b87337a352`, `59cd8e3865ad7196cffc9d401c6124dc77414c16`, `4518fbbc64717d184f2abe84c04b85c384ddce3b`, `4aa55a02181bbc84aef22d66dfbbc0a981a64ae1`, `ecad5b0aa5311715f3dd1e70208adab5925312f2`, `4fe4d7ec38a79d1b39d5ca07b4fe86f4dd90a6f9`.
+- Status: implementation committed, CI pending. No new server probe or prompt; historical 403 not retried; no APK/device/settings actions.
