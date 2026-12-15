@@ -1390,3 +1390,9 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Latest source/test state before trigger: `1dc14df409879c94a59d3f051fcdebda107ca2e6`.
 - Runtime patcher itself passed in run 49478878517; GPT-6/Auto model-switch smoke and both negative controls passed. The only failure was the summary-cap harness calling `agent/pre-step` instead of the model-switch request hook. The two summary-cap checks now invoke `agent/request` with a large prior conversation and same-provider `gpt-6` → `auto`, so they exercise the exact user path and inspect 4,096/1,024 output caps.
 - Queueing a fresh `[runtime-only]` workflow on the corrected latest HEAD. Live ChatGPT probes and APK packaging remain disabled.
+
+
+## 2026-12-15 — Multi-turn compaction fixture refinement
+
+- After run `49480507510` started on SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc`, expanded the large-history smoke fixture from one very large turn to four completed turns of 8,000 words each, followed by pending turn 5. This guarantees a safe older-turn range exists for compaction while leaving a recent tail.
+- Commit: `514e235c0e9f05876ee34cec856a15619cc67191`. The current run does not include this refinement; the next runtime-only run on latest HEAD will.
