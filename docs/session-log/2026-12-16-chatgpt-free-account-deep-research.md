@@ -175,3 +175,28 @@ The web-host guarded-generation probe is deliberately fail-closed. It requires t
 ### Consequence for the requested goal
 
 Even if the Anonymous endpoint later returned a successful answer, it would prove anonymous service access only. It would not prove the user's ChatGPT Free account was authenticated, that Free-plan quota was consumed, or that the provider uses the user's account entitlement. Therefore this adapter cannot be marked as the requested ChatGPT Free Provider. Keep it separate as an experimental anonymous route, with no more same-condition live probes absent new evidence.
+
+
+## Addendum — installed Google Play APK inventory (2026-12-15T22:37:09Z)
+
+A read-only package inventory was completed through the existing phone channel. The official ChatGPT app is installed on the device from Google Play:
+
+- package: `com.openai.chatgpt`;
+- versionName: `1.2026.342`;
+- versionCode: `2634224`;
+- minSdk: 32; targetSdk: 37;
+- lastUpdateTime: `2026-12-14 17:02:20`;
+- installerPackageName reported by `dumpsys package`: `com.android.vending`;
+- firstInstallTime: `2026-11-22 12:15:15`.
+
+Installed APK set:
+- `base.apk`, reported size 101 MB, SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`;
+- `split_config.arm64_v8a.apk`, 20 MB, SHA-256 `8526de12520178643f33809d1127c2c8fe926146b13cf68ccdf89f61169e2e5a`;
+- `split_config.ru.apk`, 1.1 MB, SHA-256 `a94b255a22e93b5fd62e6ccd2d209a75720bf9a13ed3468d3e17f818d76354a9`;
+- `split_config.xhdpi.apk`, 386 KB, SHA-256 `2e8cc2b130f85c00c3b45515c1ee3de6d271ac8810bed6d62292aeb11002e5fd`.
+
+The package manager displayed an internal signature identifier `9d0cd2`; this is not a SHA-256 signing-certificate fingerprint and must not be compared to the App Links fingerprint. The device has `unzip`, but no `apksigner`, `aapt/aapt2`, `apktool` or `apkanalyzer` command was found. The attempted `cmd package get-install-source` command is unsupported on this Android build (`Unknown command: get-install-source`); the package dump's `installerPackageName=com.android.vending` is the available install-source evidence.
+
+A read-only transfer request for the original 101 MB `base.apk` failed with the exact channel limit: `Файл 101 МБ больше предела 25 МБ`. No APK was installed or modified. A separate xhdpi split export was reported successful by phone task `dsh-chatgpt-xhdpi-split-export-20261215t223546`; it is not the base APK and does not provide the app's DEX/manifest analysis.
+
+A second read-only task is queued to extract ZIP structure plus selected manifest/DEX strings without outputting token values: `dsh-chatgpt-apk-static-strings-20261216-0136`. A temporary chunked copy of the base APK would require creating files on device; that has not been done and is not authorized by the current read-only scope. Continue with the static string inventory while waiting for that result.
