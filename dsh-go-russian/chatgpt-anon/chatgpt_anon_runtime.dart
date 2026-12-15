@@ -18,6 +18,11 @@ import 'chatgpt_anon_protocol.dart';
 typedef ChatGptAnonClientFactory = ChatGptAnonClient Function();
 typedef ChatGptAnonPlatformCheck = bool Function();
 
+// DSH-local completion reservation for the Anonymous routes. The loopback
+// bridge does not forward max_tokens to the upstream Anonymous endpoint.
+const int _chatGptAnonDshCompletionReservation = 8192;
+const Set<String> _chatGptAnonModelsWithBoundedCompletion = {'gpt-6', 'auto'};
+
 /// Do not overwrite a valid owner-selected new-chat default after Anonymous
 /// has been initialized once. Reapply only for first setup or a stale selection.
 bool shouldPreserveChatGptAnonDefault({
@@ -226,6 +231,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           id: model.id,
           name: model.name == model.id ? null : model.name,
           contextWindow: model.contextWindow,
+          maxTokens: _chatGptAnonModelsWithBoundedCompletion.contains(model.id)
+              ? _chatGptAnonDshCompletionReservation
+              : null,
           input: const ['text'],
         ),
     ];
