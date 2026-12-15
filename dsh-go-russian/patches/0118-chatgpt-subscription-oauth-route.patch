@@ -1530,3 +1530,221 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
  } catch (error) {
    fail(error.stack ?? String(error))
  } finally {
+diff --git a/app/lib/state/providers_state.dart b/app/lib/state/providers_state.dart
+--- a/app/lib/state/providers_state.dart
++++ b/app/lib/state/providers_state.dart
+@@ -29,7 +29,7 @@
+ 
+ // ── Model ────────────────────────────────────────────────────────────────────
+ 
+-/// A route the subscription sign-in bridge declared (`openai-codex`,
++/// A route the subscription sign-in bridge declared (`openai`, `openai-codex`,
+ /// `anthropic`), authenticated by the stored grant, no key reference. Shown
+ /// with the subscriptions, not as a custom provider. A same-named route with
+ /// a key reference is an ordinary key-based provider.
+diff --git a/app/lib/ui/providers/model_context_page.dart b/app/lib/ui/providers/model_context_page.dart
+--- a/app/lib/ui/providers/model_context_page.dart
++++ b/app/lib/ui/providers/model_context_page.dart
+@@ -36,7 +36,7 @@
+ 
+   final Subscription subscription;
+ 
+-  /// The pi-ai route (`openai-codex`, `anthropic`).
++  /// The pi-ai route (`openai`, `openai-codex`, `anthropic`).
+   final String route;
+   final String modelId;
+   final String modelName;
+diff --git a/app/lib/ui/chat/widgets/notice_row.dart b/app/lib/ui/chat/widgets/notice_row.dart
+--- a/app/lib/ui/chat/widgets/notice_row.dart
++++ b/app/lib/ui/chat/widgets/notice_row.dart
+@@ -20,7 +20,7 @@
+   r'|no credential for provider route "([\w.-]+)"',
+ );
+ 
+-/// The subscription (ChatGPT, Claude) whose sign-in a turn [failure] says
++/// The subscription (ChatGPT, Codex, Claude) whose sign-in a turn [failure] says
+ /// has lapsed; null for any other failure.
+ Subscription? lapsedSubscription(LlmFailure? failure, [String text = '']) {
+   for (final source in [?failure?.message, text]) {
+diff --git a/app/test/providers/model_context_test.dart b/app/test/providers/model_context_test.dart
+--- a/app/test/providers/model_context_test.dart
++++ b/app/test/providers/model_context_test.dart
+@@ -22,7 +22,7 @@
+ const _catalog = ModelCatalog(
+   defaultSelection: null,
+   routableProviders: [],
+-  groups: [ProviderGroup('openai-codex', 'ChatGPT', _codexModels)],
++  groups: [ProviderGroup('openai-codex', 'Codex', _codexModels)],
+   failures: [],
+ );
+ 
+@@ -37,17 +37,17 @@
+     tester.view.physicalSize = const Size(780, 1800);
+     addTearDown(tester.view.reset);
+     final backend = FakeProviderBackend(
+-      profiles: [ProviderProfile(route: 'openai-codex', displayName: 'ChatGPT', modelOverrides: overrides)],
++      profiles: [ProviderProfile(route: 'openai-codex', displayName: 'Codex', modelOverrides: overrides)],
+     );
+     await tester.pumpWidget(
+       goldenApp(
+-        home: const SubscriptionPage(subscription: Subscription.chatgpt),
++        home: const SubscriptionPage(subscription: Subscription.codex),
+         brightness: Brightness.light,
+         overrides: [
+           ...providerOverrides(
+             backend,
+             subscriptions: FakeSubscriptionBackend(
+-              statuses: const [SubscriptionStatus(subscription: Subscription.chatgpt, signedIn: true)],
++              statuses: const [SubscriptionStatus(subscription: Subscription.codex, signedIn: true)],
+             ),
+           ),
+           modelCatalogProvider.overrideWith((ref) async => _catalog),
+diff --git a/app/test/providers/providers_golden_test.dart b/app/test/providers/providers_golden_test.dart
+--- a/app/test/providers/providers_golden_test.dart
++++ b/app/test/providers/providers_golden_test.dart
+@@ -216,34 +216,58 @@
+     );
+   }
+ 
+-  goldenBoth(
+-    'subscription_page',
+-    () => const SubscriptionPage(subscription: Subscription.chatgpt),
+-    overrides: () => [
++  testWidgets('ChatGPT and Codex subscription pages use distinct provider routes', (tester) async {
++    await tester.runAsync(loadGoldenFonts);
++    usePhoneSurface(tester);
++    final chatgptOverrides = [
+       ...providerOverrides(
+-        FakeProviderBackend(),
++        FakeProviderBackend(profiles: const [ProviderProfile(route: 'openai', displayName: 'ChatGPT')]),
+         subscriptions: FakeSubscriptionBackend(
+-          statuses: const [
+-            SubscriptionStatus(subscription: Subscription.chatgpt, signedIn: true, account: 'me@example.com'),
+-          ],
++          statuses: const [SubscriptionStatus(subscription: Subscription.chatgpt, signedIn: true, account: 'me@example.com')],
+         ),
+       ),
+-      modelCatalogProvider.overrideWith(
+-        (ref) async => const ModelCatalog(
+-          defaultSelection: null,
+-          routableProviders: ['openai-codex'],
+-          groups: [
+-            ProviderGroup('openai-codex', 'ChatGPT', [
+-              ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex'),
+-              ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex-mini', name: 'GPT-5.1 Codex Mini'),
+-              ModelInfo(provider: 'openai-codex', id: 'gpt-5.1', name: 'GPT-5.1'),
+-            ]),
+-          ],
+-          failures: [],
++      modelCatalogProvider.overrideWith((ref) async => const ModelCatalog(
++        defaultSelection: null,
++        routableProviders: ['openai'],
++        groups: [ProviderGroup('openai', 'ChatGPT', [ModelInfo(provider: 'openai', id: 'gpt-5.1', name: 'GPT-5.1')])],
++        failures: [],
++      )),
++    ];
++    await tester.pumpWidget(goldenApp(
++      home: const SubscriptionPage(subscription: Subscription.chatgpt),
++      brightness: Brightness.light,
++      overrides: chatgptOverrides,
++    ));
++    await settle(tester);
++    expect(find.text('ChatGPT'), findsWidgets);
++    expect(find.text('GPT-5.1'), findsOneWidget);
++    expect(find.text('Codex'), findsNothing);
++
++    final codexOverrides = [
++      ...providerOverrides(
++        FakeProviderBackend(profiles: const [ProviderProfile(route: 'openai-codex', displayName: 'Codex')]),
++        subscriptions: FakeSubscriptionBackend(
++          statuses: const [SubscriptionStatus(subscription: Subscription.codex, signedIn: true, account: 'codex@example.com')],
+         ),
+       ),
+-    ],
+-  );
++      modelCatalogProvider.overrideWith((ref) async => const ModelCatalog(
++        defaultSelection: null,
++        routableProviders: ['openai-codex'],
++        groups: [ProviderGroup('openai-codex', 'Codex', [ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex')])],
++        failures: [],
++      )),
++    ];
++    await tester.pumpWidget(goldenApp(
++      home: const SubscriptionPage(subscription: Subscription.codex),
++      brightness: Brightness.light,
++      overrides: codexOverrides,
++    ));
++    await settle(tester);
++    expect(find.text('Codex'), findsWidgets);
++    expect(find.text('GPT-5.1 Codex'), findsOneWidget);
++    expect(find.text('ChatGPT'), findsNothing);
++    expect(tester.takeException(), isNull);
++  });
+ 
+   // The catalog couldn't be read: the error with 「重试」, not 「暂无模型」 (D5).
+   goldenBoth(
+diff --git a/app/test/integration/wiring_test.dart b/app/test/integration/wiring_test.dart
+--- a/app/test/integration/wiring_test.dart
++++ b/app/test/integration/wiring_test.dart
+@@ -2,7 +2,7 @@
+ // conversations into one row and offers one 「分享」; the session detail bar
+ // has the terminal key (mirroring back);
+ // a subagent tool row opens that child; a one-shot child gets the read-only
+-// bar instead of the composer; a lapsed ChatGPT / Claude sign-in reads as such
++// bar instead of the composer; a lapsed ChatGPT / Codex / Claude sign-in reads as such
+ // with 「重新登录」; delivered files have one 「分享」 (the share panel); the
+ // empty chat names its workspace. Goldens in light and
+ // dark:
+@@ -141,7 +141,8 @@
+ 
+   group('wording and parsing', () {
+     test('a lapsed subscription is recognised by provider', () {
+-      expect(lapsedSubscription(_lapsed('openai-codex').failure), Subscription.chatgpt);
++      expect(lapsedSubscription(_lapsed('openai').failure), Subscription.chatgpt);
++      expect(lapsedSubscription(_lapsed('openai-codex').failure), Subscription.codex);
+       expect(lapsedSubscription(_lapsed('anthropic').failure), Subscription.claude);
+       expect(
+         lapsedSubscription(
+@@ -163,7 +164,7 @@
+             code: 'MISSING_CREDENTIAL',
+           ),
+         ),
+-        Subscription.chatgpt,
++        Subscription.codex,
+       );
+       // Other providers' OAuth and ordinary failures are not a sign-in.
+       expect(lapsedSubscription(_lapsed('github-copilot').failure), isNull);
+@@ -321,12 +322,23 @@
+       expect(tester.getCenter(chip.first).dx, moreOrLessEquals(width / 2, epsilon: 0.5));
+     });
+ 
++
++    testWidgets('a lapsed Codex sign-in offers the Codex account action', (tester) async {
++      usePhoneView(tester);
++      await tester.pumpWidget(
++        testApp(Scaffold(body: Center(child: NoticeRow(item: _lapsed('openai'))))),
++      );
++      await tester.pump();
++      expect(find.text('Codex 登录已失效'), findsOneWidget);
++      expect(find.text('重新登录'), findsOneWidget);
++    });
++
+     testWidgets('a lapsed sign-in says so and offers 重新登录', (tester) async {
+       usePhoneView(tester);
+       await tester.pumpWidget(
+         testApp(
+           Scaffold(
+-            body: Center(child: NoticeRow(item: _lapsed('openai-codex'))),
++            body: Center(child: NoticeRow(item: _lapsed('openai'))),
+           ),
+         ),
+       );
+@@ -433,7 +445,7 @@
+                 child: Column(
+                   mainAxisAlignment: MainAxisAlignment.center,
+                   children: [
+-                    NoticeRow(item: _lapsed('openai-codex')),
++                    NoticeRow(item: _lapsed('openai')),
+                     NoticeRow(item: _lapsed('anthropic')),
+                   ],
+                 ),
