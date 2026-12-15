@@ -48,6 +48,7 @@ test('does not forward session or purpose metadata to remote, unrelated or diffe
     request('http://127.0.0.1:43123/v2', 'session-1', 'compaction'),
     request('http://localhost:43123/v1', 'session-1', 'compaction'),
     request('http://127.0.0.1:43123/v1', 'session-1', 'compaction', 'other-local-provider'),
+    request('http://127.0.0.1:43123/v1', 'session-1', 'other-auxiliary-purpose'),
   ];
   for (const candidate of cases) {
     const headers = new Headers();

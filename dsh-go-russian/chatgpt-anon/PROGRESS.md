@@ -1481,3 +1481,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Corrected the new Dart SSE fixture escaping so test streams contain real event delimiters; added assertions that service-only compaction preserves prior user-generation status and does not mark a service-only session as a user generation.
 - The compaction isolation implementation is now present across the local request-purpose header, bridge service-request handling, durable checkpoint fingerprint/reset, runtime revision r17, and regression tests.
 - Triggering full `[runtime-only]` validation on the completed source state. The preceding attempt `49486758909` was blocked by Maven Central HTTP 429 before the runtime smoke; this new run must be checked against its exact HEAD SHA.
+
+
+## 2026-12-15T07:46:00Z — Allow tool-schema replay for compaction without tool execution
+
+- Exact pinned compaction region builder copies the last request header's tool schemas into SummarizationInput when present; summarizeWithLlm then sends them with purpose=compaction. The Anonymous bridge previously rejected every non-empty tools list before it even read the purpose header, so a tool-enabled conversation could not be compacted.
+- Moved request-purpose validation ahead of tool validation. The bridge now ignores tool schemas and tool_choice only for purpose=compaction; ordinary Anonymous requests still reject function tools. The bridge never dispatches these schemas to the upstream client.
+- Added a runtime regression fixture with a function tool schema and tool_choice=auto on a compaction request; it asserts the service call succeeds and no tool schema reaches the upstream conversation request.
+- Also made the header hook fail closed for unknown auxiliary purposes: only ordinary requests and purpose=compaction may carry the DSH session id; other auxiliary calls do not share the user cursor.
+- Local Node header suite: 4 passed, 0 failed. Dart regression verification awaits runtime-only CI.

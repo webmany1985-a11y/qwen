@@ -6,6 +6,7 @@ export function contributeChatGptAnonSessionHeader(request, headers, next) {
   // This hook sees every pi-ai provider. Never leak DSH session metadata to
   // another local OpenAI-compatible provider that happens to use loopback.
   if (request?.provider !== CHATGPT_ANON_PROVIDER_ID) return next();
+  if (request?.purpose !== undefined && request.purpose !== 'compaction') return next();
 
   let endpoint;
   try {

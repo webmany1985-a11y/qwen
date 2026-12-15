@@ -667,9 +667,21 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});
       return;
     }
+    final requestPurpose = request.headers.value('x-dsh-request-purpose');
+    if (requestPurpose != null && requestPurpose != 'compaction') {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'Unsupported DSH request purpose.'},
+      });
+      return;
+    }
+    final isCompactionRequest = requestPurpose == 'compaction';
     final tools = body['tools'];
     final toolChoice = body['tool_choice'];
-    if ((tools is List && tools.isNotEmpty) || (toolChoice != null && toolChoice != 'none') ||
+    // The DSH compaction backend replays tool schemas for prefix-cache alignment,
+    // but its final instruction forbids tool calls. Ignore those declarations
+    // only for this service request; ordinary Anonymous requests still reject tools.
+    if ((!isCompactionRequest &&
+          ((tools is List && tools.isNotEmpty) || (toolChoice != null && toolChoice != 'none'))) ||
         (responseFormat != null && !(responseFormat is Map && responseFormat['type'] == 'json_object'))) {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': 'ChatGPT anonymous bridge supports text prompts only; function tools and this response_format are not supported.'}});
       return;
@@ -722,14 +734,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
 
     final rawSessionId = request.headers.value('x-deepseek-harness-session-id');
-    final requestPurpose = request.headers.value('x-dsh-request-purpose');
-    if (requestPurpose != null && requestPurpose != 'compaction') {
-      await _sendJson(response, HttpStatus.badRequest, {
-        'error': {'message': 'Unsupported DSH request purpose.'},
-      });
-      return;
-    }
-    final isCompactionRequest = requestPurpose == 'compaction';
     final session = _sessionFor(rawSessionId);
     if (isCompactionRequest && session == null) {
       await _sendJson(response, HttpStatus.badRequest, {

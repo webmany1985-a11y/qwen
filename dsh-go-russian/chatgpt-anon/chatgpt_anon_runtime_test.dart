@@ -1848,6 +1848,16 @@ void main() {
         body: jsonEncode({
           'model': 'auto',
           'stream': true,
+          'tools': [
+            {
+              'type': 'function',
+              'function': {
+                'name': 'unused_tool',
+                'parameters': {'type': 'object'},
+              },
+            },
+          ],
+          'tool_choice': 'auto',
           'messages': [
             {'role': 'user', 'content': 'Original user question'},
             {'role': 'assistant', 'content': 'Original user answer'},
@@ -1860,6 +1870,7 @@ void main() {
       expect(first.runtime.hasSuccessfulTurn, isTrue);
       expect(firstRequests, hasLength(2));
       expect(firstRequests[1].containsKey('conversation_id'), isFalse);
+      expect(firstRequests[1].containsKey('tools'), isFalse);
       final servicePrompt = (firstRequests[1]['messages'] as List)
           .single['content']['parts'].single as String;
       expect(servicePrompt, contains('Original user question'));
