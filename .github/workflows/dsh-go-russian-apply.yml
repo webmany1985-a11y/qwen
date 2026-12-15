@@ -175,6 +175,12 @@ jobs:
           print(f"PATCH_0046_STRICT_HUNKS_OK={changed}")
           PY
             else
+              if [ "$number" = "0118" ]; then
+                smoke="$GITHUB_WORKSPACE/upstream/app/tool/engine_auth/smoke-real-dsh.mjs"
+                echo "PATCH_0118_SMOKE_PREIMAGE"
+                grep -nE 'ChatGPT 1455|openai-codex.*ChatGPT|ChatGPT models' "$smoke" || true
+                sed -n '160,190p' "$smoke"
+              fi
               git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
               git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
             fi
