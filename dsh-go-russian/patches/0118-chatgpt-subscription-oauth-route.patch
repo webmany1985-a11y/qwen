@@ -414,16 +414,17 @@ new file mode 100644
 +    },
 +    async modify(providerId, mutate) {
 +      if (providerId !== OPENAI_PROVIDER) throw new Error(`Unsupported provider credential: ${providerId}`)
-+      const stored = await credentials.modifyRecord(recordKeyFor(providerId), async (current) => {
++      let updated
++      await credentials.modifyRecord(recordKeyFor(providerId), async (current) => {
 +        if (current?.kind === 'api-key') {
 +          throw Object.assign(new Error('An API-key credential already occupies llm-pi-ai/openai; refusing to overwrite it'), {
 +            code: 'APP_AUTH_CREDENTIAL_CONFLICT',
 +          })
 +        }
-+        const next = await mutate(toPiCredential(current))
-+        return next === undefined ? undefined : toRecord(next)
++        updated = await mutate(toPiCredential(current))
++        return updated === undefined ? undefined : toRecord(updated)
 +      })
-+      return toPiCredential(stored)
++      return updated
 +    },
 +    async delete(providerId) {
 +      if (providerId !== OPENAI_PROVIDER) return
@@ -443,7 +444,6 @@ new file mode 100644
 +    return models.login(OPENAI_PROVIDER, 'oauth', interaction, options)
 +  }
 +}
-+
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
@@ -1319,7 +1319,7 @@ diff --git a/app/tool/engine_auth/openai-subscription.test.mjs b/app/tool/engine
 new file mode 100644
 --- /dev/null
 +++ b/app/tool/engine_auth/openai-subscription.test.mjs
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,116 @@
 +import assert from 'node:assert/strict'
 +import { createRequire } from 'node:module'
 +import { join } from 'node:path'
@@ -1338,7 +1338,7 @@ new file mode 100644
 +  async modifyRecord(key, mutate) {
 +    const next = await mutate(this.records.get(key))
 +    if (next !== undefined) this.records.set(key, next)
-+    return this.records.get(key)
++    return undefined
 +  }
 +
 +  async deleteRecord(key) {
@@ -1419,7 +1419,7 @@ new file mode 100644
 +    assert.equal(auth.searchParams.get('redirect_uri'), 'http://127.0.0.1:1455/auth/callback')
 +    assert.ok(scopes.includes('chatgpt.tokens.use.direct'))
 +    assert.ok(scopes.includes('resource.invoke'))
-+    assert.match(tokenRequest.url, /^https:\\/\\/auth\\.openai\\.com\\/api\\/accounts\\/oauth\\/token$/)
++    assert.equal(tokenRequest.url, 'https://auth.openai.com/api/accounts/oauth/token')
 +    assert.match(tokenRequest.body, /grant_type=authorization_code/)
 +    assert.match(tokenRequest.body, /client_id=issued-client-id/)
 +    assert.equal(credential.type, 'oauth')
@@ -1436,7 +1436,6 @@ new file mode 100644
 +    globalThis.fetch = originalFetch
 +  }
 +})
-+
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
