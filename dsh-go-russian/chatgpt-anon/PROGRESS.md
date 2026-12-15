@@ -1402,3 +1402,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 
 - Refined summary-cap smoke assertions: require at least one real summarizer call and at least one durable `compaction/summary` event; assert every call uses the expected cap (4,096 default or 1,024 explicit override). This avoids assuming the engine will always need exactly one compaction retry for the selected history size.
 - Commit: `b5afdebf44072517ffebbb119541322bd8e49d1f`. Run `49480507510` started before this commit and does not include it; final runtime-only validation must use the latest branch HEAD.
+
+
+## 2026-12-15 — Verify summary policy for both model IDs
+
+- Extended the default summary-cap smoke to run large-history model switches in both directions: `gpt-6 → auto` and `auto → gpt-6`. Both paths must invoke the summarizer, emit a `compaction/summary` event, and keep every summary call at 4,096 tokens. The explicit `gpt-6` model-policy override remains separately tested at 1,024.
+- Commit: `d7495b219e79fa16877efa1a95fc342527107098`. Current run `49480507510` started before this commit; next run must use latest HEAD.
+- Failed edit attempt: initial replacement searched for a non-existent `const defaultSummaryHarness` anchor; no file was changed by that attempt. Re-read the exact block and successfully replaced it using the existing comment boundary.
