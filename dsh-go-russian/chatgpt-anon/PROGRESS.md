@@ -1396,3 +1396,9 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 
 - After run `49480507510` started on SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc`, expanded the large-history smoke fixture from one very large turn to four completed turns of 8,000 words each, followed by pending turn 5. This guarantees a safe older-turn range exists for compaction while leaving a recent tail.
 - Commit: `514e235c0e9f05876ee34cec856a15619cc67191`. The current run does not include this refinement; the next runtime-only run on latest HEAD will.
+
+
+## 2026-12-15 — Compaction smoke retry-tolerant assertions
+
+- Refined summary-cap smoke assertions: require at least one real summarizer call and at least one durable `compaction/summary` event; assert every call uses the expected cap (4,096 default or 1,024 explicit override). This avoids assuming the engine will always need exactly one compaction retry for the selected history size.
+- Commit: `b5afdebf44072517ffebbb119541322bd8e49d1f`. Run `49480507510` started before this commit and does not include it; final runtime-only validation must use the latest branch HEAD.
