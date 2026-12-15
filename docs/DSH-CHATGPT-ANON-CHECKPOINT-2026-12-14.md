@@ -731,3 +731,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 **Relevant commits:** `25e089cd291e40c332d5e585563a64b87337a352`, `59cd8e3865ad7196cffc9d401c6124dc77414c16`, `4518fbbc64717d184f2abe84c04b85c384ddce3b`, `4aa55a02181bbc84aef22d66dfbbc0a981a64ae1`, `ecad5b0aa5311715f3dd1e70208adab5925312f2`, `4fe4d7ec38a79d1b39d5ca07b4fe86f4dd90a6f9`.
 
 **Next:** run runtime-only CI and inspect the exact workflow logs. Do not retry the historical 403 or send a prompt as part of this local budget fix. No Android preflight, APK build/install, or device-setting changes have been performed.
+
+
+## Correction 2026-12-15 — shipped compaction bundle
+
+The first patcher draft targeted `lib/config.js`; inspection of the exact pinned `0.2.2-rc.1` package showed only `lib/index.js` is shipped. This was corrected before any runtime CI run. The patcher and syntax check now target bundled `lib/index.js`. The smoke now exercises the real `BasicCompactionEngine` for GPT-6/Auto switching, 65,536 reservation failure, unrelated-provider isolation, default 4,096 summary cap, and explicit model-policy cap. The next runtime-only CI run is the first validation of this corrected package patch.
+
+Prior run `49388863092` (SHA `168ddfca2a6921d1f3ac6c0fd91d56e5345828b`) completed successfully, including ARM64 runtime build and host auth smoke, but predates this budget change; Android live probes and APK packaging were skipped.
