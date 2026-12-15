@@ -1026,3 +1026,195 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(find.byType(SubscriptionPage), findsNothing);
      });
    });
+
+diff --git a/app/lib/ui/chat/usage_sheet.dart b/app/lib/ui/chat/usage_sheet.dart
+--- a/app/lib/ui/chat/usage_sheet.dart
++++ b/app/lib/ui/chat/usage_sheet.dart
+@@ -281,7 +281,7 @@
+       crossAxisAlignment: CrossAxisAlignment.stretch,
+       children: [
+         SheetSectionLabel(
+-          '${subscription == Subscription.chatgpt ? 'Codex' : subscriptionLabel(subscription)} · ${l10n.activityQuotaTitle}',
++          '${subscriptionLabel(subscription)} · ${l10n.activityQuotaTitle}',
+           inset: margin.left,
+         ),
+         body,
+
+diff --git a/app/test/chat/subscription_usage_state_test.dart b/app/test/chat/subscription_usage_state_test.dart
+--- a/app/test/chat/subscription_usage_state_test.dart
++++ b/app/test/chat/subscription_usage_state_test.dart
+@@ -6,9 +6,11 @@
+ import 'package:flutter_test/flutter_test.dart';
+ 
+ class _QuotaCarrier extends DshCarrier {
+-  _QuotaCarrier(this.percent);
++  _QuotaCarrier(this.percent, {this.provider = 'openai-codex', this.status = 'ok'});
+ 
+   final double percent;
++  final String provider;
++  final String status;
+   int calls = 0;
+ 
+   @override
+@@ -20,14 +22,14 @@
+   @override
+   Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) async {
+     expect(endpoint, 'appAuth/usage');
+-    expect(args, {'provider': 'openai-codex'});
++    expect(args, {'provider': provider});
+     calls++;
+     return RpcOk({
+-      'provider': 'openai-codex',
+-      'status': 'ok',
+-      'windows': [
++      'provider': provider,
++      'status': status,
++      'windows': status == 'ok' ? [
+         {'id': 'primary', 'usedPercent': percent},
+-      ],
++      ] : [],
+     });
+   }
+ 
+@@ -46,7 +48,7 @@
+     final second = HostConnection(client: DshClient.withCarrier(secondCarrier), isLocal: false);
+     AsyncValue<HostConnection?> active = AsyncData(first);
+     final container = ProviderContainer(overrides: [activeConnectionProvider.overrideWith((ref) => active)]);
+-    final provider = subscriptionUsageProvider(Subscription.chatgpt);
++    final provider = subscriptionUsageProvider(Subscription.codex);
+     final subscription = container.listen(provider, (_, _) {});
+     addTearDown(() async {
+       subscription.close();
+@@ -82,5 +84,23 @@
+     expect((await container.read(provider.future))!.windows.single.usedPercent, 10);
+     expect(secondCarrier.calls, 2);
+   });
++
++  test('ChatGPT direct subscription quota is not attributed to Codex', () async {
++    final carrier = _QuotaCarrier(0, provider: 'openai', status: 'unsupported');
++    final connection = HostConnection(client: DshClient.withCarrier(carrier), isLocal: true);
++    final container = ProviderContainer(overrides: [
++      activeConnectionProvider.overrideWith((ref) => AsyncData(connection)),
++    ]);
++    final provider = subscriptionUsageProvider(Subscription.chatgpt);
++    final subscription = container.listen(provider, (_, _) {});
++    addTearDown(() async {
++      subscription.close();
++      container.dispose();
++      await connection.client.close();
++    });
++    final result = await container.read(provider.future);
++    expect(result?.status, SubscriptionUsageStatus.unsupported);
++    expect(carrier.calls, 1);
++  });
+ }
+ 
+
+diff --git a/app/test/chat/subscription_usage_sheet_test.dart b/app/test/chat/subscription_usage_sheet_test.dart
+--- a/app/test/chat/subscription_usage_sheet_test.dart
++++ b/app/test/chat/subscription_usage_sheet_test.dart
+@@ -11,9 +11,9 @@
+ 
+ import 'support/harness.dart';
+ 
+-const _subscription = Subscription.chatgpt;
++const _subscription = Subscription.codex;
+ const _model = ModelSelection(provider: 'openai-codex', model: 'test-model');
+-const _profile = ProviderProfile(route: 'openai-codex', displayName: 'ChatGPT');
++const _profile = ProviderProfile(route: 'openai-codex', displayName: 'Codex');
+ const _usage = SubscriptionUsage(
+   status: SubscriptionUsageStatus.ok,
+   windows: [
+@@ -65,7 +65,7 @@
+         overrides: [
+           sessionUsageProvider.overrideWith2((id) => FakeUsage(id, SessionUsage.empty)),
+           balanceProvider.overrideWith(_FakeBalanceController.new),
+-          for (final subscription in [Subscription.chatgptOfficial, Subscription.chatgpt]) ...[
++          for (final subscription in [Subscription.chatgptOfficial, Subscription.chatgpt, Subscription.codex]) ...[
+             subscriptionProfileProvider(subscription).overrideWith((ref) async {
+               profileReads++;
+               return ProviderProfile(route: subscription.wire);
+
+diff --git a/app/test/providers/subscription_error_test.dart b/app/test/providers/subscription_error_test.dart
+--- a/app/test/providers/subscription_error_test.dart
++++ b/app/test/providers/subscription_error_test.dart
+@@ -13,13 +13,13 @@
+ import '../shell/golden_harness.dart' show goldenApp, loadGoldenFonts;
+ import 'support.dart';
+ 
+-const _codex = ProviderGroup('openai-codex', 'ChatGPT', [
+-  ModelInfo(provider: 'openai-codex', id: 'gpt-5.1-codex', name: 'GPT-5.1 Codex'),
+-  ModelInfo(provider: 'openai-codex', id: 'gpt-5.1', name: 'GPT-5.1'),
++const _chatgpt = ProviderGroup('openai', 'ChatGPT', [
++  ModelInfo(provider: 'openai', id: 'gpt-5.1-codex', name: 'GPT-5.1'),
++  ModelInfo(provider: 'openai', id: 'gpt-5.1', name: 'GPT-5.1'),
+ ]);
+ 
+ ModelCatalog _catalog({
+-  List<ProviderGroup> groups = const [_codex],
++  List<ProviderGroup> groups = const [_chatgpt],
+   List<({String provider, String name, String message})> failures = const [],
+ }) => ModelCatalog(defaultSelection: null, routableProviders: const [], groups: groups, failures: failures);
+ 
+@@ -82,7 +82,7 @@
+     await settle(tester);
+     expect(reads(), 2);
+     expect(failed, findsNothing);
+-    expect(find.text('GPT-5.1 Codex'), findsOneWidget);
++    expect(find.text('GPT-5.1'), findsOneWidget);
+     expect(find.text('模型 · 2'), findsOneWidget);
+   });
+ 
+@@ -98,7 +98,7 @@
+     await pumpPage(tester, [
+       _catalog(
+         groups: const [],
+-        failures: const [(provider: 'openai-codex', name: 'ChatGPT', message: 'token expired')],
++        failures: const [(provider: 'openai', name: 'ChatGPT', message: 'token expired')],
+       ),
+     ]);
+     expect(noModels, findsNothing);
+@@ -114,7 +114,7 @@
+     container.invalidate(modelCatalogProvider);
+     await settle(tester);
+     expect(container.read(modelCatalogProvider).hasError, isTrue);
+-    expect(find.text('GPT-5.1 Codex'), findsOneWidget);
++    expect(find.text('GPT-5.1'), findsOneWidget);
+     expect(find.text('模型 · 2 · ${appL10n.readListFailed}'), findsOneWidget);
+   });
+ 
+
+diff --git a/app/test/providers/subscription_ack_window_test.dart b/app/test/providers/subscription_ack_window_test.dart
+--- a/app/test/providers/subscription_ack_window_test.dart
++++ b/app/test/providers/subscription_ack_window_test.dart
+@@ -132,7 +132,7 @@
+         await settle(tester);
+         await tester.tap(find.text('open'));
+         await settle(tester);
+-        expect(bridge.calls.where((call) => call.startsWith('begin:')), ['begin:openai-codex']);
++        expect(bridge.calls.where((call) => call.startsWith('begin:')), ['begin:openai']);
+         expect(bridge.calls.where((call) => call.startsWith('poll:')), ['poll:att-1']);
+         expect(find.byType(TextField), findsOneWidget);
+         await tester.enterText(find.byType(TextField), '  first-code#state  ');
+
+diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/providers/subscription_copy_retry_test.dart
+--- a/app/test/providers/subscription_copy_retry_test.dart
++++ b/app/test/providers/subscription_copy_retry_test.dart
+@@ -120,7 +120,7 @@
+         await tester.tap(find.text('open'));
+         routeOpened = true;
+         await settle(tester);
+-        expect(backend.calls.where((c) => c.startsWith('begin:')), ['begin:openai-codex']);
++        expect(backend.calls.where((c) => c.startsWith('begin:')), ['begin:openai']);
+         expect(backend.calls.where((c) => c.startsWith('poll:')), ['poll:att-1']);
+         expect(browser.opened, [Uri.parse(_a)]);
+         expect(
+@@ -155,7 +155,7 @@
+         await tester.tap(retry);
+         await tester.pump();
+         await tester.pump(const Duration(milliseconds: 400));
+-        expect(backend.calls.where((c) => c.startsWith('begin:')), ['begin:openai-codex', 'begin:openai-codex']);
++        expect(backend.calls.where((c) => c.startsWith('begin:')), ['begin:openai', 'begin:openai']);
+         expect(backend.calls.where((c) => c.startsWith('poll:')), ['poll:att-1', 'poll:att-1', 'poll:att-2']);
+         expect(browser.opened, [Uri.parse(_a), Uri.parse(_b)]);
+         expect(find.byKey(const ValueKey('failed')), findsNothing);
