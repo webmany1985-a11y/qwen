@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -2,22 +2,22 @@
+@@ -2,14 +2,13 @@
  //
  // dsh-app auth bridge: the state machine behind the `appAuth` Remote service.
  //
@@ -19,12 +19,11 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +// that flow requires a stable installation UUID. This app bridge supplies a
 +// DSH-home UUID and invokes the same Pi AI provider login through its credential
 +// store. Codex remains a distinct route; it is never labelled as ChatGPT.
-+// The bridge also exposes the existing provider flows through a polled state
-+// machine:
++// The bridge also exposes existing provider flows through a polled state machine:
  //
  //   begin → starting → open | device | prompt → done | failed | cancelled
  //                       (answer() replies to a pending paste prompt)
-@@ -30,20 +30,20 @@
+@@ -22,12 +21,19 @@
  // tests drive it with a fake context.
  
  import { randomUUID } from 'node:crypto'
@@ -45,7 +44,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
      // pi-ai's Codex login listens on this fixed port only; when it cannot bind
      // it, the login continues with the pasted redirect URL alone.
      callbackPort: 1455,
-@@ -87,8 +87,8 @@
+@@ -71,6 +77,8 @@
    badPaste: '粘贴的内容不对，再试一次',
    unavailable: '引擎暂时不能登录，重启引擎后再试',
    busy: '上一次登录还没结束，稍后再试',
@@ -54,7 +53,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    generic: '授权没有完成，再试一次',
    expired: '这次登录已失效，请重新开始',
    signOut: '退出登录没有完成，再试一次',
-@@ -115,34 +115,34 @@
+@@ -97,6 +105,34 @@
  
  export const recordKeyFor = (provider) => `${RECORD_SCOPE}/${provider}`
  
@@ -75,7 +74,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +  }
 +  const generated = randomUUID()
 +  try {
-+    await writeFile(path, `${generated}\\n`, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
++    await writeFile(path, generated + '\\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 })
 +    return generated
 +  } catch (error) {
 +    // Two engine starts can race on first use; the winner's UUID is canonical.
@@ -89,7 +88,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
  /** Whether a TCP port can be bound right now (pi-ai binds it a moment later). */
  export function portIsFree(port, host = process.env.PI_OAUTH_CALLBACK_HOST || '127.0.0.1') {
    return new Promise((resolve) => {
-@@ -182,9 +182,9 @@
+@@ -136,7 +172,9 @@
    const codes = chain.map((e) => (typeof e?.code === 'string' ? e.code : '')).filter(Boolean)
    const text = chain.map((e) => (e instanceof Error ? `${e.name} ${e.message}` : String(e))).join(' | ')
    if (codes.some((c) => c === 'NO_FLOW' || c === 'UNKNOWN_METHOD' || c === 'NO_CREDENTIAL_STORE')) return ERRORS.unavailable
@@ -99,7 +98,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    if (/authorization failed/i.test(text)) return ERRORS.denied
    if (/state mismatch|missing authorization code/i.test(text)) return ERRORS.badPaste
    const network = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENETUNREACH', 'EHOSTUNREACH']
-@@ -210,8 +210,8 @@
+@@ -162,7 +200,7 @@
   * claims carry the email and plan; a Claude token is opaque.
   */
  export function accountOf(provider, payload) {
@@ -108,7 +107,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    const claims = jwtClaims(payload.access)
    if (!claims) return undefined
    const profile = claims['https://api.openai.com/profile']
-@@ -290,8 +290,8 @@
+@@ -241,6 +279,8 @@
    #settingsNs
    #fetch
    #siwc
@@ -117,7 +116,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    #usageFlight = new Map()
    #usageLast = new Map()
    #attempts = new Map()
-@@ -309,8 +309,8 @@
+@@ -258,6 +298,8 @@
      settingsNs = SETTINGS_NS,
      fetch = globalThis.fetch,
      siwc = () => undefined,
@@ -126,7 +125,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    }) {
      this.#get = get
      this.#log = log
-@@ -321,8 +321,8 @@
+@@ -268,6 +310,8 @@
      this.#settingsNs = settingsNs
      this.#fetch = fetch
      this.#siwc = siwc
@@ -135,7 +134,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    }
  
    // ── Remote methods ──────────────────────────────────────────────────────
-@@ -336,8 +336,8 @@
+@@ -281,7 +325,7 @@
     */
    async usage(provider) {
      const spec = this.#spec(provider)
@@ -144,7 +143,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
      const result = (status, reason) => ({ provider, status, windows: [], ...(reason ? { reason } : {}) })
      try {
        const credentials = this.#get('credentials')
-@@ -486,20 +486,20 @@
+@@ -430,13 +474,17 @@
        throw new this.#RemoteError('app-auth/unknown-provider', '不支持这个登录方式', {})
      }
      this.#prune()
@@ -165,7 +164,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
      const attempt = new Attempt(randomUUID(), provider)
      this.#attempts.set(attempt.id, attempt)
      this.#liveByProvider.set(provider, attempt)
-@@ -508,8 +508,8 @@
+@@ -445,7 +493,7 @@
        this.#abort(attempt)
      }, this.#ttlMs)
      attempt.timer.unref?.()
@@ -174,7 +173,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
      return { attemptId: attempt.id }
    }
  
-@@ -612,11 +612,11 @@
+@@ -548,6 +596,11 @@
      if (spec.siwc) return this.#runSiwc(attempt, spec.siwc, newAccount)
      const key = recordKeyFor(provider)
      try {
@@ -186,7 +185,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
        const authorization = this.#get('authorization')
        if (authorization?.describe?.(key) === undefined) {
          throw Object.assign(new Error(`no authorization flow for ${key}`), { code: 'NO_FLOW' })
-@@ -659,50 +659,50 @@
+@@ -590,6 +643,51 @@
      }
    }
  
@@ -221,7 +220,8 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +      },
 +      options: { getDeviceId: () => deviceId, agentName: 'DSH' },
 +    })
-+    if (attempt.controller.signal.aborted) throw new Error('ChatGPT login cancelled before commit')
++    // Pi AI commits through CredentialStore.modify(). A late cancel cannot undo
++    // a grant that has already committed; trust the durable record as authority.
 +    const stored = await credentials.readRecord(recordKeyFor('openai'))
 +    if (stored?.kind !== 'grant' || stored.payload?.type !== 'oauth') {
 +      throw new Error('ChatGPT OAuth returned without persisting an OpenAI grant')
@@ -237,7 +237,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
    async #runSiwc(attempt, siwc, newAccount) {
      try {
        await siwc.oauth.signIn({
-@@ -781,9 +781,9 @@
+@@ -668,7 +766,8 @@
        attempt.controller.signal.addEventListener('abort', withdraw, { once: true })
        attempt.pending = pending
        attempt.placeholder = typeof prompt?.placeholder === 'string' ? prompt.placeholder : undefined
@@ -247,7 +247,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
        else attempt.set('prompt', COPY.prompt)
      })
    }
-@@ -846,19 +846,19 @@
+@@ -731,7 +830,18 @@
    /** Declares `providers.<id>` (catalog route: only a display name) unless some route already exists. */
    async #ensureRoute(provider) {
      const { settings, section } = this.#section()
@@ -271,7 +271,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
 --- a/app/assets/engine/auth/index.mjs
 +++ b/app/assets/engine/auth/index.mjs
-@@ -1,8 +1,8 @@
+@@ -1,7 +1,7 @@
  // SPDX-License-Identifier: MIT
  //
  // dsh-app auth bridge: DSH plugin that exposes subscription sign-in (ChatGPT,
@@ -280,7 +280,7 @@ diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
  //
  //   appAuth/list                  → {providers: [{id, signedIn, account?}]}
  //   appAuth/usage {provider}      → {provider, status, windows, plan?}
-@@ -33,7 +33,7 @@
+@@ -32,6 +32,7 @@
  import { pathToFileURL } from 'node:url'
  
  import { AuthBridge } from './bridge.mjs'
@@ -288,7 +288,7 @@ diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
  
  /** Where the dsh-app rootfs installs DSH (the `dsh` shim runs this file). */
  const GUEST_DSH_BIN = '/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js'
-@@ -73,26 +73,26 @@
+@@ -71,7 +72,25 @@
    constructor(ctx) {
      super(ctx, 'appAuth')
      for (const mark of markRemoteMethods) mark.call(this)
