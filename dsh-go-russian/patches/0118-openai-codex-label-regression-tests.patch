@@ -33,18 +33,6 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
  
    assert.deepEqual(await bridge.signOut('openai-codex'), {})
 
-diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
---- a/app/tool/engine_auth/smoke-real-dsh.mjs
-+++ b/app/tool/engine_auth/smoke-real-dsh.mjs
-@@ -8,1 +8,1 @@
--//     callback server listening (ChatGPT 1455, Claude 53692), then cancel;
-+//     callback server listening (Codex 1455, Claude 53692), then cancel;
-@@ -172,1 +172,1 @@
-- check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
-+ check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
-@@ -175,1 +175,1 @@
-- check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
-+ check((group?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
