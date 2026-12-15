@@ -1716,3 +1716,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 ### Diagnostics-export scope correction — 2026-12-15
 
 - Re-read the pinned diagnostics exporter and bundle implementation: the standard ZIP includes native engine log, app error log and bounded app evidence, but not Android logcat. The newly added Flutter `debugPrint` summary is available in Android logcat only; do not assume it appears in the standard ZIP. Device follow-up must collect the relevant logcat lines or add a separately tested app-evidence export path.
+
+
+### CI failure and Maven resolution fix — 2026-12-15
+
+- Runtime-only run `49620216400` failed at `:app:mergeArm64DebugAssets` while resolving transitive BouncyCastle range `bcutil-jdk15to18:[1.81,1.82)`; Maven Central returned HTTP 429 for version metadata. This is dependency-resolution throttling, not a Kotlin source error. APK packaging and later checks were skipped.
+- Compile-only Gradle mirror init lacked the BouncyCastle version pins already used by the release build. Added matching force pins for `bcutil-jdk15to18:1.81` and `bcprov-jdk15to18:1.81`.
+- Workflow fix commit: `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. New runtime-only run `49627388682` is in progress on this exact HEAD.
+- Owner confirms SIWC was already attempted and does not work; do not retry or present it as a new fallback absent materially changed conditions. Continue with the Android-client replacement route.
