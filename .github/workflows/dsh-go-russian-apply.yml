@@ -180,7 +180,7 @@ jobs:
                 # then checks and changes the three Claude-shifted smoke labels.
                 git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
                 git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
-                python "$GITHUB_WORKSPACE/dsh-go-russian/scripts/apply-codex-route-labels.py" "$GITHUB_WORKSPACE/upstream"
+                python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-codex-route-labels.py" "$GITHUB_WORKSPACE/upstream"
               else
                 git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
                 git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
