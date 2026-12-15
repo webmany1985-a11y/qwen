@@ -3939,3 +3939,8 @@ The Node runtime smoke now models the actual user transition within one provider
 ## 2026-12-15 — Runtime smoke failure and correction
 
 Run `49478878517` on SHA `af5e90d42d29ded0be335cabf2a8d2719494c464` failed in runtime build step 38. Patcher output was `CHATGPT_ANON_COMPACTION_POLICY_PATCH_OK`; switch cases for GPT-6 and Auto and negative controls for 65,536 completion reservation and unrelated-provider headroom all passed. Exact failure was `AssertionError 0 !== 1` at smoke line 219: the summary-cap test expected a call after `agent/pre-step`, but that event path did not trigger compaction in the harness. Reworked both summary-cap tests to trigger via actual `agent/request` model switch with large history, asserting default summary cap 4,096 and explicit override 1,024. Correction commit `a6c493a64c4899f2dfbc95ecc1d491f56dbea331`. No live probes or APK steps ran; rerun required.
+
+
+## 2026-12-15 — Multi-turn smoke fixture
+
+The summary-cap smoke now uses four completed 8,000-word turns plus pending turn 5, so the compaction engine has a safe older range and recent tail. Commit `514e235c0e9f05876ee34cec856a15619cc67191`. Run `49480507510` started on prior SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc` and does not include this refinement.
