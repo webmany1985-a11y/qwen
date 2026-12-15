@@ -1651,3 +1651,9 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Embedded runtime revision exactly matches phone's current r17 `577b2af01ef2`; no runtime-rootfs revision change. CI runtime upgrade regression, APK checksum, SIWC diagnostics, and ChatGPT bounded fresh-auth/app-return/token-exchange checks passed. Qwen module check skipped; direct Release publication skipped.
 - APK is copied to `/mnt/data/DSH-Anonymous-Diagnostic-1.4.1+12152002.apk` and SHA rechecked. Not yet on phone or installed. User needs to download this file to phone Downloads; then shell verifies on-device SHA/free space and installs using in-place `pm install -r --pkg`. No uninstall or data clear.
 - After install, shell-only normal-chat test and second message/history if first response is substantive. Stop at server login/challenge/403 without bypass. Gemini unchanged.
+
+
+
+## 2026-12-15T12:22:56.922Z — Install command correction
+
+- Exact device `pm help` does not expose `--pkg`; use standard `pm install -r <verified-apk-path>` only. APK package identity was independently parsed as `io.github.ccch1mneyyy.dsh_app.test`; version and signature match the existing side package. No install performed yet.
