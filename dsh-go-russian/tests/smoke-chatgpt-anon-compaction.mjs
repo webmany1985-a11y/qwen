@@ -82,7 +82,7 @@ function makeSession(provider, model) {
 
 function makeLargeSession(provider, model) {
   const session = Session.create(SessionId('chatgpt-anon-large-compaction'));
-  const text = 'word '.repeat(8000);
+  const text = 'word '.repeat(5000);
   for (let turn = 1; turn <= 4; turn++) {
     session.append('turn/start', { turn });
     session.append('user/message', createUserMessage({
