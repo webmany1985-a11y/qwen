@@ -4281,3 +4281,14 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - `settings.json` contains `hasApiKey: true`, `customProviders: 3`, and ordinary UI settings. It does not expose the active engine default provider/model. `summary.json` yielded one model identifier `220333QNY` but no provider/default selection. No `MISSING_CREDENTIAL`, `no API key for provider route`, or related marker exists in the JSON archive.
 - Therefore the current phone's default provider remains **unconfirmed**; the archive does not prove that `deepseek-official` is selected. The DeepSeek account route model catalog is confirmed to load two models, but there is still no actual inference request/result.
 - Do not label issue #13491 as the confirmed device root cause. Patch 0115 addresses a verified DSH source defect and a matching upstream failure mode; device correlation remains a hypothesis until default provider is captured or a fresh-session inference test proves it.
+
+## 2026-12-15 — DeepSeek workspace consolidation
+
+- Проверены репозиторий `webmany1985-a11y/qwen`, рабочая ветка `dsh-go-russian-integration` и исходный HEAD `6efe41d996e83e1c888f6a57eff83fd47c6e3478`; рабочая ветка была чистой по доступным GitHub tree/file сведениям (локальный git status недоступен через GitHub connector).
+- Создана папка `dsh-go-russian/deepseek/`, структурно аналогичная `dsh-go-russian/chatgpt-anon/`.
+- Добавлены `README.md`, полный перенесённый `PROGRESS.md` с сохранением прежних записей, `source/README.md` с картой исходников и копия `patches/0115-deepseek-account-default-on-startup.patch`.
+- Обновлён старый `providers/deepseek/README.md`: он указывает на новую рабочую папку. Старый каталог не удалялся; оригинал patch 0115 в `dsh-go-russian/patches/` оставлен каноническим для ordered patch workflow.
+- Коммиты создания/обновления: `1e0dfd13500035e44ce69c41b1cbf37180fda53c`, `06fdaa297fc90b48c6b96ce95525672bb6aee4e7`, `ac5100655b53ef299fe4c92e69822ef8c34025b7`, `56e92a649e69336b2f799781649159be85afce8f`, затем уточнение журнала и legacy pointer (см. следующие коммиты в истории ветки).
+- Содержимое исходного приложения DSH не дублировалось целиком: патч 0115 применяется к pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`; карта затронутых файлов и тестов находится в `deepseek/source/README.md`. Это сохраняет единый источник исходников и не создаёт расходящиеся копии всего upstream приложения.
+- Проверка после создания: требуется перечитать все новые файлы и проверить актуальный HEAD/tree. Никакие runtime исходники, настройки устройства или APK не менялись; CI и live inference не запускались.
+- Статус: структура и материалы добавлены; полнота интеграции DeepSeek как работающего провайдера не подтверждена. Следующий шаг — CI и тесты патча 0115 на актуальном HEAD, затем проверка сохранённой account авторизации и реального inference.
