@@ -109,3 +109,8 @@ References:
 ## Documentation correction
 
 - The Android developer reference URL in the reference list above had a domain typo. Correct URL: https://developer.android.com/google/play/integrity/verdicts . No technical conclusion changes.
+
+
+## Diagnostics-export scope correction
+
+- Re-read the pinned diagnostics exporter and bundle implementation. The standard ZIP includes native engine log, app error log and bounded app evidence; it does **not** include Android logcat. The new Flutter `debugPrint` summary is therefore available through Android logcat, not automatically in the standard ZIP. The device follow-up must collect the relevant logcat lines or add a separately tested app-evidence export path; do not assume the ZIP contains them.
