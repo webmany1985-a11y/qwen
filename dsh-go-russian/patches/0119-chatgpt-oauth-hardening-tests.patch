@@ -1,7 +1,7 @@
 diff --git a/app/assets/engine/auth/openai-login.mjs b/app/assets/engine/auth/openai-login.mjs
 --- a/app/assets/engine/auth/openai-login.mjs
 +++ b/app/assets/engine/auth/openai-login.mjs
-@@ -76,5 +76,6 @@
+@@ -76,6 +76,7 @@
      async delete(providerId) {
        if (providerId !== OPENAI_PROVIDER) return
 -      await credentials.deleteRecord(recordKeyFor(providerId))
@@ -14,7 +14,7 @@ diff --git a/app/assets/engine/auth/openai-login.mjs b/app/assets/engine/auth/op
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -384,4 +384,5 @@
+@@ -384,4 +384,6 @@
 -      const signedIn = record?.kind === 'grant' && record.payload !== undefined
 +      const scopes = Array.isArray(record?.payload?.scopes) ? record.payload.scopes : []
 +      const signedIn = record?.kind === 'grant' && record.payload !== undefined &&
@@ -29,7 +29,7 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +            const currentScopes = Array.isArray(current?.payload?.scopes) ? current.payload.scopes : []
 +            if (current?.kind === 'grant' && (id !== 'openai' || currentScopes.includes('chatgpt.tokens.use.direct'))) await this.#ensureRoute(id)
            })
-@@ -681,8 +685,9 @@
+@@ -681,7 +685,8 @@
      // Pi AI commits through CredentialStore.modify(). A late cancel cannot undo
      // a grant that has already committed; trust the durable record as authority.
      const stored = await credentials.readRecord(recordKeyFor('openai'))
@@ -50,7 +50,7 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 @@ -606,1 +606,1 @@
 -    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN } }))
 +    await credentials.modifyRecord('llm-pi-ai/openai', async () => ({ kind: 'grant', payload: { type: 'oauth', access: CODEX_TOKEN, scopes: ['chatgpt.tokens.use.direct'] } }))
-@@ -590,10 +701,50 @@
+@@ -590,11 +701,51 @@
  test('dispose withdraws live attempts', async () => {
    const { bridge, authorization } = setup()
    authorization.register('llm-pi-ai/openai-codex', browserLogin({ provider: 'openai-codex', callback: new Promise(() => {}) }).run)
