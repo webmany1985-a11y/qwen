@@ -278,6 +278,30 @@ void main() {
     }
   });
 
+  test('GPT-6 and Auto use a bounded DSH-local completion reservation', () async {
+    final upstream = MockClient((request) async => http.Response(jsonEncode({
+      'models': [
+        {'slug': 'gpt-6', 'title': 'GPT-6', 'max_tokens': 34834},
+        {'slug': 'auto', 'title': 'Auto', 'max_tokens': 34834},
+      ],
+      'versions': [
+        {'id': '6', 'enabled': true, 'slugs': ['gpt-6']},
+        {'id': 'auto', 'enabled': true, 'slugs': ['auto']},
+      ],
+    }), 200));
+    final harness = await _startHarness(upstream);
+    try {
+      final models = {for (final model in harness.draft().models) model.id: model};
+      expect(models.keys, containsAll(['gpt-6', 'auto']));
+      for (final id in ['gpt-6', 'auto']) {
+        expect(models[id]!.contextWindow, 34834);
+        expect(models[id]!.maxTokens, 8192);
+      }
+    } finally {
+      await _stopHarness(harness);
+    }
+  });
+
   test('inline conversation detail metadata refreshes visible anonymous limits', () async {
     final upstream = MockClient((request) async {
       if (request.url.path == '/backend-anon/models') {
