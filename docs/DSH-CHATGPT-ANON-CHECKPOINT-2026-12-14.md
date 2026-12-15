@@ -738,3 +738,8 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 The first patcher draft targeted `lib/config.js`; inspection of the exact pinned `0.2.2-rc.1` package showed only `lib/index.js` is shipped. This was corrected before any runtime CI run. The patcher and syntax check now target bundled `lib/index.js`. The smoke now exercises the real `BasicCompactionEngine` for GPT-6/Auto switching, 65,536 reservation failure, unrelated-provider isolation, default 4,096 summary cap, and explicit model-policy cap. The next runtime-only CI run is the first validation of this corrected package patch.
 
 Prior run `49388863092` (SHA `168ddfca2a6921d1f3ac6c0fd91d56e5345828b`) completed successfully, including ARM64 runtime build and host auth smoke, but predates this budget change; Android live probes and APK packaging were skipped.
+
+
+## Adapter mapping confirmation 2026-12-15
+
+At pinned DSH source `deepseek-ai/deepseek-harness@66491b05`, `ProviderModelSpec.toJson()` serializes `maxTokens`; `llm-pi-ai/catalog.ts` turns explicit model entry maxTokens into `configuredMaxTokens`; `adapter.ts:modelInfo()` exposes it as `defaultMaxTokens`. Compaction reserves `header.config.maxTokens ?? info.defaultMaxTokens ?? 0`. The Anonymous model-spec value 8,192 therefore corrects the adapter-default path. An explicit request-envelope `maxTokens=65536` still takes precedence; the real-engine smoke tests this negative case. Since the archive is not attached to this chat, whether the reported value was explicit or defaulted remains unverified.
