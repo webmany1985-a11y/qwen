@@ -3922,3 +3922,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Pinned `@deepseek-ai/dsh-compaction-basic@0.2.2-rc.1` package metadata confirms only `lib/index.js` is shipped; `lib/config.js` is not present. The first patcher draft targeted the wrong file. Corrected before CI to patch the bundled `lib/index.js`; the build-time syntax check now targets that same entrypoint.
 - Replaced the preliminary smoke with a real `BasicCompactionEngine` integration smoke covering GPT-6/Auto model switches, the 65,536 completion-reservation negative case, unrelated-provider isolation, actual pressure compaction summary cap 4,096, and explicit model-policy summary cap 1,024. The Dart model fixture was simplified to catalogue rows only.
 - No runtime build or CI was run against the incorrect file target. The next run will test the corrected patch against the exact pinned package.
+
+
+## 2026-12-15 — Exact adapter maxTokens mapping
+
+- Pinned DSH source at `deepseek-ai/deepseek-harness@66491b05` confirms `ProviderModelSpec.toJson()` writes `maxTokens`; `llm-pi-ai/catalog.ts` stores an explicit model entry maxTokens in `configuredMaxTokens`; `adapter.ts:modelInfo()` returns it as `defaultMaxTokens`. The compaction engine reserves `header.config.maxTokens ?? info.defaultMaxTokens ?? 0`. The new 8,192 model entry therefore changes the default reservation when no explicit request-level cap exists.
+- Explicit request-level `header.config.maxTokens=65536` still wins over adapter defaults. The smoke tests that case as a negative control. The reported archive is not attached in this conversation, so the raw event cannot yet show whether the 65,536 value was explicit or adapter-defaulted.
+- The 0.2.2-rc.1 compaction bundle is shipped as `lib/index.js` only. Patcher and runtime syntax check now use that entrypoint; smoke uses the real `BasicCompactionEngine`.
