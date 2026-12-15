@@ -100,7 +100,7 @@ replace_runtime_once(
     --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2
   log "apply ChatGPT Anonymous model-specific compaction budgets"
   python3 -I "$HERE/lib/chatgpt_anon_compaction_policy.py" "$prefix"
-  node --check "$prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/config.js"
+  node --check "$prefix/node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js"
   node "$HERE/tests/smoke-chatgpt-anon-compaction.mjs" "$prefix"
   local bridge="$work/dsh-go-bridge"''',
     'apply Anonymous compaction policy to the pinned runtime build',
