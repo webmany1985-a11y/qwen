@@ -4,7 +4,7 @@ This directory contains the ordered Russian localization patch series for the pu
 
 - Upstream repository: https://github.com/ccch1mneyyy/dsh-go
 - Pinned upstream commit: `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`
-- Patches: `patches/0001-*.patch` through `patches/0117-*.patch` (117 active ordered patches)
+- Patches: `patches/0001-*.patch` through `patches/0118-*.patch` (118 active ordered patches)
 - Patches 0001–0009 are restored from `inbox/dsh-go-russian-patches.tar.gz`.
 - Integration workflow: `.github/workflows/dsh-go-russian-apply.yml`
 
@@ -20,4 +20,4 @@ reasoning support from provider/model names. The runtime workflow runs the
 corresponding `dsh_client` model parsing regression.
 
 
-ChatGPT subscription OAuth patches 0118/0119 are preserved under `deferred/` and are not applied by the active workflow. They are a separate SIWC/plan-use route, not the current Android-client replacement implementation; see `deferred/README.md`.
+The deferred SIWC/plan-use implementation remains under `deferred/` and is not applied by the active workflow. Active patch 0118 only aligns Codex route labels in regression fixtures and smoke checks with patch 0100; it does not activate SIWC/plan-use code. See `deferred/README.md`.
