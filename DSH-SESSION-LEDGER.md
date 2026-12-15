@@ -4037,3 +4037,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Runtime-only CI run 49492824998 is in progress on corrected code SHA 932f060158c31d9f1ba7a1a2b261c12886445729. Pre-fix run 49492703011 is on a7c28d and does not validate the corrected declaration order. Earlier runs 49492038709 (861a), 49491596982 (d713), and 49491222246 (5f442) are also stale source states.
 - Local Node v22.16.0 header suite: 4 passed, 0 failed. Dart protocol/runtime tests and runtime-only CI are pending.
 - No APK packaging, live generation probe, or device operation. Next: follow 49492824998 through Kotlin compile, Node seam tests, Dart protocol/runtime tests including tool-call history flattening, Dart analysis, runtime build, and AuthBridge smoke.
+
+
+## 2026-12-15T08:04:30Z — Runtime-only run 494915 completed successfully
+
+- Run 49491596982 completed SUCCESS on code SHA d7130b060587002c4a12e754539233973ab0a2a1. It passed the runtime-only chain including Android/Kotlin compile, ChatGPT Anonymous protocol/integration tests, Dart analysis, Russian localization, integrated source upload, ARM64 runtime build (r17), provider-runtime exclusion, runtime upgrade contract, and AuthBridge smoke against CI DSH runtime.
+- This validates the compaction service isolation and tool-schema bypass version on d7130b0, but it predates the structured tool_calls/function_call flattening added in a7c28d3 and the declaration-order fix in 932f060. Do not treat it as validation of the latest tool-history code.
+- Latest run 49492824998 remains in progress on code SHA 932f060158c31d9f1ba7a1a2b261c12886445729 at Android Kotlin compilation (step 18). Its available log snapshot through 08:02:27Z contains Aliyun central dependency downloads and no HTTP 429/Too Many Requests or build-failure markers; the step has not completed yet.
+- No APK was packaged, no live generation probe was run, and no user device/account/settings were touched.
+- Next: continue following 49492824998; after Kotlin compile, verify Node session header tests, Dart protocol/runtime tool-call flattening tests, static analysis, r17 runtime build, and AuthBridge smoke.
