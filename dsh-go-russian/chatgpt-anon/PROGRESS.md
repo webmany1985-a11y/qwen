@@ -1474,3 +1474,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Confirmed the pinned upstream DSH source commit 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442 has RUNTIME_REVISION r15 at runtime/build-runtime.sh:44. The installer incorrectly expected r16 because it is executed against a clean pinned source tree on every run.
 - Corrected the installer to replace the exact pinned r15 anchor directly with r17; no upstream DSH version or source dependency was changed.
 - Next verification: a new runtime-only workflow on this correction; then inspect whether Maven dependency resolution reaches Kotlin compile and whether all ChatGPT Anonymous/compaction tests pass.
+
+
+## 2026-12-15T07:41:44.195Z — Runtime-only CI trigger for compaction isolation
+
+- Corrected the new Dart SSE fixture escaping so test streams contain real event delimiters; added assertions that service-only compaction preserves prior user-generation status and does not mark a service-only session as a user generation.
+- The compaction isolation implementation is now present across the local request-purpose header, bridge service-request handling, durable checkpoint fingerprint/reset, runtime revision r17, and regression tests.
+- Triggering full `[runtime-only]` validation on the completed source state. The preceding attempt `49486758909` was blocked by Maven Central HTTP 429 before the runtime smoke; this new run must be checked against its exact HEAD SHA.
