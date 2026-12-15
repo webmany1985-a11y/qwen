@@ -1743,3 +1743,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Run `49627388682` / SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`: success so far for Android Kotlin compile, metadata contract, Node 22/24 OAuth regression, provider diagnostics, ChatGPT Anonymous session-header seam, bridge protocol/integration tests, Dart analyzer, Russian localization, source artifact upload, and runtime cache.
 - ARM64 runtime build is still in progress; runtime upgrade, Antigravity exclusion, AuthBridge smoke, and job completion remain pending. Live network probes and APK packaging were skipped by `[runtime-only]` as intended.
 - Next if the entire run passes: build one `[diagnostic-apk]` artifact, verify SHA/signing, and leave installation to the owner.
+
+
+### Runtime-only CI fully green — 2026-12-15
+
+- Run `49627388682` completed `success` on workflow-fix SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. Android Kotlin compile, metadata contract, Node 22/24 OAuth regression, provider diagnostics, ChatGPT bridge tests/analyze, Russian localization, ARM64 runtime build, upgrade contract, Antigravity exclusion, and AuthBridge smoke all passed.
+- All live ChatGPT probes and APK packaging were skipped under `[runtime-only]`; no prompt, challenge, or account quota was used.
+- Next: build one current-source `[diagnostic-apk]` artifact only, verify SHA/signing, and do not install it or alter the phone.
