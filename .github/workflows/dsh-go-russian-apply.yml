@@ -584,9 +584,9 @@ jobs:
           bridge = Path("assets/engine/auth/bridge.mjs").read_text(encoding="utf-8")
           tests = Path("tool/engine_auth/bridge.test.mjs").read_text(encoding="utf-8")
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
-          if "openai: Object.freeze({\\n    displayName: 'ChatGPT'" not in bridge:
+          if "openai: Object.freeze({\n    displayName: 'ChatGPT'" not in bridge:
               raise SystemExit("The direct ChatGPT subscription route is missing")
-          if "'openai-codex': Object.freeze({\\n    displayName: 'Codex'" not in bridge:
+          if "'openai-codex': Object.freeze({\n    displayName: 'Codex'" not in bridge:
               raise SystemExit("The separate Codex route is missing")
           if "displayName: 'Codex'" not in tests or "displayName: 'ChatGPT'" not in tests:
               raise SystemExit("Bridge tests do not cover the distinct route labels")
