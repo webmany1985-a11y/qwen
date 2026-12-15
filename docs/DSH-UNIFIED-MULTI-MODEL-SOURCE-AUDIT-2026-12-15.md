@@ -75,3 +75,8 @@ Read-only source audit of the actual pinned DSH Go source and the repository's p
 - No local Git working tree is exposed by the GitHub connector, so a local `git status`/working-tree diff cannot be claimed.
 - This stage made no application source changes, no APK build/install, no device changes, no live provider calls, and no quota use.
 - CI was not run for this read-only audit.
+
+
+## Important qualification discovered during implementation review
+
+The auth bridge's user-facing label `ChatGPT` is attached to route ID `openai-codex`. That label is not sufficient evidence that the route uses the ordinary ChatGPT consumer-app entitlement/quota. Per the owner's standing requirement, this route must not be accepted as the ChatGPT replacement until its actual account scope, available models, usage attribution and quota source are independently demonstrated to be the requested ChatGPT subscription—not a Codex-specific route or quota. SIWC remains a previously attempted, owner-rejected path and must not be retried absent materially changed conditions. This distinction is a release blocker, not a cosmetic naming issue.
