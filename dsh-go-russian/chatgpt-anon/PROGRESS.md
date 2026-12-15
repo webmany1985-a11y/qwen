@@ -1515,3 +1515,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Compaction runtime calls normalizeMessages with allowToolHistory only for purpose=compaction. Tool schemas/tool_choice remain ignored only for that service request and are never dispatched upstream.
 - Added protocol tests for structured tool-call and tool-result flattening, plus an end-to-end runtime compaction fixture containing a real tool call/result and assertions that the upstream request contains the textual history but no tools array.
 - Local Node header suite remains 4/4. Dart protocol/runtime tests and full runtime-only CI are pending.
+
+
+## 2026-12-15T07:58:24Z — Declare compaction purpose before request normalization
+
+- Static read-back of commit a7c28d34894a1f5d328514a21cbcfd36f9dc27fd found isCompactionRequest referenced by normalizeMessages before its local declaration later in _handleChat. This would fail Dart compilation; caught before CI result.
+- Moved request-purpose validation and isCompactionRequest declaration to immediately after request-body decoding and before fullPrompt normalization. Tool validation remains later and uses the already-defined flag.
+- The in-flight run 49492703011 is on the pre-fix SHA a7c28d3 and is not a valid test of this corrected ordering. A new runtime-only run will validate the fix.

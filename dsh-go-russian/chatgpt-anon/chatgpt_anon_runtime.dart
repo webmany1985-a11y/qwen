@@ -650,6 +650,15 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       return;
     }
 
+    final requestPurpose = request.headers.value('x-dsh-request-purpose');
+    if (requestPurpose != null && requestPurpose != 'compaction') {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'Unsupported DSH request purpose.'},
+      });
+      return;
+    }
+    final isCompactionRequest = requestPurpose == 'compaction';
+
     final String fullPrompt;
     final String lastUserMessage;
     final responseFormat = body['response_format'];
@@ -667,14 +676,6 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       await _sendJson(response, HttpStatus.badRequest, {'error': {'message': error.toString()}});
       return;
     }
-    final requestPurpose = request.headers.value('x-dsh-request-purpose');
-    if (requestPurpose != null && requestPurpose != 'compaction') {
-      await _sendJson(response, HttpStatus.badRequest, {
-        'error': {'message': 'Unsupported DSH request purpose.'},
-      });
-      return;
-    }
-    final isCompactionRequest = requestPurpose == 'compaction';
     final tools = body['tools'];
     final toolChoice = body['tool_choice'];
     // The DSH compaction backend replays tool schemas for prefix-cache alignment,
