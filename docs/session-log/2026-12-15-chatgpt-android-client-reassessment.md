@@ -146,3 +146,11 @@ References:
 - Run `49627388682` is validating workflow-fix SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. Confirmed success so far: Android Kotlin source compilation (step 18), Antigravity metadata contract (19), OAuth bridge/SIWC regression suites on Node 22 and Node 24 (22, 24), unified provider diagnostics (25), ChatGPT Anonymous DSH session-header seam (26), ChatGPT bridge protocol/integration Flutter tests (27), Dart analyzer (28), Russian localization tests (34), integrated source-tree artifact upload (36), runtime download cache (37). The `[runtime-only]` marker intentionally skipped all live probes and APK packaging; no account authorization or generation request was sent.
 - ARM64 runtime build (step 38) is currently in progress. Runtime upgrade contract, Antigravity exclusion, AuthBridge smoke, and completion of the job remain pending.
 - Next after full success: trigger one `[diagnostic-apk]` build (not `[final-apk]`), verify persistent signing, APK SHA-256 and artifact; do not install it or change the device. Owner can then choose whether to install and tap the no-prompt Android-host requirements button. The prior diagnostic APK predates this logging change.
+
+
+## Runtime-only CI fully green — 2026-12-15
+
+- Run `49627388682` completed `success` on exact workflow-fix SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`.
+- Passed: Android Kotlin compile; Antigravity metadata contract; OAuth bridge/SIWC local regression tests on Node 22 and 24; unified provider diagnostics; ChatGPT Anonymous session-header seam; ChatGPT bridge protocol/integration Flutter tests; Dart analyzer; Russian localization; ARM64 runtime build; runtime upgrade-path contract; Antigravity runtime exclusion; host DSH installation; AuthBridge smoke.
+- Skipped intentionally under `[runtime-only]`: all live ChatGPT model/generation/sentinel/MWeb probes, Android NDK setup, release APK packaging, APK tests/upload, and publication. This CI did not send a live ChatGPT prompt or consume account quota.
+- Branch source baseline is unchanged from the tested code; subsequent commits are documentation-only. Current next action: trigger one `[diagnostic-apk]` build to package the current safe Android-host preflight diagnostics. It will upload an Actions artifact only; no release publication and no device installation.
