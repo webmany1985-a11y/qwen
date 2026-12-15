@@ -3954,3 +3954,8 @@ Commit `b5afdebf44072517ffebbb119541322bd8e49d1f` changes the large-history smok
 ## 2026-12-15 — Both-model summary coverage
 
 Latest smoke commit `d7495b219e79fa16877efa1a95fc342527107098` adds large-history summary-cap checks in both directions, `gpt-6 → auto` and `auto → gpt-6`; every summary call must use 4,096, and the explicit gpt-6 override remains 1,024. A first scripted edit failed because its guessed variable anchor did not exist; the exact comment boundary was fetched and the replacement then succeeded without partial file modification. Run `49480507510` predates this commit.
+
+
+## 2026-12-15 — Safe-range smoke failure diagnosis
+
+Run `49480507510` on SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc` passed patcher, same-provider switch tests, 65,536 completion-reservation negative control, unrelated-provider isolation, Dart tests and analyzer, but failed in runtime smoke at summary compaction. Exact error: `no safe compaction range can reduce context below threshold (37520 estimated tokens >= threshold 22546)`. Pinned `region.ts` shows `selectCompactableRange` retains a recent tail and returns null when no older surface node can be compacted; the one-turn fixture had no safe older range. Latest branch now uses four completed 8,000-word turns plus pending turn 5 and tests both directions. No server probes or APK steps ran.
