@@ -118,12 +118,19 @@ function makeHarness({
   new SessionProjectionRegistry(ctx);
   void new TokenMeter(ctx);
 
-  const oldAdapter = new ScriptedAdapter(1_000_000, 8192);
-  const destinationAdapter = new ScriptedAdapter(34834, destinationMaxTokens);
-  ctx.llm.registerAdapter(['old-unavailable'], oldAdapter);
-  ctx.llm.registerAdapter([destinationProvider], destinationAdapter);
+  const anonymousAdapter = new ScriptedAdapter(
+    34834,
+    destinationProvider === 'custom-chatgpt-anonymous-dsh' ? destinationMaxTokens : 8192,
+  );
+  ctx.llm.registerAdapter(['custom-chatgpt-anonymous-dsh'], anonymousAdapter);
+
+  let destinationAdapter = anonymousAdapter;
+  if (destinationProvider !== 'custom-chatgpt-anonymous-dsh') {
+    destinationAdapter = new ScriptedAdapter(34834, destinationMaxTokens);
+    ctx.llm.registerAdapter([destinationProvider], destinationAdapter);
+  }
   new BasicCompactionEngine(ctx, config);
-  return { ctx, oldAdapter, destinationAdapter };
+  return { ctx, anonymousAdapter, destinationAdapter };
 }
 
 async function preStep(ctx, owner, selection) {
@@ -143,13 +150,18 @@ async function request(ctx, owner, selection) {
 }
 
 async function attemptSwitch(harness, model) {
-  const session = makeSession('old-unavailable', 'old-model');
-  const owner = { session, options: { provider: 'old-unavailable', model: 'old-model' } };
+  const previousModel = model === 'gpt-6' ? 'auto' : 'gpt-6';
+  const session = makeSession('custom-chatgpt-anonymous-dsh', previousModel);
+  const owner = {
+    session,
+    options: { provider: 'custom-chatgpt-anonymous-dsh', model: previousModel },
+  };
   const selection = { provider: 'custom-chatgpt-anonymous-dsh', model };
   await preStep(harness.ctx, owner, selection);
   const resolved = await request(harness.ctx, owner, selection);
   assert.deepEqual(resolved, selection);
-  assert.equal(session.requestHeader().config.provider, 'old-unavailable');
+  assert.equal(session.requestHeader().config.provider, 'custom-chatgpt-anonymous-dsh');
+  assert.equal(session.requestHeader().config.model, previousModel);
   assert.equal(harness.destinationAdapter.calls.length, 0, 'short history should not call the summarizer');
 }
 
@@ -167,8 +179,11 @@ for (const model of ['gpt-6', 'auto']) {
 {
   const harness = makeHarness({ destinationMaxTokens: 65536 });
   try {
-    const session = makeSession('old-unavailable', 'old-model');
-    const owner = { session, options: { provider: 'old-unavailable', model: 'old-model' } };
+    const session = makeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
+    const owner = {
+      session,
+      options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' },
+    };
     const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
     await preStep(harness.ctx, owner, selection);
     await assert.rejects(
@@ -190,8 +205,11 @@ for (const model of ['gpt-6', 'auto']) {
 {
   const harness = makeHarness({ destinationProvider: 'unrelated-provider' });
   try {
-    const session = makeSession('old-unavailable', 'old-model');
-    const owner = { session, options: { provider: 'old-unavailable', model: 'old-model' } };
+    const session = makeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
+    const owner = {
+      session,
+      options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' },
+    };
     const selection = { provider: 'unrelated-provider', model: 'gpt-6' };
     await preStep(harness.ctx, owner, selection);
     await assert.rejects(
