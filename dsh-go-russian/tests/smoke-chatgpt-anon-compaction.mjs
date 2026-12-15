@@ -80,6 +80,34 @@ function makeSession(provider, model) {
   return session;
 }
 
+function makeLargeSession(provider, model) {
+  const session = Session.create(SessionId('chatgpt-anon-large-compaction'));
+  session.append('turn/start', { turn: 1 });
+  session.append('user/message', createUserMessage({
+    content: [{ type: 'text', text: 'word '.repeat(30000) }],
+    source: { kind: 'user' },
+  }), { surfaceOp: 'append' });
+  session.append('step/start', { turn: 1, step: 1 });
+  session.append('request/header', {
+    header: { config: { provider, model } },
+    reason: 'initial',
+  });
+  session.append('assistant/message', {
+    stream: [],
+    turn: 1,
+    step: 1,
+    message: createMessage({
+      role: 'assistant',
+      content: [{ type: 'text', text: 'previous answer' }],
+      source: { kind: 'model', provider, model },
+    }),
+  }, { surfaceOp: 'append' });
+  session.append('step/end', { turn: 1, step: 1 });
+  session.append('turn/end', { turn: 1, reason: { kind: 'completed' } });
+  session.append('turn/start', { turn: 2 });
+  return session;
+}
+
 function makeHarness({
   destinationProvider = 'custom-chatgpt-anonymous-dsh',
   destinationMaxTokens = 8192,
@@ -181,6 +209,22 @@ for (const model of ['gpt-6', 'auto']) {
   }
 }
 
+// The scoped default summary cap is applied when Anonymous history actually compacts.
+{
+  const harness = makeHarness();
+  try {
+    const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
+    const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
+    await preStep(harness.ctx, owner, undefined);
+    assert.equal(harness.destinationAdapter.calls.length, 1);
+    assert.equal(harness.destinationAdapter.calls[0].maxTokens, 4096);
+    assert.equal(session.snapshotEvents().filter((event) => event.type === 'compaction/summary').length, 1);
+    console.log('ANON_SUMMARY_USES_BOUNDED_DEFAULT_CAP_OK');
+  } finally {
+    await harness.ctx.fiber.dispose();
+  }
+}
+
 // A user-supplied exact model policy remains authoritative over the scoped fallback.
 {
   const harness = makeHarness({
@@ -194,7 +238,11 @@ for (const model of ['gpt-6', 'auto']) {
     },
   });
   try {
-    await attemptSwitch(harness, 'gpt-6');
+    const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
+    const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
+    await preStep(harness.ctx, owner, undefined);
+    assert.equal(harness.destinationAdapter.calls.length, 1);
+    assert.equal(harness.destinationAdapter.calls[0].maxTokens, 1024);
     console.log('EXPLICIT_ANON_MODEL_POLICY_REMAINS_AUTHORITATIVE_OK');
   } finally {
     await harness.ctx.fiber.dispose();
