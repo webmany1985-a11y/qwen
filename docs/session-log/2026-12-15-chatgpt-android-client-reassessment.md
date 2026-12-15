@@ -124,3 +124,11 @@ References:
 - New runtime-only CI run `49627388682` is in progress on the exact new HEAD `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. No success claimed yet.
 - Owner clarified that Sign in with ChatGPT has already been attempted and does not work for this project. Mark it as previously tested/failed and do not propose or retry it absent materially changed eligibility or service behavior. The active target remains the owner's Android-client replacement route.
 - Next: inspect run `49627388682` through the Kotlin compile and downstream test steps; if it fails, diagnose the exact new error. If it passes, build a diagnostic APK artifact only (no install), then continue the Android-host probe. Device-side logcat capture still requires the owner's device interaction or a supported device/logcat connector.
+
+
+## Earlier runtime-only CI runs completed successfully — 2026-12-15
+
+- Rechecked the two earlier runtime-only Actions runs rather than relying on the prior in-progress snapshot. Run `49620134855` on source SHA `b3e8978372af8adc74ba677d27572a38b4ff86a4` and run `49620143938` on `7d9e20d40b3a8cb66fb6ee1a135bc8b15b40e431` both completed with conclusion `success`.
+- Both runs passed Android Kotlin source compilation, Antigravity metadata contract regression, OAuth/SIWC regression tests on Node 22 and Node 24, provider diagnostics regressions, ChatGPT Anonymous session-header seam tests, bridge protocol/integration compile tests, Dart analysis, Russian localization regressions, runtime build, runtime upgrade-path checks, and real DSH AuthBridge smoke test. APK packaging and live ChatGPT network probes were skipped as intended by `[runtime-only]`.
+- These successes cover the safe diagnostics source and test before the import-order-only cleanup commit `8164d7d...`. They do not prove the final cleanup SHA, the later Maven pin fix, an APK, or live Android-host acceptance.
+- Run `49620216400` on `8164d7d...` separately failed due Maven Central HTTP 429 for BouncyCastle dynamic version metadata. The compile-only Gradle pin fix is being checked by run `49627388682` on `2a15ac5068e707530d625cfc7adb2c2167d3b53c`.
