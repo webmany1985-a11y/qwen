@@ -4,7 +4,8 @@
 Consumer DeepSeek Chat и DeepSeek Open Platform / API / Harness — разные маршруты. Platform prepaid balance не доказывает consumer subscription entitlement.
 
 ## Текущий статус по сохранённой матрице
-- Consumer account route не подтверждён.
+- Consumer account route не подтверждён; официального third-party OAuth/model-provider contract не найдено.
+- DeepSeek Open Platform имеет документированный API route для downstream apps, но это отдельный developer-billing продукт, не consumer subscription/Free quota.
 - Имеющаяся выборка из двух моделей не считается полным consumer model catalog.
 - Ранее зафиксирован HTTP 403 на profile endpoint; это не доказывает отсутствие Free models или невозможность inference.
 - Consumer Free quota/reset не установлены.
