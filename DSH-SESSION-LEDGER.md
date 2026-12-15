@@ -3944,3 +3944,8 @@ Run `49478878517` on SHA `af5e90d42d29ded0be335cabf2a8d2719494c464` failed in ru
 ## 2026-12-15 — Multi-turn smoke fixture
 
 The summary-cap smoke now uses four completed 8,000-word turns plus pending turn 5, so the compaction engine has a safe older range and recent tail. Commit `514e235c0e9f05876ee34cec856a15619cc67191`. Run `49480507510` started on prior SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc` and does not include this refinement.
+
+
+## 2026-12-15 — Retry-tolerant summary-cap smoke
+
+Commit `b5afdebf44072517ffebbb119541322bd8e49d1f` changes the large-history smoke to accept one or more compaction retries, requiring at least one summary event and asserting every summarizer call uses the expected 4,096 or explicit 1,024 cap. Current run `49480507510` predates this commit; next run must use latest HEAD.
