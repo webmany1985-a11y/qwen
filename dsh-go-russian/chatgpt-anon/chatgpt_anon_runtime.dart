@@ -96,6 +96,31 @@ final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((r
 /// Local OpenAI Chat Completions bridge for the anonymous Android endpoint.
 /// It uses a DSH-owned device id and never impersonates the official Android
 /// package or manufactures a Play Integrity result.
+/// Safe, bounded Android-host preflight summary. Never logs token values, device IDs,
+/// response bodies, or arbitrary server strings.
+String chatGptAnonRequirementsSafeDiagnostic(ChatGptAnonRequirementsProbeResult result) {
+  String gate(bool present, bool? required) {
+    if (!present) return 'absent';
+    if (required == true) return 'required';
+    if (required == false) return 'not-required';
+    return 'unknown';
+  }
+
+  return 'ChatGPT Android-host requirements preflight: '
+      'http=${result.statusCode} '
+      'json_valid=${result.jsonValid} '
+      'token_present=${result.tokenPresent} '
+      'force_login=${result.forceLogin?.toString() ?? 'unknown'} '
+      'pow=${gate(result.proofOfWorkPresent, result.proofOfWorkRequired)} '
+      'turnstile=${gate(result.turnstilePresent, result.turnstileRequired)} '
+      'so=${gate(result.soPresent, result.soRequired)} '
+      'arkose=${gate(result.arkosePresent, result.arkoseRequired)} '
+      'error_code_present=${result.errorCode != null} '
+      'response_key_count=${result.responseKeys.length} '
+      'body_length=${result.bodyLength} '
+      'cf_mitigated_present=${result.cfMitigated != null}';
+}
+
 class ChatGptAnonRuntime extends ChangeNotifier {
   ChatGptAnonRuntime(
     this._ref, {
@@ -255,6 +280,7 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       }
       final result = await client.probeAndroidHostRequirements(deviceId);
       _androidRequirementsProbeResult = result;
+      debugPrint(chatGptAnonRequirementsSafeDiagnostic(result));
       return result;
     } finally {
       temporaryClient?.close();
