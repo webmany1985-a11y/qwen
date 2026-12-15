@@ -3989,3 +3989,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Runtime revision bumped to r17 and the generated helper is included in runtime identity hashing.
 - Previous latest-head run `49486758909` failed before Node/runtime smoke due Maven Central HTTP 429 resolving `org.bouncycastle:bcutil-jdk15to18:[1.81,1.82)`; this is an external dependency-resolution failure, not a Kotlin source diagnostic. Flutter/Dart steps before that step passed; compaction runtime smoke was not reached. Re-run the full runtime-only workflow on this change.
 - No live generation probe, APK packaging, device installation, or account/network changes were performed.
+
+
+## 2026-12-15T07:42:32Z — Follow-up: exact provider scope and clean-source runtime trigger
+
+- Added exact provider scoping for both DSH session and compaction-purpose headers in commit 3bc4f8317b9061b8551e6d91aa800d114773c2ff. The PiAI request context contains provider/model/baseURL/sessionId/purpose; the helper now requires provider custom-chatgpt-anonymous-dsh plus loopback 127.0.0.1 and /v1. Local Node v22.16.0 header suite: 4/4 passed.
+- Runtime-only run 49490063504 on 3bc4 failed in patch installation because the clean pinned DSH source starts at runtime revision r15, while the installer expected r16. Exact error recorded in PROGRESS.md.
+- Fixed the installer to replace pinned r15 directly with r17 in commit d490b1d710a7b6b5d975c4ce0d67bd4a710580b9. GitHub read-back confirms the r15 anchor and r17 replacement.
+- Follow-up test commit 1f829e61445c4db7dedfbddb152227f0253e5d13 corrected escaped SSE delimiters in runtime fixtures and asserts compaction preserves prior user-success status while service-only compaction does not mark a user turn. Commit 44d1f75ffac22d95b94c4930e878479eef0b1914 triggers runtime-only validation.
+- CI run 49490203086 is still running on d490b1d710a7b6b5d975c4ce0d67bd4a710580b9; CI run 49490285998 is running on latest source SHA 44d1f75ffac22d95b94c4930e878479eef0b1914. Stale rerun 49486758909 attempt 2 remains active on 11a6b9d95c2c9102998e01b7b82254eed7912d2e. No cancellation action is available in the connected GitHub toolset.
+- Do not treat skipped intermediate runs as validation. Next: follow run 49490285998 through clean-source patch installation, Kotlin compile, Anonymous Flutter tests, compaction runtime smoke, runtime build, and auth-bridge checks; diagnose any Maven 429 from its exact log.
