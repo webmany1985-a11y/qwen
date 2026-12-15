@@ -4112,3 +4112,10 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Changed only `chatgpt_anon_runtime.dart`, its runtime test, this progress note, and the append-only session ledger. No upstream DSH source, SIWC, other providers, APK, device, account, or network settings changed.
 - CI is to be triggered with the `[runtime-only]` marker; APK packaging and live probes must remain skipped. The server-side `force_login=true` / required-challenge gate is a separate unresolved blocker and is not changed by this local fix.
 - Status at commit time: source and tests updated; runtime test result pending CI on the new exact SHA. Next: inspect the new commit and workflow run, read logs for the two added mock cases, and fix any regression before considering this local 400 closed.
+
+
+## 2026-12-15T10:53:16.424Z — Correct mock SSE fixture escaping before validation
+
+- Static read-back of commit `ed15e9554755c50ef7a2f13d5453592e1ed95d5a` found the newly added mock SSE fixture had doubled Dart escape characters, which would emit literal backslash-n text instead of SSE frame separators. No production source was affected.
+- Corrected only the mock fixture to use the same newline escape convention as the existing runtime tests. The first CI run on the prior SHA remains a validation attempt against the uncorrected fixture and must not be used to certify the corrected HEAD.
+- Next: verify the exact test-file diff, then use the new runtime-only CI run as the authoritative result.

@@ -1063,7 +1063,7 @@ void main() {
         },
       };
       return http.Response(
-        'data: ${jsonEncode(frame)}\\n\\ndata: [DONE]\\n\\n',
+        'data: ${jsonEncode(frame)}\n\ndata: [DONE]\n\n',
         200,
         headers: {'content-type': 'text/event-stream'},
       );
