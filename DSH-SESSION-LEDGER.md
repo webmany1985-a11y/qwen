@@ -4326,3 +4326,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - GitHub Actions run `49638634937` (workflow run 1466) on exact trigger SHA `cf3d871553e774526fdbda703d5e04331430a873` started. Confirmed: checkout of pinned DSH source, restore of patches 0001–0009, all 116 ordered patches applied successfully, and ARB/Android XML validation passed. Flutter setup was still in progress at the last poll; no test/CI conclusion is claimed yet.
 - Companion workflow run `49638634919` is also in progress (pinned compaction inspection); it is separate from the DSH multi-model regression.
 - Next: wait for Flutter dependency setup, Dart tests/analyzer, Android compile and remaining runtime-only steps; inspect exact failing step/log if any. Then read back the final source/ledger and record the exact run conclusion.
+
+
+## 2026-12-15T — ChatGPT route entitlement boundary clarified
+
+- Added an explicit qualification to `docs/DSH-UNIFIED-MULTI-MODEL-SOURCE-AUDIT-2026-12-15.md` in commit `e5611465ffce0e49bc3bcb6c11e8b2b87952515e`.
+- The current auth bridge labels route ID `openai-codex` as “ChatGPT”. The label alone does not prove ordinary ChatGPT consumer-plan entitlement or quota attribution. Do not accept it as satisfying the owner's ChatGPT replacement goal until account scope, models, usage and quota source prove the requested consumer ChatGPT route. Do not silently substitute Codex quota.
+- SIWC remains owner-confirmed as previously attempted and not working; no retry.
+- Workflow update commit `da057700af5180d6749ad243e25c3d086d7a6258` adds an explicit runtime-only Flutter step for `model_selection_scope_test.dart`, `model_invalidation_scope_test.dart` and `model_sheet_test.dart`. The trigger was refreshed in commit `44d0c03c51b592be7f89e99ff36abd2445550fba`.
+- New DSH integration workflow run `49638884926` on SHA `da057700af5180d6749ad243e25c3d086d7a6258` was in progress at last poll; patch application and localization resource validation passed; Flutter SDK setup was in progress. Original runtime-only run `49638634937` on SHA `cf3d871553e774526fdbda703d5e04331430a873` had progressed through Flutter dependency setup and was compiling Android Kotlin. No final CI conclusion yet.
