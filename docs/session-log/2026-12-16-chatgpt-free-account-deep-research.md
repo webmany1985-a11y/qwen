@@ -144,3 +144,34 @@ No APK was installed, no device settings were changed, and no new account login,
 5. Poll workflow #1519 and record its final result against exact HEAD `7c6aed4684fcdcdd3214ba837a6796536967e3bf`. Source tests/runtime success must not be described as APK or live inference success.
 
 No application source, workflow, provider settings, device settings, account settings, APK installation, or provider quota was changed/used in this research stage.
+
+
+## Addendum — static transport/runtime source review (2026-12-15T22:32:47Z)
+
+Additional line-level review of:
+- `chatgpt_anon_client.dart`, blob `c634e354af36b17f17b35a77eb0409e5f8aebc76`;
+- `chatgpt_anon_runtime.dart`, blob `73d08bd9cff955981eaf03b260e3b5a54199ed42`;
+- `chatgpt_anon_protocol.dart`, blob `91e52e14cae82e6fbc8f6223b1f3dfca4f2f61c3`;
+- `chatgpt_anon_sentinel_probe.mjs`, blob `bda087b4dd79931ae0b78c42c259dd0e8898cf41`;
+- `chatgpt_anon_guarded_generation_probe.mjs`, blob `261ec81d4d283db71341d93d7caf05722fdec287`.
+
+### What this implementation actually is
+
+The Android Anonymous adapter is not a ChatGPT Free-account adapter. The normal transport calls `android.chat.openai.com/backend-anon/models`, `/backend-anon/conversation/init`, `/backend-anon/conversation/{id}` and `/backend-anon/conversation`. It sends a DSH-owned `OAI-Device-Id` and target-path/language/trace headers. It does not send an Authorization bearer, ChatGPT account ID, OAuth access/refresh token, browser cookie or official package/signature proof. Its Android-host preflight identifies itself as `OAI-Client-Type: android` but uses the explicit DSH User-Agent `DSH/1.4.1+1 (Android)`. This is anonymous access, not authenticated use of the owner's Free account.
+
+The anonymous model list is derived from the anonymous endpoint's catalogue and optional `versions.enabled/slugs` metadata. It is not tied to an authenticated account or a ChatGPT Free entitlement. The `conversation/init` result is the anonymous route's limits metadata, not proof of the user's Free-plan quota.
+
+The adapter does implement meaningful transport mechanics in source: SSE parsing, bounded response reads, server-selected model slug capture, citations, request abort via `http.AbortableRequest`, and DSH session cursor persistence. Anonymous conversation IDs are tied to the same DSH device identity; the source itself notes anonymous conversations are not listable and another device may receive 404. This is not access to the user's ChatGPT history/session.
+
+Feature limitations are explicit:
+- only text prompts are sent to the upstream conversation endpoint;
+- text attachments are flattened into prompt text (up to 16 files, 256 KiB each, 1 MiB combined);
+- images/vision are not implemented in this adapter;
+- required function-tool calls and unsupported response formats are rejected; optional DSH tool offers are ignored and no Tool Gateway tool is executed;
+- the request builder sets `history_and_training_disabled: false`; do not describe this Anonymous request as opting out of history/training.
+
+The web-host guarded-generation probe is deliberately fail-closed. It requires the requirements endpoint to return a usable no-auth persona (`chatgpt-noauth`), `force_login=false`, no required PoW/Turnstile/SO/Arkose challenge, a valid Sentinel requirements token and a conduit token before it will issue one generation request. It does not solve or fabricate challenges. Current `[runtime-only]` workflow does not enable this probe.
+
+### Consequence for the requested goal
+
+Even if the Anonymous endpoint later returned a successful answer, it would prove anonymous service access only. It would not prove the user's ChatGPT Free account was authenticated, that Free-plan quota was consumed, or that the provider uses the user's account entitlement. Therefore this adapter cannot be marked as the requested ChatGPT Free Provider. Keep it separate as an experimental anonymous route, with no more same-condition live probes absent new evidence.
