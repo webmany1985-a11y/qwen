@@ -66,7 +66,7 @@ test('preserves an explicitly supplied session header and ignores invalid sessio
     () => existing,
   );
   assert.equal(existing.get(CHATGPT_ANON_SESSION_HEADER), 'explicit');
-  for (const sessionId of ['', 'x'.repeat(129), 'bad\\nvalue']) {
+  for (const sessionId of ['', 'x'.repeat(129), 'bad\nvalue']) {
     const headers = new Headers();
     contributeChatGptAnonSessionHeader(
       request('http://127.0.0.1:43123/v1', sessionId),
