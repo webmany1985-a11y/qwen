@@ -4019,3 +4019,11 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Latest run 49491596982 is in progress on code SHA d7130b060587002c4a12e754539233973ab0a2a1; it has passed patch application, Flutter dependency resolution and resource/l10n checks, and is currently at Android Kotlin compilation. No failure recorded yet.
 - Older run 49490203086 on d490b1d and 49491222246 on 5f442aae are not current source; the former later failed at the same invalid newline fixture, and the latter is still running on a pre-fix test SHA.
 - No APK packaging, live ChatGPT generation probe, or device operation was performed. Next: follow 49491596982 through Kotlin compile, Node header seam, Dart runtime tests including tool-enabled compaction, Dart analysis, runtime build, and auth-bridge smoke.
+
+
+## 2026-12-15T07:53:00.798Z — Session-header seam CI failure diagnosed and test fixture corrected
+
+- Runtime-only workflow `49490285998` ran on source SHA `44d1f75ffac22d95b94c4930e878479eef0b1914`. Android Kotlin source compilation passed; Antigravity metadata regression passed; Node 22 and Node 24 OAuth/SIWC regression suites passed; unified provider diagnostics passed (24 tests).
+- The workflow stopped at `Run ChatGPT anonymous DSH session-header seam tests`: 3/4 tests passed; the invalid-session fixture used a literal backslash+n rather than an actual newline, so the helper correctly accepted it as a valid session id. This was a test-fixture escaping error, not a production helper failure.
+- Corrected the fixture in commit `079d5ffa9c849398497d97b7d9fee84be95d8d47`; exact file now contains a single newline escape in the JavaScript string. Local Node 22.16.0 helper suite passed with the provider-scoped helper semantics.
+- No Dart bridge/protocol tests or runtime build ran in workflow `49490285998` because the Node seam test failed first. A fresh runtime-only workflow is required on the corrected HEAD.
