@@ -139,3 +139,10 @@ References:
 - Inspected earlier diagnostic APK workflow run `49532557762` (source `f9e812f31896383e1ef610e34d2d060660f5d242`). Persistent Android signing secrets were present; log explicitly reports `PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED`. Build and APK verification succeeded; upload artifact `16880325154` (`dsh-go-1.4.1-russian-arm64-apk`) exists.
 - That APK predates the new Android-host preflight safe-summary logging and its regression test, so it is not the diagnostic build needed now. The next `[diagnostic-apk]` build should use the same persistent signing secret; compare signing certificate fingerprints before telling the owner it can update the installed side-by-side DSH app.
 - Previous APK SHA-256: `45694e85d96114d586fd7fb968789f4af795281e90d1ccc540eb8572cd93364b` (historical artifact only; not the upcoming build).
+
+
+## Final-source runtime-only CI checks progressing — 2026-12-15
+
+- Run `49627388682` is validating workflow-fix SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. Confirmed success so far: Android Kotlin source compilation (step 18), Antigravity metadata contract (19), OAuth bridge/SIWC regression suites on Node 22 and Node 24 (22, 24), unified provider diagnostics (25), ChatGPT Anonymous DSH session-header seam (26), ChatGPT bridge protocol/integration Flutter tests (27), Dart analyzer (28), Russian localization tests (34), integrated source-tree artifact upload (36), runtime download cache (37). The `[runtime-only]` marker intentionally skipped all live probes and APK packaging; no account authorization or generation request was sent.
+- ARM64 runtime build (step 38) is currently in progress. Runtime upgrade contract, Antigravity exclusion, AuthBridge smoke, and completion of the job remain pending.
+- Next after full success: trigger one `[diagnostic-apk]` build (not `[final-apk]`), verify persistent signing, APK SHA-256 and artifact; do not install it or change the device. Owner can then choose whether to install and tap the no-prompt Android-host requirements button. The prior diagnostic APK predates this logging change.
