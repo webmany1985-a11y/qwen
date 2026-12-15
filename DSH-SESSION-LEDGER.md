@@ -4027,3 +4027,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - The workflow stopped at `Run ChatGPT anonymous DSH session-header seam tests`: 3/4 tests passed; the invalid-session fixture used a literal backslash+n rather than an actual newline, so the helper correctly accepted it as a valid session id. This was a test-fixture escaping error, not a production helper failure.
 - Corrected the fixture in commit `079d5ffa9c849398497d97b7d9fee84be95d8d47`; exact file now contains a single newline escape in the JavaScript string. Local Node 22.16.0 helper suite passed with the provider-scoped helper semantics.
 - No Dart bridge/protocol tests or runtime build ran in workflow `49490285998` because the Node seam test failed first. A fresh runtime-only workflow is required on the corrected HEAD.
+
+
+## 2026-12-15T07:58:43Z — Structured tool-call history and compaction-only normalization
+
+- Pinned PiAI adapter source at deepseek-ai/deepseek-harness@66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db confirms DSH assistant tool-call blocks are serialized as OpenAI tool_calls and tool results as role=tool messages. The pinned compaction region builder preserves these messages in SummarizationInput.
+- Commit a7c28d34894a1f5d328514a21cbcfd36f9dc27fd added compaction-only flattening of tool_calls/function_call and correlation labels for tool results, with protocol and runtime tests. It also uses allowToolHistory only when request purpose is compaction; ordinary requests continue to reject tool calls.
+- Static review caught that this commit referenced isCompactionRequest before its declaration. Fixed by moving request-purpose validation/flag declaration before message normalization in commit 932f060158c31d9f1ba7a1a2b261c12886445729. Read-back confirms declaration precedes normalizeMessages and tool validation.
+- Runtime-only CI run 49492824998 is in progress on corrected code SHA 932f060158c31d9f1ba7a1a2b261c12886445729. Pre-fix run 49492703011 is on a7c28d and does not validate the corrected declaration order. Earlier runs 49492038709 (861a), 49491596982 (d713), and 49491222246 (5f442) are also stale source states.
+- Local Node v22.16.0 header suite: 4 passed, 0 failed. Dart protocol/runtime tests and runtime-only CI are pending.
+- No APK packaging, live generation probe, or device operation. Next: follow 49492824998 through Kotlin compile, Node seam tests, Dart protocol/runtime tests including tool-call history flattening, Dart analysis, runtime build, and AuthBridge smoke.
