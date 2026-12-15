@@ -82,28 +82,33 @@ function makeSession(provider, model) {
 
 function makeLargeSession(provider, model) {
   const session = Session.create(SessionId('chatgpt-anon-large-compaction'));
-  session.append('turn/start', { turn: 1 });
-  session.append('user/message', createUserMessage({
-    content: [{ type: 'text', text: 'word '.repeat(30000) }],
-    source: { kind: 'user' },
-  }), { surfaceOp: 'append' });
-  session.append('step/start', { turn: 1, step: 1 });
-  session.append('request/header', {
-    header: { config: { provider, model } },
-    reason: 'initial',
-  });
-  session.append('assistant/message', {
-    stream: [],
-    turn: 1,
-    step: 1,
-    message: createMessage({
-      role: 'assistant',
-      content: [{ type: 'text', text: 'previous answer' }],
-      source: { kind: 'model', provider, model },
-    }),
-  }, { surfaceOp: 'append' });
-  session.append('step/end', { turn: 1, step: 1 });
-  session.append('turn/end', { turn: 1, reason: { kind: 'completed' } });
+  const text = 'word '.repeat(8000);
+  for (let turn = 1; turn <= 4; turn++) {
+    session.append('turn/start', { turn });
+    session.append('user/message', createUserMessage({
+      content: [{ type: 'text', text: text + ' user ' + turn }],
+      source: { kind: 'user' },
+    }), { surfaceOp: 'append' });
+    session.append('step/start', { turn, step: 1 });
+    if (turn === 1) {
+      session.append('request/header', {
+        header: { config: { provider, model } },
+        reason: 'initial',
+      });
+    }
+    session.append('assistant/message', {
+      stream: [],
+      turn,
+      step: 1,
+      message: createMessage({
+        role: 'assistant',
+        content: [{ type: 'text', text: 'previous answer ' + turn }],
+        source: { kind: 'model', provider, model },
+      }),
+    }, { surfaceOp: 'append' });
+    session.append('step/end', { turn, step: 1 });
+    session.append('turn/end', { turn, reason: { kind: 'completed' } });
+  }
   session.append('turn/start', { turn: 5 });
   return session;
 }
