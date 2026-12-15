@@ -1223,7 +1223,7 @@ diff --git a/app/tool/engine_auth/openai-subscription.test.mjs b/app/tool/engine
 new file mode 100644
 --- /dev/null
 +++ b/app/tool/engine_auth/openai-subscription.test.mjs
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,117 @@
 +import assert from 'node:assert/strict'
 +import { createRequire } from 'node:module'
 +import { join } from 'node:path'
@@ -1316,7 +1316,8 @@ new file mode 100644
 +    })
 +
 +    const auth = new URL(authorizationUrl)
-+    const scopes = auth.searchParams.get('scope').split(/\\s+/)
++    assert.equal(auth.pathname, '/api/accounts/authorize')
++    const scopes = auth.searchParams.get('scope').split(/\s+/)
 +    assert.equal(auth.searchParams.get('agent_name_hint'), 'DSH')
 +    assert.equal(auth.searchParams.get('ext_agent_host_id'), `urn:uuid:${deviceId}`)
 +    assert.equal(auth.searchParams.get('redirect_uri'), 'http://127.0.0.1:1455/auth/callback')
@@ -1324,7 +1325,7 @@ new file mode 100644
 +    assert.ok(scopes.includes('resource.invoke'))
 +    assert.match(tokenRequest.url, /^https:\\/\\/auth\\.openai\\.com\\/api\\/accounts\\/oauth\\/token$/)
 +    assert.match(tokenRequest.body, /grant_type=authorization_code/)
-    assert.match(tokenRequest.body, /client_id=issued-client-id/)
++    assert.match(tokenRequest.body, /client_id=issued-client-id/)
 +    assert.equal(credential.type, 'oauth')
 +    assert.ok(credential.scopes.includes('chatgpt.tokens.use.direct'))
 +
