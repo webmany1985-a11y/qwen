@@ -1569,7 +1569,7 @@ diff --git a/app/lib/ui/chat/widgets/notice_row.dart b/app/lib/ui/chat/widgets/n
 diff --git a/app/test/providers/model_context_test.dart b/app/test/providers/model_context_test.dart
 --- a/app/test/providers/model_context_test.dart
 +++ b/app/test/providers/model_context_test.dart
-@@ -22,7 +22,7 @@
+@@ -22,12 +22,12 @@
  const _catalog = ModelCatalog(
    defaultSelection: null,
    routableProviders: [],
@@ -1578,6 +1578,12 @@ diff --git a/app/test/providers/model_context_test.dart b/app/test/providers/mod
    failures: [],
  );
  
+ void main() {
+-  /// The ChatGPT page on a fake engine whose route already has [overrides].
++  /// The Codex page on a fake engine whose route already has [overrides].
+   Future<FakeProviderBackend> pumpPage(
+     WidgetTester tester, {
+     Map<String, ModelOverride> overrides = const {},
 @@ -37,17 +37,17 @@
      tester.view.physicalSize = const Size(780, 1800);
      addTearDown(tester.view.reset);
@@ -1722,7 +1728,7 @@ diff --git a/app/test/integration/wiring_test.dart b/app/test/integration/wiring
 +    testWidgets('a lapsed Codex sign-in offers the Codex account action', (tester) async {
 +      usePhoneView(tester);
 +      await tester.pumpWidget(
-+        testApp(Scaffold(body: Center(child: NoticeRow(item: _lapsed('openai'))))),
++        testApp(Scaffold(body: Center(child: NoticeRow(item: _lapsed('openai-codex'))))),
 +      );
 +      await tester.pump();
 +      expect(find.text('Codex 登录已失效'), findsOneWidget);
