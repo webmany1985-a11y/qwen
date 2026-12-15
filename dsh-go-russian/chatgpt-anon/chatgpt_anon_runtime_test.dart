@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -190,6 +191,44 @@ void main() {
       expect(result.responseKeys, contains('token'));
       expect(result.toString(), isNot(contains('secret-probe-token')));
     } finally {
+      await _stopHarness(harness);
+    }
+  });
+
+  test('Android-host preflight diagnostics log only safe summary fields', () async {
+    final upstream = MockClient((request) async {
+      if (request.url.path == '/backend-anon/models') {
+        return http.Response(jsonEncode({
+          'models': [{'slug': 'auto', 'title': 'Auto'}],
+        }), 200);
+      }
+      return http.Response(jsonEncode({
+        'token': 'secret-probe-token',
+        'force_login': true,
+        'persona': 'chatgpt-noauth',
+        'proofofwork': {'required': true},
+        'turnstile': {'required': true},
+        'so': {'required': true},
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final harness = await _startHarness(upstream, isAndroid: true);
+    final previousDebugPrint = debugPrint;
+    final logged = <String>[];
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) logged.add(message);
+    };
+    try {
+      await harness.runtime.probeAndroidHostRequirements();
+      expect(logged, hasLength(1));
+      expect(logged.single, contains('http=200'));
+      expect(logged.single, contains('force_login=true'));
+      expect(logged.single, contains('pow=required'));
+      expect(logged.single, contains('turnstile=required'));
+      expect(logged.single, contains('so=required'));
+      expect(logged.single, isNot(contains('secret-probe-token')));
+      expect(logged.single, isNot(contains('chatgpt-noauth')));
+    } finally {
+      debugPrint = previousDebugPrint;
       await _stopHarness(harness);
     }
   });
