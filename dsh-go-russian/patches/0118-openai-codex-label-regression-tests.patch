@@ -36,23 +36,15 @@ diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
-@@ -7,3 +7,3 @@
- //   - begin → poll reaches `open` with the real authorize URL and pi-ai's
+@@ -8,1 +8,1 @@
 -//     callback server listening (ChatGPT 1455, Claude 53692), then cancel;
 +//     callback server listening (Codex 1455, Claude 53692), then cancel;
- //   - a seeded fake grant (no real account) → list repairs the route and the
-@@ -168,5 +168,5 @@
-   check(signedIn.providers[0].signedIn === true && signedIn.providers[0].account === 'smoke@example.invalid', `list: ${JSON.stringify(signedIn.providers[0])}`)
-   const claudeGrant = signedIn.providers.find((provider) => provider.id === 'anthropic')
-   check(claudeGrant?.signedIn === true, `Anthropic list: ${JSON.stringify(claudeGrant)}`)
-   check(JSON.stringify((await piAi()).user?.providers?.anthropic) === '{"displayName":"Claude"}', 'route llm-pi-ai.providers.anthropic = {displayName: Claude}')
--  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
-+  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
-@@ -175,3 +175,3 @@
+@@ -172,1 +172,1 @@
+-  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{\"displayName\":\"ChatGPT\"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')
++  check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{\"displayName\":\"Codex\"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')
+@@ -175,1 +175,1 @@
 -  check((group?.models?.length ?? 0) > 0, `ChatGPT models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 +  check((group?.models?.length ?? 0) > 0, `Codex models in the catalog: ${(group?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
-   const claudeGroup = catalog.groups.find((g) => (g.provider ?? g.id) === 'anthropic')
-   check((claudeGroup?.models?.length ?? 0) > 0, `Claude models in the catalog: ${(claudeGroup?.models ?? []).map((m) => m.model ?? m.id).join(', ')}`)
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
@@ -210,4 +202,5 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
        ),
      ]);
      expect(noModels, findsNothing);
+
 
