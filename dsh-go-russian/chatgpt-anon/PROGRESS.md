@@ -1417,3 +1417,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Exact failure in summary smoke: `no safe compaction range can reduce context below threshold (37520 estimated tokens >= threshold 22546)` at `smoke-chatgpt-anon-compaction.mjs:237`. The test's then-current one-turn fixture contained only one huge user turn; `selectCompactableRange` correctly retained that sole turn and returned `null`. This is a test-fixture boundary, not a budget-policy patch failure.
 - Verified pinned `region.ts` at DSH source `66491b05`: range selection retains a recent tail and returns null when no older surface node can be compacted. Latest branch already replaces the one-turn fixture with four completed turns of 8,000 words plus pending turn 5; it also checks both switch directions and tolerates bounded retry counts.
 - No live ChatGPT requests or APK packaging occurred. Next runtime-only run must use latest HEAD, not SHA `2208ba4...`.
+
+
+## 2026-12-15 — Latest multi-turn runtime-only verification queued
+
+- Latest source/test HEAD before trigger: `4ea40047d30a85eb57e6c6d4bc7f638af4008463`.
+- Smoke now uses four completed 8,000-word turns plus pending turn 5; performs pre-step and actual same-provider request switching; checks large-history compaction in both directions (`gpt-6 → auto`, `auto → gpt-6`); requires at least one summary event and validates all summary calls use 4,096 tokens, while the explicit gpt-6 override remains 1,024.
+- The previous run `49480507510` failed because its older one-turn fixture had no safe compactable range. The latest fixture addresses that exact boundary, confirmed against pinned `selectCompactableRange` source.
+- Queueing a fresh `[runtime-only]` run on this exact HEAD. Live probes and APK packaging remain excluded.
