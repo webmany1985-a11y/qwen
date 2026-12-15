@@ -1383,3 +1383,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Exact failure: `AssertionError: 0 !== 1` at `smoke-chatgpt-anon-compaction.mjs:219`; the summary-cap test expected a summarizer call after invoking `agent/pre-step`, but that event path did not trigger compaction in this harness. This is a smoke-fixture failure, not evidence that the route policy patch failed.
 - Corrected both summary-cap checks to trigger the actual `agent/request` model-switch path (`gpt-6` → `auto`) with large history, then assert the summary adapter receives `maxTokens=4096` by default and `maxTokens=1024` under explicit modelPolicies. The same-provider fixture is now aligned with the user's exact switch scenario.
 - Correction commit: `a6c493a64c4899f2dfbc95ecc1d491f56dbea331`. Next: append a runtime-only trigger on latest HEAD and rerun the full runtime build/smoke. No live probes or APK steps ran.
+
+
+## 2026-12-15 — Corrected runtime-only rerun queued
+
+- Latest source/test state before trigger: `1dc14df409879c94a59d3f051fcdebda107ca2e6`.
+- Runtime patcher itself passed in run 49478878517; GPT-6/Auto model-switch smoke and both negative controls passed. The only failure was the summary-cap harness calling `agent/pre-step` instead of the model-switch request hook. The two summary-cap checks now invoke `agent/request` with a large prior conversation and same-provider `gpt-6` → `auto`, so they exercise the exact user path and inspect 4,096/1,024 output caps.
+- Queueing a fresh `[runtime-only]` workflow on the corrected latest HEAD. Live ChatGPT probes and APK packaging remain disabled.
