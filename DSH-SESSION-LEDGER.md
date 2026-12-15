@@ -3978,3 +3978,14 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - After that run, commit `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1` changed the Node compaction smoke fixture from four 8,000-word turns to four 5,000-word turns to keep the selected summary input within the 26,642-token budget. This is a test-only adjustment, but the latest fixture has not yet been run in the full runtime-only workflow.
 - No production source changes were made for this revalidation. Queue a new runtime-only workflow on the current branch head; live prompts and APK packaging remain excluded.
 - Next: inspect the new run by exact head SHA, every job/step and smoke log; then audit service compaction/history isolation separately.
+
+
+## 2026-12-15T07:38:22.102Z — Anonymous compaction request isolation implemented
+
+- Root cause confirmed from pinned DSH source: `@deepseek-ai/dsh-compaction-basic` calls `ctx.llm.stream()` with `purpose: 'compaction'`; PiAI exposes that purpose to `llm-pi-ai/request-headers`. The existing Anonymous header helper forwarded only `sessionId`, so the Dart bridge could not distinguish the auxiliary summarization call from ordinary user generation.
+- Change: forward `x-dsh-request-purpose: compaction` only to the exact local `http://127.0.0.1:<port>/v1` Anonymous route. The Dart bridge treats this as a stateless service request: it sends the full supplied history, holds the per-session busy lock, and does not update upstream conversation id, parent message id, title, JSON mode, persisted cursor, or user-generation success status.
+- Change: fingerprint DSH's internal `<compacted-summary>` checkpoint messages. When a later ordinary request carries a different checkpoint fingerprint, clear the stale upstream cursor and start a fresh upstream conversation with the compacted DSH history. The fingerprint is persisted with the session cursor (storage version 4), so the reset also works after runtime restart. An uncommitted service summary does not trigger a reset because no new checkpoint appears in the subsequent DSH history.
+- Regression coverage added for helper purpose forwarding, checkpoint fingerprint stability/change, stateless compaction preserving the prior cursor/title, restart-safe fresh conversation after compaction, subsequent continuation, and same-session concurrent request rejection.
+- Runtime revision bumped to r17 and the generated helper is included in runtime identity hashing.
+- Previous latest-head run `49486758909` failed before Node/runtime smoke due Maven Central HTTP 429 resolving `org.bouncycastle:bcutil-jdk15to18:[1.81,1.82)`; this is an external dependency-resolution failure, not a Kotlin source diagnostic. Flutter/Dart steps before that step passed; compaction runtime smoke was not reached. Re-run the full runtime-only workflow on this change.
+- No live generation probe, APK packaging, device installation, or account/network changes were performed.
