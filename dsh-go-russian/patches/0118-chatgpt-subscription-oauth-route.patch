@@ -1476,7 +1476,7 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
      await value('appAuth/cancel', { attemptId })
      const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
      check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
-@@ -140,22 +152,30 @@
+@@ -140,22 +152,42 @@
    const credentialsFile = join(dshHome, '.credentials.yaml')
    const existing = existsSync(credentialsFile) ? readFileSync(credentialsFile, 'utf8') : 'version: 1\n'
    const records = existing.includes('\nrecords:') ? '' : 'records:\n'
@@ -1485,8 +1485,20 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
 -    `${existing.trimEnd()}\n${records}  llm-pi-ai/openai-codex:\n    kind: grant\n    payload:\n      type: oauth\n      access: ${fakeAccess}\n      refresh: fake\n      expires: ${Date.now() + 86400e3}\n      accountId: fake\n`,
 -  )
 +  const expiry = Date.now() + 86400e3
-+  const grant = (provider, scopes = []) => `  llm-pi-ai/${provider}:\n    kind: grant\n    payload:\n      type: oauth\n      access: ${fakeAccess}\n      refresh: fake\n      expires: ${expiry}\n      clientId: fake\n      scopes:\n${scopes.map((scope) => `        - ${scope}\n`).join('')}`
-+  writeFileSync(credentialsFile, `${existing.trimEnd()}\n${records}${grant('openai', ['chatgpt.tokens.use.direct', 'resource.invoke'])}${grant('openai-codex')}`)
++  const grant = (provider, fields) => [
++    `  llm-pi-ai/${provider}:`,
++    '    kind: grant',
++    '    payload:',
++    '      type: oauth',
++    `      access: ${fakeAccess}`,
++    '      refresh: fake',
++    `      expires: ${expiry}`,
++    ...fields.map((field) => `      ${field}`),
++    '',
++  ].join('\\n')
++  const openaiGrant = grant('openai', ['clientId: fake', 'scopes:', '  - chatgpt.tokens.use.direct', '  - resource.invoke'])
++  const codexGrant = grant('openai-codex', ['accountId: fake'])
++  writeFileSync(credentialsFile, `${existing.trimEnd()}\\n${records}${openaiGrant}${codexGrant}`)
    chmodSync(credentialsFile, 0o600)
    await sleep(800) // credentials-local reloads on change
    const signedIn = await value('appAuth/list')
