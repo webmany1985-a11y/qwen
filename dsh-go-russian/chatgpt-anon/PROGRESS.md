@@ -1338,3 +1338,12 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - No live endpoint request, Android preflight, prompt, or inference was sent. Historical HTTP 403 `Unusual activity` was not retried. No APK was built/installed and no device/account/network settings were changed.
 - Source commits: patcher `25e089cd291e40c332d5e585563a64b87337a352`; smoke test `59cd8e3865ad7196cffc9d401c6124dc77414c16`; runtime model cap `4518fbbc64717d184f2abe84c04b85c384ddce3b`; Dart regression test `4aa55a02181bbc84aef22d66dfbbc0a981a64ae1`; runtime build integration `ecad5b0aa5311715f3dd1e70208adab5925312f2`; README `4fe4d7ec38a79d1b39d5ca07b4fe86f4dd90a6f9`.
 - Next: trigger runtime-only CI, verify Dart tests, pinned compaction patch and smoke, ARM64 runtime build, and inspect exact run logs before marking the fix confirmed.
+
+
+## 2026-12-15 — Compaction patch packaging correction before CI
+
+- Exact pinned package source was checked at DSH release `0.2.2-rc.1` (source commit `66491b05`). Its `package.json` ships `lib/index.js` as the bundle entrypoint and does not ship `lib/config.js`. The first draft of the new patcher targeted the absent `lib/config.js`; this was caught before any runtime build/CI run and was not treated as a successful test.
+- Corrected the patcher to modify the shipped bundled `node_modules/@deepseek-ai/dsh-compaction-basic/lib/index.js`, where the routed `resolveTargetPolicy` logic is bundled. Updated the runtime syntax check to the same entrypoint.
+- Replaced the initial config-module smoke with a runtime-level `BasicCompactionEngine` integration smoke: successful short-history switches for `gpt-6` and `auto`; negative check that a 65,536 adapter reservation still fails; negative check that unrelated providers retain 65,536 headroom; real pressure compaction checks the 4,096 default summary cap and explicit per-model override cap.
+- Removed an unnecessary `versions` fixture from the Dart test; the model catalogue fixture now contains only the two actual model rows.
+- No CI run occurred against the incorrect `lib/config.js` target. Next CI will validate the corrected bundle patch against the actual pinned npm package.
