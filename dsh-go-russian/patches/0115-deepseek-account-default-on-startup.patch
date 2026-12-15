@@ -45,7 +45,6 @@ diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
 +  int? _defaultModelInitializationGeneration;
    int? _viewGeneration;
    int? _profileIdentityGeneration;
-
 @@ -705,18 +706,19 @@ class AccountController extends Notifier<AccountState> {
      if (view.signedIn) {
        _profileIdentityGeneration = null;
@@ -68,10 +67,6 @@ diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
 +    _defaultModelInitializationGeneration = null;
 +
      if (attempt != null && attempt.phase.isActive) {
-
-diff --git a/app/lib/state/account_state.dart b/app/lib/state/account_state.dart
---- a/app/lib/state/account_state.dart
-+++ b/app/lib/state/account_state.dart
 @@ -788,10 +790,11 @@ class AccountController extends Notifier<AccountState> {
 -  Future<void> _afterSignIn(AccountApi api, int generation) async {
 +  Future<void> _initializeDefaultModelOnce(AccountApi api, int generation) async {
@@ -123,8 +118,6 @@ diff --git a/app/test/account/account_state_test.dart b/app/test/account/account
 +    });
 +
      test('a profile failure is flagged and keeps the login', () async {
-       final api = FakeAccountApi(initial: signedInView())..profileError = const AccountQueryFailed('profile');
-       final c = _container(api: api);
 
 diff --git a/app/test/account/account_api_test.dart b/app/test/account/account_api_test.dart
 new file mode 100644
