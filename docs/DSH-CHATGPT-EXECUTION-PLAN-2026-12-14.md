@@ -551,3 +551,18 @@ Next actions: inspect exact step 27 protocol-test failure; compare analyzer find
 The newly reported GPT-6/Auto failures identify a local model-switch compaction budget mismatch (65,536 completion reservation versus 34,834 declared context). This now takes priority over Android-host preflight and over revisiting the historical 403. The implementation is DSH-local: explicit 8,192 per-model completion defaults for Anonymous `gpt-6`/`auto`, plus route-scoped compaction headroom and summary cap of 4,096 each. Other providers are left unchanged.
 
 Runtime-only CI is the next gate. Do not send a generation prompt or repeat the historical 403 probe as part of this budget fix. After CI, separately validate the installed DSH behavior; Android preflight and any device action remain separate steps. The new archive was not attached to the current conversation, so the 34,834/65,536 values are user-reported until raw archive lines are available. An explicit request-envelope `maxTokens=65536` would take precedence over adapter defaults and is covered as a negative control in the smoke test.
+
+
+## 2026-12-15 — Current-build closeout by owner direction
+
+The current ChatGPT Anonymous implementation phase is closed as **not ready / technical blocker**, and the approved fallback sequence is activated. This is not a claim that all possible Anonymous routes are impossible.
+
+- Local GPT-6/Auto compaction-budget regression is fixed and CI-verified on workflow 49526587120 / code SHA 4e775f409a93917c3f05fedb2b2d7b1ad0ca6860 (83 Anonymous tests, analyzer, ARM64 runtime build and compaction smoke passed). No live generation was proven.
+- Legacy Android conversation returned upstream 403 Unusual activity; direct web-host requirements returned force_login=true and required PoW/Turnstile/so; MWeb requirements required challenges and no-prompt updates returned 409.
+- The Android-host requirements-only button was found and tapped once on the phone (task dsh-android-host-preflight-full-ui-flow-20261215t1444z), but no safe response fields/status were captured. Shell reproduction was not possible because the installed package is non-debuggable and run-as cannot read the persisted DSH device ID. This candidate is **inconclusive**, not a proven server denial. No prompt, challenge, prepare or generation was sent.
+- Deferred Android-client-identity/Play Integrity candidate remains BLOCKED for current sideload DSH build: no confirmed OpenAI allowlist/enrollment/provisioning contract. No package spoofing, device-ID rotation or fake attestation.
+- Fallback provider order has been revalidated and appended to provider progress files: Gemini consumer plan blocked; Qwen Chat consumer route blocked and scraping is excluded; Claude consumer subscription OAuth cannot be routed through a third-party DSH provider; DeepSeek consumer route unconfirmed while Open Platform API is separate developer billing.
+
+**Next active project stage:** Account Runtime Gateway design/source audit, per the approved roadmap. This stage must preserve independent provider adapters and exact credential/entitlement/billing semantics; it must not fabricate access where no supported route exists.
+
+Full evidence and handoff: `docs/session-log/2026-12-15-chatgpt-anonymous-current-build-closeout.md`.
