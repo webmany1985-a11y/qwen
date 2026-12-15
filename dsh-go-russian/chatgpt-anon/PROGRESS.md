@@ -1640,3 +1640,14 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - `--side` build preserves the side package identity `io.github.ccch1mneyyy.dsh_app.test`; build number is UTC+8 minute and will be later than installed 12151622. Runtime upgrade implementation/test contract preserves user root/workspace and packages; CI step #39 passed.
 - The two archived 400s were local pre-send guard responses. Their generic message alone does not prove which fields were present. Pinned DSH builder adds optional `tools` + `tool_choice:auto` when offers exist; `response_format` is conditional on JSON schema. The fixed runtime emits safe request-shape diagnostics for the next on-device attempt.
 - Run #1448 (`49532557762`) on `f9e812f...` is the only diagnostic APK build. All steps through Maven mirror probes have passed; APK build step 48 is in progress. Live probes are skipped; direct Release publication is not requested. No APK installed and no user data changed.
+
+
+
+## 2026-12-15T12:22:10.983Z — Diagnostic APK 1.4.1+12152002 built and verified
+
+- One build only: CI run #1448 / `49532557762`, source SHA `f9e812f31896383e1ef610e34d2d060660f5d242`, workflow SUCCESS. APK `1.4.1+12152002`, package `io.github.ccch1mneyyy.dsh_app.test`, arm64. No build retry.
+- APK SHA-256: `45694e85d96114d586fd7fb968789f4af795281e90d1ccc540eb8572cd93364b`. Artifact ID `16880325154`, ZIP SHA-256 `20cc45df7c65695badbf9f75c3e70dd11b9be704d96d266ae668e3ffa23fd58c`.
+- Independently parsed APK manifest: versionCode 12152002, versionName 1.4.1, package matches installed side package. APK v2 certificate SHA-256 `9e26c3c157960fe904a03663614b478af729c419ca438920ae1db86279bf7443`; Android signature marker `32be38d3` matches installed package.
+- Embedded runtime revision exactly matches phone's current r17 `577b2af01ef2`; no runtime-rootfs revision change. CI runtime upgrade regression, APK checksum, SIWC diagnostics, and ChatGPT bounded fresh-auth/app-return/token-exchange checks passed. Qwen module check skipped; direct Release publication skipped.
+- APK is copied to `/mnt/data/DSH-Anonymous-Diagnostic-1.4.1+12152002.apk` and SHA rechecked. Not yet on phone or installed. User needs to download this file to phone Downloads; then shell verifies on-device SHA/free space and installs using in-place `pm install -r --pkg`. No uninstall or data clear.
+- After install, shell-only normal-chat test and second message/history if first response is substantive. Stop at server login/challenge/403 without bypass. Gemini unchanged.
