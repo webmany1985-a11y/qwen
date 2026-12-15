@@ -1665,3 +1665,10 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Latest ZIP dsh-go-diagnostics-20261215-153806.zip, SHA-256 091147b5659e51ebbac831028cf8fbb15c8584098153309395c5d4500837d33e, passes integrity check. app-errors.json has no former local 400; it has two generic Connection errors (empty stacks) and one upstream Anonymous HTTP 403 Unusual activity, correlation ID 04fbc88e-31b5-4930-9411-efa14fe60d49.
 - Confirmed: local request-compatibility fix works in the installed APK. Not confirmed: real inference. Current legacy /backend-anon/conversation route remains subject to upstream refusal; prior same-day requirements preflight returned force_login=true and PoW/Turnstile/SO required. No prompt retry or challenge bypass.
 - Diagnostics limitation: providers.json has no separate Anonymous provider state; engine.log/logcat do not retain safe request-shape/correlation details. Two generic connection errors remain unattributed. Next: continue direct-route source research without repeating the gated request; consider a narrowly scoped diagnostics patch before any further APK build.
+
+
+## 2026-12-15T12:50:00Z — Reference route comparison
+
+- Reviewed lordmacu/chatgpt_free main (last pushed 2026-08-21). It uses the same legacy Anonymous endpoint family and does not provide a distinct no-challenge route for the current 403.
+- Its transport relies on an official ChatGPT Android User-Agent/package identity, a static Sentinel payload claiming Play Integrity failure, and device-ID rotation after 403/429. These would impersonate the official client, fabricate attestation, and evade per-device quota; none were ported.
+- DSH already has the reference's independently useful truthful headers and per-turn IDs. No safe header-only delta was found. Upstream unusual-activity/requirements gate remains the blocker; root cause is not established.
