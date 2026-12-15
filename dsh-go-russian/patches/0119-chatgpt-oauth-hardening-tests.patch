@@ -14,14 +14,12 @@ diff --git a/app/assets/engine/auth/openai-login.mjs b/app/assets/engine/auth/op
 diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.mjs
 --- a/app/assets/engine/auth/bridge.mjs
 +++ b/app/assets/engine/auth/bridge.mjs
-@@ -390,4 +434,6 @@
--      const signedIn = record?.kind === 'grant' && record.payload !== undefined
+@@ -434,2 +434,4 @@
+-      let signedIn = record?.kind === 'grant' && record.payload !== undefined
 +      const scopes = Array.isArray(record?.payload?.scopes) ? record.payload.scopes : []
-+      const signedIn = record?.kind === 'grant' && record.payload !== undefined &&
++      let signedIn = record?.kind === 'grant' && record.payload !== undefined &&
 +        (id !== 'openai' || scopes.includes('chatgpt.tokens.use.direct'))
-       const entry = { id, signedIn }
-       if (signedIn) {
-         const account = accountOf(id, record.payload)
+       if (signedIn && id === 'openai') {
 @@ -399,3 +443,5 @@
            await this.#serialized(async () => {
 -            if ((await credentials.readRecord(recordKeyFor(id)))?.kind === 'grant') await this.#ensureRoute(id)
