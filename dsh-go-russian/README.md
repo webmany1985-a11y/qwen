@@ -20,4 +20,4 @@ reasoning support from provider/model names. The runtime workflow runs the
 corresponding `dsh_client` model parsing regression.
 
 
-The deferred SIWC/plan-use implementation remains under `deferred/` and is not applied by the active workflow. Active patch 0118 only aligns Codex route labels in regression fixtures and smoke checks with patch 0100; it does not activate SIWC/plan-use code. See `deferred/README.md`.
+The deferred SIWC/plan-use implementation remains under `deferred/` and is not applied by the active workflow. Active patch 0118 only aligns Codex route labels in regression fixtures and smoke checks with patch 0100; it does not activate SIWC/plan-use code. The workflow strict-applies its four-file diff, then `scripts/apply-codex-route-labels.py` verifies and updates the three Claude-shifted smoke lines by exact line number. See `deferred/README.md`.
