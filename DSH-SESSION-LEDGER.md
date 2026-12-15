@@ -4386,3 +4386,11 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Added detailed checkpoint `docs/session-log/2026-12-16-chatgpt-free-account-deep-research.md` in commit `006bf94c6f60043c29854dae3400a535d6aa2190`; file blob `bbcdfe12a8efbc3978aba2ce440bbbe75643f4dc`. Read-back verified exact content.
 - No application source, workflow, provider settings, device settings, account settings, APK installation, OAuth attempt, live prompt or provider quota was changed/used.
 - Next: obtain original Play Store-installed ChatGPT APK and splits; inspect manifest/signature/DEX/resources read-only; poll run `49663226235` on its exact code SHA. Keep ChatGPT Free inference status unconfirmed/blocked pending an actual supported route; do not silently substitute Codex, API billing or undocumented private endpoints.
+
+## 2026-12-15T22:32:10Z — Checkpoint and priority-pointer read-back
+
+- Re-read the new research checkpoint; blob SHA `bbcdfe12a8efbc3978aba2ce440bbbe75643f4dc`, required sections and next steps present.
+- Appended the owner priority override to `DSH-PROJECT-CONTEXT.md`; commit `9c7aafd98cd63baaaef339d82c992f6bb017f9ca`, new context blob `679465217a8eb975ff3ba080d74ca2781bd85f87`. Read-back confirms the 2026-12-16 ChatGPT Free priority override is present and explicitly supersedes the older DeepSeek handoff.
+- Session-ledger append commit: `c5ea68548159afdf5f388e271058c365317fe7c7`, blob `f3b597237a32826475443c37ec48e2f40187fa28`. Ledger read-back confirms the full new entry was appended after the previous history; no earlier entry was replaced.
+- Branch HEAD at this verification: `9c7aafd98cd63baaaef339d82c992f6bb017f9ca`; this is documentation-only after code HEAD `7c6aed4684fcdcdd3214ba837a6796536967e3bf`.
+- Workflow #1519 / run `49663226235` remains in progress; Android Kotlin source compilation remains active, no failed step at this poll. No live probes or APK packaging are enabled by the `[runtime-only]` trigger.
