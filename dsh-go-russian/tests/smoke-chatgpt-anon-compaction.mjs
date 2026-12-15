@@ -232,24 +232,31 @@ for (const model of ['gpt-6', 'auto']) {
   }
 }
 
-// The scoped default summary cap is applied when Anonymous history actually compacts.
-{
+// The scoped default summary cap is applied when either Anonymous model compacts.
+for (const previousModel of ['gpt-6', 'auto']) {
   const harness = makeHarness();
   try {
-    const session = makeLargeSession('custom-chatgpt-anonymous-dsh', 'gpt-6');
-    const owner = { session, options: { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' } };
-    await preStep(harness.ctx, owner, { provider: 'custom-chatgpt-anonymous-dsh', model: 'gpt-6' });
-    const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
+    const session = makeLargeSession('custom-chatgpt-anonymous-dsh', previousModel);
+    const owner = {
+      session,
+      options: { provider: 'custom-chatgpt-anonymous-dsh', model: previousModel },
+    };
+    await preStep(harness.ctx, owner, {
+      provider: 'custom-chatgpt-anonymous-dsh',
+      model: previousModel,
+    });
+    const targetModel = previousModel === 'gpt-6' ? 'auto' : 'gpt-6';
+    const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: targetModel };
     const resolved = await request(harness.ctx, owner, selection);
     assert.deepEqual(resolved, selection);
     assert.ok(harness.destinationAdapter.calls.length > 0, 'large history should invoke the summarizer');
     assert.ok(harness.destinationAdapter.calls.every((call) => call.maxTokens === 4096));
     assert.ok(session.snapshotEvents().some((event) => event.type === 'compaction/summary'));
-    console.log('ANON_SUMMARY_USES_BOUNDED_DEFAULT_CAP_OK');
   } finally {
     await harness.ctx.fiber.dispose();
   }
 }
+console.log('ANON_SUMMARY_USES_BOUNDED_DEFAULT_CAP_OK');
 
 // A user-supplied exact model policy remains authoritative over the scoped fallback.
 {
