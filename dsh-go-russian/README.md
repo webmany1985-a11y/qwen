@@ -20,7 +20,4 @@ reasoning support from provider/model names. The runtime workflow runs the
 corresponding `dsh_client` model parsing regression.
 
 
-Patch 0118 adds a distinct ChatGPT subscription OAuth route through Pi AI's native `openai` provider and the `chatgpt.tokens.use.direct` scope. Codex remains `openai-codex`; the routes use separate labels and model-catalog groups. The OAuth grant is stored in DSH's existing `llm-pi-ai/openai` credential record with a stable DSH-home installation UUID. Existing OpenAI API-key credentials and `apiKeyEnv` profiles are not overwritten or attributed to a ChatGPT subscription. Runtime tests mock the token exchange and do not access a real account or consume provider quota.
-
-
 ChatGPT subscription OAuth patches 0118/0119 are preserved under `deferred/` and are not applied by the active workflow. They are a separate SIWC/plan-use route, not the current Android-client replacement implementation; see `deferred/README.md`.
