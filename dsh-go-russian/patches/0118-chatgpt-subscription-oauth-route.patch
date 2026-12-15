@@ -274,7 +274,6 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
      await settings.mutate(this.#settingsNs, [
        { op: 'set', path: ['providers', provider], value: { displayName: PROVIDERS[provider].displayName } },
      ])
-
 diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
 --- a/app/assets/engine/auth/index.mjs
 +++ b/app/assets/engine/auth/index.mjs
@@ -322,7 +321,6 @@ diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
      ctx.effect(() => () => this.bridge.dispose(), 'appAuth: sign-in attempts')
      // The same authorization writer survives replacement of the LLM owner.
      let oauthReady
-
 diff --git a/app/assets/engine/auth/openai-login.mjs b/app/assets/engine/auth/openai-login.mjs
 new file mode 100644
 --- /dev/null
@@ -419,7 +417,6 @@ new file mode 100644
 +  }
 +}
 +
-
 diff --git a/app/tool/engine_auth/bridge.test.mjs b/app/tool/engine_auth/bridge.test.mjs
 --- a/app/tool/engine_auth/bridge.test.mjs
 +++ b/app/tool/engine_auth/bridge.test.mjs
@@ -680,7 +677,6 @@ diff --git a/packages/dsh_client/lib/src/subscriptions_api.dart b/packages/dsh_c
    claude('anthropic'),
    chatgptOfficial('openai-siwc');
  
-
 diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscriptions_state.dart
 --- a/app/lib/state/subscriptions_state.dart
 +++ b/app/lib/state/subscriptions_state.dart
@@ -705,7 +701,6 @@ diff --git a/app/lib/state/subscriptions_state.dart b/app/lib/state/subscription
  /// 模型覆盖（上下文长度）从这里读写。未连接 / 引擎没挂 pi-ai / 桥还没声明
  /// route 时为 null。
  final subscriptionProfileProvider = FutureProvider.autoDispose.family<ProviderProfile?, Subscription>((
-
 diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
 --- a/app/lib/ui/providers/subscription_sheet.dart
 +++ b/app/lib/ui/providers/subscription_sheet.dart
@@ -805,7 +800,6 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
          TextField(
            controller: widget.controller,
            autocorrect: false,
-
 diff --git a/packages/dsh_client/test/subscriptions_api_test.dart b/packages/dsh_client/test/subscriptions_api_test.dart
 --- a/packages/dsh_client/test/subscriptions_api_test.dart
 +++ b/packages/dsh_client/test/subscriptions_api_test.dart
@@ -888,7 +882,6 @@ diff --git a/packages/dsh_client/test/subscriptions_api_test.dart b/packages/dsh
          expect(list.first.signedIn, isTrue);
          expect(list.first.account, 'official@example.invalid');
          expect(list.first.planEnabled, enabled is bool ? enabled : null);
-
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
@@ -1074,7 +1067,6 @@ diff --git a/app/lib/ui/chat/usage_sheet.dart b/app/lib/ui/chat/usage_sheet.dart
            inset: margin.left,
          ),
          body,
-
 diff --git a/app/test/chat/subscription_usage_state_test.dart b/app/test/chat/subscription_usage_state_test.dart
 --- a/app/test/chat/subscription_usage_state_test.dart
 +++ b/app/test/chat/subscription_usage_state_test.dart
@@ -1144,7 +1136,6 @@ diff --git a/app/test/chat/subscription_usage_state_test.dart b/app/test/chat/su
 +  });
  }
  
-
 diff --git a/app/test/chat/subscription_usage_sheet_test.dart b/app/test/chat/subscription_usage_sheet_test.dart
 --- a/app/test/chat/subscription_usage_sheet_test.dart
 +++ b/app/test/chat/subscription_usage_sheet_test.dart
@@ -1169,7 +1160,6 @@ diff --git a/app/test/chat/subscription_usage_sheet_test.dart b/app/test/chat/su
              subscriptionProfileProvider(subscription).overrideWith((ref) async {
                profileReads++;
                return ProviderProfile(route: subscription.wire);
-
 diff --git a/app/test/providers/subscription_error_test.dart b/app/test/providers/subscription_error_test.dart
 --- a/app/test/providers/subscription_error_test.dart
 +++ b/app/test/providers/subscription_error_test.dart
@@ -1218,7 +1208,6 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
      expect(find.text('模型 · 2 · ${appL10n.readListFailed}'), findsOneWidget);
    });
  
-
 diff --git a/app/test/providers/subscription_ack_window_test.dart b/app/test/providers/subscription_ack_window_test.dart
 --- a/app/test/providers/subscription_ack_window_test.dart
 +++ b/app/test/providers/subscription_ack_window_test.dart
@@ -1231,7 +1220,6 @@ diff --git a/app/test/providers/subscription_ack_window_test.dart b/app/test/pro
          expect(bridge.calls.where((call) => call.startsWith('poll:')), ['poll:att-1']);
          expect(find.byType(TextField), findsOneWidget);
          await tester.enterText(find.byType(TextField), '  first-code#state  ');
-
 diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/providers/subscription_copy_retry_test.dart
 --- a/app/test/providers/subscription_copy_retry_test.dart
 +++ b/app/test/providers/subscription_copy_retry_test.dart
@@ -1253,7 +1241,6 @@ diff --git a/app/test/providers/subscription_copy_retry_test.dart b/app/test/pro
          expect(backend.calls.where((c) => c.startsWith('poll:')), ['poll:att-1', 'poll:att-1', 'poll:att-2']);
          expect(browser.opened, [Uri.parse(_a), Uri.parse(_b)]);
          expect(find.byKey(const ValueKey('failed')), findsNothing);
-
 diff --git a/app/tool/engine_auth/openai-subscription.test.mjs b/app/tool/engine_auth/openai-subscription.test.mjs
 new file mode 100644
 --- /dev/null
