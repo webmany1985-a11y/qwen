@@ -1750,3 +1750,6 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Run `49627388682` completed `success` on workflow-fix SHA `2a15ac5068e707530d625cfc7adb2c2167d3b53c`. Android Kotlin compile, metadata contract, Node 22/24 OAuth regression, provider diagnostics, ChatGPT bridge tests/analyze, Russian localization, ARM64 runtime build, upgrade contract, Antigravity exclusion, and AuthBridge smoke all passed.
 - All live ChatGPT probes and APK packaging were skipped under `[runtime-only]`; no prompt, challenge, or account quota was used.
 - Next: build one current-source `[diagnostic-apk]` artifact only, verify SHA/signing, and do not install it or alter the phone.
+
+
+- Previous diagnostic APK signing certificate baseline verified from artifact `16880325154` with `keytool`: SHA-256 `9E:26:C3:C1:57:96:0F:E9:04:A0:36:63:61:4B:47:8A:F7:29:C4:19:CA:43:89:20:AE:1D:B8:62:79:BF:74:43`. Compare against new artifact before update.
