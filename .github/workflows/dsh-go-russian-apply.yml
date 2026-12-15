@@ -110,25 +110,6 @@ jobs:
               exit 1
             fi
             echo "::group::${matches[0]##*/}"
-            if [ "$number" = "0118" ]; then
-              python - "$GITHUB_WORKSPACE/upstream" <<'PY'
-          import pathlib, sys
-          root = pathlib.Path(sys.argv[1])
-          ranges = {
-           "app/assets/engine/auth/bridge.mjs": [(1,55),(425,480),(560,715),(765,795)],
-           "app/lib/state/subscriptions_state.dart": [(1,35),(150,175)],
-           "app/lib/ui/providers/subscription_sheet.dart": [(1,35),(90,140),(155,195),(450,550)],
-           "app/test/chat/subscription_usage_state_test.dart": [(1,100)],
-           "app/tool/engine_auth/smoke-real-dsh.mjs": [(1,205)],
-          }
-          for rel, spans in ranges.items():
-           lines=(root/rel).read_text(encoding="utf-8").splitlines()
-           print(f"\n===== POST-0117 {rel} ({len(lines)} lines) =====")
-           for lo,hi in spans:
-            print(f"-- lines {lo}-{hi} --")
-            for n in range(lo-1,min(hi,len(lines))): print(f"{n+1}: {lines[n]}")
-          PY
-            fi
             if [ "$number" = "0075" ]; then
               python - "$GITHUB_WORKSPACE/upstream/app/lib/ui/settings/appearance/theme_studio_controller.dart" <<'PY'
           import pathlib, sys
