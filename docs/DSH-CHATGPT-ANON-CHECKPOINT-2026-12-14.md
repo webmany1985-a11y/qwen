@@ -773,3 +773,8 @@ Latest smoke commit `d7495b219e79fa16877efa1a95fc342527107098` checks large-hist
 ## Safe-range smoke diagnosis 2026-12-15
 
 Run `49480507510` failed only at the summary smoke: `no safe compaction range can reduce context below threshold (37520 estimated tokens >= threshold 22546)`. Pinned DSH `region.ts` confirms the range selector must preserve a recent tail and returns null when the sole turn is not safely compactable. Latest branch uses four completed turns plus pending turn 5 and checks both model directions. The patcher and switch/negative-control checks passed; no live probes or APK packaging ran.
+
+
+## Context-safe compaction fixture 2026-12-15
+
+Latest smoke commit `0affeb3079d6c3c2d65886d52ff4c5c6932fcee1` reduces each of four completed turns to 5,000 words so the older summary range fits the available input budget while total history exceeds the pressure threshold. Run `49482084926` predates this adjustment.
