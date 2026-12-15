@@ -37,6 +37,7 @@ class _ChatGptAnonSessionState {
   bool restored = false;
   bool jsonModeUsed = false;
   String? title;
+  String? compactionFingerprint;
 }
 
 final chatGptAnonRuntimeProvider = ChangeNotifierProvider<ChatGptAnonRuntime>((ref) => ChatGptAnonRuntime(ref));
@@ -557,11 +558,15 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
       if (decoded is! Map ||
-          (decoded['version'] != 1 && decoded['version'] != 2 && decoded['version'] != 3)) return;
+          (decoded['version'] != 1 && decoded['version'] != 2 &&
+              decoded['version'] != 3 && decoded['version'] != 4)) return;
       final conversationId = decoded['conversation_id'];
       final parentMessageId = decoded['parent_message_id'];
       state.jsonModeUsed = decoded['json_mode_used'] == true;
       state.title = decoded['title'] is String ? decoded['title'] as String : null;
+      state.compactionFingerprint = decoded['compaction_fingerprint'] is String
+          ? decoded['compaction_fingerprint'] as String
+          : null;
       if (conversationId is String && conversationId.isNotEmpty &&
           parentMessageId is String && parentMessageId.isNotEmpty) {
         state.conversationId = conversationId;
@@ -590,11 +595,13 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         return;
       }
       await preferences.setString(key, jsonEncode({
-        'version': 3,
+        'version': 4,
         'conversation_id': conversationId,
         'parent_message_id': parentMessageId,
         'json_mode_used': state.jsonModeUsed,
         if (state.title != null) 'title': state.title,
+        if (state.compactionFingerprint != null)
+          'compaction_fingerprint': state.compactionFingerprint,
       }));
     } catch (_) {
       // Persistence is best-effort; a local storage failure must not turn a
@@ -715,7 +722,21 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     }
 
     final rawSessionId = request.headers.value('x-deepseek-harness-session-id');
+    final requestPurpose = request.headers.value('x-dsh-request-purpose');
+    if (requestPurpose != null && requestPurpose != 'compaction') {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'Unsupported DSH request purpose.'},
+      });
+      return;
+    }
+    final isCompactionRequest = requestPurpose == 'compaction';
     final session = _sessionFor(rawSessionId);
+    if (isCompactionRequest && session == null) {
+      await _sendJson(response, HttpStatus.badRequest, {
+        'error': {'message': 'A valid DSH conversation session header is required for compaction.'},
+      });
+      return;
+    }
     if (session?.busy == true) {
       await _sendJson(response, HttpStatus.conflict, {'error': {'message': 'A request is already active for this DSH conversation.'}});
       return;
@@ -726,6 +747,18 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       session.busy = true;
       await _restoreSessionState(session, rawSessionId, deviceId);
     }
+    final compactionFingerprint = isCompactionRequest
+        ? null
+        : ChatGptAnonProtocol.compactionFingerprint(body['messages']);
+    if (!isCompactionRequest && session != null &&
+        compactionFingerprint != session.compactionFingerprint) {
+      // A new DSH checkpoint means its durable surface no longer matches the
+      // upstream conversation. Clear the old cursor before sending full history.
+      session.conversationId = null;
+      session.parentMessageId = null;
+      session.title = null;
+      await _persistSessionState(session, rawSessionId, deviceId);
+    }
     // Keep the last confirmed upstream cursor until the new turn completes.
     // The reference session implementation rolls back all staged state on
     // failure; dropping these IDs here would silently fork the next DSH turn.
@@ -733,17 +766,21 @@ class ChatGptAnonRuntime extends ChangeNotifier {
     final previousParentMessageId = session?.parentMessageId;
     final previousJsonModeUsed = session?.jsonModeUsed ?? false;
     final previousTitle = session?.title;
-    final continuing = session?.conversationId != null && session?.parentMessageId != null;
+    final previousCompactionFingerprint = session?.compactionFingerprint;
+    final continuing = !isCompactionRequest &&
+        session?.conversationId != null && session?.parentMessageId != null;
     final selectedPrompt = continuing ? lastUserMessage : fullPrompt;
     final promptWithAttachments = attachmentText.isEmpty
         ? selectedPrompt
         : attachmentText + '\n\n' + selectedPrompt;
     final jsonMode = responseFormat is Map && responseFormat['type'] == 'json_object';
-    final String prompt = jsonMode
-        ? promptWithAttachments + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
-        : previousJsonModeUsed
-            ? promptWithAttachments + '\n\nSYSTEM: Stop answering in JSON. Reply in ordinary prose from now on, unless I ask for JSON again.'
-            : promptWithAttachments;
+    final String prompt = isCompactionRequest
+        ? promptWithAttachments
+        : jsonMode
+            ? promptWithAttachments + '\n\nSYSTEM: Respond with valid JSON only. Do not use markdown fences or add prose.'
+            : previousJsonModeUsed
+                ? promptWithAttachments + '\n\nSYSTEM: Stop answering in JSON. Reply in ordinary prose from now on, unless I ask for JSON again.'
+                : promptWithAttachments;
     final id = 'chatcmpl-' + DateTime.now().microsecondsSinceEpoch.toString();
     final streamMode = body['stream'] == true;
     final abort = Completer<void>();
@@ -790,10 +827,10 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         if (event.citations != null) {
           citations = event.citations!;
         }
-        if (event.title != null && session != null) {
+        if (event.title != null && session != null && !isCompactionRequest) {
           session.title = event.title;
         }
-        if (session != null) {
+        if (session != null && !isCompactionRequest) {
           if (event.conversationId != null) session.conversationId = event.conversationId;
           if (event.assistantMessageId != null) session.parentMessageId = event.assistantMessageId;
         }
@@ -819,7 +856,9 @@ class ChatGptAnonRuntime extends ChangeNotifier {
         }
       }
       if (output.isEmpty) throw const ChatGptAnonProtocolException('empty_reply', 'ChatGPT anonymous returned no assistant text');
-      final citationSuffix = jsonMode ? '' : ChatGptAnonProtocol.formatCitations(citations);
+      final citationSuffix = jsonMode || isCompactionRequest
+          ? ''
+          : ChatGptAnonProtocol.formatCitations(citations);
       if (citationSuffix.isNotEmpty) {
         output += citationSuffix;
         if (streamMode) {
@@ -830,12 +869,13 @@ class ChatGptAnonRuntime extends ChangeNotifier {
           await response.flush();
         }
       }
-      if (session != null) {
+      if (session != null && !isCompactionRequest) {
         if (session.conversationId == null || session.parentMessageId == null) {
           session.conversationId = null;
           session.parentMessageId = null;
         }
         session.jsonModeUsed = jsonMode;
+        session.compactionFingerprint = compactionFingerprint;
         await _persistSessionState(session, rawSessionId, deviceId);
       }
       // The upstream turn is committed even if local JSON decoding later fails.
@@ -856,20 +896,23 @@ class ChatGptAnonRuntime extends ChangeNotifier {
       } else {
         await _sendJson(response, HttpStatus.ok, ChatGptAnonProtocol.completion(id: id, model: actualModel, text: output, finishReason: finishReason));
       }
-      _hasSuccessfulTurn = true;
-      _hasGenerationError = false;
-      _error = null;
+      if (!isCompactionRequest) {
+        _hasSuccessfulTurn = true;
+        _hasGenerationError = false;
+        _error = null;
+      }
     } catch (error) {
       if (session != null && !sessionStateCommitted) {
         session.conversationId = previousConversationId;
         session.parentMessageId = previousParentMessageId;
         session.jsonModeUsed = previousJsonModeUsed;
         session.title = previousTitle;
+        session.compactionFingerprint = previousCompactionFingerprint;
         // A failed turn must not publish a title that came from its partial stream.
         // Restore the last confirmed title alongside the conversation cursor.
       }
       final cancelled = error is ChatGptAnonProtocolException && error.code == 'cancelled';
-      if (!cancelled) {
+      if (!cancelled && !isCompactionRequest) {
         _hasSuccessfulTurn = false;
         _hasGenerationError = true;
         _error = _describeError(error);
