@@ -4315,3 +4315,14 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Confirmed provider auth scope in `app/assets/engine/auth/bridge.mjs`: built-in subscription login bridge lists `openai-codex` (ChatGPT label) and `anthropic` (Claude); SIWC is separate. This does not establish consumer account routes for Gemini/Qwen/DeepSeek. Custom provider API-key routes remain distinct from consumer subscription access.
 - Next implementation stage: trace ordinary DSH chat's tool registry/prompt injection/dispatch path; define a provider-neutral capability contract; add cross-provider A→B→A same-session tests covering transcript, attachments, message source metadata and tool call history; then make minimal source/patch changes.
 - Verification limits: GitHub connector was remote source of truth; no local git status available. No application source changes, APK build/install, device changes, live provider requests, prompt/challenge or quota use. CI not run in this read-only audit.
+
+
+## 2026-12-15T — First regression added for provider switching in one DSH session
+
+- Added ordered patch `dsh-go-russian/patches/0116-cross-provider-same-session-model-switch-test.patch` in commit `a50db0303bbcc6553de8e2aa10017837707fd19d`.
+- Test extends `app/test/chat/model_selection_scope_test.dart` with synthetic route selection A→B→C→A in one existing session. It asserts every selection is accepted, the session model changes to the exact provider/model pair, the transcript list identity is preserved, and all four requests use the session-scoped `session/selectModel` method. Synthetic route IDs deliberately do not claim those providers are authenticated or have live inference.
+- Updated ordered patch workflow to validate 116 patches and updated `dsh-go-russian/README.md`; workflow update commit `161789a826652300ae8db71001189416c1bfd98e`, README commit `cadc1761e00d97348fa3a6e478789aa5e2d6f54d`.
+- Added runtime-only trigger `dsh-go-russian/tests/unified-multi-model-runtime-only.trigger` in commit `cf3d871553e774526fdbda703d5e04331430a873`; no APK/device/live-provider action is intended.
+- GitHub Actions run `49638634937` (workflow run 1466) on exact trigger SHA `cf3d871553e774526fdbda703d5e04331430a873` started. Confirmed: checkout of pinned DSH source, restore of patches 0001–0009, all 116 ordered patches applied successfully, and ARB/Android XML validation passed. Flutter setup was still in progress at the last poll; no test/CI conclusion is claimed yet.
+- Companion workflow run `49638634919` is also in progress (pinned compaction inspection); it is separate from the DSH multi-model regression.
+- Next: wait for Flutter dependency setup, Dart tests/analyzer, Android compile and remaining runtime-only steps; inspect exact failing step/log if any. Then read back the final source/ledger and record the exact run conclusion.
