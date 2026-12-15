@@ -1355,3 +1355,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Important boundary: an explicit `header.config.maxTokens=65536` still takes precedence over adapter defaults. The real-engine smoke includes a negative case for that situation; the archive bytes are still unavailable here, so whether the reported 65,536 was explicit or defaulted cannot yet be independently distinguished.
 - The pinned compaction package source confirms the 65,536 headroom default and that both completion reservation and headroom are validated before pressure measurement. The route-scoped `resolveTargetPolicy` patch covers the latter and the summary output cap.
 - Corrected patcher targets the only shipped bundle file `lib/index.js` (not `lib/config.js`); the runtime build now syntax-checks that bundle. Real-engine Node smoke covers both model IDs, the 65,536 negative cases, unrelated-provider isolation, and summary cap override behavior.
+
+
+## 2026-12-15 — Runtime-only CI queued
+
+- Corrected implementation and tests are committed. The final patch targets pinned `@deepseek-ai/dsh-compaction-basic@0.2.2-rc.1/lib/index.js`; the build script checks and smoke-tests that exact shipped entrypoint.
+- Runtime-only verification requested by commit marker `[runtime-only]`: Flutter/Dart provider-spec test, Python patcher execution, Node package smoke, Android Kotlin compile, ARM64 DSH runtime build, and host auth smoke. APK packaging, Android live probe, and user-device installation remain excluded.
+- Key implementation commits now in branch: runtime model cap `4518fbbc64717d184f2abe84c04b85c384ddce3b`; build integration `ecad5b0aa5311715f3dd1e70208adab5925312f2`; corrected package patcher `d5b460909fce09cdf7045068d2a3b785dbf2b246`; real-engine smoke `b2680ab6bfed8e5f3d23f81f401076cedc97331b` and `e6cd46e84279bfe89bae9512758225fe28ae86a1`; build entrypoint check `bb36fc6882b2ac4a8b6a43d3832e2ff35bef5361`.
+- Status remains implementation committed / CI pending until the new run's exact SHA, steps and logs are checked.
