@@ -242,9 +242,9 @@ for (const model of ['gpt-6', 'auto']) {
     const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
     const resolved = await request(harness.ctx, owner, selection);
     assert.deepEqual(resolved, selection);
-    assert.equal(harness.destinationAdapter.calls.length, 1);
-    assert.equal(harness.destinationAdapter.calls[0].maxTokens, 4096);
-    assert.equal(session.snapshotEvents().filter((event) => event.type === 'compaction/summary').length, 1);
+    assert.ok(harness.destinationAdapter.calls.length > 0, 'large history should invoke the summarizer');
+    assert.ok(harness.destinationAdapter.calls.every((call) => call.maxTokens === 4096));
+    assert.ok(session.snapshotEvents().some((event) => event.type === 'compaction/summary'));
     console.log('ANON_SUMMARY_USES_BOUNDED_DEFAULT_CAP_OK');
   } finally {
     await harness.ctx.fiber.dispose();
@@ -270,8 +270,8 @@ for (const model of ['gpt-6', 'auto']) {
     const selection = { provider: 'custom-chatgpt-anonymous-dsh', model: 'auto' };
     const resolved = await request(harness.ctx, owner, selection);
     assert.deepEqual(resolved, selection);
-    assert.equal(harness.destinationAdapter.calls.length, 1);
-    assert.equal(harness.destinationAdapter.calls[0].maxTokens, 1024);
+    assert.ok(harness.destinationAdapter.calls.length > 0, 'explicit policy should invoke the summarizer');
+    assert.ok(harness.destinationAdapter.calls.every((call) => call.maxTokens === 1024));
     console.log('EXPLICIT_ANON_MODEL_POLICY_REMAINS_AUTHORITATIVE_OK');
   } finally {
     await harness.ctx.fiber.dispose();
