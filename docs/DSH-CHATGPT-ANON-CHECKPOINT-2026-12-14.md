@@ -714,3 +714,20 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Попытка получить live job log до завершения вернула GitHub API 404 BlobNotFound; это ограничение выдачи логов для текущего активного job, не ошибка сборки. Проверка статуса выполняется через GitHub Actions job summaries.
 - Результат analyzer после удаления cast ещё не получен. Не объявлять CI зелёным до завершения run 49388863092.
 - APK packaging/build/upload не запрашивались; реальный Android-host requirements probe и установка на телефон не выполнялись.
+
+
+## Update 2026-12-15 — GPT-6/Auto model-switch compaction budget
+
+**New reported evidence:** three attempts to switch to `auto` at 09:06 failed before generation; both `gpt-6` and `auto` were reported to reserve 65,536 completion tokens against a 34,834-token context window. The user reports no Android preflight result or new server response in the archive. The archive itself was not attached to this conversation, so its raw lines have not been independently checked.
+
+**Source diagnosis:** the pinned DSH model API supports per-model `maxTokens`, but the Anonymous provider registration previously set only `contextWindow`. The pinned `dsh-compaction-basic@0.2.2-rc.1` also defaults headroom and summary output cap to 65,536. Model-switch compaction validates the output reservation and headroom before proceeding, even when history is short.
+
+**Implementation now committed (CI pending):**
+- Anonymous `gpt-6` and `auto` model specs set DSH-local `maxTokens=8192`, preserving their contextWindow metadata.
+- Runtime build applies a narrowly scoped compaction policy for route `custom-chatgpt-anonymous-dsh` (plus numeric collision suffixes) and model IDs `gpt-6`/`auto`: `headroomTokens=4096`, summary `maxTokens=4096`.
+- Explicit per-model `modelPolicies` override the defaults. Other providers and model IDs remain unchanged.
+- Added Dart and Node regression tests. Integrated the patcher into `runtime/build-runtime.sh`; recipe revision r16 and runtime identity include the patcher and smoke test. README and append-only logs updated.
+
+**Relevant commits:** `25e089cd291e40c332d5e585563a64b87337a352`, `59cd8e3865ad7196cffc9d401c6124dc77414c16`, `4518fbbc64717d184f2abe84c04b85c384ddce3b`, `4aa55a02181bbc84aef22d66dfbbc0a981a64ae1`, `ecad5b0aa5311715f3dd1e70208adab5925312f2`, `4fe4d7ec38a79d1b39d5ca07b4fe86f4dd90a6f9`.
+
+**Next:** run runtime-only CI and inspect the exact workflow logs. Do not retry the historical 403 or send a prompt as part of this local budget fix. No Android preflight, APK build/install, or device-setting changes have been performed.
