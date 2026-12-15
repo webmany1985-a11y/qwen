@@ -576,7 +576,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify direct ChatGPT and Codex route separation
+      - name: Verify current OpenAI route scope (Codex and SIWC)
         working-directory: upstream/app
         run: |
           python3 - <<'PY'
@@ -584,23 +584,19 @@ jobs:
           bridge = Path("assets/engine/auth/bridge.mjs").read_text(encoding="utf-8")
           tests = Path("tool/engine_auth/bridge.test.mjs").read_text(encoding="utf-8")
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
-          if "openai: Object.freeze({\n    displayName: 'ChatGPT'" not in bridge:
-              raise SystemExit("The direct ChatGPT subscription route is missing")
-          if "'openai-codex': Object.freeze({\n    displayName: 'Codex'" not in bridge:
-              raise SystemExit("The separate Codex route is missing")
-          if "apiKeyEnv" not in bridge or "APP_AUTH_CREDENTIAL_CONFLICT" not in bridge:
-              raise SystemExit("OpenAI API-key/subscription conflict protection is missing")
-          if "refuses API-key credentials" not in tests:
-              raise SystemExit("Bridge tests do not cover the API-key conflict")
-          if "chatgpt.tokens.use.direct" not in smoke:
-              raise SystemExit("Real-runtime smoke does not verify the direct ChatGPT scope")
-          if "displayName: 'Codex'" not in tests or "displayName: 'ChatGPT'" not in tests:
-              raise SystemExit("Bridge tests do not cover the distinct route labels")
-          if "userProviders.openai" not in smoke or "userProviders['openai-codex']" not in smoke:
-              raise SystemExit("Real-runtime smoke does not verify both route profiles")
-          if "openai-login.mjs" not in smoke:
-              raise SystemExit("Real-runtime smoke does not stage the ChatGPT OAuth adapter")
-          print("CHATGPT_CODEX_ROUTE_SEPARATION_OK")
+          # The active 117-patch baseline deliberately excludes deferred SIWC
+          # plan-use work. Verify only the routes that are actually present.
+          if "'openai-codex': Object.freeze({\\n    displayName: 'ChatGPT'" not in bridge:
+              raise SystemExit("The existing ChatGPT-labelled Codex route is missing")
+          if "openai-codex" not in tests or "openai-codex" not in smoke:
+              raise SystemExit("Codex route regression coverage is missing")
+          if "openai-siwc" not in bridge or "openai-siwc" not in tests:
+              raise SystemExit("The separate SIWC diagnostic route is missing")
+          if "planEnabled: false" not in tests or "status: 'unsupported'" not in tests:
+              raise SystemExit("SIWC's non-inference/unsupported-usage state is not covered")
+          if "openai: Object.freeze({" in bridge:
+              raise SystemExit("A direct ChatGPT route appeared; update the route-scope contract before accepting it")
+          print("OPENAI_ROUTE_SCOPE_OK: Codex label is not proof of ChatGPT Free inference; SIWC remains non-inference")
           PY
 
       - name: Run OAuth bridge and SIWC regression tests
