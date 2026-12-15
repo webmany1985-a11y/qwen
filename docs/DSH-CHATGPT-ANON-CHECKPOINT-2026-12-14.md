@@ -763,3 +763,8 @@ Latest test commit `514e235c0e9f05876ee34cec856a15619cc67191` expands summary-ca
 ## Retry-tolerant compaction smoke 2026-12-15
 
 Latest test commit `b5afdebf44072517ffebbb119541322bd8e49d1f` asserts at least one compaction summary and that all summary calls use the bounded output cap, allowing multiple safe compaction retries. Run `49480507510` started before this commit and does not validate it.
+
+
+## Both-model summary coverage 2026-12-15
+
+Latest smoke commit `d7495b219e79fa16877efa1a95fc342527107098` checks large-history summary behavior in both switch directions (gpt-6 ↔ auto), requiring summary cap 4,096 for both and preserving the explicit gpt-6 override at 1,024. Run `49480507510` started before this commit.
