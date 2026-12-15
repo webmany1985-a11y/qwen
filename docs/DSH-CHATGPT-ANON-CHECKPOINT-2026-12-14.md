@@ -768,3 +768,8 @@ Latest test commit `b5afdebf44072517ffebbb119541322bd8e49d1f` asserts at least o
 ## Both-model summary coverage 2026-12-15
 
 Latest smoke commit `d7495b219e79fa16877efa1a95fc342527107098` checks large-history summary behavior in both switch directions (gpt-6 ↔ auto), requiring summary cap 4,096 for both and preserving the explicit gpt-6 override at 1,024. Run `49480507510` started before this commit.
+
+
+## Safe-range smoke diagnosis 2026-12-15
+
+Run `49480507510` failed only at the summary smoke: `no safe compaction range can reduce context below threshold (37520 estimated tokens >= threshold 22546)`. Pinned DSH `region.ts` confirms the range selector must preserve a recent tail and returns null when the sole turn is not safely compactable. Latest branch uses four completed turns plus pending turn 5 and checks both model directions. The patcher and switch/negative-control checks passed; no live probes or APK packaging ran.
