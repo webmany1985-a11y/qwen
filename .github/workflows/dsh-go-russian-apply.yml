@@ -84,7 +84,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 117 patches in order
+      - name: Verify and apply all 118 patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 117); do
+          for number in $(seq -f "%04g" 1 118); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -576,29 +576,25 @@ jobs:
         with:
           node-version: 22
 
-      - name: Align upstream OAuth test with the explicit Codex route label
+      - name: Verify direct ChatGPT and Codex route separation
         working-directory: upstream/app
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          path = Path("tool/engine_auth/bridge.test.mjs")
-          text = path.read_text(encoding="utf-8")
-          old = "settings.user, { providers: { 'openai-codex': { displayName: 'ChatGPT' } } }"
-          new = "settings.user, { providers: { 'openai-codex': { displayName: 'Codex' } } }"
-          if text.count(old) != 1:
-              raise SystemExit("Expected exactly one stale Codex display-name assertion")
-          path.write_text(text.replace(old, new), encoding="utf-8")
-          print("CODEX_OAUTH_TEST_EXPECTATION_ALIGNED")
-
-          smoke = Path("tool/engine_auth/smoke-real-dsh.mjs")
-          smoke_text = smoke.read_text(encoding="utf-8")
-          old_route = """check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"ChatGPT"}', 'route llm-pi-ai.providers.openai-codex = {displayName: ChatGPT}')"""
-          new_route = """check(JSON.stringify((await piAi()).user?.providers?.['openai-codex']) === '{"displayName":"Codex"}', 'route llm-pi-ai.providers.openai-codex = {displayName: Codex}')"""
-          if smoke_text.count(old_route) != 1:
-              raise SystemExit("Expected exactly one stale real-runtime Codex route assertion")
-          smoke_text = smoke_text.replace(old_route, new_route)
-          smoke.write_text(smoke_text, encoding="utf-8")
-          print("CODEX_REAL_RUNTIME_SMOKE_EXPECTATION_ALIGNED")
+          bridge = Path("assets/engine/auth/bridge.mjs").read_text(encoding="utf-8")
+          tests = Path("tool/engine_auth/bridge.test.mjs").read_text(encoding="utf-8")
+          smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
+          if "openai: Object.freeze({\\n    displayName: 'ChatGPT'" not in bridge:
+              raise SystemExit("The direct ChatGPT subscription route is missing")
+          if "'openai-codex': Object.freeze({\\n    displayName: 'Codex'" not in bridge:
+              raise SystemExit("The separate Codex route is missing")
+          if "displayName: 'Codex'" not in tests or "displayName: 'ChatGPT'" not in tests:
+              raise SystemExit("Bridge tests do not cover the distinct route labels")
+          if "userProviders.openai" not in smoke or "userProviders['openai-codex']" not in smoke:
+              raise SystemExit("Real-runtime smoke does not verify both route profiles")
+          if "openai-login.mjs" not in smoke:
+              raise SystemExit("Real-runtime smoke does not stage the ChatGPT OAuth adapter")
+          print("CHATGPT_CODEX_ROUTE_SEPARATION_OK")
           PY
 
       - name: Run OAuth bridge and SIWC regression tests
@@ -606,6 +602,7 @@ jobs:
         run: >-
           node --test
           tool/engine_auth/bridge.test.mjs
+          tool/engine_auth/openai-subscription.test.mjs
           tool/engine_auth/siwc-oauth.test.mjs
           tool/engine_auth/usage.test.mjs
 
@@ -619,6 +616,7 @@ jobs:
         run: >-
           node --test
           tool/engine_auth/bridge.test.mjs
+          tool/engine_auth/openai-subscription.test.mjs
           tool/engine_auth/siwc-oauth.test.mjs
           tool/engine_auth/usage.test.mjs
 
@@ -805,7 +803,7 @@ jobs:
           dsh_dir="$RUNNER_TEMP/dsh-host-prefix/node_modules/@deepseek-ai/dsh"
           test -f "$dsh_dir/lib/bin.js"
           node app/tool/engine_auth/smoke-real-dsh.mjs --dsh "$dsh_dir" --work "$RUNNER_TEMP/dsh-auth-smoke"
-          DSH_TEST_PREFIX="$RUNNER_TEMP/dsh-host-prefix" node --test app/tool/engine_auth/siwc-provider.test.mjs
+          DSH_TEST_PREFIX="$RUNNER_TEMP/dsh-host-prefix" node --test app/tool/engine_auth/siwc-provider.test.mjs app/tool/engine_auth/openai-subscription.test.mjs
 
       - name: Install pinned Android NDK
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
