@@ -544,3 +544,10 @@ Next actions: inspect exact step 27 protocol-test failure; compare analyzer find
 - Удалён `X-OpenAI-No-Http-Logging: 1` из диагностического request и соответствующее unit assertion: это undocumented logging-control header, не необходимый для честного DSH identity, поэтому не включаем его без подтверждённого контракта.
 - Текущий диагностический request ограничен обычными/правдивыми значениями: DSH User-Agent, `OAI-Client-Type: android`, существующий `OAI-Device-Id`, `Accept: text/event-stream`, `Content-Type: application/json`, `Accept-Language`, body `{}`. Не задаётся `OAI-Package-Name` и не копируется official ChatGPT identity.
 - Автоматизированная попытка убрать упоминание logging header из README завершилась на проверке anchor: README такого упоминания не содержал. До ошибки успешно обновлены только client и test; README не изменён и не потерял данные. Повторно перечитанный README уже соответствует текущему поведению.
+
+
+## Priority update — 2026-12-15
+
+The newly reported GPT-6/Auto failures identify a local model-switch compaction budget mismatch (65,536 completion reservation versus 34,834 declared context). This now takes priority over Android-host preflight and over revisiting the historical 403. The implementation is DSH-local: explicit 8,192 per-model completion defaults for Anonymous `gpt-6`/`auto`, plus route-scoped compaction headroom and summary cap of 4,096 each. Other providers are left unchanged.
+
+Runtime-only CI is the next gate. Do not send a generation prompt or repeat the historical 403 probe as part of this budget fix. After CI, separately validate the installed DSH behavior; Android preflight and any device action remain separate steps. The new archive was not attached to the current conversation, so the 34,834/65,536 values are user-reported until raw archive lines are available. An explicit request-envelope `maxTokens=65536` would take precedence over adapter defaults and is covered as a negative control in the smoke test.
