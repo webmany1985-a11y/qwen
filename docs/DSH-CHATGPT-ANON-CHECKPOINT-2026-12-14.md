@@ -753,3 +753,8 @@ Latest smoke commit `776be0a80f9eebbf06bb8dc29a418658da889f07` now tests the exa
 ## Runtime smoke correction 2026-12-15
 
 Run `49478878517` (SHA `af5e90d42d29ded0be335cabf2a8d2719494c464`) applied the package patch successfully; GPT-6/Auto switch tests and negative controls passed. It failed only because the summary-cap smoke invoked `agent/pre-step`, which did not trigger a summary call in this harness (`0 !== 1`, line 219). Both summary tests now use the actual `agent/request` model-switch path with large history, asserting caps 4,096 and 1,024. Fix commit `a6c493a64c4899f2dfbc95ecc1d491f56dbea331`; rerun runtime-only on latest HEAD.
+
+
+## Multi-turn smoke fixture 2026-12-15
+
+Latest test commit `514e235c0e9f05876ee34cec856a15619cc67191` expands summary-cap history to four completed 8,000-word turns plus pending turn 5, ensuring a safe compactable range. Run `49480507510` is on earlier SHA `2208ba41fbaab6278ad2d94706bce26c56ea0bcc`; it does not contain this refinement.
