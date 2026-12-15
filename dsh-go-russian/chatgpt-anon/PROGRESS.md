@@ -1466,3 +1466,11 @@ Current Anonymous state remains Stage C: local implementation and runtime checks
 - Added a regression case using the same loopback URL with another provider; both session and purpose headers must remain absent.
 - Local Node v22.16.0: 4 header tests passed, 0 failed.
 - This commit is the explicit runtime-only workflow trigger for the already committed compaction-isolation implementation; APK packaging and live generation probes remain excluded.
+
+
+## 2026-12-15T07:40:41Z — Correct clean-source runtime revision anchor
+
+- Runtime-only workflow 49490063504 on code SHA 3bc4f8317b9061b8551e6d91aa800d114773c2ff failed in the installer before Kotlin/Dart/runtime tests. Exact error: `bump DSH runtime revision for Anonymous compaction policy: expected exactly one runtime build anchor, found 0`.
+- Confirmed the pinned upstream DSH source commit 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442 has RUNTIME_REVISION r15 at runtime/build-runtime.sh:44. The installer incorrectly expected r16 because it is executed against a clean pinned source tree on every run.
+- Corrected the installer to replace the exact pinned r15 anchor directly with r17; no upstream DSH version or source dependency was changed.
+- Next verification: a new runtime-only workflow on this correction; then inspect whether Maven dependency resolution reaches Kotlin compile and whether all ChatGPT Anonymous/compaction tests pass.
