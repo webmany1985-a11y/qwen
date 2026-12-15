@@ -1,0 +1,157 @@
+diff --git a/packages/dsh_client/lib/src/models.dart b/packages/dsh_client/lib/src/models.dart
+--- a/packages/dsh_client/lib/src/models.dart
++++ b/packages/dsh_client/lib/src/models.dart
+@@ -740,6 +740,68 @@
+   final String? description;
+ }
+ 
++/// A capability can be unknown when the provider does not publish a
++/// reliable declaration. Unknown is deliberately distinct from unsupported.
++enum CapabilitySupport {
++  unknown,
++  supported,
++  unsupported;
++
++  static CapabilitySupport fromJson(Object? value) => switch (value) {
++    'supported' => supported,
++    'unsupported' => unsupported,
++    _ => unknown,
++  };
++}
++
++/// Provider-neutral, model-scoped capabilities reported by the runtime.
++/// Missing fields remain unknown; clients must not infer support from a
++/// provider name, model name, or the presence of a tool event in history.
++class ModelCapabilities {
++  const ModelCapabilities({
++    this.toolCalling = CapabilitySupport.unknown,
++    this.streaming = CapabilitySupport.unknown,
++    this.cancellation = CapabilitySupport.unknown,
++    this.imageInput = CapabilitySupport.unknown,
++    this.fileInput = CapabilitySupport.unknown,
++    this.reasoning = CapabilitySupport.unknown,
++    this.contextWindowTokens,
++  });
++
++  factory ModelCapabilities.fromJson(Object? json) {
++    final map = asMap(json);
++    if (map == null) return const ModelCapabilities();
++    final contextWindowTokens = asInt(map['contextWindowTokens']);
++    return ModelCapabilities(
++      toolCalling: CapabilitySupport.fromJson(map['toolCalling']),
++      streaming: CapabilitySupport.fromJson(map['streaming']),
++      cancellation: CapabilitySupport.fromJson(map['cancellation']),
++      imageInput: CapabilitySupport.fromJson(map['imageInput']),
++      fileInput: CapabilitySupport.fromJson(map['fileInput']),
++      reasoning: CapabilitySupport.fromJson(map['reasoning']),
++      contextWindowTokens: contextWindowTokens != null && contextWindowTokens > 0 ? contextWindowTokens : null,
++    );
++  }
++
++  final CapabilitySupport toolCalling;
++  final CapabilitySupport streaming;
++  final CapabilitySupport cancellation;
++  final CapabilitySupport imageInput;
++  final CapabilitySupport fileInput;
++  final CapabilitySupport reasoning;
++  final int? contextWindowTokens;
++
++  Map<String, Object?> toJson() => {
++    'toolCalling': toolCalling.name,
++    'streaming': streaming.name,
++    'cancellation': cancellation.name,
++    'imageInput': imageInput.name,
++    'fileInput': fileInput.name,
++    'reasoning': reasoning.name,
++    if (contextWindowTokens != null) 'contextWindowTokens': contextWindowTokens,
++  };
++}
++
+ class ModelInfo {
+   const ModelInfo({
+     required this.provider,
+@@ -748,6 +810,7 @@
+     this.description,
+     this.efforts = const [],
+     this.defaultEffort,
++    this.capabilities = const ModelCapabilities(),
+   });
+ 
+   final String provider;
+@@ -758,6 +821,9 @@
+   /// Selectable reasoning efforts (`off`, `low`, `high`, `max` for DeepSeek).
+   final List<ReasoningEffort> efforts;
+   final String? defaultEffort;
++
++  /// Explicit runtime declaration; all fields default to unknown for old Hosts.
++  final ModelCapabilities capabilities;
+ }
+ 
+ class ProviderGroup {
+@@ -798,6 +864,7 @@
+                     id: asString(model['id']) ?? '',
+                     name: asString(model['name']) ?? asString(model['id']) ?? '',
+                     description: asString(model['description']),
++                    capabilities: ModelCapabilities.fromJson(model['capabilities']),
+                     efforts: asListOrEmpty(reasoning?['efforts'])
+                         .map((e) {
+                           final effort = asMapOrEmpty(e);
+
+diff --git a/packages/dsh_client/test/models_test.dart b/packages/dsh_client/test/models_test.dart
+--- a/packages/dsh_client/test/models_test.dart
++++ b/packages/dsh_client/test/models_test.dart
+@@ -245,8 +245,54 @@
+       final flash = catalog.models.firstWhere((m) => m.id == 'deepseek-flash');
+       expect(flash.efforts.map((e) => e.id), ['off', 'low', 'high', 'max']);
+       expect(flash.defaultEffort, 'high');
++      expect(flash.capabilities.toolCalling, CapabilitySupport.unknown);
+     });
+ 
++    test('model capabilities preserve unknown, supported and unsupported states', () {
++      final catalog = ModelCatalog.fromJson({
++        'groups': [
++          {
++            'id': 'provider-a',
++            'models': [
++              {
++                'id': 'model-a',
++                'capabilities': {
++                  'toolCalling': 'supported',
++                  'streaming': 'supported',
++                  'cancellation': 'unsupported',
++                  'imageInput': 'supported',
++                  'fileInput': 'unsupported',
++                  'reasoning': 'unknown',
++                  'contextWindowTokens': 128000,
++                },
++              },
++            ],
++          },
++        ],
++      });
++      final capabilities = catalog.models.single.capabilities;
++      expect(capabilities.toolCalling, CapabilitySupport.supported);
++      expect(capabilities.streaming, CapabilitySupport.supported);
++      expect(capabilities.cancellation, CapabilitySupport.unsupported);
++      expect(capabilities.imageInput, CapabilitySupport.supported);
++      expect(capabilities.fileInput, CapabilitySupport.unsupported);
++      expect(capabilities.reasoning, CapabilitySupport.unknown);
++      expect(capabilities.contextWindowTokens, 128000);
++      expect(ModelCapabilities.fromJson(null).toJson(), {
++        'toolCalling': 'unknown',
++        'streaming': 'unknown',
++        'cancellation': 'unknown',
++        'imageInput': 'unknown',
++        'fileInput': 'unknown',
++        'reasoning': 'unknown',
++      });
++      expect(
++        ModelCapabilities.fromJson({'toolCalling': true, 'contextWindowTokens': -1}).toolCalling,
++        CapabilitySupport.unknown,
++      );
++      expect(ModelCapabilities.fromJson({'contextWindowTokens': -1}).contextWindowTokens, isNull);
++    });
++
+     test('credentials and typed errors', () {
+       final described = (value('credentials/describe') as Map).map(
+         (k, v) => MapEntry(k as String, CredentialStatus.fromJson(v)),
