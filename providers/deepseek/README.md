@@ -21,3 +21,8 @@ Consumer DeepSeek Chat и DeepSeek Open Platform / API / Harness — разны�
 DeepSeek следует после Claude. До наступления очереди не смешивать consumer Chat с Open Platform/Harness.
 
 Новые действия записывать в [PROGRESS.md](PROGRESS.md).
+
+
+## Новая основная рабочая папка
+
+Рабочая копия DeepSeek консолидирована в [`dsh-go-russian/deepseek/`](../../dsh-go-russian/deepseek/README.md), по образцу `dsh-go-russian/chatgpt-anon/`. Этот каталог сохранён как исторический источник; новые действия и проверки вести в новой папке и её `PROGRESS.md`.
