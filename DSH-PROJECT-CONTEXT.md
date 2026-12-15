@@ -4604,3 +4604,10 @@ The initial ChatGPT token endpoint `invalid_grant` remains unclassified. No live
 Corrective workflow run #857 (`48772834116`) is running on workflow/source SHA `e7cc47f8c4c619074e302608fd9ded8aa89f9081` (branch HEAD has since advanced only through documentation commits). Passed: all 114 patch application and SIWC regression gates, provider diagnostics, localization, integrated source upload, ARM64 runtime build, runtime upgrade path contract including `xdg-open`, Antigravity runtime exclusion, real-runtime AuthBridge smoke, NDK/signing setup, Gradle mirror configuration, AGP mirror probe, and Maven dependency mirror probe. The release ARM64 APK build (step 37) is active; APK regression, checksum, SIWC payload, retry handler and upload remain pending. No failed steps reported at latest poll.
 
 Run #854 artifact remains available as a verified diagnostic side-by-side APK from SHA `82ce321907fb12a1dc1612c39fad1c1e09030a96`, APK SHA-256 `f92e0141dcb6cbeb62af3ac77fa946ce0f4f7294f2b54305d18a402328c5db18`; it is not the build output of #857. No APK has been installed. ChatGPT live token exchange/generation/streaming/cancellation/quota attribution remain unproven; initial `invalid_grant` cause remains unknown.
+
+
+## Current priority update — 2026-12-15
+
+ChatGPT Anonymous current-build phase is closed as not ready; the approved provider fallback is active. The next concrete provider fix is DeepSeek account startup default selection (patch 0115), because the pinned DSH AccountController does not initialize the model default when a stored account is already signed in at startup. The patch is authored but not yet CI/device verified. Do not repeat the prior ChatGPT Anonymous route probes without new evidence.
+
+Do not start a production Account Runtime Gateway extraction yet: the universal-adapter research requires at least two native account runtimes to pass end-to-end before extracting the shared gateway. Current provider routes do not meet that acceptance threshold. First establish a working native account route (DeepSeek account candidate) and continue the provider fallback; then revisit the gateway condition.
