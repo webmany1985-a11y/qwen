@@ -94,3 +94,20 @@ The older "35% / raw DEX unavailable" paragraph is historical and is superseded 
 - Current DSH foundation remains: shared DSH conversation/model switching and Tool Gateway; patch 0117 is client-side capability DTO/parser only; no verified Host emitter; `openai-codex` is Codex, not ChatGPT consumer auth. No completed official ChatGPT adapter exists.
 - **Immediate next step:** poll run #6. If it passes, download and inspect the artifact; verify priority index counts, all source hashes, redaction coverage and targeted classes. Then trace actual OAuth client ID callsites, PKCE/callback/token lifecycle, storage/refresh/logout, account entitlement, conversation request schema, streaming/cancel and quota. Build the Official App → DSH gap matrix before adapter implementation.
 - Do not repeat SIWC, Anonymous, Codex or API-key routes as substitutes. Do not claim real ChatGPT Free inference until the complete end-to-end acceptance criteria above are tested.
+
+
+---
+
+## Latest checkpoint — 2026-12-16, run #6 reviewed
+
+The older checkpoint saying run #6 was still in progress is superseded.
+
+- Run #6 completed SUCCESS: 49795475164 / job 153413661334. Artifact ID 17000352607, SHA-256 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267.
+- Base APK hash revalidated; 11 DEX; 89,554 JADX source files emitted. First nine DEX had nonzero JADX exit codes despite emitted source; decompilation is broad but imperfect.
+- 2,760 redacted priority source files exported and all indexed hashes verified; redaction self-test passed 6/6 and 92,330 text files were redacted.
+- Confirmed: authorization-code + PKCE/state/nonce; package-derived callback; conditional package/signing-derived app_hash; oauth/token exchange; ID-token issuer/subject/audience/azp/expiry/issued-at/nonce checks; account-match validation; Auth0 token fields and DPoP key aliases; device and conversation Play Integrity mechanisms; redirect header stripping; SSE→WebSocket handoff metadata.
+- Exact client ID remains unresolved because t9h config source was not included. The exact token serializer, credential backend, inference request schema, integrity-token transport, stream/cancel path and quota attribution remain unresolved. Do not infer server-side enforcement solely from client code.
+- Expanded dependency-aware run #7 is active: evidence repo run 49803958202 / job 153443036248, head 29ae22bcb0faf557d2dcfa33cf263e40bb3a88c1. It targets missing auth/network/storage/conversation dependencies.
+- The legacy full-APK export workflow was malformed; automatic push trigger disabled and DEX inventory command repaired. The per-DEX workflow remains the active audit.
+- No DSH provider source was changed. No official ChatGPT Free adapter or end-to-end inference has been completed.
+- Detailed source hashes and evidence: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Continue with run #7 artifact, then finish the Official App → DSH gap matrix before implementation.
