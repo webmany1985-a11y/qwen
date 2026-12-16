@@ -180,3 +180,21 @@ Read-only source inspection confirmed:
 The qwen branch HEAD at checkpoint verification is `9850a4520f463c253b78b035667c2a673459cb1d`. Compared with prior project HEAD `790d21c43ad29bc321f84610247a403b5d9267e1`, changes are documentation only: ACTIVE-TASK, new append-only continuation ledger, gap matrix, APK audit log, provider progress. Combined status has no statuses and no push workflow runs for this docs-only HEAD. The qwen branch ref was read back and matched the commit. No source, build, device, account or settings changes.
 
 Run #29 `49911778723` / job `153826652670` remained in progress at last poll, exporting native request builders/executors. Next action is to poll that run, validate the artifact and map request URL/body/response. No live ChatGPT Free authentication, quota test or generation has been performed.
+
+## 2026-12-16T21:48Z — upstream SIWC entitlement/transport seam rechecked; Run #29 still active
+
+Read-only upstream source inspection at pinned `ccch1mneyyy/dsh-go` commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`:
+- `app/assets/engine/auth/siwc/oauth.mjs`: SIWC's plan gate is purely scope-based: `chatgpt.tokens.use.direct` plus `resource.invoke`. `status()` reports `planEnabled` from those scopes; it does not identify Free vs paid plan. Refresh is serialized and rotates refresh tokens; refresh response scope loss can invalidate the LLM route.
+- The SIWC authorization code exchange posts to `https://auth.openai.com/api/accounts/oauth/token`; it binds PKCE verifier, callback URI, client ID and code, validates the ID token against OpenAI JWKS, and stores the grant only after identity validation. This is static code behavior, not evidence that a live authorization code exchange currently succeeds.
+- `app/assets/engine/auth/siwc/provider.mjs`: the ordinary DSH adapter uses `https://api.openai.com/v1/models` for model discovery and `POST https://api.openai.com/v1/responses` for streamed inference, with Bearer access token, attribution headers, JSON body, `store:false`, and SSE decoding. It checks SIWC plan permission before listing models. This is a separate SIWC route, not the APK-native ChatGPT Android conversation endpoint currently under audit.
+- `app/assets/engine/auth/bridge.mjs`: `appAuth/usage` explicitly returns `status:'unsupported'` for SIWC. Its `wham/usage` query applies to the distinct `openai-codex` grant and cannot be used as SIWC/ChatGPT Free quota evidence.
+- `app/assets/engine/auth/index.mjs` wires the SIWC provider into the LLM owner and exposes the `appAuth` Remote methods. `packages/dsh_client/lib/src/providers_api.dart` confirms custom provider routes are hand-declared API-key/OpenAI-compatible endpoint profiles, not a consumer ChatGPT session adapter.
+- No source files were changed. This inspection does not switch the active integration route away from the owner-approved APK-native research path and does not establish Free entitlement, live generation, streaming, or quota attribution.
+
+Run #29 status rechecked:
+- Evidence repo `webmany1985-a11y/telefon-kanal`; run `49911778723`; job `153826652670`.
+- At 21:48Z job remained `in_progress`; setup, checkout, original APK verification, Java 17 and pinned JADX 1.5.7 setup were completed successfully. Export step “Export request executors and direct conversation request builders” remained in progress; redaction and artifact upload were pending.
+- Artifact listing returned an empty list while the job was active.
+- Fetching job logs returned HTTP 404 / Azure `BlobNotFound` at 2026-12-16T21:47:32Z. As with earlier active-run log retrieval, this is a log transport/availability failure, not a workflow conclusion. Do not retry log retrieval as if it were a source-export failure; poll the job and retrieve logs/artifact after completion.
+
+Current next step: continue polling Run #29 without launching an overlapping export. On completion, inspect job step conclusions, download the artifact, verify GitHub digest/ZIP integrity/base APK identity/source hashes/redaction and independent secret scan, then map the concrete HTTP request builders and reconcile the APK-native endpoint contract with DSH's ordinary-chat adapter seam. Free eligibility and live quota remain open.
