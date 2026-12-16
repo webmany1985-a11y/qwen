@@ -683,3 +683,20 @@ The 19:58 note's GET/POST labels are withdrawn. Both `yrp` and `u7y` call `vjc0.
 1. Poll run 49880064056; inspect the exported tp and serializer classes, plus reverse-reference callers for yrp/u7y and DTO serializers xle1/wle1.
 2. Trace the official APK usage endpoint caller and response schema; keep Codex bridge mock parser separate from ChatGPT Free evidence.
 3. After the auth/quota source audit is complete, prototype controlled tool orchestration against DSH LlmAdapter with mock-only tests. No live ChatGPT account request or DSH runtime change yet.
+
+
+
+## 2026-12-16T22:08+03:00 — Token request headers and DPoP clock-skew retry detail from p68/k68 debug dumps
+
+Run-14 artifact 17038290516 was inspected beyond the top-level p68 method dump. The exported k68 request continuation shows the actual token HTTP request builder behavior:
+- Method is POST to https://auth.openai.com/oauth/token.
+- It adds ChatGPT-Account-ID when an account ID is supplied, adds DPoP when a proof is available, and adds oai-uit: True.
+- The request body is serialized through the supplied ltq0 serializer; if absent, an empty body serializer is used. The request is executed through the shared ytp0 HTTP service.
+- Additional standard header constants are referenced through wrr and the DPoP proof through tnw; those small classes were not included in run 14 and are queued for a later exact-class export. Do not guess their values.
+
+The p68.i/p68.d path confirms a specific refresh-only clock correction:
+- It applies only when the request DTO is zvz0 (refresh token), and only for HTTP 400/401/403 with a response Date header and a server/local DPoP timestamp difference greater than 30 seconds in one direction or 300 seconds in the other.
+- For the refresh request, error codes invalid_dpop_proof, refresh_token_reused and token_expired are considered, and HTTP 400 invalid_grant is also allowed into this clock-correction branch.
+- The implementation updates the DPoP time offset from the server Date and retries the refresh request once. This does not mean every invalid_grant is a clock error; it means an invalid_grant from this refresh path is not by itself enough to rule out DPoP clock skew. Compare the response Date and DPoP iat before diagnosing.
+
+Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs/serializers and yrp/u7y reverse references. A subsequent exact-class pass may be needed for wrr, tnw, vnw and the feature-flagged request interceptor r3f1. No DSH runtime changes or live account calls.
