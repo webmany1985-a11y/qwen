@@ -812,3 +812,18 @@ Potential official consumer OAuth candidate for DSH, but not yet usable: DSH pac
 ## Precedence correction — 2026-12-16T21:16Z
 
 The official browser OAuth-code flow (k5j1/m5j1, app-specific=false) is confirmed source behavior only. It is not an approved DSH integration route. The canonical 2026-12-16 integration decision section 4 excludes generic browser OAuth as an active solution unless a future evidence-backed owner decision selects it. Do not implement or resume live probes. Retain the package-derived callback and PKCE observations as static reference only; DSH callback acceptance remains unknown. SIWC and generic browser OAuth are historical/excluded as active routes under the current owner-approved decision.
+
+
+## 2026-12-16T21:22Z — Run #25 validated: challenge, usage-window and conversation data findings
+
+Run #25 artifact `17049212866` (workflow `49905613167`, job `153804461569`) passed artifact digest, ZIP, base APK identity, 13/13 source hashes, callgraph, redaction and secret-scan checks. The exact evidence and per-class JADX statuses are in `docs/session-log/2026-12-17-chatgpt-run25-and-api-audit.md` and the append-only ledger continuation `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`.
+
+| Area | Additional source-confirmed evidence | Updated status / remaining gap |
+|---|---|---|
+| First-party DEVICE_KEY challenge | `daz` fields: challengeId, challenge, purpose, issuedAt, expiresAt, signature; `z9z` envelope: type, purpose, data. Combined with Run #24, `eaz` accepts DEVICE_KEY only and validates nonempty ID/signature, issuedAt < expiresAt and challenge syntax. | Client-side challenge DTO and validation now mapped. DSH enrollment, server acceptance, challenge request/response transport and proof endpoint remain unproven. No proof fabrication or app-identity substitution. |
+| Usage / rate windows | `xme1`: optional usedPercent, limitWindowSeconds, resetAfterSeconds. `woe1` computes remaining percentage and reset time; groups primary/secondary, additional and code-review windows. | Client DTO and UI mapping substantially mapped. Live Free values, plan identity, exact server attribution and reset behavior remain unverified. |
+| Conversation model/cache | `qgu` ConversationRepository; `gyw` ConversationCache; `hos` Conversation model; `cpm0` Message model. qgu delegates remote operations to cpu.c/m/n and v771. | Local repository/cache and model layer partly mapped. Concrete CPU service API, request/response DTOs and remote cancellation still require source export. |
+
+JADX caveat: qgu, gyw, hos, xme1, woe1 and cpm0 exited 3 in auto mode but emitted one source file each; alternative fallback decompilation is running. Seven other targets exited 0. The source index matched 13/13 final files; redaction self-test 6/6; 34 files redacted; independent token scan 0 hits. Do not describe the six partial outputs as clean decompilations.
+
+Next evidence runs: fallback decompilation `49908465279` / job `153814740353` (six incomplete classes); conversation API export `49908886244` / job `153816261412` (cpu, vav, qx9, request/result helpers). Both were in progress at the last poll. No live consumer account or generation tests.
