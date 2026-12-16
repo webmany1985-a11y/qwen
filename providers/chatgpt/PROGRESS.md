@@ -1689,3 +1689,10 @@ Created read-only acquisition/signature workflow in evidence repo: commit `4ded9
 - DPoP: `qby0` header = typ=dpop+jwt, alg=ES256, public JWK; `tby0` callsite fields map to htm/htu/iat/jti/optional ath; `jan1.n` signs ECDSA and converts DER to JOSE raw R||S.
 - Run #23 `49892544896` / job `153757087883` in progress; adds conversation service/network and usage serializer targets, but repeats the prior 31 target classes. No artifact yet; do not duplicate.
 - Conversation source map: `u4t` coordinator supports streamConversation/steerTurn/pollConversation; SSE events and a separate Conduit prepare/token path are present; local coroutine/service cancellation is evidenced, remote cancel endpoint not. Request service/DTO/stream parser still being exported.
+
+## 2026-12-16 — secure-vault design and non-overlapping APK exports
+
+- Identified a reusable Android secure-store pattern in the pinned DSH baseline: AndroidKeyStore AES-GCM grant storage, atomic no-backup file, same-UID abstract Unix socket and per-launch HMAC. This is not a SIWC route; a ChatGPT-specific bridge must use its own namespace and add non-exportable P-256 DPoP signing.
+- Host credentials YAML remains unsuitable for ChatGPT refresh tokens; store only marker metadata there. DSH's required attribution User-Agent must truthfully identify DSH; acceptance by the Android consumer backend is unverified.
+- Run #23 (`49892544896`) remains in progress. Configured run #24 (`49896080851`) for 19 missing auth/DPoP/usage classes only; no overlap with run #23. Remaining integrity classes will be exported separately.
+- No DSH source or device changes; no live account request. See `docs/session-log/2026-12-16-chatgpt-dsh-adapter-secure-vault-audit.md`.
