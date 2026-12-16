@@ -868,3 +868,10 @@ Run #21 `49884093134`, artifact `17041272137`, SHA-256 `308ede7d008c38ce18ddc8e6
 Three integrity mechanisms are distinct: conversation token generator `dgt` (feature-gated, conversation context/device ID, Play Integrity Standard API, cached); request-level `p8e` (generates token and attaches `X-Sentinel-Payload`, with explicit failure marker); and device integrity `com.openai.valdi.integrity.b` (sentinel chat requirements, Google Play Integrity token, POST `/backend-api/playintegrity` with package/device/nonce/token). `vmd` and `y33` show protected conversation/sentinel paths and Android package/device/sentinel headers. These are confirmed client-side behaviors; server enforcement for each route is still unknown.
 
 Next targeted export should cover missing quota serializers (`roe1/bpe1/nle1/jne1/ame1/zle1`), first-party auth DTO (`jnb0`), DPoP lookup-key/JWK/claims classes (`gaz/eaz/qby0/tby0/p171`), and integrity payload/result/caller classes (`kk11/ik11/b5e/a5e/xft/fgt/hhc1/n4e/j2e/n8e/e7v/pfq/p3b/r3b`). No DSH source/runtime/device changes were made.
+
+
+## 2026-12-16T19:58Z — Public ChatGPT package acquisition
+
+The current integration decision says the public package `com.openai.chatgpt` must be audited before choosing the final auth path; the internal `com.openai.chatgpt.internal` build is not the implementation target. APKPure's public page lists version `1.2026.342`, versionCode `2634224`, XAPK 143.3 MB, reported file SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`, signer SHA-1 `51a2f260766c9c1a83b7dd5b4572040ac23e4aea`. APKMirror's older 1.2026.328 page reports the same SHA-1 signer and certificate SHA-256 `b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c`; only the public 1.2026.342 APK's own signature verification will settle this.
+
+Created `.github/workflows/chatgpt-public-apk-acquisition.yml` in evidence repo, commit `4ded9af2b5aa93091e93c8a7c5ba199178eb14e1`, run `49888299556` in progress. Workflow is read-only: download XAPK, verify package/version, verify signatures for every split, enumerate DEX, upload evidence. No APK installation or DSH runtime modification.
