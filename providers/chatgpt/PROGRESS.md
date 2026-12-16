@@ -1726,3 +1726,8 @@ Created read-only acquisition/signature workflow in evidence repo: commit `4ded9
 ## 2026-12-16T21:12Z — Separate official browser OAuth-code path identified
 
 Run #15 source review confirms k5j1 calls the shared authorize builder with app-specific=false. This branch builds auth-code + PKCE S256, state/nonce, openid scope, official public client_id, package-derived redirect_uri, app-version metadata, locale, Android device ID and workspace-selection flag; it omits app_hash and app-bound issuer/screen_hint/hydra_flow parameters. m5j1 launches WebAuthenticationActivity through an installed browser; k5j1 then sends code/state/verifier to token exchange. z68 derives callback from installed package name. This is separate from gcp0's app-bound DEVICE_KEY flow and from SIWC/Anonymous/Codex. DSH's package-derived callback acceptance by the official client ID is unknown; no further live probes or identity spoofing. Status: official client behavior confirmed, server callback allowlist unresolved.
+
+
+## 2026-12-16T21:16Z — precedence clarification
+
+The k5j1/m5j1 app-specific=false browser OAuth-code path is retained as static official-app behavior only. It is not an approved DSH integration route: canonical decision docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md §4 explicitly excludes generic browser OAuth unless a future evidence-backed owner decision selects it. Do not implement or restart live probes. SIWC and generic browser OAuth remain excluded as active solutions; continue route-A APK research and route-B compatibility investigation only within the canonical decision's boundaries.
