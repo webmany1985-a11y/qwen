@@ -660,3 +660,8 @@ Evidence artifact: webmany1985-a11y/telefon-kanal workflow run 49881258447, arti
 - tp.invokeSuspend case 5 creates a DPoP proof by calling oy2.a(endpoint, j68(nowEpochSeconds)) and returns tnw. The proof/key helper classes oy2, tnw and vnw still need exact export; do not infer their full JWT/nonce behavior from the callsite alone.
 
 Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy helpers; trace the wham/usage response decoder and UI caller; then prototype the DSH adapter with mock-only tests. No live account request or DSH runtime change.
+
+
+### OAuth redirect probe #19 — structured error fields still unavailable
+
+Run `49882784039` completed SUCCESS with the improved parser. Same one-shot, no-credentials/no-cookies/no-redirect request returned HTTP 400 JSON, 160 bytes, no Location; body SHA is unchanged from run #18: `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9`. The response parser found no top-level `error` or `error_description`; classification remains `oauth_error_unspecified`. This still does not establish redirect URI or client rejection. One final diagnostic should capture a sanitized, bounded response-body excerpt (no raw headers/cookies) to identify the actual error.
