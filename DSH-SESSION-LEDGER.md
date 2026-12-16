@@ -5018,3 +5018,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:36Z | Resolved concurrent DSH documentation write conflict | First append to DSH-CHATGPT-ACTIVE-TASK.md used stale blob SHA 0348b7bc13360e24ddb141a164631d8fc8d2c372 and returned HTTP 409 because branch content had advanced to 5ef7e3850e8c4d9a3ac19f9796f4a852f795fb62. Re-fetched latest blob and applied all four documentation appends sequentially; no data lost. |
+
+
+
+| 2026-12-16 22:16+03:00 | Recorded native-versus-orchestrated tool capability distinction | Patch 0117 currently has only toolCalling supported/unsupported/unknown; it cannot label DSH-managed prompt orchestration separately from native function calling. Future capability contract should add toolCallingMode or toolOrchestration and must not advertise native tool calling for the consumer route. No code change. |
