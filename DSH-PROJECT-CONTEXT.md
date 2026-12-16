@@ -4642,3 +4642,10 @@ Latest owner correction: the selected product direction is fast substitution/rep
 Product concept: one persistent DSH conversation, switch among ChatGPT/Gemini/Claude/Qwen Chat/DeepSeek in the same chat, DSH owns canonical history and attachments, provider-aware context handoff, common DSH tools through a governed tool gateway, independent provider adapters and account/entitlement/quota handling, unified streaming/cancellation/diagnostics. Audit current DSH first and reuse what is already implemented. The new decision is product-level; it is not evidence that the features are already implemented.
 
 This decision is the current starting point and supersedes contradictory older product-identity statements. Historical session records remain immutable.
+
+
+## Owner-approved multi-provider concept clarification — 2026-12-16
+
+The canonical product concept is the owner's full “DSH — концепция интеграции нескольких ИИ-провайдеров” specification: one persistent conversation, switching provider/model for each next message, shared complete DSH-owned history, provider-compatible context handoff, Model Selector, Account Manager (including multiple accounts per provider where routes permit), Account Runtime Gateway contract, independent ChatGPT/Gemini/Qwen Chat/Claude/DeepSeek adapters, Context Manager, common DSH tool registry/gateway, multi-model comparison/review/handoff, explicit Conversation/Message/Execution provenance, streaming/cancellation/usage/diagnostics. See docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md and docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md.
+
+The approved provider implementation order from 2026-12-10 remains unchanged: provider/plan matrix → ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → full common Account Runtime Gateway after individual provider route research. Shared-conversation compatibility is designed from the beginning; it does not reorder provider work. Fast substitution/replacement of the official ChatGPT Android app is a separate delivery decision, not the multi-provider architecture itself.
