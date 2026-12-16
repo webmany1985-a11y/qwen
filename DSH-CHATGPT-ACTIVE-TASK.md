@@ -670,3 +670,8 @@ Run `49882784039` completed SUCCESS with the improved parser. Same one-shot, no-
 ### OAuth probe parser follow-up — 2026-12-16T20:48Z
 
 The evidence repo already received concurrent fixes `707e030f1df5501a318a4b6979fe7224bec2fcbe`, `2ff3a152711cfd5dd41e10292faff05b757ad054`, `e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd` to safely parse nested OAuth error fields and correct response redaction. New probe run `49883819349` is queued. Do not duplicate or overwrite this workflow change; inspect its sanitized artifact/result when complete.
+
+
+### OAuth redirect probe #20 — authorize request rejected, parameter still unknown
+
+Run `49883819349` SUCCESS. The sanitized response now reveals nested `error.code=invalid_authorize_request`, `error.message=Invalid authorize request`, with nested keys `code,message,param,type`. The body SHA is unchanged; HTTP 400, no Location, no credentials/cookies, no redirects/login. This proves the constructed authorize request is rejected, but the exact invalid parameter is not yet known because `error.param` and `error.type` were not retained. One final diagnostic will capture only those two safe fields; do not conclude redirect URI mismatch until param confirms it.
