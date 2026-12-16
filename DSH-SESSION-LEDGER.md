@@ -4609,3 +4609,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 
 - Attempted to fetch in-progress GitHub Actions job logs for `49795475164` / job `153413661334`; GitHub returned HTTP 404 `BlobNotFound`. Re-polled job: APK assembly/hash/ZIP validation, 11 DEX extraction, Java and JADX setup passed; per-DEX decompilation remained in progress. This is a live-log availability limitation, not a confirmed workflow/decompiler failure.
 - Logged in `providers/chatgpt/PROGRESS.md`, commit `829d9879b859aeb20d1b4ca5b258c925f0e4714b`, blob `069f6c4f9924a33dc7cd45258bc14c9b47ac0a7c`.
+
+
+### Provisional APK source leads from existing incomplete artifact
+
+- Inspected the existing 600-file `chatgpt-per-dex-audit.zip` locally. Its index confirms it is incomplete (600 of 89,554 generated Java files); findings are provisional only.
+- Candidate `x9e.java`, SHA-256 `d34268cbba8532392b17e6d15f489c6d22affea9511d98f01803ea315e58c3d3`, contains Ktor redirect-sensitive header handling: `OAI-client-session` is removed then conditionally restored for selected internally managed redirects; `X-OpenAI-Internal-Ktor-Managed-Redirects: 1` is set; `ChatGPT-Account-ID` and `ChatGPT-Residency-Region` are removed for redirects not managed by the client. This is not a complete request contract and is not authorization to spoof headers.
+- Candidate `dgt.java` is `ConversationIntegrityTokenGenerator`; it serializes input parameters, hashes them, invokes a Play Integrity Standard API helper and caches/validates/refreshes a token. Exact callsites, transport and server enforcement remain unknown.
+- String index includes `/backend-api/f/conversation/prepare`, `/backend-api/f/conversation`, OpenAI authorize URLs and `/oauth/token`; these are string hits, not confirmed active callsites.
+- Progress entry appended in `providers/chatgpt/PROGRESS.md`, commit `2d42171ca49bfd5a936d6d381ca37982a6c1cb2e`, blob `3db51fcdae0b4c357eccdbbccb5fb1c3f983d1df`.
+- Verify all leads against corrected run #6 priority export before the protocol matrix.
