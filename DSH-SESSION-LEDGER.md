@@ -5051,3 +5051,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:50Z | OAuth redirect probe #20 response | Run 49883819349: HTTP 400, error.code=invalid_authorize_request, message=Invalid authorize request; nested param/type present but values not retained. No credentials/cookies/redirects. Request rejected; exact parameter unknown, not yet evidence of redirect URI mismatch. |
+
+
+
+| 2026-12-16 22:23+03:00 | Started targeted DPoP proof and integrity helper export | Evidence repo commit 191e3344198123d2d635ed52b8a7c952f03ce9b7 updated .github/workflows/chatgpt-apk-targeted-analysis.yml to export oy2, tnw, vnw, j68, sje1, r3f1 and xkc0. Workflow run 49884093134/job 153727227524 is in progress at single-class debug decompilation. A first fetch used the wrong workflow path; corrected to chatgpt-apk-targeted-analysis.yml. No DSH runtime changes. |
