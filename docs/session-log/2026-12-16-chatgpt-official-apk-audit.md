@@ -147,3 +147,13 @@ Correction was committed to the evidence repository as 1674c0b6db0f46fd54ee03711
 Run #8 49811473424 / job 153469376972 is IN_PROGRESS on that exact SHA. APK assembly/hash/ZIP, Java 17 and JADX 1.5.7 setup passed. Per-DEX decompilation is running; exporter, redaction and artifact upload have not started. No run #8 artifact exists yet. The workflow started 2026-12-16T13:46:55Z.
 
 No DSH provider source was changed and no live inference was tested. Do not begin the ChatGPT adapter until the corrected source bundle is validated and the Official App → DSH gap matrix is complete.
+
+
+## Independent artifact revalidation — run #2 manifest and run #6 source bundle (2026-12-16)
+
+Downloaded conversation artifacts were independently unpacked and checked in the working container:
+
+- Run #2 manifest audit: evidence workflow run 49806690548 / job 153452555331 completed SUCCESS on SHA aba1723bb1ce75e99980275cf318f7a1626de5ac. Artifact ID 17003318679, 47,604 bytes, SHA-256 7a45d80d0d8aaa27dbc381ebf6269ecc1aea08ee2527823ac995a95159491a8d. Base APK expected and actual SHA-256 both equal 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0. apksigner verifies the base and all three supplied split APKs with v3; all four signer certificate SHA-256 digests match b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c.
+- Manifest confirms WebRedirectActivity is exported and accepts the package-derived scheme com.openai.chatgpt with hosts auth0.openai.com, auth0-dev.openai.com, auth.openai.com and auth.api.openai.org, plus path prefix /android/com.openai.chatgpt/callback. This matches the callback constructor observed in classes4/defpackage/z68.java. A distinct com.openai.chat://auth intent filter handles /logout, /ext_callback and /email_verification; it is not the main OAuth callback. Earlier summary was directionally correct; this is the exact manifest evidence.
+- Run #6 source bundle: local ZIP SHA-256 independently matches 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267. Exactly 2,760 .java source files exist under auth-sources; index contains 2,760 rows (109 priority 100, 2,651 priority 50). Recomputed SHA-256 for every indexed source file: 0 missing and 0 mismatches. Target classes t9h.java, bg8.java, xep0.java, md8.java, py2.java and t651.java are absent from run #6 export, while z68.java, ib8.java, zsq0.java, di8.java, x9e.java, yrp.java and vdp0.java are present. This independently justifies the dependency-aware run #8 export.
+- The manifest and run #6 artifacts are separate evidence layers: manifest/signature/callback verified; client OAuth builder/token/storage/network mechanisms partially verified; no DSH live inference or entitlement/quota result is implied.
