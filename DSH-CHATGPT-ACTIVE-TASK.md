@@ -665,3 +665,8 @@ Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy
 ### OAuth redirect probe #19 — structured error fields still unavailable
 
 Run `49882784039` completed SUCCESS with the improved parser. Same one-shot, no-credentials/no-cookies/no-redirect request returned HTTP 400 JSON, 160 bytes, no Location; body SHA is unchanged from run #18: `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9`. The response parser found no top-level `error` or `error_description`; classification remains `oauth_error_unspecified`. This still does not establish redirect URI or client rejection. One final diagnostic should capture a sanitized, bounded response-body excerpt (no raw headers/cookies) to identify the actual error.
+
+
+### OAuth probe parser follow-up — 2026-12-16T20:48Z
+
+The evidence repo already received concurrent fixes `707e030f1df5501a318a4b6979fe7224bec2fcbe`, `2ff3a152711cfd5dd41e10292faff05b757ad054`, `e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd` to safely parse nested OAuth error fields and correct response redaction. New probe run `49883819349` is queued. Do not duplicate or overwrite this workflow change; inspect its sanitized artifact/result when complete.
