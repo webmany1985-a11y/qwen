@@ -338,3 +338,13 @@ Evidence: pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02
 ### Decision and next work
 - Do not wire ChatGPT into the generic custom-provider form or relabel openai-codex as ChatGPT.
 - Continue the bounded DEX debug run for p68.f and serializer companions; trace the official APK's wham/usage caller/decoder separately from Codex; search the public ChatGPT modules for any external tool/function request contract; then decide whether a first-party consumer adapter can preserve DSH tools. No DSH runtime/provider source changed and no live account request was made.
+
+
+## 21. Quota endpoint shape — 2026-12-16T19:58Z
+
+| Endpoint | Verified request | Unknown |
+|---|---|---|
+| wham/usage | GET; header OAI-App-Brand: chatgpt; no body set in yrp case 4. | Caller, response DTO/decoder, model-specific usage, remaining quota, reset window and Free-plan meaning. |
+| wham/rate-limit-reset-credits/consume | POST; body is `yle1` with two String fields, constructed from caller-supplied values in u7y default case. | JSON field names, values' semantics, caller/UI, response and relationship to ordinary message limits. |
+
+Both endpoint-bearing classes are synthetic multi-case coroutine dispatchers; do not infer product semantics from their names. Next: reverse-reference export for `yrp/u7y`, exact serializer companions `xle1/wle1`, caller and response DTOs.
