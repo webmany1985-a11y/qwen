@@ -1092,3 +1092,9 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - `dgt.java` is the previously noted `ConversationIntegrityTokenGenerator`; it serializes a parameter object, hashes the serialized input, invokes a Play Integrity Standard API helper, and caches/validates/refreshes a generated token. The exact upstream callsites, payload transport and server enforcement remain unverified.
 - DEX string hits in the same incomplete artifact include `/backend-api/f/conversation/prepare`, `/backend-api/f/conversation`, `https://auth.openai.com/oauth/token`, `https://auth.openai.com/api/accounts/authorize`, and `https://auth.api.openai.org/api/accounts/authorize`. These are string-index candidates only; no client-ID, method, body, or live inference conclusion is drawn from them.
 - Reconcile these leads against the corrected priority export in run #6 before incorporating them into the final protocol matrix.
+
+
+## 2026-12-16 — stale SIWC execution plan marked historical
+
+- Added a supersession banner to `providers/chatgpt/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`. It now points readers to the 2026-12-16 owner-approved official Android APK research decision and active task, and preserves the old SIWC material as historical evidence rather than an executable plan.
+- Commit `f9fd109487e40174bbb19b7695f168acb46d53d0`, blob `e46d3b8447cef351b2b2f7fe007c813c50b36f46`. Read-back verification pending.
