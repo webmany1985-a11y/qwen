@@ -5042,3 +5042,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:42Z | OAuth redirect probe #19 result | Run 49882784039 returned same HTTP 400 application/json body SHA as first probe; 160 bytes, no Location, no credentials/cookies, no redirect. Top-level error fields absent; cause remains unknown. Need sanitized body excerpt, no raw headers/cookies. |
+
+
+| 2026-12-16 20:48Z | Discovered concurrent OAuth parser follow-up | Evidence commits 707e030f1df5501a318a4b6979fe7224bec2fcbe, 2ff3a152711cfd5dd41e10292faff05b757ad054, e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd improve nested error parsing/redaction; run 49883819349 queued. No duplicate workflow edit. |
