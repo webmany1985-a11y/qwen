@@ -1705,3 +1705,9 @@ Created read-only acquisition/signature workflow in evidence repo: commit `4ded9
 - Confirmed delta event decoding and filtering of tool/internal messages; DSH controlled orchestration remains required. Attachment upload uses `/backend-api/files`, allowlisted signed URL, then `/backend-api/files/process_upload_stream`.
 - Native integrity service is internal-only (`com.openai.chatgpt.internal`); public JS fallback fails explicitly if first-party challenge is required. No bypass or identity spoofing.
 - Run #23 `49892544896` in progress; run #24 `49896080851` pending; run #16 assets complete. No DSH source/device/account changes or live requests. See `docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md`.
+
+## 2026-12-16 — request identity headers and CI wait
+
+- DEX interceptor `r50` adds `User-Agent` and `OAI-Package-Name` from app configuration. The public config embeds `com.openai.chatgpt` / `1.2026.342`; the runtime header field value was not independently traced. DSH must use truthful DSH identity.
+- Native integrity failure markers `oai-android-play-integrity-token-failed` and `X-Sentinel-Payload` are not to be fabricated.
+- Run #23 remains in progress and run #24 pending. Second job-log fetch at 20:41:40Z returned Azure `BlobNotFound` while run #23 was still running. No failure conclusion.
