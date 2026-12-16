@@ -614,3 +614,8 @@ Pinned upstream evidence: app/assets/engine/auth/siwc/provider.mjs, blob 4bfc70c
 - The ordinary custom-provider settings model remains a separate, insufficient path: only OpenAI Completions, OpenAI Responses and Anthropic Messages protocols are configurable, with static API-key references and headers; it has no consumer account/session lifecycle or custom streaming transport.
 
 Next: recover the official DEX debug artifact and exact token exchange serializers; trace the official APK's usage endpoint caller; then determine whether any legitimate consumer endpoint exposes an external tool-call round-trip. Do not copy the SIWC adapter's OAuth scope or Responses endpoint into the Free consumer adapter.
+
+
+## 2026-12-16T20:06Z — Debug-level DEX decompilation phase completed
+
+Evidence repo workflow run `49873947466`, job `153691332849`, exact SHA `ba7d170ea9b1b8c2f12d0dc461adc3c72a038913`: APK reconstruction/hash/ZIP, Java 17, pinned JADX 1.5.7 and **per-DEX decompilation with `--comments-level debug` all completed successfully**. The source export step is now in progress; redaction and artifact upload are pending. No new artifact is available yet. The earlier Azure 404 log retrieval remains a tool-observability limitation. Next inspect debug dumps for `p68.f` and `o68`, then reverse-reference export for `yrp/u7y` callers.
