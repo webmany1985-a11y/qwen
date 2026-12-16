@@ -835,3 +835,18 @@ Fallback workflow `49908465279` / job `153814740353` succeeded; artifact `170490
 The six Run #25 auto-mode exit-3 classes (qgu, gyw, hos, xme1, woe1, cpm0) all re-decompiled in fallback mode with exit 0 and one output each. This improves the available control-flow evidence, especially for the Conversation model and Message model. The fallback format is low-level register-style pseudocode, not clean Java; do not treat exit 0 as semantic proof. The six source files have no literal decompiler stub markers, but static initializer placeholders require callsite cross-check.
 
 Remaining gap is no longer missing class output: it is mapping the concrete remote service contract behind `qgu` → `cpu.c/m/n` and `v771`. Conversation API export run `49908886244` / job `153816261412` is active. It targets cpu, vav, qx9, request/result helpers and related service types. Remote cancel, generation streaming, account/plan and live Free quota remain unverified.
+
+
+## 2026-12-16T21:35Z — Conversation/Message serializer wrappers and repository action continuations
+
+Run #27 `49909960132` / job `153820157957` SUCCESS; artifact `17051421396`, digest `464813b29e7639f1aa0f2a30a01f048eea5ab2143e38a2667de37cc951871f35`; 5/5 source hashes, ZIP/base APK, redaction and secret scan verified.
+
+| Area | Confirmed source | Remaining gap |
+|---|---|---|
+| Conversation serializer | `aos.serializer() → zns.a` | Actual descriptor is in `zns`; Run #28 export active. |
+| Message serializer | `zom0.serializer() → yom0.a` | Actual descriptor is in `yom0`; Run #28 export active. |
+| Remote fetch lifecycle | `qgu.B` wraps request state, active-request tracking and cleanup; `qgu.h` passes `bo8` through `v771`; `bo8` default continuation is `yfu`. | Actual request builder/API endpoint/response mapping pending Run #26 CPU service export and Run #28 fallback/action exports. |
+| Remote delete lifecycle | `qgu.f` uses `kco` case1 and passes `xfu/j2b` into `qgu.B(..., true, ...)`. | Concrete server delete request and remote cancel endpoint are not established. |
+| Archive action | `qgu.y` uses `kgu` case0 and updates `hrt0` through `jgu`. | Local archive-state update does not prove a remote archive endpoint. |
+
+Run #28 `49910948996` / job (ID pending re-read) exports zns/yom0 and fallback variants for kco/kgu/bo8; in progress. Run #26 `49908886244` / job `153816261412` remains in API class export. No live consumer login/generation or quota test.
