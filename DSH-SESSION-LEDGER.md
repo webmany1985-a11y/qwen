@@ -4474,3 +4474,17 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Play Integrity Standard API references and payload category strings found; enforcement not proven. android.chat.openai.com/ces/v1 appears in t651.java but is not classified as inference.
 - JADX reached ~35% (21856/60940) then reported 110 errors. Raw APK/DEX are not currently in this workspace; audit incomplete. Previously recorded base APK SHA 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0 must be rechecked after reassembly.
 - No provider/auth source code changed. This checkpoint is documentation-only. Next: restore base.apk/splits read-only, verify hash, enumerate DEX, perform per-DEX disassembly/decompilation, trace auth/session/network; then DSH gap analysis.
+
+## 2026-12-16T00:00:00Z — owner decision lock: DSH multi-model concept and ChatGPT app substitution
+
+- Goal: preserve the complete current product concept in discoverable, authoritative project documents before further engineering or roadmap edits.
+- Repository/branch: `webmany1985-a11y/qwen` / `dsh-go-russian-integration`.
+- Starting HEAD observed: `def836475a68acbcb012a399f717f6350ed3ba2e`.
+- Confirmed current branch HEAD before this ledger append: `074e415b9170aae82e0efffd4f53650660433b91`.
+- Created canonical entry point `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md`, commit `0b7af638b9cb2e1004e3ad58942325f19cfa29c5`, blob `6b4aa6878f63fab4a80f56829b14f75819de1751`.
+- Updated detailed goal `docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md`, commit `75888bda6978eb952d47686988d2dbdacd3d22f7`, blob `9b680d89f9dc86a832cb229e69007c25192d3cbd`. Explicitly superseded the old sentence that DSH must retain its own separate app/package identity.
+- Updated `DSH-PROJECT-CONTEXT.md` with mandatory pointers and the latest owner correction, commit `074e415b9170aae82e0efffd4f53650660433b91`.
+- Locked product direction: fast substitution/replacement of the official ChatGPT Android application by DSH; not a separate independent DSH app identity as the accepted target. One persistent conversation supports switching among ChatGPT, Gemini, Claude, Qwen Chat, DeepSeek and future providers. DSH owns canonical history; provider-aware context handoff; shared governed DSH tool registry; independent provider adapters/accounts/entitlements/quotas; unified streaming, cancellation and diagnostics.
+- The owner correction supersedes the older own-identity wording. The exact technical substitution mechanism is not guessed here: it must be recovered from the later finalized discussion and verified against DSH/Android source. No package/signing/install/migration details are asserted without evidence. No device action or source-code change performed.
+- Concept documentation is now recorded; the provider roadmap and obsolete ChatGPT execution plan have deliberately not yet been edited in this stop-and-preserve step.
+- Next: verify current HEAD and read back all three documents plus this ledger entry; then continue with the DSH implementation audit and update stale roadmap/ChatGPT plans to the chosen app-substitution direction.
