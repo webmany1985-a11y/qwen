@@ -5028,3 +5028,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:39Z | Resolved concurrent session-log append conflict | First update to docs/session-log used stale SHA 1d1e5ca87523fa4ff356af0ac3346c475d68178f and returned HTTP 409. Re-fetched latest blob and appended the probe result successfully in commit a390c57b1da436c8158c5cb7058b3c30a5a0321f. |
+
+
+
+| 2026-12-16 22:17+03:00 | Separated historical SIWC invalid_grant from ChatGPT refresh recovery | Historical HTTP 400 invalid_grant events belong to the earlier SIWC authorization-code exchange. New ChatGPT Android DPoP correction is refresh-only (zvz0); no authorization-code retry is confirmed. This finding does not explain the old SIWC errors. SIWC remains inactive. |
