@@ -1005,3 +1005,11 @@ New details: `daz` serializes challengeId, challenge, purpose, issuedAt, expires
 Conversation data layer: `qgu` is ConversationRepository, `gyw` ConversationCache, `hos` Conversation model, `cpm0` Message model. qgu delegates remote operations to `cpu.c/m/n` and typed fetch via `v771`; these service/request classes are not in Run #25. New API export run `49908886244` / job `153816261412` targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0; in progress at last poll.
 
 No live ChatGPT login/generation, DSH source/runtime, device or account changes. See `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md` for full validation record.
+
+## 2026-12-16T21:28Z — fallback-mode decompilation validated
+
+Run `49908465279`, job `153814740353`, SUCCESS. Artifact `17049014373`, 93,043 bytes, SHA-256 `8b4677d8ab4373dc1d940a0295d7dfc6e57295fa74ffb58f3ccde13eebe7051f`; downloaded SHA matched and ZIP integrity passed. Base APK expected/actual SHA-256 matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+
+Fallback decompilation exit0 for all six partial Run #25 targets: qgu, gyw, hos, xme1, woe1, cpm0. All six source-index hashes match. Redaction self-test 6/6; 16 text files processed; independent local scan found 0 JWT-like/Bearer/token-literal hits. Output line counts: qgu 2,440; gyw 3,887; hos 2,619; xme1 127; woe1 520; cpm0 10,438. No literal decompiler stub markers were found. Fallback output is register-style pseudocode; static field initializers may be placeholders, so cross-check with auto output and callgraph.
+
+The next unresolved source boundary is the Conversation remote API behind qgu's cpu.c/m/n and v771 calls. Export run `49908886244` / job `153816261412` remains active at class export and targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0. No live consumer login/generation or DSH source/runtime/device/account changes.
