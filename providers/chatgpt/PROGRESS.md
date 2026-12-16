@@ -1154,3 +1154,6 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Expanded dependency-aware exporter added in evidence repo; run #7 49803958202 / job 153443036248 is in progress. Inspect its artifact before implementing the provider adapter.
 - DSH app/provider source unchanged. No live ChatGPT Free inference or device/APK runtime test has been performed.
 - Full evidence, source SHA-256 values, and unresolved items: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
+
+
+- Supplemental run #6 route evidence: yrp.java calls wham/usage with OAI-App-Brand: chatgpt; response schema and mapping to Free quota remain untraced. u7y.java calls wham/rate-limit-reset-credits/consume as a separate reset-credit action. These do not yet establish remaining quota or inference transport. See the latest audit checkpoint for source hashes.
