@@ -135,3 +135,23 @@ New verified source trace: OAuth auth-code exchange coordinator vdp0 invokes xep
 Run #9 evidence workflow 49815168926 on SHA 9b8f78448ae9463efe196642fcc0263ba0e0e2bd is still in progress at the last poll: checkout, APK hash/ZIP, Java 17 and JADX setup passed; DEX decompilation was active; no artifact yet. Run #8 logs also show classes3.dex ended with Java heap OutOfMemoryError at JADX save stage (5g heap), though it emitted 7,968 Java sources. Nine other DEX had JADX nonzero exit with emitted source; classes10/11 completed cleanly. Investigate classes3 completeness and consider a targeted larger-heap retry before treating its decompile as complete.
 
 Next: poll run #9; validate its artifact and source hashes; then patch exact class export for dng/gax/zp and address classes3 heap issue in a subsequent workflow run. Complete network/serializer/refresh/DPoP gap matrix before adapter implementation. No DSH provider source code or live inference test yet; no device/account/settings changes.
+
+
+---
+
+## Superseding checkpoint — 2026-12-16T14:33:35Z
+
+Current project branch dsh-go-russian-integration HEAD: 3ba013a044c6de7850428907013b9ba548b051a0. Evidence repository telefon-kanal main HEAD: 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25.
+
+### New source facts confirmed
+- Official app's OAIAPIService exposes unary send and chunked stream; both return cancellable OAIAPIRequestTask. OAIAPIRequest includes method/path/body/headers/retry/gateway metadata.
+- OAIAuthenticatedAccountService exposes accountUserId/workspaceId/apiOrigin, scope/lifetime, API service, authenticated WebSocket connect and revalidation. OAIAuthenticatedWebSocketRequest carries path/headers/subprotocols/health policy.
+- Conversation SSE handler recognizes resume_sse_endpoint and subscribe_ws_topic, records resume endpoint/topic and triggers SSE→WS handoff. This is not yet a full conversation transport trace: exact request/callsite binding, resume request, headers, cancellation and account bootstrap remain unresolved.
+- DSH upstream pinned source has reusable generic route/model catalog, canonical chat/cancel, and secure-storage foundations. Existing account_api.dart is DeepSeek-specific; provider_keys.dart stores custom API keys, not ChatGPT consumer credentials. Existing openai-codex is still a separate Codex route.
+- The official→DSH gap matrix was extended with this evidence. No DSH provider source code was changed.
+
+### Evidence workflow
+Run #12 49819133967, job 153497665365, exact evidence SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25: in_progress. Checkout, APK hash/ZIP validation, Java 17 and pinned JADX verification passed; DEX decompilation is active; export/redaction/upload pending; no artifact yet. Job-log retrieval returned 404 BlobNotFound at 14:32:12Z, which is not a workflow failure. Do not infer a hang or failure.
+
+### Next exact step
+Poll run #12 and inspect its artifact/source-index hashes when available. Then inspect dng, gax, zp and the classes3 retry result, continue direct callsite tracing for account bootstrap, model catalog, consumer inference, SSE/WS resume, cancellation, quota and integrity enforcement. Only after these gaps are closed or individually documented as blockers should the independent ChatGPT consumer adapter be implemented. No live ChatGPT Free inference or device test has been performed.
