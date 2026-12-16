@@ -100,3 +100,8 @@ Further review of `SiwcAdapter` confirms lifecycle requirements useful to the in
 - Catalog retrieval has an explicit timeout, filters rows by visibility, projects only supported model fields and preserves model input modalities/reasoning/context. The SIWC example's fallback and endpoint-specific behavior must not be copied blindly.
 
 For ChatGPT, account switch/logout/token refresh must invalidate cached model/account state and cancel in-flight streams; catalog cancellation and account cancellation must remain distinct. This is a Host lifecycle pattern only, not a consumer protocol.
+
+
+### Host stream-event contract reference — 2026-12-16T20:37:38.310Z
+
+The same pinned `SiwcAdapter` source (blob `4bfc70c5177e73ac5b9246bb12463404b5d6f712`) also demonstrates the Host stream output vocabulary: `block-start`, `text-delta`, `block-end`, `reasoning-delta`, `tool-call-delta`, `usage` and `finish` (including `tool-calls` vs `stop`). It buffers complete tool-call blocks and emits them only after the decoder has finished, validates call ID/name/arguments before dispatch, and checks cancellation before emitting usage/finish. This is a Host event contract reference; do not copy the SIWC Responses API decoder or assume ChatGPT consumer SSE has the same event schema. The consumer protocol must be mapped from its own exported DTO/event classes.
