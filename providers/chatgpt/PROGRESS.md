@@ -1077,3 +1077,9 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 ### Correction to run #5 source count (append-only)
 
 - The per-DEX counts in run `49790003646` sum to **89,554** Java files, not 87,554. The earlier bullet above contained an arithmetic typo; all 11 per-DEX counts in the job log are unchanged.
+
+
+### Run #6 live-log availability note
+
+- Attempted to fetch live logs for job `153413661334` while run `49795475164` was still in progress. GitHub returned HTTP 404 `BlobNotFound`; this matches the earlier in-progress log limitation and does not indicate a decompilation failure.
+- Job status was re-polled after the failed log fetch: checkout, APK verification/reconstruction, 11-DEX extraction, Java and JADX setup passed; per-DEX decompilation remained in progress. Extraction, redaction and artifact upload remain pending.
