@@ -4988,3 +4988,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:08+03:00 | Recovered token request headers and refresh-only DPoP clock correction | k68 dump confirms POST auth.openai.com/oauth/token, ChatGPT-Account-ID when supplied, DPoP when present and oai-uit: True. p68.i/p68.d retries refresh DTO zvz0 once after server Date-based DPoP timestamp correction; HTTP 400 invalid_grant is one eligible case when clock skew exceeds thresholds, so invalid_grant alone is not root-cause evidence. Exact wrr/tnw/vnw helpers remain pending. No runtime changes. |
+
+
+| 2026-12-16 20:25Z | Completed debug-level DEX export #16 and recovered token lifecycle endpoints | Run 49873947466/job 153691332849 SUCCESS; artifact 17038290516 SHA256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06; 11 DEX/89,554 emitted sources, 2,536 JADX errors across nine DEX; 5,988 selected sources hash verified. p68.f/k68 confirm POST https://auth.openai.com/oauth/token with JSON/DPoP; p68.h/o68 confirm POST /oauth/revoke; refresh-only one-time DPoP clock-skew correction. Missing serializers/helpers and quota callers remain. |
