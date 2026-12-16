@@ -595,3 +595,8 @@ From the already verified public DEX export (artifact 17024489686, SHA-256 `cefb
 
 ### Next exact export
 Add a reverse-reference pass over the full decompiled source roots for classes that instantiate `yrp` or `u7y`, and include the DTO serializer companions `xle1/wle1` plus relevant caller dependencies. Then trace the response decoder and the feature that calls each endpoint. Do not infer quota semantics from endpoint names or subscription UI strings.
+
+
+## 2026-12-16T20:00Z — app_hash branch clarification
+
+Correction to the broader PKCE parameter summary: the normal browser login callsite `k5j1` invokes `zsq0.b` with `z=false`, so the standard browser login does not add `app_hash`. The parameter is added only in a separate `z=true` flow (e.g. another callsite in `gcp0`). The auth builder has conditional branches; do not generalize the app_hash behavior to the normal browser flow.
