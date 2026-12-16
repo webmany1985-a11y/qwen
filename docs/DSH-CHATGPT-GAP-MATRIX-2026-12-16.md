@@ -292,3 +292,8 @@ This is manifest-level evidence, not proof that no future documented integration
 | Owner priority | 2026-12-16 canonical decision explicitly marks SIWC/DCR/browser OAuth inactive. | Record only; do not activate or pivot without owner direction. |
 
 The 2026-12-11 screenshot's plan-permission-unavailable result is consistent with the documented Free-vs-Plus/Pro eligibility boundary. Official sources: https://developers.openai.com/siwc/quickstart ; https://developers.openai.com/siwc/token-sharing-open-source ; https://developers.openai.com/siwc/token-sharing-open-source/sign-in ; https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations .
+
+
+## 20. SIWC OSS program eligibility caveat — 2026-12-16T19:33Z
+
+The qwen repository is public, but recursive tree inspection found no LICENSE/COPYING file. Public visibility does not establish open-source license or program acceptance. In addition, OpenAI Quickstart lists eligible Plus/Pro users, not Free. Therefore neither project eligibility nor current-account plan-use permission is established; route remains inactive.
