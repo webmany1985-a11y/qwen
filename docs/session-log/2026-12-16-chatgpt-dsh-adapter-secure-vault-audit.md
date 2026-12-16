@@ -89,3 +89,14 @@ This confirms the Host adapter extension-point method shape, but it is a SIWC im
 Search attempts against guessed paths `runtime/patches/companion/dsh-llm.diff`, `runtime/patches/dsh-llm-pi-ai.diff`, `runtime/patches/dsh-llm.diff`, `runtime/package.json`, `app/assets/engine/package.json`, `app/assets/engine/package-lock.json` and `app/assets/engine/auth/siwc/index.mjs` returned GitHub 404 at the pinned commit. The correct provider file was then located and fetched; no source files were changed.
 
 Run #23 `49892544896` still at step 6 with no artifact; run #24 `49896080851` remains pending behind it. No DSH source/runtime/device/account changes.
+
+
+### Adapter lifecycle details from the same pinned example — 2026-12-16T20:29:58.111Z
+
+Further review of `SiwcAdapter` confirms lifecycle requirements useful to the independent ChatGPT implementation:
+- `prepareCall` resolves the selected model, snapshots its `inputModalities`, and returns a stream closure bound to the current account abort signal.
+- Both direct `stream(options)` and the prepared closure combine account cancellation, transport cancellation and `options.signal` with `AbortSignal.any`.
+- `invalidate({stopRequests=true})` aborts and replaces the catalog controller, optionally aborts/replaces the account controller to stop in-flight requests, clears the cached catalog and replaces the registered provider entry. `dispose()` aborts catalog/account work and unregisters.
+- Catalog retrieval has an explicit timeout, filters rows by visibility, projects only supported model fields and preserves model input modalities/reasoning/context. The SIWC example's fallback and endpoint-specific behavior must not be copied blindly.
+
+For ChatGPT, account switch/logout/token refresh must invalidate cached model/account state and cancel in-flight streams; catalog cancellation and account cancellation must remain distinct. This is a Host lifecycle pattern only, not a consumer protocol.
