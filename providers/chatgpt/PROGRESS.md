@@ -1652,3 +1652,15 @@ Run `49884436796`, artifact `17039082526`, ZIP SHA-256 `84f1c21e01b0cdbce5d59bfd
 - DSH Host AuthBridge grants use credentials-local and plaintext $DSH_HOME/.credentials.yaml. Android manifest sets allowBackup=false because rootfs contains plaintext credentials; this is app-private/file-permission protection, not application-level encryption. AppSecureStorage/ProviderKeyVault is separate Android Keystore-backed storage for custom API-key recovery copies. A ChatGPT provider needs a secure credential backend decision before persisting refresh tokens; DPoP private key stays in Android Keystore.
 - Run 49880064056/job 153712938232 is in redaction step 8 after decompile/source export; run 49884093134/job 153727227524 is in targeted helper step 6. Run 17 artifact 17038352455 confirms quota methods, auth DTO serializers and wrr request attributes.
 - No DSH provider runtime, device, account or settings changes; no live ChatGPT account request or generation.
+
+
+## 2026-12-16T19:46Z — Run #15 caller export and run #21 DPoP helper export
+
+Run #15 `49880064056`, artifact `17039468587`, SHA-256 `55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf`: 11 DEX, 89,554 Java source outputs; 9 DEX exit 3 with 2,536 JADX errors, 2 exit 0. Selected source index has 6,247 entries, all hashes match; redaction scan clean. Partial decompile only.
+
+- `zne1.b` calls `yrp(byte 4)`: GET `/backend-api/wham/usage`, no body; response `soe1` cached in `kqe1`. Serializer `roe1` and nested DTOs missing, so quota response fields remain unknown.
+- `ytj0.O` calls `u7y(byte 3)`: POST `/backend-api/wham/rate-limit-reset-credits/consume`, JSON `redeemRequestId=bvt0.b`, `creditId=bvt0.a`. Result enum: `reset`, `nothing_to_reset`, `no_credit`, `already_redeemed`, `unknown`. Other `u7y` switch cases are unrelated routes.
+- Run #21 `49884093134`, artifact `17041272137`, SHA-256 `308ede7d008c38ce18ddc8e62c143e7e890425a241491988a7f5661a3a367cdc`: 17 sources hash-verified; callgraph exit 0. DPoP key uses AndroidKeyStore EC P-256, alias `openai.login.dpop.`, SHA256withECDSA; proof includes method, normalized URL, JTI, optional ath, iat and public JWK; DPoP header attached by `k68`; refresh clock correction in `p68`. Lookup-key nonce is validated as 32-byte Base64URL, but caller `gaz` is missing; standard DPoP-Nonce transport not established.
+- Client integrity consists of separate conversation `dgt`, request `p8e` X-Sentinel-Payload, and device-integrity `/sentinel/chat-requirements` + `/playintegrity` flows. Server enforcement per endpoint remains unproven.
+
+Next: export the remaining classes listed in the gap matrix to recover quota serializers, first-party authorize body, DPoP lookup-key transport, and integrity DTOs. No DSH source/runtime/device changes.
