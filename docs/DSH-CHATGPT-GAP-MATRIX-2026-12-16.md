@@ -700,3 +700,29 @@ Created read-only evidence workflow `.github/workflows/chatgpt-public-apk-acquis
 - DEX strings include `stop_conversation` as an analytics event and `Cancelling polling job for conversation`; neither proves a server-side cancellation route. The source export does not yet include the `cpu` conversation service interface, its implementation, the first-party request builder/stream parser, or the `ConversationStreamingService` class itself.
 - Source hashes: `u4t.java` a734b617d5e0294c6caef5a48d7bf24e6e933e1c8a84dae32e7c6f1e7d7f873d; `x9e.java` b5d932b93b81ba1fb9d3d182833a1c9295d09799d72752a2f11aff1d2a0648e5; `w4k0.java` f1188b2ed5ac31aa6aea5c75e771d4aa35a8073adb0d170bc047b837cb11a936; `vmd.java` 2794e04efaf89a1659e9294c3c314215db74ce89058096fe3bf4fd554e0f42ad; `k1t.java` c7c4d7b827a30a9598afd4998eb8a405f0ddb1c6cb0bcfc322162d4311e92277; `j5n0.java` d430bb0f0c3569202bf59ee0c47417b4b18373ec88c521de8bb70380b9fe864e; `p5k1.java` 6cfd9442f7e712c04d2b5a4acb1c026ca3e1b886ae9341821d483d18019804e4.
 - Next source targets should include `cpu`, `vav`, `f1t`, `lmc`, `ConversationStreamingService` and any associated request/response/event DTOs. Current run #22 is still in progress; add these only after inspecting its artifact to avoid duplicate work.
+
+
+### Run #22 targeted export reviewed — corrections and remaining DTOs (2026-12-16T20:05Z)
+
+**Artifact integrity**
+
+- Run `49887375620` / job `153738834868` completed SUCCESS. Artifact `17042277095`, ZIP SHA-256 `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; base APK hash matched prior base `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Targeted export: 31/31 source files hash-verified; callgraph exit 0; secret scan found zero JWT-shaped strings, bearer values, token literals or API-key literals. Fourteen class decompilations exited 3 but emitted source; seventeen exited 0. Treat the emitted source as inspectable but not fully decompiler-clean.
+
+**Important corrections**
+
+- `jnb0` is **not** the first-party request DTO. It is a synthetic coroutine lambda with three unrelated branches; its onboarding branch calls `gcp0` with `rg8`, `gg8` and `oy2`, then creates `np`/ `dw` request work. The actual request DTO/body and challenge mapping remain missing.
+- `mte1` is a serialized data model with nine fields and identity/profile comparison helpers; its role in the first-party authorize body is not established. Do not label it as the request DTO.
+- `gy2` is a time-source/clock-offset helper using `nw41`; it is not the signer. `iy2` is the signing coroutine; it calls `jan1.n` on the signing input and keypair. `jy2` orchestrates the signer/time source; `j6w0` is a generic callback wrapper.
+- `roe1` is only a wrapper returning serializer `qoe1`; the actual usage serializer is still missing. `jne1`, `nle1` and `bpe1` model classes were exported, but their serializer descriptors and nested `zme1`/ `ine1` field names remain missing. Quota field semantics remain unknown.
+
+**New confirmed DPoP details**
+
+- `qby0` fixes the protected JWS header values `typ=dpop+jwt`, `alg=ES256`, plus the public JWK.
+- `tby0` constructor callsite maps fields to method, normalized URL, epoch `iat`, random `jti`, and optional access-token hash `ath`; serializer `sby0`/descriptor `rby0` still needed to verify exact JSON field names.
+- `jan1.m` signs with `SHA256withECDSA`; `jan1.n` converts the DER ECDSA signature to JOSE raw R||S before compact JWS assembly. It also verifies a newly generated keypair by signing/verifying a fixed app-auth challenge. `iy2` handles invalid-key/signature failures and retry telemetry. Source hashes: `jan1.java` d4cfa21f695dd848f95cfac35a170c914d2431e4f8025ba36d6da320e2af23e3; `jy2.java` 6581ea30c29f7eead6210c3435d5c7686a84c008aef7566f3527c7a2d84d7351; run #22 hashes: `qby0.java` c0cd9fd34af08b9b9de1d2b1c84546d7d8661ce49b34ec9035ea4bdedea213fa; `tby0.java` 028be26736b77f8445e48ce7063f246574b586966566b6a63e5a1c45d7c6ee93; `iy2.java` 60c88e9223cb466f05cb5dda2f69995b519611b2a05c0520faa451cb6a0dafca; `gy2.java` 768c56f1816353e93346f6d1393115dab976281ef790eb30982c3186ecee6da1.
+
+**First-party lookup-key and auth-method details**
+
+- `gaz.a(eaz, oy2)` checks the challenge string against `[A-Za-z0-9_-]{43}`, then calls `oy2.c`; `oy2.c` separately decodes/validates exactly 32 bytes and performs the DPoP-key-bound lookup-key nonce operation. Result is combined with fields from `eaz` into `axk0`. `eaz`, `fxk0`, `axk0` and their serializers remain unexported.
+- `ki8` enumerates Email, Google, Phone, Apple and Microsoft. `gg8` is a sealed serializable auth-method type; its subtype/serializer implementation (`fg8`/ `eg8`) remains unexported. This is not enough to reconstruct the full first-party body.
+- Remaining next targets: `eaz`, `fxk0`, `axk0`, `np`, `dw`, `p171`, `pby0`, `oby0`, `sby0`, `rby0`, `qoe1`, `bne1`, `lle1`, `ape1`, `zme1`, `ine1`, `kte1`, `lte1`, `jte1`, `fg8`, `eg8`, plus conversation network/service classes `cpu`, `vav`, `f1t`, `lmc`, `com.openai.feature.conversations.impl.coordinator.ConversationStreamingService`, and remaining integrity payload classes. Do not re-run the 31 already verified targets.
