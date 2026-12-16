@@ -155,3 +155,10 @@ Run #12 49819133967, job 153497665365, exact evidence SHA 0c7e8314dbe7e77e5ce90d
 
 ### Next exact step
 Poll run #12 and inspect its artifact/source-index hashes when available. Then inspect dng, gax, zp and the classes3 retry result, continue direct callsite tracing for account bootstrap, model catalog, consumer inference, SSE/WS resume, cancellation, quota and integrity enforcement. Only after these gaps are closed or individually documented as blockers should the independent ChatGPT consumer adapter be implemented. No live ChatGPT Free inference or device test has been performed.
+
+
+### Additional native auth bridge findings — 2026-12-16T14:37Z
+- OAIAuthenticationMethod exposes Browser and Codex only; OAIAuthenticationCapabilities exposes corresponding booleans. This is a declared native method surface, not proof that Browser is the consumer ChatGPT login route for an independent DSH client.
+- OAIAuthenticationService exposes signIn/capabilities and typed completion; OAIRenewableAuthentication exposes signIn/restore/accessToken/clear callbacks keyed by sessionId and rejected access token. OAIScopedAuthorizationRequest carries scope, reauthentication and workspaceId.
+- OAIPlatformServices aggregates these contracts; generated DEX wrappers arq0/hsq0 delegate to supplied functions and are not the underlying implementations. The concrete callback implementation likely sits in embedded Valdi assets, which the current DEX-only export does not capture.
+- Next evidence-workflow enhancement after run #12: APK entry inventory plus bounded extraction of textual JS/JSON/config assets, redaction and SHA-256 index. This is needed to trace concrete auth/session callbacks. No token, client secret or credential value is to be copied into DSH.
