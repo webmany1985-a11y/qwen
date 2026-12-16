@@ -4917,3 +4917,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 18:42Z | Appended superseding active-task checkpoint | DSH branch checkpoint SHA 04149bbc7e61a6c15c6555f6355c964037a86a62; records targeted DEX audit success, p68/gax/zp findings, debug decompilation run 49873947466 in progress, public APK metadata-only lead and exact next steps. |
+
+
+| 2026-12-16 18:46Z | Traced Auth0 credential persistence and DPoP signer binding | bg8/zf8 uses SharedPreferences namespace com.auth0.authentication.storage; di8/ci8 define per-user/workspace token and refresh metadata; ob8 enforces JWT user_id/exp; AuthRepository binds DPoP signer conditionally through zp/nve1/gax. No credential values or key material copied. DSH must use its own secure-storage boundary. |
