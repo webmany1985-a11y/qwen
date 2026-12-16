@@ -833,3 +833,8 @@ Run `49882784039` SUCCESS. Same non-interactive request returned HTTP 400 applic
 ## 2026-12-16T20:48Z — Concurrent nested OAuth error parser update discovered
 
 The evidence repo main branch has subsequent commits `707e030f1df5501a318a4b6979fe7224bec2fcbe`, `2ff3a152711cfd5dd41e10292faff05b757ad054`, `e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd` fixing nested OAuth error parsing and redaction. Run `49883819349` is queued. No duplicate workflow edit made; inspect its sanitized output after completion.
+
+
+## 2026-12-16T20:50Z — OAuth redirect probe #20 reveals nested error code
+
+Run `49883819349` SUCCESS. Response: HTTP 400 JSON, 160 bytes, no Location. Sanitized parser reports `error.code=invalid_authorize_request`, `error.message=Invalid authorize request`, nested keys `code,message,param,type`; body SHA remains `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9`. No credentials/cookies, no redirects, no login. The request is rejected, but param/type values were omitted, so exact cause remains unknown; do not label it redirect mismatch yet. Next capture only error.param and error.type.
