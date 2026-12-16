@@ -1711,3 +1711,13 @@ Created read-only acquisition/signature workflow in evidence repo: commit `4ded9
 - DEX interceptor `r50` adds `User-Agent` and `OAI-Package-Name` from app configuration. The public config embeds `com.openai.chatgpt` / `1.2026.342`; the runtime header field value was not independently traced. DSH must use truthful DSH identity.
 - Native integrity failure markers `oai-android-play-integrity-token-failed` and `X-Sentinel-Payload` are not to be fabricated.
 - Run #23 remains in progress and run #24 pending. Second job-log fetch at 20:41:40Z returned Azure `BlobNotFound` while run #23 was still running. No failure conclusion.
+
+
+## 2026-12-16T21:07Z — run #24 closed; run #25 focused export started
+
+- Run #24 49896080851 succeeded; artifact 17048827034; ZIP SHA-256 5a41b21503c99d039b1cb63cc099376c83623c677f2bef530b4e8c7468d6dbc3. Base APK SHA expected=actual 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; 11 DEX. 19/19 source hashes match. JADX 14 exit0, 5 exit3 with source; callgraph 306,823 nodes/1,075,859 edges; redaction self-test 6/6, 46 files redacted, independent token scan 0 hits.
+- Auth: DEVICE_KEY is an AuthStepData subtype axk0. eaz validates challenge, gaz invokes oy2 to produce a P-256 JWK and signed proof from lookup-key nonce; qby0/tby0 map DPoP header and claims. DSH cannot copy official app identity/proof. Server enforcement/DSH enrollment still unproven.
+- Quota: soe1 response top-level fields now mapped; credits=nle1 (unlimited/balance), upsell=jne1 (banner/title/description/CTAs/reset/presentation/model/dismissal/request URL), premiumExhaustedAt=Instant. Rate windows bpe1/zme1 field semantics unresolved. No live Free account values or quota attribution.
+- Prior run #23 artifact 17046997135 confirms local cancellation/state reconciliation; remote cancel endpoint still unproven. Run #15 source confirms app-specific authorize branch derives app_hash from installed package/signing certificate, not a copied User-Agent; server acceptance remains unproven.
+- Run #25 launched automatically after evidence workflow commit 49fe3711a160ceae05c9729979a7ca675babf407 in webmany1985-a11y/telefon-kanal. Workflow run 49905613167, job 153804461569, targets qgu/gyw/hos/td8/daz/baz/z9z/xme1/gne1/woe1/yoe1/cpm0/bc8. Initial status: in_progress at class decompilation.
+- DSH branch dsh-go-russian-integration verified identical to 8fd52b8cd463b407f3a9df5b3e324643c1ded650 before this progress-file append. No DSH source/runtime changes, no live login or generation.
