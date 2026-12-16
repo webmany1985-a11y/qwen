@@ -552,3 +552,9 @@ Evidence:
 - After that run completes, inspect p68.f and the auth coroutine method dumps. If the DTO companion serializers remain absent, add exact classes qn8, rn8, xvz0, yvz0 and relevant auth request continuations to a bounded follow-up export; use exact DEX/smali only if JADX still omits method bodies.
 - Trace the wham/usage caller and decoder, and the reset-credit endpoint caller/DTO serializer. Then inspect the DSH provider/runtime integration seam and ordinary-chat tool registry before implementing an adapter.
 - No DSH runtime/provider source changed; no live ChatGPT account request or generation was made; no APK was installed and no device/account settings were changed.
+
+
+## 2026-12-16T19:45Z — Workflow progress retrieval limitation
+
+- Run `49873947466` / job `153691332849` remains `in_progress`; completed steps: checkout, APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX setup; per-DEX decompilation is still in progress; export/redaction/upload pending.
+- `fetch_workflow_job_logs` returned Azure `404 BlobNotFound` twice while the job was active. A direct `mcp__GitHub__fetch` attempt to `/actions/jobs/153691332849` was rejected by the connector with HTTP 400: “GitHub Fetch URL is not an allowed public GitHub repository or search endpoint.” These are observability/tool-access failures, not evidence that the workflow failed. Continue polling the supported run-jobs/artifacts endpoints; do not cancel the run.
