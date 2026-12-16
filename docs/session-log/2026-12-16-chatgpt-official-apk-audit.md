@@ -201,3 +201,25 @@ Further review of the validated run #8 export:
 - com/openai/feature/auth/impl/a.java builds a zp credential/request object and passes a DPoP signer only when the stored token type equals DPoP. This confirms DPoP is conditional on the actual token type; it must not be blindly added to all requests.
 - Refresh telemetry models pq/sq and n8m1 establish that refresh triggers, execution context, success/failure and refresh-attempt metadata are tracked. They do not by themselves establish the refresh endpoint or body schema.
 - The concrete zp class, dng network wrapper, and gax DPoP key-store implementation are still absent from the current selected export. Add these exact obfuscated class names to the next targeted export; do not infer their internals from callsites.
+
+
+## Authenticated API service and conversation stream handoff — 2026-12-16T14:33Z
+
+Additional review of the locally validated run #8 export:
+
+- classes2/com/openai/valdi/oai/platform/OAIAPIService.java defines an authenticated account-scoped API service with unary send(request, completion) and chunked stream(request, onChunk, completion). Both return OAIAPIRequestTask; OAIAPIRequestTask.cancel() is part of the exposed contract.
+- OAIAPIRequest.java models method, path, optional JSON body, optional Sheep Gateway selection, optional headers and optional automatic-retry disable flag. OAIAPIResponse.java returns status, optional text/bytes and content type. These are platform-level interfaces; the request path and exact conversation payload are not established by these interface declarations.
+- OAIAuthenticatedAccountService.java exposes OAIAuthenticatedAccountIdentity (accountUserId, workspaceId, apiOrigin), account scope/lifetime, the API service, authenticated WebSocket connect and account revalidation. OAIAuthenticatedWebSocketRequest.java carries path, additional headers, subprotocols and health policy. This proves an authenticated account-scoped API/WebSocket abstraction exists in the app, but does not yet prove which conversation request/callsite uses it or that a third-party DSH client can obtain an authorized instance.
+- classes5/com/openai/feature/conversations/impl/conversation/stream/a.java processes SSE events. It recognizes resume_sse_endpoint and subscribe_ws_topic; when the resume endpoint and either a handoff signal or WS topic are available, it records the resume endpoint/topic and raises StreamHandoffException to switch stream handling. It can fall back to the event's identifier as the parent message identifier. This establishes the SSE→WebSocket handoff trigger logic, not the complete resume request, auth headers, message framing or cancellation behavior.
+- The API/WebSocket contracts and conversation SSE handoff class are distinct evidence items. Their precise binding to the same authenticated consumer conversation execution path still needs a direct callsite trace.
+
+DSH-side source review against pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442:
+- app/lib/state/provider_backend.dart is a generic llm-pi-ai custom-provider settings/route/credential-key seam; it is not itself a ChatGPT consumer-account login service.
+- app/lib/state/providers_state.dart models keyless subscription routes separately from key-based custom providers. The existing OpenAI subscription route is openai-codex, which remains Codex and is not accepted as ChatGPT consumer access.
+- app/lib/state/account_state.dart and account_api.dart describe the DeepSeek account flow; they are not a provider-neutral ChatGPT account implementation.
+- app/lib/secrets/secure_storage.dart wraps Flutter Secure Storage (and the platform-specific OHOS channel); provider_keys.dart stores custom provider API keys by provider id. This is a reusable secure-storage foundation, but it does not yet implement ChatGPT account token/session semantics.
+- models_state.dart already reads the active host model catalog; chat_state.dart already owns ordinary-chat streaming/cancellation orchestration. These are reusable UI/runtime seams, not evidence that a ChatGPT provider is registered.
+
+Run #12 status at 2026-12-16T14:33:35Z: evidence repository webmany1985-a11y/telefon-kanal, exact SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25, workflow run 49819133967, job 153497665365, remains in_progress. Checkout, base APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 verification passed; per-DEX decompilation is in progress; source export/redaction/upload are pending; no artifact exists yet. A job-log retrieval attempt returned GitHub Azure 404 BlobNotFound at 14:32:12Z; this is a log retrieval failure, not a workflow conclusion. Do not infer the run is failed or hung from that response.
+
+No DSH provider source was changed, no live ChatGPT account request was made, and no device/account/settings were changed. The authenticated ChatGPT consumer route remains unimplemented and live Free inference untested.
