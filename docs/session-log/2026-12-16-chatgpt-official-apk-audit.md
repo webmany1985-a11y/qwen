@@ -1033,3 +1033,12 @@ Run `49908886244`, job `153816261412`, SUCCESS; artifact `17050503324`, SHA-256 
 `v771` tracks typed requests and locally cancels one or all; `qx9` is the HTTP request executor and handles coroutine cancellation/cleanup. Do not equate these local cancellation paths with a server cancellation endpoint. `p4c0` is HistoryRepository.
 
 Run #29 `49911778723` / job `153826652670` is active for request builders and fallback versions of cpu/vav/qx9/v771/p4c0. Run #28 `49910948996` / job `153823703406` is active for serializer implementations and action fallbacks. No live consumer generation or DSH source/runtime/device/account changes.
+
+
+## 2026-12-16T21:44Z — generated serializer descriptors and repository tree recovery
+
+Run #28 `49910948996` / job `153823703406` SUCCESS; artifact `17052476481`, SHA-256 `06661180b878452c19f3bfd3808e86236cb5b92862f39d451cd726e0ab3b93eb`; ZIP/base APK verified. `zns.a` confirms 29-field Conversation serializer, `yom0.a` confirms 187-field Message serializer. Notable Conversation fields: remoteId, creationDate, modificationDate, currentLeafNodeId, title, defaultModelSlug, conversationOrigin, gizmoId/type, owner, isReadOnly, isStarred, isArchived, pinnedTime, isHiddenFromHistory. Notable Message fields: parentId, streamingParentId/revision, conversationId, groupId, role/realRole, content, model, channel, recipient, finishType, attachments, sendStatus, endTurn, responseMessageId, remoteMessageId, isStream, asyncCompletionId, turnId, turnExchangeId, conversationStreamIndex, workingTurnId, serviceTier. Full descriptors live in artifact. Fallback kco/kgu/bo8 is register-style pseudo-Java; remote operation semantics not proven.
+
+Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`; 14/14 source hashes, APK and ZIP verified. vav host/path filter and cpu request wrapper mapping are documented in the gap matrix. Run #29 `49911778723` / job `153826652670` still active for concrete request builders/executors.
+
+Repository tree fetch succeeded: qwen branch prior SHA `ab0c27996a2a1b5497820ebab3fb5825ba42cced`, 389 entries, not truncated. This repository is a patch/evidence integration repo with minimal workflow fixture, not a full upstream DSH checkout; old guessed paths 404 because they are not stored here. Upstream pinned source is `ccch1mneyyy/dsh-go` commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` per dsh-go-russian README.
