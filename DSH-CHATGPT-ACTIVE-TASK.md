@@ -603,3 +603,8 @@ The DPoP private key is separately managed through Android Keystore. Do not desc
 Patch 0117 currently defines ModelCapabilities.toolCalling as supported/unsupported/unknown, alongside streaming, cancellation, imageInput, fileInput, reasoning and contextWindowTokens. It has no field describing whether tool execution is native model function-calling or DSH-controlled orchestration.
 
 If the ChatGPT consumer adapter uses the approved prompt/parse/dispatch/follow-up orchestration candidate, do not report native toolCalling=supported. Keep native toolCalling unsupported (or unknown until verified) and extend the provider-neutral capability contract with an explicit mode/capability such as toolCallingMode=native|orchestrated|unsupported|unknown or toolOrchestration=CapabilitySupport. The UI can then truthfully distinguish model-native function calling from DSH-managed orchestration. This is a design requirement, not yet implemented.
+
+
+### Concurrent full-source reverse-reference export — 2026-12-16T20:35Z
+
+Evidence repo commit `134e892aaee475087cbefd6c588802ea4fc9181a` (message: `audit: export auth serializers and usage endpoint callers`) already added exact auth serializer classes and a reverse-reference scan for `yrp/u7y` instantiating/caller source. Its per-DEX workflow run `49880064056` is `in_progress`. This run complements the targeted single-class/call-graph workflow `49881258447`; do not repeat or modify the source exporter until run 49880064056 artifact is inspected.
