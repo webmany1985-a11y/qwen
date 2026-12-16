@@ -827,3 +827,11 @@ Run #25 artifact `17049212866` (workflow `49905613167`, job `153804461569`) pass
 JADX caveat: qgu, gyw, hos, xme1, woe1 and cpm0 exited 3 in auto mode but emitted one source file each; alternative fallback decompilation is running. Seven other targets exited 0. The source index matched 13/13 final files; redaction self-test 6/6; 34 files redacted; independent token scan 0 hits. Do not describe the six partial outputs as clean decompilations.
 
 Next evidence runs: fallback decompilation `49908465279` / job `153814740353` (six incomplete classes); conversation API export `49908886244` / job `153816261412` (cpu, vav, qx9, request/result helpers). Both were in progress at the last poll. No live consumer account or generation tests.
+
+## 2026-12-16T21:28Z — fallback-mode source reconstruction for six classes
+
+Fallback workflow `49908465279` / job `153814740353` succeeded; artifact `17049014373`, SHA-256 `8b4677d8ab4373dc1d940a0295d7dfc6e57295fa74ffb58f3ccde13eebe7051f`. Base APK identity, ZIP, six source hashes, redaction 6/6 and independent secret scan (0 hits) validated.
+
+The six Run #25 auto-mode exit-3 classes (qgu, gyw, hos, xme1, woe1, cpm0) all re-decompiled in fallback mode with exit 0 and one output each. This improves the available control-flow evidence, especially for the Conversation model and Message model. The fallback format is low-level register-style pseudocode, not clean Java; do not treat exit 0 as semantic proof. The six source files have no literal decompiler stub markers, but static initializer placeholders require callsite cross-check.
+
+Remaining gap is no longer missing class output: it is mapping the concrete remote service contract behind `qgu` → `cpu.c/m/n` and `v771`. Conversation API export run `49908886244` / job `153816261412` is active. It targets cpu, vav, qx9, request/result helpers and related service types. Remote cancel, generation streaming, account/plan and live Free quota remain unverified.
