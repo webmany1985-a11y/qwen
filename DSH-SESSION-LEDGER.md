@@ -4995,3 +4995,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:08+03:00 | Logged evidence-tool lookup failures and corrected run-15 job ID | A fetch_workflow_job_steps call used an incorrect guessed job ID 154112897001 and returned 404; fetch_workflow_run_jobs for run 49880064056 returned the actual job ID 153712938232, step 6 currently in progress. A local container.download of the raw exporter URL was also blocked because the URL had not been opened; GitHub fetch_file remained the source of truth. Neither failure indicates a workflow or source-export failure. |
+
+
+| 2026-12-16 20:28Z | Started targeted DEX analysis run #17 | Evidence repo commit de2fb6831b04ad1057d7cc45a97fe609c530b9a5 adds single-class debug/fallback export for missing auth/serializer classes and DEX call graph for yrp/u7y callers. Run 49881258447 in progress; no DSH source changes. |
