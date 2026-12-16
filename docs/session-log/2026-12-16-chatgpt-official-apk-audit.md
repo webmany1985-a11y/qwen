@@ -508,3 +508,8 @@ This closes much of the public consumer chat wire-contract gap at the client-sou
 - If the owner later changes the account/priority, this route is preferable to reverse-engineering the private Android consumer endpoints: it is documented, user-consented, uses an issued client ID and Responses API, and avoids package identity spoofing. It still would not reproduce the full ChatGPT UI/backend feature set because of the preview limitations above.
 
 Sources: OpenAI Developers, Sign in with ChatGPT Quickstart (https://developers.openai.com/siwc/quickstart), OSS plan-usage Overview (https://developers.openai.com/siwc/token-sharing-open-source), Registration and sign-in (https://developers.openai.com/siwc/token-sharing-open-source/sign-in), Preview limitations (https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations). Read on 2026-12-16.
+
+
+## 2026-12-16T19:33Z — SIWC OSS eligibility caveat
+
+The qwen repository is public, but recursive Git tree inspection found no LICENSE/COPYING file in any path. Public visibility is not proof of an open-source license or OpenAI open-source-partner eligibility. The current Free account is also not listed as eligible for ChatGPT plan usage. Do not claim this route is available to DSH; keep it inactive unless the owner supplies licensing direction and OpenAI eligibility is established.
