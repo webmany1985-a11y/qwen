@@ -360,3 +360,26 @@ The run #15 source export is from the verified public base APK SHA `99dd40bbf3f0
 - Exact OpenAI OAuth client ID and auth-code endpoint are now confirmed; earlier checkpoint wording that the client ID/route were unresolved is superseded.
 - Public-build user-agent is v1.2026.342/build 2634224. The older v1.2026.209 value noted in a prior historical checkpoint is not the user-agent of this verified APK and must not be used for DSH.
 - This confirms a real public consumer-account OAuth authorization-code + PKCE flow in the official app. It does not yet prove that a standalone DSH client is authorized to use the same public client ID/redirect URI; server-side client policy, enrollment and attestation remain to be tested through a legitimate path. Do not forge app identity or attestations.
+
+
+## 2026-12-16T19:10Z — Public conversation request, model catalog, history and SSE resume traced
+
+Evidence: `chatgpt_services.valdimodule` from public APK base SHA `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; bounded module strings artifact `17021274825` (downloaded ZIP SHA-256 `45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c`). The 500,000-string cap applies; this module's relevant sections were present.
+
+### Endpoints and request contracts
+- Generated `ChatGPTConversationApiClient.getModels`: GET `/backend-api/models`; response decoder reads `default_model_slug` and available model slugs.
+- Generated `getChatRequirements`: POST `/backend-api/sentinel/chat-requirements`; response decoder determines whether first-party device integrity is required and yields the sentinel requirements token for the normal path.
+- New message: POST `/backend-api/f/conversation` (not the legacy `/backend-api/conversation` path). Headers include bearer access token, `ChatGPT-Account-Id`, JSON content type, and validated headers from the selected integrity provider.
+- Message JSON includes action `next`, optional conversation_id, conversation_mode.kind `primary_assistant`, history_and_training_disabled false, a user message with text or multimodal_text/image asset pointers, optional attachment metadata (id, mime_type, name, size, source local), selected model, parent_message_id, optional model-written-DIL skill overrides, stream true and timezone offset minutes.
+- Upload service uses `/backend-api/files` and `/backend-api/files/process_upload_stream`; conversation history image resolution uses `/backend-api/files/download` with conversation_id.
+- History: GET `/backend-api/conversations` with offset 0, limit 100, order updated, expand false, is_archived false; GET `/backend-api/conversation/{id}`; PATCH `/backend-api/conversation/{id}` for title/visibility; pins use `/backend-api/pins` and `/backend-api/pins/conversation/{id}`.
+
+### Streaming and cancellation — important correction
+- Foreground path uses `ServerSentEventClient` over `StreamingHTTPClient`; a background stream worker may be selected when injected. The client tracks and cancels request, upload, stream and connection handles on cancellation/error.
+- Decoder recognizes `resume_conversation_token` and `stream_handoff`, requires a `resume_sse_endpoint` option, validates that the handoff conversation matches, and carries conversation ID, event offset and resume token.
+- `resumeChatGPTDirectStream` appends `/resume` to the supplied SSE endpoint, sends conversation_id, optional model, offset and stream=true, and adds `x-conduit-token`. Handoff is an SSE resume request.
+- Correction to earlier checkpoint wording: the inspected ChatGPT conversation path does **not** show an SSE→WebSocket handoff. The separate `oai_websocket` module and authenticated WebSocket factory exist as platform infrastructure, but no ChatGPT conversation transport callsite to them was found in the exported `chatgpt_services` module. Treat prior `subscribe_ws_topic` wording as unconfirmed/withdrawn.
+- Error mapping distinguishes 401 session expiry, 403 integrity/account-device rejection and 429 rate limiting. Model selection is checked against the account's model catalog; unavailable models are rejected client-side.
+
+### DSH relevance
+This closes much of the public consumer chat wire-contract gap at the client-source level. It does not authorize DSH to call private consumer endpoints or prove server acceptance from a different client identity. No live request, credential use or generation was performed.
