@@ -1353,3 +1353,8 @@ Run 49851588371 succeeded (job 153612022679) on evidence repo SHA 78acdbffd6f3ab
 ## 2026-12-16T18:42Z — p68 method-debug export queued
 
 Evidence repo workflow updated at commit ba7d170ea9b1b8c2f12d0dc461adc3c72a038913 to run JADX with --comments-level debug (both normal and classes3 retry paths). This specifically targets the decompiler-stubbed p68.f method. New workflow run 49873947466 / job 153691332849 is in progress on that exact SHA; checkout was in progress at last poll, no artifact yet. No DSH provider code changed. If JADX still omits p68.f, export exact smali for p68 from the verified DEX.
+
+
+## 2026-12-16T18:46Z — Auth0 credential store and DPoP lifecycle source trace
+
+Verified bg8 uses SharedPreferences namespace com.auth0.authentication.storage (Context.getSharedPreferences(..., 0)); di8 enumerates access/refresh/ID tokens, expiry, token_type, scope, session logging IDs, refresh bookkeeping, workspace_tokens, user_id and key_pair_alias. ci8 namespaces and validates per-user/account ownership and manages key alias metadata. ob8 requires JWT user_id and derives expiry from exp. AuthRepository creates zp and attaches DPoP signer only for DPoP token type; nve1/gax provide the protected signing-key path. No credential values or key material were copied. DSH should preserve lifecycle and binding semantics but use its own secure-storage boundary, not copy the Auth0 SharedPreferences implementation. Full details in the APK audit log.
