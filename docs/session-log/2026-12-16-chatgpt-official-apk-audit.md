@@ -944,3 +944,19 @@ Callgraph step succeeded (exit 0). DOT graph is non-empty: 306,823 nodes and 1,0
 
 ### Remaining export plan
 Run #24 `49896080851` is now in progress, targeting 19 non-overlapping auth/DPoP/usage classes. After it completes, the next custom targeted export should include at least `qgu`, `gyw`, `hos`, `td8`, `woe1`, `q1f`, and the relevant serializer/request wrapper discovered from the callgraph; combine with the reserved integrity classes only if the total remains within the workflow budget. Keep `u4t.z0` on a separate debug/re-decompile target list because standard JADX output failed. No live auth/generation, DSH source/device/account changes.
+
+
+## 2026-12-16T21:03Z — Independent source-level review of app-specific authorization identity
+
+Downloaded and revalidated full-source DEX artifact #15 (17039468587, run 49880064056): ZIP SHA-256 55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf; unzip -t passed. The source index hashes for zsq0.java, x1c0.java, and gcp0.java match the extracted files exactly:
+- classes/defpackage/zsq0.java: 26de18173f8a46e540b55992977509bd15eebdb5a49f1d22d4f0a9e75dc8295b.
+- classes2/defpackage/x1c0.java: a1d80d9f7e0c7e4c361769496cb6c6fcda2046fbf9843e4c8ec0db22363ef812.
+- classes7/defpackage/gcp0.java: 8fb328dea3fb45555f17c2e54888d5644fc0dfa5026c1892882a58856c729781.
+
+Confirmed call path: gcp0 invokes the ysq0 authorize builder with its app-specific boolean set to true. In that mode zsq0 obtains the installed application's package name and signing certificate through PackageManager/SigningInfo; when certificate data is available it derives an app_hash value from those local identity inputs and includes it in the first-party authorize parameter map. The helper x1c0 supplies the certificate-byte formatting used by that derivation. This is stronger evidence than a copied User-Agent/package header: the request value is bound locally to the installed package/signing certificate. Do not copy or synthesize another package's value. This finding documents the official client behavior only; it does not prove which server endpoint enforces the value, whether it is mandatory for every account/flow, or whether DSH has an official enrollment path.
+
+Separate mode distinction: the same builder has a non-app-specific call path (gcp0 uses true; a separate caller in k5j1 uses false). Therefore do not generalize this one first-party onboarding mode to every authorization route. The precise account/login stage and response behavior still require the pending DTO/serializer export.
+
+Also independently inspected run #23 artifact 17046997135: downloaded ZIP SHA-256 e95243996548aab87005d1a47efb6b63ae81d940d1c7581d5d44cd7ba9dc71c8; ZIP integrity passed. Direct source review confirms u4t has local coroutine cancellation and stream-status reconciliation, but the exported source contains no proven remote-cancel endpoint. qoe1 maps the eight usage top-level fields to nested serializers, but the semantic nested fields remain dependent on run #24.
+
+At 2026-12-16T21:03Z, evidence run #24 (49896080851), job 153787528530, remained in_progress at step 6 (single-class auth/quota decompilation); steps 1–5 passed, steps 7–9 pending, no artifact. Job-log retrieval returned Azure BlobNotFound (HTTP 404), so no class-level result or workflow failure can be inferred. No duplicate run started. No DSH source/runtime, device, account or settings changes; no live login or generation.
