@@ -55,3 +55,12 @@ DSH остаётся универсальным multi-provider workspace: оди
 - Не записывать токены, cookies, пароли, authorization codes, PKCE verifier или другие секреты.
 - Не устанавливать APK и не менять устройство, аккаунт, сеть, регион, время или настройки без прямого указания владельца.
 - Не объявлять ChatGPT готовым до подтверждения login, account/plan, models, real prompt, streaming, cancellation, continuity, credential lifecycle и quota attribution.
+
+
+## Latest audit status — 2026-12-16
+
+The corrected per-DEX APK audit run #6 completed successfully. Artifact 17000352607 (4,250,846 bytes; SHA-256 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267) contains 2,760 redacted priority Java sources from 11 DEX. All 2,760 source-index hashes match. JADX emitted 89,554 sources, but the first nine DEX returned nonzero exit codes; treat this as broad, imperfect decompilation.
+
+Confirmed leads now include the package-derived OAuth callback and conditional app_hash, authorization-code + PKCE/state/nonce construction, oauth/token exchange and ID-token validation, Auth0 credential/DPoP storage structures, two distinct Play Integrity paths, redirect header sanitization, and SSE-to-WebSocket handoff metadata. Exact OAuth client ID, token request serializer, credential backend, main conversation request schema, integrity-token transport, cancellation and quota attribution remain unresolved. Details and source hashes are in docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
+
+Expanded dependency-aware run #7 is in progress in the evidence repository (run 49803958202, job 153443036248). It is intended to include the missing config, token/network, storage, integrity and conversation dependencies. Do not start provider implementation until that evidence and the Official App → DSH gap matrix are complete. No ChatGPT consumer adapter exists yet.
