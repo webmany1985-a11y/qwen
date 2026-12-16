@@ -502,3 +502,8 @@ The owner-approved product goal says DSH is intended to replace the official Cha
 2. Reverse-reference yrp/u7y and export xle1/wle1 callers/response DTOs to understand usage/quota.
 3. Design a mock-only controlled-tool orchestration prototype against the existing DSH LlmAdapter event contract; no live ChatGPT account request until its protocol and user interaction requirements are established.
 4. Keep the delivery/package mechanism as a separate unresolved requirement.
+
+
+### Quota HTTP-method correction — 2026-12-16
+
+Withdraw the earlier classification of `wham/usage` as GET and `wham/rate-limit-reset-credits/consume` as POST. Both request builders call `vjc0.b(..., 23)`, which installs a synthetic `hb0(22)` callback that may set the method; `hb0.java` is missing from the current bounded export. `rjc0`'s initial GET default does not prove the final method. The reset-credit request definitely attaches a serialized `yle1` body; the exact method for both endpoints remains unresolved until `hb0` is exported.
