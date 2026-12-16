@@ -4944,3 +4944,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:30Z | Assessed current official OpenAI OSS SIWC plan-usage docs | Public qwen repo fits OSS client category; dynamic registration/issued client ID and Responses API documented. Quickstart limits plan usage to eligible Plus/Pro; Free not listed. Route is recorded as future alternative only, not activated due owner-approved inactive-route decision and Free target. |
+
+
+| 2026-12-16 19:33Z | Checked SIWC OSS project eligibility evidence | qwen repo is public but recursive tree contains no LICENSE/COPYING file; public visibility alone does not establish open-source program eligibility. Free account also not listed as eligible for plan-use. SIWC remains inactive. |
