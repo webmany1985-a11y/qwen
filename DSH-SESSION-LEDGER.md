@@ -4603,3 +4603,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Active task update commit `ded892ed1dea0380e7c033cb8a8ac3492bda79aa`, blob `a3d6ede68fd5bf887c0121a463b50297eedac994`.
 - At last poll, corrected workflow run `49795475164` / job `153413661334` had passed checkout, APK reconstruction/hash/ZIP validation, 11-DEX extraction, Java and JADX setup, and was still in per-DEX decompilation. No artifact yet.
 - Next: verify current workflow outcome, then continue source trace and official-app-to-DSH gap analysis.
+
+
+### Run #6 live-log fetch failure
+
+- Attempted to fetch in-progress GitHub Actions job logs for `49795475164` / job `153413661334`; GitHub returned HTTP 404 `BlobNotFound`. Re-polled job: APK assembly/hash/ZIP validation, 11 DEX extraction, Java and JADX setup passed; per-DEX decompilation remained in progress. This is a live-log availability limitation, not a confirmed workflow/decompiler failure.
+- Logged in `providers/chatgpt/PROGRESS.md`, commit `829d9879b859aeb20d1b4ca5b258c925f0e4714b`, blob `069f6c4f9924a33dc7cd45258bc14c9b47ac0a7c`.
