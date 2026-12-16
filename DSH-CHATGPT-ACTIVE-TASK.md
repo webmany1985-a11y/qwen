@@ -52,7 +52,7 @@ DSH должен использовать настоящий ChatGPT Free accoun
 ## Ограничения текущего аудита
 
 - Run #22 (`49887375620`, job `153738834868`) completed SUCCESS. Artifact `17042277095`, ZIP SHA-256 `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; base hash matched `99dd...`; 31/31 targeted source hashes match, callgraph exit 0, secret scan zero hits. Fourteen classes had JADX exit 3 but emitted source; seventeen exited 0. Its DEX is proven identical to the public release.
-- Public DEX identity is confirmed by run `49889565637` (11/11 identical). No need to re-decompile all public DEX. Continue with the outstanding missing-class export and conversation protocol mapping.
+- Public DEX identity is confirmed by run `49889565637` (11/11 identical). No need to re-decompile all public DEX. Run #23 (`49892544896`, job `153757087883`) is now in progress at the targeted decompilation step; it includes the earlier 31 verified targets again plus new conversation/quota targets (`cpu`, `vav`, `f1t`, `lmc`, `m1t`, `l2b`, `u4t`, `k1t`, `soe1`, `qoe1`, `np`, `gcp0`, `rcp0`, `rg8`, `ConversationStreamingService`). No artifact yet. Do not start another overlapping run.
 - Still unresolved: first-party request DTO/body and challenge transitions (`eaz/fxk0/axk0`, `np/dw`, `fg8/eg8`); usage serializer `qoe1` and nested serializers (`bne1/lle1/ape1`, `zme1/ine1`); full lookup-key nonce caller/transport; DPoP header/payload serializers (`pby0/oby0/sby0/rby0`) and `p171`; remaining integrity payload/callsite mapping; conversation API service/event DTO/remote cancel schema. The exact Android app-substitution mechanism remains unrecovered from finalized project discussion; do not infer package/signing/install/update/data migration.
 - No live consumer login/token exchange, Free plan attribution, model list, prompt generation, streaming, cancellation or quota attribution has been verified.
 - DSH credential persistence gap is verified on pinned source: Host `credentials-local` writes grants to app-private `$DSH_HOME/.credentials.yaml` (mode 0600, not application-level encryption). The custom API-key secure vault does not encrypt generic OAuth grants. Design a provider-specific secure backend/native Keystore-backed service before storing ChatGPT refresh tokens.
@@ -60,15 +60,15 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 ## DSH / CI checkpoint
 
-- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `cba244fe7bac1a87edee51a512df936d9a4f0fa5` (documentation-only commits since last source checkpoint).
+- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `c3be6cfec718f8ae0375a0c96af24891f43e8395` (documentation-only commits since last source checkpoint).
 - No CI run validates this documentation-only HEAD. Do not treat older CI as evidence for current SHA.
 - No DSH app/provider source, runtime, device, account or settings were changed in this audit phase. Evidence workflow changes are isolated to `webmany1985-a11y/telefon-kanal`.
 - Old SIWC invalid_grant and Anonymous 403/challenge results remain historical only. Codex remains separate and is not a substitute for ChatGPT consumer entitlement.
 
 ## План — текущий порядок
 
-1. Run #22 is complete and verified; do not repeat its 31 classes.
-2. Extend the evidence workflow only with remaining classes: first-party challenge/DTO/serializer helpers, usage response serializers, DPoP serializers/key wrapper, Play Integrity payload/callsite classes, and conversation network/service/event classes (`cpu`, `vav`, `f1t`, `lmc`, `ConversationStreamingService`).
+1. Poll run #23 `49892544896` until it completes; verify artifact, source hashes, callgraph, redaction and per-class exit statuses. It repeats 31 prior targets plus 15 new conversation/quota targets; don't create another overlapping run.
+2. After inspecting run #23, target only the still-missing first-party challenge DTOs/serializers (`eaz/fxk0/axk0`, `np/dw`, `fg8/eg8`), quota serializer descriptors (`bne1/lle1/ape1`, `zme1/ine1`), DPoP serializers/key wrapper (`p171`, `pby0/oby0/sby0/rby0`) and integrity payload classes. Don't repeat already verified source classes.
 3. Finish the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with exact evidence.
 4. Complete Official App → DSH gap matrix, including secure credential persistence and legitimate app-identity/integrity boundary. Recover the exact owner-approved Android app-substitution mechanism; do not guess.
 5. Build mock-only protocol/adapter tests and secure-storage tests. Do not make live authorize probes or attempt package/signature/app-hash impersonation.
@@ -76,7 +76,7 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 ## Следующий шаг
 
-Update the targeted workflow with only missing classes after the run #22 review; then inspect the new artifact to close first-party DTO, quota serializer, DPoP serializer and conversation inference/stream/cancel gaps.
+Poll run #23 `49892544896` and inspect its targeted-class artifact. Then add only still-missing classes to the next evidence run; prioritize first-party DTO/challenge, quota serializer, DPoP JWS serializers and conversation inference/stream/remote-cancel gaps.
 
 ## Восстановление контекста
 Этот файл открывать первым. Проверить актуальный GitHub HEAD и последний ledger entry. Затем открыть docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Не повторять SIWC/Anonymous старые попытки и не переходить к другому provider.
