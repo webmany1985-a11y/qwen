@@ -1,4 +1,4 @@
-> **CHATGPT PRIORITY UPDATE — 2026-12-14.** The ChatGPT/SIWC instructions in this historical roadmap are superseded by [the current Anonymous-only execution plan](DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md). For ChatGPT, use Anonymous in the ordinary DSH chat; do not use WebView or SIWC/OAuth. The remaining provider roadmap is not the active task until ChatGPT Anonymous is closed or the owner changes priorities.
+> **CURRENT OWNER DECISIONS — 2026-12-16.** The complete product architecture is defined in [DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md](DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md) and its canonical decision entry in [DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md](DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md). The approved provider order below remains in force. Shared-conversation architecture must be designed from the beginning; the full common Account Runtime Gateway is integrated after individual provider route research. The active ChatGPT task is [DSH-CHATGPT-ACTIVE-TASK.md](../DSH-CHATGPT-ACTIVE-TASK.md), which supersedes all older SIWC/Anonymous task instructions.
 
 ---
 
@@ -99,3 +99,59 @@ DSH branch dsh-go-russian-integration was at 06248a060fda0f3d91a06b6b62576a94a02
 Investigate a genuine authorized account route. Do not forge package identity/signing/Play Integrity or bypass security/entitlement challenges. Presence of an SDK does not prove a server requirement.
 
 Every new chat starts by opening DSH-CHATGPT-ACTIVE-TASK.md, then checking current HEAD and latest ledger entry. Do not ask the owner to restate the task.
+
+---
+
+# OWNER-APPROVED MULTI-PROVIDER ARCHITECTURE ADDENDUM — 2026-12-16
+
+This addendum incorporates the owner's complete concept **“DSH — концепция интеграции нескольких ИИ-провайдеров”** into this controlling implementation roadmap. It does not replace the original provider order. The detailed, authoritative architecture and acceptance criteria are maintained in:
+
+- [Detailed product goal and full architecture](DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md)
+- [Canonical owner decision and product direction](DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md)
+- [Current active ChatGPT task and recovery instructions](../DSH-CHATGPT-ACTIVE-TASK.md)
+
+## Product outcome: DSH Universal AI Workspace
+
+DSH is one persistent workspace with one canonical conversation history owned by DSH. Within the same chat, the user can choose a provider, model and connected account for each next message, including switching between ChatGPT, Gemini, Qwen Chat, Claude and DeepSeek. The next provider receives the preceding conversation in a provider-compatible form, including previous answers from other providers to the extent supported by its capabilities. Switching provider/model/account must not create a new conversation or silently discard history.
+
+The owner's separate delivery decision is fast substitution/replacement of the official ChatGPT Android application by DSH. This delivery decision must not be conflated with, or used to narrow, the Universal AI Workspace architecture. Do not invent package, signing, installer, migration or data-preservation mechanics; those require source-backed investigation.
+
+## Required architecture — design from the beginning
+
+1. **Conversation Manager:** persistent canonical conversations, complete original message history, attachments and metadata; survives app restart. Preserve provider/model/account/execution provenance and message status. The original history is never replaced by summaries.
+2. **Model Selector:** quick provider/model selection in the composer and an expanded selector showing providers, connected accounts, plans/status and available models. Support a default model and remember the last selected model per conversation.
+3. **Account Manager:** multiple accounts per provider where supported by the actual routes; account identity/status, plan/entitlement, available models, authorization lifecycle, expiry, quota and limits. Do not collapse distinct accounts or plans into one synthetic identity.
+4. **Account Runtime Gateway:** a common UI/runtime contract for sign-in/status, model listing, capabilities, prompt execution, streaming events, cancellation, session/history handoff, usage/quota metadata, refresh/revoke, structured errors and diagnostics. Keep provider-specific authentication, credentials, entitlement and wire protocols inside their own adapters.
+5. **Independent Provider Adapters:** ChatGPT, Gemini, Qwen Chat, Claude and DeepSeek remain independently implemented and independently diagnosable. A common interface must not imply a common OAuth/token format or identical provider capabilities.
+6. **Context Manager:** estimate token/context use, select relevant prior messages, apply provider limits and system instructions, and serialize multimodal content where supported. Summaries are auxiliary context only; retain the complete canonical history.
+7. **Shared DSH tools:** one DSH-owned tool registry/dispatch layer exposed consistently to supported providers, while respecting and reporting provider capability differences.
+8. **Multi-model modes:** support parallel answers/comparison, cross-checking or mutual review, and explicit handoff of control between models. Preserve which provider/model/account produced every answer. No silent fallback to another model/provider.
+9. **Storage boundaries:** keep **Conversation**, **Message** and **Execution** as distinct entities. A conversation owns ordered messages; each message records role/content/attachments and provider/model/account metadata; each execution records the concrete provider route, model/account, status, streaming/cancellation lifecycle, timestamps, usage/quota metadata, errors and diagnostics. Link execution to the message/conversation without conflating them.
+
+## Delivery sequence — original provider order is unchanged
+
+The approved sequence remains:
+
+**Provider × plan matrix → ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → full Account Runtime Gateway integration.**
+
+The multi-provider conversation model, persistent storage boundaries, provider/model/account selection seams, provenance and context-handoff requirements must be accounted for while implementing the first active provider (currently ChatGPT). Do not defer the data model and conversation compatibility design until the final Gateway phase.
+
+The full common Gateway is integrated after the individual provider routes have been investigated and validated. This is a sequencing rule for implementation, not permission to postpone architecture design. Do not start the next provider ahead of the approved order merely because shared interfaces are being designed.
+
+## Cross-provider acceptance requirements
+
+- Switching provider/model/account in an existing conversation retains the same canonical conversation and complete history.
+- The selected provider receives compatible prior context, with explicit handling of unsupported modalities, context limits and truncation.
+- Conversation, messages and executions persist across process restart.
+- Attachments and multimodal content are preserved and passed only where supported.
+- Streaming, cancellation, structured errors, quota attribution and diagnostics are provider-specific but surfaced consistently.
+- Parallel comparison, cross-checking and handoff preserve execution provenance.
+- Account/model selection reflects actual account plan and entitlement; no fabricated availability and no silent fallback.
+- Tests cover provider switching, context handoff, persistence/restart, attachments, multiple accounts, streaming/cancellation, failure isolation and mixed-provider conversations.
+- A provider is not declared complete based only on login, model list, CI, build or APK packaging; real inference and the applicable account/quota evidence remain required.
+
+## Active work and recovery
+
+The active provider task is defined only by [DSH-CHATGPT-ACTIVE-TASK.md](../DSH-CHATGPT-ACTIVE-TASK.md). Historical SIWC and Anonymous sections above are retained as evidence/history and are superseded where they conflict with the current active task. Do not revive them as current instructions.
+
+Every material change and checkpoint must be appended to [DSH-SESSION-LEDGER.md](../DSH-SESSION-LEDGER.md), preserving prior entries. At the start of a new chat, open this roadmap, the canonical decision, the detailed product goal, the active task and the latest ledger tail; verify current branch HEAD before acting.
