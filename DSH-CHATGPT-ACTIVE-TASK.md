@@ -791,3 +791,10 @@ New confirmed details: `gaz` requires a 43-character Base64URL lookup-key challe
 - DSH Host `LlmAdapter` requires truthful attribution headers/User-Agent. Whether the Android consumer backend accepts DSH identity is unverified. No spoofing.
 - Product direction is a DSH-owned Android client with DSH identity using the official Android consumer backend. Package/installer/signing/data migration remain unresolved.
 - No DSH source/runtime changes, device changes, account changes, live login or generation. Next: finish run #23, inspect its artifact, then run #24, then a separate integrity-class export; only after the static protocol map is closed proceed to mock-only adapter/tool/storage tests.
+
+
+## Full-source DEX artifact #15 independently verified — 2026-12-16T20:24:08.537Z
+
+Downloaded artifact `17039468587` (run `49880064056`), ZIP SHA-256 `55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf`, ZIP integrity passed. Base APK SHA expected=actual `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Archive contains 6,247 Java files across 11 DEX; nine DEX exits 3 with sources, two exits 0. Source hash manifest has 6,247 rows after 13 summary lines; corrected verifier strips neither content nor hash and resolves under `auth-sources/`: 6,247/6,247 hashes matched, zero missing/mismatch. Initial verifier false alarm came from parsing summary rows and omitting the archive prefix. Independent conservative secret scan: zero JWT-shaped, bearer-token or access/refresh assignment literals.
+
+Cross-checked native DEX source: `p68` exact OAuth token URL; `t9h` public app version/client identifier; `z68` package-derived auth callback; conversation stream coordinator detects `resume_sse_endpoint` and `subscribe_ws_topic` and throws handoff exception; `OAIAuthenticatedAccountService` exposes account-scoped API/WebSocket connection and revalidation methods. This does not yet close full remote cancellation or WS reconnect. Details and caveats appended to `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md`.
