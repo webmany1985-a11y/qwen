@@ -1,3 +1,7 @@
+> **HISTORICAL PLAN — SUPERSEDED 2026-12-16.** This document records the earlier SIWC-first work sequence. Do not execute it as the active task. The owner-approved current route is defined by [DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md](../../docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md) and [DSH-CHATGPT-ACTIVE-TASK.md](../../DSH-CHATGPT-ACTIVE-TASK.md): complete read-only official Android APK/DEX/auth/session/network research, build the evidence-to-DSH gap matrix, then implement an independent adapter for a genuine ChatGPT consumer account. SIWC/Anonymous/Codex/API-key routes are not substitutes. Preserve the historical observations below as evidence only.
+
+---
+
 # DSH — рабочий план закрытия ChatGPT
 
 **Версия:** 1.0  
