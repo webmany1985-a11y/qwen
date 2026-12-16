@@ -850,3 +850,18 @@ Run #27 `49909960132` / job `153820157957` SUCCESS; artifact `17051421396`, dige
 | Archive action | `qgu.y` uses `kgu` case0 and updates `hrt0` through `jgu`. | Local archive-state update does not prove a remote archive endpoint. |
 
 Run #28 `49910948996` / job (ID pending re-read) exports zns/yom0 and fallback variants for kco/kgu/bo8; in progress. Run #26 `49908886244` / job `153816261412` remains in API class export. No live consumer login/generation or quota test.
+
+
+## 2026-12-16T21:39Z — Conversation API client and local cancellation mapped
+
+Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, digest `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`; 14/14 source hashes, ZIP/base APK, redaction and secret scan verified.
+
+| Area | Confirmed source | Remaining gap |
+|---|---|---|
+| Native API host | `vav.j` accepts HTTPS/443 to `android.chat.openai.com` for `/backend-api` or `/backend-anon`. | This is a host/path filter; concrete route paths and bodies remain in request builders. |
+| Conversation API wrapper | `cpu` is used by qgu.c/j/k via cpu.c/m/n. Direct chains: cpu.c→abb/qao/m9v; cpu.m→we1/jw; cpu.n→dv90/h6/av. | Request URLs, methods, headers, body schemas and response parser remain pending Run #29. |
+| Typed history fetch | `v771.c` registers a typed `p771` request with `q771` serializer/type descriptor and callback. | Underlying `nhv/ahv/slo0` service path still to be exported. |
+| Local cancellation | `v771.a` cancels one registered request; `v771.b` cancels all; `qx9.l/m` catch cancellation and clean up request state. | No server-side cancellation endpoint proven; remote cancel remains open. |
+| History repository | `p4c0` is HistoryRepository and depends on cpu/cache/state. | Exact endpoint mapping and history pagination remain pending. |
+
+Run #29 `49911778723` / job `153826652670` is active, exporting direct request builders and fallback versions of five partial classes. Run #28 `49910948996` / job `153823703406` is active for serializers and repository action fallbacks. No live consumer login/generation test.
