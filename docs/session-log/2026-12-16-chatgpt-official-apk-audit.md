@@ -895,3 +895,19 @@ Run #22 `49887375620` / job `153738834868` completed SUCCESS. Artifact `17042277
 Corrected interpretations: `jnb0` is a coroutine lambda (onboarding branch calls `gcp0` with `rg8/gg8/oy2` and constructs `np/dw` request work), not a DTO. `mte1` is not established as the first-party body. `gy2` is a clock/time helper, `iy2` signing coroutine, `j6w0` generic callback. `roe1` wraps `qoe1`, which is the still-missing usage serializer. `ki8` lists Email/Google/Phone/Apple/Microsoft; `gg8` is a sealed auth-method type. `gaz` validates 43-character Base64URL challenge and invokes `oy2.c`; `eaz/fxk0/axk0` remain missing. DPoP JWS header model `qby0` uses `typ=dpop+jwt`, `alg=ES256`, public JWK; payload model `tby0` callsite maps method/url/iat/jti/optional ath; `jan1.n` signs SHA256withECDSA and converts DER to JOSE raw R||S.
 
 Run #23 `49892544896` / job `153757087883` started for conversation network/service and usage-response gaps. It adds `cpu/vav/f1t/lmc/m1t/l2b/u4t/k1t/soe1/qoe1/np/gcp0/rcp0/rg8/ConversationStreamingService`, while repeating the previous 31 targets; at last poll targeted decompilation remained in progress and no artifact existed. No DSH source/runtime/device changes.
+
+
+## 2026-12-16T20:22:31.401Z — Independent validation of targeted DEX artifact #22
+
+Downloaded completed evidence artifact `17042277095` from `webmany1985-a11y/telefon-kanal` run `49887375620` to `chatgpt-run22-targeted.zip`. Outer ZIP SHA-256: `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; `unzip -t` passed. Base verification in artifact: expected and actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 11 DEX files listed. Callgraph exit code 0.
+
+Extracted all 31 targeted Java files. Summary: 16 JADX invocations exited 0; 15 exited 3 but each still emitted one Java source file. The source index has 31 entries. An initial local hash-verification script incorrectly prepended the archived `audit/` directory, reporting all 31 as missing; this was a path-mapping error in the verifier, not an artifact defect. Corrected mapping strips the `audit/` prefix: 31/31 source SHA-256 values match, 0 missing, 0 mismatches. Independent conservative scan of the 31 Java files found 0 JWT-shaped literals, 0 bearer-token literals and 0 access/refresh-token assignment literals. Workflow redaction self-test/validation had also passed.
+
+### Confirmed source details from the artifact
+- `gaz` validates the lookup-key challenge against `[A-Za-z0-9_-]{43}`, calls `oy2.c`, and maps the returned proof/key data to `axk0`; `oy2.c` decodes a canonical 32-byte Base64URL nonce, builds a public EC JWK from the KeyPair, and invokes the DPoP signing-key service. `tp` case 5 invokes `oy2.a` with the request URL and the p68 clock's `nowEpochSeconds` callback. This is source-level behavior; exact missing helper serializers and full server challenge semantics remain open.
+- `qby0` defaults DPoP header type to `dpop+jwt` and algorithm to `ES256`, with public JWK data. `tby0` is the payload DTO; exact serializer/property mapping remains to be read from its missing companion.
+- `jnb0` is a synthetic coroutine dispatcher, not a DTO. Its relevant branch invokes `gcp0` through `ytp0`, constructing `np/dw` work with `rg8`, `gg8` and `oy2`; its precise request/response semantics remain pending run #23.
+- `gg8` is a sealed auth-method type; `ki8` enumerates Email, Google, Phone, Apple and Microsoft. This is a native sign-in method list, not proof each method is enabled for every account.
+- `wle1` serializes reset-credit fields `redeemRequestId` and nullable `creditId`. `roe1` delegates to `qoe1`; `qoe1` is not present in this artifact, so usage-response fields remain unresolved.
+
+Run #23 remains the in-flight conversation/network and usage-response export. No DSH provider source, device, account or settings changes.
