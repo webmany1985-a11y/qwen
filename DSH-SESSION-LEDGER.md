@@ -5022,3 +5022,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:16+03:00 | Recorded native-versus-orchestrated tool capability distinction | Patch 0117 currently has only toolCalling supported/unsupported/unknown; it cannot label DSH-managed prompt orchestration separately from native function calling. Future capability contract should add toolCallingMode or toolOrchestration and must not advertise native tool calling for the consumer route. No code change. |
+
+
+| 2026-12-16 20:38Z | OAuth redirect policy probe result | Run 49882095050 returned HTTP 400 application/json (160 bytes), no Location, no credentials/cookies, no redirects followed. Body deleted after hash; error code unknown, so no conclusion about redirect/client acceptance. Revised sanitized-error capture required. |
