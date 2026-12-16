@@ -1,3 +1,22 @@
+# 🔴 CURRENT RESTORE POINTER — 2026-12-16 — READ THIS BEFORE THE HISTORICAL CONTEXT BELOW
+
+**Do not start from the old dated checkpoint immediately below.** The controlling ChatGPT integration decision is:
+- `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` — primary route, reserved fallback, explicitly excluded old routes, technical scope and exact recovery order.
+- `DSH-CHATGPT-ACTIVE-TASK.md` — only active ChatGPT engineering task and APK audit checklist.
+- `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md` — DSH remains the universal multi-provider workspace; one DSH-owned conversation, provider/model/account switching, independent adapters, shared context/tools and provenance.
+- `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md` — verified APK facts and audit gaps.
+- `DSH-SESSION-LEDGER.md` — read the latest append-only entry, not an arbitrary earlier entry.
+
+**Owner-approved ChatGPT path:** (A) primary: inspect official ChatGPT Android APK architecture and reuse the proven authorization/session/client/network mechanisms in DSH's own ChatGPT adapter; (B) reserved fallback: if A is insufficient, investigate evidence-based client/protocol compatibility and app-recognition requirements, distinguishing ordinary metadata from cryptographically bound identity/attestation. No guessed package/User-Agent impersonation, forged signature/attestation or security/entitlement bypass.
+
+**Not active:** SIWC/DCR/browser OAuth, ChatGPT Anonymous/guest/WebView, Codex, OpenAI API-key billing, generic cookie/session transfer. Keep their old records as immutable history only. Do not restart them because they appear later in this long file. ChatGPT must work with the real consumer account and its actual entitlement/quota in ordinary DSH chat.
+
+**DSH must remain multi-provider.** ChatGPT is first active provider, not the product architecture. Preserve the full Universal AI Workspace concept and the approved sequence; do not build a ChatGPT-only clone.
+
+At session start: verify repository `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, current HEAD and latest ledger entry; then continue the first unfinished item in the canonical ChatGPT decision. No phone/app/account/settings changes without explicit owner instruction.
+
+---
+
 # Priority checkpoint — 2026-12-10T21:54:52Z
 
 The uploaded \`DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md\` is the controlling
