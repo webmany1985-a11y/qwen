@@ -4498,3 +4498,15 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Verified canonical decision blob `6b4aa6878f63fab4a80f56829b14f75819de1751` contains the fast ChatGPT-app substitution decision and one-conversation/multi-provider concept.
 - Verified project context blob `dddd61fb23e72b740562d2414bf75fda579cd44e` points future sessions to the canonical decision.
 - Verified this ledger contains the decision-lock entry. No source code, tests, CI or device state changed in this documentation-only step.
+
+
+## 2026-12-16 — correction: preserve the owner's complete one-chat/multi-provider concept and approved provider order
+
+- Owner clarified that the intended concept is the complete specification titled “DSH — концепция интеграции нескольких ИИ-провайдеров”, not merely a shortened summary of one conversation/many providers.
+- Re-read the canonical decision and detailed goal on branch dsh-go-russian-integration. Found two material mismatches: the detailed goal said the concept replaced the approved linear provider order, and the canonical account manager reduced multiple accounts per provider to a possible future extension.
+- Updated docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md: separated app replacement from architecture; expanded Conversation Manager, Model Selector, Account Manager, Account Runtime Gateway, independent Provider Adapters, Context Manager, shared DSH tools, multi-model modes, Conversation/Message/Execution storage; explicitly preserved the 2026-12-10 order.
+- Updated docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md: multiple accounts per provider are a product requirement where routes permit; provider sequence remains matrix → ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → full Gateway after route research; app replacement is a separate delivery decision.
+- Goal update commits: 061a16314528df7f44550a460645bf18288d7185 and 13898f43dcbc4704777ae04b68b57d6776be1102; final goal blob 67abb7b6a8a4d83177b1bd839e29bea03b8f52f8.
+- Canonical decision update commit: c7fd2b427dceae5f3494ecdab75ec45e717f3cb5; blob 299b9b6fcfa7c62f4de2ca0644323313eaa4378c.
+- No source code, tests, CI, APK or device state changed.
+- Next: read back final goal and canonical decision, then align the stale 10-Dec provider roadmap and 11-Dec ChatGPT execution plan with the owner's current decisions without deleting historical evidence.
