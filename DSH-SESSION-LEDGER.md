@@ -4908,3 +4908,6 @@ No DSH provider runtime was changed; no account credential was extracted or tran
 - Next: obtain public package com.openai.chatgpt APK bundle through an accessible trusted source, verify its signing certificate and package ID, then run the same bounded DEX/Valdi audit and compare its auth/device-integrity/conversation modules. Continue static analysis of current internal app in parallel, but keep internal-only attestation findings explicitly separate.
 
 No DSH provider runtime was changed; no live ChatGPT account request or generation was made. Do not switch to Codex or other providers.
+
+
+| 2026-12-16 18:35Z | Downloaded and independently inspected targeted AuthApiImpl/DPoP evidence artifact | Evidence repo run 49851588371/job 153612022679 SUCCESS; artifact 17024489686; ZIP SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270; 5,863 files / 5,847 Java sources; p68/sn8/zvz0/hg81/gax/zp reviewed; dng attribution corrected; no DSH runtime changes or live inference. Full append-only detail in docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Next: export endpoint descriptors/serializers and recover p68.f; audit public package APK. |
