@@ -4637,3 +4637,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 
 - Appended section 8 to `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` to supersede the old 35%/raw-APK-unavailable statement with the current 11-DEX/89,554-source facts, run #5 failure/root cause, fixed redactor and run #6 status.
 - Decision commit `9fba80fc718e3d556d68b398ad9c21ad51cac958`, blob `3a93d40e88d4bd0569e3171c1015ceae9fafcd3d`; progress entry commit `8e9a8c0b2a68ef22b42cfa469bcb2db6c85d46d0`, blob `389b4e4762031bf36279f9f792338a4ff293303a`.
+
+
+### Run #6 second live-log fetch failure
+
+- Retried fetching job `153413661334` logs at 2026-12-16T12:29:30Z while run #6 remained in progress; GitHub again returned HTTP 404 `BlobNotFound`. Same log-store availability limitation; no decompilation failure inferred. Avoid unchanged retries until job completion.
+- Progress entry commit `2554702c5ed00213469b9b4bbdae7f7d818930ef`, blob `fd7fbb0dcdee96bb74f2e912b6f90bea3c1538ad`.
