@@ -5008,3 +5008,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:33Z | Resolved GitHub documentation update conflict | First update to docs/session-log used stale blob SHA fce40fc49385b18712e8f4254f67961622cdd963 and returned HTTP 409; no overwrite occurred. Re-fetched current file SHA and applied the append successfully in commit 4c1367fb37b26188a3d58a58f765142917a62572. |
+
+
+
+| 2026-12-16 22:16+03:00 | Verified separate Auth0 cache, Valdi encrypted store and Android Keystore DPoP key | DEX confirms Auth0 SharedPreferences com.auth0.authentication.storage stores key_pair_alias and token metadata; ci8/py2/gax retrieve or generate EC secp256r1/SHA-256 keys in AndroidKeyStore. Valdi OAICredentialStore is a separate encrypted PersistentStore namespace with nativeSessionId/accessToken bootstrap and foreground policy. DSH must create its own key/session; no official credentials copied. |
