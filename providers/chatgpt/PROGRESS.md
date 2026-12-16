@@ -1083,3 +1083,12 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 - Attempted to fetch live logs for job `153413661334` while run `49795475164` was still in progress. GitHub returned HTTP 404 `BlobNotFound`; this matches the earlier in-progress log limitation and does not indicate a decompilation failure.
 - Job status was re-polled after the failed log fetch: checkout, APK verification/reconstruction, 11-DEX extraction, Java and JADX setup passed; per-DEX decompilation remained in progress. Extraction, redaction and artifact upload remain pending.
+
+
+### Additional provisional callsite leads from the earlier 600-file bundle
+
+- Re-inspected the existing artifact `chatgpt-per-dex-audit.zip` (the known incomplete first-600 export; not the corrected export). Its index confirms only 600 source files were copied from 89,554 generated files, so findings below are leads, not a complete protocol trace.
+- `auth-sources/classes/defpackage/x9e.java` (SHA-256 `d34268cbba8532392b17e6d15f489c6d22affea9511d98f01803ea315e58c3d3`) contains Ktor request/redirect pipeline branches that remove `OAI-client-session`, conditionally re-add it only for selected internally managed redirects, set `X-OpenAI-Internal-Ktor-Managed-Redirects: 1`, and remove `ChatGPT-Account-ID` / `ChatGPT-Residency-Region` headers when the redirect is not managed by the client. This is evidence of redirect-sensitive header handling, not proof of the complete request contract or a route to spoof those headers.
+- `dgt.java` is the previously noted `ConversationIntegrityTokenGenerator`; it serializes a parameter object, hashes the serialized input, invokes a Play Integrity Standard API helper, and caches/validates/refreshes a generated token. The exact upstream callsites, payload transport and server enforcement remain unverified.
+- DEX string hits in the same incomplete artifact include `/backend-api/f/conversation/prepare`, `/backend-api/f/conversation`, `https://auth.openai.com/oauth/token`, `https://auth.openai.com/api/accounts/authorize`, and `https://auth.api.openai.org/api/accounts/authorize`. These are string-index candidates only; no client-ID, method, body, or live inference conclusion is drawn from them.
+- Reconcile these leads against the corrected priority export in run #6 before incorporating them into the final protocol matrix.
