@@ -5005,3 +5005,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:32Z | Reconciled credential storage architecture | Auth0 SDK token cache uses SharedPreferences com.auth0.authentication.storage (mode 0); Valdi OAICredentialStore separately uses encrypted PersistentStore com.openai.valdi.authenticated_session with fail-closed behavior; DPoP key is separate Android Keystore state. No credentials copied. |
+
+
+| 2026-12-16 20:33Z | Resolved GitHub documentation update conflict | First update to docs/session-log used stale blob SHA fce40fc49385b18712e8f4254f67961622cdd963 and returned HTTP 409; no overwrite occurred. Re-fetched current file SHA and applied the append successfully in commit 4c1367fb37b26188a3d58a58f765142917a62572. |
