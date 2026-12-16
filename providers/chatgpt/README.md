@@ -147,3 +147,15 @@ Do not copy the DSH openai-codex bridge's https://chatgpt.com host into the Andr
 Patch 0117 currently defines ModelCapabilities.toolCalling as supported/unsupported/unknown, alongside streaming, cancellation, imageInput, fileInput, reasoning and contextWindowTokens. It has no field describing whether tool execution is native model function-calling or DSH-controlled orchestration.
 
 If the ChatGPT consumer adapter uses the approved prompt/parse/dispatch/follow-up orchestration candidate, do not report native toolCalling=supported. Keep native toolCalling unsupported (or unknown until verified) and extend the provider-neutral capability contract with an explicit mode/capability such as toolCallingMode=native|orchestrated|unsupported|unknown or toolOrchestration=CapabilitySupport. The UI can then truthfully distinguish model-native function calling from DSH-managed orchestration. This is a design requirement, not yet implemented.
+
+
+
+## 2026-12-16T22:16+03:00 — Verified Auth0 DPoP key alias and Android Keystore lifecycle
+
+The run-14 DEX source confirms the DPoP signing key is not stored as plaintext in either token cache or Valdi session record:
+- Auth0 SDK token cache is Android SharedPreferences named com.auth0.authentication.storage. Its records include access_token, refresh_token, id_token, token_type, expires_at, scope, auth_session_logging_id, refresh bookkeeping and key_pair_alias.
+- ci8.E reads the key_pair_alias from the Auth0 cache and calls py2.c(alias). py2.c retrieves the existing key pair through gax.f(alias), which loads an AndroidKeyStore PrivateKeyEntry.
+- If a key pair must be created, py2.b calls gax.d(alias), which generates an EC key pair in provider AndroidKeyStore using secp256r1 and SHA-256. The private key remains in Android Keystore; only the alias is stored in the Auth0 cache. The key can be deleted through gax.e(alias).
+- Separately, Valdi OAICredentialStore uses PersistentStore namespace com.openai.valdi.authenticated_session with enableEncryption=true, disableBatchWrites=true, userId and ForegroundOnly access policy. It stores a bootstrap record with nativeSessionId OR accessToken plus account/session metadata; web uses memory storage and Android fails closed when secure storage is unavailable.
+
+These are two different storage systems. Do not describe the Auth0 SharedPreferences cache as the Valdi encrypted store. DSH must create and persist its own DPoP key and its own secure session; no official token or private key was copied or reused.
