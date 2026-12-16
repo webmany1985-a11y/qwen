@@ -881,3 +881,16 @@ The separate k5j1/m5j1 browser OAuth-code flow found in run #15 is documented so
 ## Final checkpoint — 2026-12-16T21:17Z
 
 Current verified DSH HEAD: 940501ef8e9db1a02017dd4ccfc7dcc1d9fe4c37; branch compare is identical. Changes since source baseline c5540fa4c9ed07911be6707217d38888d3383ec9 remain documentation-only; no DSH source changes or CI runs. Latest append-only ledger is commit 940501ef8e9db1a02017dd4ccfc7dcc1d9fe4c37. Canonical 2026-12-16 route decision supersedes the older 2026-12-10 SIWC plan; browser OAuth findings are static source evidence only, not an approved DSH route. Evidence run #25 49905613167/job 153804461569 remains in_progress at step 6 with no artifact; job logs unavailable while active. Next: poll run #25; validate its artifact and inspect qgu/gyw/hos/td8/daz/baz/z9z/xme1/gne1/woe1/yoe1/cpm0/bc8. No live login, no phone/account/settings changes.
+
+
+## Recovery checkpoint — 2026-12-16T21:22Z — Run #25 validated; API exports in progress
+
+Run #25 `49905613167` / job `153804461569` completed SUCCESS. Artifact `17049212866`, 7,926,097 bytes, GitHub SHA-256 `aa4845f17e1487e94179b687cc0b3ace4b6cb02ca41c947a7147468f661bf835`; downloaded ZIP SHA and ZIP integrity independently verified. Base APK expected/actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 11 DEX. All 13 target source hashes match. Callgraph exit 0: 306,823 nodes / 1,075,859 edges. Redaction self-test 6/6, 34 text files processed, independent JWT/Bearer/token-literal scan 0 hits.
+
+New findings: `daz` challenge fields are challengeId/challenge/purpose/issuedAt/expiresAt/signature; `z9z` wraps type/purpose/data. Combined with Run #24, `eaz` validates DEVICE_KEY type, nonempty challenge ID/signature, issuedAt < expiresAt and challenge syntax. `xme1` maps rate windows to usedPercent (optional Double), limitWindowSeconds and resetAfterSeconds. `woe1` converts used percentage to remaining percentage and resetAfterSeconds to reset time; it groups primary/secondary, additional and code-review windows. No live Free quota values. Conversation data layer now maps `qgu` as ConversationRepository, `gyw` as ConversationCache, `hos` as Conversation model and `cpm0` as Message model; qgu delegates remote operations to `cpu.c/m/n` and `v771`, whose concrete API contract remains pending.
+
+JADX auto-mode exit 3 for qgu, gyw, hos, xme1, woe1, cpm0 despite one source file each; the other seven targets exited 0. Do not call all classes cleanly decompiled. Fallback-mode workflow run `49908465279` / job `153814740353` targets those six; it was still in progress at last poll. Conversation API export run `49908886244` / job `153816261412` targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0 and was in progress at last poll.
+
+Detailed append-only record: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. DSH branch HEAD `790d21c43ad29bc321f84610247a403b5d9267e1` was verified identical to the branch before this documentation update. No DSH source/runtime/device/account/settings changes; no live ChatGPT login or generation. No DSH CI validates the documentation-only HEAD.
+
+Next: inspect fallback output, inspect CPU service/API export, then update the gap matrix with remaining exact API/request/stream/cancel/integrity gaps. Do not start overlapping class exports.
