@@ -886,3 +886,12 @@ Prior source audit base SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837
 Failed first comparison run `49889456961` / job `153746199197`: `actions/download-artifact` extracted the artifact into the target directory, but the first workflow version searched for a nested outer `*.zip`; `test -n "$OUTER_ZIP"` failed before XAPK verification and DEX extraction. The workflow was corrected to find the extracted `*.xapk` and normalize colon-separated apksigner digests; corrected run passed. The failed run's artifact contains only old-base verification and no DEX comparison.
 
 Run #22 `49887375620` / job `153738834868` remains in the single-class targeted decompilation step at the latest poll; no artifact yet. It targets the still-missing first-party DTO, quota response serializers and DPoP/JWT crypto helpers. Do not duplicate it. No DSH app/provider source, runtime, device, account or settings changes.
+
+
+## 2026-12-16T20:08Z — Run #22 closed; conversation protocol export started
+
+Run #22 `49887375620` / job `153738834868` completed SUCCESS. Artifact `17042277095`, ZIP SHA-256 `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; original base SHA matched; 31/31 source hashes matched the targeted index; callgraph exit 0; secret scan zero hits. Fourteen classes exited JADX 3 but emitted source, seventeen exited 0.
+
+Corrected interpretations: `jnb0` is a coroutine lambda (onboarding branch calls `gcp0` with `rg8/gg8/oy2` and constructs `np/dw` request work), not a DTO. `mte1` is not established as the first-party body. `gy2` is a clock/time helper, `iy2` signing coroutine, `j6w0` generic callback. `roe1` wraps `qoe1`, which is the still-missing usage serializer. `ki8` lists Email/Google/Phone/Apple/Microsoft; `gg8` is a sealed auth-method type. `gaz` validates 43-character Base64URL challenge and invokes `oy2.c`; `eaz/fxk0/axk0` remain missing. DPoP JWS header model `qby0` uses `typ=dpop+jwt`, `alg=ES256`, public JWK; payload model `tby0` callsite maps method/url/iat/jti/optional ath; `jan1.n` signs SHA256withECDSA and converts DER to JOSE raw R||S.
+
+Run #23 `49892544896` / job `153757087883` started for conversation network/service and usage-response gaps. It adds `cpu/vav/f1t/lmc/m1t/l2b/u4t/k1t/soe1/qoe1/np/gcp0/rcp0/rg8/ConversationStreamingService`, while repeating the previous 31 targets; at last poll targeted decompilation remained in progress and no artifact existed. No DSH source/runtime/device changes.
