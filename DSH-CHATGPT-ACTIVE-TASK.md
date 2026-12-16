@@ -58,6 +58,8 @@ DSH должен использовать настоящий ChatGPT Free accoun
 - DSH credential persistence gap is verified on pinned source: Host `credentials-local` writes grants to app-private `$DSH_HOME/.credentials.yaml` (mode 0600, not application-level encryption). The custom API-key secure vault does not encrypt generic OAuth grants. Design a provider-specific secure backend/native Keystore-backed service before storing ChatGPT refresh tokens.
 - Previous unauthenticated authorize probe returned `invalid_authorize_request` using a deliberately non-equivalent request; it does not prove client/callback rejection. No credentials were entered.
 
+- Android consumer API host is `https://android.chat.openai.com`; OAuth token host is `https://auth.openai.com`. Do not use the Codex/web `chatgpt.com` host. DSH generic custom-provider profiles do not support this consumer protocol; a separate Host `LlmAdapter` is required. Existing `openai-codex` is not ChatGPT consumer.
+- Native ChatGPT request builder does not send a DSH tool/function schema and its decoder does not emit generic external tool-call events. This is not a hard blocker: owner-approved candidate is bounded DSH-controlled orchestration through the existing shared Host tool registry (prompt/parse/dispatch/follow-up), with strict schema/permission validation and mock-only fidelity tests. Do not claim native tool calling; capability contract needs a native-vs-orchestrated distinction if adopted.
 ## DSH / CI checkpoint
 
 - Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `a1dd5954c545b1a0b1baaeb14b99486e647dc466` (documentation-only commits since last source checkpoint).
