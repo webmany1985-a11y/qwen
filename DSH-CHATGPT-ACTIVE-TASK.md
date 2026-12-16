@@ -24,57 +24,46 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 Исследовать официальный Android-клиент как источник технических фактов. Не считать package name/User-Agent достаточной app identity. Не подделывать подпись/Play Integrity/attestation и не обходить CAPTCHA, Turnstile, Sentinel, PoW, login или entitlement gates. Если сервер требует app identity/attestation, доказать точное требование и проверить официальный enrollment/authorization путь. Не менять телефон, приложение, настройки, сеть, регион, время или аккаунт без прямого указания владельца.
 
-## Уже подтверждённые APK факты
-- Package: com.openai.chatgpt; version 1.2026.342; versionCode 2634224; minSdk 32; targetSdk 37.
-- Application: com.openai.chatgpt.app.MainApplication; launcher: com.openai.chatgpt.MainActivity; networkSecurityConfig объявлен.
-- Manifest содержит chatgpt: и com.openai.chat://auth callback с /logout, /ext_callback, /email_verification; присутствуют Codex deep links и verified HTTPS links для chatgpt.com. Обработчики callback ещё не прослежены полностью.
-- Подпись audit report: APK Signature Scheme v3 verified; один signer; signer certificate SHA-256 b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c. Не путать с App Links fingerprint.
-- ib8.java содержит authorize URLs https://auth.openai.com/api/accounts/authorize и https://auth.api.openai.org/api/accounts/authorize; scopes: openid, email, profile, offline_access, model.request, model.read, organization.read, organization.write.
-- Auth/request serializers содержат поля clientId, redirectUri, authSessionLoggingId, subjectToken, subjectTokenType, audience, grantType, oauthClientId, postAuthUrl, oauthStateId, token. Конкретный ChatGPT OAuth client ID и его callsite пока не установлены.
-- t651.java содержит package/version/device metadata и android.chat.openai.com/ces/v1. Нельзя считать эту строку доказанным inference endpoint.
-- Обнаружены Play Integrity Standard API классы и payload category strings body_integrity, codex_remote_attestation, play_integrity_cookie, conversation_message, user_verification_enrollment, voice_status. Серверное enforcement и binding к endpoint не доказаны.
-- String-scan hit counts: OAuth/redirect 175; OpenAI endpoints 96; integrity/challenge 54; client identity 267; request headers 165. Это совпадения, не число уникальных endpoint.
+## Уже подтверждённые APK факты — актуальная сводка 2026-12-16
+
+- Base APK SHA-256 подтверждён несколькими независимыми GitHub Actions аудитами: `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; ZIP integrity passed; 11 DEX. Package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`, minSdk 32, targetSdk 37.
+- Run #15 emitted 89,554 Java source outputs; 9/11 DEX had JADX exit 3 with 2,536 reported decompilation errors, 2/11 exited 0. Priority export contains 6,247 indexed Java files and all 6,247 hashes independently matched. This is a broad but partial decompilation, not a clean all-class decompile. Run #21 exported 17 targeted classes; all hashes matched and callgraph exited 0.
+- Public Android OAuth client ID is source-confirmed: `app_xwBKzt04752TTSfXnki17hmB` (`t9h.e` → `z68` → `ib8.a` → `zsq0.b`). It is a public client identifier, not a client secret. Callback template is `{packageName}://auth.openai.com/android/{packageName}/callback`; for audited package: `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`.
+- Authorize builder confirms code + PKCE S256, random state/nonce/verifier, audience `https://api.openai.com/v1`, configured scopes, app version/locale/device ID; app-specific mode conditionally adds issuer/login hints and `app_hash` derived from package + signing-certificate data. Server acceptance remains unproven.
+- Token serializers: authorization-code `qn8` = clientId/code/codeVerifier/redirectUri + optional authSessionLoggingId and default grantType; refresh `xvz0` = clientId/refreshToken + default grantType; revoke `yhc1` = clientId/token.
+- DPoP: EC P-256 keypair in AndroidKeyStore; alias persisted by auth storage; signature `SHA256withECDSA`; proof contains method, normalized target URL, JTI, optional access-token hash and epoch iat; `k68` attaches DPoP header. Refresh path reads HTTP Date and applies bounded clock-offset correction (>30s server-ahead or >300s local-ahead) for classified DPoP/refresh errors. A separate 32-byte Base64URL lookup-key nonce is validated; do not conflate it with standard HTTP DPoP-Nonce.
+- Official native first-party onboarding uses `/api/first_party_authorize/next` with multiple login/signup/MFA/passkey/workspace stages. Exact request DTO `jnb0` and full challenge/body mapping remain pending; public client ID + callback is not the complete native login protocol.
+- Quota/usage: `GET /backend-api/wham/usage` with `OAI-App-Brand: chatgpt`, no body; `zne1.b` decodes `soe1` and caches it in `kqe1`. Response serializer/field semantics and UI mapping remain missing. Reset-credit consume is `POST /backend-api/wham/rate-limit-reset-credits/consume`, body `redeemRequestId` + nullable `creditId`; response states include reset/nothing_to_reset/no_credit/already_redeemed/unknown. Free-account eligibility/quota attribution remains unproven.
+- Play Integrity is not one mechanism: conversation integrity token generation, request-level `X-Sentinel-Payload`, and device-integrity `/sentinel/chat-requirements` + `/playintegrity` are distinct client flows. Server enforcement per endpoint and legitimate DSH enrollment/authorization are not proven. Do not copy official package/signature/internal attestation identity or bypass checks.
 
 ## Ограничения текущего аудита
-- Audit bundle /mnt/data/chatgpt-original-apk-audit.zip: 41 файла, 561607 байт; отчёты распакованы в /tmp/chatgpt_audit.
-- JADX достиг 21856 из 60940 классов (~35%) и завершился с 110 errors. Полная multidex декомпиляция не завершена.
-- Raw base.apk и raw DEX сейчас отсутствуют в рабочем контейнере. Отчёт и выбранные декомпилированные исходники доступны; нельзя утверждать, что все DEX полностью разобраны.
-- Точные client ID, token exchange, PKCE/callback state machine, credential storage, refresh/expiry/revoke/logout, chat inference endpoint/schema, streaming/cancel и quota attribution ещё не подтверждены.
-- Ранее записанный SHA-256 исходного base.apk 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0 требуется повторно проверить после сборки файла в рабочем окружении.
+
+- Full clean decompilation of all classes is not achieved: run #15 had 2,536 JADX errors despite 89,554 emitted sources. Only 6,247 priority sources were selected and hash-verified. Raw base APK/DEX are not mounted in the current local runtime; evidence artifacts and source exports are available.
+- Run #22 is in progress in `webmany1985-a11y/telefon-kanal`: workflow commit `f16a35e2474441d65090a10d6b53c9a91be7b53d`, run `49887375620`, job `153738834868`. It targets missing `jnb0/mte1/ki8/gg8`, quota serializers `roe1/jne1/nle1/bpe1`, DPoP signer/JWT helpers `gy2/iy2/j6w0/qby0/tby0` and `gaz`. At last poll the targeted decompilation step was still running; no artifact yet.
+- Still unresolved: first-party DTO/body and challenge transitions; usage response serializer and exact quota-window semantics; full lookup-key nonce caller/transport; remaining DPoP crypto helper details; complete Play Integrity payload/callsite mapping; actual conversation inference request/response, SSE/WebSocket handoff, cancellation, attachments and error schema.
+- No live consumer login/token exchange, ChatGPT Free plan attribution, model list, prompt generation, streaming, cancellation or quota attribution has been verified. No DSH ChatGPT adapter exists yet.
+- DSH credential persistence is a concrete integration gap: Host `credentials-local` writes OAuth grants to app-private `$DSH_HOME/.credentials.yaml` (mode 0600, not application-level encryption). The existing secure vault only covers custom-provider API-key recovery; it does not encrypt generic Host OAuth grants. Design a provider-specific secure backend/native Keystore-backed secret service before persisting a ChatGPT refresh token.
+- The previous unauthenticated authorize probe returned `invalid_authorize_request`, but used a deliberately non-equivalent request; its `error.param`/`error.type` were not recovered. It is not proof of client/callback rejection. No user login or credentials were used.
 
 ## DSH / CI checkpoint
-- Repo: webmany1985-a11y/qwen; branch: dsh-go-russian-integration.
-- HEAD перед документационным обновлением: 06248a060fda0f3d91a06b6b62576a94a02236c2.
-- CI workflow #1536 / run 49670323912 на этом SHA: SUCCESS. Это source/build/test evidence, не live ChatGPT Free inference и не APK runtime evidence.
-- Старые SIWC invalid_grant и Anonymous 403/challenge остаются историческими результатами, но не активной целью. Не повторять те же попытки без нового доказательства/изменения условий.
-- Codex остаётся отдельным provider и не используется как замена ChatGPT.
 
-## План — строго по порядку
-### A. APK / DEX
-1. Повторно получить или собрать base.apk и split APKs read-only; подтвердить полный SHA-256 и подписи.
-2. Подтвердить количество DEX, инвентаризировать классы/пакеты, native boundaries и обфускацию.
-3. Декодировать полный Manifest/network security config; построить индекс компонентов, exported flags, permissions, providers, services, receivers и intent filters.
-4. Декомпилировать каждый DEX отдельно/альтернативными инструментами; записывать покрытие и точные ошибки.
-5. Найти все OAuth client IDs/issuer/audience/redirect URI и привязать к точным callsites; секретные значения не публиковать.
-### B. Auth и session lifecycle
-1. Проследить authorize, PKCE/state/nonce, browser/custom tabs, callback dispatch и code exchange.
-2. Установить источник client ID, scopes, audience, grant types и token request/response.
-3. Проследить credential storage, Android Keystore/encrypted prefs/database/cookies, refresh, expiry, revoke и logout.
-4. Установить account identity, Free/paid entitlement, model availability, limits и quota reset.
-5. Проследить Play Integrity вызов, nonce binding, payload transport и реальную серверную проверку; наличие SDK само по себе не доказывает обязательность.
-6. Создать sequence diagram и auth/session state machine с class/method references.
-### C. Server communication
-1. Индекс host/path/method и соответствующих client interfaces/interceptors/serializers.
-2. Разделить auth, analytics, CES/attestation, Codex и ChatGPT conversation endpoints.
-3. Проследить create/send/continue conversation, payload, SSE/WebSocket, stop/cancel, attachments, model selection, tools и errors.
-4. Проверить session continuity после process restart, history handoff, refresh и sign-out.
-### D. Сопоставление с DSH
-Сверить provider registration, SIWC AuthBridge, Anonymous WebView bridge, обычный OpenAI-compatible chat bridge, account storage, model catalog, streaming, cancellation, history/session и Android lifecycle. Создать таблицу Official app behavior → DSH equivalent → gap → reusable design/code → tests. Переносить подтверждённые клиентские механизмы, не app signing keys, чужую идентичность или attestation assertions.
-### E. Реализация и проверка
-Встроить отдельный ChatGPT Free adapter в обычный DSH chat. Добавить account status, entitlement/model display, credential lifecycle, prompt, streaming, cancellation, continuity и structured errors. Затем unit/integration/regression tests, CI и packaged Android checks. Не устанавливать APK без отдельного указания.
+- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this summary update: `f996479dd74e8a588c50d06b82d08adcac854b24` (documentation-only work since the last code checkpoint).
+- No CI run validates this documentation-only HEAD. Do not treat older CI as evidence for the current SHA; record exact code SHA/run before relying on any build/test result.
+- No DSH app/provider source, runtime, device, account or settings were changed in this audit phase. Evidence-workflow changes are isolated to `webmany1985-a11y/telefon-kanal`.
+- Old SIWC invalid_grant and Anonymous 403/challenge results remain historical only. Codex remains a separate provider and is not a substitute for ChatGPT consumer entitlement.
+
+## План — текущий порядок
+
+1. Finish run #22, download its artifact, verify APK hash, all targeted source hashes, callgraph, redaction and decompilation exits.
+2. Use its results to decide whether another targeted export is needed for remaining Play Integrity payload/callsite classes; do not repeat already verified exports.
+3. Close the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with exact class/method/serializer evidence. Separate confirmed facts from unknown server enforcement.
+4. Complete Official App → DSH gap matrix, including the secure credential backend design and the exact boundary between DSH's own app identity and OpenAI's required integrity checks.
+5. Build mock-only adapter/protocol tests and secure-storage tests. Do not make live authorize probes or attempt package/signature/app-hash impersonation.
+6. Only after static gaps are closed or individually classified as concrete blockers, implement a separate ChatGPT consumer adapter in ordinary DSH chat; then verify real Free account, models, generation, streaming, cancellation, continuity, refresh/logout and quota attribution.
 
 ## Следующий шаг
-Вернуть base.apk и splits в анализирующее окружение read-only, сверить SHA-256, перечислить все DEX и запустить multidex-aware disassembly/decompilation. Только после завершения auth/session/network audit и DSH gap matrix начинать provider source implementation.
+
+Poll run `49887375620` until it completes. Inspect the newly exported classes and update the gap matrix with only new evidence; then continue toward the missing conversation inference/stream/cancel path. Do not start provider source implementation yet.
 
 ## Восстановление контекста
 Этот файл открывать первым. Проверить актуальный GitHub HEAD и последний ledger entry. Затем открыть docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Не повторять SIWC/Anonymous старые попытки и не переходить к другому provider.
