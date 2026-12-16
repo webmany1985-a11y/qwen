@@ -4643,3 +4643,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 
 - Retried fetching job `153413661334` logs at 2026-12-16T12:29:30Z while run #6 remained in progress; GitHub again returned HTTP 404 `BlobNotFound`. Same log-store availability limitation; no decompilation failure inferred. Avoid unchanged retries until job completion.
 - Progress entry commit `2554702c5ed00213469b9b4bbdae7f7d818930ef`, blob `fd7fbb0dcdee96bb74f2e912b6f90bea3c1538ad`.
+
+
+## 2026-12-16T12:31:55.755Z — ChatGPT APK audit run #6 re-poll
+
+- Re-verified `webmany1985-a11y/qwen` / `dsh-go-russian-integration` at HEAD `6475164ededa6c6a77ad3b9b5a07e90caa37f106`; no app/provider source changes.
+- Evidence repo run `49795475164` / job `153413661334` remains in progress on per-DEX JADX; GitHub last updated the run at `2026-12-16T12:22:10Z`; no artifact is available. All earlier setup/reconstruction/hash/ZIP/11-DEX/Java/JADX-checksum steps passed.
+- Another live-log fetch returned HTTP 404 `BlobNotFound` at 12:30:52Z. This is a log retrieval failure, not evidence that JADX failed. Workflow inspection confirms a 90-minute timeout and pending priority extraction, redaction and upload steps.
+- Exact workflow/helper read-back SHAs: `22404963f556898a3b125bc020a7be3684f73809` / `e79cf630c1fa963435d417add933377101ffe6f0`.
+- Next: wait for run #6 completion; inspect the artifact and source index, validate redaction and hashes, then trace auth/session/network callsites. No provider implementation until the official-app-to-DSH gap matrix is evidence-backed.
