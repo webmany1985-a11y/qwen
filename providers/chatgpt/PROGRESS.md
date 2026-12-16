@@ -1696,3 +1696,12 @@ Created read-only acquisition/signature workflow in evidence repo: commit `4ded9
 - Host credentials YAML remains unsuitable for ChatGPT refresh tokens; store only marker metadata there. DSH's required attribution User-Agent must truthfully identify DSH; acceptance by the Android consumer backend is unverified.
 - Run #23 (`49892544896`) remains in progress. Configured run #24 (`49896080851`) for 19 missing auth/DPoP/usage classes only; no overlap with run #23. Remaining integrity classes will be exported separately.
 - No DSH source or device changes; no live account request. See `docs/session-log/2026-12-16-chatgpt-dsh-adapter-secure-vault-audit.md`.
+
+## 2026-12-16 — public APK manifest and Valdi protocol
+
+- Asset audit run #16 (`49898494157`) succeeded; manifest proves package `com.openai.chatgpt`, version `1.2026.342`, versionCode 2634224, minSdk 32, targetSdk 37. Base APK SHA matches the DEX audit.
+- Confirmed model list GET `/backend-api/models`, sentinel requirements POST `/backend-api/sentinel/chat-requirements`, generation POST `/backend-api/f/conversation`, parent lookup GET `/backend-api/conversation/{id}`.
+- Direct stream uses SSE with reconnect disabled; handoff resumes via `/resume` with `x-conduit-token`, maximum three handoffs. The main WebSocket transition and remote cancellation are not yet proven.
+- Confirmed delta event decoding and filtering of tool/internal messages; DSH controlled orchestration remains required. Attachment upload uses `/backend-api/files`, allowlisted signed URL, then `/backend-api/files/process_upload_stream`.
+- Native integrity service is internal-only (`com.openai.chatgpt.internal`); public JS fallback fails explicitly if first-party challenge is required. No bypass or identity spoofing.
+- Run #23 `49892544896` in progress; run #24 `49896080851` pending; run #16 assets complete. No DSH source/device/account changes or live requests. See `docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md`.
