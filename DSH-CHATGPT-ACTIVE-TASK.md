@@ -111,3 +111,14 @@ The older checkpoint saying run #6 was still in progress is superseded.
 - The legacy full-APK export workflow was malformed; automatic push trigger disabled and DEX inventory command repaired. The per-DEX workflow remains the active audit.
 - No DSH provider source was changed. No official ChatGPT Free adapter or end-to-end inference has been completed.
 - Detailed source hashes and evidence: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Continue with run #7 artifact, then finish the Official App → DSH gap matrix before implementation.
+
+
+---
+
+## Superseding execution checkpoint — 2026-12-16T13:56Z
+
+Run #7 did NOT produce the promised source export. It failed after decompiling all 11 DEX because the exporter unpacked a 2-tuple as 3 values (ValueError at .github/scripts/chatgpt_apk_source_export.py:147). Its 13,126-byte artifact is diagnostics only. This supersedes any earlier wording that run #7 was still in progress or that its artifact should be inspected as a priority-source bundle.
+
+The exporter was corrected in evidence repo commit 1674c0b6db0f46fd54ee0371167adf9020e688da; the dependency path is now held in a dictionary keyed by (dex_name, rel) and retrieved without tuple unpacking. Run #8 49811473424 / job 153469376972 is running on that exact SHA. APK reconstruction/hash/ZIP and Java/JADX setup passed; per-DEX decompilation is in progress; export/redaction/upload are pending.
+
+Next: validate run #8 artifact and source hashes; then trace remaining auth/config/token/storage/DPoP/inference/stream/cancel/quota classes and complete the Official App → DSH gap matrix. No provider source implementation exists yet; do not begin it until those steps are complete.
