@@ -32,16 +32,16 @@ DSH должен использовать настоящий ChatGPT Free accoun
 - Embedded XAPK SHA-256 verified as `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`. All 20/20 split APK signatures verify and match signer SHA-1 `51a2f260766c9c1a83b7dd5b4572040ac23e4aea` / SHA-256 `b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c`. Package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`, 11 DEX.
 - Extracted public XAPK base APK SHA-256: `a1d022de0153d22cefc654ff1a4b1589f1bef60845f8e768fc58c3fea5285030`.
 
-### Important source mismatch — applicability of earlier DEX work is not yet confirmed
+### Public DEX identity verified — earlier source audit applies
 
 - Earlier runs #14/#15/#21 analyzed a different base APK SHA-256: `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. It reports the same package/version/versionCode and signer, but its base bytes differ from the newly verified public XAPK base (`a1d022...`).
-- Therefore, the earlier OAuth client/callback, DPoP, quota, first-party onboarding and integrity source findings are confirmed for the prior base only; do not assume they are identical in the public APK until the 11 DEX hashes are compared.
-- Read-only DEX comparison workflow created: `webmany1985-a11y/telefon-kanal/.github/workflows/chatgpt-public-dex-compare.yml`. Initial commit `cfb1771eb51b17f0a966c077b49199764976910d`, run `49889456961`; artifact-path/certificate-parser corrections in commit `22452497ce7f8f0f389f86074626b829be93fcb3`, run `49889565637`. The corrected run is pending at last poll. It compares all 11 DEX payload hashes and both base package/signer metadata.
-- Earlier source results (conditional on DEX match): run #15 emitted 89,554 Java source outputs; 9/11 DEX had JADX exit 3 with 2,536 errors, 2/11 exited 0; 6,247 indexed priority source hashes matched. Run #21 exported 17 targeted classes and a successful callgraph. These are broad but partial decompilation results for base `99dd...`, not yet public-APK evidence.
+- Corrected DEX comparison run `49889565637` / job `153746760353` completed SUCCESS; artifact `17043790330` SHA-256 `0322825b827d0b13f134bc771cd6fe560150b41b918becdfda939856bf27afc0`. All 11 old/public DEX hashes match: 11 identical, 0 different, 0 missing. This closes the source-identity gate; prior OAuth/client, DPoP, quota, first-party and integrity findings apply to the verified public release.
+- First comparison run `49889456961` failed because the workflow searched for an outer ZIP after `download-artifact` had already extracted it; the corrected workflow searches for the XAPK directly and passed. The failed run did not compare DEX and is excluded.
+- Earlier source results now apply to the public DEX: run #15 emitted 89,554 Java source outputs; 9/11 DEX had JADX exit 3 with 2,536 errors, 2/11 exited 0; 6,247 indexed priority source hashes matched. Run #21 exported 17 targeted classes and a successful callgraph. This remains broad but partial decompilation, not a clean all-class decompile.
 
-### Prior-base static findings — retain only if DEX comparison confirms identity
+### Confirmed public-release static findings
 
-- Public Android OAuth client ID source-confirmed in prior base: `app_xwBKzt04752TTSfXnki17hmB`; callback template `{packageName}://auth.openai.com/android/{packageName}/callback`, resolving to `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`. Client ID is public, not a secret.
+- Public Android OAuth client ID source-confirmed in the DEX shared by the public release: `app_xwBKzt04752TTSfXnki17hmB`; callback template `{packageName}://auth.openai.com/android/{packageName}/callback`, resolving to `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`. Client ID is public, not a secret.
 - Authorize builder: code + PKCE S256, random state/nonce/verifier, audience `https://api.openai.com/v1`, configured scopes, app version/locale/device ID; app-specific mode conditionally adds issuer/login hints and `app_hash` derived from package + signing-certificate data.
 - Token serializers: authorization-code `qn8` = clientId/code/codeVerifier/redirectUri + optional authSessionLoggingId; refresh `xvz0` = clientId/refreshToken; revoke `yhc1` = clientId/token.
 - DPoP: EC P-256 keypair in AndroidKeyStore; `SHA256withECDSA`; proof includes method, normalized target URL, JTI, optional access-token hash and epoch iat; `k68` attaches DPoP header. Refresh path reads HTTP Date and applies bounded clock-offset correction (>30s server-ahead or >300s local-ahead) for classified errors. Separate 32-byte Base64URL lookup-key nonce; not standard HTTP DPoP-Nonce.
@@ -51,32 +51,32 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 ## Ограничения текущего аудита
 
-- Run #22 (`49887375620`, job `153738834868`) still targets prior base `99dd...`; at last poll its single-class targeted decompilation step remained `in_progress`, no artifact. It is not a public APK audit unless the DEX comparison proves payload identity.
-- DEX comparison run `49889565637` is the current priority; run `49889456961` is the first workflow version and may fail because its artifact extraction assumptions were corrected in the second commit. No duplicate target run until these results are known.
-- Still unresolved for the public APK: whether all 11 DEX match the prior base; if not, the public DEX changes and relevant auth/quota/integrity classes must be decompiled and compared. The exact Android app-substitution mechanism remains unrecovered from finalized project discussion; do not infer package/signing/install/update/data migration.
+- Run #22 (`49887375620`, job `153738834868`) targets prior base `99dd...`, but its DEX payload is now proven identical to the public release. At last poll its single-class targeted decompilation step remained `in_progress`, no artifact; its output applies to the public DEX.
+- Public DEX identity is confirmed by run `49889565637` (11/11 identical). No need to re-decompile all public DEX. Continue with the outstanding missing-class export and conversation protocol mapping.
+- Still unresolved: first-party DTO/body and challenge transitions; usage-response serializer/field semantics; full lookup-key nonce caller/transport; remaining DPoP helpers; complete integrity payload/callsite mapping; conversation inference/stream/cancel schema. The exact Android app-substitution mechanism remains unrecovered from finalized project discussion; do not infer package/signing/install/update/data migration.
 - No live consumer login/token exchange, Free plan attribution, model list, prompt generation, streaming, cancellation or quota attribution has been verified.
 - DSH credential persistence gap is verified on pinned source: Host `credentials-local` writes grants to app-private `$DSH_HOME/.credentials.yaml` (mode 0600, not application-level encryption). The custom API-key secure vault does not encrypt generic OAuth grants. Design a provider-specific secure backend/native Keystore-backed service before storing ChatGPT refresh tokens.
 - Previous unauthenticated authorize probe returned `invalid_authorize_request` using a deliberately non-equivalent request; it does not prove client/callback rejection. No credentials were entered.
 
 ## DSH / CI checkpoint
 
-- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `798b042c86f6178f77686d17a5717355619f620b` (documentation-only commits since last source checkpoint).
+- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `2e9c7896e476d6d050f4eda1a5f7018ed8a5e8c4` (documentation-only commits since last source checkpoint).
 - No CI run validates this documentation-only HEAD. Do not treat older CI as evidence for current SHA.
 - No DSH app/provider source, runtime, device, account or settings were changed in this audit phase. Evidence workflow changes are isolated to `webmany1985-a11y/telefon-kanal`.
 - Old SIWC invalid_grant and Anonymous 403/challenge results remain historical only. Codex remains separate and is not a substitute for ChatGPT consumer entitlement.
 
 ## План — текущий порядок
 
-1. Finish corrected public DEX comparison run `49889565637`; verify artifact, old/public base hashes, package/version/signer and all 11 DEX hashes.
-2. If all DEX hashes match, mark the prior source audit applicable to the public APK and continue with run #22's missing DTO/quota/crypto classes. If any DEX differ, identify changed DEX and decompile/compare public classes before relying on prior source findings.
-3. Once public-source identity is established, close the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with exact evidence.
+1. Poll run #22 `49887375620` until its missing-class export completes; verify artifact, target source hashes, callgraph, redaction and per-class decompilation exits.
+2. Use run #22's output to close first-party DTO, quota serializer and DPoP signer/JWT helper gaps. Add a new target set only for classes still missing after inspecting this artifact.
+3. With public-source identity established, close the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with exact evidence.
 4. Complete Official App → DSH gap matrix, including secure credential persistence and legitimate app-identity/integrity boundary. Recover the exact owner-approved Android app-substitution mechanism; do not guess.
 5. Build mock-only protocol/adapter tests and secure-storage tests. Do not make live authorize probes or attempt package/signature/app-hash impersonation.
 6. Only after static gaps are closed or individually classified as concrete blockers, implement a separate ChatGPT consumer adapter in ordinary DSH chat and verify real Free account, models, generation, streaming, cancellation, continuity, refresh/logout and quota attribution.
 
 ## Следующий шаг
 
-Poll corrected DEX comparison run `49889565637`. Do not treat prior-base DEX findings as public-release facts until the comparison artifact proves all 11 DEX payloads identical. Then continue with the missing-class export according to the comparison result.
+Poll run #22 `49887375620` and inspect its targeted-class artifact. The public DEX identity gate is already closed (11/11 identical); continue with remaining first-party DTO, quota serializer, crypto helper and conversation inference/stream/cancel gaps.
 
 ## Восстановление контекста
 Этот файл открывать первым. Проверить актуальный GitHub HEAD и последний ledger entry. Затем открыть docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Не повторять SIWC/Anonymous старые попытки и не переходить к другому provider.
