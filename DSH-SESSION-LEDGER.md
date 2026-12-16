@@ -5045,3 +5045,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:48Z | Discovered concurrent OAuth parser follow-up | Evidence commits 707e030f1df5501a318a4b6979fe7224bec2fcbe, 2ff3a152711cfd5dd41e10292faff05b757ad054, e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd improve nested error parsing/redaction; run 49883819349 queued. No duplicate workflow edit. |
+
+
+| 2026-12-16 19:31Z | Corrected reset-credit request method | Previous 20:45Z GET-with-body entry superseded: indexed run #14 u7y.java (SHA256 71bcf53c94ff017943a1bf1dd4529782c7ef71353ac75acde83e76c35840352f) explicitly sets zic0.c=POST before/after yle1 body serialization. Run #17 wle1 confirms redeemRequestId and nullable creditId. Correct route is POST /backend-api/wham/rate-limit-reset-credits/consume. wham/usage remains GET/no body. |
