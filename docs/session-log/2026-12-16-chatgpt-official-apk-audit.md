@@ -838,3 +838,11 @@ The evidence repo main branch has subsequent commits `707e030f1df5501a318a4b6979
 ## 2026-12-16T20:50Z — OAuth redirect probe #20 reveals nested error code
 
 Run `49883819349` SUCCESS. Response: HTTP 400 JSON, 160 bytes, no Location. Sanitized parser reports `error.code=invalid_authorize_request`, `error.message=Invalid authorize request`, nested keys `code,message,param,type`; body SHA remains `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9`. No credentials/cookies, no redirects, no login. The request is rejected, but param/type values were omitted, so exact cause remains unknown; do not label it redirect mismatch yet. Next capture only error.param and error.type.
+
+
+
+## 2026-12-16T22:24+03:00 — DSH host credential file security posture verified
+
+The DSH Host credential service used by AuthBridge is file-backed: credentials-local writes grant payloads to $DSH_HOME/.credentials.yaml as plaintext YAML. The Android app manifest explicitly documents this posture with the comment “The rootfs contains plaintext credentials; exclude it from Android backup” and sets android:allowBackup=false. This places the file inside the app-private rootfs and disables Android backup, but it is not application-level encrypted.
+
+This is separate from AppSecureStorage/ProviderKeyVault, which uses flutter_secure_storage backed by Android Keystore on Android and keeps a secure copy of custom provider API keys before re-pushing them into the Host store. Do not describe the Host YAML as encrypted. For the ChatGPT consumer route, keep the DPoP private key inside Android Keystore and store only its alias in the Host credential record; refresh/access tokens would follow the existing app-private Host credential-store posture unless a dedicated encrypted credential provider is implemented. No secrets were copied into project docs.
