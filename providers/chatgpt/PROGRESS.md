@@ -1613,3 +1613,8 @@ Evidence artifact: webmany1985-a11y/telefon-kanal workflow run 49881258447, arti
 - tp.invokeSuspend case 5 creates a DPoP proof by calling oy2.a(endpoint, j68(nowEpochSeconds)) and returns tnw. The proof/key helper classes oy2, tnw and vnw still need exact export; do not infer their full JWT/nonce behavior from the callsite alone.
 
 Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy helpers; trace the wham/usage response decoder and UI caller; then prototype the DSH adapter with mock-only tests. No live account request or DSH runtime change.
+
+
+## 2026-12-16T20:42Z — OAuth redirect probe #19 inconclusive
+
+Run 49882784039 returned same HTTP 400 JSON body hash as run 49882095050; 160 bytes, no Location, no credentials/cookies, no redirect. Top-level error fields absent. Cause unknown; next one-time diagnostic will capture a sanitized bounded body excerpt only.
