@@ -4625,3 +4625,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 
 - Added a banner to `providers/chatgpt/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` directing recovery to the current 2026-12-16 official APK research decision and active task. Old SIWC findings remain intact as history and are not the current route.
 - Supersession banner commit `f9fd109487e40174bbb19b7695f168acb46d53d0`, blob `e46d3b8447cef351b2b2f7fe007c813c50b36f46`; progress entry commit `7ea236bfbe09d491af965cfede5d6106d33205c6`, blob `7ef4d521f67c102de5a63c8be862fc76b5ca6bdc`.
+
+
+### Provider README audit status refreshed
+
+- Updated `providers/chatgpt/README.md` to replace the stale run #5 in-progress statement with the verified run #5 SyntaxError failure, corrected redactor commit, six locally passing redaction cases, workflow path filter update and run #6 current status.
+- README commit `10c053f2f2c9cd6849dc32cc2049cbd131106638`, blob `24b6c93d5869b17981bcce54f007d647745f88d8`; progress entry commit `1576f90ef30745148ebed0260152aeb85a87ae36`, blob `47f81931dd70a023c63fe65398ba8b60effbed43`.
