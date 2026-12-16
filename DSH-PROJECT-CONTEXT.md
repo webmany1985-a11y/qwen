@@ -4630,3 +4630,15 @@ The owner explicitly reopened ChatGPT as the active provider target. The current
 - Play Integrity Standard API references and payload category strings found; enforcement not proven. android.chat.openai.com/ces/v1 appears in t651.java but is not classified as inference.
 - JADX reached ~35% (21856/60940) then reported 110 errors. Raw APK/DEX are not currently in this workspace; audit incomplete. Previously recorded base APK SHA 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0 must be rechecked after reassembly.
 - No provider/auth source code changed. This checkpoint is documentation-only. Next: restore base.apk/splits read-only, verify hash, enumerate DEX, perform per-DEX disassembly/decompilation, trace auth/session/network; then DSH gap analysis.
+
+## 2026-12-16 — canonical multi-model concept and ChatGPT app replacement decision
+
+Read first before any future DSH implementation or roadmap work:
+- `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md` — canonical concise product decision and entry point.
+- `docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md` — detailed goal; updated 2026-12-16 with the latest owner correction.
+
+Latest owner correction: the selected product direction is fast substitution/replacement of the official ChatGPT Android application by DSH. Do **not** treat a separate independent DSH app identity as the accepted target; that older statement has been explicitly superseded. The exact substitution mechanics must be recovered from the later finalized discussion and verified technically; do not invent package/signing/install/data-migration details. Do not change the phone or install/uninstall anything without direct approval.
+
+Product concept: one persistent DSH conversation, switch among ChatGPT/Gemini/Claude/Qwen Chat/DeepSeek in the same chat, DSH owns canonical history and attachments, provider-aware context handoff, common DSH tools through a governed tool gateway, independent provider adapters and account/entitlement/quota handling, unified streaming/cancellation/diagnostics. Audit current DSH first and reuse what is already implemented. The new decision is product-level; it is not evidence that the features are already implemented.
+
+This decision is the current starting point and supersedes contradictory older product-identity statements. Historical session records remain immutable.
