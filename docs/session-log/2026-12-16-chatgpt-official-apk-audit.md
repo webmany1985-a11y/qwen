@@ -389,3 +389,15 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 - Workflow `.github/workflows/chatgpt-apk-dex-decompile.yml` changed only to add `--comments-level debug` to both normal and classes3 retry JADX invocations. Reason: exported `p68.f` is currently a decompiler stub and the source explicitly recommends debug-level comments to expose the omitted method dump. No APK, DSH provider code, device or account was changed.
 - Push triggered workflow run `49873947466`, job `153691332849`, against exact SHA `ba7d170ea9b1b8c2f12d0dc461adc3c72a038913`. At last poll the job was in progress at checkout; all later steps were pending. No new artifact/result yet.
 - If debug comments still do not expose the method body, next fallback is a bounded smali export of the exact p68 class/method from the verified DEX, rather than another broad source export.
+
+
+## 2026-12-16T18:46Z — Credential persistence and DPoP binding trace
+
+- `bg8` constructs Auth0 storage using Android `Context.getSharedPreferences("com.auth0.authentication.storage", 0)` via `zf8`; its editor writes typed values and commits them. This is a SharedPreferences-backed Auth0 namespace, not an EncryptedSharedPreferences API in the reviewed call path. Do not infer the complete device threat model from this single storage class, but do record the actual backing store accurately.
+- `di8` enumerates the credential keys: `com.auth0.refresh_token`, `com.auth0.expires_at`, `com.auth0.cache_expires_at`, `com.auth0.access_token`, `com.auth0.id_token`, `com.auth0.token_type`, `com.auth0.scope`, session logging ID, refresh-flow/attempt/failure timestamps, last successful refresh, earliest refresh, workspace_tokens, plus `user_id`, `key_pair_alias` and pending-deletion metadata. Keys are namespaced per account/session and workspace.
+- `ci8` reconstructs per-user credential records, validates ownership against the stored user_id and account/session identity, checks pending deletion and session logging IDs, and handles key-pair alias migration/cleanup. It stores no exported plaintext credential artifact in this audit; no token value was copied.
+- `ob8` is the native credential record: it parses the JWT and requires `user_id`; it derives expiry from `exp`. `AuthRepository.a.G(ob8)` wraps the access token in `zp` and attaches the native DPoP signer only when the token type is DPoP.
+- `nve1` is the DPoP signing-key orchestration layer; it delegates protected-key operations through `jy2` and returns a signer abstraction. `gax` provides AndroidKeyStore AES/GCM and P-256 EC key-pair operations. Private key material was not extracted.
+- DSH design implication: do not copy Auth0 SharedPreferences storage as a security design shortcut. Preserve account/user binding, refresh/revocation lifecycle and DPoP semantics, but use DSH's own platform secure-storage boundary and never import/export app-private credentials or signing keys.
+
+This extends the earlier auth audit; it does not prove a DSH-usable grant, exact public-build parity, Free entitlement or live inference.
