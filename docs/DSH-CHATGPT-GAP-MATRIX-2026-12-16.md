@@ -449,3 +449,8 @@ Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs
 | Revoke | POST https://auth.openai.com/oauth/revoke; JSON aic1 with two strings. | yhc1 serializer field names/order; caller and exact values. |
 
 Do not confuse Android app `/oauth/token` with OSS SIWC `/api/accounts/oauth/token`. Evidence run 49873947466 artifact 17038290516, SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. 5,988/5,988 exported source hashes match; no missing/mismatches.
+
+
+## 25. Targeted DEX analysis #17 — 2026-12-16T20:28Z
+
+Workflow `.github/workflows/chatgpt-apk-targeted-analysis.yml` created in evidence repo commit de2fb6831b04ad1057d7cc45a97fe609c530b9a5; run 49881258447 is in progress. It targets missing auth/serializer helpers via single-class debug/fallback and emits a DEX call graph to identify quota endpoint callers. Read-only evidence work only.
