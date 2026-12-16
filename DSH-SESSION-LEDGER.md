@@ -4953,3 +4953,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:45Z | Attempted deeper workflow progress diagnostics | Run 49873947466/job 153691332849 remains in progress at per-DEX decompilation. Job log endpoint returned Azure 404 BlobNotFound; direct GitHub REST jobs URL rejected by connector HTTP 400 “not an allowed public GitHub repository or search endpoint”. Tool observability limitation, not workflow failure; keep polling supported endpoints. |
+
+
+
+| 2026-12-16 21:57+03:00 | Audited DSH consumer-provider seam and tool parity | Pinned upstream ProviderProfile supports only generic OpenAI Completions/Responses and Anthropic protocols with static key refs; existing openai-codex auth bridge is Codex and its usage tests are mock-only. Official Android ChatGPT request builder has no DSH tools schema and event decoder does not emit external tool calls. No DSH runtime changes; consumer adapter/tool parity remains blocked pending further protocol evidence. |
