@@ -1774,3 +1774,19 @@ Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, SHA-
 - `p4c0` is HistoryRepository.
 
 Run #28 `49910948996` / job `153823703406` and Run #29 `49911778723` / job `153826652670` are active. Full record: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No live consumer generation or DSH source/runtime changes.
+
+
+## 2026-12-16T21:46Z — serializer schema confirmed; pinned DSH source tree retrieved
+
+Official APK evidence:
+- Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`. Downloaded ZIP SHA matched, ZIP integrity passed, base APK identity passed, 14/14 source hashes matched, redaction 6/6 and independent token-pattern scan 0 hits.
+- Run #28 `49910948996` / job `153823703406` SUCCESS; artifact `17052476481`, SHA-256 `06661180b878452c19f3bfd3808e86236cb5b92862f39d451cd726e0ab3b93eb`. Downloaded ZIP SHA matched, ZIP integrity passed, base APK identity passed, independent JWT/Bearer scan 0 hits. Conversation serializer zns.a has 29 fields; Message serializer yom0.a has 187 fields. Full field descriptors are in artifact 17052476481; key fields and limitations are in DSH-CHATGPT-GAP-MATRIX-2026-12-16.md.
+- Run #29 `49911778723` / job `153826652670` is still in progress at last poll, exporting request executors/builders and fallback decompilation. No artifact yet.
+
+Repository-source recovery:
+- Retrieved the complete recursive tree of pinned upstream `ccch1mneyyy/dsh-go` commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` (11,424 entries, not truncated). This is the actual upstream source baseline referenced by `dsh-go-russian/README.md`; previous attempts against similarly named paths in the qwen evidence repo returned 404 because it is not the full source checkout.
+- Confirmed source locations: `app/lib/secrets/secure_storage.dart`, `app/lib/state/provider_keys.dart`, `app/lib/state/provider_backend.dart`, `app/assets/engine/auth/index.mjs`, `app/assets/engine/auth/bridge.mjs`, `app/android/app/src/main/AndroidManifest.xml`, and `packages/dsh_client/lib/src/providers_api.dart`.
+- Pinned source confirms AppSecureStorage delegates Android/default platforms to flutter_secure_storage; custom-provider API keys use a distinct provider-key vault and engine credentials references. The appAuth bridge exposes list/usage/begin/poll/answer/cancel/signOut; its current OpenAI route registration is `openai-codex`, not a ChatGPT consumer Free adapter. The provider API supports custom OpenAI-compatible endpoints and key-based route config, not consumer ChatGPT session auth. These are candidate integration seams, not implementation evidence for Free consumer access.
+- qwen repository branch tree at `ab0c27996a2a1b5497820ebab3fb5825ba42cced` contains 389 entries and is a patch/evidence repo with minimal workflow fixture, not the pinned upstream DSH source tree. No source files changed in upstream or qwen branch.
+
+Next: poll Run #29 and map concrete native request builders; compare the confirmed API body/event protocol with upstream DSH ordinary-chat request lifecycle and plugin adapter interfaces. Then define an adapter contract and tests before source changes. Keep live consumer auth, entitlement, quota, remote cancellation and real Free generation unverified.
