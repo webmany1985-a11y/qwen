@@ -78,3 +78,14 @@ Code inspection confirms: one request per abstract local socket connection; peer
 Design constraint remains: use this only as a storage/transport reference. ChatGPT requires separate socket/env/file/key aliases, its own AES-GCM vault and an independent non-exportable P-256 DPoP key/sign operation; Host plaintext YAML may contain marker metadata only. No SIWC route or credentials are reused.
 
 At 2026-12-16T20:26:00.963Z, evidence run #23 `49892544896` remained in targeted class decompilation (step 6), no artifact; run #24 `49896080851` remained queued behind it. No DSH source/runtime/device/account/settings changes.
+
+
+## Pinned Host LlmAdapter extension-point verification — 2026-12-16T20:29:33.964Z
+
+Found the actual pinned-baseline adapter example at `app/assets/engine/auth/siwc/provider.mjs`, blob SHA `4bfc70c5177e73ac5b9246bb12463404b5d6f712`. It imports `LlmAdapter`, `LlmError`, `attributionHeaders` and `resolveRetryPolicy` from the Host `@deepseek-ai/dsh-llm` package; defines `class SiwcAdapter extends LlmAdapter`; implements `providerInfo()`, `providerRetryPolicy()`, `listModels(provider, signal)`, `resolveModel(provider, id, signal)`, `prepareCall(provider, id, signal)` and `stream(options)`; and registers with `llm.registerAdapter([PROVIDER], new SiwcAdapter())`. HTTP requests use `attributionHeaders()`. The model projection includes `provider`, `id`, `name`, `inputModalities`, optional reasoning and context metadata. Stream cancellation is locally tied to `options.signal` and account/catalog abort controllers.
+
+This confirms the Host adapter extension-point method shape, but it is a SIWC implementation. Do not copy its provider ID, OAuth/token route, endpoint, request schema, capability claims or identity. Reuse only the generic adapter seam and implement the consumer ChatGPT route independently. The package's actual `LlmAdapter` class source/interface was not present as a standalone source file in the pinned repository; this is a concrete subclass example, not the class definition itself.
+
+Search attempts against guessed paths `runtime/patches/companion/dsh-llm.diff`, `runtime/patches/dsh-llm-pi-ai.diff`, `runtime/patches/dsh-llm.diff`, `runtime/package.json`, `app/assets/engine/package.json`, `app/assets/engine/package-lock.json` and `app/assets/engine/auth/siwc/index.mjs` returned GitHub 404 at the pinned commit. The correct provider file was then located and fetched; no source files were changed.
+
+Run #23 `49892544896` still at step 6 with no artifact; run #24 `49896080851` remains pending behind it. No DSH source/runtime/device/account changes.
