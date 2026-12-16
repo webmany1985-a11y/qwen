@@ -4963,3 +4963,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:00Z | Clarified app_hash conditional callsites | Normal browser login k5j1 passes z=false and does not add app_hash; separate z=true flow may add it. Avoid generalizing app_hash to standard consumer browser login. |
+
+
+
+| 2026-12-16 21:59+03:00 | Confirmed DSH Host adapter extension point from pinned source | Static inspection of the SIWC provider module confirms LlmAdapter + llm.registerAdapter lifecycle and DSH tool mapping through OpenAI Responses function_call events. This is an architecture reference only; SIWC remains inactive and its plan-use route is not used. Official Android consumer request still has no external tools schema/event contract, so tool parity is unproven. Detailed source refs appended to the ChatGPT audit and progress docs. No runtime source changes. |
