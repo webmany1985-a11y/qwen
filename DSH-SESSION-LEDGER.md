@@ -5025,3 +5025,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:38Z | OAuth redirect policy probe result | Run 49882095050 returned HTTP 400 application/json (160 bytes), no Location, no credentials/cookies, no redirects followed. Body deleted after hash; error code unknown, so no conclusion about redirect/client acceptance. Revised sanitized-error capture required. |
+
+
+| 2026-12-16 20:39Z | Resolved concurrent session-log append conflict | First update to docs/session-log used stale SHA 1d1e5ca87523fa4ff356af0ac3346c475d68178f and returned HTTP 409. Re-fetched latest blob and appended the probe result successfully in commit a390c57b1da436c8158c5cb7058b3c30a5a0321f. |
