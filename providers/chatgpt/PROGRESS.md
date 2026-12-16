@@ -1072,3 +1072,8 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Updated workflow path filter in commit `cc5203cdb06ca398b9d1c39512acd166dd3befb6` so changes to `.github/scripts/chatgpt_apk_redaction.py` trigger the decompile workflow. Corrected run `49795475164` was observed in progress at checkpoint time; job `153413661334` had only just begun checkout. Its result and artifact remain unverified.
 - A separate legacy `chatgpt-apk-export.yml` workflow also triggered on commits and failed; it is not the per-DEX decompile job and is not evidence that the corrected decompile path failed. Investigate only if it blocks evidence retrieval.
 - Next: poll run `49795475164`; verify the corrected script from checked-out commit, confirm redaction self-test and export validation pass, inspect per-DEX priority counts and artifact; then trace source callsites. Do not infer OAuth/inference protocol from raw strings.
+
+
+### Correction to run #5 source count (append-only)
+
+- The per-DEX counts in run `49790003646` sum to **89,554** Java files, not 87,554. The earlier bullet above contained an arithmetic typo; all 11 per-DEX counts in the job log are unchanged.
