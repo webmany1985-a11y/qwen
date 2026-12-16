@@ -92,6 +92,14 @@ Current detailed evidence is maintained in `DSH-CHATGPT-ACTIVE-TASK.md`, `docs/D
 - The prior unauthenticated authorize probe returned `invalid_authorize_request` using a deliberately non-equivalent request; it does not prove client/callback rejection. No credentials were entered.
 - The separate product-delivery mechanism for replacing/substituting the official ChatGPT Android app with DSH remains unspecified in the finalized project docs/context retrieved so far. Do not assume package-name reuse, signing-key reuse, installer behavior, data migration or same-package update. Recover that exact mechanism from the later owner discussion and verify against source before any device/package action.
 
+### Android consumer transport and DSH adapter boundary
+
+- The official Android client defaults to native API base `https://android.chat.openai.com`; OAuth token endpoints remain on `https://auth.openai.com`. Native routes include `/backend-api/models`, `/backend-api/sentinel/chat-requirements`, `/backend-api/conversation` and `/backend-api/f/conversation`. Do not reuse the Codex/web `chatgpt.com` host for this consumer adapter.
+- DSH's hand-declared custom-provider settings support only generic OpenAI Completions, OpenAI Responses and Anthropic Messages profiles; they do not expose consumer session lifecycle, DPoP, Sentinel, custom streaming or native account state. A separate Host-side `LlmAdapter` is the appropriate extension seam (`providerInfo/listModels/resolveModel/prepareCall/stream`, registered through `llm.registerAdapter`).
+- Existing `openai-codex` subscription bridge is Codex, not ChatGPT consumer. Do not relabel it or reuse its endpoint/usage parser as ChatGPT Free evidence. Historical SIWC adapter is inactive; it is only a static reference for the Host adapter event contract.
+- The inspected public Android conversation request builder sends user messages, model, parent, primary-assistant mode, stream and optional DIL settings; it does not send a DSH tool/function schema. Its decoder suppresses tool-role and internal recipient-directed assistant messages rather than emitting generic external tool-call events. Native DSH tool-call parity is therefore unproven, not a hard blocker.
+- Owner-approved candidate: bounded DSH-controlled orchestration (prompt/parse/dispatch/follow-up) through the existing shared Host tool registry. Never execute arbitrary model text or unregistered tool names; validate schemas/permissions, preserve canonical history and tool-result provenance, and test role/history fidelity with mock-only tests before enabling. Do not report this as native model function calling. Patch 0117's current capability model lacks a native-versus-orchestrated mode; extend it if orchestration is adopted.
+
 ## 6. Required execution order — current checkpoint
 
 1. Verify current repository, branch, HEAD and latest ledger entry before each work phase.
