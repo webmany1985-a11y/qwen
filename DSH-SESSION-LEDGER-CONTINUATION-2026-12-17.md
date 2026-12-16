@@ -119,3 +119,26 @@ JADX auto statuses: `aos` and `zom0` exit0; `kco`, `kgu`, `bo8` exit3 but each e
 Next implementation-level export: workflow commit `f7e6c343ddb465a7e42f00c0d5ef482a03667ba5`; run `49910948996`; job `153823?` (job ID not yet re-read at the time of this note). It targets serializer implementations `zns` and `yom0`, plus auto/fallback variants of `kco`, `kgu`, `bo8`. At last poll checkout was in progress; no artifact yet.
 
 Conversation API export #26 remains active: run `49908886244`, job `153816261412`; class export step in progress, no artifact. Job-log retrieval returned Azure `BlobNotFound` while active; no conclusion about workflow failure.
+
+
+## 2026-12-16T21:39Z — conversation API export #26 completed and artifact validated
+
+Evidence repo workflow commit: `251fcefbd40c7208e4ba5aa6eb22458a8f8e70e1`.
+Run: `49908886244`; job: `153816261412`; conclusion: SUCCESS.
+Artifact: `17050503324`, 36,271 bytes; GitHub digest `sha256:3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`. Downloaded archive SHA matched and ZIP integrity passed. Base APK expected/actual SHA matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. All 14 source hashes matched. Redaction self-test 6/6; 32 text files redacted; independent JWT/Bearer/token-literal scan returned 0 hits.
+
+Auto-mode statuses: `cpu, vav, qx9, v771, p4c0` exit3 but emitted source; `gwa1, mou, uou, vou, q771, p771, yes0, drt0, abb` exit0.
+
+Source-confirmed architecture:
+- `vav.j(cke1)` recognizes only HTTPS/443 requests to `android.chat.openai.com` whose path starts with `/backend-api` or `/backend-anon`. This is a route/host filter, not an endpoint list.
+- `cpu` is the Conversation API wrapper constructed with `vav`. qgu callsites: `qgu.c → cpu.c`, `qgu.j → cpu.m`, `qgu.k → cpu.n`.
+- Direct request builder chains: `cpu.c` constructs `abb` and uses `qao` + `m9v`; `cpu.m` uses `we1` + `jw`; `cpu.n` uses `dv90` + `h6` + `av`. Their concrete URL/body mappings are pending Run #29 export.
+- `v771` is a typed-request registry: `c` registers and invokes a `p771` request with a callback; `a(q771)` cancels one matching in-flight request; `b()` cancels all registered requests. These are client-side task cancellations; no server-side cancellation endpoint is proven.
+- `qx9` is the generic HTTP request executor. Its `l/m` paths handle `CancellationException` and request cleanup. This is again local request cancellation, not evidence of a remote cancel API.
+- `q771` pairs a response/type serializer descriptor with a request object. `p4c0` is HistoryRepository and uses the same CPU/cache/state layer. `drt0` is a stateful operation object; exact semantics are still under review.
+
+Next runs:
+- Run #28 `49910948996`, job `153823703406`, commit `f7e6c343ddb465a7e42f00c0d5ef482a03667ba5`: `zns/yom0` serializer implementations and fallback decompilation for `kco/kgu/bo8`; still in progress at last poll.
+- Run #29 `49911778723`, job `153826652670`, commit `6c953063f122e93ccb67f26756fd89fc09f296e1`: auto exports of `p5k1/qao/m9v/we1/jw/dv90/h6/av` and auto+fallback for `cpu/vav/qx9/v771/p4c0`; in progress at last poll.
+
+The job-log retrieval 404s recorded earlier were transient Azure `BlobNotFound` while a job was active; Run #26 later completed and uploaded its artifact successfully. No live consumer login/generation or DSH source/runtime/device/account changes.
