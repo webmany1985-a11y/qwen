@@ -164,3 +164,19 @@ The earlier connector fetch_file 404s were caused by guessed paths, not a missin
 Run #29 `49911778723` / job `153826652670` in evidence repo remains in progress at last poll, exporting request executors/builders and fallback versions of `cpu/vav/qx9/v771/p4c0`. Do not launch overlapping exports. Next: poll #29, download/verify artifact, trace concrete HTTP paths/method/body/response from `qao/m9v/we1/jw/dv90/h6/av`; then update gap matrix and compare to Valdi bundle evidence.
 
 No DSH provider source/runtime/device/account/settings changes. No ChatGPT login, Free entitlement check, live generation, streaming or quota test.
+
+
+## 2026-12-16T21:46Z — pinned upstream DSH source baseline located and inspected
+
+The complete recursive Git tree for upstream `ccch1mneyyy/dsh-go` at pinned commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` was retrieved successfully (11,424 entries, not truncated). This resolves the earlier path-discovery gap: those paths are not in qwen's patch/evidence repo, but do exist in the upstream baseline.
+
+Read-only source inspection confirmed:
+- `app/lib/secrets/secure_storage.dart`: Android/default path uses `flutter_secure_storage`; OHOS has its own HUKS channel. Explicit recover requires confirmation.
+- `app/lib/state/provider_keys.dart`: custom-provider API keys are held in a separate vault under provider_key_<id> and healed into the engine credential store only for local engine routes.
+- `app/lib/state/provider_backend.dart` and `packages/dsh_client/lib/src/providers_api.dart`: DSH already has an ordinary-chat custom provider seam (route config, model specs, credential refs, discover models), but this is an API-key/OpenAI-compatible route, not a ChatGPT consumer grant/session adapter.
+- `app/assets/engine/auth/index.mjs` exposes appAuth list/usage/begin/poll/answer/cancel/signOut; `bridge.mjs` registers current OpenAI provider as `openai-codex`. That is not a consumer ChatGPT Free adapter. The current built-in subscription flow stores pi-ai grants via the engine credentials service; refresh remains pi-ai-owned.
+- `app/android/app/src/main/AndroidManifest.xml` reviewed as part of the Android integration seam; no source changes made.
+
+The qwen branch HEAD at checkpoint verification is `9850a4520f463c253b78b035667c2a673459cb1d`. Compared with prior project HEAD `790d21c43ad29bc321f84610247a403b5d9267e1`, changes are documentation only: ACTIVE-TASK, new append-only continuation ledger, gap matrix, APK audit log, provider progress. Combined status has no statuses and no push workflow runs for this docs-only HEAD. The qwen branch ref was read back and matched the commit. No source, build, device, account or settings changes.
+
+Run #29 `49911778723` / job `153826652670` remained in progress at last poll, exporting native request builders/executors. Next action is to poll that run, validate the artifact and map request URL/body/response. No live ChatGPT Free authentication, quota test or generation has been performed.
