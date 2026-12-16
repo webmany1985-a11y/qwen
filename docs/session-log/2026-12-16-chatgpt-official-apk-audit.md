@@ -108,3 +108,31 @@ Evidence repository: webmany1985-a11y/telefon-kanal, main.
 - classes7/defpackage/u7y.java contains a separate request to wham/rate-limit-reset-credits/consume with a typed request body. This appears to be a rate-limit-reset-credit action, not proof of the normal message usage endpoint or remaining quota.
 - classes2/defpackage/w4k0.java and classes4/defpackage/vmd.java contain conversation/prepare and conversation path allowlists for cookie/route handling. They do not establish the main inference request callsite.
 - Source hashes: yrp.java 19c2b59b48dc600c85ea1966d22576af5716b773c56364ed28f6b525c3e45bf7; u7y.java 0bf70bff50f51c2cb7d3d94d851f46d49da1c1058053438ce83be1d5f308b0a6.
+
+
+## 2026-12-16 — Manifest/signing artifact independently inspected; run #7 exporter failure diagnosed
+
+### Manifest and signer evidence (run #2)
+
+Downloaded and inspected evidence artifact from manifest workflow run 49806690548, artifact ID 17003318679 (chatgpt-manifest-audit.zip, 47,604 bytes).
+
+- base-verification.txt confirms expected and actual base APK SHA-256 both equal 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0.
+- badging.txt: package com.openai.chatgpt, version 1.2026.342, versionCode 2634224, minSdk 32, targetSdk 37.
+- WebRedirectActivity is exported and has a VIEW/DEFAULT/BROWSABLE intent filter with scheme com.openai.chatgpt, hosts auth0.openai.com, auth0-dev.openai.com, auth.openai.com, auth.api.openai.org, and pathPrefix /android/com.openai.chatgpt/callback. Combined URI form for the primary host is com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback. This exactly matches the package-derived callback pattern found in z68.java.
+- A distinct app-link filter registers scheme com.openai.chat, host auth, paths /logout, /ext_callback, /email_verification; separate Codex deep link is com.openai.chat://codex/open. Do not conflate this with the OAuth callback.
+- Base APK and all three supplied splits (arm64_v8a, ru, xhdpi) pass apksigner verify with v3 signature. All four report the same signer certificate SHA-256 b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c. SourceStamp also verifies. The cert fingerprint is not the Android App Links fingerprint.
+- The previous message's callback summary is supported by the actual manifest artifact. It is now reconciled with the OAuth constructor rather than merely inferred from DEX strings.
+
+### Run #7 exact exporter failure and repair
+
+- Expanded per-DEX run #7 49803958202, job 153443036248, completed FAILURE. APK assembly/hash/ZIP validation, extraction of all 11 DEX, Java/JADX setup and per-DEX JADX completed. Export step failed at .github/scripts/chatgpt_apk_source_export.py:147:
+  ValueError: not enough values to unpack (expected 3, got 2).
+- Root cause: dependency keys were stored as (dex_name, relative_path) pairs but unpacked as three values. This is a confirmed Python logic defect, not APK corruption, authentication, entitlement or JADX setup.
+- Fixed in evidence repository webmany1985-a11y/telefon-kanal commit 1674c0b6db0f46fd54ee0371167adf9020e688da, blob 9b8c7cbf3e5f78026d8eff35f07c7971f050c980. The exporter now retains a key→source-path mapping and retrieves the path using the two-part key.
+- Run #7 uploaded only a 13,126-byte partial artifact (ID 17005483591, digest 12849766555bafafd56bb6e282fe3274eef4677e1d75fa157dc36b565ae6a421) containing DEX inventory, decompilation summary and JADX logs. It did not contain auth-source-index.txt or exported source files. Do not treat run #7 as a successful dependency export.
+- Active rerun #8: 49811473424, job 153469376972, head 1674c0b6db0f46fd54ee0371167adf9020e688da. APK verification, DEX extraction, Java and JADX setup passed; per-DEX decompilation is in progress. A live log fetch at 13:49:07Z returned 404 BlobNotFound; this is only a log retrieval failure, not a workflow failure. Poll job status; do not infer a hang.
+- Legacy full-APK workflow .github/workflows/chatgpt-apk-export.yml is now removed from active workflows and preserved byte-for-byte as archive/workflows/chatgpt-apk-export.yml.disabled (same blob SHA 5f49689f016a398252adcd9ff64e0a7e7c063cd5). Active read-only audits are the per-DEX workflow and manifest/signing workflow. Archive rationale is in archive/workflows/README.md.
+
+### DSH status
+
+No DSH app/provider source was changed. No live ChatGPT Free inference, device installation, account login or phone setting change was performed. DSH provider adapter remains absent; the official-app-to-DSH gap matrix is still pending completion of the expanded source export and targeted callsite review.
