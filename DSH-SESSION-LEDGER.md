@@ -5091,3 +5091,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:58Z | Public ChatGPT package acquisition started | APKPure candidate 1.2026.342/versionCode2634224, reported XAPK SHA256 0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11 and signer SHA1 51a2f260766c9c1a83b7dd5b4572040ac23e4aea; APKMirror 1.2026.328 corroborates signer SHA1/cert SHA256. Read-only workflow commit 4ded9af2b5aa93091e93c8a7c5ba199178eb14e1, run 49888299556 in progress; verify all splits before trusting. |
+
+
+| 2026-12-16 22:5x+03:00 | Attempted to inspect run #22 live logs; logs not yet published | `fetch_workflow_job_logs` for evidence job `153738834868` returned HTTP 404 `BlobNotFound` at 2026-12-16T19:47:43Z while the job's targeted decompilation step remained `in_progress`; no artifact was listed. This is a log-availability limitation during execution, not a workflow/job failure. Continue polling the job/artifact status; do not rerun the same unchanged target set. |
