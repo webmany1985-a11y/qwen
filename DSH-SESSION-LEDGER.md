@@ -4941,3 +4941,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:22Z | Audited exported Android integration surface | WebRedirectActivity is the exported OAuth callback; WebAuthenticationActivity is non-exported and receives the intent internally; no exported account/session provider or credential broker found. No external token-sharing bridge for DSH. |
+
+
+| 2026-12-16 19:30Z | Assessed current official OpenAI OSS SIWC plan-usage docs | Public qwen repo fits OSS client category; dynamic registration/issued client ID and Responses API documented. Quickstart limits plan usage to eligible Plus/Pro; Free not listed. Route is recorded as future alternative only, not activated due owner-approved inactive-route decision and Free target. |
