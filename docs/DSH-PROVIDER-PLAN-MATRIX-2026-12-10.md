@@ -204,3 +204,21 @@ DSH branch dsh-go-russian-integration was at 06248a060fda0f3d91a06b6b62576a94a02
 Investigate a genuine authorized account route. Do not forge package identity/signing/Play Integrity or bypass security/entitlement challenges. Presence of an SDK does not prove a server requirement.
 
 Every new chat starts by opening DSH-CHATGPT-ACTIVE-TASK.md, then checking current HEAD and latest ledger entry. Do not ask the owner to restate the task.
+
+---
+
+## Superseding ChatGPT status — official Android account route (2026-12-16)
+
+This section supersedes older ChatGPT/SIWC and Anonymous status as the current active engineering route. Those earlier conclusions remain historical evidence and must not be generalized to the selected official-app account route.
+
+| Provider | Plan | Current route evidence | DSH status |
+|---|---|---|---|
+| ChatGPT | Free | Official Android APK static audit confirms OAuth/PKCE/token and account-session structures; exact OAuth client config, credential backend, main inference request and quota attribution remain unresolved. | Research in progress; no official consumer-account adapter or live prompt. |
+| ChatGPT | Go | Not separately traced in the APK evidence; do not infer from Plus/Pro. | Not established. |
+| ChatGPT | Plus | Same app route is under investigation; plan entitlement and real DSH inference not tested. | Not established. |
+| ChatGPT | Pro | Same app route is under investigation; plan entitlement and real DSH inference not tested. | Not established. |
+| ChatGPT | Business / Enterprise | Not tested; don't infer from personal account evidence. | Not established. |
+
+Confirmed client-side observations so far: authorization-code flow with PKCE/state/nonce, package-derived callback and conditional app_hash, OAuth token exchange and ID-token claim validation, Auth0/DPoP credential structures, two Play Integrity-related paths, redirect header sanitation and SSE→WebSocket handoff metadata. A wham/usage callsite exists, but its response schema and relation to consumer-plan quota remain unresolved. None of these facts alone proves that an external client is entitled to call the same inference service or that server-side app/attestation checks are absent.
+
+Current audit state: run #7 failed in the local source exporter after successful multidex decompilation; run #8 is executing with the tuple-key bug fixed. See docs/session-log/2026-12-16-chatgpt-official-apk-audit.md and the append-only ledger for exact run IDs and hashes.
