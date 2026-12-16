@@ -4977,3 +4977,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:12Z | Non-interactive OAuth redirect-policy probe attempted | Prepared authorization-code/PKCE URL with official public client ID and independent loopback redirect; web opener marked auth.openai.com URL inaccessible and container.download rejected the exact URL. No server response/redirect validation obtained; no credentials entered. Tooling limitation only, not server rejection. |
+
+
+| 2026-12-16 20:18Z | Corrected quota endpoint method attribution | Earlier GET/POST labels withdrawn: yrp/u7y both call vjc0.b(...,23), installing hb0(22) callback; hb0 absent from bounded export and may override rjc0 default GET. Reset-credit body is a two-string yle1 DTO; final methods unresolved. |
