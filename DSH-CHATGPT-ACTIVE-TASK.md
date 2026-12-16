@@ -808,3 +808,12 @@ Cross-checked native DEX source: `p68` exact OAuth token URL; `t9h` public app v
 - Integrity boundary: JS fallback proceeds only when no turnstile/proof-of-work/`so` challenge is required; otherwise it explicitly fails without a first-party provider. The bundled native DeviceIntegrityService rejects package names other than `com.openai.chatgpt.internal`; the public manifest is `com.openai.chatgpt`. Do not reuse OpenAI package identity, Play Integrity project or attestation. Whether the public runtime injects a native service instance remains unproven.
 - Run #23 (`49892544896`) remained in progress; run #24 (`49896080851`) remained pending behind it. Asset run #16 is complete. No DSH source/runtime/device/account changes and no live account requests.
 - Next: finish and inspect run #23, let non-overlapping run #24 complete, export remaining integrity serializers separately, close WS/cancel/usage/attestation gaps, then build mock-only Host adapter/tool/storage tests.
+
+## Run-state addendum — 2026-12-16T20:41Z
+
+- DSH HEAD at start of this addendum: `4593e4836aa4bda6ca7f06a9c817690f183f3781`.
+- Asset run #16 `49898494157` remains successful; public APK manifest and Valdi protocol evidence are recorded above.
+- Run #23 `49892544896` remains in progress; run #24 `49896080851` remains pending behind it.
+- DEX `r50` confirms shared injection of `User-Agent` and `OAI-Package-Name` from app config. Public package/version are embedded in `t651`; the runtime package-header constructor value itself is not traced. DSH must use its own truthful identity.
+- Retried run #23 log retrieval at 20:41:40Z; it again returned Azure `BlobNotFound` while the job remained in progress. No conclusion about the decompilation step or workflow health.
+- No DSH source/device/account changes or live requests. Next: wait for run #23 to finish, inspect artifact, then allow run #24 to execute; continue remaining integrity classes and mock-only adapter work afterward.
