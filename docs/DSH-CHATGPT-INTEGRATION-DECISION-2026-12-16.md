@@ -68,36 +68,40 @@ These are historical research/experiments, not current implementation routes. Do
 
 Historical documents are not deleted or rewritten. Their old active instructions are superseded by this decision and by `DSH-CHATGPT-ACTIVE-TASK.md`.
 
-## 5. Confirmed facts vs unresolved research
+## 5. Current evidence status — 2026-12-16 22:5x+03:00
 
-Current APK audit checkpoint: `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md`.
+Current detailed evidence is maintained in `DSH-CHATGPT-ACTIVE-TASK.md`, `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md`, `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md` and the append-only `DSH-SESSION-LEDGER.md`. This section is a concise status summary; later ledger evidence supersedes older historical checkpoint text.
 
-Confirmed in that checkpoint:
-- Official package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`.
-- Manifest contains `chatgpt:` and `com.openai.chat://auth` callback paths; callback dispatch is not fully traced.
-- Authorization URLs and scope strings were found in `ib8.java`; exact OAuth client ID and callsite are unresolved.
-- Auth serializers expose client/session/token-related fields.
-- Play Integrity classes and payload category strings were found, but server enforcement and endpoint binding are not proven.
-- JADX coverage was about 35% (21,856 / 60,940 classes) with 110 errors; full multidex analysis is incomplete.
-- Raw APK/DEX are not currently in the analysis workspace according to the checkpoint; restore/retrieve read-only and revalidate the recorded APK hash before relying on it.
+### Confirmed from the official APK/source exports
 
-Not yet established: complete DEX inventory/decompilation; exact client ID; full OAuth/PKCE/callback/token flow; secure credential storage and refresh lifecycle; actual inference endpoint/payload; streaming/cancellation; quota attribution; exact attestation enforcement; complete DSH gap matrix.
+- Base APK SHA-256: `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 11 DEX; package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`.
+- Per-DEX run #15 emitted 89,554 Java source outputs. Nine of eleven DEX had JADX exit 3 with 2,536 reported errors; two exited cleanly. The selected priority export has 6,247 indexed sources and 6,247/6,247 hashes matched. Run #21 exported 17 targeted classes and a successful callgraph. This is broad but imperfect static evidence, not a clean decompile of every class.
+- Public Android OAuth client ID: `app_xwBKzt04752TTSfXnki17hmB`; package-derived callback template `{packageName}://auth.openai.com/android/{packageName}/callback`, resolving for the audited package to `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`. The client ID is public, not a secret. Authorization builder confirms code + PKCE S256, state/nonce/verifier, audience, scopes and conditional app_hash. Server acceptance remains unproven.
+- Token serializers: authorization-code (`clientId/code/codeVerifier/redirectUri` + optional authSessionLoggingId), refresh (`clientId/refreshToken`) and revoke (`clientId/token`).
+- DPoP uses an EC P-256 keypair in AndroidKeyStore, `SHA256withECDSA`, JWK + request claims and a DPoP header. Refresh retry can correct a bounded clock offset from HTTP `Date` for classified errors. The 32-byte Base64URL lookup-key nonce is a separate app-level operation; do not conflate it with standard HTTP DPoP-Nonce.
+- Native first-party onboarding uses `/api/first_party_authorize/next` and a staged login/signup/MFA/passkey/workspace state machine. Its exact request DTO/body and challenge transitions remain pending.
+- Usage is fetched by `GET /backend-api/wham/usage` with `OAI-App-Brand: chatgpt`; response is decoded as `soe1` and cached, but serializer semantics/UI mapping are missing. Reset-credit consume is `POST /backend-api/wham/rate-limit-reset-credits/consume` with `redeemRequestId` and nullable `creditId`; Free eligibility/quota attribution remains unproven.
+- Play Integrity includes separate conversation-integrity, request-level Sentinel payload and device-integrity flows. Client presence does not prove server enforcement for a given endpoint.
 
-Do not turn an unresolved item into a fact or a hypothesis into a root cause.
+### Unresolved / not yet demonstrated
 
-## 6. Required execution order
+- No live consumer login/token exchange, ChatGPT Free plan attribution, model list, prompt generation, streaming, cancellation or quota attribution has been verified.
+- Missing static evidence includes first-party DTO/body, usage-response serializer/field semantics, complete lookup-key nonce caller/transport, remaining DPoP helpers, complete integrity callsite/payload mapping and conversation inference request/response/stream/cancel schema.
+- DSH has a verified credential-storage design gap: Host `credentials-local` writes OAuth grants to app-private `$DSH_HOME/.credentials.yaml` (mode 0600, not application-level encryption). The custom API-key secure vault does not protect generic OAuth grants. Design a provider-specific secure backend/native Keystore-backed service before storing a ChatGPT refresh token.
+- The prior unauthenticated authorize probe returned `invalid_authorize_request` using a deliberately non-equivalent request; it does not prove client/callback rejection. No credentials were entered.
+- The separate product-delivery mechanism for replacing/substituting the official ChatGPT Android app with DSH remains unspecified in the finalized project docs/context retrieved so far. Do not assume package-name reuse, signing-key reuse, installer behavior, data migration or same-package update. Recover that exact mechanism from the later owner discussion and verify against source before any device/package action.
 
-1. Read this decision, active task, product concept, latest audit and ledger.
-2. Verify repository, branch, current HEAD and working state; check the newest ledger entry before acting.
-3. Restore the official APK and splits read-only; verify SHA-256/signature; enumerate all DEX.
-4. Complete APK/auth/session/network research with evidence and explicit coverage/errors.
-5. Build the official-app-to-DSH gap matrix and identify reusable DSH components.
-6. Implement the selected account-based route in the ordinary DSH chat while preserving the multi-provider architecture.
-7. If route A is concretely blocked or incomplete, investigate route B from observed evidence; do not jump to spoofing or assume identity can be copied.
-8. Test account/plan identity, models, real consumer prompt, streaming, cancellation, continuity, refresh/expiry/logout, quota attribution, Android runtime and regression CI as applicable.
-9. Update the active task, roadmap and append-only ledger. Do not declare complete without end-to-end evidence.
+## 6. Required execution order — current checkpoint
 
-No app installation, uninstallation, data deletion, credential access, or phone/account/region/network/time/VPN/settings changes without the owner's explicit instruction.
+1. Verify current repository, branch, HEAD and latest ledger entry before each work phase.
+2. Finish evidence workflow run `49887375620` in `webmany1985-a11y/telefon-kanal`; verify APK hash, targeted source hashes, callgraph, redaction and per-class decompilation exits.
+3. Export any remaining missing first-party DTO, usage serializer and Play Integrity payload/callsite classes only where the current evidence still has gaps. Do not repeat already verified source exports.
+4. Close the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with class/method/serializer evidence; distinguish client behavior from server-side enforcement.
+5. Complete the Official App → DSH gap matrix, including secure credential persistence and the legitimate boundary for app identity/integrity. Separately recover the owner-approved Android app-substitution mechanism; do not guess it from package/signature conventions.
+6. Build mock-only protocol/adapter tests and secure-storage tests. Do not make live authorize probes or attempt package/signature/app-hash impersonation.
+7. Only after static gaps are closed or individually classified as concrete blockers, implement a separate ChatGPT consumer adapter in the ordinary DSH chat while preserving the universal multi-provider architecture.
+8. Verify real account/plan, models, generation, streaming, cancellation, continuity, refresh/expiry/logout and quota attribution. Run unit/integration/regression CI and packaged Android checks as applicable; state exact source SHA and run IDs.
+9. No app installation, uninstallation, data deletion, credential access, or phone/account/region/network/time/VPN/settings changes without the owner's explicit instruction.
 
 ## 7. Recovery instruction
 
