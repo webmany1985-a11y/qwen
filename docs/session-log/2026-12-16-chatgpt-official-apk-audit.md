@@ -27,3 +27,76 @@ DEX count/content; exact client ID; complete OAuth/PKCE/callback/token exchange;
 
 ## Next
 Reassemble/retrieve base.apk and splits read-only; verify SHA/signature; enumerate every DEX; disassemble/decompile per DEX; map auth/token/session and chat network callsites. Then build DSH gap matrix. No provider source changes until that audit and comparison are complete.
+
+## Superseding per-DEX source review — run #6 completed, expanded run #7 pending
+
+Evidence repository: webmany1985-a11y/telefon-kanal, main.
+
+### Run #6 artifact provenance and validation
+
+- Workflow run 49795475164 (#6), job 153413661334, source commit cc5203cdb06ca398b9d1c39512acd166dd3befb6: SUCCESS.
+- Artifact ID 17000352607, name chatgpt-per-dex-audit-cc5203cdb06ca398b9d1c39512acd166dd3befb6.
+- Downloaded artifact: 4,250,846 bytes; SHA-256 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267.
+- Base APK SHA-256 revalidated as 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; ZIP integrity passed; 11 DEX extracted.
+- JADX 1.5.7 generated 89,554 Java files across 11 DEX. Per-DEX counts: classes 8,726; classes2 8,598; classes3 7,968; classes4 8,619; classes5 11,938; classes6 10,548; classes7 10,906; classes8 11,185; classes9 8,570; classes10 2,345; classes11 151. First nine DEX returned nonzero exit codes (classes3 exit 1, the other eight exit 3) while still emitting source; classes10/11 exited 0. Treat the result as broad but imperfect decompilation, not complete method recovery.
+- Priority export contains 2,760 Java sources: 109 high-priority matches plus 2,651 selected medium-priority matches (up to 250 per DEX). This is a bounded source subset, not the complete 89,554-file tree.
+- Every one of the 2,760 source hashes in auth-source-index.txt matched the extracted file; zero mismatches.
+- Redaction self-test passed all six cases. The workflow redacted 92,330 text files before artifact upload. The artifact contains 2,776 files. A separate scan of the exported artifact found zero JWT-like values, long Bearer values, or obvious access/refresh-token assignments; this is a pattern scan, not a proof that every possible secret form is absent.
+- The previous checkpoint statement that run #6 was still in progress is superseded by this result.
+
+### Confirmed source findings from the corrected priority export
+
+1. OAuth authorization configuration and request construction:
+   - ib8.java contains the primary authorize URL https://auth.openai.com/api/accounts/authorize, a second auth.api.openai.org URL string, and scopes openid, email, profile, offline_access, model.request, model.read, organization.read and organization.write.
+   - z68.java constructs ib8 using t9h.e as the client_id source and creates a package-derived callback URI in the form {packageName}://auth.openai.com/android/{packageName}/callback. The t9h class itself was not in the run #6 export, so the exact client ID remains unresolved.
+   - zsq0.java builds an authorization-code request with client_id, redirect_uri, response_type=code, S256 code challenge, random state and nonce, audience https://api.openai.com/v1, scopes, app-version/locale/device metadata and optional workspace/reauth fields. When its app-hash option is enabled, app_hash is derived from the installed package name and signing certificate. This proves the client sends package/signing-derived identity metadata conditionally; it does not prove server enforcement.
+   - WebAuthenticationActivity and WebRedirectActivity implement browser/custom-tab launch and redirect handling. WebAuthenticationActivity checks returned state and the configured redirect URI and maps cancellation/authentication errors. The manifest checkpoint separately records com.openai.chat://auth paths; the relationship between that manifest route and the package-derived callback above still needs reconciliation.
+
+2. Token exchange and ID-token validation:
+   - vdp0.java sends a TokenExchange request to oauth/token through a request serializer and then validates the returned account/session.
+   - The flow checks ID-token nonce and requires the account ID to match the initiating/current account before storing the login.
+   - v6j1.java validates issuer https://auth.openai.com, subject, audience, authorized party when applicable, expiration and issued-at.
+   - The exact token request serializer/body and the underlying network client were not included in the run #6 subset; these are targeted for run #7.
+
+3. Credential and DPoP handling:
+   - ci8.java identifies itself as AuthStorage and coordinates per-account credential records.
+   - di8.java names the stored Auth0 fields: access token, ID token, refresh token, token type, scope, expiry/cache timestamps, user ID, key-pair alias, auth-session logging ID and client ID. It also tracks pending credential deletion and workspace tokens.
+   - ci8.java recognizes DPoP token type/key aliases and resolves a stored signing-key alias through a separate key provider. This establishes DPoP-aware credential handling, but not the complete encrypted-storage implementation or refresh/revoke/logout state machine.
+   - z5j1.java is an Auth0WebLogin coordinator and maps Play Integrity failures, missing credentials and DPoP signing-key failures into auth errors.
+
+4. Distinct integrity mechanisms:
+   - com.openai.integrity.impl.g is a Play Integrity Standard API token generator.
+   - dgt.java is ConversationIntegrityTokenGenerator. It serializes a kk11 parameter object, hashes the serialized representation, asks the Play Integrity generator for a token, and caches/validates/refreshes the result. The exact inference request or endpoint that consumes this token is not yet proven.
+   - com.openai.valdi.integrity.b implements DeviceIntegrityService. It obtains a genuine Standard Integrity token, POSTs it to /backend-api/playintegrity, then requests /backend-api/sentinel/chat-requirements, and processes the returned _playintegrity cookie. The requests include bearer/account/device/client metadata and the app's internal package identifier. This is a concrete client callsite; it is not permission or evidence to fabricate an integrity token.
+   - vmd.java restricts device-integrity requests to trusted first-party HTTPS origins and constrains _playintegrity cookie domain/path. It also hashes account ID, device ID, optional conversation ID and parent-message ID into a request-context digest. These are client-side binding rules; server-side enforcement still needs independent evidence.
+
+5. Redirect and streaming behavior:
+   - x9e.java removes OAI-client-session before redirect processing and only re-adds it for selected internal redirects. It marks internally managed redirects and strips ChatGPT-Account-ID / ChatGPT-Residency-Region on redirects not accepted by the internal redirect policy.
+   - com.openai.feature.conversations.impl.conversation.stream.a parses handoff metadata including resume_sse_endpoint and subscribe_ws_topic and raises StreamHandoffException to signal a handoff away from the initial SSE stream. The actual resume URL, WebSocket protocol, event schema, cancellation and reconnection behavior are not yet traced.
+   - vmd.java and w4k0.java contain conversation/sentinel path allowlists, not proof of the main message-send callsite. DEX strings alone do not establish an inference route or request schema.
+
+### Key source hashes (redacted source text)
+
+- classes/defpackage/ib8.java — cc6f92077df0c507b2203946019860ced44fe98a0748a7ad0659a0743d932151
+- classes4/defpackage/z68.java — 705a6a3f35e6268d8013841d30835bc096e0e84c204ca760c7e513866e5f3244
+- classes/defpackage/zsq0.java — 7a97d275d5607c99b8da531b68f224c2047fc722f278acbe903424ad4f19a30f
+- classes7/defpackage/vdp0.java — 45e6cf3f72493a52fbec7d7850d3921789bd3cc684fbc6be6b3fa21a9160c41d
+- classes/defpackage/v6j1.java — 98ae93033c76b4dec546e11875d8426001e24c64201d5f2de077390993f188cd
+- classes/defpackage/ci8.java — becde106072ba46bb101eefe94cbfaf78328682f73cba021db9c63a1791b0e46
+- classes/defpackage/di8.java — ae7ac1a9490ad3ef64119e61d75d9aa3b461f72d71adc4ea5a3177706a2e7da6
+- classes2/com/openai/integrity/impl/g.java — 7308cbdda0a2868518c4fe5ddcf8e54909bb851e659e70992a606f50c1834367
+- classes/defpackage/dgt.java — f904bee53c91a0c975bdadc4c39cb4ecead578dc633594f63ac2c9a28f88b701
+- classes8/com/openai/valdi/integrity/b.java — c5afe95699196f0e999c476ee1f1047dbb7d6f33316a76fb662c12dcaab6e5aa
+- classes4/defpackage/vmd.java — 85e289037e70a552f7b77325ddcd65f5f423c59476b6aaa176fe6adabebf300b
+- classes/defpackage/x9e.java — d34268cbba8532392b17e6d15f489c6d22affea9511d98f01803ea315e58c3d3
+- classes5/com/openai/feature/conversations/impl/conversation/stream/a.java — ab3e8ddf74a1c684a0b2f1cb819ceaa59329bf4bd102af9c6071838977535365
+
+### DSH comparison and next work
+
+- DSH remains at the same provider seam previously audited: one DSH-owned conversation, session-scoped model switching, shared Tool Gateway and provider/account boundaries. No official ChatGPT consumer adapter exists in providers/chatgpt yet; the folder is documentation only.
+- Existing Codex subscription route is not ChatGPT Free. Existing Anonymous and SIWC code remains historical and excluded from this task.
+- No DSH application/provider source was changed in this audit. DSH branch at the start of this review was 6a1f4e8d322bc0e570e7a2ab56ba8af0be3263fb. The two commits since the prior source-seam checkpoint changed only DSH-SESSION-LEDGER.md and providers/chatgpt/PROGRESS.md. The latest DSH CI success is run 49670323912 on older SHA 06248a060fda0f3d91a06b6b62576a94a02236c2; it does not validate current HEAD. Current HEAD has no combined status checks.
+- Next export run #7 was started with a dependency-aware exporter. Evidence-repo commits: exporter script fddbc0b1beee6d684e695e177dff4a4e624cebca; workflow update 29ae22bcb0faf557d2dcfa33cf263e40bb3a88c1. Run 49803958202 / job 153443036248 was in progress at last poll, still on per-DEX JADX. It is intended to include t9h, bg8, xep0, md8, py2, t651, pdd0, kk11 and relevant com.openai auth/network/conversation packages.
+- The legacy full-APK export workflow had a malformed DEX inventory block with an upload step spliced into a shell block. Its automatic push trigger was disabled and the DEX inventory command repaired in evidence-repo commits 724f2bf6ad58f1ac68f279c43b044caa35d9f2ba, b1b369f89804edc9c6ecfcfbeedf1662f78e6100 and 1579b31199d23dfc4a4397cc9263c5326b15b288. It is now manual-only; the per-DEX workflow is the active audit.
+- Two legacy export workflow push runs (#30 and #31) failed with no job records exposed. The malformed workflow was confirmed by read-back; do not claim a more specific runner failure cause without logs.
+- Next: inspect run #7 artifact and trace the missing client-ID config, token request serializer/network client, credential backend/DPoP key provider, conversation request construction, integrity-token transport, stream handoff/cancel, account entitlement/model catalog and quota. Build the evidence-backed Official App → DSH gap matrix before implementing the provider adapter.
