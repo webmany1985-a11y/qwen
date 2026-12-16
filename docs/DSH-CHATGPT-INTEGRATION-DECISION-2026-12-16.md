@@ -1,0 +1,114 @@
+# DSH — ChatGPT integration decision and recovery entry
+
+**Status:** OWNER-APPROVED WORKING DIRECTION  
+**Decision date:** 2026-12-16  
+**Repository:** `webmany1985-a11y/qwen`  
+**Branch:** `dsh-go-russian-integration`
+
+> **OPEN THIS FILE FIRST for ChatGPT integration.** Then open `DSH-CHATGPT-ACTIVE-TASK.md`, `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md`, the latest APK audit checkpoint and the last entry in `DSH-SESSION-LEDGER.md`. Do not start from historical SIWC, Anonymous or browser-login notes.
+
+## 1. Product and architecture boundary
+
+DSH remains a universal multi-provider AI workspace, not a ChatGPT clone and not a single-provider app. It is the user's primary app replacing the official ChatGPT Android app in the intended delivery experience, while preserving the complete DSH product concept:
+
+- One DSH-owned persistent conversation and complete canonical history.
+- Switch ChatGPT, Gemini, Qwen Chat, Claude, DeepSeek and future providers/models/accounts inside the same conversation.
+- Multiple accounts per provider where the actual integration route supports them.
+- Independent provider adapters; provider-specific auth, credentials, entitlements, model catalogs, quotas and protocols remain separate.
+- Shared Conversation Manager, Model Selector, Account Manager, Context Manager, DSH Tool Gateway, streaming/cancellation/diagnostics and per-execution provenance.
+- Context handoff, attachments and tool results are passed only to the extent each provider supports them; preserve original history and disclose truncation/unsupported content.
+- Cross-model comparison, review and handoff must preserve which provider/model/account produced each result.
+- ChatGPT is the first active provider task, not the architecture that dictates or replaces the multi-provider design. Do not start another provider before ChatGPT reaches a clear result or documented blocker.
+
+Canonical product concept: `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md` and `docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md`.
+
+## 2. ChatGPT integration route A — primary: research and reuse mechanisms
+
+The primary path is to study the installed official ChatGPT Android application as a technical reference, establish its actual account/auth/session/network lifecycle, then implement the reusable mechanisms in DSH's own ChatGPT provider adapter and ordinary chat runtime.
+
+Research and map, with source/class/method evidence:
+
+1. APK identity, manifest, exported components, deep links, network configuration, DEX inventory and native boundaries.
+2. OAuth/client registration and exact client identity, authorize parameters, scopes, PKCE/state/nonce, callback dispatch and token exchange.
+3. Credential storage, account identity, plan/entitlement, refresh, expiry, revoke, logout and process-restart recovery.
+4. Model catalog, account-specific availability, consumer inference route and request schema.
+5. Streaming protocol, continuation/history, cancellation, attachments, tool calls, errors, usage and quota attribution.
+6. Play Integrity / app attestation references and any server-side enforcement, proving the exact callsite and endpoint binding rather than inferring enforcement from SDK presence.
+7. A DSH gap matrix: official behavior → existing DSH equivalent → missing behavior → reusable design/code → tests/evidence.
+
+Goal: DSH independently authenticates the user's real ChatGPT account and uses the actual account's consumer entitlement/quota in the ordinary DSH chat. Login alone is not success. Confirm account/plan, models, real prompt, streaming, cancellation, conversation continuity, refresh/expiry/logout and quota attribution.
+
+Use official-app architecture as a reference, but keep DSH's own application architecture and provider boundary. Do not turn DSH into a one-provider fork.
+
+## 3. ChatGPT integration route B — reserved fallback: client compatibility investigation
+
+If route A cannot provide complete functionality, investigate whether the missing capability is caused by client-specific protocol or app-recognition requirements. This fallback may study and implement legitimate protocol/client compatibility needed for DSH to communicate with the same ChatGPT consumer service.
+
+Evidence to collect before deciding:
+- Which request headers, client/version/device metadata, request ordering and protocol details the official app actually sends.
+- Which of those are informational versus authenticated/cryptographically bound.
+- Whether server behavior differs by account entitlement, client registration, app identity or integrity attestation.
+- Exact response/error evidence and the endpoint/callsite that triggers each check.
+- Whether an official enrollment, authorization or supported compatibility mechanism exists.
+
+This is a **fallback investigation**, not the default implementation and not permission to assume that changing package name or User-Agent makes DSH an official client. Do not claim that a copied header, package string or version value reproduces official identity. Do not forge signatures, impersonate another app's cryptographic identity, fabricate Play Integrity/attestation assertions, replay another app's credentials, or bypass CAPTCHA/Turnstile/Sentinel/PoW/login/entitlement/security gates. If a cryptographic or server-side trust check is required, record the exact blocker and investigate legitimate authorization/enrollment or other technically valid alternatives.
+
+Route B must remain inside DSH's independent provider adapter and preserve the same account/plan/quota verification criteria as route A.
+
+## 4. Explicitly excluded as active ChatGPT solutions
+
+These are historical research/experiments, not current implementation routes. Do not revive them merely because an old plan or log appears first in search results:
+
+- **SIWC / Dynamic Client Registration / browser OAuth as the active solution:** superseded. Historical tests and `invalid_grant` diagnostics remain evidence only; do not resume the old flow as the selected route.
+- **ChatGPT Anonymous / guest endpoint / guest WebView:** superseded. Not a substitute for the user's real account, plan entitlement or quota.
+- **Codex / Codex CLI / app-server / Codex quota:** separate product/provider; never a ChatGPT account substitute.
+- **OpenAI developer API key / API billing:** separate billing/product route; not consumer ChatGPT account access.
+- **Generic browser OAuth or session-cookie transfer:** not approved as a new route unless a future evidence-backed owner decision explicitly selects it.
+- **Another provider as a fallback:** does not satisfy the ChatGPT task.
+
+Historical documents are not deleted or rewritten. Their old active instructions are superseded by this decision and by `DSH-CHATGPT-ACTIVE-TASK.md`.
+
+## 5. Confirmed facts vs unresolved research
+
+Current APK audit checkpoint: `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md`.
+
+Confirmed in that checkpoint:
+- Official package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`.
+- Manifest contains `chatgpt:` and `com.openai.chat://auth` callback paths; callback dispatch is not fully traced.
+- Authorization URLs and scope strings were found in `ib8.java`; exact OAuth client ID and callsite are unresolved.
+- Auth serializers expose client/session/token-related fields.
+- Play Integrity classes and payload category strings were found, but server enforcement and endpoint binding are not proven.
+- JADX coverage was about 35% (21,856 / 60,940 classes) with 110 errors; full multidex analysis is incomplete.
+- Raw APK/DEX are not currently in the analysis workspace according to the checkpoint; restore/retrieve read-only and revalidate the recorded APK hash before relying on it.
+
+Not yet established: complete DEX inventory/decompilation; exact client ID; full OAuth/PKCE/callback/token flow; secure credential storage and refresh lifecycle; actual inference endpoint/payload; streaming/cancellation; quota attribution; exact attestation enforcement; complete DSH gap matrix.
+
+Do not turn an unresolved item into a fact or a hypothesis into a root cause.
+
+## 6. Required execution order
+
+1. Read this decision, active task, product concept, latest audit and ledger.
+2. Verify repository, branch, current HEAD and working state; check the newest ledger entry before acting.
+3. Restore the official APK and splits read-only; verify SHA-256/signature; enumerate all DEX.
+4. Complete APK/auth/session/network research with evidence and explicit coverage/errors.
+5. Build the official-app-to-DSH gap matrix and identify reusable DSH components.
+6. Implement the selected account-based route in the ordinary DSH chat while preserving the multi-provider architecture.
+7. If route A is concretely blocked or incomplete, investigate route B from observed evidence; do not jump to spoofing or assume identity can be copied.
+8. Test account/plan identity, models, real consumer prompt, streaming, cancellation, continuity, refresh/expiry/logout, quota attribution, Android runtime and regression CI as applicable.
+9. Update the active task, roadmap and append-only ledger. Do not declare complete without end-to-end evidence.
+
+No app installation, uninstallation, data deletion, credential access, or phone/account/region/network/time/VPN/settings changes without the owner's explicit instruction.
+
+## 7. Recovery instruction
+
+For any new chat, the first message/work step is:
+
+1. Open `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` (this file).
+2. Open `DSH-CHATGPT-ACTIVE-TASK.md`.
+3. Open `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md`.
+4. Read the latest append-only entry at the end of `DSH-SESSION-LEDGER.md`.
+5. Open `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md`.
+6. Verify current branch HEAD and working state.
+7. Continue the first unfinished item in section 6 above.
+
+**Never begin by searching old SIWC/Anonymous handoffs.** Search this canonical filename and the active task first. If search returns stale records, apply the precedence rules in section 4.
