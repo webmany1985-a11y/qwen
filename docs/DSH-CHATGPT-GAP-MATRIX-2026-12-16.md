@@ -499,3 +499,18 @@ These are two different storage systems. Do not describe the Auth0 SharedPrefere
 ## 2026-12-16T22:17+03:00 — Historical SIWC invalid_grant is separate from ChatGPT refresh recovery
 
 The historical HTTP 400 invalid_grant events in the DSH ledger belong to the earlier SIWC authorization-code exchange path. The newly recovered public Android ChatGPT DPoP clock-correction retry is explicitly limited to the refresh-token DTO zvz0 and depends on a server Date/DPoP timestamp skew; no equivalent automatic retry for the authorization-code DTO sn8 is confirmed. This finding does not explain or reclassify the old SIWC invalid_grant events. Do not attribute them to DPoP clock skew or Free entitlement without matching request type, DPoP iat, server Date and error evidence. Keep SIWC inactive.
+
+
+## 27. Targeted auth serializers and quota request methods — 2026-12-16T20:45Z
+
+| Operation | Exact serialized fields / method | Evidence status |
+|---|---|---|
+| OAuth authorization code | POST /oauth/token; `clientId`, `code`, `codeVerifier`, `redirectUri`, optional `authSessionLoggingId`, optional default `grantType=authorization_code`. | Serializer qn8 confirmed. |
+| OAuth refresh | POST /oauth/token; `clientId`, `refreshToken`, optional default `grantType=refresh_token`. | Serializer xvz0 confirmed. |
+| OAuth revoke | POST /oauth/revoke; `clientId`, `token`. | Serializer yhc1 confirmed. |
+| Usage | GET `wham/usage`, no body, `OAI-App-Brand: chatgpt`. | hb0 case22 no-op; rjc0 default GET; verified. |
+| Reset credit | GET `wham/rate-limit-reset-credits/consume` with JSON body `redeemRequestId`, nullable `creditId`. | Serializer wle1 and unchanged GET builder verified. Unusual GET-with-body behavior. |
+
+`wrr` is a Ktor request-attribute registry (NoAuth, DisableDPoP, RequestAccessToken, ManualUnauthorizedHandling, RetryExpiredAccessToken, MixedAuth, NoAccountId, NoIntegrityCheck, NoHttpLogging, ConversationRequestId, ProjectRequestId, SensitiveFileRequestRoute, FailOnPlayIntegrity, BodyIntegrityCheck), not HTTP headers. Token request builder sets NoIntegrityCheck, ManualUnauthorizedHandling, NoHttpLogging and conditionally NoAuth; visible headers are DPoP, optional ChatGPT-Account-ID and oai-uit: True. DPoP proof generation is tp case 5 via oy2.a(url, p68 clock callback).
+
+Callgraph callers: yrp → lsp.a, zne1.b, gq81.H, kaa.invokeSuspend, z880.a; u7y → nh71.p, q8y.L, ytj0.O, lhi0.v. Caller source/constructor case and product semantics still to inspect.
