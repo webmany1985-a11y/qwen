@@ -727,3 +727,11 @@ Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs
 ## 2026-12-16T20:28Z — Targeted class/call-graph workflow #17 started
 
 Evidence repo `webmany1985-a11y/telefon-kanal` commit `de2fb6831b04ad1057d7cc45a97fe609c530b9a5` adds `.github/workflows/chatgpt-apk-targeted-analysis.yml`. Run `49881258447` is `in_progress`. It verifies the original base APK and performs single-class JADX debug/fallback extraction for `tp/wrr/hb0/qn8/rn8/xvz0/yvz0/yhc1/xle1/wle1`, plus DEX call-graph generation for `yrp/u7y` caller mapping. No DSH provider source changed. Next poll and validate artifact hashes/redaction.
+
+
+
+## 2026-12-16T22:13+03:00 — Corrected Android consumer API base host
+
+The public APK's OAIAuthenticationController constructor defaults its baseUrl to https://android.chat.openai.com on native platforms and https://chatgpt.com on web platforms (unless an explicit baseUrl override is injected). It constructs the HTTPClient from that baseUrl. ChatGPTConversationApiClient/ChatGPTDirectResponseClient use the session apiService, so the inspected Android account-check, model catalog, sentinel requirements, conversation, history and file routes are relative to the native default host https://android.chat.openai.com. OAuth token exchange remains on https://auth.openai.com.
+
+Do not copy the DSH openai-codex bridge's https://chatgpt.com host into the Android consumer adapter: that is the Codex/web route and is separate evidence. Also do not classify the separate android.chat.openai.com/ces/v1 string as an inference endpoint; its purpose remains unknown.
