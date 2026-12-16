@@ -4911,3 +4911,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 18:35Z | Downloaded and independently inspected targeted AuthApiImpl/DPoP evidence artifact | Evidence repo run 49851588371/job 153612022679 SUCCESS; artifact 17024489686; ZIP SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270; 5,863 files / 5,847 Java sources; p68/sn8/zvz0/hg81/gax/zp reviewed; dng attribution corrected; no DSH runtime changes or live inference. Full append-only detail in docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Next: export endpoint descriptors/serializers and recover p68.f; audit public package APK. |
+
+
+| 2026-12-16 18:42Z | Changed evidence workflow to retain JADX debug method dumps | telefon-kanal main commit ba7d170ea9b1b8c2f12d0dc461adc3c72a038913; workflow run 49873947466/job 153691332849 in progress on exact SHA; debug comments added to both JADX invocations to recover p68.f; no DSH source/device/account changes. |
