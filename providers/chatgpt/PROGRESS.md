@@ -1762,3 +1762,15 @@ Run #27 `49909960132` / job `153820157957` SUCCESS; artifact `17051421396`, SHA-
 - Run #28 `49910948996` (zns/yom0 + fallback kco/kgu/bo8) active. Run #26 `49908886244` (cpu/vav/qx9 and API helpers) active.
 
 Full checkpoint: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No live consumer generation or DSH source/runtime changes.
+
+
+## 2026-12-16T21:39Z — Conversation API client boundary and local cancellation mapped
+
+Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`. ZIP/base hash, 14/14 source hashes, redaction 6/6, 32 files and independent secret scan 0 hits verified.
+
+- `vav.j` route filter: HTTPS/443, host `android.chat.openai.com`, path prefix `/backend-api` or `/backend-anon`.
+- `cpu` Conversation API wrapper: qgu.c/j/k call cpu.c/m/n. Direct request chains c→abb/qao/m9v; m→we1/jw; n→dv90/h6/av. Run #29 exports these builders.
+- `v771` manages typed in-flight requests and local cancel-one/cancel-all; `qx9` handles HTTP/coroutine cancellation cleanup. No remote cancel endpoint proven.
+- `p4c0` is HistoryRepository.
+
+Run #28 `49910948996` / job `153823703406` and Run #29 `49911778723` / job `153826652670` are active. Full record: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No live consumer generation or DSH source/runtime changes.
