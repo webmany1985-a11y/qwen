@@ -5032,3 +5032,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:17+03:00 | Separated historical SIWC invalid_grant from ChatGPT refresh recovery | Historical HTTP 400 invalid_grant events belong to the earlier SIWC authorization-code exchange. New ChatGPT Android DPoP correction is refresh-only (zvz0); no authorization-code retry is confirmed. This finding does not explain the old SIWC errors. SIWC remains inactive. |
+
+
+| 2026-12-16 20:45Z | Completed targeted DEX analysis #17 | Run 49881258447 SUCCESS; artifact 17038352455 SHA256 bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f. Ten targeted sources hash-verified 10/10; no secret-pattern hits. Confirmed serializers for OAuth auth-code/refresh/revoke and reset-credit; wham/usage GET/no body; reset-credit GET with JSON redeemRequestId/creditId body; wrr request attributes; tp DPoP case5. Callgraph caller names for yrp/u7y captured; inspect in-flight full-source run 49880064056. |
