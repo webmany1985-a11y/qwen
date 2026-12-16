@@ -4631,3 +4631,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 
 - Updated `providers/chatgpt/README.md` to replace the stale run #5 in-progress statement with the verified run #5 SyntaxError failure, corrected redactor commit, six locally passing redaction cases, workflow path filter update and run #6 current status.
 - README commit `10c053f2f2c9cd6849dc32cc2049cbd131106638`, blob `24b6c93d5869b17981bcce54f007d647745f88d8`; progress entry commit `1576f90ef30745148ebed0260152aeb85a87ae36`, blob `47f81931dd70a023c63fe65398ba8b60effbed43`.
+
+
+### Canonical decision APK checkpoint refreshed
+
+- Appended section 8 to `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` to supersede the old 35%/raw-APK-unavailable statement with the current 11-DEX/89,554-source facts, run #5 failure/root cause, fixed redactor and run #6 status.
+- Decision commit `9fba80fc718e3d556d68b398ad9c21ad51cac958`, blob `3a93d40e88d4bd0569e3171c1015ceae9fafcd3d`; progress entry commit `8e9a8c0b2a68ef22b42cfa469bcb2db6c85d46d0`, blob `389b4e4762031bf36279f9f792338a4ff293303a`.
