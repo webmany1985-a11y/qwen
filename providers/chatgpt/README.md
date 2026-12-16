@@ -131,3 +131,11 @@ Next: recover the DEX debug artifact; inspect p68.f and auth serializers; revers
 Run 14 (49873947466) completed successfully, including per-DEX JADX debug dumps, source export, redaction and artifact upload. Artifact 17038290516 is SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. Its recovered p68.f dump confirms the OAuth token endpoint and DPoP timestamp correction retry; p68.g refresh and p68.h revoke paths are identified, but generated serializer companions and the tp request-builder class were not included.
 
 The evidence exporter was expanded in commit 134e892aaee475087cbefd6c588802ea4fc9181a to include those exact classes and reverse-reference callers for yrp/u7y. Run 15 (49880064056) is in progress. Do not treat run 14's missing serializer files as absent from the APK; they were not selected for export.
+
+
+
+## 2026-12-16T22:13+03:00 — Corrected Android consumer API base host
+
+The public APK's OAIAuthenticationController constructor defaults its baseUrl to https://android.chat.openai.com on native platforms and https://chatgpt.com on web platforms (unless an explicit baseUrl override is injected). It constructs the HTTPClient from that baseUrl. ChatGPTConversationApiClient/ChatGPTDirectResponseClient use the session apiService, so the inspected Android account-check, model catalog, sentinel requirements, conversation, history and file routes are relative to the native default host https://android.chat.openai.com. OAuth token exchange remains on https://auth.openai.com.
+
+Do not copy the DSH openai-codex bridge's https://chatgpt.com host into the Android consumer adapter: that is the Codex/web route and is separate evidence. Also do not classify the separate android.chat.openai.com/ces/v1 string as an inference endpoint; its purpose remains unknown.
