@@ -635,3 +635,28 @@ Therefore this new source finding does not explain or reclassify the old SIWC in
 - `tp` case 5 generates the DPoP proof by calling `oy2.a(url, j68(... nowEpochSeconds ...))` using the p68 clock provider. Some JADX errors remain in tp/hb0 but the relevant cases were recovered.
 - DEX call graph now identifies caller methods: `yrp` constructors are called by `lsp.a`, `zne1.b`, `gq81.H`, `kaa.invokeSuspend`, `z880.a`; `u7y` constructors by `nh71.p`, `q8y.L`, `ytj0.O`, `lhi0.v`. Caller source still needs export/inspection to determine constructor case and feature semantics.
 - The full-source reverse-reference export run `49880064056` remains in progress; use it first. If caller files are absent, extend targeted workflow with the nine caller classes above.
+
+
+
+## 2026-12-16T22:22+03:00 — Run 17 resolves quota HTTP methods and serializer fields; correct wrr interpretation
+
+Evidence artifact: webmany1985-a11y/telefon-kanal workflow run 49881258447, artifact 17038352455, 7,784,731 bytes, SHA-256 bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f. Targeted single-class JADX export and full DEX callgraph completed; callgraph exit code 0.
+
+### Quota request methods and body
+- yrp.invokeSuspend issues GET /backend-api/wham/usage and explicitly sets OAI-App-Brand: chatgpt. This is now confirmed from the caller method, not inferred from the request builder default.
+- u7y.invokeSuspend issues POST /backend-api/wham/rate-limit-reset-credits/consume. It explicitly sets zic0.c (POST), serializes a yle1 DTO, and the wle1 serializer defines redeemRequestId (required string) and creditId (nullable string).
+- The usage response decoder/caller semantics, reset-credit response meaning, and Free-plan eligibility remain unknown. The DSH Codex bridge's mock parser is not proof of the Android Free response.
+- DEX callgraph identifies constructor callers: yrp from lsp.a, zne1.b, gq81.H, kaa.invokeSuspend and z880.a; u7y from nh71.p, q8y.L, ytj0.O and lhi0.v. Caller source export is pending from run 15's reverse-reference scan; no UI meaning inferred yet.
+
+### Auth serializer details
+- qn8 serializes the authorization-code request fields clientId, code, codeVerifier, redirectUri, optional authSessionLoggingId and optional grantType (default authorization_code).
+- xvz0 serializes refresh fields clientId, refreshToken and optional grantType (default refresh_token).
+- yhc1 serializes revoke fields clientId and token.
+- The targeted exporter had partial JADX exits for tp/hb0/qn8/wle1 but produced Java files; callgraph succeeded. These are source artifacts, not runtime tests.
+
+### Corrected wrr interpretation and DPoP path
+- wrr is not an HTTP-header constants class. It defines typed Ktor request attributes: NoAuth, DisableDPoP, RequestAccessToken, ManualUnauthorizedHandling, RetryExpiredAccessToken, MixedAuth, NoAccountId, NoIntegrityCheck, NoHttpLogging, ConversationRequestId, ProjectRequestId, SensitiveFileRequestRoute, FailOnPlayIntegrity and BodyIntegrityCheck, plus host allowlists.
+- The k68 request continuation sets several wrr attributes; the actual OAuth token headers separately confirmed are ChatGPT-Account-ID (when supplied), DPoP and oai-uit: True.
+- tp.invokeSuspend case 5 creates a DPoP proof by calling oy2.a(endpoint, j68(nowEpochSeconds)) and returns tnw. The proof/key helper classes oy2, tnw and vnw still need exact export; do not infer their full JWT/nonce behavior from the callsite alone.
+
+Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy helpers; trace the wham/usage response decoder and UI caller; then prototype the DSH adapter with mock-only tests. No live account request or DSH runtime change.
