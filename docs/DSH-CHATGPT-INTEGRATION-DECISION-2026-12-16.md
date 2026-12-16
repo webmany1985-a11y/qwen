@@ -175,3 +175,7 @@ This section supersedes the final bullet of section 9 stating that public APK do
 - The bundled native `DeviceIntegrityService` is internal-only: it rejects any package other than `com.openai.chatgpt.internal` and requires an official-debug-signed internal app. It is not a DSH implementation target. The public package's runtime provider availability is not fully proven; do not copy the OpenAI Play Integrity project, internal package identity or attestation.
 - Host API interfaces support cancellable HTTP tasks and authenticated WebSocket connect/revalidate; the main SSE resume path is now confirmed, but remote cancellation, WS topic handoff and `useSheepGateway` usage remain open.
 - No DSH source/runtime/device/account changes or live ChatGPT requests. Full evidence and hashes: `docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md`.
+
+### Request identity header detail
+
+The public app's shared DEX interceptor adds `User-Agent` and `OAI-Package-Name` from app configuration; the config embeds package/version `com.openai.chatgpt` / `1.2026.342` / 2634224. The runtime package-header value is supplied as a config field and was not independently traced. DSH must send its own package and User-Agent truthfully. Native integrity failure markers `oai-android-play-integrity-token-failed` and `X-Sentinel-Payload` must not be fabricated.
