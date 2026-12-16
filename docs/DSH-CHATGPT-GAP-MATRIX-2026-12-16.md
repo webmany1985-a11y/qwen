@@ -655,3 +655,12 @@ Evidence repo run `49884093134`, artifact `17041272137`, ZIP SHA-256 `308ede7d00
 
 ### Next targeted export
 Missing classes to resolve before closing the static audit: `gaz`, `eaz`, `qby0`, `tby0`, `p171`, `jnb0`, `roe1`, `bpe1`, `nle1`, `jne1`, `ame1`, `zle1`, `kk11`, `ik11`, `b5e`, `a5e`, `xft`, `fgt`, `hhc1`, `n4e`, `j2e`, `n8e`, `e7v`, `pfq`, `p3b`, `r3b`. This is a static-only export; no live auth probe, app-identity spoofing, DSH source change, or device/account change.
+
+
+### DPoP refresh clock-skew recovery — exact condition verified (2026-12-16 22:50+03:00)
+
+- `hc3` signs the compact DPoP input using Java `Signature.getInstance("SHA256withECDSA")` and the private key returned by the app crypto bridge.
+- `k68` constructs the protected request with `DPoP: {proof}`, `oai-uit: True`, optional `ChatGPT-Account-ID`, the target URI/body, and request-policy attributes. This is direct header-attachment evidence, not merely a serializer observation.
+- `p68` reads the HTTP `Date` response header and parses it to epoch seconds. Its refresh retry path compares the server date to the local proof timestamp. It only considers the timestamp correction when the absolute skew crosses the asymmetric bounds (>30 seconds server-ahead or >300 seconds local-ahead) and the response is one of `invalid_dpop_proof`, `refresh_token_reused`, or `token_expired`; HTTP 400 `invalid_grant` is handled separately and is not automatically retried unless it also matches the recognized skew/error conditions. The server offset is applied to `vnw` and the refresh request is retried once.
+- DSH implication: maintain an independent DPoP clock offset from trusted HTTP `Date`, use epoch seconds in `iat`, and keep refresh retry bounded/error-classified. Do not change Android timezone/region or device clock as a workaround. This is an implementation requirement inferred from the official client, not a confirmed root cause of DSH's earlier SIWC `invalid_grant`.
+- Source hashes: `hc3.java` 98240094d79fb40ad106cb51b75538fd470de99f710556a961de29f8ec51ebfb; `k68.java` cd8142e030b692ff44a027772f52e6266948998f1aed444ff4be6fc61ef13cef; `p68.java` 79593adce70fed16b0fc2ffe1f72a07706137b2112f7bc523b228763c27bae36; `c68.java` a40b5027eaa8af39a132d20bdbbba09d19500ecf3fde62beb6e3dd5d893dafcd.
