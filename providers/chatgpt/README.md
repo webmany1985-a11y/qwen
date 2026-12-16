@@ -71,3 +71,12 @@ Expanded dependency-aware run #7 is in progress in the evidence repository (run 
 The previous paragraph saying run #7 was in progress is superseded. Run #7 (49803958202) completed FAILURE after decompiling all 11 DEX: the dependency exporter attempted to unpack a 2-tuple into three variables. Its 13,126-byte artifact is diagnostics only and contains no priority source export. The exact traceback and artifact digest are in the append-only audit checkpoint.
 
 The exporter was fixed in evidence repository commit 1674c0b6db0f46fd54ee0371167adf9020e688da. Run #8 (49811473424) is running on that SHA. APK reconstruction/hash/ZIP and Java/JADX setup passed; per-DEX decompilation is still running. No ChatGPT provider source implementation or live consumer inference has been completed.
+
+
+## Current continuation checkpoint — 2026-12-16T14:37Z
+
+The latest source review has moved beyond the earlier OAuth/token callsite notes. The official app's OAI platform interfaces now confirm Browser/Codex auth method declarations, renewable-session callbacks, authenticated account-scoped API/WebSocket contracts, cancellable streaming requests, and an SSE→WebSocket handoff trigger. These are native bridge contracts; concrete Valdi callbacks and their relation to consumer ChatGPT inference are still unproven.
+
+The updated evidence-based DSH gap matrix is [here](../../docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md). Current active evidence workflow: run #12, ID 49819133967, in webmany1985-a11y/telefon-kanal at exact SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25; APK/hash/ZIP, Java 17 and JADX verification passed, DEX decompilation remains in progress, no artifact yet. After that run finishes, extend the read-only export to inventory/extract bounded embedded JS/JSON/config assets; DEX-only export does not contain the concrete Valdi callbacks.
+
+No authenticated ChatGPT consumer adapter or live Free inference exists yet. Do not treat Browser auth, Codex, Anonymous, SIWC, or interface signatures as proof of the required consumer account route.
