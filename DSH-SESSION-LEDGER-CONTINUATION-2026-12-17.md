@@ -1,0 +1,73 @@
+# DSH append-only session ledger continuation — 2026-12-17
+
+Repository: `webmany1985-a11y/qwen`
+Working branch: `dsh-go-russian-integration`
+Verified branch HEAD before this entry: `790d21c43ad29bc321f84610247a403b5d9267e1`
+Official APK evidence repository: `webmany1985-a11y/telefon-kanal`
+Scope: read-only official APK analysis and documentation. No DSH provider source/runtime, device, account, app, network, region, time, VPN or settings changes.
+
+## 2026-12-16T21:22Z — repository integrity and route precedence rechecked
+
+- Compared DSH branch against commit `790d21c43ad29bc321f84610247a403b5d9267e1`: identical, ahead=0, behind=0.
+- Compared source baseline `c5540fa4c9ed07911be6707217d38888d3383ec9` to HEAD: 24 commits ahead, 0 behind. The compare endpoint reports only five modified files, all project documentation (ACTIVE-TASK, SESSION-LEDGER, GAP-MATRIX, APK audit, provider PROGRESS); no source files changed.
+- Commit status checks for HEAD were empty; no DSH CI run validates this documentation-only HEAD.
+- Re-read canonical integration decision and unified multi-model decision. Current approved primary route remains official Android APK architecture research followed by a separate ChatGPT consumer adapter in ordinary DSH chat. Route-B compatibility investigation remains reserved. SIWC, Anonymous, generic browser OAuth, Codex and API billing remain excluded as active solutions. Browser OAuth findings are static evidence only.
+- Evidence: branch compare identical; baseline compare status ahead with only the five documentation paths listed above.
+
+## 2026-12-16T21:20Z — evidence Run #25 completed and artifact independently validated
+
+Evidence workflow commit: `49fe3711a160ceae05c9729979a7ca675babf407`
+Run: `49905613167` (run number 6)
+Job: `153804461569`
+Conclusion: SUCCESS; all nine principal workflow steps completed successfully.
+Artifact: `17049212866`, 7,926,097 bytes.
+GitHub artifact digest: `sha256:aa4845f17e1487e94179b687cc0b3ace4b6cb02ca41c947a7147468f661bf835`.
+Downloaded archive local SHA-256 independently matched the GitHub digest. ZIP integrity test passed.
+
+APK verification:
+- Expected base APK SHA-256: `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Actual base APK SHA-256: identical.
+- 11 DEX files present.
+- Run #25 target set: `qgu, gyw, hos, td8, daz, baz, z9z, xme1, gne1, woe1, yoe1, cpm0, bc8`.
+- All 13 expected Java source files were emitted. Source index SHA-256 verification: 13/13 exact matches against the extracted artifact.
+- JADX 1.5.7 auto-mode statuses: exit 0 for `td8, daz, baz, z9z, gne1, yoe1, bc8`; exit 3 with one Java file emitted for `qgu, gyw, hos, xme1, woe1, cpm0`. Error counts in logs: qgu 12, gyw 14, hos 4, xme1 1, woe1 5, cpm0 1. These six outputs are usable as partial source evidence but not clean decompilations; alternative-mode review is required.
+- Full call graph: exit 0; 306,823 nodes and 1,075,859 edges; target-edge excerpt 6,414 lines.
+- Workflow redaction self-test: PASS, 6/6 cases. Redactor processed 34 text files. Independent local scan of the final extracted artifact for JWT-like strings, Bearer literals and common token/secret assignments returned 0 hits. Since the source index still matches the final post-redaction source files, no indexed Java source was modified by redaction in this artifact.
+
+New source-confirmed details:
+1. `daz` is the structured challenge object. Its serialized fields are `challengeId`, `challenge`, `purpose`, `issuedAt`, `expiresAt`, `signature`.
+2. `z9z` is the envelope with `type`, `purpose`, `data`; `data` serializes as `daz`.
+3. Combined with Run #24's verified `eaz` / `axk0` path: `eaz.a()` accepts only `DEVICE_KEY`, requires non-empty challenge ID and signature, checks issuedAt < expiresAt, and validates the challenge string through `gaz`. This is client-side validation; it does not prove DSH enrollment or server acceptance. Do not synthesize/forge the proof or app identity.
+4. `td8` carries a required `rg8` value and optional `gg8` value. Exact semantic labels for these two members remain unresolved.
+5. `xme1` serializes rate-window fields: optional `usedPercent` (Double), required `limitWindowSeconds` (integer), and required `resetAfterSeconds` (integer). `gne1` serializes a one-field `scope` string DTO (`ine1`).
+6. `woe1.M` maps a window into UI state: remaining percentage is rounded/clamped from 100 - usedPercent; reset time is current time + resetAfterSeconds. `woe1.O` collects primary/secondary main windows, additional rate-limit windows, and primary/secondary code-review windows. These are client mapping facts, not live Free-account quota values.
+7. Conversation data layer: `qgu` is `ConversationRepository`; it coordinates remote service calls and local cache. `gyw` is `ConversationCache` and includes message hydration/persistence. `hos` is the Conversation model (including local ID, remote ID and messages); `cpm0` is the large Message model. `qgu` calls `cpu.c/m/n` and uses `v771` for a typed remote fetch. The concrete `cpu` API contract was not in Run #25 and is the next export target. Local cache/cancellation behavior must not be mistaken for proof of a remote cancellation endpoint.
+
+Run #25 error/limitations:
+- Six JADX classes exited 3 despite emitting files; exact counts are recorded above. Do not label all 13 as clean decompilations.
+- A job-log request for a still-running subsequent fallback job returned Azure `BlobNotFound` (HTTP 404). This is an artifact-log availability issue while the job was active, not a workflow failure.
+
+## 2026-12-16T21:24Z — non-overlapping fallback and conversation API exports started
+
+Fallback decompilation:
+- Added read-only workflow `.github/workflows/chatgpt-apk-fallback-analysis.yml` in evidence repo.
+- Evidence repo commit: `fbe300897eff3d04aa251124a7ef329a50fef811`.
+- Workflow run: `49908465279`; job `153814740353`.
+- Targeted fallback mode for the six Run #25 classes with JADX exit 3: `qgu, gyw, hos, xme1, woe1, cpm0`.
+- At last poll, base APK verification, Java 17 and pinned JADX 1.5.7 setup passed; fallback decompilation was still in progress. No artifact yet.
+
+Conversation API export:
+- Added read-only workflow `.github/workflows/chatgpt-apk-conversation-api-audit.yml`.
+- Evidence repo commit: `251fcefbd40c7208e4ba5aa6eb22458a8f8e70e1`.
+- Workflow run: `49908886244`; job `153816261412`.
+- Targets: `cpu, vav, qx9, gwa1, mou, uou, vou, v771, q771, p771, yes0, drt0, abb, p4c0`.
+- Rationale: Run #25's call graph shows `qgu` delegates remote operations to `cpu.c/m/n` and `v771.c`; export the concrete service interface and request/result helpers before claiming the Conversation API contract is complete.
+- At last poll, checkout, base APK hash/ZIP/DEX validation, Java 17 and pinned JADX setup passed; class export was in progress. No artifact yet.
+
+## Current state / next steps
+
+- Run #25 is validated and the challenge DTO, usage-window schema/UI mapping, and conversation repository/cache/model layer are better understood.
+- Wait for the fallback-mode artifact; compare source output and hashes, inspect whether it materially repairs the six partial decompilations.
+- Wait for the conversation API export; inspect `cpu`, `vav`, `qx9` and typed request/result helpers to map actual endpoints and body schemas behind `qgu`.
+- Continue only with non-overlapping classes revealed by that source review. Reconcile auth, usage, conversation request, streaming, remote cancellation and integrity callsites into the gap matrix.
+- Do not implement live auth, fabricate app identity/attestation, or claim ChatGPT Free generation. No real account login, model catalog, prompt generation, streaming, remote cancel or quota attribution has been tested.
