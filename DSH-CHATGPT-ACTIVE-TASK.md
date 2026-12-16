@@ -312,3 +312,16 @@ DSH branch HEAD before this docs update: 0183b9bd845d7fd16d10c5521fffe4fbbc62797
 
 No DSH provider runtime was changed; no live ChatGPT account request or generation was made. Do not switch to Codex or other providers.
 
+
+
+---
+
+## Superseding continuation checkpoint — 2026-12-16T18:42Z
+
+- Latest DSH branch HEAD at checkpoint: `04149bbc7e61a6c15c6555f6355c964037a86a62` (documentation-only append after targeted APK audit; verify branch before next work).
+- Targeted official APK DEX export run `49851588371` / job `153612022679` succeeded. Artifact `17024489686`; downloaded ZIP SHA-256 `cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270`; 5,863 files / 5,847 Java sources. Source facts and caveats are appended to `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md`, `providers/chatgpt/PROGRESS.md` and the gap matrix.
+- Confirmed: AuthApiImpl `p68`; authorization-code DTO `sn8`; refresh-token DTO `zvz0`; Google token-exchange DTO `hg81`; DPoP clock-skew correction/retry; AndroidKeyStore AES/GCM and P-256 operations in `gax`; optional DPoP signer slot in `zp`. `p68.f` remains decompiler-stubbed; exact route/serializer mapping remains unresolved. `dng` is a synthetic dispatcher, not the network wrapper; `qdx` remains the verified native API host wrapper.
+- Evidence repo `webmany1985-a11y/telefon-kanal` main commit `ba7d170ea9b1b8c2f12d0dc461adc3c72a038913` adds JADX `--comments-level debug` to normal and classes3 retry invocations. Workflow run `49873947466` / job `153691332849` is active on that exact SHA. APK reconstruction/hash/ZIP, Java 17 and pinned JADX setup passed; per-DEX decompilation is in progress; no artifact yet. A job-log retrieval returned Azure 404 BlobNotFound, which is not a workflow failure.
+- Public package lead only: APKPure search metadata reports `com.openai.chatgpt` 1.2026.342 / versionCode 2634224, XAPK SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`, signer SHA-1 `51a2f260766c9c1a83b7dd5b4572040ac23e4aea`. APKMirror metadata for a separate public build reports the same signer SHA-1 and certificate SHA-256 `b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c`. These are third-party metadata only; no public XAPK/APK bytes have been acquired or verified, so do not claim the public build audit is complete.
+- No DSH provider runtime source was changed; no credentials were imported/transmitted; no live ChatGPT Free inference was attempted; no device/account/network/region/time settings were changed.
+- Next: poll run `49873947466`; download and verify its artifact; inspect whether debug comments recover `p68.f`. If not, export exact `p68` smali and serializer companions. Then obtain public package bytes through a verifiable source, confirm manifest/package/version/signature and compare the public build with the currently analyzed APK before relying on internal-only integrity details. Complete the Official App → DSH gap matrix before adapter implementation.
