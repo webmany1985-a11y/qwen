@@ -4510,3 +4510,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Canonical decision update commit: c7fd2b427dceae5f3494ecdab75ec45e717f3cb5; blob 299b9b6fcfa7c62f4de2ca0644323313eaa4378c.
 - No source code, tests, CI, APK or device state changed.
 - Next: read back final goal and canonical decision, then align the stale 10-Dec provider roadmap and 11-Dec ChatGPT execution plan with the owner's current decisions without deleting historical evidence.
+
+
+## 2026-12-16 — final concept-document read-back
+
+- Final read-back of docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md confirmed all nine expanded architecture areas: Conversation Manager, Model Selector, Account Manager, Account Runtime Gateway, Provider Adapters, Context Manager, shared DSH tools, additional multi-model modes, and Conversation/Message/Execution storage.
+- Confirmed the approved provider order is explicitly preserved: matrix → ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → full Account Runtime Gateway after individual route research. Removed the remaining header wording that incorrectly implied the concept superseded the provider sequence.
+- Final goal blob: 387b996f49d1eac14fee3da42c76fafe392e4d6e (header correction commit fdfd774e13a96964fddc513d25af83797c8c4526; expanded architecture commit 13898f43dcbc4704777ae04b68b57d6776be1102).
+- Canonical decision blob: 299b9b6fcfa7c62f4de2ca0644323313eaa4378c; it records multiple accounts per provider where routes permit and the same approved order.
+- Project context blob: 5216afbc0bbf5cea645eff79289a2a1f56b07aee. No source code or runtime behavior was changed. Roadmap and ChatGPT execution plan remain the next documentation alignment task.
