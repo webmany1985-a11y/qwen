@@ -470,3 +470,14 @@ Do not copy the DSH openai-codex bridge's https://chatgpt.com host into the Andr
 Patch 0117 currently defines ModelCapabilities.toolCalling as supported/unsupported/unknown, alongside streaming, cancellation, imageInput, fileInput, reasoning and contextWindowTokens. It has no field describing whether tool execution is native model function-calling or DSH-controlled orchestration.
 
 If the ChatGPT consumer adapter uses the approved prompt/parse/dispatch/follow-up orchestration candidate, do not report native toolCalling=supported. Keep native toolCalling unsupported (or unknown until verified) and extend the provider-neutral capability contract with an explicit mode/capability such as toolCallingMode=native|orchestrated|unsupported|unknown or toolOrchestration=CapabilitySupport. The UI can then truthfully distinguish model-native function calling from DSH-managed orchestration. This is a design requirement, not yet implemented.
+
+
+## 26. Credential-store architecture distinction — 2026-12-16T20:32Z
+
+| Store | Evidence | Contents / policy |
+|---|---|---|
+| Auth0 SDK cache | Android SharedPreferences `com.auth0.authentication.storage`, mode 0. | access/refresh/ID tokens, token_type, expiry, scope, refresh bookkeeping, key_pair_alias. |
+| Valdi OAICredentialStore | PersistentStore `com.openai.valdi.authenticated_session`; `enableEncryption=true`, `disableBatchWrites=true`, userId and optional foreground-only access policy. | bootstrap record with nativeSessionId OR accessToken, plus account/session metadata; web memory fallback; Android fails closed when secure store unavailable. |
+| DPoP key | Separate Android Keystore lifecycle. | Private signing key is not stored in either textual credential record. |
+
+These are distinct layers; do not describe Auth0 SharedPreferences as the Valdi encrypted store or imply the encrypted store exposes credentials externally.
