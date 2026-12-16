@@ -189,3 +189,15 @@ Additional verified findings:
 - The artifact's index reports dependency_truncated=False for every DEX; this only means the configured one-hop dependency cap was not exceeded, not that transitive dependencies are complete.
 
 Run #9 49815168926 on evidence-repo SHA 9b8f78448ae9463efe196642fcc0263ba0e0e2bd is currently in progress, re-running decompilation/export with the memory-bounded exporter. It has passed checkout, APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX setup; per-DEX decompilation was still in progress at last poll. No run #9 artifact exists yet.
+
+
+## Auth0 credential refresh and persistence trace — run #8 (2026-12-16)
+
+Further review of the validated run #8 export:
+
+- di8 defines the credential-store schema: Auth0 access/refresh/ID tokens, expiry/cache-expiry, token type, scope, auth-session logging ID, refresh-flow and refresh-attempt IDs, refresh failure timestamp, last successful refresh timestamp, earliest refresh time, workspace tokens, user ID, DPoP key-pair alias and pending-credential-deletion marker.
+- xg8 writes this schema into the Auth0 preference namespace. It stores access token, refresh token, ID token, token type, expiry, scope, key_pair_alias and refresh bookkeeping. The code also manages workspace credential namespaces and pending-deletion markers. bg8 commits the SharedPreferences editor synchronously and records a failed write as SaveCredentialsFailed.
+- xh8 serializes credential deletion/update under a lock, checks the account/user ID and auth-session logging ID, removes or marks credentials pending deletion, and retries cleanup through the account repository when necessary.
+- com/openai/feature/auth/impl/a.java builds a zp credential/request object and passes a DPoP signer only when the stored token type equals DPoP. This confirms DPoP is conditional on the actual token type; it must not be blindly added to all requests.
+- Refresh telemetry models pq/sq and n8m1 establish that refresh triggers, execution context, success/failure and refresh-attempt metadata are tracked. They do not by themselves establish the refresh endpoint or body schema.
+- The concrete zp class, dng network wrapper, and gax DPoP key-store implementation are still absent from the current selected export. Add these exact obfuscated class names to the next targeted export; do not infer their internals from callsites.
