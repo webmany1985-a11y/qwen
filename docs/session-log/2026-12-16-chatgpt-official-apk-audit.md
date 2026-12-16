@@ -776,3 +776,8 @@ The evidence repo already has commit `134e892aaee475087cbefd6c588802ea4fc9181a`,
 The historical HTTP 400 invalid_grant events in the DSH ledger belong to the earlier SIWC authorization-code exchange path, not to the new public Android ChatGPT consumer route. The newly recovered public Android AuthApiImpl clock-correction retry is explicitly limited to the refresh-token DTO zvz0 and depends on a server Date/DPoP timestamp skew; no equivalent automatic retry for the authorization-code DTO sn8 is confirmed.
 
 Therefore this new source finding does not explain or reclassify the old SIWC invalid_grant events. Do not attribute them to DPoP clock skew or Free entitlement without matching request type, DPoP iat, server Date and error evidence. Keep SIWC inactive and keep its historical failure record unchanged.
+
+
+## 2026-12-16T20:38Z — Non-interactive Android OAuth redirect probe result
+
+Run `49882095050` succeeded. One GET to `https://auth.openai.com/api/accounts/authorize` used the public Android client ID, standard PKCE parameters and DSH-independent loopback callback `http://127.0.0.1:1455/auth/callback`. No cookies or credentials were sent; redirects were not followed; no login completed. Response: HTTP 400, application/json, 160 bytes, no Location. The workflow saved only body SHA-256 `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9` and deleted the body, so the error code/description is unknown. This is not evidence of redirect/client rejection. Revise the probe to record only sanitized JSON error fields and retry once.
