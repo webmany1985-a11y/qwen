@@ -367,3 +367,23 @@ Pinned upstream evidence: app/assets/engine/auth/siwc/provider.mjs, blob 4bfc70c
 - The ordinary custom-provider settings model remains a separate, insufficient path: only OpenAI Completions, OpenAI Responses and Anthropic Messages protocols are configurable, with static API-key references and headers; it has no consumer account/session lifecycle or custom streaming transport.
 
 Next: recover the official DEX debug artifact and exact token exchange serializers; trace the official APK's usage endpoint caller; then determine whether any legitimate consumer endpoint exposes an external tool-call round-trip. Do not copy the SIWC adapter's OAuth scope or Responses endpoint into the Free consumer adapter.
+
+
+
+## 2026-12-16T22:01+03:00 — Controlled orchestration candidate and app-replacement delivery boundary
+
+### Tool support status — refine the blocker classification
+The public Android client source still shows no native external tool/function schema or generic function-call event. However the owner-approved DSH goal explicitly permits a controlled orchestration adaptation for providers without native tool calling. Therefore absence of native tool calling is not yet a hard blocker.
+
+Candidate to test (hypothesis, not implemented or confirmed): a ChatGPT-specific LlmAdapter can add a bounded, explicit tool protocol to the user-content instruction, parse structured tool intents from assistant text/SSE, emit standard DSH tool-call events, and dispatch only through the existing shared tool registry with schema/permission validation. Tool results may need to be sent back as explicit follow-up user messages in the same server-side conversation because the inspected public request builder sends user messages and uses server-managed conversation history. This changes role semantics and may expose orchestration text in the server transcript; test before adopting and disclose any fidelity loss. Preserve original DSH canonical history and tool-result provenance. Never execute arbitrary model text or unregistered tool names.
+
+The DSH SIWC adapter is only a static architectural reference: it proves the Host LlmAdapter can emit tool-call blocks and use llm.registerAdapter, but its OpenAI Responses function-call contract and plan-use permission are not the Free consumer route. SIWC remains inactive.
+
+### App replacement boundary
+The owner-approved product goal says DSH is intended to replace the official ChatGPT app in the user experience, not to become a parallel optional client. The current canonical decision does not specify a same-package install/upgrade/signing mechanism, and the active protocol audit does not establish one. Do not assume either a new independent package identity or the official ChatGPT package/signature. Keep delivery/package/installer work separate and unresolved; do not change the device, install/uninstall apps, or modify package/signing configuration until the exact owner-approved mechanism is recovered and technically verified.
+
+### Next work
+1. Finish DEX debug run 49873947466 and recover p68.f plus auth serializers.
+2. Reverse-reference yrp/u7y and export xle1/wle1 callers/response DTOs to understand usage/quota.
+3. Design a mock-only controlled-tool orchestration prototype against the existing DSH LlmAdapter event contract; no live ChatGPT account request until its protocol and user interaction requirements are established.
+4. Keep the delivery/package mechanism as a separate unresolved requirement.
