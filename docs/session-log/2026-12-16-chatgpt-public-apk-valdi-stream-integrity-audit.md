@@ -96,3 +96,9 @@ The DEX network interceptor `r50` adds `User-Agent` and `OAI-Package-Name` to re
 The native integrity failure paths also expose `oai-android-play-integrity-token-failed` and `X-Sentinel-Payload` markers. These are failure/attestation protocol values, not headers for DSH to fabricate.
 
 A second attempt to fetch run #23 job logs at `2026-12-16T20:41:40Z` returned HTTP 404 Azure `BlobNotFound` while the job was still in progress. No log content or class-level progress was available. Wait for job completion before trying log retrieval again; do not treat this as a failed workflow.
+
+## Addendum — redaction verification and job-inspection limitation
+
+The completed run #16 job log (`153778478370`) confirms `APK_REDACTION_SELF_TEST=PASS cases=6`, then `REDACTED_ASSET_AND_INDEX_FILES 866`. The artifact uploader reports 1,845 files, 11,553,044 bytes, SHA-256 `fb3615017c05c5fe8648a1178b296238bc0ea14a6995dfcf935b0c8fb40ab57d`. This verifies the redacted asset/index export used for the Valdi analysis.
+
+A direct GitHub fetch of the raw `/actions/jobs/{job_id}` endpoint was rejected with `INVALID_ARGUMENT` because that URL is not supported by the connector. The supported workflow-jobs function provides job/step status but not per-step start times. Run #23 job logs remain unavailable until the job finishes (Azure `BlobNotFound` while in progress).
