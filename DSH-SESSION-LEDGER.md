@@ -5002,3 +5002,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:13+03:00 | Corrected Android consumer API base host | OAIAuthenticationController defaults native baseUrl to https://android.chat.openai.com and web baseUrl to https://chatgpt.com; session apiService is used by conversation/model/requirements/history/file clients. OAuth remains auth.openai.com. DSH Codex bridge chatgpt.com host is not Android consumer evidence. Updated audit/progress/gap/README. |
+
+
+| 2026-12-16 20:32Z | Reconciled credential storage architecture | Auth0 SDK token cache uses SharedPreferences com.auth0.authentication.storage (mode 0); Valdi OAICredentialStore separately uses encrypted PersistentStore com.openai.valdi.authenticated_session with fail-closed behavior; DPoP key is separate Android Keystore state. No credentials copied. |
