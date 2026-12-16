@@ -1544,3 +1544,8 @@ Do not copy the DSH openai-codex bridge's https://chatgpt.com host into the Andr
 Patch 0117 currently defines ModelCapabilities.toolCalling as supported/unsupported/unknown, alongside streaming, cancellation, imageInput, fileInput, reasoning and contextWindowTokens. It has no field describing whether tool execution is native model function-calling or DSH-controlled orchestration.
 
 If the ChatGPT consumer adapter uses the approved prompt/parse/dispatch/follow-up orchestration candidate, do not report native toolCalling=supported. Keep native toolCalling unsupported (or unknown until verified) and extend the provider-neutral capability contract with an explicit mode/capability such as toolCallingMode=native|orchestrated|unsupported|unknown or toolOrchestration=CapabilitySupport. The UI can then truthfully distinguish model-native function calling from DSH-managed orchestration. This is a design requirement, not yet implemented.
+
+
+## 2026-12-16T20:32Z — Auth storage layers distinguished
+
+Auth0 SDK cache is SharedPreferences `com.auth0.authentication.storage` (mode 0) containing token fields and refresh bookkeeping. Separately, Valdi OAICredentialStore uses PersistentStore namespace `com.openai.valdi.authenticated_session` with `enableEncryption=true`, no batch writes and optional foreground-only policy; record holds nativeSessionId or accessToken plus account/session metadata. Web uses memory store; Android fails closed if secure store unavailable. DPoP private key is separate Android Keystore state. No secrets copied.
