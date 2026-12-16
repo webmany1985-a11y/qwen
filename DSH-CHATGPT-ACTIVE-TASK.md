@@ -863,3 +863,11 @@ Run #15 source review found a separate official-app browser OAuth-code flow. k5j
 ## Run #25 target-set clarification — 2026-12-16T21:14Z
 
 The planned run #25 set includes cpm0 even though a cpm0.java exists in run #15's full-source archive. This is an intentional focused re-decompilation, not an accidental duplicate: the prior cpm0 source contains a major JADX type-inference failure/stack trace and is not reliable as a complete model. Run #25 uses --single-class debug mode to seek a cleaner reconstruction. The other 12 run #25 targets were not found in prior run #15/#23/#24 source outputs. Keep the existing run active; no overlapping duplicate started.
+
+
+## Checkpoint — 2026-12-16T21:15Z
+
+- Exact DSH branch HEAD: ac933daedf40ac683d675bcc9fe5e031c749b0e6; compare to dsh-go-russian-integration returned identical (ahead=0/behind=0). Since the prior baseline c5540fa4c9ed07911be6707217d38888d3383ec9, 14 commits are documentation-only across active task, session ledger, gap matrix, APK audit and provider progress. No source files changed. No CI runs are associated with the current DSH docs-only HEAD.
+- Latest provider progress commit: ca4bc05a0eda79522adb0b16cf9a7d9ce04c26e4. Latest audit/gap commits: 7448668c8e8831806c51056d4ca15cd27d2f366b and e8976a79b63a8f8356942d34e94994ec3abdc6db. Latest ledger commit: ac933daedf40ac683d675bcc9fe5e031c749b0e6.
+- Evidence workflow run #25: 49905613167, job 153804461569, still in_progress at step 6 (single-class decompilation) at last poll; no artifact. Job log retrieval at 21:14:26Z returned Azure BlobNotFound while active. This is not a failure conclusion. Do not duplicate the run.
+- The alternate official browser OAuth-code path is now source-confirmed; DSH callback acceptance remains unknown. No live probes, no app identity spoofing, no DSH source/runtime/device/account/settings changes.
