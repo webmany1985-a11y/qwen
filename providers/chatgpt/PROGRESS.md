@@ -1516,3 +1516,10 @@ The p68.i/p68.d path confirms a specific refresh-only clock correction:
 - The implementation updates the DPoP time offset from the server Date and retries the refresh request once. This does not mean every invalid_grant is a clock error; it means an invalid_grant from this refresh path is not by itself enough to rule out DPoP clock skew. Compare the response Date and DPoP iat before diagnosing.
 
 Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs/serializers and yrp/u7y reverse references. A subsequent exact-class pass may be needed for wrr, tnw, vnw and the feature-flagged request interceptor r3f1. No DSH runtime changes or live account calls.
+
+
+## 2026-12-16T20:25Z — DEX debug export #16 succeeded; auth lifecycle routes recovered
+
+Run 49873947466/job 153691332849 succeeded on evidence SHA ba7d170ea9b1b8c2f12d0dc461adc3c72a038913. Artifact 17038290516, 14,156,279 bytes, SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. Base APK hash unchanged; 11 DEX, 89,554 Java files emitted, 2,536 JADX errors across nine DEX; 5,988 selected sources hash-verified 5,988/5,988, no missing/mismatches; redaction step succeeded and local scan found no JWT/bearer/token literals.
+
+Debug dump confirms both authorization-code and refresh requests POST to `https://auth.openai.com/oauth/token` (not the OSS SIWC `/api/accounts/oauth/token`). JSON DTO via `nrt0.w`; `k68` sets DPoP, optional ChatGPT-Account-ID, `oai-uit: True`, header presets and retry policy. `sn8` carries client/code/verifier/redirect/logging ID and defaults grant_type=authorization_code; `zvz0` defaults grant_type=refresh_token. Refresh-only DPoP clock-skew correction retries once for selected errors when server Date skew exceeds +30s/-300s. Revocation is POST `https://auth.openai.com/oauth/revoke` with two-string DTO `aic1`. Serializer names and helper classes tp/wrr/hb0 remain missing; quota endpoint methods remain unresolved until hb0 is recovered.
