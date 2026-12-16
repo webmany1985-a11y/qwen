@@ -131,3 +131,20 @@ The earlier status line above saying JADX verification was still in progress is 
 Evidence details: run #12 49848248026, exact evidence SHA 7df39c2e2e8c91a817d5bc1ff75c674394a11f14, artifact 17021274825, SHA-256 54e0140990d1195271203f2d75f453f462c6e3b98678c863728705a1d56df0a1. APK base hash matched expected. Scanner found/decompressed 119/119 Valdi modules but reached its 500,000 extracted-string ceiling; full source extraction is not claimed. Run #13 failed due scanner variable initialization (UnboundLocalError: variants); fixed in evidence-repo commit a9d38a77c3c41785393ed065f1688441fb39d2c5. Run #14 49849716513 is pending verification at checkpoint time.
 
 The official native transport/auth contracts are evidence, not proof of an independently authorized DSH route. No ChatGPT provider source implementation or live Free inference has been completed.
+
+
+## 8. Native host API implementation and conversation stream handoff (2026-12-16T16:47Z)
+
+| Area | Confirmed source | What is established | Remaining gap |
+|---|---|---|---|
+| Authenticated API host | defpackage.qdx implements AuthenticatedValdiApiService. | Concrete host implementation, safe /backend-api path validation, host rejection, header/body mapping, timeout/policy handling, typed failure mapping. | Exact route-specific auth/session binding and whether DSH may invoke it. |
+| Request contract | OAIAPIRequest / OAIAPIResponse / OAIAPIService. | Method/path/bodyJson/useSheepGateway/headers/retry controls; response status/body text/bytes/content type; unary and chunked stream callbacks. | Exact conversation request schema and model selection. |
+| Request execution | qdx with ndx, pdx and mdx; underlying p5k1 extends qx9 HttpRequester. | Native HTTP client handoff, stream callback, cancellation/error/telemetry plumbing. | Concrete DSH-compatible transport and session lifecycle. |
+| Account boundary | OAIAuthenticatedAccountService / yqq0 / OAIAuthenticatedAccountIdentity / OAIAccountScope. | accountUserId, workspaceId, apiOrigin, scope lifetime, API service, revalidate and authenticated WS connect. | Construction callbacks and source of valid consumer account session. |
+| SSE → resume handoff | conversation stream handler recognizes resume_sse_endpoint and subscribe_ws_topic, then raises StreamHandoffException. | Actual event-driven stream handoff, not just generic transport support. | Dynamic endpoint value, exact WS frames, auth headers and reconnect/resume behavior. |
+| DPoP/key store | zp AccessToken contains optional DPoP signer; gax uses AndroidKeyStore AES/GCM and P-256 EC. | Protected local key operations and DPoP signer slot. | Exact signer producer/callsite and token binding. |
+| Device-integrity origin helper | vmd lists /backend-api/conversation, /backend-api/f/conversation, /backend-api/sentinel/chat-requirements and validates trusted HTTPS first-party origins. | Configured path/origin set exists. | Do not assume it is the live chat request builder; trace consumers/callsites. |
+
+Evidence: DEX run 49819133967, SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25, artifact 17013078248, SHA-256 eaa2b0c44e45ecd7d9f079de0659d95b3b59426586751555d0007871cc1fc916. classes3.dex hit Java heap OOM at 72% during save, but exported 7,968 sources and included dng. dng is a synthetic dispatcher, not the API wrapper; qdx is the actual wrapper. Valdi run #14 49849716513 passed against SHA a9d38a77c3c41785393ed065f1688441fb39d2c5; artifact 17023104036, SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c; 119 modules, 477,542 strings, all 119 covered, raw modules not exported. Common credential-pattern scan returned no matches, which is not a proof of absence of secrets.
+
+No DSH provider runtime, account login or live inference has been completed. Native app internals are not automatically an independently authorized consumer API route.

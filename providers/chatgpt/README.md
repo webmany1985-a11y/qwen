@@ -87,3 +87,10 @@ No authenticated ChatGPT consumer adapter or live Free inference exists yet. Do 
 The embedded APK audit succeeded on evidence repo run #12 (49848248026, SHA 7df39c2e2e8c91a817d5bc1ff75c674394a11f14); artifact SHA-256 54e0140990d1195271203f2d75f453f462c6e3b98678c863728705a1d56df0a1. Confirmed account-check route, session credential recovery categories, native renewable-auth bridge, native API send/stream, SSE and WebSocket lifecycle contracts. Full details and unresolved gaps are in the active task checkpoint, gap matrix, and APK audit log.
 
 The 500,000-string export ceiling was reached and complete source recovery is not claimed. Scanner refactor run #13 failed with an UnboundLocalError; the fix is evidence-repo commit a9d38a77c3c41785393ed065f1688441fb39d2c5. Run #14 49849716513 is the pending verification. No DSH provider runtime code or live account inference changed.
+
+
+## Native API host and conversation streaming findings — 2026-12-16T16:47Z
+
+The DEX audit identifies defpackage.qdx as the concrete AuthenticatedValdiApiService implementation. It validates safe relative /backend-api paths, applies host-side policy, maps OAIAPIRequest to the native HTTP stack and exposes unary/stream callbacks through ndx/pdx/mdx. The account-service contract exposes accountUserId, workspaceId, apiOrigin, scope, revalidate and authenticated WebSocket connect. Conversation stream handoff metadata recognizes resume_sse_endpoint and subscribe_ws_topic. DPoP-related local storage uses AndroidKeyStore AES/GCM and P-256 keys.
+
+Important correction: dng is a synthetic multi-purpose dispatcher, not the API network wrapper. classes3.dex was partially decompiled (JADX OOM at 72%) but dng was exported; the overall per-DEX workflow passed while one DEX remained partial. Full source and evidence details are in the active task, gap matrix and audit log. Run #14 Valdi string inventory succeeded with 477,542 rows covering all 119 modules, but the compiled binary modules were not reconstructed into full JS source. No DSH provider runtime or live inference was changed.
