@@ -1013,3 +1013,12 @@ Run `49908465279`, job `153814740353`, SUCCESS. Artifact `17049014373`, 93,043 b
 Fallback decompilation exit0 for all six partial Run #25 targets: qgu, gyw, hos, xme1, woe1, cpm0. All six source-index hashes match. Redaction self-test 6/6; 16 text files processed; independent local scan found 0 JWT-like/Bearer/token-literal hits. Output line counts: qgu 2,440; gyw 3,887; hos 2,619; xme1 127; woe1 520; cpm0 10,438. No literal decompiler stub markers were found. Fallback output is register-style pseudocode; static field initializers may be placeholders, so cross-check with auto output and callgraph.
 
 The next unresolved source boundary is the Conversation remote API behind qgu's cpu.c/m/n and v771 calls. Export run `49908886244` / job `153816261412` remains active at class export and targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0. No live consumer login/generation or DSH source/runtime/device/account changes.
+
+
+## 2026-12-16T21:35Z — serializer factories and repository actions traced
+
+Run `49909960132`, job `153820157957`, SUCCESS; artifact `17051421396`, SHA-256 `464813b29e7639f1aa0f2a30a01f048eea5ab2143e38a2667de37cc951871f35`. ZIP/base hash verified; 5/5 source hashes match; redaction 6/6, 14 text files; independent token scan 0 hits.
+
+`aos.serializer()` returns `zns.a` (Conversation serializer); `zom0.serializer()` returns `yom0.a` (Message serializer). The field descriptors are in zns/yom0, so a separate export was started. qgu.B is a generic request lifecycle wrapper (vrt0 creation, optional cached seed, active request tracking and cleanup) and not the HTTP route. qgu.f delete path uses kco case1 → xfu/j2b; qgu.h fetch path uses bo8 default → yfu and v771; qgu.y archive path uses kgu case0 → hrt0/jgu local state. Exact remote request builders and server endpoint effects remain pending.
+
+Run #28 `49910948996` exports zns/yom0 and fallback variants for kco/kgu/bo8; in progress at last poll. Run #26 `49908886244` remains in CPU API class export. See append-only ledger continuation for exact commits and job IDs.
