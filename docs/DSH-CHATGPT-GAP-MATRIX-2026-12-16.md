@@ -201,3 +201,14 @@ Evidence: evidence repo run 49851588371, job 153612022679, source SHA 78acdbffd6
 | DPoP signer | AuthRepository creates zp and attaches nve1 signer only for DPoP token type; gax uses AndroidKeyStore AES/GCM and P-256. | Token-type-conditioned DPoP signer and protected-key lifecycle. | Exact public-client parity and signer proof header/body still unresolved. |
 
 Evidence is static source inspection only; no token/key material exported, no DSH credential import, no live inference.
+
+
+## 13. Public APK identity and integrity-branch reclassification — 2026-12-16T18:50Z
+
+| Area | Confirmed evidence | Conclusion | Remaining gap |
+|---|---|---|---|
+| Public APK identity | Manifest run 49806690548; base SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; package com.openai.chatgpt, version 1.2026.342 / 2634224; v3 signature verified; signer SHA-256 b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c. | Public package identity confirmed. Earlier "public APK not acquired" gap is closed; DEX audit uses same base hash. | No separate APK acquisition needed. |
+| Configuration splits | arm64-v8a, ru and xhdpi splits each verify v3 with the same signer and verified source stamp. | Supplied splits match the base signer. | Other device-specific splits not present in the evidence bundle. |
+| Device-integrity branch | Public APK's DeviceIntegrityNativeModuleFactoryImpl → w9z constructs b; b.prepare rejects unless package is com.openai.chatgpt.internal and hardcodes that identity in integrity request/header. | Internal-only branch is embedded in the public APK but unusable under its public package name. This is not proof the APK itself is internal. | Whether the public Free flow ever returns requiresDeviceIntegrity and what public fallback exists; no live account probe performed. |
+
+Evidence artifact 17003318679, downloaded ZIP digest 7a45d80d0d8aaa27dbc381ebf6269ecc1aea08ee2527823ac995a95159491a8d; base expected/actual SHA verified. No DSH provider code or live inference changed.
