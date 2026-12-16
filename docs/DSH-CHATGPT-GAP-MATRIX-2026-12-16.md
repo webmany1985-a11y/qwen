@@ -254,3 +254,15 @@ Evidence: public base APK SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd83
 | WebSocket | Separate oai_websocket and authenticated-account WS factory exist; no chatgpt_services conversation callsite found. | Do not describe conversation stream as SSE→WS; prior wording withdrawn. |
 
 Evidence: artifact 17021274825; module string export is bounded by 500k strings. No live consumer request or DSH runtime changes.
+
+
+## 17. Challenge requirement semantics — 2026-12-16T19:15Z
+
+| Condition | Public client behavior | Meaning |
+|---|---|---|
+| No required challenge | Default provider returns OpenAI-Sentinel-Chat-Requirements-Token header. | Conversation request may proceed on this requirements-only path. |
+| turnstile.required OR proofofwork.required OR so.required | Computed requiresDeviceIntegrity=true; default provider throws before send. | This boolean covers multiple challenge families; it is not a raw server field or equivalent to Play Integrity alone. |
+| Native service injected | ChatGPTDeviceIntegrityProvider invokes native prepare, validates allowed headers and optional app_attest_challenge body patch. | Requires a first-party native provider; not a generic external-client route. |
+| Public APK native implementation | Google Play Integrity Standard API path hardcodes com.openai.chatgpt.internal and rejects com.openai.chatgpt. | Not a usable public-package fallback. |
+
+No live public-account challenge response has been captured. Attestation project identifiers/tokens/nonces are intentionally not recorded.
