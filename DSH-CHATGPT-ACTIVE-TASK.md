@@ -412,3 +412,8 @@ The three user-supplied Chrome screenshots from 2026-12-11 show the older DSH Go
 - If the owner later changes the account/priority, this route is preferable to reverse-engineering the private Android consumer endpoints: it is documented, user-consented, uses an issued client ID and Responses API, and avoids package identity spoofing. It still would not reproduce the full ChatGPT UI/backend feature set because of the preview limitations above.
 
 Sources: OpenAI Developers, Sign in with ChatGPT Quickstart (https://developers.openai.com/siwc/quickstart), OSS plan-usage Overview (https://developers.openai.com/siwc/token-sharing-open-source), Registration and sign-in (https://developers.openai.com/siwc/token-sharing-open-source/sign-in), Preview limitations (https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations). Read on 2026-12-16.
+
+
+### SIWC OSS eligibility caveat — 2026-12-16
+
+The GitHub API confirms `webmany1985-a11y/qwen` is public (`private=false`), but a recursive tree scan found no LICENSE/COPYING file anywhere in the repository. Public visibility alone does not establish that DSH qualifies as an open-source partner under OpenAI's SIWC program. Do not claim eligibility without a project license/terms and OpenAI program acceptance. This is additional to the current Free-account plan-use ineligibility; the SIWC route remains inactive.
