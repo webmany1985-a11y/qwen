@@ -1731,3 +1731,15 @@ Run #15 source review confirms k5j1 calls the shared authorize builder with app-
 ## 2026-12-16T21:16Z — precedence clarification
 
 The k5j1/m5j1 app-specific=false browser OAuth-code path is retained as static official-app behavior only. It is not an approved DSH integration route: canonical decision docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md §4 explicitly excludes generic browser OAuth unless a future evidence-backed owner decision selects it. Do not implement or restart live probes. SIWC and generic browser OAuth remain excluded as active solutions; continue route-A APK research and route-B compatibility investigation only within the canonical decision's boundaries.
+
+
+## 2026-12-16T21:20Z — Run #25 validated; challenge and usage schema expanded
+
+Run #25 `49905613167` / job `153804461569` SUCCESS; artifact `17049212866`, SHA-256 `aa4845f17e1487e94179b687cc0b3ace4b6cb02ca41c947a7147468f661bf835`. ZIP and base APK identity validated; 13/13 source hashes match; callgraph exit0 (306,823 nodes / 1,075,859 edges); redaction 6/6, 34 files; independent token scan 0 hits.
+
+- `daz` challenge DTO fields: challengeId, challenge, purpose, issuedAt, expiresAt, signature; `z9z` envelope: type, purpose, data. Together with Run #24 `eaz`, DEVICE_KEY validation now has source evidence for ID/signature presence, time bounds and challenge syntax. Server enforcement/DSH enrollment remain unknown.
+- `xme1` rate window: optional usedPercent, limitWindowSeconds, resetAfterSeconds. `woe1` computes remaining percentage and reset time and maps primary/secondary/additional/code-review windows. No live Free quota attribution.
+- `qgu`/ `gyw`/ `hos`/ `cpm0` map the conversation repository, cache, conversation model and message model. qgu uses cpu.c/m/n and v771; concrete service API export is pending.
+- Auto JADX exited 3 for qgu, gyw, hos, xme1, woe1, cpm0 but emitted source; fallback retry run `49908465279` / job `153814740353` is active. API dependency export run `49908886244` / job `153816261412` is active.
+
+Full audit/checkpoint: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH provider source/runtime or live account request changed.
