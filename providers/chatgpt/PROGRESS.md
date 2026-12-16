@@ -1205,3 +1205,11 @@ The trace now confirms Auth0 SharedPreferences storage path (bg8/zf8), DPoP key 
 - Result: evidence-based architecture map improved; ChatGPT consumer adapter remains absent. No DSH runtime source changed; no live account calls/device changes.
 - Run #12 prep steps passed; DEX decompilation active; no artifact. A job-log fetch returned Azure 404 BlobNotFound at 14:32:12Z, recorded as log retrieval failure only.
 - Next: poll run #12; validate artifact/index; inspect dng/gax/zp and classes3 retry; complete account bootstrap, model catalog, consumer inference, stream/cancel, quota and integrity callsite map before implementation.
+
+
+### 2026-12-16T14:37:14Z — native auth and renewable-session contract trace
+- Reviewed OAIAuthenticationMethod, OAIAuthenticationCapabilities, OAIAuthenticationService, OAIRenewableAuthentication, OAIRenewableAuthenticationCompletion, OAIScopedAuthorizationRequest and OAIPlatformServices from the hash-validated run #8 source export.
+- Confirmed the declared auth methods are Browser and Codex; renewable-session contract exposes signIn, restore(sessionId), accessToken(sessionId, rejectedAccessToken) and clear(..., revokeRefreshToken); scoped authorization includes scope, reauthentication and workspaceId.
+- The generated DEX bridge classes arq0/hsq0 delegate to supplied functions. They do not reveal concrete login/refresh implementation. Browser is not assumed to be the ChatGPT consumer-account route.
+- New gap: the per-DEX workflow does not export APK embedded assets/Valdi JS bundles. After run #12 completes, extend it to inventory APK entries and safely export bounded textual assets with redaction/hash checks.
+- No DSH provider code or device/account state changed. Account bootstrap, entitlement, inference route and quota remain unconfirmed.
