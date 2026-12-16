@@ -176,3 +176,17 @@ Targeted source export commit 78acdbffd6f3abf97f9430b8ae78c44933af2597 adds ytp0
 | Device integrity | DeviceIntegrityService.prepare(accountId, accessToken, baseUrl, conversationId, parentMessageId); returns bodyPatchJson and header arrays. Internal native implementation uses Play Integrity and bot_token patch. | Internal implementation hard-guards com.openai.chatgpt.internal; public package com.openai.chatgpt requires its own verified implementation. |
 
 Package qualification: internal DEX code explicitly rejects any Android package other than com.openai.chatgpt.internal and says the official-debug-signed internal app is required. Official Google Play listing identifies the public app as com.openai.chatgpt (https://play.google.com/store/apps/details?id=com.openai.chatgpt). The internal APK must not be treated as the public package. Public 1.2026.328 package metadata is available on APKMirror but public APK bytes were not downloaded in this session. No DSH provider runtime or live inference has been completed.
+
+
+## 11. AuthApiImpl request and DPoP follow-up — 2026-12-16T18:35Z
+
+| Area | Newly verified source evidence | What it establishes | Still unresolved |
+|---|---|---|---|
+| Auth API implementation | defpackage.p68 (AuthApiImpl) delegates typed requests through ytp0. | Concrete auth API orchestration and typed request DTO usage. | Exact route declaration, URL composition, serializer and all callsites. |
+| Authorization-code exchange | sn8 DTO defaults to authorization_code; p68.a constructs/submits it. | An authorization-code exchange request path exists. | Exact field names/values, PKCE/callback binding, client ID and route. |
+| Refresh request | zvz0 DTO defaults to refresh_token; p68.g submits it. | A refresh-token request DTO/call path exists. | Endpoint, body serialization, refresh rotation and revoke semantics. |
+| Google token exchange | hg81 defaults to token-exchange grant, Google ID-token subject type/issuer and audience https://api.openai.com/v1. | A distinct Google identity/workspace token-exchange DTO exists. | Whether/how it is used for a particular account/workspace; not the general consumer ChatGPT login route. |
+| DPoP recovery | p68.d corrects timestamp offset using server timing and retries after proof timestamp errors; retry code set includes invalid_dpop_proof, refresh_token_reused, token_expired. | DPoP clock-skew recovery and typed error classification are implemented. | Exact proof construction/headers and low-level request body; p68.f decompilation failed. |
+| Key storage | gax uses AndroidKeyStore AES/GCM and P-256 EC keypairs; zp stores token metadata plus optional DPoP signer. | OS-protected key operations and DPoP signer slot. | Exact key alias lifecycle and DSH-usable authorized credential flow. |
+
+Evidence: evidence repo run 49851588371, job 153612022679, source SHA 78acdbffd6f3abf97f9430b8ae78c44933af2597, artifact 17024489686, SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270. The bounded export contains 5,847 Java sources; no full-APK completeness claim. dng is not the network wrapper; qdx remains the authenticated API host implementation. No DSH provider runtime or live ChatGPT generation has been completed.
