@@ -757,3 +757,9 @@ Created read-only evidence workflow `.github/workflows/chatgpt-public-apk-acquis
 - **Confirmed optional history endpoints:** GET conversations/list and conversation detail; pins, rename/hide and file download routes. Initial DSH adapter may preserve DSH canonical history without implementing the full remote history UI.
 - **Host-side mapping:** `OAIAPIService` has cancellable send/stream tasks; authenticated account service exposes WebSocket connect/revalidate. Host `LlmAdapter` lifecycle/event vocabulary is documented separately; map ChatGPT events to Host events, do not copy SIWC protocol.
 - Remaining open items: public runtime native-integrity provider availability; server challenge behavior for a genuine Free account; exact `subscribe_ws_topic`/Conduit WS lifecycle; remote cancellation; `useSheepGateway` callsites; usage serializer fields; remaining integrity payload serializers; complete attachment type coverage.
+
+### Shared identity-header injector and current log blocker
+
+- DEX `r50` is a shared request interceptor: it adds `User-Agent` and `OAI-Package-Name` from `t651` app configuration, then any extra-header map (empty in this audited configuration). `t651` embeds package/version `com.openai.chatgpt` / `1.2026.342` / 2634224; the runtime value passed to the `OAI-Package-Name` field was not traced. DSH must send truthful DSH package/User-Agent; acceptance is unknown.
+- Native integrity failure paths include `oai-android-play-integrity-token-failed` and `X-Sentinel-Payload`; do not synthesize them.
+- Run #23 log retrieval retried at 20:41:40Z and again returned Azure `BlobNotFound` while the job was still in progress. No job failure or class-level result can be inferred.
