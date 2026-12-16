@@ -1160,3 +1160,12 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 
 - 2026-12-16T13:19:23Z: a live-log fetch for run #7 / job 153443036248 returned HTTP 404 BlobNotFound while the run remained in progress at the per-DEX decompilation step. This is not a run failure; the prior comparable decompile took ~21m05s and only ~11m had elapsed. No unchanged retry.
+
+
+## 2026-12-16 — run #7 exporter failure and corrected run #8
+
+Run #7 49803958202 / job 153443036248 completed FAILURE after successfully decompiling all 11 DEX (89,554 Java source files). The exact exporter failure was .github/scripts/chatgpt_apk_source_export.py:147, attempting to unpack a two-field dependency key into three values: ValueError: not enough values to unpack (expected 3, got 2). This is a local exporter bug, not an APK/OAuth failure. Its uploaded artifact 17005483591 (13,126 bytes; SHA-256 12849766555bafafd56bb6e282fe3274eef4677e1d75fa157dc36b565ae6a421) contains diagnostics only, no priority source export. Redaction self-test 6/6 passed and 89,568 text files were redacted despite the export failure.
+
+Fixed in evidence-repo commit 1674c0b6db0f46fd54ee0371167adf9020e688da (script blob 9b8c7cbf3e5f78026d8eff35f07c7971f050c980) by retaining the dependency source path in a (dex_name, rel) keyed map. Reread corrected lines 128-151.
+
+Run #8 49811473424 / job 153469376972, exact SHA 1674c0b6db0f46fd54ee0371167adf9020e688da, is in progress. APK reconstruction/hash/ZIP, Java 17 and JADX setup passed; per-DEX decompilation is running. Export, redaction and upload remain pending. Do not start provider source implementation until its output is validated and the Official App → DSH gap matrix is complete.
