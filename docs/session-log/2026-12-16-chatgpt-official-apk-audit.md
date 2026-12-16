@@ -768,3 +768,11 @@ These are two different storage systems. Do not describe the Auth0 SharedPrefere
 ## 2026-12-16T20:35Z — Existing reverse-reference export run discovered
 
 The evidence repo already has commit `134e892aaee475087cbefd6c588802ea4fc9181a`, message `audit: export auth serializers and usage endpoint callers`. It extends EXACT_CLASSES with auth/serializer DTOs and adds a full-source reverse-reference scan for `new yrp`, `new u7y`, type references and method refs. Per-DEX workflow run `49880064056` is `in_progress`. This was already in flight; no duplicate exporter change made. It complements targeted single-class/callgraph run `49881258447`.
+
+
+
+## 2026-12-16T22:17+03:00 — Keep historical SIWC invalid_grant separate from ChatGPT native refresh recovery
+
+The historical HTTP 400 invalid_grant events in the DSH ledger belong to the earlier SIWC authorization-code exchange path, not to the new public Android ChatGPT consumer route. The newly recovered public Android AuthApiImpl clock-correction retry is explicitly limited to the refresh-token DTO zvz0 and depends on a server Date/DPoP timestamp skew; no equivalent automatic retry for the authorization-code DTO sn8 is confirmed.
+
+Therefore this new source finding does not explain or reclassify the old SIWC invalid_grant events. Do not attribute them to DPoP clock skew or Free entitlement without matching request type, DPoP iat, server Date and error evidence. Keep SIWC inactive and keep its historical failure record unchanged.
