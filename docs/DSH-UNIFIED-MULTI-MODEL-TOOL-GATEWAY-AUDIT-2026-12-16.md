@@ -101,3 +101,15 @@ The owner-approved unified goal and the prior ChatGPT Android-client reassessmen
 ## External package documentation checked
 
 The public package documentation for `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-system-prompt`, and `@deepseek-ai/dsh-llm-pi-ai` describes the registry, schema assembly, and adapter contract. The exact runtime package versions in the pinned DSH lock are 0.2.2-rc.1. Public documentation is supporting context; the pinned source and lockfile remain the authority for this project audit.
+
+
+## Superseding patch inventory check — 2026-12-16
+
+The patch-0118/0119 statements above describe an earlier branch state and are historical only. A fresh recursive tree check at current branch HEAD a134a98cbe6e6dd2d8e001d269b568b5286000b3 confirms:
+
+- The active patch directory contains 0118-openai-codex-label-regression-tests.patch.
+- No 0118-chatgpt-subscription-oauth-route.patch or 0119 patch exists in the current branch tree.
+- The current 0118 patch changes the provider label from “ChatGPT” to “Codex” for llm-pi-ai/openai-codex and adds corresponding regression coverage. It explicitly treats this as Codex, not ChatGPT.
+- providers/chatgpt/ contains only the execution-plan, README and progress documentation. providers/chatgpt-anon/ still contains the historical anonymous adapter, but that route is excluded by the current owner-approved ChatGPT decision.
+
+Therefore, do not follow the older recommendation in this audit to move patch 0118/0119 out of the active series: that recommendation refers to files no longer present under those names. The current active ChatGPT task remains official Android auth/session/network research followed by an independent consumer-account adapter; no such adapter is present yet.
