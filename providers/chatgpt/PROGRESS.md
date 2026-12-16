@@ -1115,3 +1115,12 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 ### Run #6 second live-log fetch attempt
 
 - Retried job-log retrieval for `153413661334` at 2026-12-16T12:29:30Z while the job remained in progress. GitHub again returned HTTP 404 `BlobNotFound`. This is the same log-store availability issue; do not retry unchanged until the job completes. Run status remains the source of truth.
+
+
+## 2026-12-16T12:31:55.755Z — corrected APK audit run #6 re-poll and workflow review
+
+- Re-verified target repository `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, current HEAD `6475164ededa6c6a77ad3b9b5a07e90caa37f106`. No DSH application/provider source was changed in this step.
+- Re-polled official APK evidence workflow run `49795475164`, job `153413661334`, source commit `cc5203cdb06ca398b9d1c39512acd166dd3befb6`: still `in_progress`; the only active step remains per-DEX JADX decompilation. The run's last GitHub update remains `2026-12-16T12:22:10Z`; no artifact is published yet. Do not treat this as a failed decompilation or successful export.
+- Retried job-log retrieval; GitHub again returned HTTP 404 `BlobNotFound` (12:30:52Z). This is log-store unavailability, not a workflow-step error. Do not repeat unchanged live-log fetches before job completion.
+- Read back the exact workflow and redaction helper from evidence-repo `main`: workflow SHA `22404963f556898a3b125bc020a7be3684f73809`; redaction helper SHA `e79cf630c1fa963435d417add933377101ffe6f0`. Confirmed 90-minute job timeout, sequential per-DEX JADX, priority auth/session/network/integrity extraction, redaction self-test and artifact upload stages. These later stages are still pending in run #6.
+- The current run has already passed checkout, original APK reconstruction/SHA verification, ZIP integrity, 11-DEX extraction, Java 17 setup and pinned JADX checksum verification. The exact next action remains to wait for run #6 to finish, then inspect its artifact/index and verify hashes/redaction/priority coverage before tracing callsites.
