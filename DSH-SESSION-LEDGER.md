@@ -4960,3 +4960,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:58Z | Refined public quota endpoint request shapes | yrp case 4 confirms GET wham/usage + OAI-App-Brand: chatgpt; u7y default confirms POST wham/rate-limit-reset-credits/consume with two-string yle1 DTO. Both are multi-case coroutine dispatchers; callers/response schemas and quota semantics remain unknown. Next reverse-reference export for yrp/u7y and serializer companions. |
+
+
+| 2026-12-16 20:00Z | Clarified app_hash conditional callsites | Normal browser login k5j1 passes z=false and does not add app_hash; separate z=true flow may add it. Avoid generalizing app_hash to standard consumer browser login. |
