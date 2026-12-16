@@ -112,3 +112,17 @@ For any new chat, the first message/work step is:
 7. Continue the first unfinished item in section 6 above.
 
 **Never begin by searching old SIWC/Anonymous handoffs.** Search this canonical filename and the active task first. If search returns stale records, apply the precedence rules in section 4.
+
+
+## 8. Superseding APK audit checkpoint — 2026-12-16
+
+This section supersedes the older "35% / raw APK unavailable" coverage statements in section 5. The route decision itself is unchanged.
+
+- Official base APK was reconstructed and verified against SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; ZIP integrity passed; 11 DEX files were extracted.
+- Per-DEX JADX run #2 `49786349784` completed and emitted 89,554 Java files. The first nine DEX returned nonzero JADX statuses while still emitting source files; classes10/11 returned zero. Coverage is broad but imperfect, not a clean 100% decompilation.
+- The initial 600-source export was incomplete due to broad matching and first-600 truncation. Priority-ranked run #5 `49790003646` completed decompilation but failed in the Python redaction helper before source export; no artifact was uploaded.
+- Redaction helper fixed in evidence repository commit `129cc519973389259deb0ac86ca8badb64278812`; local Python compile/behavior validation passed six redaction cases. Workflow now triggers on helper changes, commit `cc5203cdb06ca398b9d1c39512acd166dd3befb6`.
+- Corrected run #6 `49795475164` / job `153413661334` had passed checkout, APK reconstruction/hash/ZIP validation, DEX extraction, Java and JADX setup, and was still in per-DEX decompilation at last poll. Priority extraction, redaction validation and artifact upload remain unconfirmed.
+- Preliminary leads from the incomplete bundle: `dgt.java` is a conversation integrity token generator using Play Integrity Standard API with cached/refreshable tokens; `x9e.java` contains redirect-sensitive Ktor header handling for `OAI-client-session`, `ChatGPT-Account-ID` and `ChatGPT-Residency-Region`. These are leads only until reconciled against the corrected priority export. DEX strings for OAuth and conversation endpoints remain string hits, not active callsite proof.
+- Current DSH branch checkpoint before this update: `0a45c11da652e6efab452f840c00d372c8c69465`. The current active task and append-only history are in `DSH-CHATGPT-ACTIVE-TASK.md`, `providers/chatgpt/PROGRESS.md` and `DSH-SESSION-LEDGER.md`.
+- Next: poll run #6, inspect its artifact and source index, trace exact auth/session/network callsites, then complete the Official App → DSH gap matrix before adapter implementation. No official consumer ChatGPT adapter exists yet.
