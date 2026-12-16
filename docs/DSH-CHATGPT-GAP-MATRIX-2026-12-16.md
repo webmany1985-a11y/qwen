@@ -782,3 +782,10 @@ Callgraph step succeeded (exit 0). DOT graph is non-empty: 306,823 nodes and 1,0
 
 ### Remaining export plan
 Run #24 `49896080851` is now in progress, targeting 19 non-overlapping auth/DPoP/usage classes. After it completes, the next custom targeted export should include at least `qgu`, `gyw`, `hos`, `td8`, `woe1`, `q1f`, and the relevant serializer/request wrapper discovered from the callgraph; combine with the reserved integrity classes only if the total remains within the workflow budget. Keep `u4t.z0` on a separate debug/re-decompile target list because standard JADX output failed. No live auth/generation, DSH source/device/account changes.
+
+
+## Addendum — app-specific authorize identity and pending evidence run (2026-12-16T21:03Z)
+
+Official DEX source call path is now confirmed: gcp0 invokes the ysq0 authorization builder in app-specific mode. zsq0 reads the installed package name and signing certificate through PackageManager/SigningInfo and conditionally adds app_hash derived from those installed identity inputs. Source-index hashes verified: zsq0 26de18173f8a46e540b55992977509bd15eebdb5a49f1d22d4f0a9e75dc8295b; x1c0  a1d80d9f7e0c7e4c361769496cb6c6fcda2046fbf9843e4c8ec0db22363ef812; gcp0 8fb328dea3fb45555f17c2e54888d5644fc0dfa5026c1892882a58856c729781. This proves a local package/signing-certificate binding in that first-party authorization mode, not server-side enforcement or a requirement for every route. DSH must not copy/synthesize the official package's value; legitimate enrollment/authorization remains unproven.
+
+Run #24 (49896080851), job 153787528530, was still in_progress at step 6 at 21:03Z; no artifact was available. Steps 1–5 passed; callgraph/redaction/upload steps pending. Job-log retrieval returned Azure BlobNotFound HTTP 404. Do not treat this as workflow failure and do not duplicate the active export. Run #23 artifact was independently downloaded and ZIP-validated; direct source review confirms no remote-cancel endpoint yet. Usage serializer qoe1 references nested serializer classes whose semantics remain open pending run #24.
