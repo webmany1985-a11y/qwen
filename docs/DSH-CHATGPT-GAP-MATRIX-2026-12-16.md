@@ -387,3 +387,8 @@ The owner-approved product goal says DSH is intended to replace the official Cha
 2. Reverse-reference yrp/u7y and export xle1/wle1 callers/response DTOs to understand usage/quota.
 3. Design a mock-only controlled-tool orchestration prototype against the existing DSH LlmAdapter event contract; no live ChatGPT account request until its protocol and user interaction requirements are established.
 4. Keep the delivery/package mechanism as a separate unresolved requirement.
+
+
+## 23. Quota HTTP method correction — 2026-12-16T20:18Z
+
+The earlier table's GET/POST method labels are withdrawn. yrp and u7y both invoke vjc0.b(..., 23), which installs hb0(22) to configure the request builder; hb0 is not present in the bounded source export. rjc0 default GET does not prove the final method. Reset-credit endpoint has a serialized yle1 body; both final methods unresolved pending hb0 export.
