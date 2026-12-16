@@ -587,3 +587,11 @@ Evidence repo commit `de2fb6831b04ad1057d7cc45a97fe609c530b9a5` added read-only 
 The public APK's OAIAuthenticationController constructor defaults its baseUrl to https://android.chat.openai.com on native platforms and https://chatgpt.com on web platforms (unless an explicit baseUrl override is injected). It constructs the HTTPClient from that baseUrl. ChatGPTConversationApiClient/ChatGPTDirectResponseClient use the session apiService, so the inspected Android account-check, model catalog, sentinel requirements, conversation, history and file routes are relative to the native default host https://android.chat.openai.com. OAuth token exchange remains on https://auth.openai.com.
 
 Do not copy the DSH openai-codex bridge's https://chatgpt.com host into the Android consumer adapter: that is the Codex/web route and is separate evidence. Also do not classify the separate android.chat.openai.com/ces/v1 string as an inference endpoint; its purpose remains unknown.
+
+
+### Credential-store layer distinction — 2026-12-16
+
+There are two distinct storage layers and they must not be conflated:
+- Auth0 SDK token cache: `com.auth0.authentication.storage`, obtained with Android `Context.getSharedPreferences(name, 0)`; DEX source shows access_token, refresh_token, id_token, token_type, expires_at, scope, refresh bookkeeping and key_pair_alias keys.
+- Valdi `OAICredentialStore`: namespace `com.openai.valdi.authenticated_session`, implemented as `PersistentStore` with `enableEncryption: true`, `disableBatchWrites: true`, userId and foreground access policy. It stores a bootstrap credential record containing either nativeSessionId or accessToken, plus account/session metadata. Web uses memory storage; if secure native storage is unavailable, Android fails closed with OAIUnavailableCredentialStore.
+The DPoP private key is separately managed through Android Keystore. Do not describe the Valdi encrypted store as the same thing as the Auth0 SharedPreferences cache.
