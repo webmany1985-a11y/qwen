@@ -200,3 +200,9 @@ The package manager displayed an internal signature identifier `9d0cd2`; this is
 A read-only transfer request for the original 101 MB `base.apk` failed with the exact channel limit: `Файл 101 МБ больше предела 25 МБ`. No APK was installed or modified. A separate xhdpi split export was reported successful by phone task `dsh-chatgpt-xhdpi-split-export-20261215t223546`; it is not the base APK and does not provide the app's DEX/manifest analysis.
 
 A second read-only task is queued to extract ZIP structure plus selected manifest/DEX strings without outputting token values: `dsh-chatgpt-apk-static-strings-20261216-0136`. A temporary chunked copy of the base APK would require creating files on device; that has not been done and is not authorized by the current read-only scope. Continue with the static string inventory while waiting for that result.
+
+---
+
+## 2026-12-16 — New owner priority and APK audit checkpoint
+
+The active task is official ChatGPT Android APK/DEX research followed by genuine ChatGPT Free integration in ordinary DSH chat. Open DSH-CHATGPT-ACTIVE-TASK.md first in every new chat. This supersedes previous SIWC-as-active, Anonymous guest solution and next-provider/Gateway instructions. Parent branch SHA before docs update: 06248a060fda0f3d91a06b6b62576a94a02236c2; CI #1536 / run 49670323912 succeeded on that SHA. Detailed static evidence and limitations: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
