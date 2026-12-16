@@ -565,3 +565,12 @@ The earlier 2026-12-16T20:45Z note in section 27 and the matching progress entry
 - Run #17 artifact `17038352455`, ZIP SHA-256 `bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f`; 10/10 targeted source hashes independently matched.
 - No live consumer login, token exchange, account plan, model list, inference, quota attribution, streaming, cancellation or DSH adapter runtime has been verified by these static artifacts.
 - Full-source caller export run `49880064056` and DPoP/integrity helper export run `49884093134` were still in progress at the last poll; neither had an artifact then. Continue those runs before treating the source matrix as complete.
+
+
+### Additional evidence delta — native OAuth client/callback (2026-12-16 22:33+03:00)
+
+- Exact official Android OAuth client ID recovered: `app_xwBKzt04752TTSfXnki17hmB`. Source chain: `t9h.e` → `z68` constructs `ib8` → `zsq0.b` writes `client_id`. This is a public client identifier, not a secret.
+- Exact package-derived callback template: `{packageName}://auth.openai.com/android/{packageName}/callback`; audited package resolves to `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`.
+- Authorization builder confirms response_type=code, PKCE S256, random state/nonce/verifier, audience `https://api.openai.com/v1`, configured scopes, app version, locale and Android device ID. App-specific mode additionally supplies issuer/login hints and may include `app_hash` derived from package+signing certificate.
+- This resolves the static client ID/callback questions, but not server acceptance. The prior unauthenticated authorize probe returned `invalid_authorize_request`; exact `error.param`/`error.type` remain unknown. No user login, credentials or account state were used.
+- Source hashes: `t9h.java` c5ee637443c7572f4184e3c12614afbc3367e69fe0c279d0bfedeea421077d5c; `z68.java` b0cbb29e2627dd1ed03b0d346aa53c5a1e8156e3d0be48add5cb2e41974513e5; `ib8.java` 46efb61376a0a46cd65506f78b2ee3ceadc8738830dccdb6bc1d31e3d8083418; `zsq0.java` 26de18173f8a46e540b55992977509bd15eebdb5a49f1d22d4f0a9e75dc8295b.
