@@ -417,3 +417,12 @@ Sources: OpenAI Developers, Sign in with ChatGPT Quickstart (https://developers.
 ### SIWC OSS eligibility caveat — 2026-12-16
 
 The GitHub API confirms `webmany1985-a11y/qwen` is public (`private=false`), but a recursive tree scan found no LICENSE/COPYING file anywhere in the repository. Public visibility alone does not establish that DSH qualifies as an open-source partner under OpenAI's SIWC program. Do not claim eligibility without a project license/terms and OpenAI program acceptance. This is additional to the current Free-account plan-use ineligibility; the SIWC route remains inactive.
+
+
+## 2026-12-16T21:54+03:00 — Expanded public account/session and wire-contract checkpoint
+
+The verified public APK source now confirms the JS account/session layer, account eligibility check, secure session restore, native credential renewal delegation, bearer/account headers, model catalog, requirements challenge, direct conversation request, SSE resume, file upload and history endpoints. The ordinary browser login uses the package-derived callback but does not include app_hash; that parameter is only built by a separate z=true first-party authorization branch.
+
+The public DEX also contains wham/usage and wham/rate-limit-reset-credits/consume paths, but their callers and response semantics are not yet mapped. Account plan_type and model catalog are not quota evidence. The DEX debug run 49873947466 is still processing step 6; p68.f and DTO serializer companions remain open. No DSH provider runtime has been changed.
+
+Next: recover p68.f and the exact serializer classes; trace wham/usage caller/decoder; inspect the DSH ordinary-chat provider and tool gateway. Keep the official OSS SIWC route inactive: the Free target is not listed as eligible, and repository license/program eligibility is unproven.
