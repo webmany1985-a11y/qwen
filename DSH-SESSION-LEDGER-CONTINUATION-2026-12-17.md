@@ -71,3 +71,24 @@ Conversation API export:
 - Wait for the conversation API export; inspect `cpu`, `vav`, `qx9` and typed request/result helpers to map actual endpoints and body schemas behind `qgu`.
 - Continue only with non-overlapping classes revealed by that source review. Reconcile auth, usage, conversation request, streaming, remote cancellation and integrity callsites into the gap matrix.
 - Do not implement live auth, fabricate app identity/attestation, or claim ChatGPT Free generation. No real account login, model catalog, prompt generation, streaming, remote cancel or quota attribution has been tested.
+
+
+## 2026-12-16T21:28Z — fallback decompilation completed and independently validated
+
+Fallback workflow commit: `fbe300897eff3d04aa251124a7ef329a50fef811`.
+Run: `49908465279`; job: `153814740353`; conclusion: SUCCESS.
+Artifact: `17049014373`, 93,043 bytes; GitHub digest `sha256:8b4677d8ab4373dc1d940a0295d7dfc6e57295fa74ffb58f3ccde13eebe7051f`. Downloaded archive SHA-256 matched; ZIP integrity passed.
+
+- Base APK expected/actual SHA-256 matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Six fallback-mode classes all exited 0 and emitted one Java source each: qgu, gyw, hos, xme1, woe1, cpm0.
+- Source-index hashes: 6/6 exact matches.
+- Workflow redaction self-test: 6/6 PASS; 16 text files redacted.
+- Independent local scan of the final extracted fallback artifact for JWT-like strings, Bearer literals and common token/secret assignments: 0 hits.
+- Fallback source sizes: qgu 2,440 lines; gyw 3,887; hos 2,619; xme1 127; woe1 520; cpm0 10,438. Compared with auto-mode outputs, fallback emits substantially more method/control-flow material, especially hos and cpm0.
+- None of the six fallback outputs contains literal `Method not decompiled`, `UnsupportedOperationException`, `return null;` or TODO placeholders. However, fallback mode produces low-level register/pseudocode-style Java and uses placeholder null initializers for some static fields that may be assigned in class initializers. Treat it as an alternate control-flow reconstruction, not normal maintainable Java or a proof of semantic correctness. Cross-check important methods against auto-mode source and callgraph before relying on behavior.
+
+## Current evidence state after fallback
+
+Run #25 auto-mode six nonzero JADX results are now covered by a successful fallback-mode export. This reduces the decompilation uncertainty for the conversation repository/cache/model and usage UI classes, but does not close the remote API contract. Conversation API export run `49908886244` / job `153816261412` was still in progress at last poll, at the class-export step. It targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0.
+
+Next: inspect Run #26 API artifact when uploaded; correlate cpu methods c/m/n and v771 fetch with concrete request builders, endpoints and DTOs. Keep remote cancellation, generation streaming, account/plan and quota attribution open until source evidence or real approved tests establish them.
