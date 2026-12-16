@@ -60,7 +60,7 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 ## DSH / CI checkpoint
 
-- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `2e9c7896e476d6d050f4eda1a5f7018ed8a5e8c4` (documentation-only commits since last source checkpoint).
+- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `cba244fe7bac1a87edee51a512df936d9a4f0fa5` (documentation-only commits since last source checkpoint).
 - No CI run validates this documentation-only HEAD. Do not treat older CI as evidence for current SHA.
 - No DSH app/provider source, runtime, device, account or settings were changed in this audit phase. Evidence workflow changes are isolated to `webmany1985-a11y/telefon-kanal`.
 - Old SIWC invalid_grant and Anonymous 403/challenge results remain historical only. Codex remains separate and is not a substitute for ChatGPT consumer entitlement.
