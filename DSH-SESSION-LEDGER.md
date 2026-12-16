@@ -4980,3 +4980,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:18Z | Corrected quota endpoint method attribution | Earlier GET/POST labels withdrawn: yrp/u7y both call vjc0.b(...,23), installing hb0(22) callback; hb0 absent from bounded export and may override rjc0 default GET. Reset-credit body is a two-string yle1 DTO; final methods unresolved. |
+
+
+
+| 2026-12-16 22:06+03:00 | Completed DEX debug run 14 and queued expanded serializer/reverse-reference export | Run 49873947466/job 153691332849 succeeded through decompile, debug source export, redaction and upload. Artifact 17038290516 SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. p68.f dump confirms auth.openai.com/oauth/token and DPoP timestamp correction retry; p68.g refresh DTO and p68.h revoke DTO identified, serializers/request-builder tp still missing. Updated evidence exporter in telefon-kanal commit 134e892aaee475087cbefd6c588802ea4fc9181a to include exact serializer classes and reverse-reference callers for yrp/u7y; run 15 id 49880064056 is in progress. No DSH runtime changes. |
