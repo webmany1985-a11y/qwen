@@ -141,3 +141,10 @@ The run #6 in-progress note in section 8 is superseded by the completed audit:
 - DSH provider source remains unchanged; no official ChatGPT consumer adapter exists. The existing Codex provider remains separate and cannot satisfy this task.
 
 Detailed source references and hashes are in docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. The primary route remains unchanged: finish evidence, build the DSH gap matrix, then implement the independent ChatGPT adapter in the ordinary DSH chat.
+
+
+## Addendum — consumer request protocol and public build qualification (2026-12-16T17:02Z)
+
+The internal APK reveals the actual ChatGPT consumer generation protocol: model catalog GET /backend-api/models; requirements POST /backend-api/sentinel/chat-requirements; generation POST /backend-api/f/conversation with Bearer and ChatGPT-Account-Id; SSE event parsing and resume handoff. The exact body and event contract are in the active task and gap matrix.
+
+However, the inspected native DeviceIntegrity implementation is explicitly internal-only: it rejects any package other than com.openai.chatgpt.internal and requires the official-debug-signed internal app. The public Google Play package is com.openai.chatgpt. Therefore the internal APK's integrity implementation is not an implementation target for DSH. Before choosing the final authenticated integration, audit the public package and verify its Browser auth, account session, integrity requirements, model catalog and generation protocol. Public APK download was not completed; no public-build parity claim is made.

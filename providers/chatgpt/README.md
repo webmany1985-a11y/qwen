@@ -99,3 +99,10 @@ Important correction: dng is a synthetic multi-purpose dispatcher, not the API n
 ## Native Browser authentication contract — 2026-12-16T16:53Z
 
 The official app defines separate Browser and Codex authentication methods and capability flags. Browser sign-in and renewable session lifecycle are distinct native interfaces: signIn, restore(sessionId), accessToken(sessionId, rejectedAccessToken) and clear(..., revokeRefreshToken). The native AuthRepository persists credentials, binds tokens to user/account IDs, performs DPoP-aware refresh and workspace token exchange with an explicit chatgpt_account_id mismatch check. Endpoint strings found in the Sentry sanitizer are not active-call proof. Exact API method declarations remain pending the targeted ytp0 export. No DSH provider code or live account request changed.
+
+
+## Consumer generation protocol and public-build distinction — 2026-12-16T17:02Z
+
+The embedded ChatGPT client confirms GET /backend-api/models, POST /backend-api/sentinel/chat-requirements, POST /backend-api/f/conversation, Bearer + ChatGPT-Account-Id headers, primary_assistant message body, SSE streaming, resume token/stream_handoff handling and up to three resume handoffs. It also checks account model availability and maps 401/403/429 separately. Exact request and event schema are recorded in the active task and gap matrix.
+
+Critical qualification: the analyzed APK's Android DeviceIntegrity implementation requires package com.openai.chatgpt.internal and an official-debug-signed internal build. Public Google Play package is com.openai.chatgpt. Internal attestation configuration must not be copied to DSH. The public package build has not yet been downloaded/audited; keep its auth/integrity behavior unconfirmed until that audit is done.

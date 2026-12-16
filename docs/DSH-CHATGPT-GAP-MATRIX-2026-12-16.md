@@ -162,3 +162,17 @@ No DSH provider runtime, account login or live inference has been completed. Nat
 | Auth error/telemetry | w051. | Sentry sanitizer redacts authorize/first-party authorize and OAuth token/revoke data. | Route strings are not proof of actual callsites or request schema. |
 
 Targeted source export commit 78acdbffd6f3abf97f9430b8ae78c44933af2597 adds ytp0/p68 exact classes; run 49851588371 pending at checkpoint time. No DSH provider runtime or live ChatGPT generation changed.
+
+
+## 10. Consumer generation protocol and internal/public integrity split (2026-12-16T17:02Z)
+
+| Area | Confirmed internal APK evidence | Remaining gap for DSH |
+|---|---|---|
+| Model catalog | GET /backend-api/models with supports_model_picker_upgrade_presets=true; response default_model_slug, models and versions/intelligence_presets. | Public build parity and current Free model catalog. |
+| Requirements | POST /backend-api/sentinel/chat-requirements; response token and optional turnstile/proofofwork/so required challenges. | Public-build response semantics and challenge requirements for a real Free account. |
+| Generation | POST /backend-api/f/conversation; Bearer + ChatGPT-Account-Id; action=next, primary_assistant, messages, model, parent_message_id, stream=true, timezone offset and optional attachment/DIL metadata. | Public-build parity, exact optional fields and real account entitlement. |
+| Context | GET /backend-api/conversation/{id}; current_node used to resolve parent message. | Public-build parity and full context/attachment contract. |
+| SSE resume | resume_conversation_token, stream_handoff, resume_sse_endpoint, message_stream_complete; up to three handoffs. | Exact dynamic resume URL, WS topic/frame protocol and live reconnect semantics. |
+| Device integrity | DeviceIntegrityService.prepare(accountId, accessToken, baseUrl, conversationId, parentMessageId); returns bodyPatchJson and header arrays. Internal native implementation uses Play Integrity and bot_token patch. | Internal implementation hard-guards com.openai.chatgpt.internal; public package com.openai.chatgpt requires its own verified implementation. |
+
+Package qualification: internal DEX code explicitly rejects any Android package other than com.openai.chatgpt.internal and says the official-debug-signed internal app is required. Official Google Play listing identifies the public app as com.openai.chatgpt (https://play.google.com/store/apps/details?id=com.openai.chatgpt). The internal APK must not be treated as the public package. Public 1.2026.328 package metadata is available on APKMirror but public APK bytes were not downloaded in this session. No DSH provider runtime or live inference has been completed.
