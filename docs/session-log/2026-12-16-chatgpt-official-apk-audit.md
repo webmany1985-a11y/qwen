@@ -418,3 +418,18 @@ The APK is the public package, but its embedded `com.openai.valdi.integrity.b` i
 
 ### Current conclusion
 Public APK manifest/package/signature identity is confirmed; public build DEX and embedded Valdi modules are now the active evidence set. Remaining work is to resolve the public package's actual auth/session callbacks and the conditional integrity branch, not to obtain a separate public APK. No live account request or generation was performed.
+
+
+## 2026-12-16T18:55Z — Public chat-requirements integrity fallback traced in Valdi modules
+
+The full exported text for `chatgpt_services.valdimodule` and `oai_platform_services.valdimodule` was searched in the downloaded run #14 artifact (artifact `17021274825`, 11.75 MB; downloaded ZIP SHA-256 `45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c`). The artifact contains the bounded module string export; the scanner's 500,000-string ceiling remains a completeness limitation.
+
+- `ChatGPTDirectResponseClient` defaults to `ChatGPTRequirementsIntegrityProvider` when no `integrityProvider` is injected. That provider calls `GET? /backend-api/sentinel/chat-requirements` through the generated client (actual request is POST), and throws a `ChatGPTConversationError` before sending if decoded requirements report `requiresDeviceIntegrity`.
+- `createChatGPTDirectResponseClient(session, platformServices, streamWorker)` calls `getDeviceIntegrityService(platformServices)`; if a service is present it injects `ChatGPTDeviceIntegrityProvider`, otherwise it retains the default requirements-only provider.
+- `ChatGPTDeviceIntegrityProvider.prepare` calls the native `DeviceIntegrityService.prepare` with access token, active account ID, base URL and optional conversation/parent IDs; it propagates cancellation and maps native failures to a first-party integrity error.
+- The Java default platform-services builder `fsq0.a` creates `new OAIPlatformServices()`, then sets API/auth/account/analytics/etc. services, but does not set `deviceIntegrityService`. The no-arg `OAIPlatformServices` constructor initializes `_deviceIntegrityService = null`. No Java setter for that field or alternate full-constructor callsite was found in the exported source set.
+- Valdi helper `withDeviceIntegrityService` exists and would call `NativeDeviceIntegrity.createDeviceIntegrityService()`; however, no callsite to this helper was found in the scanned module string export. Because the scanner capped at 500,000 strings, absence is not proof of global absence.
+- The native factory `DeviceIntegrityNativeModuleFactoryImpl → w9z → b` exists, but `b.prepare` rejects public package `com.openai.chatgpt` and hardcodes `com.openai.chatgpt.internal`. Therefore the native integrity provider is not a usable public-package implementation if injected.
+
+### Revised conclusion
+The verified public APK has a requirements-only default integrity path: it can proceed when the server's chat-requirements response does not require device integrity; it deliberately stops with a clear error if `requiresDeviceIntegrity` is true and no injected first-party provider exists. The internal-only native implementation is compiled in but cannot run under the public package. Whether production public Free accounts receive `requiresDeviceIntegrity=true` is unknown without an authorized live app observation. This is a concrete client-side capability boundary, not evidence that the official app universally bypasses or satisfies device integrity.
