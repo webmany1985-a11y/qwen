@@ -493,3 +493,9 @@ The run-14 DEX source confirms the DPoP signing key is not stored as plaintext i
 - Separately, Valdi OAICredentialStore uses PersistentStore namespace com.openai.valdi.authenticated_session with enableEncryption=true, disableBatchWrites=true, userId and ForegroundOnly access policy. It stores a bootstrap record with nativeSessionId OR accessToken plus account/session metadata; web uses memory storage and Android fails closed when secure storage is unavailable.
 
 These are two different storage systems. Do not describe the Auth0 SharedPreferences cache as the Valdi encrypted store. DSH must create and persist its own DPoP key and its own secure session; no official token or private key was copied or reused.
+
+
+
+## 2026-12-16T22:17+03:00 — Historical SIWC invalid_grant is separate from ChatGPT refresh recovery
+
+The historical HTTP 400 invalid_grant events in the DSH ledger belong to the earlier SIWC authorization-code exchange path. The newly recovered public Android ChatGPT DPoP clock-correction retry is explicitly limited to the refresh-token DTO zvz0 and depends on a server Date/DPoP timestamp skew; no equivalent automatic retry for the authorization-code DTO sn8 is confirmed. This finding does not explain or reclassify the old SIWC invalid_grant events. Do not attribute them to DPoP clock skew or Free entitlement without matching request type, DPoP iat, server Date and error evidence. Keep SIWC inactive.
