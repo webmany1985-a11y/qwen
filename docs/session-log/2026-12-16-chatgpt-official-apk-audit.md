@@ -474,3 +474,13 @@ Evidence: `chatgpt_services.valdimodule` from public APK base SHA `99dd40bbf3f0f
 
 ### DSH relevance
 This closes much of the public consumer chat wire-contract gap at the client-source level. It does not authorize DSH to call private consumer endpoints or prove server acceptance from a different client identity. No live request, credential use or generation was performed.
+
+
+## 2026-12-16T19:15Z — Challenge classification and Play Integrity contract clarified
+
+- The public `ChatGPTRequirementsIntegrityProvider` sends `POST /backend-api/sentinel/chat-requirements` with an empty JSON request. Its decoder requires a nonempty requirements token and reads optional `turnstile`, `proofofwork` and `so` challenge objects, each with a `required` boolean.
+- The client-computed `requiresDeviceIntegrity` is true if **any** of those three challenge objects has `required === true`. It is not a literal server JSON field and is not synonymous with Google Play Integrity alone.
+- If none are required, the default provider returns header `OpenAI-Sentinel-Chat-Requirements-Token: <requirements token>`. If any are required, it throws before the conversation request; it does not solve Turnstile, proof-of-work or `so` challenges itself.
+- The optional `ChatGPTDeviceIntegrityProvider` is used only when `getDeviceIntegrityService(platformServices)` returns a native service. It calls native `prepare` with account/access-token/base-URL and optional conversation/parent IDs. It validates returned header names against a whitelist (including `openai-sentinel-*`, selected OAI metadata headers and Sentinel headers) and accepts only a one-field JSON body patch containing nonempty `app_attest_challenge`.
+- The embedded native implementation uses Google Play Integrity Standard API and posts to `/backend-api/playintegrity`, but it hardcodes `com.openai.chatgpt.internal` and refuses the public package. No Google project number, integrity token, nonce or other attestation value is retained in project docs.
+- Therefore the public package's normal no-native-service path can only continue when the requirements response has no required Turnstile/PoW/so challenge. The internal native Play Integrity branch is not a usable public-package fallback. This does not establish what challenge mix a given public Free account receives at runtime.
