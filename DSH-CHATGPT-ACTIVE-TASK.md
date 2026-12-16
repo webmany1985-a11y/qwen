@@ -507,3 +507,31 @@ The owner-approved product goal says DSH is intended to replace the official Cha
 ### Quota HTTP-method correction — 2026-12-16
 
 Withdraw the earlier classification of `wham/usage` as GET and `wham/rate-limit-reset-credits/consume` as POST. Both request builders call `vjc0.b(..., 23)`, which installs a synthetic `hb0(22)` callback that may set the method; `hb0.java` is missing from the current bounded export. `rjc0`'s initial GET default does not prove the final method. The reset-credit request definitely attaches a serialized `yle1` body; the exact method for both endpoints remains unresolved until `hb0` is exported.
+
+
+
+## 2026-12-16T22:06+03:00 — DEX debug run 14 complete; expanded serializer and reverse-reference export queued
+
+### Run 14 result
+- Evidence repository: webmany1985-a11y/telefon-kanal, commit ba7d170ea9b1b8c2f12d0dc461adc3c72a038913.
+- Workflow run 49873947466, job 153691332849: all 9 operational steps completed successfully, including APK verification, per-DEX JADX with --comments-level debug, source export, redaction/validation and artifact upload.
+- Artifact 17038290516, 14,156,279 bytes, SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. Extracted 6,005 ZIP entries.
+
+### New auth findings from the debug method dumps
+- AuthApiImpl method p68.f now has a recovered JADX debug method dump. It constructs the token endpoint https://auth.openai.com/oauth/token and executes through the ytp0 HTTP service using a request-builder lambda class tp and response continuation k68. The tp class itself was not selected in run 14, so exact request serialization/headers remain open.
+- p68.d wraps the request and retries after invalid_dpop_proof by correcting the DPoP proof timestamp from the server Date header. This confirms DPoP clock correction/retry behavior in addition to the earlier error categories.
+- p68.g constructs a refresh DTO zvz0 and calls the generic token request path. Exact serialized field names remain open because its generated serializer companion classes yvz0/xvz0 were not in the artifact.
+- p68.h issues POST https://auth.openai.com/oauth/revoke using a two-string DTO aic1. Its serializer companion zhc1/yhc1 remains to be exported.
+- p68.a constructs the authorization-code DTO sn8; its generated serializer companions rn8/qn8 remain to be exported.
+- The o68 coroutine debug dump confirms the revoke request body is serialized through aic1 and sent to auth.openai.com/oauth/revoke. No credential values were copied.
+
+### Expanded evidence export
+- Updated evidence-repo .github/scripts/chatgpt_apk_source_export.py at commit 134e892aaee475087cbefd6c588802ea4fc9181a (blob ae24c476da3104c9ea16096d54863a6e726d5e1f).
+- Added exact classes tp, k68, i68, o68, aic1, sn8, zvz0, rn8, qn8, yvz0, xvz0, zhc1, yhc1, xle1, wle1, yrp and u7y; added a reverse-reference scan to include classes that instantiate/reference yrp/u7y in the full decompiled source roots.
+- This triggered evidence workflow run 49880064056 (run number 15), currently in progress. It will validate the modified exporter and upload the targeted caller/serializer evidence.
+- A local container.download syntax-check attempt was blocked because the raw URL had not been opened in the conversation; no script error was observed. The workflow run is the validation path. This was a tool limitation, not a workflow failure.
+
+### Next
+1. Poll run 49880064056; inspect the exported tp and serializer classes, plus reverse-reference callers for yrp/u7y and DTO serializers xle1/wle1.
+2. Trace the official APK usage endpoint caller and response schema; keep Codex bridge mock parser separate from ChatGPT Free evidence.
+3. After the auth/quota source audit is complete, prototype controlled tool orchestration against DSH LlmAdapter with mock-only tests. No live ChatGPT account request or DSH runtime change yet.
