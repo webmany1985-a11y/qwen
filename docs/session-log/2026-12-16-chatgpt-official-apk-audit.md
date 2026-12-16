@@ -911,3 +911,17 @@ Extracted all 31 targeted Java files. Summary: 16 JADX invocations exited 0; 15 
 - `wle1` serializes reset-credit fields `redeemRequestId` and nullable `creditId`. `roe1` delegates to `qoe1`; `qoe1` is not present in this artifact, so usage-response fields remain unresolved.
 
 Run #23 remains the in-flight conversation/network and usage-response export. No DSH provider source, device, account or settings changes.
+
+
+## 2026-12-16T20:24:08.537Z — Independent validation of full-source DEX artifact #15
+
+Downloaded run `49880064056` artifact `17039468587`. ZIP SHA-256 `55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf`; `unzip -t` passed. Base APK expected=actual SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. The archive contains 6,247 Java sources across 11 DEX. Decompilation summary: classes.dex through classes9.dex exited 3; classes10.dex and classes11.dex exited 0 (JADX produced sources despite partial errors in the first nine DEX).
+
+The first independent index-verification attempt treated every line of `auth-source-index.txt` as a hash record and looked up paths without the `auth-sources/` prefix, falsely reporting missing files. Inspection showed the first 13 lines are DEX-copy summary, followed by 6,247 SHA-256/path entries. Corrected verification selects 64-character hash rows and resolves them beneath `auth-sources/`: **6,247/6,247 matched, zero missing, zero mismatches**. Independent conservative scan of all 6,247 Java files found zero JWT-shaped literals, zero bearer-token literals and zero access/refresh-token assignment literals.
+
+### Additional source cross-checks
+- `p68.java` contains the exact native OAuth token URL `https://auth.openai.com/oauth/token`; refresh clock-correction retry is visible in the AuthApiImpl control flow. `t9h.java` contains the public app version/user-agent and OAuth public client identifier; adjacent unrelated config values were intentionally not copied into project notes. `z68.java` constructs the package-derived callback URI from the application package name and `auth.openai.com/android/.../callback`.
+- `com.openai.feature.conversations.impl.conversation.stream.a` checks SSE event metadata for `resume_sse_endpoint` and `subscribe_ws_topic`, records the resume endpoint/topic and throws `StreamHandoffException` to trigger handoff. This confirms the SSE handoff marker and WS topic branch at the native DEX layer; it does not by itself prove a complete usable WebSocket reconnect/cancel contract.
+- `OAIAuthenticatedAccountService` exposes account-scoped `apiService`, identity, scope, max WebSocket message bytes, `connect(request, listener)` and `revalidate(completion)`. These are native bridge contracts, not proof of a DSH adapter.
+
+The per-file hash verification is now independently reproduced from the artifact; this supersedes the earlier local verifier's false missing-file result. No live account request or generation; no DSH source/device/account changes.
