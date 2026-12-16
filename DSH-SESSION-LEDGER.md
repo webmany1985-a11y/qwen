@@ -4619,3 +4619,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - String index includes `/backend-api/f/conversation/prepare`, `/backend-api/f/conversation`, OpenAI authorize URLs and `/oauth/token`; these are string hits, not confirmed active callsites.
 - Progress entry appended in `providers/chatgpt/PROGRESS.md`, commit `2d42171ca49bfd5a936d6d381ca37982a6c1cb2e`, blob `3db51fcdae0b4c357eccdbbccb5fb1c3f983d1df`.
 - Verify all leads against corrected run #6 priority export before the protocol matrix.
+
+
+### Historical SIWC plan marked superseded
+
+- Added a banner to `providers/chatgpt/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` directing recovery to the current 2026-12-16 official APK research decision and active task. Old SIWC findings remain intact as history and are not the current route.
+- Supersession banner commit `f9fd109487e40174bbb19b7695f168acb46d53d0`, blob `e46d3b8447cef351b2b2f7fe007c813c50b36f46`; progress entry commit `7ea236bfbe09d491af965cfede5d6106d33205c6`, blob `7ef4d521f67c102de5a63c8be862fc76b5ca6bdc`.
