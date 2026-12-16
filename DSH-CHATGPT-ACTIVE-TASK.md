@@ -162,3 +162,10 @@ Poll run #12 and inspect its artifact/source-index hashes when available. Then i
 - OAIAuthenticationService exposes signIn/capabilities and typed completion; OAIRenewableAuthentication exposes signIn/restore/accessToken/clear callbacks keyed by sessionId and rejected access token. OAIScopedAuthorizationRequest carries scope, reauthentication and workspaceId.
 - OAIPlatformServices aggregates these contracts; generated DEX wrappers arq0/hsq0 delegate to supplied functions and are not the underlying implementations. The concrete callback implementation likely sits in embedded Valdi assets, which the current DEX-only export does not capture.
 - Next evidence-workflow enhancement after run #12: APK entry inventory plus bounded extraction of textual JS/JSON/config assets, redaction and SHA-256 index. This is needed to trace concrete auth/session callbacks. No token, client secret or credential value is to be copied into DSH.
+
+
+---
+
+## Superseding poll checkpoint — 2026-12-16T14:43:11Z
+
+Evidence repository `webmany1985-a11y/telefon-kanal`, run #12 `49819133967`, job `153497665365`, exact SHA `0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25`: still in progress. Checkout, APK reconstruction/SHA-256/ZIP integrity, Java 17 and pinned JADX 1.5.7 verification passed; per-DEX decompilation is active; export/redaction/upload are pending; no artifact exists. The workflow includes a 6 GiB classes3 retry on OOM and preserves the first attempt log. A fresh job-log retrieval returned Azure 404 BlobNotFound, which is not a workflow failure. About 19 minutes had elapsed, consistent with prior decompilation timing. DSH branch HEAD before this documentation checkpoint was `4da18a0faa2a0161ebfc3509154027758c154619`; no provider source code changed. Next: validate the completed run artifact, inspect dng/gax/zp and classes3, then add bounded embedded APK/Valdi JS/JSON/config asset extraction with redaction and hash index. No live ChatGPT consumer inference is confirmed.

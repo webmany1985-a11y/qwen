@@ -1213,3 +1213,14 @@ The trace now confirms Auth0 SharedPreferences storage path (bg8/zf8), DPoP key 
 - The generated DEX bridge classes arq0/hsq0 delegate to supplied functions. They do not reveal concrete login/refresh implementation. Browser is not assumed to be the ChatGPT consumer-account route.
 - New gap: the per-DEX workflow does not export APK embedded assets/Valdi JS bundles. After run #12 completes, extend it to inventory APK entries and safely export bounded textual assets with redaction/hash checks.
 - No DSH provider code or device/account state changed. Account bootstrap, entitlement, inference route and quota remain unconfirmed.
+
+
+## 2026-12-16T14:43:11Z — run #12 re-poll and evidence workflow inspection
+
+- Re-verified DSH branch `dsh-go-russian-integration` at HEAD `4da18a0faa2a0161ebfc3509154027758c154619`; this entry records a docs-only checkpoint, not a provider source change.
+- Queried the correct evidence repository `webmany1985-a11y/telefon-kanal`: run #12 `49819133967`, job `153497665365`, exact SHA `0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25`, remains `in_progress` at 14:43:11Z. Checkout, reconstructed base APK SHA/ZIP verification, Java 17 and pinned JADX 1.5.7 verification all passed. Per-DEX decompilation is active; export, redaction and artifact upload are pending; no artifact exists yet.
+- Current workflow is configured with a 90-minute timeout and a classes3-only 6 GiB retry on detected OOM, preserving the first-attempt log. About 19 minutes had elapsed, so this is not evidence of a hang.
+- Fresh job-log fetch returned Azure `404 BlobNotFound`; record as log retrieval failure only. The run/job state is authoritative and remains in progress.
+- Inspected `.github/workflows/chatgpt-apk-dex-decompile.yml` and `.github/scripts/chatgpt_apk_source_export.py` at evidence-repo main. The exporter now includes exact targets `dng`, `gax`, `zp`; current artifact path is DEX-only. APK embedded JS/JSON/config asset inventory/export remains the next separate workflow enhancement after #12 completes.
+- No provider runtime code, device/account settings or credentials changed; no live inference test.
+- Next: wait for a meaningful run-state change, validate the artifact/source hashes and classes3 retry, inspect target classes, then add a bounded, redacted, SHA-indexed embedded-asset export workflow.

@@ -4777,3 +4777,15 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Appended current source-audit/run #12 state and links to the gap matrix in providers/chatgpt/README.md; README update commit 053dd9743b02ed0afe3da07c271c8f47da4b682f.
 - This is documentation only; no provider runtime code or tests changed.
 - Current task remains official ChatGPT consumer-account research. Next: finish run #12, then add APK embedded asset inventory/export to the evidence workflow to trace concrete Valdi callbacks.
+
+
+## 2026-12-16T14:43:11Z — evidence workflow #12 re-poll; DSH branch integrity verified
+
+- Re-read project branch `dsh-go-russian-integration`: HEAD remained `4da18a0faa2a0161ebfc3509154027758c154619`; no concurrent branch movement was observed before this documentation-only checkpoint.
+- Correctly queried evidence repository `webmany1985-a11y/telefon-kanal` (not the DSH repo). Workflow #12 / run `49819133967`, workflow `456422471`, exact evidence SHA `0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25`, job `153497665365`: still `in_progress` at 14:43:11Z.
+- Confirmed successful steps: checkout, original base APK reconstruction and SHA-256 verification, ZIP integrity, Java 17 setup, pinned JADX 1.5.7 download/checksum/version. Current step: per-DEX decompilation with bounded memory. Priority export, redaction validation and artifact upload remain pending; artifact list is empty.
+- Workflow has a 90-minute job timeout and retries only `classes3.dex` with 6 GiB heap if the first 5 GiB attempt logs `OutOfMemoryError`; first-attempt log is retained separately. The current elapsed time is about 19 minutes, consistent with the previously observed ~21-minute 11-DEX run; no hang/failure is inferred.
+- A fresh job-log retrieval at 14:43:11Z returned Azure `404 BlobNotFound`. This is a log-storage retrieval failure, not a workflow conclusion. No unchanged retry is warranted until job state changes.
+- Inspected the checked-out evidence workflow and exporter. The current run exports DEX Java sources only; embedded APK assets/Valdi JS are intentionally a separate follow-up after run #12 finishes. Exact target classes `dng`, `gax`, `zp` are already included in `EXACT_CLASSES`.
+- No DSH provider source, device, account, settings, or credentials were changed. No live ChatGPT account request or inference was made.
+- Next: poll run #12 after a meaningful interval/state change; once complete, download and independently validate the artifact, APK/DEX inventory, source-index hashes, redaction coverage and classes3 retry result. Then inspect `dng/gax/zp` and implement bounded APK-entry/Valdi textual-asset inventory/export in a subsequent read-only evidence workflow.
