@@ -781,3 +781,20 @@ Therefore this new source finding does not explain or reclassify the old SIWC in
 ## 2026-12-16T20:38Z — Non-interactive Android OAuth redirect probe result
 
 Run `49882095050` succeeded. One GET to `https://auth.openai.com/api/accounts/authorize` used the public Android client ID, standard PKCE parameters and DSH-independent loopback callback `http://127.0.0.1:1455/auth/callback`. No cookies or credentials were sent; redirects were not followed; no login completed. Response: HTTP 400, application/json, 160 bytes, no Location. The workflow saved only body SHA-256 `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9` and deleted the body, so the error code/description is unknown. This is not evidence of redirect/client rejection. Revise the probe to record only sanitized JSON error fields and retry once.
+
+
+## 2026-12-16T20:45Z — Targeted DEX analysis #17 recovered request attributes, serializers and callgraph callers
+
+Run `49881258447` SUCCESS; artifact `17038352455`, 7,784,731 bytes, SHA-256 `bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f`. Base APK SHA matches. Ten targeted Java files emitted; 10/10 indexed hashes verified, zero missing/mismatches. Local conservative secret scan: zero JWT, bearer, token-assignment or API-key hits.
+
+### Exact request behavior
+- `hb0` case 22 is a no-op; `rjc0` initializes method to GET; `vjc0.b` sets path/attributes but does not change method. Thus `wham/usage` is GET/no body, and `wham/rate-limit-reset-credits/consume` is GET with JSON body. This GET-with-body behavior is verified from builder state, not inferred from path name.
+- `wle1` serializer: `redeemRequestId`, `creditId` (nullable).
+- `xvz0` serializer: `clientId`, `refreshToken`, optional/default `grantType=refresh_token`.
+- `qn8` serializer: `clientId`, `code`, `codeVerifier`, `redirectUri`, optional `authSessionLoggingId`, optional/default `grantType=authorization_code`.
+- `yhc1` serializer: `clientId`, `token` for `/oauth/revoke`.
+- `wrr` defines Ktor request attributes, not headers. `k68` sets NoIntegrityCheck, ManualUnauthorizedHandling, NoHttpLogging and conditionally NoAuth. Visible actual token-request headers: DPoP, optional ChatGPT-Account-ID and `oai-uit: True`.
+- `tp` case 5 builds DPoP via `oy2.a(url, j68(... nowEpochSeconds ...))` using the p68 clock provider.
+
+### Call graph
+`callgraph.dot` (46,262,012 bytes) and target edge report identify `yrp` constructor callers: `lsp.a`, `zne1.b`, `gq81.H`, `kaa.invokeSuspend`, `z880.a`; `u7y` callers: `nh71.p`, `q8y.L`, `ytj0.O`, `lhi0.v`. Their source is not in this targeted artifact. Inspect the in-flight full-source reverse-reference run `49880064056`; if absent, add these exact caller classes to the next targeted run.
