@@ -4929,3 +4929,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:02Z | Completed public OAuth auth-code/PKCE trace to token endpoint | t9h client ID + v1.2026.342 UA; z68/ib8 authorize URL and package callback; zsq0 verifier/state/nonce + S256; m5j1 browser; WebAuthenticationActivity state/callback validation; p68.a/sn8 authorization_code; vdp0 confirms oauth/token; k5j1/v6j1 validate nonce/iss/sub/aud/azp/exp/iat. Public DSH independent-client authorization remains unproven. |
+
+
+| 2026-12-16 19:10Z | Traced public chat API, history, file endpoints and streaming | chatgpt_services: GET /backend-api/models; POST /backend-api/sentinel/chat-requirements; POST /backend-api/f/conversation; file upload/download and conversation history endpoints; Bearer + ChatGPT-Account-Id; SSE resume with x-conduit-token. Corrected prior SSE→WS wording: separate WS infra exists, but no conversation callsite found. |
