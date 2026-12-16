@@ -1618,3 +1618,8 @@ Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy
 ## 2026-12-16T20:42Z — OAuth redirect probe #19 inconclusive
 
 Run 49882784039 returned same HTTP 400 JSON body hash as run 49882095050; 160 bytes, no Location, no credentials/cookies, no redirect. Top-level error fields absent. Cause unknown; next one-time diagnostic will capture a sanitized bounded body excerpt only.
+
+
+## 2026-12-16T20:48Z — OAuth probe nested-error follow-up queued
+
+Concurrent evidence repo commits 707e030f1df5501a318a4b6979fe7224bec2fcbe, 2ff3a152711cfd5dd41e10292faff05b757ad054 and e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd improve nested error parsing/redaction. Run 49883819349 queued. Do not duplicate; inspect sanitized result.
