@@ -137,3 +137,9 @@ ChatGPT можно пометить завершённым только когд
 
 ## 6. Команда восстановления контекста
 > Продолжай строго по `docs/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`. Активная цель — только ChatGPT. Сверь GitHub HEAD и session ledger, затем выполни следующий незакрытый этап. Не переходи к другим провайдерам.
+
+---
+
+## 2026-12-16 — New owner priority and APK audit checkpoint
+
+The active task is official ChatGPT Android APK/DEX research followed by genuine ChatGPT Free integration in ordinary DSH chat. Open DSH-CHATGPT-ACTIVE-TASK.md first in every new chat. This supersedes previous SIWC-as-active, Anonymous guest solution and next-provider/Gateway instructions. Parent branch SHA before docs update: 06248a060fda0f3d91a06b6b62576a94a02236c2; CI #1536 / run 49670323912 succeeded on that SHA. Detailed static evidence and limitations: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
