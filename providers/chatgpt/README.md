@@ -106,3 +106,20 @@ The official app defines separate Browser and Codex authentication methods and c
 The embedded ChatGPT client confirms GET /backend-api/models, POST /backend-api/sentinel/chat-requirements, POST /backend-api/f/conversation, Bearer + ChatGPT-Account-Id headers, primary_assistant message body, SSE streaming, resume token/stream_handoff handling and up to three resume handoffs. It also checks account model availability and maps 401/403/429 separately. Exact request and event schema are recorded in the active task and gap matrix.
 
 Critical qualification: the analyzed APK's Android DeviceIntegrity implementation requires package com.openai.chatgpt.internal and an official-debug-signed internal build. Public Google Play package is com.openai.chatgpt. Internal attestation configuration must not be copied to DSH. The public package build has not yet been downloaded/audited; keep its auth/integrity behavior unconfirmed until that audit is done.
+
+
+
+## Latest continuation checkpoint — 2026-12-16T22:02+03:00
+
+The previous status blocks above are historical; this section is the current read-back:
+
+- Verified public ChatGPT APK: package com.openai.chatgpt, version 1.2026.342 / 2634224, base SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0, 11 DEX.
+- Public OAuth auth-code/PKCE flow, package-derived callback, account-check, secure native session restore, bearer/account headers, token-expiry retry categories, model catalog, sentinel requirements, direct conversation POST, SSE resume, file upload/download and conversation history are now traced from the public DEX/Valdi source. Standard browser login does not include app_hash; that field is conditional to another first-party branch.
+- Quota endpoints are identified: GET wham/usage with OAI-App-Brand: chatgpt and POST wham/rate-limit-reset-credits/consume with a two-string DTO. Callers, response decoder and Free-plan meaning remain unknown. Synthetic dispatcher classes yrp/u7y require a reverse-reference export; xle1/wle1 serializer companions are pending.
+- Evidence DEX debug run 49873947466 / job 153691332849 completed per-DEX decompilation and source export; redaction/validation step 8 is in progress. No artifact is available yet. Earlier log retrieval failed with HTTP 404; this was a tool-observability error, not a workflow failure.
+- DSH Host adapter extension point is confirmed through LlmAdapter and llm.registerAdapter. The SIWC provider is only a static design reference and remains inactive. Generic custom-provider settings support only OpenAI Completions/Responses and Anthropic Messages with static key references; they cannot implement consumer account/session lifecycle.
+- The inspected public Android request has no external DSH tools schema, and the bounded search of all 119 Valdi modules plus the targeted DEX export found no tool_choice/tool_calls/function_call contract markers. The DSH goal allows controlled orchestration for providers without native tool calling; a prompt/parse/dispatch/follow-up candidate is documented but not implemented or verified.
+- App replacement is a product delivery requirement, but the exact package/install/signing mechanism is not recorded in the current canonical files. Do not assume a same-package or separate-package solution, and do not change the device or package/signing configuration.
+- No DSH provider runtime source, device, account or settings were changed; no live ChatGPT account request or generation was made.
+
+Next: recover the DEX debug artifact; inspect p68.f and auth serializers; reverse-reference yrp/u7y and trace usage response; then design/test controlled orchestration against the shared DSH tool gateway before deciding the consumer adapter's final scope.
