@@ -544,3 +544,24 @@ Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy
 ## 2026-12-16T19:31Z — Correction: reset-credit consume method is POST, not GET
 
 The earlier 2026-12-16T20:45Z note in section 27 and the matching progress entry saying GET-with-body were incorrect and are superseded. Rechecked the actual caller source from the run #14 artifact (artifact 17038290516, ZIP SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06; same official base APK SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0). The indexed `u7y.java` source hash is 71bcf53c94ff017943a1bf1dd4529782c7ef71353ac75acde83e76c35840352f. Lines 169-182 set `rjc0VarK3.b = zic0.c` (POST) before and after attaching the `yle1` body, then execute the request. `zic0.c` is the POST method. The `wle1` serializer in run #17 confirms body fields `redeemRequestId` and nullable `creditId`. Correct result: POST `/backend-api/wham/rate-limit-reset-credits/consume` with that JSON body. `wham/usage` remains GET with `OAI-App-Brand: chatgpt` and no body. This is static APK source evidence, not a live request or proof of quota semantics.
+
+
+## Evidence delta — 2026-12-16 22:30+03:00 (supersedes earlier quota/auth unknowns where stated)
+
+### Confirmed from targeted and indexed DEX source
+
+- Official Android native API base is `https://android.chat.openai.com`; OAuth token endpoints are on `https://auth.openai.com`. Do not reuse the Codex/web `chatgpt.com` host for this native consumer adapter.
+- Authorization-code DTO serializer: `clientId`, `code`, `codeVerifier`, `redirectUri`, optional `authSessionLoggingId`, default `grantType=authorization_code`.
+- Refresh DTO serializer: `clientId`, `refreshToken`, default `grantType=refresh_token`.
+- Revoke DTO serializer: `clientId`, `token`.
+- `GET /backend-api/wham/usage` is confirmed by its caller and sends `OAI-App-Brand: chatgpt`; response schema, UI interpretation, plan/eligibility and reset semantics remain unknown.
+- `POST /backend-api/wham/rate-limit-reset-credits/consume` is confirmed by its caller. Body serializer fields are required `redeemRequestId` and nullable `creditId`. Do not infer reset-credit meaning or Free eligibility from endpoint names.
+- Request policy metadata is represented by typed Ktor attributes (e.g. `NoAuth`, `DisableDPoP`, `RequestAccessToken`, `RetryExpiredAccessToken`, `NoAccountId`, `NoIntegrityCheck`, `FailOnPlayIntegrity`, `BodyIntegrityCheck`), not by same-named HTTP headers. OAuth token requests visibly include DPoP, optional `ChatGPT-Account-ID`, and `oai-uit: True`.
+- DPoP construction source now shows a JWK header and request claims containing method (default POST), normalized origin/path URI, random `jti`, optional SHA-256 access-token hash and epoch `iat`; signing uses the app's KeyPair path. A separate 32-byte base64url lookup-key nonce is validated and passed through the crypto provider. The helper export is still in progress, so algorithm details and complete server challenge exchange remain open.
+
+### Evidence quality / limits
+
+- Run #14 artifact `17038290516`, ZIP SHA-256 `ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06`; base APK SHA matched the recorded original. Independently revalidated 5,988/5,988 indexed source hashes.
+- Run #17 artifact `17038352455`, ZIP SHA-256 `bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f`; 10/10 targeted source hashes independently matched.
+- No live consumer login, token exchange, account plan, model list, inference, quota attribution, streaming, cancellation or DSH adapter runtime has been verified by these static artifacts.
+- Full-source caller export run `49880064056` and DPoP/integrity helper export run `49884093134` were still in progress at the last poll; neither had an artifact then. Continue those runs before treating the source matrix as complete.
