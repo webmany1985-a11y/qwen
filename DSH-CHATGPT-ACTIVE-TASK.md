@@ -78,3 +78,19 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 ## Восстановление контекста
 Этот файл открывать первым. Проверить актуальный GitHub HEAD и последний ledger entry. Затем открыть docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Не повторять SIWC/Anonymous старые попытки и не переходить к другому provider.
+
+---
+
+## Актуальный checkpoint — 2026-12-16, supersedes earlier APK coverage statements above
+
+The older "35% / raw DEX unavailable" paragraph is historical and is superseded by the new per-DEX work below. Do not treat it as current status.
+
+- Official APK base reconstruction SHA-256 verified: `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; ZIP integrity passed; 11 DEX extracted.
+- Run #2 `49786349784` completed successfully and emitted 89,554 Java files. JADX exit status was nonzero for the first nine DEX but source output was produced; last two DEX exited zero. This is broad per-DEX output, not proof every class/method decompiled cleanly.
+- The first export script selected the first 600 broad matches and was not priority-complete. Run #5 `49790003646` fixed priority ranking but failed after decompilation because the redaction module had a Python syntax error. Its extraction step failed before source copying and no artifact was uploaded.
+- Redaction module corrected in evidence repo commit `129cc519973389259deb0ac86ca8badb64278812`; local Python compile/behavior validation passed six secret/JWT test cases. The workflow path filter was extended in commit `cc5203cdb06ca398b9d1c39512acd166dd3befb6`.
+- Corrected run #6: `49795475164`, job `153413661334`. At this checkpoint, APK assembly, hash verification, ZIP check, DEX extraction, Java setup and JADX download/checksum passed; per-DEX decompilation was still in progress. Extraction, redaction self-test and artifact upload are not yet confirmed.
+- Latest DSH branch checkpoint before this append: `08afaa5403226b5a585988fe32f8bf35e2716100`. Detailed append-only history is in `providers/chatgpt/PROGRESS.md` and `DSH-SESSION-LEDGER.md`.
+- Current DSH foundation remains: shared DSH conversation/model switching and Tool Gateway; patch 0117 is client-side capability DTO/parser only; no verified Host emitter; `openai-codex` is Codex, not ChatGPT consumer auth. No completed official ChatGPT adapter exists.
+- **Immediate next step:** poll run #6. If it passes, download and inspect the artifact; verify priority index counts, all source hashes, redaction coverage and targeted classes. Then trace actual OAuth client ID callsites, PKCE/callback/token lifecycle, storage/refresh/logout, account entitlement, conversation request schema, streaming/cancel and quota. Build the Official App → DSH gap matrix before adapter implementation.
+- Do not repeat SIWC, Anonymous, Codex or API-key routes as substitutes. Do not claim real ChatGPT Free inference until the complete end-to-end acceptance criteria above are tested.
