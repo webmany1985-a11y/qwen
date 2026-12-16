@@ -4914,3 +4914,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 18:42Z | Changed evidence workflow to retain JADX debug method dumps | telefon-kanal main commit ba7d170ea9b1b8c2f12d0dc461adc3c72a038913; workflow run 49873947466/job 153691332849 in progress on exact SHA; debug comments added to both JADX invocations to recover p68.f; no DSH source/device/account changes. |
+
+
+| 2026-12-16 18:42Z | Appended superseding active-task checkpoint | DSH branch checkpoint SHA 04149bbc7e61a6c15c6555f6355c964037a86a62; records targeted DEX audit success, p68/gax/zp findings, debug decompilation run 49873947466 in progress, public APK metadata-only lead and exact next steps. |
