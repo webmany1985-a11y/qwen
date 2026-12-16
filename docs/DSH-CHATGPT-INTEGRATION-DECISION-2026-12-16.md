@@ -126,3 +126,18 @@ This section supersedes the older "35% / raw APK unavailable" coverage statement
 - Preliminary leads from the incomplete bundle: `dgt.java` is a conversation integrity token generator using Play Integrity Standard API with cached/refreshable tokens; `x9e.java` contains redirect-sensitive Ktor header handling for `OAI-client-session`, `ChatGPT-Account-ID` and `ChatGPT-Residency-Region`. These are leads only until reconciled against the corrected priority export. DEX strings for OAuth and conversation endpoints remain string hits, not active callsite proof.
 - Current DSH branch checkpoint before this update: `0a45c11da652e6efab452f840c00d372c8c69465`. The current active task and append-only history are in `DSH-CHATGPT-ACTIVE-TASK.md`, `providers/chatgpt/PROGRESS.md` and `DSH-SESSION-LEDGER.md`.
 - Next: poll run #6, inspect its artifact and source index, trace exact auth/session/network callsites, then complete the Official App → DSH gap matrix before adapter implementation. No official consumer ChatGPT adapter exists yet.
+
+
+## 9. Superseding APK source review — 2026-12-16
+
+The run #6 in-progress note in section 8 is superseded by the completed audit:
+
+- Per-DEX run 49795475164 / job 153413661334 succeeded and uploaded artifact 17000352607 (4,250,846 bytes; SHA-256 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267).
+- Base APK hash verified; 11 DEX; 89,554 Java source files emitted. First nine DEX returned nonzero JADX statuses while still emitting source; the result is broad but imperfect.
+- 2,760 priority sources were exported, all source hashes verified, six redaction self-tests passed and 92,330 text files were redacted.
+- Source evidence now confirms the authorization-code/PKCE/state/nonce builder, package-derived callback, conditional app_hash, token exchange and ID-token validation, Auth0/DPoP credential structures, two Play Integrity paths, redirect header sanitization and SSE-to-WebSocket handoff metadata.
+- The exact OAuth client ID, token serializer/network client, secure storage implementation, consumer inference request/callsite, integrity-token transport, cancellation and quota attribution remain open. No server-side enforcement is inferred from SDK presence.
+- Dependency-aware run #7 (49803958202 / job 153443036248) is pending completion. It must be inspected before adapter implementation.
+- DSH provider source remains unchanged; no official ChatGPT consumer adapter exists. The existing Codex provider remains separate and cannot satisfy this task.
+
+Detailed source references and hashes are in docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. The primary route remains unchanged: finish evidence, build the DSH gap matrix, then implement the independent ChatGPT adapter in the ordinary DSH chat.
