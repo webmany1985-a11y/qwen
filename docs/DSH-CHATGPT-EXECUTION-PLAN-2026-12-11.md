@@ -1,4 +1,10 @@
-> **SUPERSEDED 2026-12-14. DO NOT USE THIS PLAN TO DIRECT CURRENT WORK.** The active plan is [DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md](DSH-CHATGPT-EXECUTION-PLAN-2026-12-14.md). Current owner decision: ChatGPT Anonymous in the ordinary DSH chat only; WebView is rejected; SIWC/OAuth is not the active goal. This file is retained as historical context only. If any content below conflicts with the 2026-12-14 plan, the 2026-12-14 plan wins.
+> **HISTORICAL PLAN — SUPERSEDED BY THE 2026-12-16 OWNER DECISION. DO NOT EXECUTE THE STEPS BELOW.** Current controlling documents: [canonical ChatGPT integration decision](DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md), [active ChatGPT task](../DSH-CHATGPT-ACTIVE-TASK.md), and [canonical multi-provider product decision](DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md).
+>
+> Current ChatGPT route: read-only official Android APK architecture/auth/session/network research, then reuse verified mechanisms in a separate ChatGPT consumer adapter inside DSH's ordinary chat. A client/protocol compatibility investigation is reserved only if evidence shows the primary path is incomplete. SIWC/DCR/browser OAuth, Anonymous/guest/WebView, Codex and API-key billing are historical, not active solutions. Do not follow old SIWC/invalid_grant steps below.
+>
+> Product delivery direction: DSH is intended to replace/substitute the official ChatGPT Android app, but the exact technical substitution mechanism remains unrecovered. Do not guess package/signing/install/update/data-migration details or change the device. DSH remains a universal multi-provider workspace with one canonical conversation and provider switching; ChatGPT is the only active provider task.
+>
+> Do not bypass login, CAPTCHA, Turnstile, Sentinel, PoW, integrity/attestation or entitlement gates; do not forge package/signature/attestation identity. This file is retained as historical evidence only.
 
 ---
 
