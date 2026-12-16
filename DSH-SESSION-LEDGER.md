@@ -4547,3 +4547,10 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Changes are documentation-only. No application source, workflow, tests, APK, device, account settings or credentials were changed/accessed. No CI or runtime test was run because behavior was not changed.
 - Current branch's last confirmed documentation write before this ledger append: `9e164e091a759fbc17367806b037ee012f225e58`. The ledger append itself creates the next commit; re-fetch all updated files and confirm the resulting branch state after this write.
 - Next: read back the canonical decision, active task, roadmap banner, project-context restore pointer and this ledger tail; then resume the first unfinished item in the official APK audit. Do not start SIWC, Anonymous, Codex or another provider.
+
+
+## 2026-12-16 — stale execution-plan filename guard
+
+- The uploaded historical `DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` was not present at that path in the repository. Created a repository pointer at the same filename, commit `f301fb4dc2301aa88a8059850ea853a9f468a0c3`, explicitly marking the SIWC-first plan superseded and directing future sessions to the canonical 2026-12-16 decision and active task.
+- This is a guard/pointer, not a rewrite of the uploaded historical document. The canonical decision remains `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md`.
+- Next: final read-back of all canonical pointers and the ledger; then continue the official APK audit.
