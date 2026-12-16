@@ -4920,3 +4920,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 18:46Z | Traced Auth0 credential persistence and DPoP signer binding | bg8/zf8 uses SharedPreferences namespace com.auth0.authentication.storage; di8/ci8 define per-user/workspace token and refresh metadata; ob8 enforces JWT user_id/exp; AuthRepository binds DPoP signer conditionally through zp/nve1/gax. No credential values or key material copied. DSH must use its own secure-storage boundary. |
+
+
+| 2026-12-16 18:50Z | Verified public ChatGPT APK manifest and signing identity; corrected integrity classification | telefon-kanal run 49806690548 artifact 17003318679; base SHA 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; package com.openai.chatgpt 1.2026.342 (2634224); v3 signer SHA256 b24f4bf...; splits arm64/ru/xhdpi match. Public APK contains an internal-only DeviceIntegrityService branch hardcoded to com.openai.chatgpt.internal; branch fails if invoked by public package. Previous "public APK not acquired" status superseded. |
