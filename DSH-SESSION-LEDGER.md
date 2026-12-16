@@ -5144,3 +5144,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16T20:29:58.111Z | Recorded Host adapter invalidation lifecycle | Pinned SiwcAdapter example binds prepared stream to account AbortSignal; combines account/transport/options signals; invalidate aborts+replaces catalog controller, optionally aborts+replaces account controller, clears catalog and replaces registration; dispose aborts and unregisters. ChatGPT account switch/logout/token refresh must invalidate account/model state and cancel in-flight streams; treat as Host lifecycle pattern only, not SIWC protocol. Added to secure-vault audit. No source/device/account changes. |
+
+
+| 2026-12-16T20:37:38.310Z | Recorded Host stream event contract | Pinned SiwcAdapter example emits block-start/text-delta/block-end/reasoning-delta/tool-call-delta/usage/finish, buffers and validates complete tool-call blocks before dispatch, and checks abort before usage/finish. This is Host output vocabulary only; consumer ChatGPT SSE must be decoded from its own DEX DTO/event classes, not copied from SIWC Responses API. Added to secure-vault audit. No source/device/account changes. |
