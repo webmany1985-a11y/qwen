@@ -4680,3 +4680,10 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - The old chatgpt-apk-export.yml was malformed: an upload step was spliced into a shell block and the DEX inventory command was broken. Disabled its push trigger and repaired the DEX command; evidence-repo commits 724f2bf6ad58f1ac68f279c43b044caa35d9f2ba, b1b369f89804edc9c6ecfcfbeedf1662f78e6100 and 1579b31199d23dfc4a4397cc9263c5326b15b288. It is manual-only; the per-DEX workflow is active. Legacy export runs #30 and #31 failed with no job records exposed; do not infer a more precise runner cause without logs.
 - DSH latest CI success remains run 49670323912 / workflow #1536 on older SHA 06248a060fda0f3d91a06b6b62576a94a02236c2; current HEAD had no status checks. This old CI does not validate current HEAD. No device/app/account settings changed; no APK installed.
 - Next: inspect run #7 artifact, recover t9h client config, bg8 credential backend, xep0/md8 token network serialization, py2 DPoP key provider, t651 client metadata and conversation/stream dependencies; then identify the actual consumer inference callsite and build the Official App → DSH gap matrix. No provider source implementation until these gaps are evidence-backed.
+
+
+## 2026-12-16 — DSH patch inventory correction
+
+- Rechecked the recursive tree at branch HEAD a134a98cbe6e6dd2d8e001d269b568b5286000b3 and read current patch 0118. The active patch is 0118-openai-codex-label-regression-tests.patch; no 0118-chatgpt-subscription-oauth-route.patch or 0119 file exists in the current branch.
+- Current patch 0118 explicitly changes the llm-pi-ai/openai-codex provider label from ChatGPT to Codex and adds regression tests. providers/chatgpt contains only docs; providers/chatgpt-anon is historical and excluded.
+- Appended a superseding correction to docs/DSH-UNIFIED-MULTI-MODEL-TOOL-GATEWAY-AUDIT-2026-12-16.md. Earlier 0118/0119 route descriptions are historical branch state, not current files. No app/provider source change.
