@@ -1523,3 +1523,8 @@ Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs
 Run 49873947466/job 153691332849 succeeded on evidence SHA ba7d170ea9b1b8c2f12d0dc461adc3c72a038913. Artifact 17038290516, 14,156,279 bytes, SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. Base APK hash unchanged; 11 DEX, 89,554 Java files emitted, 2,536 JADX errors across nine DEX; 5,988 selected sources hash-verified 5,988/5,988, no missing/mismatches; redaction step succeeded and local scan found no JWT/bearer/token literals.
 
 Debug dump confirms both authorization-code and refresh requests POST to `https://auth.openai.com/oauth/token` (not the OSS SIWC `/api/accounts/oauth/token`). JSON DTO via `nrt0.w`; `k68` sets DPoP, optional ChatGPT-Account-ID, `oai-uit: True`, header presets and retry policy. `sn8` carries client/code/verifier/redirect/logging ID and defaults grant_type=authorization_code; `zvz0` defaults grant_type=refresh_token. Refresh-only DPoP clock-skew correction retries once for selected errors when server Date skew exceeds +30s/-300s. Revocation is POST `https://auth.openai.com/oauth/revoke` with two-string DTO `aic1`. Serializer names and helper classes tp/wrr/hb0 remain missing; quota endpoint methods remain unresolved until hb0 is recovered.
+
+
+## 2026-12-16T20:28Z — Targeted DEX run #17 active
+
+Commit de2fb6831b04ad1057d7cc45a97fe609c530b9a5 adds read-only targeted analysis workflow. Run 49881258447 in_progress. Targets missing helpers/serializers tp/wrr/hb0/qn8/rn8/xvz0/yvz0/yhc1/xle1/wle1 with JADX single-class debug/fallback and generates DEX call graph for yrp/u7y callers. No DSH code changes.
