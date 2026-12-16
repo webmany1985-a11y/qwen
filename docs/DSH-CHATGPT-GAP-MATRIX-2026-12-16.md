@@ -190,3 +190,14 @@ Package qualification: internal DEX code explicitly rejects any Android package 
 | Key storage | gax uses AndroidKeyStore AES/GCM and P-256 EC keypairs; zp stores token metadata plus optional DPoP signer. | OS-protected key operations and DPoP signer slot. | Exact key alias lifecycle and DSH-usable authorized credential flow. |
 
 Evidence: evidence repo run 49851588371, job 153612022679, source SHA 78acdbffd6f3abf97f9430b8ae78c44933af2597, artifact 17024489686, SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270. The bounded export contains 5,847 Java sources; no full-APK completeness claim. dng is not the network wrapper; qdx remains the authenticated API host implementation. No DSH provider runtime or live ChatGPT generation has been completed.
+
+
+## 12. Credential persistence / signer binding — 2026-12-16T18:46Z
+
+| Area | Verified source evidence | What it establishes | DSH implication / remaining gap |
+|---|---|---|---|
+| Auth0 store | bg8 → zf8 calls Context.getSharedPreferences("com.auth0.authentication.storage", 0); di8 enumerates access/refresh/ID token, expiry, token_type, scope, session IDs, refresh bookkeeping, workspace_tokens, user_id and key_pair_alias. | The inspected client uses an Auth0 SharedPreferences-backed credential namespace with per-user/workspace keying. | Do not copy this storage implementation; DSH must use its own secure storage and account ownership checks. |
+| Account binding | ci8 checks stored user_id/session logging ID/pending deletion; ob8 parses JWT user_id and exp. | Credential records are tied to user identity and token expiry. | Exact active account/plan check still required; JWT user_id is not Free entitlement. |
+| DPoP signer | AuthRepository creates zp and attaches nve1 signer only for DPoP token type; gax uses AndroidKeyStore AES/GCM and P-256. | Token-type-conditioned DPoP signer and protected-key lifecycle. | Exact public-client parity and signer proof header/body still unresolved. |
+
+Evidence is static source inspection only; no token/key material exported, no DSH credential import, no live inference.
