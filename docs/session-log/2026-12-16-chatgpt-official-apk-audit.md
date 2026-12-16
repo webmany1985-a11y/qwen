@@ -828,3 +828,8 @@ Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy
 ## 2026-12-16T20:42Z — OAuth redirect probe #19 still inconclusive
 
 Run `49882784039` SUCCESS. Same non-interactive request returned HTTP 400 application/json, 160 bytes, no Location; body SHA `e8b4958221a59c00ecab1f7098306a9b0e3610a1a545502aac7bc84669ea68e9` matches the first probe. Improved top-level JSON parser found no `error` or `error_description`. No credentials/cookies, no redirects, no login. Cause remains unknown; next capture only a sanitized 400-byte response excerpt to reveal nested/non-JSON error content.
+
+
+## 2026-12-16T20:48Z — Concurrent nested OAuth error parser update discovered
+
+The evidence repo main branch has subsequent commits `707e030f1df5501a318a4b6979fe7224bec2fcbe`, `2ff3a152711cfd5dd41e10292faff05b757ad054`, `e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd` fixing nested OAuth error parsing and redaction. Run `49883819349` is queued. No duplicate workflow edit made; inspect its sanitized output after completion.
