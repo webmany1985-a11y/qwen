@@ -165,3 +165,20 @@ These are two different storage systems. Do not describe the Auth0 SharedPrefere
 ## 2026-12-16T22:17+03:00 — Historical SIWC invalid_grant is separate from ChatGPT refresh recovery
 
 The historical HTTP 400 invalid_grant events in the DSH ledger belong to the earlier SIWC authorization-code exchange path. The newly recovered public Android ChatGPT DPoP clock-correction retry is explicitly limited to the refresh-token DTO zvz0 and depends on a server Date/DPoP timestamp skew; no equivalent automatic retry for the authorization-code DTO sn8 is confirmed. This finding does not explain or reclassify the old SIWC invalid_grant events. Do not attribute them to DPoP clock skew or Free entitlement without matching request type, DPoP iat, server Date and error evidence. Keep SIWC inactive.
+
+
+
+## Latest evidence checkpoint — 2026-12-16T22:36+03:00
+
+- Exact public Android OAuth client ID and package-derived callback are source-confirmed. The callback is internal to the official app; no exported token broker or credential-sharing service exists.
+- A single non-interactive authorize probe returned HTTP 400 `invalid_authorize_request`, type `invalid_request_error`, with no `error.param`. It used a loopback redirect and did not reproduce the official package-derived callback/app metadata; it does not prove redirect rejection. No further live authorize probes are planned.
+- Native Android consumer API base defaults to `https://android.chat.openai.com`; OAuth token exchange uses `https://auth.openai.com`. The web/Codex host `chatgpt.com` is separate.
+- DPoP refresh recovery, P-256 Android Keystore key storage and request construction are traced. Exact signature algorithm and complete nonce challenge transport remain pending helper export.
+- Quota methods are confirmed: GET `/backend-api/wham/usage` with `OAI-App-Brand: chatgpt`; POST `/backend-api/wham/rate-limit-reset-credits/consume` with `redeemRequestId` and nullable `creditId`. Response semantics and Free eligibility remain unknown.
+- DSH Host grants are stored in plaintext `$DSH_HOME/.credentials.yaml` inside the app-private rootfs; Android `allowBackup=false` excludes rootfs from backup. This is not application-level encryption. The separate FlutterSecureStorage/ProviderKeyVault is a recovery copy for custom API keys. A ChatGPT provider needs a secure credential backend decision before persisting refresh tokens; DPoP private key stays in Android Keystore.
+- The official OSS SIWC/dynamic-agent route is inactive for the current Free target: published eligibility names Plus/Pro and the route is Responses API plan usage, not ChatGPT conversation access. Historical SIWC failures remain separate.
+- No native tool schema was found in the bounded APK audit. Controlled DSH tool orchestration remains a candidate; capability metadata must distinguish native tool calling from orchestrated execution.
+- Evidence run 49880064056/job 153712938232 is in redaction step 8 after source export; targeted helper run 49884093134/job 153727227524 is in single-class debug step 6. Run 17 artifact 17038352455 confirms quota methods/DTOs and request attributes.
+- No DSH provider runtime, device, account or settings were changed; no live ChatGPT account request or generation was performed.
+
+Next: inspect run 15 caller-source artifact and run 18 DPoP helper output; complete DPoP signature/nonce and quota response/caller maps; then implement a mock-tested ChatGPT adapter against the existing DSH LlmAdapter and tool gateway.
