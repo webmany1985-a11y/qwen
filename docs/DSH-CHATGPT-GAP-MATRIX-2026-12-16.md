@@ -297,3 +297,19 @@ The 2026-12-11 screenshot's plan-permission-unavailable result is consistent wit
 ## 20. SIWC OSS program eligibility caveat — 2026-12-16T19:33Z
 
 The qwen repository is public, but recursive tree inspection found no LICENSE/COPYING file. Public visibility does not establish open-source license or program acceptance. In addition, OpenAI Quickstart lists eligible Plus/Pro users, not Free. Therefore neither project eligibility nor current-account plan-use permission is established; route remains inactive.
+
+
+## 2026-12-16T21:54+03:00 — Account session, transport and quota evidence addendum
+
+| Requirement | Newly confirmed | Still open |
+|---|---|---|
+| Account eligibility | /backend-api/accounts/check/v4-2023-04-27 returns account IDs, plan_type, deactivation and can_access_with_session. | Free-plan generation entitlement/quota not exposed by this decoder. |
+| Session restore | Native session ID/access token restore, secure persistent credential store and bearer service are traced. | DSH-owned OAuth client/redirect and native credential lifecycle still need a legitimate integration path. |
+| Token renewal | JS bearer service delegates to native credential provider; token_expired can trigger one retry; revoked/SSO errors invalidate. | Exact native token-exchange serializer/request and DSH implementation still pending. |
+| Model catalog | Account-bound GET /backend-api/models; default/model/version preset slugs decoded. | Live catalog for the target Free account and quota/plan semantics unknown. |
+| Requirements | Empty POST /backend-api/sentinel/chat-requirements; computed challenge gate and requirements-token header confirmed. | Actual challenge response for target Free account unknown. |
+| Conversation | POST /backend-api/f/conversation; account header, model, parent, primary-assistant mode, stream and multimodal body confirmed. | DSH server acceptance under its own client identity not tested. |
+| Streaming | SSE, explicit /resume, x-conduit-token, event offset and max-three handoffs. | Live stream/resume/cancel test not performed. |
+| Quota | wham/usage and reset-credit consume endpoints exist. | Callers, response schemas and Free-plan quota interpretation remain unproven. |
+
+Additional correction: the standard browser OAuth path calls the authorize builder with z=false, so the package/signing-derived app_hash is absent there. The package-derived redirect URI remains a separate compatibility question. No runtime source changes.
