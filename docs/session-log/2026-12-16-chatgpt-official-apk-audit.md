@@ -650,3 +650,8 @@ The complete extracted module-strings.tsv for all 119 Valdi modules was searched
 ## 2026-12-16T20:12Z — Non-interactive OAuth redirect-policy probe blocked by web tooling
 
 A read-only authorization URL was prepared using the verified public Android client ID, the standard authorization-code/PKCE parameters and a DSH-independent loopback callback `http://127.0.0.1:1455/auth/callback`. The web opener returned “URL is not accessible via this tool”; container.download then refused because the exact normalized URL was not accepted as a previously viewed URL. No OAuth response was obtained, no redirect URI acceptance/rejection was observed, no login UI was reached and no user credentials were entered. This is a tooling-access failure, not evidence that the auth server rejects the redirect. Do not retry by spoofing the official package callback; an authorized test path or supported HTTP client is required.
+
+
+## 2026-12-16T20:18Z — Quota HTTP-method attribution corrected
+
+The 19:58 note's GET/POST labels are withdrawn. Both `yrp` and `u7y` call `vjc0.b(..., 23)`, which installs `new hb0((byte)22)` as the request-builder callback. The underlying `rjc0` starts with GET, but `hb0` can override it and is absent from the bounded export. Therefore the final HTTP methods for both `wham/usage` and `wham/rate-limit-reset-credits/consume` are unresolved. The latter definitely attaches a `yle1` serialized two-string body; no method claim until hb0 is recovered.
