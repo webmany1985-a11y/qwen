@@ -1098,3 +1098,9 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 - Added a supersession banner to `providers/chatgpt/DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`. It now points readers to the 2026-12-16 owner-approved official Android APK research decision and active task, and preserves the old SIWC material as historical evidence rather than an executable plan.
 - Commit `f9fd109487e40174bbb19b7695f168acb46d53d0`, blob `e46d3b8447cef351b2b2f7fe007c813c50b36f46`. Read-back verification pending.
+
+
+## 2026-12-16 — README audit status refresh
+
+- Updated `providers/chatgpt/README.md` to replace the stale "run #5 executing" status with the confirmed run #5 failure cause, corrected redaction helper commit, six locally passing redaction cases, workflow path-filter commit, and run #6 current in-progress status.
+- README commit `10c053f2f2c9cd6849dc32cc2049cbd131106638`, blob `24b6c93d5869b17981bcce54f007d647745f88d8`. Read-back verification pending.
