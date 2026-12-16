@@ -992,3 +992,16 @@ This is an official in-app browser OAuth-code flow, not SIWC, Anonymous or Codex
 ## Precedence correction — 2026-12-16T21:16Z
 
 The k5j1/m5j1 app-specific=false browser OAuth-code flow above is retained only as static evidence of official-app behavior under route-A research. It is not an approved DSH route. The canonical integration decision (2026-12-16), section 4, excludes generic browser OAuth as an active solution unless a future evidence-backed owner decision explicitly selects it. Do not implement this flow, restart its old live probes, or treat it as a replacement for the superseded SIWC route. The only confirmed facts are the official client's code+PKCE browser branch and its package-derived callback; DSH callback acceptance remains unknown. The 2026-12-10 SIWC roadmap instruction is historical and superseded by the 2026-12-16 owner-approved decision.
+
+
+## 2026-12-16T21:20Z — Run #25 artifact validated and source review expanded
+
+Run `49905613167`, job `153804461569`, SUCCESS; artifact `17049212866`, size 7,926,097 bytes, SHA-256 `aa4845f17e1487e94179b687cc0b3ace4b6cb02ca41c947a7147468f661bf835`. Downloaded archive SHA matched and ZIP integrity passed. Base APK hash expected=actual `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 11 DEX. 13/13 targeted Java source hashes matched. Callgraph exit0: 306,823 nodes, 1,075,859 edges. Redaction self-test 6/6; 34 text files processed; independent local scan for JWT-like values, Bearer literals and token/secret assignments found zero hits.
+
+Class status: qgu/gyw/hos/xme1/woe1/cpm0 exited 3 but emitted one source each (JADX errors: 12/14/4/1/5/1 respectively); td8/daz/baz/z9z/gne1/yoe1/bc8 exited 0. Six partial classes are being retried with JADX fallback mode in evidence run `49908465279` / job `153814740353`.
+
+New details: `daz` serializes challengeId, challenge, purpose, issuedAt, expiresAt and signature; `z9z` serializes type, purpose and data. Combined with Run #24's `eaz`/DEVICE_KEY source, challenge acceptance is conditioned on DEVICE_KEY type, nonempty ID/signature, issuedAt < expiresAt and challenge syntax validation. `xme1` serializes usedPercent (optional Double), limitWindowSeconds and resetAfterSeconds; `woe1` computes remaining percent and reset time and groups primary/secondary/additional/code-review windows. `gne1` is a one-string scope DTO.
+
+Conversation data layer: `qgu` is ConversationRepository, `gyw` ConversationCache, `hos` Conversation model, `cpm0` Message model. qgu delegates remote operations to `cpu.c/m/n` and typed fetch via `v771`; these service/request classes are not in Run #25. New API export run `49908886244` / job `153816261412` targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0; in progress at last poll.
+
+No live ChatGPT login/generation, DSH source/runtime, device or account changes. See `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md` for full validation record.
