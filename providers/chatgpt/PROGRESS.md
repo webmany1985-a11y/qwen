@@ -1134,3 +1134,11 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Confirmed the pinned SIWC adapter `app/assets/engine/auth/siwc/provider.mjs` (blob `4bfc70c5177e73ac5b9246bb12463404b5d6f712`) implements a separate Responses API route with `LlmAdapter`, SSE event decoding, `response.completed` validation and AbortSignal-based cancellation. It is not the selected Android-app route and remains separate evidence, not reusable ChatGPT consumer authentication.
 - Target-branch patch 0116 (`d22e075408baa50dfaf9f50bae6c9070ad712fa2`) is a synthetic same-session provider-switch test only. Patch 0117 (`6555401756698a1d5a4d4aa021411c7b3dc0f17d`) adds a client-side model-capability DTO/parser; it does not establish a Host-side capability emitter.
 - Preliminary DSH-side seam map is now grounded; official APK auth/session/inference callsites remain untraced, so no adapter code or gap-matrix conclusions are being asserted yet. Next: finish run #6 artifact validation, then reconcile exact official callsites against these DSH seams.
+
+
+## 2026-12-16T12:33:37.539Z — prior decompilation timing evidence for run #6
+
+- Retrieved the completed run #5 job log `49790003646` / job `153394848832` (this is a different, completed run; no unchanged live-log retry was made for run #6).
+- The log shows sequential per-DEX JADX started at `2026-12-16T11:52:11.5408216Z` and finished the 11th DEX at `2026-12-16T12:13:16.4448430Z`, approximately 21 minutes 5 seconds. All 11 DEX emitted Java source files (per-DEX counts already preserved above); the later priority export then failed at the known redaction-helper SyntaxError.
+- Corrected run #6 began the same decompile step at `2026-12-16T12:22:40Z`; at this checkpoint it has not yet exceeded the observed run #5 decompilation duration. Its in-progress status is therefore not evidence of a hang or failure. Keep the 90-minute workflow timeout and wait for actual completion/status.
+- DSH branch at start of this note: `d385228e78364e6bafcb81b451940e09a2103f49`. No source/workflow change.
