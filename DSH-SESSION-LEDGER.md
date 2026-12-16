@@ -4998,3 +4998,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:28Z | Started targeted DEX analysis run #17 | Evidence repo commit de2fb6831b04ad1057d7cc45a97fe609c530b9a5 adds single-class debug/fallback export for missing auth/serializer classes and DEX call graph for yrp/u7y callers. Run 49881258447 in progress; no DSH source changes. |
+
+
+
+| 2026-12-16 22:13+03:00 | Corrected Android consumer API base host | OAIAuthenticationController defaults native baseUrl to https://android.chat.openai.com and web baseUrl to https://chatgpt.com; session apiService is used by conversation/model/requirements/history/file clients. OAuth remains auth.openai.com. DSH Codex bridge chatgpt.com host is not Android consumer evidence. Updated audit/progress/gap/README. |
