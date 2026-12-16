@@ -313,3 +313,28 @@ The qwen repository is public, but recursive tree inspection found no LICENSE/CO
 | Quota | wham/usage and reset-credit consume endpoints exist. | Callers, response schemas and Free-plan quota interpretation remain unproven. |
 
 Additional correction: the standard browser OAuth path calls the authorize builder with z=false, so the package/signing-derived app_hash is absent there. The package-derived redirect URI remains a separate compatibility question. No runtime source changes.
+
+
+
+## 2026-12-16T21:57+03:00 — DSH host/provider seam and tool-parity assessment
+
+Evidence: pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442; providers_api.dart blob 2f45666295b46e535a910769e29896ef729bb7f7; models_state.dart blob f0f133afbf3d63aa1197b27a1729aac76c2b13d1; auth bridge blob 8ff4aeb7b099fbb2f06d222e95cdbf662a438163; auth service blob 78c3e9db53ca2d3df40f07ad704864f1789a20e6. Current qwen patch 0118 is the Codex-label regression patch, not a ChatGPT adapter.
+
+### Generic provider path is insufficient for the consumer protocol
+- The pinned DSH client ProviderApi enum exposes only openai-completions, openai-responses and anthropic-messages for hand-declared custom providers.
+- ProviderProfile contains route/display name, protocol, base URL, API-key reference, static model list, headers, model overrides and default context/input metadata. It has no consumer-session object, account ID, token-refresh callback, sentinel challenge provider or custom transport lifecycle.
+- Therefore a settings-only custom provider cannot implement the official Android ChatGPT consumer route. That route uses /backend-api/models, /backend-api/sentinel/chat-requirements and /backend-api/f/conversation, not the generic OpenAI Responses/Completions wire protocols. A separate Host-side adapter is required if the route proves viable.
+
+### Existing subscription bridge is Codex, not ChatGPT
+- The pinned appAuth bridge registers the llm-pi-ai/openai-codex and anthropic subscription routes through ctx.authorization.begin and stores their grants through the DSH credentials service. The current qwen patch 0118 explicitly changes the visible openai-codex label and tests from ChatGPT to Codex.
+- The bridge's /backend-api/wham/usage call is attached to the openai-codex route. Its usage tests are explicitly mock-only and do not contact the service. This is adjacent evidence for the Codex adapter, not proof of ChatGPT Free message quota or eligibility. Keep it separate from the official Android ChatGPT session route.
+- Patch 0117 adds ModelCapabilities parsing on the Dart client side. The hand-declared ProviderModelSpec does not carry this capability contract, and the earlier Host audit found no matching capability emitter. Do not mark tool support from provider/model names.
+
+### Tool gateway parity gap
+- DSH already has a shared Host tool registry and agent-loop pipeline; do not build a parallel registry.
+- The inspected public ChatGPT Android conversation request builder sends user messages, model, parent, primary_assistant mode, stream and optional DIL settings; it does not include a DSH tools/function schema. Its event decoder suppresses tool-role messages and internal recipient-directed assistant messages rather than emitting generic external tool-call events.
+- No source evidence currently shows that the public consumer conversation route can receive DSH tool definitions or return tool-call events to DSH. A text-only adapter would not satisfy the DSH shared-tool requirement. This is a confirmed gap in the inspected client contract, not proof that no other undocumented server contract exists.
+
+### Decision and next work
+- Do not wire ChatGPT into the generic custom-provider form or relabel openai-codex as ChatGPT.
+- Continue the bounded DEX debug run for p68.f and serializer companions; trace the official APK's wham/usage caller/decoder separately from Codex; search the public ChatGPT modules for any external tool/function request contract; then decide whether a first-party consumer adapter can preserve DSH tools. No DSH runtime/provider source changed and no live account request was made.
