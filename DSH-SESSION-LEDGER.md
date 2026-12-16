@@ -4585,3 +4585,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - README commit `2f4a79da4b3af76fba892016a012d333e6f7a2e5`, blob `2ef0a14ee72aa9e8fb3b36c986d56f4736d57f31`. The update was read back and verified.
 - Appended the corresponding record to `providers/chatgpt/PROGRESS.md`, commit `46c7fe8767ed3f70ce6b16cb185aed4076bfed33`, blob `43824e93c983efff51e69481a43190cfad4f3d12`; read-back confirmed exact HEAD/blob.
 - No source code, workflow, APK or device state changed. The priority-ranked official APK per-DEX audit run `49790003646` (#5) remains in progress; inspect its completed artifact next.
+
+
+## 2026-12-16 — priority APK export failure, redaction fix and rerun
+
+- Run #5 `49790003646` failed after successful APK verification and per-DEX JADX. Exact failure in job `153394848832`: Python SyntaxError in `.github/scripts/chatgpt_apk_redaction.py` line 12 because a double-quoted raw regex literal contained an unescaped double quote in a character class. Priority extraction failed before exporting sources; redaction validation failed on the same import; upload was skipped.
+- All 11 DEX were processed and generated 89,554 Java files (per-DEX counts in logs: 8,726; 8,598; 7,968; 8,619; 11,938; 10,548; 10,906; 11,185; 8,570; 2,345; 151). First nine DEX have JADX nonzero statuses but still emitted sources; last two exited zero. An arithmetic typo in the first progress note (87,554) was corrected in the append-only progress file; correct sum is 89,554.
+- Failed repair attempt `e6505e208f19ba9ad7bf9d4f8c40084daf5bcbbe` still contained doubled regex escapes. Superseding fix `129cc519973389259deb0ac86ca8badb64278812` uses triple-quoted raw regex literals and correct single escapes. Local Python behavior check passed all six redaction test cases.
+- Workflow trigger path was extended to include `.github/scripts/chatgpt_apk_redaction.py`, commit `cc5203cdb06ca398b9d1c39512acd166dd3befb6`. New per-DEX run `49795475164` was in progress at the last poll; job `153413661334` had just started checkout. No result or artifact is claimed yet.
+- DSH `providers/chatgpt/PROGRESS.md` records this failure, repair and count correction. Progress commit `58bfce15f3b7ca3f16a1abb1206f8df2e65a0d42`; append-only arithmetic correction commit `8a625b7b9fa1d2510dbc6403398dee5d137db57a`.
+- Next: poll run `49795475164`, verify the checked-out redaction script, self-test and source export, inspect artifact/index, then trace auth/session/network callsites and produce the official-app-to-DSH gap matrix. No DSH provider source implementation yet; protocol evidence remains incomplete.
