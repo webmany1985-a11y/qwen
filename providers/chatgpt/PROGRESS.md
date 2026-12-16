@@ -1466,3 +1466,8 @@ The owner-approved product goal says DSH is intended to replace the official Cha
 ## 2026-12-16T22:02+03:00 — Bounded full-module search for external tool-call contract
 
 The complete extracted module-strings.tsv for all 119 Valdi modules was searched for external function/tool contract markers including tool_choice, tool_calls, tool_call_id, function_call, function_call_output, tool schema/definitions and external tool executors. No matching contract strings were found. The 5,847-source targeted DEX archive was also searched for these markers; no matches were found. This is bounded negative evidence over the exported public APK content, not proof that no undocumented server capability exists. Combined with the inspected ChatGPTDirectResponseClient request builder (no external tools array) and event decoder (tool-role/internal-recipient messages are not emitted as generic calls), native DSH tool calling is not present in the inspected public-client contract. Controlled orchestration remains a candidate under the owner-approved DSH architecture and is not yet tested.
+
+
+## 2026-12-16T20:18Z — Corrected quota endpoint method status
+
+Earlier GET/POST labels for wham endpoints were premature. Both request builders invoke vjc0.b(...,23), which installs hb0(22) callback; hb0 source is missing from current export and may override rjc0's default GET. Methods unresolved. Reset-credit endpoint definitely serializes a two-string yle1 body. Add hb0 to exact export.
