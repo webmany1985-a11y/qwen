@@ -68,7 +68,7 @@ These are historical research/experiments, not current implementation routes. Do
 
 Historical documents are not deleted or rewritten. Their old active instructions are superseded by this decision and by `DSH-CHATGPT-ACTIVE-TASK.md`.
 
-## 5. Current evidence status — 2026-12-16 22:5x+03:00
+## 5. Current evidence status — 2026-12-16
 
 Current detailed evidence is maintained in `DSH-CHATGPT-ACTIVE-TASK.md`, `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md`, `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md` and the append-only `DSH-SESSION-LEDGER.md`. This section is a concise status summary; later ledger evidence supersedes older historical checkpoint text.
 
