@@ -4935,3 +4935,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:15Z | Clarified public challenge semantics and native Play Integrity branch | Requirements response computes requiresDeviceIntegrity from turnstile/proofofwork/so required flags; default provider sends requirements token only when none required; optional native provider validates headers/body patch; embedded Play Integrity implementation rejects public package. Live challenge response unknown; attestation values not saved. |
+
+
+| 2026-12-16 19:18Z | Reviewed three user-supplied 2026-12-11 screenshots as historical context | Older DSH Go → ChatGPT browser consent/pricing flow showed Free plan and "required ChatGPT plan permission unavailable" with Continue disabled. This is evidence for superseded SIWC/browser-plan route only; it does not apply to the public Android OAuth flow and does not reactivate the old route. Personal identifiers omitted. |
