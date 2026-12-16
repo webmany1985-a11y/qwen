@@ -188,3 +188,19 @@ The previously proposed Qwen WebView DOM/SSE bridge is now marked research-only 
 - The effective transform durably journals `pendingRegistration` with issued client ID before the first token exchange; regression tests cover successful persistence and fail-closed storage errors.
 - Evidence remains source/CI only. The original device `invalid_grant` root cause is unclassified; Free plan inference is blocked by current eligibility; paid Plus/Pro live inference and streaming/cancel/session/quota are unverified. No APK was built/installed in this tests-only run.
 - Next: diagnostic APK build and packaged source/manifest verification; no installation or device/account/network changes.
+
+---
+
+# OWNER PRIORITY OVERRIDE — 2026-12-16 — CHATGPT FREE / OFFICIAL ANDROID CLIENT
+
+This addendum supersedes older instructions in this document to continue SIWC as the active implementation, use Anonymous/WebView guest as the ChatGPT solution, or move to another provider/Account Runtime Gateway. Those paths remain historical research only. The single active task is DSH-CHATGPT-ACTIVE-TASK.md.
+
+Mandatory order: finish read-only audit of official ChatGPT Android APK (Manifest, every DEX, auth, exact client IDs, server communication, session lifecycle); compare verified findings with DSH source; then implement a genuine ChatGPT Free account route in ordinary DSH chat; validate live Free prompt, streaming, cancellation, continuity, refresh/logout and quota attribution. Do not substitute Codex, API billing, Anonymous guest or another provider.
+
+Current evidence/limitations: package com.openai.chatgpt v1.2026.342; Manifest and v3 signer report extracted; auth URLs/scopes and serializer field names identified; Play Integrity references found but enforcement not proven. JADX stopped at ~35% with 110 errors. Raw APK/DEX are not currently in the analysis workspace; exact client ID, full session lifecycle and inference protocol remain unresolved. Details: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
+
+DSH branch dsh-go-russian-integration was at 06248a060fda0f3d91a06b6b62576a94a02236c2 before the documentation update. Workflow #1536 / run 49670323912 succeeded on that SHA; this is not live ChatGPT Free proof.
+
+Investigate a genuine authorized account route. Do not forge package identity/signing/Play Integrity or bypass security/entitlement challenges. Presence of an SDK does not prove a server requirement.
+
+Every new chat starts by opening DSH-CHATGPT-ACTIVE-TASK.md, then checking current HEAD and latest ledger entry. Do not ask the owner to restate the task.
