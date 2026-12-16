@@ -62,3 +62,19 @@ The existing SIWC bridge protects stored grant bytes at rest and against other U
 3. Run the remaining integrity payload classes separately, without repeating verified targets.
 4. Close the conversation request/event/cancellation map and classify every remaining unknown as confirmed, hypothesis or blocked.
 5. Then build mock-only Host adapter, controlled-tool orchestration and secure-vault tests. No live account login/generation until static protocol and user-interaction requirements are established.
+
+
+## Independent source verification — 2026-12-16T20:26:00.963Z
+
+Re-fetched the secure-store bridge files at the exact pinned baseline `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` and verified these blob SHAs:
+- `SiwcStoreBridge.kt`: `f08ef37ae536e481248d8c3b302acd6a4afccf28`
+- `store.mjs`: `c7275b74b5dd146395a90052a9cb24f0483c24bb`
+- `RuntimeController.kt`: `1df1a0e50f1bf790111946ab5aaaea51893f98a5`
+- `DshProcess.kt`: `7980c7d45ae75d2d99866f09c6b240daef5609ea`
+- `AppAuthGuest.kt`: `9fc751c2068f87368b491e066847eaf99a43df8c`
+
+Code inspection confirms: one request per abstract local socket connection; peer UID must equal the app UID; 32-byte random challenge authenticated with HMAC-SHA256; 2-second native read timeout and 5-second Node request timeout; 64 KiB maximum grant; AES-256-GCM/AndroidKeyStore key alias dedicated to SIWC; encrypted grant in AtomicFile under no-backup storage; key and ciphertext both deleted on clear; save is read back and verified; Node removes the launch secret from `process.env`, uses constant-time HMAC comparison, and zeroes grant/result buffers where practical. The native endpoint uses a random SIWC-specific abstract socket name and random 32-byte per-launch secret. `RuntimeController` only publishes this endpoint when the SIWC assets are installed for the auth overlay; it clears any stale endpoint first. `DshProcess` redacts command-line `KEY/TOKEN/SECRET/PASSWORD` assignments before logging. This bridge stores grants; it does not provide non-exportable DPoP signing and it does not isolate malicious same-UID code in the Host process.
+
+Design constraint remains: use this only as a storage/transport reference. ChatGPT requires separate socket/env/file/key aliases, its own AES-GCM vault and an independent non-exportable P-256 DPoP key/sign operation; Host plaintext YAML may contain marker metadata only. No SIWC route or credentials are reused.
+
+At 2026-12-16T20:26:00.963Z, evidence run #23 `49892544896` remained in targeted class decompilation (step 6), no artifact; run #24 `49896080851` remained queued behind it. No DSH source/runtime/device/account/settings changes.
