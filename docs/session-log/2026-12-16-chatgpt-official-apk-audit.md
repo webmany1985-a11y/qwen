@@ -223,3 +223,17 @@ DSH-side source review against pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad
 Run #12 status at 2026-12-16T14:33:35Z: evidence repository webmany1985-a11y/telefon-kanal, exact SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25, workflow run 49819133967, job 153497665365, remains in_progress. Checkout, base APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 verification passed; per-DEX decompilation is in progress; source export/redaction/upload are pending; no artifact exists yet. A job-log retrieval attempt returned GitHub Azure 404 BlobNotFound at 14:32:12Z; this is a log retrieval failure, not a workflow conclusion. Do not infer the run is failed or hung from that response.
 
 No DSH provider source was changed, no live ChatGPT account request was made, and no device/account/settings were changed. The authenticated ChatGPT consumer route remains unimplemented and live Free inference untested.
+
+
+## Native authentication and renewable-session bridge contracts — 2026-12-16T14:37Z
+
+Further inspection of run #8's exported OAI platform service interfaces:
+
+- OAIAuthenticationMethod.java contains exactly Browser and Codex; OAIAuthenticationCapabilities.java exposes separate browser/codex booleans. This is the native bridge's declared method surface, not proof that Browser maps to a DSH-usable ChatGPT consumer grant.
+- OAIAuthenticationService.java exposes getCapabilities() and signIn(method, completion); OAIAuthenticationCompletion returns onAuthenticated(accessToken) or onFailure(kind). Failure kinds are Cancelled, Network, Rejected, Unavailable and Unknown. OAIAuthenticationTask exposes cancel().
+- OAIRenewableAuthentication.java exposes signIn, restore(sessionId), accessToken(sessionId, rejectedAccessToken), and clear(sessionId, rejectedAccessToken, revokeRefreshToken). Its completion returns sessionId/accessToken, cleared, or a typed failure. This proves a renewable-session callback contract, not the underlying refresh endpoint, credential type or implementation.
+- OAIScopedAuthorizationRequest.java carries scope, reauthentication and workspaceId; OAIScopedAuthorization exposes an authorize(request, completion) operation. The service result/callsite and actual scopes remain to be traced.
+- OAIPlatformServices.java aggregates API, authenticated-account, authentication, renewable-authentication, scoped-authorization, account-scope and device-integrity services among others. The generated DEX adapters arq0 and hsq0 merely delegate to supplied Kotlin/Valdi function callbacks; they are bridge wrappers, not the concrete authentication or token-refresh implementation.
+- Consequently the next source gap is now more specific: locate the concrete callbacks/Valdi module implementation behind these service contracts. The current evidence workflow exports DEX Java only; it does not yet extract the APK's embedded assets/Valdi JS bundles. After run #12 completes, extend the read-only evidence workflow to inventory APK entries and export bounded, textual JS/JSON/config assets with the same redaction and hash-index checks. Do not copy any access token or app secret into DSH.
+
+No inference is made that the Browser method is the consumer ChatGPT route, or that a native callback contract can be invoked independently from DSH. The account bootstrap and entitlement remain unresolved.
