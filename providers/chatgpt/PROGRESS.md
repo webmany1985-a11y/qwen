@@ -1671,3 +1671,12 @@ Next: export the remaining classes listed in the gap matrix to recover quota ser
 The active integration decision requires public package `com.openai.chatgpt`, not the internal package. APKPure lists public version `1.2026.342` / versionCode `2634224`, XAPK 143.3 MB, SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`, signer SHA-1 `51a2f260766c9c1a83b7dd5b4572040ac23e4aea`. APKMirror's older 1.2026.328 entry corroborates the signer SHA-1 and certificate SHA-256 `b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c`.
 
 Created read-only acquisition/signature workflow in evidence repo: commit `4ded9af2b5aa93091e93c8a7c5ba199178eb14e1`, run `49888299556` in progress. Pending verification; no installation and no DSH source change.
+
+
+## 2026-12-16T19:52Z — Public APK verified; DEX identity gate closed
+
+- Public acquisition run `49888299556` succeeded. Artifact `17041219962`; XAPK SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`; 20/20 split APK signatures valid and match the expected signer. Public package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`, 11 DEX.
+- Public base APK SHA `a1d022de0153d22cefc654ff1a4b1589f1bef60845f8e768fc58c3fea5285030` differs from the prior audit base SHA `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, but corrected DEX comparison run `49889565637` / artifact `17043790330` proves all 11 DEX hashes identical (11 identical, 0 different, 0 missing). Prior source findings therefore apply to the public release.
+- First comparison run `49889456961` failed before comparison because the workflow expected an outer ZIP after download-artifact had already extracted the artifact; this was corrected and the second run passed. No DEX evidence from the failed run.
+- Run #22 `49887375620` / job `153738834868` is still in the single-class targeted decompilation step; no artifact yet. It targets missing first-party DTO, quota serializers and DPoP/JWT helpers. Do not duplicate the run.
+- Remaining evidence gaps: exact `jnb0` first-party request body/challenge transitions; `roe1` usage serializer and field semantics; lookup-key nonce caller/transport; remaining crypto/integrity DTOs; actual conversation inference/stream/cancel protocol. DSH adapter not implemented; no live account login or generation. No DSH source/runtime/device changes.
