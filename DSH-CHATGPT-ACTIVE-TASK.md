@@ -1,3 +1,15 @@
+> **CANONICAL CHATGPT INTEGRATION DECISION — READ FIRST.** The owner-approved primary and fallback routes, exclusions and recovery order are defined in [docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md](docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md). Read it before this task. It supersedes historical SIWC/Anonymous/browser-auth plans. DSH remains a universal multi-provider workspace; see [the canonical multi-model product decision](docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md).
+
+## Current owner-approved ChatGPT routes (2026-12-16)
+
+1. **Primary — official-app architecture research and reuse:** finish read-only APK/DEX/auth/session/network analysis; map verified mechanisms to DSH; implement genuine ChatGPT account use in the ordinary DSH chat through an independent ChatGPT adapter. Verify account/plan, models, real consumer inference, streaming, cancellation, continuity, credential lifecycle and quota.
+2. **Reserved fallback — client/protocol compatibility investigation:** only if the primary path is concretely incomplete, inspect official request metadata, protocol details, client identity and any app/integrity checks. Establish what is informational versus cryptographically bound and whether a legitimate enrollment/authorization path exists. Do not assume package name/User-Agent spoofing is sufficient; do not forge signatures or attestation or bypass security/entitlement challenges. Keep this as a fallback investigation, not the default.
+3. **Not active routes:** SIWC/DCR/browser OAuth, Anonymous/guest/WebView, Codex, API-key billing, generic cookie/session transfer and other-provider fallback. Their old logs remain historical evidence only. Do not restart them because an old file appears first in search.
+
+The goal remains a genuine ChatGPT consumer account and its actual entitlement/quota in DSH's normal chat. DSH is not becoming a ChatGPT-only clone: one DSH-owned conversation must continue to support provider/model/account switching and the complete multi-provider architecture.
+
+---
+
 # DSH — АКТИВНАЯ ЗАДАЧА: ОФИЦИАЛЬНЫЙ CHATGPT ANDROID → FREE-АККАУНТ В ОБЫЧНОМ ЧАТЕ
 
 **Главная точка восстановления.** В новом чате открыть этот файл первым, затем DSH-PROJECT-CONTEXT.md, DSH-SESSION-LEDGER.md и последний APK audit checkpoint. Не начинать со старых SIWC/Anonymous handoff и не просить владельца повторять задачу.
