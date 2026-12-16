@@ -136,3 +136,14 @@ Downloaded and inspected evidence artifact from manifest workflow run 4980669054
 ### DSH status
 
 No DSH app/provider source was changed. No live ChatGPT Free inference, device installation, account login or phone setting change was performed. DSH provider adapter remains absent; the official-app-to-DSH gap matrix is still pending completion of the expanded source export and targeted callsite review.
+
+
+## Superseding run #7 / run #8 checkpoint — 2026-12-16T13:56Z
+
+Run #7 49803958202 / job 153443036248 completed FAILURE on SHA 29ae22bcb0faf557d2dcfa33cf263e40bb3a88c1. It decompiled all 11 DEX and emitted 89,554 Java files, but source export failed at line 147 of chatgpt_apk_source_export.py: the code unpacked a 2-tuple into three variables. Exact exception: ValueError: not enough values to unpack (expected 3, got 2). The uploaded artifact ID 17005483591 is only 13,126 bytes / 14 diagnostic files; SHA-256 12849766555bafafd56bb6e282fe3274eef4677e1d75fa157dc36b565ae6a421. It contains no priority source bundle. Redaction self-test passed 6/6; 89,568 text files were redacted after the export step failed.
+
+Correction was committed to the evidence repository as 1674c0b6db0f46fd54ee0371167adf9020e688da, script blob 9b8c7cbf3e5f78026d8eff35f07c7971f050c980. Dependency source paths are now retained in dependency_sources[(dex_name, rel)]; selected keys are two-tuples and source lookup uses the map. The corrected lines 128-151 were reread.
+
+Run #8 49811473424 / job 153469376972 is IN_PROGRESS on that exact SHA. APK assembly/hash/ZIP, Java 17 and JADX 1.5.7 setup passed. Per-DEX decompilation is running; exporter, redaction and artifact upload have not started. No run #8 artifact exists yet. The workflow started 2026-12-16T13:46:55Z.
+
+No DSH provider source was changed and no live inference was tested. Do not begin the ChatGPT adapter until the corrected source bundle is validated and the Official App → DSH gap matrix is complete.
