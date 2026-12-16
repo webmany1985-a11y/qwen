@@ -1,30 +1,57 @@
 # ChatGPT — рабочая папка DSH
 
-## Назначение
-Здесь ведётся вся отдельная работа по ChatGPT/SIWC: рабочий план, source audits, диагностика OAuth, тестовые результаты, Android evidence и история прогресса.
+> **Активное направление с 2026-12-16:** исследование официального Android-приложения ChatGPT и перенос доказанных механизмов в отдельный DSH provider для настоящего consumer-аккаунта ChatGPT в обычном чате DSH. Начинать с [канонического решения](../../docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md) и [активной задачи](../../DSH-CHATGPT-ACTIVE-TASK.md), а не с исторических SIWC/Anonymous handoff.
 
-## Состояние по последней сохранённой матрице
-- SIWC / OAuth/AuthBridge: source implementation и регрессионные тесты существуют.
-- На устройстве ранее наблюдался token endpoint HTTP 400 `invalid_grant`; точная причина не классифицирована.
-- ChatGPT Free: plan-backed inference имеет подтверждённый eligibility blocker для описанного SIWC route. Identity-only sign-in — отдельный сценарий; DSH UI/flow для него не реализован/не проверен.
-- Plus/Pro: SIWC Quickstart документирует eligible Plus/Pro, но реальная DSH generation и quota attribution не подтверждены.
-- Последний в матрице указанный SIWC regression run — #783 / `48649737819`; он не доказывает live inference и не собирал APK. Перед продолжением проверить актуальные HEAD/workflows.
+## Текущий маршрут
 
-Важно: Free eligibility blocker и HTTP 400 `invalid_grant` — разные вопросы. Не объяснять 400 отсутствием Free entitlement без server evidence.
+1. **Основной:** завершить read-only анализ официального APK/DEX, OAuth, account/session lifecycle, network protocol, streaming/cancellation и quota; сопоставить доказанные механизмы с DSH; затем реализовать независимый ChatGPT adapter для настоящего ChatGPT Free account в обычном DSH chat.
+2. **Резервный:** если основной маршрут окажется неполным, исследовать клиентскую/протокольную совместимость только по наблюдаемым доказательствам. Не считать package name/User-Agent достаточной identity; не подделывать подпись/Play Integrity/attestation и не обходить login, security или entitlement gates.
+3. **Не активны:** SIWC/DCR/browser OAuth, Anonymous/guest/WebView, Codex/Codex quota, OpenAI API key/billing и generic cookie transfer. Это исторические эксперименты, не замена настоящему ChatGPT consumer account.
 
-## План и доказательства
-- [План закрытия ChatGPT](DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md) — копия общего плана из `docs/`.
-- [Технический closeout SIWC](../../docs/session-log/2026-12-10-chatgpt-siwc-technical-closeout.md)
-- [Исправление навигации повторной попытки SIWC](../../docs/session-log/2026-12-10-chatgpt-siwc-retry-navigation-fix.md)
-- [Матрица провайдеров](../../docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md)
+DSH остаётся универсальным multi-provider workspace: один DSH-owned conversation, переключение provider/model/account в той же сессии, общий Context Manager и Tool Gateway, отдельные provider adapters и происхождение каждого результата. ChatGPT — первая активная задача, а не архитектурное ограничение всего приложения.
 
-## Очерёдность
-ChatGPT — единственная активная цель. Не начинать другие provider до закрытия ChatGPT. Codex не использовать как замену ChatGPT и не расходовать его квоту.
+## Текущий статус аудита — 2026-12-16
 
-Новые действия записывать в [PROGRESS.md](PROGRESS.md).
+- Официальный APK: package `com.openai.chatgpt`, version `1.2026.342`, versionCode `2634224`.
+- Подтверждённая сборка base APK: SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; ZIP integrity прошла; извлечено 11 DEX.
+- Per-DEX JADX run #2 `49786349784` завершился успешно и сгенерировал 89,554 Java source files. Первые девять DEX завершились с JADX errors, но источники были выгружены; декомпиляция широкая, но не безошибочная.
+- Первый экспорт исходников оказался ограничен ошибочным выбором первых 600 совпадений; его нельзя считать приоритетным полным набором auth/network классов. Исправленный priority-ranked экспорт выполняется в run #5 `49790003646`; до завершения и проверки артефакта точные callsites не объявляются установленными.
+- Предварительно найден `ConversationIntegrityTokenGenerator` с вызовом Play Integrity Standard API. Точная привязка token к endpoint и server-side enforcement пока не доказаны.
+- Пока не подтверждены: точный ChatGPT OAuth client ID и его callsite, полный PKCE/callback/token lifecycle, secure credential storage/refresh/revoke/logout, consumer inference endpoint/schema, SSE/WebSocket/cancel, quota attribution и точная роль attestation.
+- Подробная append-only история: [PROGRESS.md](PROGRESS.md). Полный сквозной журнал: [DSH-SESSION-LEDGER.md](../../DSH-SESSION-LEDGER.md).
 
+## Существующая DSH основа
 
-## Текущее уточнение — 2026-12-12
+- DSH уже имеет session-scoped model switching и общий durable conversation; параллельный чат UI создавать не нужно.
+- Shared tool registry/dispatch уже существует в DSH Host. Нужна проверка provider/model capabilities и round-trip на реальном адаптере, а не второй Tool Gateway.
+- Patch 0116 — синтетический A→B→C→A тест выбора модели в той же сессии; он не доказывает live inference или передачу контекста.
+- Patch 0117 добавляет client-side `ModelCapabilities` DTO/parser. Подтверждённого Host-side capability emitter пока нет.
+- Текущий OpenAI subscription route называется `openai-codex` и явно помечен как **Codex**; workflow запрещает считать его прямым ChatGPT Free route.
+- Папка `providers/chatgpt` содержит документацию и журнал; завершённого официального consumer-account adapter здесь пока нет. Старый `chatgpt-anon` — отдельная историческая реализация и не является активным маршрутом.
 
-- [Closeout текущего Free account и границ доказательств](../../docs/session-log/2026-12-12-chatgpt-current-account-closeout.md)
-- Free plan inference через текущий SIWC route заблокирован для показанного аккаунта; paid Plus/Pro inference не проверен. ChatGPT не объявлен готовым.
+## Канонические документы
+
+- [Решение по интеграции ChatGPT от 2026-12-16](../../docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md)
+- [Активная задача](../../DSH-CHATGPT-ACTIVE-TASK.md)
+- [Мульти-provider архитектурное решение](../../docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md)
+- [Source architecture audit](../../docs/DSH-UNIFIED-MULTI-MODEL-SOURCE-AUDIT-2026-12-15.md)
+- [Tool Gateway audit](../../docs/DSH-UNIFIED-MULTI-MODEL-TOOL-GATEWAY-AUDIT-2026-12-16.md)
+- [Official APK audit checkpoint](../../docs/session-log/2026-12-16-chatgpt-official-apk-audit.md)
+- [Provider × plan matrix](../../docs/DSH-PROVIDER-PLAN-MATRIX-2026-12-10.md)
+- [Historical SIWC technical closeout](../../docs/session-log/2026-12-10-chatgpt-siwc-technical-closeout.md)
+
+## Исторические SIWC результаты — не активный маршрут
+
+- Ранее существовали SIWC/AuthBridge source implementation и regression tests.
+- На устройстве наблюдался token endpoint HTTP 400 `invalid_grant`; точная причина не классифицирована.
+- Eligibility blocker для ChatGPT Free на старом SIWC route и HTTP 400 `invalid_grant` — разные вопросы. Не объяснять 400 отсутствием Free entitlement.
+- Старые Plus/Pro SIWC inference и quota attribution не подтверждены.
+- Эти результаты сохранены для истории; не возобновлять SIWC без нового owner-approved решения и существенно новых доказательств.
+
+## Правила работы
+
+- Все новые действия фиксировать в [PROGRESS.md](PROGRESS.md) и общем [session ledger](../../DSH-SESSION-LEDGER.md).
+- Разделять APK analysis, source tests, CI, APK packaging, Android runtime и live consumer inference. Один уровень не доказывает другой.
+- Не записывать токены, cookies, пароли, authorization codes, PKCE verifier или другие секреты.
+- Не устанавливать APK и не менять устройство, аккаунт, сеть, регион, время или настройки без прямого указания владельца.
+- Не объявлять ChatGPT готовым до подтверждения login, account/plan, models, real prompt, streaming, cancellation, continuity, credential lifecycle и quota attribution.
