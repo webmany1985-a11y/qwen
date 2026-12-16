@@ -33,7 +33,7 @@ All providers that support native tool/function calling, or a tested DSH orchest
 
 - Conversation Manager and canonical conversation store.
 - Model Selector at conversation/message execution level.
-- Account Manager for provider accounts and plan/entitlement status; multiple accounts per provider are a possible extension, not assumed implemented.
+- Account Manager for independent provider accounts and plan/entitlement status; support multiple accounts for the same provider where the corresponding integration routes permit it. This is a product requirement, not a claim that it is already implemented.
 - Context Manager / provider context adapters.
 - Provider-specific adapters for ChatGPT, Gemini, Qwen Chat, Claude and DeepSeek.
 - Common Account Runtime Gateway contract after provider-specific routes have been researched.
@@ -71,12 +71,18 @@ For each item mark: implemented and verified / implemented but incomplete / abse
 
 Open the substituted DSH/ChatGPT app experience; start a chat with ChatGPT; receive a real streamed answer; switch within the same conversation to a second provider and receive a context-aware answer; switch to a third provider and back; preserve complete history and attachments; invoke a DSH tool through each provider that claims tool support; cancel a response; restart and resume the conversation. Verify each provider's real account/plan, entitlement, model list, quota source, streaming, cancellation and error handling independently.
 
-## 9. Priority and precedence
+## 9. Priority, sequencing and precedence
+
+The one-conversation/many-provider architecture is mandatory from the beginning. It does not cancel or reorder the owner-approved provider sequence from 2026-12-10: (1) provider/plan matrix, (2) ChatGPT, (3) Gemini, (4) Qwen Chat, (5) Claude, (6) DeepSeek, and (7) common Account Runtime Gateway after individual provider routes have been researched. Design compatibility with the shared conversation, model switching and context handoff during each provider stage; do not move full Gateway consolidation ahead of the individual route research.
 
 This file and the latest owner decisions supersede contradictory older notes about product identity and the one-chat/multi-provider concept. Historical logs remain immutable evidence and must not be rewritten. Update stale active plans and roadmaps so they point here and no longer instruct work on an obsolete ChatGPT integration method.
 
 Do not change the agreed product direction based on technical assumptions. If the chosen substitution mechanism encounters a concrete platform or technical blocker, document the exact blocker and alternatives; continue independent work on the shared conversation, model switching, context and tools.
 
-## 10. Current state
+## 10. Scope distinction
+
+The multi-provider concept defines the product architecture: one DSH-owned conversation, complete history, per-message provider/model/account/execution provenance, model switching without a new chat, multiple accounts where routes permit, provider-specific adapters, context handoff, common DSH tools, streaming/cancellation, diagnostics and usage. The fast replacement/substitution of the official ChatGPT Android app is a separate product-delivery decision. It must not be mistaken for or used as a replacement for the architecture above.
+
+## 11. Current state
 
 This is a product decision and audit entry, not proof that the full concept is implemented. No source code or device state is changed by this document. Current repository/branch/HEAD must be rechecked at the start of each engineering session.
