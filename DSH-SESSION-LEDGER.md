@@ -4459,3 +4459,18 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Phone task `dsh-chatgpt-base-apk-chunk-readonly-20261215t223722` completed and created six temporary 20-MiB parts (last part ~1.1 MiB) in `/data/local/tmp/dsh-chatgpt-base-parts-20261215t223722`; the original APK was not modified. Part SHA-256 values are preserved in `telefon-kanal/gotovo/dsh-chatgpt-base-apk-chunk-readonly-20261215t223722.json`. Parts have not been transferred. Do not delete or transfer them without explicit authorization.
 - Added APK/CI correction addendum to `docs/session-log/2026-12-16-chatgpt-free-account-research-update.md`, commit `478ceb0d7bca38e6c5f5cd057a9fcebe6bc55b42`; blob `281872b0fb67a98a93c77ee4bba01a1fbfacbe56`. No provider source, auth, token, endpoint or model code was changed.
 - Current branch HEAD at this append: `478ceb0d7bca38e6c5f5cd057a9fcebe6bc55b42`. Next: poll run `49665319496`, then poll phone static task outputs; continue ChatGPT Free research without using Codex as a substitute.
+
+---
+
+## 2026-12-16T09:06:31Z — ChatGPT Free APK audit / owner priority lock
+
+- Owner ordered: complete official Android APK/DEX/auth/client ID/server/session research first; then compare with DSH and implement genuine ChatGPT Free in ordinary chat. This supersedes SIWC-as-active, Anonymous guest solution and next-provider/Gateway handoffs.
+- Canonical restore file: DSH-CHATGPT-ACTIVE-TASK.md. Detailed audit: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
+- Repository webmany1985-a11y/qwen, branch dsh-go-russian-integration; HEAD before this documentation commit 06248a060fda0f3d91a06b6b62576a94a02236c2.
+- CI workflow #1536 / run 49670323912 on that SHA: SUCCESS. Source/CI only, not live ChatGPT Free inference or phone runtime.
+- Audit bundle /mnt/data/chatgpt-original-apk-audit.zip (41 files, 561607 bytes); report files in /tmp/chatgpt_audit. Package com.openai.chatgpt v1.2026.342, versionCode 2634224, minSdk 32, targetSdk 37. v3 signature verified; signer SHA-256 b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c.
+- Manifest declares MainApplication com.openai.chatgpt.app.MainApplication, MainActivity com.openai.chatgpt.MainActivity, networkSecurityConfig, chatgpt: and com.openai.chat://auth callback paths /logout, /ext_callback, /email_verification, plus Codex and verified chatgpt.com links.
+- ib8.java contains authorize URLs auth.openai.com/api/accounts/authorize and auth.api.openai.org/api/accounts/authorize; scopes openid/email/profile/offline_access/model.request/model.read/organization.read/organization.write. Serializers expose clientId, redirectUri, authSessionLoggingId, subjectToken, subjectTokenType, audience, grantType, oauthClientId, postAuthUrl, oauthStateId, token. Exact client ID/callsite unresolved.
+- Play Integrity Standard API references and payload category strings found; enforcement not proven. android.chat.openai.com/ces/v1 appears in t651.java but is not classified as inference.
+- JADX reached ~35% (21856/60940) then reported 110 errors. Raw APK/DEX are not currently in this workspace; audit incomplete. Previously recorded base APK SHA 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0 must be rechecked after reassembly.
+- No provider/auth source code changed. This checkpoint is documentation-only. Next: restore base.apk/splits read-only, verify hash, enumerate DEX, perform per-DEX disassembly/decompilation, trace auth/session/network; then DSH gap analysis.
