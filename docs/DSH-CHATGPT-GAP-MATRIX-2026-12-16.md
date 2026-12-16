@@ -348,3 +348,8 @@ Evidence: pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02
 | wham/rate-limit-reset-credits/consume | POST; body is `yle1` with two String fields, constructed from caller-supplied values in u7y default case. | JSON field names, values' semantics, caller/UI, response and relationship to ordinary message limits. |
 
 Both endpoint-bearing classes are synthetic multi-case coroutine dispatchers; do not infer product semantics from their names. Next: reverse-reference export for `yrp/u7y`, exact serializer companions `xle1/wle1`, caller and response DTOs.
+
+
+## 22. PKCE app_hash branch distinction — 2026-12-16T20:00Z
+
+Normal browser login callsite k5j1 passes z=false to zsq0.b and does not add app_hash. A separate z=true callsite can add it. Treat app_hash as conditional to that alternate flow, not a required field in standard browser sign-in.
