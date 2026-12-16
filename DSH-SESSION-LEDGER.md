@@ -5094,3 +5094,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:5x+03:00 | Attempted to inspect run #22 live logs; logs not yet published | `fetch_workflow_job_logs` for evidence job `153738834868` returned HTTP 404 `BlobNotFound` at 2026-12-16T19:47:43Z while the job's targeted decompilation step remained `in_progress`; no artifact was listed. This is a log-availability limitation during execution, not a workflow/job failure. Continue polling the job/artifact status; do not rerun the same unchanged target set. |
+
+
+| 2026-12-16T19:47:43Z | Timestamp precision correction | The immediately preceding run-log availability entry used a temporary `22:5x+03:00` placeholder. The exact GitHub error timestamp is `2026-12-16T19:47:43Z`; the earlier entry is preserved unchanged and this line supplies the precise timestamp. |
