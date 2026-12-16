@@ -4967,3 +4967,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 21:59+03:00 | Confirmed DSH Host adapter extension point from pinned source | Static inspection of the SIWC provider module confirms LlmAdapter + llm.registerAdapter lifecycle and DSH tool mapping through OpenAI Responses function_call events. This is an architecture reference only; SIWC remains inactive and its plan-use route is not used. Official Android consumer request still has no external tools schema/event contract, so tool parity is unproven. Detailed source refs appended to the ChatGPT audit and progress docs. No runtime source changes. |
+
+
+| 2026-12-16 20:06Z | Debug DEX pass completed | Run 49873947466/job 153691332849 on SHA ba7d170ea9b1b8c2f12d0dc461adc3c72a038913: APK verification, Java/JADX and all per-DEX decompilation with --comments-level debug succeeded; source export in progress; redaction/upload pending; no artifact yet. |
