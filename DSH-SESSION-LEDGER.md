@@ -5035,3 +5035,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:45Z | Completed targeted DEX analysis #17 | Run 49881258447 SUCCESS; artifact 17038352455 SHA256 bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f. Ten targeted sources hash-verified 10/10; no secret-pattern hits. Confirmed serializers for OAuth auth-code/refresh/revoke and reset-credit; wham/usage GET/no body; reset-credit GET with JSON redeemRequestId/creditId body; wrr request attributes; tp DPoP case5. Callgraph caller names for yrp/u7y captured; inspect in-flight full-source run 49880064056. |
+
+
+
+| 2026-12-16 22:22+03:00 | Resolved official APK quota request methods and auth DTO fields | Run 17 artifact 17038352455 SHA-256 bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f confirms GET wham/usage + OAI-App-Brand: chatgpt; POST wham/rate-limit-reset-credits/consume with redeemRequestId and nullable creditId. qn8/xvz0/yhc1 serializers confirm auth-code, refresh and revoke fields. wrr is Ktor request attributes, not headers. Usage response semantics/Free eligibility and DPoP helpers remain open. |
