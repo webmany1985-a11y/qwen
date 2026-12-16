@@ -148,3 +148,17 @@ The official native transport/auth contracts are evidence, not proof of an indep
 Evidence: DEX run 49819133967, SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25, artifact 17013078248, SHA-256 eaa2b0c44e45ecd7d9f079de0659d95b3b59426586751555d0007871cc1fc916. classes3.dex hit Java heap OOM at 72% during save, but exported 7,968 sources and included dng. dng is a synthetic dispatcher, not the API wrapper; qdx is the actual wrapper. Valdi run #14 49849716513 passed against SHA a9d38a77c3c41785393ed065f1688441fb39d2c5; artifact 17023104036, SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c; 119 modules, 477,542 strings, all 119 covered, raw modules not exported. Common credential-pattern scan returned no matches, which is not a proof of absence of secrets.
 
 No DSH provider runtime, account login or live inference has been completed. Native app internals are not automatically an independently authorized consumer API route.
+
+
+## 9. Native authentication bridge and workspace token lifecycle (2026-12-16T16:53Z)
+
+| Area | Confirmed source | What is established | Remaining gap |
+|---|---|---|---|
+| Login mode | OAIAuthenticationMethod / OAIAuthenticationCapabilities. | Browser and Codex are separate enum values and separately advertised capabilities. | Concrete Browser callback implementation and the exact consumer ChatGPT grant returned. |
+| Login bridge | OAIAuthenticationService / arq0 / OAIAuthenticationCompletion. | signIn(method) and typed completion callback. | Callback binding and redirect/token exchange callsite. |
+| Renewable session | OAIRenewableAuthentication / hsq0 / OAIRenewableAuthenticationCompletion. | signIn, restore(sessionId), accessToken(sessionId,rejectedAccessToken), clear(...,revokeRefreshToken), credential/cleared/failure callbacks. | Exact session ID creation, persistence mapping and refresh API declaration. |
+| Auth repository | com.openai.feature.auth.impl.a, ci8, nve1, zp, ob8. | Credential storage, JWT user_id/exp, DPoP signer slot, token refresh/recovery and protected-key support. | Complete auth route declaration and how native account/session is attached to Valdi. |
+| Workspace exchange | com.openai.feature.auth.impl.b calls AuthApiImpl.p68.c and validates chatgpt_account_id. | Workspace token exchange is account-bound; mismatch is rejected. | Endpoint/body and which account/workspace scopes are accepted. |
+| Auth error/telemetry | w051. | Sentry sanitizer redacts authorize/first-party authorize and OAuth token/revoke data. | Route strings are not proof of actual callsites or request schema. |
+
+Targeted source export commit 78acdbffd6f3abf97f9430b8ae78c44933af2597 adds ytp0/p68 exact classes; run 49851588371 pending at checkpoint time. No DSH provider runtime or live ChatGPT generation changed.

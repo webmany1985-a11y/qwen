@@ -4854,3 +4854,29 @@ No ChatGPT provider runtime source was changed and no live ChatGPT account reque
 The real native host API wrapper is qdx, with per-request OAIAPIService adapters ndx/pdx/mdx, and a configured authenticated-account boundary. The DEX trace establishes request object shape, safe backend-api path validation, host-side execution, typed errors, streaming callback, account identity/scope and SSE-to-resume handoff. It still does not establish that DSH can obtain a consumer ChatGPT session, what exact conversation request body/model is used, or whether the app's Free account entitlement is sufficient for the target route. No DSH provider runtime was changed and no live inference was executed.
 
 Next: inspect qdx helper/policy and the concrete account-service callback construction; trace conversation request construction and response-event mapping; inspect exact chat-requirements and integrity token producers at the callsites; then map each contract to the existing DSH adapter without copying credentials or inventing a route. Do not conflate native Browser/Codex login with consumer ChatGPT authorization.
+
+
+## 2026-12-16T16:53Z — Native auth bridge and credential lifecycle contracts
+
+### Browser vs Codex authentication is explicitly separated
+- OAIAuthenticationMethod is an enum with distinct Browser and Codex values; OAIAuthenticationCapabilities reports browser and codex support independently.
+- OAIAuthenticationService exposes getCapabilities() and signIn(method, completion). OAIAuthenticationCompletion returns onAuthenticated(String) or typed OAIAuthenticationServiceFailure.
+- OAIRenewableAuthentication is a separate interface: signIn(completion), restore(sessionId, completion), accessToken(sessionId, rejectedAccessToken, completion), clear(sessionId, rejectedAccessToken, revokeRefreshToken, completion). OAIRenewableAuthenticationCompletion returns onCredential(sessionId, accessToken), onCleared(), or typed failure.
+- arq0 and hsq0 are thin Valdi-to-native callback adapters. Their presence does not identify the concrete callback implementations or grant DSH access. OAIPlatformServices carries separate authenticationService and renewableAuthenticationService fields alongside authenticatedAccountService and apiService.
+
+### Native credential and workspace-token lifecycle
+- com.openai.feature.auth.impl.a is the native AuthRepository implementation; it depends on ci8 credential storage and nve1 DPoP signing-key support. It returns zp access-token values with an optional DPoP signer and contains token-refresh/recovery orchestration.
+- com.openai.feature.auth.impl.b is a WorkspaceTokenExchanger. It calls AuthApiImpl.p68.c with a zp token and workspace/account context, then checks the returned token's chatgpt_account_id against the expected account; mismatch becomes WorkspaceTokenAccountMismatchException. This confirms workspace-scoped token exchange and account binding.
+- p68 is AuthApiImpl and accepts the zp access-token/DPoP structure. Its refresh logic includes invalid_dpop_proof, refresh_token_reused and token_expired response codes (HTTP 400/401/403 classes), and retries after correcting the DPoP proof timestamp using server time. The exact API interface and route declarations are delegated through ytp0 and are not yet exported in the current artifact.
+- ob8 is the native credential record. It requires a JWT user_id claim and derives expiry from exp. com.openai.auth.b extracts chatgpt_account_id and profile/auth claims from token namespaces. These claims are native identity/account binding evidence, not a Free entitlement response.
+- ci8 (AuthStorage) manages credential persistence, per-user ownership metadata, session logging IDs, DPoP credential detection and migration/cleanup. It does not expose a plaintext export path in the reviewed source. gax/nve1 provide protected signing-key operations; no key material was exported.
+
+### Do not overinterpret auth endpoint strings
+- w051 is a Sentry/telemetry sanitizer. It redacts /api/accounts/authorize, /api/accounts/authorize/native and /api/first_party_authorize/next from recorded request/response data. It also sanitizes /oauth/token and /oauth/revoke payloads and redacts keys such as access_token, refresh_token, client_secret, code_verifier, DPoP and token.
+- These strings prove the logging layer treats those routes and fields as sensitive. They do NOT prove that a particular route is called in the current Browser sign-in flow, nor reveal its payload. The exact auth API declaration/callsite remains pending.
+
+### Targeted export follow-up
+- Evidence repo commit 78acdbffd6f3abf97f9430b8ae78c44933af2597 adds ytp0 and p68 to the exact source-export set. DEX run 49851588371 was still in progress at 16:53Z, job 153612022679; no artifact or completion result was available at checkpoint time.
+- Next: inspect the run's source index for ytp0, g68 and related auth request/serializer types. If the interface is present, trace method annotations, request DTOs and DPoP proof assembly. If absent, use targeted JADX single-class export for the missing descriptor rather than repeating the entire 11-DEX decompilation.
+
+No DSH provider runtime was changed; no account credential was extracted or transmitted; no live ChatGPT generation was attempted. Browser and Codex remain distinct; DSH must not substitute Codex for consumer ChatGPT.
