@@ -4715,3 +4715,14 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Exact manifest callback: exported WebRedirectActivity, scheme com.openai.chatgpt, hosts auth0.openai.com, auth0-dev.openai.com, auth.openai.com, auth.api.openai.org, path prefix /android/com.openai.chatgpt/callback. Separate com.openai.chat://auth handles /logout, /ext_callback, /email_verification. Matches z68.java callback construction.
 - Independently unpacked run #6 artifact. ZIP SHA matches recorded 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267. Verified exactly 2,760 source files and 2,760 index rows; all indexed file SHA-256 values match (0 missing / 0 mismatches). 109 priority-100 and 2,651 priority-50 files. Missing targeted dependencies t9h/bg8/xep0/md8/py2/t651 confirm why expanded run #8 is needed.
 - No DSH source change and no live account/inference action.
+
+
+## 2026-12-16 — deeper review of run #6 auth and device-integrity sources
+
+- zsq0.java confirms authorize request fields: response_type=code, client_id from t9h, redirect_uri from ib8, audience https://api.openai.com/v1, S256 PKCE, state/nonce, requester_metadata_app_version, ui_locales, android_device_id, optional workspace/reauth fields, and conditional app_hash derived from package name + installed signing certificate digest. z68.java constructs the package-derived callback registered in Manifest on WebRedirectActivity.
+- ib8.java lists native-app authorize endpoints auth.openai.com and auth.api.openai.org and default scopes openid/email/profile/offline_access/model.request/model.read/organization.read/organization.write. These scopes are not SIWC's plan-use scope set.
+- vdp0.java traces authorization-code exchange into xep0 oauth/token with rg8.TokenExchange and md8 request object, validates ID-token nonce and account lookup key, then persists credentials. md8 serialization and xep0 transport are absent in run #6.
+- di8.java reveals Auth0 credential/refresh metadata fields, workspace_tokens, user_id, key_pair_alias and pending_credential_deletion. bg8 secure-store backend and py2 DPoP key provider remain absent.
+- Android device-integrity service classes8/com/openai/valdi/integrity/b.java calls sentinel/chat-requirements, obtains a Play Integrity Standard API token bound to random nonce, then posts /backend-api/playintegrity with package_name com.openai.chatgpt.internal, integrity_token and device_id; request carries bearer account token, account ID and Android/device headers. This proves client-side flow exists, not server-side mandatory enforcement.
+- w051.java redacts sensitive telemetry fields and suppresses body capture on authorize endpoints. x9e.java applies origin-aware stripping to OAI-client-session, ChatGPT-Account-ID and ChatGPT-Residency-Region headers.
+- All source files above are from the locally revalidated run #6 artifact; exact source-index hashes were checked. No DSH provider code changed.
