@@ -608,3 +608,8 @@ If the ChatGPT consumer adapter uses the approved prompt/parse/dispatch/follow-u
 ### Concurrent full-source reverse-reference export — 2026-12-16T20:35Z
 
 Evidence repo commit `134e892aaee475087cbefd6c588802ea4fc9181a` (message: `audit: export auth serializers and usage endpoint callers`) already added exact auth serializer classes and a reverse-reference scan for `yrp/u7y` instantiating/caller source. Its per-DEX workflow run `49880064056` is `in_progress`. This run complements the targeted single-class/call-graph workflow `49881258447`; do not repeat or modify the source exporter until run 49880064056 artifact is inspected.
+
+
+### Android OAuth redirect probe #18 — 2026-12-16T20:38Z
+
+Run `49882095050` completed SUCCESS. One non-interactive GET to `/api/accounts/authorize` used the public Android client ID, standard auth-code/PKCE parameters and independent loopback redirect `http://127.0.0.1:1455/auth/callback`; no credentials/cookies were sent, redirects were not followed and login was not completed. Server returned HTTP 400 JSON, 160 bytes, no Location. The workflow retained only status/content-type/body SHA and deleted the body, so the OAuth error code/description is unknown. This does **not** prove redirect URI rejection or client rejection. A revised diagnostic run will retain only sanitized JSON `error`/`error_description` fields.
