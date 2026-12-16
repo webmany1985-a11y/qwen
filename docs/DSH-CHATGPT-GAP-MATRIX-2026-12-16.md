@@ -95,3 +95,16 @@ The official app's platform layer now has a concrete generic authenticated API/W
 The DSH integration seam is clear enough to plan: add a provider-specific Host/runtime adapter and expose it through the existing model catalog and ordinary chat; retain DSH-owned history and provider provenance. Do not implement token import, app-identity spoofing, or attestation emulation as a shortcut. Account bootstrap, entitlement, consumer request and quota evidence remain hard prerequisites.
 
 Evidence run #12 49819133967 on 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25 is still in progress at the last poll (2026-12-16T14:33:35Z); DEX decompilation is active and no artifact is available. The job-log 404 is a retrieval issue only.
+
+
+## 6. Supplemental source trace — native auth and renewable-session bridge (2026-12-16)
+
+| Area | Newly verified source evidence | What it proves | Still unresolved |
+|---|---|---|---|
+| Native auth methods | OAIAuthenticationMethod contains Browser and Codex; OAIAuthenticationCapabilities exposes browser/codex booleans. | The app's native bridge declares two auth method families. | Whether Browser corresponds to the consumer ChatGPT login flow and whether it is externally enrollable. |
+| Auth callback | OAIAuthenticationService.signIn(method, completion); completion returns accessToken or typed failure; task is cancellable. | A bridge-level sign-in contract and typed failure surface exist. | Concrete callback implementation, token type/audience/scope and account binding. |
+| Renewable auth | OAIRenewableAuthentication supports signIn, restore(sessionId), accessToken(sessionId, rejectedAccessToken) and clear(..., revokeRefreshToken). | The platform exposes session restore/renew/clear lifecycle callbacks. | Concrete implementation, refresh endpoint/body, token rotation, revoke semantics and durable store. |
+| Scoped authorization | OAIScopedAuthorizationRequest carries scope, reauthentication and workspaceId. | The app has a separate scoped authorization operation. | Actual scope values, response and use sites. |
+| Bridge implementation | OAIPlatformServices aggregates these services; generated adapters arq0/hsq0 delegate to supplied functions. | The DEX interfaces are Valdi/Kotlin bridge contracts, not the concrete callback implementations. | Need inspect embedded APK assets/Valdi JS bundles and trace the callbacks to account/session services. |
+
+The next evidence step after run #12 is to extend the read-only workflow beyond DEX: inventory APK entries, identify embedded textual JS/JSON/config bundles, and export only bounded source-like assets with redaction and SHA-256 index verification. The current per-DEX workflow does not export those assets. Do not assume Browser == consumer ChatGPT, and do not treat callback signatures as a third-party authorization route.
