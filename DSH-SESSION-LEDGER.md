@@ -4488,3 +4488,13 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - The owner correction supersedes the older own-identity wording. The exact technical substitution mechanism is not guessed here: it must be recovered from the later finalized discussion and verified against DSH/Android source. No package/signing/install/migration details are asserted without evidence. No device action or source-code change performed.
 - Concept documentation is now recorded; the provider roadmap and obsolete ChatGPT execution plan have deliberately not yet been edited in this stop-and-preserve step.
 - Next: verify current HEAD and read back all three documents plus this ledger entry; then continue with the DSH implementation audit and update stale roadmap/ChatGPT plans to the chosen app-substitution direction.
+
+
+## 2026-12-16T09:30:50Z — ledger timestamp precision correction and read-back verification
+
+- Correction: the preceding decision-lock entry was initially stamped `00:00:00Z` as a placeholder rather than a measured execution time. This append records the actual available UTC time for the completed documentation work; the previous entry is preserved unchanged per append-only policy.
+- Read-back confirmed current branch HEAD `a9294d528667201f59d7cf33a9c4e9c703d50043`.
+- Verified detailed goal blob `9b680d89f9dc86a832cb229e69007c25192d3cbd` contains the replacement direction and no longer contains the superseded own-identity target sentence.
+- Verified canonical decision blob `6b4aa6878f63fab4a80f56829b14f75819de1751` contains the fast ChatGPT-app substitution decision and one-conversation/multi-provider concept.
+- Verified project context blob `dddd61fb23e72b740562d2414bf75fda579cd44e` points future sessions to the canonical decision.
+- Verified this ledger contains the decision-lock entry. No source code, tests, CI or device state changed in this documentation-only step.
