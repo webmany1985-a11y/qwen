@@ -763,3 +763,8 @@ The run-14 DEX source confirms the DPoP signing key is not stored as plaintext i
 - Separately, Valdi OAICredentialStore uses PersistentStore namespace com.openai.valdi.authenticated_session with enableEncryption=true, disableBatchWrites=true, userId and ForegroundOnly access policy. It stores a bootstrap record with nativeSessionId OR accessToken plus account/session metadata; web uses memory storage and Android fails closed when secure storage is unavailable.
 
 These are two different storage systems. Do not describe the Auth0 SharedPreferences cache as the Valdi encrypted store. DSH must create and persist its own DPoP key and its own secure session; no official token or private key was copied or reused.
+
+
+## 2026-12-16T20:35Z — Existing reverse-reference export run discovered
+
+The evidence repo already has commit `134e892aaee475087cbefd6c588802ea4fc9181a`, message `audit: export auth serializers and usage endpoint callers`. It extends EXACT_CLASSES with auth/serializer DTOs and adds a full-source reverse-reference scan for `new yrp`, `new u7y`, type references and method refs. Per-DEX workflow run `49880064056` is `in_progress`. This was already in flight; no duplicate exporter change made. It complements targeted single-class/callgraph run `49881258447`.
