@@ -142,3 +142,25 @@ Next runs:
 - Run #29 `49911778723`, job `153826652670`, commit `6c953063f122e93ccb67f26756fd89fc09f296e1`: auto exports of `p5k1/qao/m9v/we1/jw/dv90/h6/av` and auto+fallback for `cpu/vav/qx9/v771/p4c0`; in progress at last poll.
 
 The job-log retrieval 404s recorded earlier were transient Azure `BlobNotFound` while a job was active; Run #26 later completed and uploaded its artifact successfully. No live consumer login/generation or DSH source/runtime/device/account changes.
+
+
+## 2026-12-16T21:44Z — Conversation/Message serializer implementation export #28 completed; repository tree discovery repaired
+
+### Run #28 exact validation
+Evidence repo workflow commit `f7e6c343ddb465a7e42f00c0d5ef482a03667ba5`; run `49910948996`; job `153823703406`; conclusion SUCCESS. Artifact `17052476481`, 28,065 bytes, GitHub digest and downloaded archive SHA-256 both `06661180b878452c19f3bfd3808e86236cb5b92862f39d451cd726e0ab3b93eb`; ZIP integrity passed. Base APK hash revalidated against `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Five target source hashes are in source-index; all emitted files present. Auto JADX exit3 for zns/yom0/kco/kgu/bo8; fallback exit0 for kco/kgu/bo8. Redaction step completed; independent scan of downloaded archive for JWT/Bearer/token-literal patterns is still to be run before using any serialized source beyond schema labels.
+
+### Confirmed serializer schemas
+- `zns.a` is the generated kotlinx.serialization descriptor for Conversation (29 fields). Descriptor includes remoteId, creationDate, modificationDate, hasServerCreationDate, currentLeafNodeId, title (Valdi shared title constant), moderationResults, safeUrlMap, sharedConversationId, defaultModelSlug, conversationOrigin, isWorkTrial, gizmoId, gizmoType, businessAgentContext, businessAgentPresentation, voice, asyncStatus, containsUnsentMessages, sugarItemId, sugarItemVisible, owner, isReadOnly, isStarred, isArchived, pinnedTime, consumerLockdownModeDisabled, isHiddenFromHistory. The first field is the shared Valdi ID constant.
+- `yom0.a` is the generated Message descriptor (187 fields). Confirmed fields include parentId, streamingParentId, streamingParentRevision, conversationId, groupId, role, realRole, content, model, channel, recipient, recipientName, roleName, contributor, modificationDate, createdDate, moderationResult, finishType, isEmptyClientStoppedResponse, isFinishedSuccessfully, toolMetadata, attachments, sendStatus, endTurn, isLastMessageInConversation, locale, responseMessageId, remoteMessageId, isStream, asyncCompletionId, turnId, turnExchangeId, conversationStreamIndex, workingTurnId, modelSlug, serviceTier and other current-app metadata. First field is the shared Valdi ID constant. This is a serialization schema, not a complete API request contract.
+- `kco`, `kgu`, `bo8` fallback output is register-style pseudo-Java. It exposes coroutine continuation constructor fields, but does not yet resolve cleanly to endpoint semantics. Keep remote delete/archive/fetch endpoint claims open.
+
+### Run #26 completed
+Run `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`; downloaded ZIP SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`, matching GitHub digest. ZIP and base APK identity passed; 14/14 source hashes; redaction self-test 6/6; 32 files redacted. CPU request chains are documented above in the gap matrix. Independent secret scan should be repeated against the downloaded archive; no token material is intended.
+
+### Repository tree access recovered
+The earlier connector fetch_file 404s were caused by guessed paths, not a missing repository tree. GitHub REST tree fetch succeeded for qwen branch at prior HEAD `ab0c27996a2a1b5497820ebab3fb5825ba42cced` (389 entries, not truncated). This qwen repository is a DSH evidence/patch integration repository, not a full upstream DSH source checkout: it contains `.github/workflows/app` minimal build fixture, patch series and provider notes; the pinned upstream DSH source is referenced by `dsh-go-russian/README.md`. This explains why paths like `app/lib/secrets/secure_storage.dart` are not present in this repository. Do not treat 404s as source absence in upstream DSH.
+
+### Current active evidence run
+Run #29 `49911778723` / job `153826652670` in evidence repo remains in progress at last poll, exporting request executors/builders and fallback versions of `cpu/vav/qx9/v771/p4c0`. Do not launch overlapping exports. Next: poll #29, download/verify artifact, trace concrete HTTP paths/method/body/response from `qao/m9v/we1/jw/dv90/h6/av`; then update gap matrix and compare to Valdi bundle evidence.
+
+No DSH provider source/runtime/device/account/settings changes. No ChatGPT login, Free entitlement check, live generation, streaming or quota test.
