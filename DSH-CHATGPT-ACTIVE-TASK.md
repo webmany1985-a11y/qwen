@@ -621,3 +621,17 @@ Run `49882095050` completed SUCCESS. One non-interactive GET to `/api/accounts/a
 The historical HTTP 400 invalid_grant events in the DSH ledger belong to the earlier SIWC authorization-code exchange path, not to the new public Android ChatGPT consumer route. The newly recovered public Android AuthApiImpl clock-correction retry is explicitly limited to the refresh-token DTO zvz0 and depends on a server Date/DPoP timestamp skew; no equivalent automatic retry for the authorization-code DTO sn8 is confirmed.
 
 Therefore this new source finding does not explain or reclassify the old SIWC invalid_grant events. Do not attribute them to DPoP clock skew or Free entitlement without matching request type, DPoP iat, server Date and error evidence. Keep SIWC inactive and keep its historical failure record unchanged.
+
+
+## Superseding checkpoint — 2026-12-16T20:45Z — Targeted DEX analysis #17 recovered serializers, request attributes and quota callers
+
+- Run `49881258447` SUCCESS; evidence commit `de2fb6831b04ad1057d7cc45a97fe609c530b9a5`; artifact `17038352455`, 7,784,731 bytes, SHA-256 `bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f`. Base APK SHA verified. Ten targeted class files emitted and 10/10 source hashes match; zero missing/mismatches. Conservative local scan found no JWT, bearer, token-assignment or API-key patterns.
+- `hb0` case 22 is a no-op (only references `vjc0.a`). `rjc0` defaults to GET; `vjc0.b` sets path/adapter attributes but not method. Therefore `wham/usage` is GET/no body; `wham/rate-limit-reset-credits/consume` is GET with serialized JSON body. The latter is unusual but verified; do not relabel it POST based on the endpoint name.
+- `wle1` serializer confirms reset-credit JSON fields `redeemRequestId` and nullable `creditId`.
+- `xvz0` confirms refresh JSON fields `clientId`, `refreshToken`, optional/default `grantType=refresh_token` (default may be omitted by serializer).
+- `qn8` confirms auth-code JSON fields `clientId`, `code`, `codeVerifier`, `redirectUri`, optional `authSessionLoggingId`, optional/default `grantType=authorization_code`.
+- `yhc1` confirms revoke JSON fields `clientId`, `token`.
+- `wrr` is a Ktor request-attribute registry, not HTTP header constants: NoAuth, DisableDPoP, RequestAccessToken, ManualUnauthorizedHandling, RetryExpiredAccessToken, MixedAuth, NoAccountId, NoIntegrityCheck, NoHttpLogging, ConversationRequestId, ProjectRequestId, SensitiveFileRequestRoute, FailOnPlayIntegrity, BodyIntegrityCheck. `k68` sets NoIntegrityCheck, ManualUnauthorizedHandling, NoHttpLogging, and conditionally NoAuth; actual visible headers remain DPoP, optional ChatGPT-Account-ID and oai-uit: True.
+- `tp` case 5 generates the DPoP proof by calling `oy2.a(url, j68(... nowEpochSeconds ...))` using the p68 clock provider. Some JADX errors remain in tp/hb0 but the relevant cases were recovered.
+- DEX call graph now identifies caller methods: `yrp` constructors are called by `lsp.a`, `zne1.b`, `gq81.H`, `kaa.invokeSuspend`, `z880.a`; `u7y` constructors by `nh71.p`, `q8y.L`, `ytj0.O`, `lhi0.v`. Caller source still needs export/inspection to determine constructor case and feature semantics.
+- The full-source reverse-reference export run `49880064056` remains in progress; use it first. If caller files are absent, extend targeted workflow with the nine caller classes above.
