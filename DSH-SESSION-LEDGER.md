@@ -4770,3 +4770,10 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Generated DEX adapters arq0/hsq0 only delegate to supplied functions. They are bridge wrappers, not concrete auth/refresh logic. Do not infer Browser == ChatGPT consumer login or treat these interfaces as third-party authorization.
 - Current evidence workflow only exports DEX source. Next enhancement after active run #12 completes: APK entry inventory and bounded textual JS/JSON/config asset export with redaction and source SHA-256 index, to find the concrete Valdi callbacks.
 - No DSH source implementation, live account call, device change or credential copy. Auth bootstrap/entitlement/inference/quota remain open.
+
+
+## 2026-12-16T14:37Z — refreshed ChatGPT provider README checkpoint
+
+- Appended current source-audit/run #12 state and links to the gap matrix in providers/chatgpt/README.md; README update commit 053dd9743b02ed0afe3da07c271c8f47da4b682f.
+- This is documentation only; no provider runtime code or tests changed.
+- Current task remains official ChatGPT consumer-account research. Next: finish run #12, then add APK embedded asset inventory/export to the evidence workflow to trace concrete Valdi callbacks.
