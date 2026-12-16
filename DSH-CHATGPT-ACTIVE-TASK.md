@@ -917,3 +917,16 @@ New exact mapping: `aos.serializer() → zns.a` for Conversation; `zom0.serializ
 Run #28 `49910948996` / job `153823?` targets `zns,yom0` and fallback variants for `kco,kgu,bo8`; in progress at last poll. Run #26 `49908886244` / job `153816261412` still in conversation API class export; no artifact yet.
 
 Full evidence and limitations are in `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH source/runtime/device/account changes and no live generation.
+
+
+## Recovery checkpoint — 2026-12-16T21:39Z — native Conversation API client boundary mapped
+
+Run #26 `49908886244` / job `153816261412` completed SUCCESS. Artifact `17050503324`, SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`; downloaded ZIP SHA, ZIP integrity, base APK identity and 14/14 source hashes verified. Redaction 6/6; 32 files; independent token scan 0 hits.
+
+New findings: `vav.j` filters HTTPS/443 traffic to `android.chat.openai.com` under `/backend-api` or `/backend-anon`. `cpu` is the Conversation API wrapper used by qgu: qgu.c→cpu.c, qgu.j→cpu.m, qgu.k→cpu.n. Those methods call request chains: cpu.c→abb/qao/m9v; cpu.m→we1/jw; cpu.n→dv90/h6/av. Run #29 exports those request classes and retries cpu/vav/qx9/v771/p4c0 in fallback mode.
+
+Cancellation boundary: `v771.a/b` cancels one/all locally registered typed requests; `qx9.l/m` handle local coroutine/HTTP request cancellation and cleanup. This does not prove a remote server cancellation endpoint. Keep remote cancellation open.
+
+Run #28 `49910948996` / job `153823703406` (zns/yom0 serializer implementations and kco/kgu/bo8 fallback) and Run #29 `49911778723` / job `153826652670` (CPU HTTP request pipeline) were in progress at last poll. Full evidence is in `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`.
+
+No DSH source/runtime/device/account/settings changes; no live ChatGPT Free generation. No DSH CI validates the docs-only HEAD.
