@@ -4950,3 +4950,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 21:54+03:00 | Extended public APK audit into Valdi conversation, account-session and quota surfaces | Downloaded/verified embedded-assets artifact 17023104036 (SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c; 119 modules/477,542 strings) and targeted DEX artifact 17024489686 (SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270). Confirmed account-check, bearer-session restore/renewal, model/requirements/conversation request contracts, SSE resume, file upload/history; identified wham/usage and reset-credit endpoints but quota semantics remain unproven. Corrected app_hash: absent in normal browser login path; only set in separate first-party branch. No DSH source/device/account changes. |
+
+
+| 2026-12-16 19:45Z | Attempted deeper workflow progress diagnostics | Run 49873947466/job 153691332849 remains in progress at per-DEX decompilation. Job log endpoint returned Azure 404 BlobNotFound; direct GitHub REST jobs URL rejected by connector HTTP 400 “not an allowed public GitHub repository or search endpoint”. Tool observability limitation, not workflow failure; keep polling supported endpoints. |
