@@ -101,3 +101,21 @@ Next: inspect Run #26 API artifact when uploaded; correlate cpu methods c/m/n an
 - Attempted to fetch live job logs for Run #26 while it was active; GitHub returned Azure `BlobNotFound` (HTTP 404). This is a log-availability error, not evidence that the workflow failed.
 - Started a separate read-only serialization/action export: evidence repo workflow commit `62276756adc7e18b43e9282860f601c87145096b`; run `49909960132`, job `153820157957`; targets `aos`, `zom0`, `kco`, `kgu`, `bo8`. Purpose: recover Conversation/Message serializer field names and trace fetch/delete/archive repository actions.
 - Run #26 conversation API export remains active: `49908886244`, job `153816261412`; targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0. At this checkpoint both #26 and #27 had completed APK verification, Java 17 and pinned JADX setup; their class-export steps were still in progress. No artifact yet.
+
+
+## 2026-12-16T21:35Z — serializer/action export #27 validated; implementation classes identified
+
+Evidence repo workflow commit: `62276756adc7e18b43e9282860f601c87145096b`.
+Run: `49909960132`; job: `153820157957`; conclusion: SUCCESS.
+Artifact: `17051421396`, 8,496 bytes; GitHub digest `sha256:464813b29e7639f1aa0f2a30a01f048eea5ab2143e38a2667de37cc951871f35`. Downloaded archive SHA matched and ZIP integrity passed. Base APK expected/actual hash matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Five source hashes matched 5/5. Redaction self-test 6/6; 14 text files redacted; independent JWT/Bearer/token-literal scan returned 0 hits.
+
+JADX auto statuses: `aos` and `zom0` exit0; `kco`, `kgu`, `bo8` exit3 but each emitted one source file. Source facts:
+- `aos.serializer()` returns `zns.a`; `zom0.serializer()` returns `yom0.a`. These are only serializer factory wrappers; the actual Conversation/Message field descriptors are in `zns` and `yom0`, not in `aos`/`zom0`.
+- `qgu.B(remoteId, flag, operation)` is a request-lifecycle wrapper: constructs `vrt0`, optionally seeds it from the cached conversation, tracks active requests, invokes the supplied operation, and cleans request state on success/failure. It is not itself the concrete HTTP endpoint.
+- `qgu.f` uses `kco` case 1, which invokes `qgu.B(..., true, ...)` with a delete-related continuation (`xfu`/ `j2b`). Exact remote delete request remains to be mapped.
+- `qgu.h` uses `bo8` case 2/default and `v771`; that continuation invokes `qgu.B(..., false, ...)` with `yfu`. Exact remote fetch request remains to be mapped.
+- `qgu.y` uses `kgu` case 0 for `sendArchiveRequest`; the exported code updates `hrt0` local repository state through `jgu`, but does not yet prove the corresponding server endpoint.
+
+Next implementation-level export: workflow commit `f7e6c343ddb465a7e42f00c0d5ef482a03667ba5`; run `49910948996`; job `153823?` (job ID not yet re-read at the time of this note). It targets serializer implementations `zns` and `yom0`, plus auto/fallback variants of `kco`, `kgu`, `bo8`. At last poll checkout was in progress; no artifact yet.
+
+Conversation API export #26 remains active: run `49908886244`, job `153816261412`; class export step in progress, no artifact. Job-log retrieval returned Azure `BlobNotFound` while active; no conclusion about workflow failure.
