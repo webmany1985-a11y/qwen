@@ -4726,3 +4726,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Android device-integrity service classes8/com/openai/valdi/integrity/b.java calls sentinel/chat-requirements, obtains a Play Integrity Standard API token bound to random nonce, then posts /backend-api/playintegrity with package_name com.openai.chatgpt.internal, integrity_token and device_id; request carries bearer account token, account ID and Android/device headers. This proves client-side flow exists, not server-side mandatory enforcement.
 - w051.java redacts sensitive telemetry fields and suppresses body capture on authorize endpoints. x9e.java applies origin-aware stripping to OAI-client-session, ChatGPT-Account-ID and ChatGPT-Residency-Region headers.
 - All source files above are from the locally revalidated run #6 artifact; exact source-index hashes were checked. No DSH provider code changed.
+
+
+## 2026-12-16 — run #8 exporter logic review
+
+- Re-read current evidence-repo exporter blob 9b8c7cbf3e5f78026d8eff35f07c7971f050c980. In addition to one-hop dependency capture, EXACT_CLASSES explicitly includes the missing run #6 targets t9h, bg8, xep0, md8, py2, t651 and adjacent auth/token/session classes (pdd0, z58, mmp0, whk0, gjk0, rg8, ci8, ob8, v6j1, etc.). PACKAGE_PREFIXES covers com/openai/auth, network, integrity, feature/auth, feature/conversations, feature/conversation, valdiapphost and crypto packages. This makes the run #8 selection deterministic and not solely dependent on the dependency scanner.
+- Source export first runs Python bytecode compilation, then copies/redacts selected sources and writes per-file SHA-256 index. The earlier 2-tuple lookup is fixed; full runtime result still awaits run #8.
