@@ -1623,3 +1623,8 @@ Run 49882784039 returned same HTTP 400 JSON body hash as run 49882095050; 160 by
 ## 2026-12-16T20:48Z — OAuth probe nested-error follow-up queued
 
 Concurrent evidence repo commits 707e030f1df5501a318a4b6979fe7224bec2fcbe, 2ff3a152711cfd5dd41e10292faff05b757ad054 and e3f52253c28b1bcc7acb42e6da3cdb67e13d16bd improve nested error parsing/redaction. Run 49883819349 queued. Do not duplicate; inspect sanitized result.
+
+
+## 2026-12-16T19:31Z — Corrected reset-credit HTTP method
+
+The earlier 20:45Z note saying GET-with-body was wrong and is superseded. Run #14 artifact 17038290516 (ZIP SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06; base APK SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0) contains indexed `u7y.java` (SHA-256 71bcf53c94ff017943a1bf1dd4529782c7ef71353ac75acde83e76c35840352f). Its caller sets `zic0.c` (POST) both before and after serializing `yle1`; run #17 `wle1` confirms `redeemRequestId` and nullable `creditId`. Correct method: POST `wham/rate-limit-reset-credits/consume` with JSON body. `wham/usage` is GET/no body. No live request or quota semantics inferred.
