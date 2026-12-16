@@ -858,3 +858,8 @@ The read-only evidence workflow in webmany1985-a11y/telefon-kanal was updated on
 ## Additional authorization candidate — 2026-12-16T21:12Z
 
 Run #15 source review found a separate official-app browser OAuth-code flow. k5j1 calls ysq0 with app-specific=false; zsq0(false) builds authorization-code + PKCE S256, state/nonce, openid scope, public client ID, package-derived redirect URI, app-version metadata, locale, Android device ID and workspace-selection flag, without app_hash/issuer/ccaps/screen_hint/hydra_flow. m5j1 launches WebAuthenticationActivity via an installed browser; k5j1 then sends callback code/state/verifier to p68 token exchange. z68 derives callback as packageName://auth.openai.com/android/packageName/callback. This is separate from gcp0 app-bound DEVICE_KEY authorization and not SIWC/Anonymous/Codex. It may be a valid official consumer OAuth candidate, but DSH package callback acceptance/registration is unknown. Previous loopback probe was not equivalent; no more live probes are planned. Do not spoof package identity or redirect registration. Audit/gap/ledger now contain this finding; run #25 remains active.
+
+
+## Run #25 target-set clarification — 2026-12-16T21:14Z
+
+The planned run #25 set includes cpm0 even though a cpm0.java exists in run #15's full-source archive. This is an intentional focused re-decompilation, not an accidental duplicate: the prior cpm0 source contains a major JADX type-inference failure/stack trace and is not reliable as a complete model. Run #25 uses --single-class debug mode to seek a cleaner reconstruction. The other 12 run #25 targets were not found in prior run #15/#23/#24 source outputs. Keep the existing run active; no overlapping duplicate started.
