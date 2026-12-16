@@ -1174,3 +1174,10 @@ Run #8 49811473424 / job 153469376972, exact SHA 1674c0b6db0f46fd54ee0371167adf9
 ### Run #6 deeper source trace
 
 The locally revalidated source bundle now establishes the native app authorize request builder (zsq0), callback composition (z68), native scope/authorize config (ib8), token-exchange coordinator (vdp0), Auth0 credential metadata keys (di8), Android Play Integrity service (com.openai.valdi.integrity.b), telemetry redaction (w051) and redirect-aware header stripping (x9e). The exact token serializer/network transport (md8/xep0), OAuth client config (t9h), secure-store implementation (bg8) and DPoP key provider (py2) were absent from run #6 and are explicit run #8 targets. Device integrity posts a nonce-bound Play Integrity token to /backend-api/playintegrity after /backend-api/sentinel/chat-requirements; this is client behavior only and does not prove server-side mandatory enforcement. Full details are in the audit checkpoint.
+
+
+### Run #8 source export validated; remaining network/DPoP dependencies identified
+
+Run #8's artifact is usable despite GitHub marking the overall run cancelled: the artifact contains 5,810 source files, all 5,810 indexed paths and SHA-256 values independently verify, and required OAuth/token/DPoP/integrity target classes are present. See the audit checkpoint for artifact ID/digest and exact source findings.
+
+The trace now confirms Auth0 SharedPreferences storage path (bg8/zf8), DPoP key lifecycle abstraction (py2/g73) and signer (oy2/jy2), token exchange coordinator (vdp0), request descriptor (aar0) and response claim checks (ob8). Still missing from the selected export: concrete DPoP key-store implementation gax, network wrapper dng, and the request/response serializer/transport chain. Run #9 re-runs the audit with bounded exporter memory; its per-DEX decompilation was active at last check.
