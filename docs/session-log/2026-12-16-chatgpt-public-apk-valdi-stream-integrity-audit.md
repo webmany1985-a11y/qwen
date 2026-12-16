@@ -88,3 +88,11 @@ Next: inspect run #23 artifact on completion, then run #24, then the remaining i
 - The first JavaScript string-escape correction left the AXML script blob unchanged; a corrected one-backslash replacement was applied and verified by successful run #16 self-test and manifest extraction.
 - The first synthetic AXML test fixture omitted the eight-byte XML node line/comment fields; the fixture was corrected and the parser self-test passed.
 - Initial artifact inspection looked under `audit/` although the artifact stores the summary at its root; corrected the path and read the output successfully.
+
+## Addendum — shared request identity headers and run #23 log retrieval
+
+The DEX network interceptor `r50` adds `User-Agent` and `OAI-Package-Name` to requests from the shared app configuration object `t651`, then applies any configured extra-header map. In this audited configuration the extra-header map is empty. The config embeds public package/version `com.openai.chatgpt` / `1.2026.342` / versionCode `2634224`; the actual `OAI-Package-Name` header value is supplied through a constructor field and its exact runtime value was not traced in this slice. This supports a shared identity-header layer, not a JS-only request header. DSH must send its own truthful package name and User-Agent; server acceptance remains unverified. The internal integrity helper separately hardcodes `com.openai.chatgpt.internal` for its internal-only requests.
+
+The native integrity failure paths also expose `oai-android-play-integrity-token-failed` and `X-Sentinel-Payload` markers. These are failure/attestation protocol values, not headers for DSH to fabricate.
+
+A second attempt to fetch run #23 job logs at `2026-12-16T20:41:40Z` returned HTTP 404 Azure `BlobNotFound` while the job was still in progress. No log content or class-level progress was available. Wait for job completion before trying log retrieval again; do not treat this as a failed workflow.
