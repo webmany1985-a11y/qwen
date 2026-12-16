@@ -1348,3 +1348,8 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 ## 2026-12-16T18:35Z — Targeted AuthApiImpl/DPoP audit
 
 Run 49851588371 succeeded (job 153612022679) on evidence repo SHA 78acdbffd6f3abf97f9430b8ae78c44933af2597. Artifact 17024489686, SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270; downloaded ZIP hash independently matches; extraction succeeded; 5,863 files, 5,847 Java sources copied. Confirmed AuthApiImpl p68, authorization_code DTO sn8, refresh_token DTO zvz0, Google token-exchange DTO hg81, DPoP timestamp correction/retry, AndroidKeyStore AES/GCM + P-256 helper gax, and AccessToken/optional signer value zp. p68.f remains decompiler-stubbed; exact endpoint/serializer mapping remains unresolved. dng is a synthetic dispatcher, not the network wrapper; qdx remains the verified host API wrapper. No DSH provider source or live account inference changed. See docs/session-log/2026-12-16-chatgpt-official-apk-audit.md for full evidence and next targeted classes.
+
+
+## 2026-12-16T18:42Z — p68 method-debug export queued
+
+Evidence repo workflow updated at commit ba7d170ea9b1b8c2f12d0dc461adc3c72a038913 to run JADX with --comments-level debug (both normal and classes3 retry paths). This specifically targets the decompiler-stubbed p68.f method. New workflow run 49873947466 / job 153691332849 is in progress on that exact SHA; checkout was in progress at last poll, no artifact yet. No DSH provider code changed. If JADX still omits p68.f, export exact smali for p68 from the verified DEX.
