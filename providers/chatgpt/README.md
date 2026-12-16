@@ -64,3 +64,10 @@ The corrected per-DEX APK audit run #6 completed successfully. Artifact 17000352
 Confirmed leads now include the package-derived OAuth callback and conditional app_hash, authorization-code + PKCE/state/nonce construction, oauth/token exchange and ID-token validation, Auth0 credential/DPoP storage structures, two distinct Play Integrity paths, redirect header sanitization, and SSE-to-WebSocket handoff metadata. Exact OAuth client ID, token request serializer, credential backend, main conversation request schema, integrity-token transport, cancellation and quota attribution remain unresolved. Details and source hashes are in docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
 
 Expanded dependency-aware run #7 is in progress in the evidence repository (run 49803958202, job 153443036248). It is intended to include the missing config, token/network, storage, integrity and conversation dependencies. Do not start provider implementation until that evidence and the Official App → DSH gap matrix are complete. No ChatGPT consumer adapter exists yet.
+
+
+## Run #7 / run #8 correction — 2026-12-16
+
+The previous paragraph saying run #7 was in progress is superseded. Run #7 (49803958202) completed FAILURE after decompiling all 11 DEX: the dependency exporter attempted to unpack a 2-tuple into three variables. Its 13,126-byte artifact is diagnostics only and contains no priority source export. The exact traceback and artifact digest are in the append-only audit checkpoint.
+
+The exporter was fixed in evidence repository commit 1674c0b6db0f46fd54ee0371167adf9020e688da. Run #8 (49811473424) is running on that SHA. APK reconstruction/hash/ZIP and Java/JADX setup passed; per-DEX decompilation is still running. No ChatGPT provider source implementation or live consumer inference has been completed.
