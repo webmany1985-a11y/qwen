@@ -44,16 +44,16 @@ DSH должен использовать настоящий ChatGPT Free accoun
 - Public Android OAuth client ID source-confirmed in the DEX shared by the public release: `app_xwBKzt04752TTSfXnki17hmB`; callback template `{packageName}://auth.openai.com/android/{packageName}/callback`, resolving to `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`. Client ID is public, not a secret.
 - Authorize builder: code + PKCE S256, random state/nonce/verifier, audience `https://api.openai.com/v1`, configured scopes, app version/locale/device ID; app-specific mode conditionally adds issuer/login hints and `app_hash` derived from package + signing-certificate data.
 - Token serializers: authorization-code `qn8` = clientId/code/codeVerifier/redirectUri + optional authSessionLoggingId; refresh `xvz0` = clientId/refreshToken; revoke `yhc1` = clientId/token.
-- DPoP: EC P-256 keypair in AndroidKeyStore; `SHA256withECDSA`; proof includes method, normalized target URL, JTI, optional access-token hash and epoch iat; `k68` attaches DPoP header. Refresh path reads HTTP Date and applies bounded clock-offset correction (>30s server-ahead or >300s local-ahead) for classified errors. Separate 32-byte Base64URL lookup-key nonce; not standard HTTP DPoP-Nonce.
-- Native first-party onboarding: `/api/first_party_authorize/next` with login/signup/MFA/passkey/workspace stages. Exact request DTO `jnb0` and body/challenge mapping pending.
+- DPoP: EC P-256 keypair in AndroidKeyStore; protected header `typ=dpop+jwt`, `alg=ES256`, public JWK; payload callsite fields map to method, normalized URL, epoch iat, random JTI and optional ath. `jan1.n` signs with SHA256withECDSA and converts DER to JOSE raw R||S; `iy2` is the signing coroutine, `gy2` a clock/time helper, `jy2` orchestrates. `k68` attaches DPoP header. Refresh path reads HTTP Date and applies bounded clock-offset correction (>30s server-ahead or >300s local-ahead) for classified errors. Separate 32-byte Base64URL lookup-key nonce; not standard HTTP DPoP-Nonce.
+- Native first-party onboarding: `/api/first_party_authorize/next` with login/signup/MFA/passkey/workspace stages. `jnb0` is a synthetic coroutine lambda, not the request DTO; its onboarding branch calls `gcp0` with `rg8`, `gg8` and `oy2`, then constructs `np`/`dw` request work. Exact DTO/body/challenge mapping remains pending. `ki8` lists Email/Google/Phone/Apple/Microsoft; `gg8` is a sealed serializable auth-method type.
 - Usage: `GET /backend-api/wham/usage`, header `OAI-App-Brand: chatgpt`; `zne1.b` decodes `soe1` and caches `kqe1`. Response serializer/field semantics/UI mapping missing. Reset-credit consume: `POST /backend-api/wham/rate-limit-reset-credits/consume`, body `redeemRequestId` + nullable `creditId`; Free eligibility/quota attribution unproven.
 - Play Integrity is distinct: conversation-integrity token, request-level `X-Sentinel-Payload`, and device-integrity `/sentinel/chat-requirements` + `/playintegrity`. Server enforcement per endpoint is not proven.
 
 ## Ограничения текущего аудита
 
-- Run #22 (`49887375620`, job `153738834868`) targets prior base `99dd...`, but its DEX payload is now proven identical to the public release. At last poll its single-class targeted decompilation step remained `in_progress`, no artifact; its output applies to the public DEX.
+- Run #22 (`49887375620`, job `153738834868`) completed SUCCESS. Artifact `17042277095`, ZIP SHA-256 `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; base hash matched `99dd...`; 31/31 targeted source hashes match, callgraph exit 0, secret scan zero hits. Fourteen classes had JADX exit 3 but emitted source; seventeen exited 0. Its DEX is proven identical to the public release.
 - Public DEX identity is confirmed by run `49889565637` (11/11 identical). No need to re-decompile all public DEX. Continue with the outstanding missing-class export and conversation protocol mapping.
-- Still unresolved: first-party DTO/body and challenge transitions; usage-response serializer/field semantics; full lookup-key nonce caller/transport; remaining DPoP helpers; complete integrity payload/callsite mapping; conversation inference/stream/cancel schema. The exact Android app-substitution mechanism remains unrecovered from finalized project discussion; do not infer package/signing/install/update/data migration.
+- Still unresolved: first-party request DTO/body and challenge transitions (`eaz/fxk0/axk0`, `np/dw`, `fg8/eg8`); usage serializer `qoe1` and nested serializers (`bne1/lle1/ape1`, `zme1/ine1`); full lookup-key nonce caller/transport; DPoP header/payload serializers (`pby0/oby0/sby0/rby0`) and `p171`; remaining integrity payload/callsite mapping; conversation API service/event DTO/remote cancel schema. The exact Android app-substitution mechanism remains unrecovered from finalized project discussion; do not infer package/signing/install/update/data migration.
 - No live consumer login/token exchange, Free plan attribution, model list, prompt generation, streaming, cancellation or quota attribution has been verified.
 - DSH credential persistence gap is verified on pinned source: Host `credentials-local` writes grants to app-private `$DSH_HOME/.credentials.yaml` (mode 0600, not application-level encryption). The custom API-key secure vault does not encrypt generic OAuth grants. Design a provider-specific secure backend/native Keystore-backed service before storing ChatGPT refresh tokens.
 - Previous unauthenticated authorize probe returned `invalid_authorize_request` using a deliberately non-equivalent request; it does not prove client/callback rejection. No credentials were entered.
@@ -67,16 +67,16 @@ DSH должен использовать настоящий ChatGPT Free accoun
 
 ## План — текущий порядок
 
-1. Poll run #22 `49887375620` until its missing-class export completes; verify artifact, target source hashes, callgraph, redaction and per-class decompilation exits.
-2. Use run #22's output to close first-party DTO, quota serializer and DPoP signer/JWT helper gaps. Add a new target set only for classes still missing after inspecting this artifact.
-3. With public-source identity established, close the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with exact evidence.
+1. Run #22 is complete and verified; do not repeat its 31 classes.
+2. Extend the evidence workflow only with remaining classes: first-party challenge/DTO/serializer helpers, usage response serializers, DPoP serializers/key wrapper, Play Integrity payload/callsite classes, and conversation network/service/event classes (`cpu`, `vav`, `f1t`, `lmc`, `ConversationStreamingService`).
+3. Finish the static auth/session, DPoP, first-party onboarding, usage/quota, integrity and conversation transport map with exact evidence.
 4. Complete Official App → DSH gap matrix, including secure credential persistence and legitimate app-identity/integrity boundary. Recover the exact owner-approved Android app-substitution mechanism; do not guess.
 5. Build mock-only protocol/adapter tests and secure-storage tests. Do not make live authorize probes or attempt package/signature/app-hash impersonation.
 6. Only after static gaps are closed or individually classified as concrete blockers, implement a separate ChatGPT consumer adapter in ordinary DSH chat and verify real Free account, models, generation, streaming, cancellation, continuity, refresh/logout and quota attribution.
 
 ## Следующий шаг
 
-Poll run #22 `49887375620` and inspect its targeted-class artifact. The public DEX identity gate is already closed (11/11 identical); continue with remaining first-party DTO, quota serializer, crypto helper and conversation inference/stream/cancel gaps.
+Update the targeted workflow with only missing classes after the run #22 review; then inspect the new artifact to close first-party DTO, quota serializer, DPoP serializer and conversation inference/stream/cancel gaps.
 
 ## Восстановление контекста
 Этот файл открывать первым. Проверить актуальный GitHub HEAD и последний ledger entry. Затем открыть docs/session-log/2026-12-16-chatgpt-official-apk-audit.md. Не повторять SIWC/Anonymous старые попытки и не переходить к другому provider.
