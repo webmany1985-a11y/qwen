@@ -212,3 +212,15 @@ Evidence is static source inspection only; no token/key material exported, no DS
 | Device-integrity branch | Public APK's DeviceIntegrityNativeModuleFactoryImpl → w9z constructs b; b.prepare rejects unless package is com.openai.chatgpt.internal and hardcodes that identity in integrity request/header. | Internal-only branch is embedded in the public APK but unusable under its public package name. This is not proof the APK itself is internal. | Whether the public Free flow ever returns requiresDeviceIntegrity and what public fallback exists; no live account probe performed. |
 
 Evidence artifact 17003318679, downloaded ZIP digest 7a45d80d0d8aaa27dbc381ebf6269ecc1aea08ee2527823ac995a95159491a8d; base expected/actual SHA verified. No DSH provider code or live inference changed.
+
+
+## 14. Public build integrity provider selection — 2026-12-16T18:55Z
+
+| Path | Verified source behavior | Implication |
+|---|---|---|
+| Default | ChatGPTDirectResponseClient uses ChatGPTRequirementsIntegrityProvider when getDeviceIntegrityService(platformServices) is absent. It calls /backend-api/sentinel/chat-requirements and throws if requiresDeviceIntegrity is true. | Public client can continue only when the server does not demand a first-party device-integrity provider. |
+| Optional native injection | If getDeviceIntegrityService returns a service, ChatGPTDeviceIntegrityProvider calls native prepare with account/access-token/base-url context. | Requires an actual injected service; no Java callsite was found in exported sources. |
+| Platform service builder | fsq0 creates default OAIPlatformServices and sets API/auth/account services but not deviceIntegrityService; no-arg constructor initializes it null. | Normal builder path leaves the optional integrity service unset. |
+| Embedded native module | DeviceIntegrityNativeModuleFactoryImpl → w9z → b, but b rejects package com.openai.chatgpt and requires com.openai.chatgpt.internal. | Not a usable provider under the public package if it is injected. |
+
+Evidence: artifact 17021274825, downloaded ZIP SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c; module scanner reached its 500,000-string cap. The actual live Free-account requiresDeviceIntegrity value is not known.
