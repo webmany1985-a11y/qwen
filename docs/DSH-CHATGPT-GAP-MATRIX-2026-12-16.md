@@ -1,0 +1,74 @@
+# DSH ChatGPT — Official Android → DSH gap matrix
+
+**Date:** 2026-12-16  
+**Status:** Preliminary evidence-based matrix; source-level audit is still in progress.  
+**Project repository/branch:** \`webmany1985-a11y/qwen\` / \`dsh-go-russian-integration\`  
+**Project HEAD at creation:** \`2a31e72ca3ac42c90b8d84fc57faa3f4a9655571\`  
+**Upstream DSH baseline:** \`ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442\`  
+**Official APK:** \`com.openai.chatgpt\` 1.2026.342 / versionCode 2634224  
+**Base APK SHA-256:** \`99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0\`
+
+This is a working matrix, not a completion claim. Evidence coverage, JADX warnings and unresolved callsites remain explicit. Do not begin the authenticated adapter until the remaining official-app source gaps are closed or individually documented as blockers.
+
+## 1. Confirmed official-app behavior vs DSH
+
+| Area | Official Android evidence | Existing DSH equivalent | Gap / status |
+|---|---|---|---|
+| APK identity and signature | Manifest/signature artifact independently verified. Package/version above; base and three supplied splits verify v3 with the same signer certificate. | DSH is a distinct upstream app/runtime build. | **Unknown / owner product direction:** the intended substitution mechanism is not yet technically specified or validated. Do not guess package/signing/update migration. |
+| OAuth authorization | \`zsq0\` builds authorization code + PKCE S256 request with random state/nonce/verifier, audience, scopes and app/device metadata. \`ib8\` holds native authorize endpoints/scopes. \`t9h\` supplies app OAuth configuration. | Existing SIWC bridge and Codex subscription bridge are separate routes. | **Missing:** no native ChatGPT Android consumer OAuth flow in DSH. Native client ID/config and server acceptance constraints need full callsite review. |
+| OAuth callback | \`z68\` constructs package-derived callback; manifest independently registers scheme/host/path on exported \`WebRedirectActivity\`. | DSH has generic browser OAuth infrastructure for other providers and a separate SIWC bridge. | **Missing:** no DSH-owned implementation of the official-app callback contract. Must establish whether an independently registered DSH callback is accepted. |
+| Token exchange | \`vdp0\` coordinates \`oauth/token\` TokenExchange, checks returned ID-token nonce and account lookup-key identity before saving credentials. | DSH has generic OAuth/credential plumbing and a Codex/SIWC auth bridge. | **Partial only:** the native Android exchange/serializer/network contract is not yet completely mapped. Codex/SIWC grants are not interchangeable. |
+| Credential storage | \`di8\` schema; \`xg8\` persistence; \`bg8/zf8\` Auth0 SharedPreferences namespace; \`xh8\` guarded deletion/update. | DSH engine credential store and Android Keystore-backed provider-key vault exist. | **Missing:** DSH ChatGPT-specific secure persistence, account binding, migration/recovery, refresh, revoke and logout semantics. Do not copy Auth0 app secrets or assume SharedPreferences is suitable for DSH. |
+| DPoP | \`py2\` coordinates DPoP key lifecycle via \`g73\`; \`oy2/jy2\` sign/prove. App request builder attaches DPoP only when token type is DPoP. | No ChatGPT consumer DPoP adapter. | **Partial:** concrete key-store implementation \`gax\` and proof object \`zp\` remain targeted export items. DPoP must be conditional on observed token type. |
+| Account / plan identity | Token response parser \`ob8\` requires \`user_id\`; token expiry derives from \`exp\`. | DSH account state is provider-specific; Codex usage/plan is a separate product route. | **Missing:** prove real ChatGPT account identity and Free plan/consumer entitlement. Login success alone is insufficient. |
+| Model catalog | Official-app full catalog callsite not yet established. | Generic DSH provider model catalog and model selector exist. | **Missing:** account-bound consumer model catalog, availability and capability metadata. |
+| Consumer inference request | Android API/integrity and conversation strings are present, but exact active request callsite/body is not yet mapped. | DSH has generic provider execution and a separate anonymous protocol research adapter. | **Missing:** real consumer inference route and request schema. No inference route is inferred from endpoint strings alone. |
+| Streaming / continuation | Earlier source review shows SSE-to-WebSocket handoff metadata; exact consumer callsite, parser, ordering and continuation state remain open. | DSH ordinary chat already has event streaming and cancellation orchestration; anonymous parser/session is isolated under \`providers/chatgpt-anon\`. | **Partial:** protocol mapping and provider-specific event translation remain unproven. |
+| Cancellation | Official-app cancellation request/callsite not yet identified. | DSH chat runtime has turn cancellation. | **Missing:** provider cancellation semantics and safe abort/cleanup. |
+| Conversation continuity | Official token/session and conversation state are not yet fully mapped. | DSH owns canonical conversation history and provider context handoff. | **Partial:** need map official continuation identifiers and determine what can be stored per DSH provider account without replacing canonical DSH history. |
+| Attachments / tools | Official consumer attachment and tool round-trips not yet mapped. | DSH has attachments and shared Tool Gateway; model capability contract keeps unknown values explicit. | **Missing:** ChatGPT-specific supported modalities/tools and tested round-trip. |
+| Quota / usage | Refresh telemetry exists; actual consumer usage/quota endpoint and attribution remain unknown. | DSH has usage tracking, but no ChatGPT consumer source. | **Missing:** show actual account plan, remaining/reset values and which consumer quota was consumed. Never infer from HTTP 403/429 or Codex usage. |
+| Integrity / attestation | Client has nonce-bound Play Integrity path to \`/backend-api/playintegrity\`; a separate conversation-integrity path exists. | No official ChatGPT app attestation in DSH. | **Unknown:** client-side presence is proven; server enforcement, required endpoints and DSH enrollment/authorization are not. Do not fabricate or bypass assertions. |
+| Refresh / expiry / logout | Credential fields and refresh bookkeeping are proven; exact refresh network contract is not. | DSH generic credential store handles other provider grants. | **Missing:** refresh request, token rotation, expiry races, revoke, logout and restart recovery. |
+| Redirect/header security | \`x9e\` strips account/session headers on cross-origin redirects unless managed-redirect conditions apply. | DSH generic HTTP stacks have their own header behavior. | **Missing:** reproduce only the verified origin-scoped security behavior; do not forward bearer/account/session headers across origins. |
+
+## 2. Existing DSH implementation inventory
+
+### Present, but not a ChatGPT Free adapter
+
+- \`providers/chatgpt/\` currently contains documentation and progress files only; no authenticated consumer adapter source is present.
+- \`providers/chatgpt-anon/\` contains a research-only JavaScript parser/transport/session. It uses DSH-generated device identity and the anonymous endpoint; it has no ChatGPT OAuth bearer token, ChatGPT account ID or verified consumer entitlement. Its own README explicitly says it is not registered as a live provider and has not been tested against the live endpoint.
+- The anonymous adapter has deterministic unit tests for request DTO shape, parsers, HTTPS transport, cancellation, SSE and session behavior. These tests do not establish consumer-account access and the route is superseded as an active solution.
+- DSH's generic provider backend (\`app/lib/state/provider_backend.dart\`) configures \`llm-pi-ai\` custom routes and API-key credentials. The local key vault is for key-based custom providers; it is not a ChatGPT consumer OAuth store.
+- DSH account UI/bridge (\`app/assets/engine/auth/bridge.mjs\`, \`index.mjs\`) exposes \`openai-codex\` (Codex subscription) and a separate \`openai-siwc\` path. Both are explicitly excluded as the ChatGPT Free solution by the current owner-approved decision.
+- DSH's provider-neutral model contract, shared conversation/runtime, provider routing and account surfaces are reusable foundations. Reuse must preserve the DSH-owned canonical conversation and provider provenance.
+
+### Reusable DSH foundations to confirm against the current branch
+
+- Provider/model routing and model catalog: \`app/lib/state/models_state.dart\`, \`providers_state.dart\`, \`provider_backend.dart\`.
+- Account UI/backend state: \`app/lib/state/account_state.dart\`, \`account_api.dart\`.
+- Ordinary chat, canonical history and cancellation orchestration: \`app/lib/state/chat_state.dart\` and related session/runtime state.
+- Secure local storage abstraction: \`app/lib/secrets/secure_storage.dart\` and \`app/lib/state/provider_keys.dart\`.
+- Host-side authentication and subscription bridge: \`app/assets/engine/auth/bridge.mjs\`, \`index.mjs\`.
+
+These are architectural entry points from the pinned upstream tree; verify their current patched versions and tests before implementation.
+
+## 3. Evidence quality and open source-export work
+
+- Run #8 artifact \`17008486344\` was independently checked: ZIP SHA-256 \`82976a1bd28833ccf5c8a74dcfb95ad8dbd275364b8f46651b59533b49122700\`; 5,810 exported source files and 5,810 matching index hashes; no missing/mismatched indexed sources.
+- JADX emitted 89,554 source files across 11 DEX, but nine DEX returned nonzero exit statuses. Run #8 includes broad source output, not proof of clean full decompilation.
+- Run #8 source export did not include concrete \`dng\`, \`gax\` or \`zp\` classes, though callsites refer to them. These were added to \`EXACT_CLASSES\` in evidence repository commit \`4f376632699ad07e3cb2d2b4dd797b330e009545\`.
+- Run #8 classes3 had an observed Java heap OutOfMemoryError at JADX save stage. Evidence workflow now retries only classes3 on OOM with a larger heap and uploads the first-attempt log separately; workflow commits \`9c39d5fc6f4ee1b8085bb5f2a2aca1a7debdbc74\` and \`0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25\`.
+- Evidence run #9 (\`49815168926\`, SHA \`9b8f78448ae9463efe196642fcc0263ba0e0e2bd\`) was interrupted by newer commits; DEX step was cancelled and the redaction step had started. It has no confirmed final artifact.
+- Evidence run #12 (\`49819133967\`, SHA \`0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25\`) is the current run. At the last poll, checkout and APK reconstruction/hash/ZIP validation passed; Java 17 passed; JADX download/verification was in progress. No artifact yet.
+
+## 4. Next ordered work
+
+1. Poll evidence run #12; validate the artifact and every source-index SHA if uploaded.
+2. Review \`dng\`, \`gax\`, \`zp\` and the classes3 retry log; then trace concrete token exchange serializer/transport, DPoP keystore/proof object and request-header semantics.
+3. Identify the official consumer model-catalog and inference callsites, including stream, cancellation, continuation, attachment/tool, quota and integrity enforcement.
+4. Complete and review the official-app → DSH matrix; update statuses only with source or runtime evidence.
+5. Only then implement the independent ChatGPT consumer adapter in the ordinary DSH chat, preserving the multi-provider architecture.
+6. Run unit, integration, Android runtime/build and end-to-end account/plan/inference/stream/cancel/continuity/refresh/logout/quota tests. Keep live account tests gated and explicit.
+
+**Current result:** no ChatGPT Free consumer adapter has been implemented; no live ChatGPT account inference has been tested. The research adapter and Codex/SIWC routes do not count as completion.
