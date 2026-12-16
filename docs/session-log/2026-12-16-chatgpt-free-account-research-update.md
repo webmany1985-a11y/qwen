@@ -134,3 +134,9 @@ Run `49663226235` (#1519), code SHA `7c6aed4684fcdcdd3214ba837a6796536967e3bf`, 
 - Current DSH branch HEAD at this addendum: `37d13630643ca8072e7072e4a3f247a0a5c3eca8`.
 - ChatGPT Free inference remains unimplemented/unconfirmed. Codex remains separately labelled and must not be used as a substitute.
 - Next: poll run `49665319496`; poll phone mailbox for the two read-only APK static inventory tasks; continue analysis using their outputs only. The temporary chunk files are not authorized for transfer/deletion at this checkpoint.
+
+---
+
+## 2026-12-16 — New owner priority and APK audit checkpoint
+
+The active task is official ChatGPT Android APK/DEX research followed by genuine ChatGPT Free integration in ordinary DSH chat. Open DSH-CHATGPT-ACTIVE-TASK.md first in every new chat. This supersedes previous SIWC-as-active, Anonymous guest solution and next-provider/Gateway instructions. Parent branch SHA before docs update: 06248a060fda0f3d91a06b6b62576a94a02236c2; CI #1536 / run 49670323912 succeeded on that SHA. Detailed static evidence and limitations: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
