@@ -122,3 +122,16 @@ Run #7 did NOT produce the promised source export. It failed after decompiling a
 The exporter was corrected in evidence repo commit 1674c0b6db0f46fd54ee0371167adf9020e688da; the dependency path is now held in a dictionary keyed by (dex_name, rel) and retrieved without tuple unpacking. Run #8 49811473424 / job 153469376972 is running on that exact SHA. APK reconstruction/hash/ZIP and Java/JADX setup passed; per-DEX decompilation is in progress; export/redaction/upload are pending.
 
 Next: validate run #8 artifact and source hashes; then trace remaining auth/config/token/storage/DPoP/inference/stream/cancel/quota classes and complete the Official App → DSH gap matrix. No provider source implementation exists yet; do not begin it until those steps are complete.
+
+
+---
+
+## Superseding checkpoint — 2026-12-16T14:18Z
+
+Run #8 official Android APK artifact was independently downloaded and validated even though GitHub reports the workflow cancelled. Artifact 17008486344, 12,812,703 bytes, SHA-256 82976a1bd28833ccf5c8a74dcfb95ad8dbd275364b8f46651b59533b49122700. Base APK expected/actual hash both 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0. Eleven DEX logs, 89,554 emitted Java files; exported 5,810 source files with 5,810/5,810 indexed SHA-256 matches and zero missing. Auth/OAuth/token/DPoP/refresh/integrity target sources now include t9h, bg8, xep0, md8, py2, t651, zsq0, vdp0, di8, x9e, w051, xg8, xh8, phk0 and integrity b.java.
+
+New verified source trace: OAuth auth-code exchange coordinator vdp0 invokes xep0.d.g("oauth/token", TokenExchange,...); md8 is a coroutine continuation, not a JSON DTO; aar0 is TokenExchange request descriptor. Response path validates ID-token nonce and account lookup-key identity, then persists Auth0 credentials. bg8/zf8 stores the Auth0 preference namespace through Context.getSharedPreferences(name,0). xg8 writes access/refresh/ID tokens, expiry, scope, token_type, key_pair_alias and refresh bookkeeping. py2/g73/oy2/jy2 implement DPoP key lifecycle/signing abstractions; a.java/phk0 attach DPoP signer conditionally when token_type is DPoP. Exact concrete classes dng (network wrapper), gax (DPoP keystore), zp (request credential/proof object) remain absent from selected export and must be explicitly added to EXACT_CLASSES for next targeted export. No refresh endpoint/body schema is yet proven.
+
+Run #9 evidence workflow 49815168926 on SHA 9b8f78448ae9463efe196642fcc0263ba0e0e2bd is still in progress at the last poll: checkout, APK hash/ZIP, Java 17 and JADX setup passed; DEX decompilation was active; no artifact yet. Run #8 logs also show classes3.dex ended with Java heap OutOfMemoryError at JADX save stage (5g heap), though it emitted 7,968 Java sources. Nine other DEX had JADX nonzero exit with emitted source; classes10/11 completed cleanly. Investigate classes3 completeness and consider a targeted larger-heap retry before treating its decompile as complete.
+
+Next: poll run #9; validate its artifact and source hashes; then patch exact class export for dng/gax/zp and address classes3 heap issue in a subsequent workflow run. Complete network/serializer/refresh/DPoP gap matrix before adapter implementation. No DSH provider source code or live inference test yet; no device/account/settings changes.
