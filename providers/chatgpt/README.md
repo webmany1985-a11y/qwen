@@ -80,3 +80,10 @@ The latest source review has moved beyond the earlier OAuth/token callsite notes
 The updated evidence-based DSH gap matrix is [here](../../docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md). Current active evidence workflow: run #12, ID 49819133967, in webmany1985-a11y/telefon-kanal at exact SHA 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25; APK/hash/ZIP, Java 17 and JADX verification passed, DEX decompilation remains in progress, no artifact yet. After that run finishes, extend the read-only export to inventory/extract bounded embedded JS/JSON/config assets; DEX-only export does not contain the concrete Valdi callbacks.
 
 No authenticated ChatGPT consumer adapter or live Free inference exists yet. Do not treat Browser auth, Codex, Anonymous, SIWC, or interface signatures as proof of the required consumer account route.
+
+
+## Latest official APK / Valdi audit checkpoint — 2026-12-16T16:44Z
+
+The embedded APK audit succeeded on evidence repo run #12 (49848248026, SHA 7df39c2e2e8c91a817d5bc1ff75c674394a11f14); artifact SHA-256 54e0140990d1195271203f2d75f453f462c6e3b98678c863728705a1d56df0a1. Confirmed account-check route, session credential recovery categories, native renewable-auth bridge, native API send/stream, SSE and WebSocket lifecycle contracts. Full details and unresolved gaps are in the active task checkpoint, gap matrix, and APK audit log.
+
+The 500,000-string export ceiling was reached and complete source recovery is not claimed. Scanner refactor run #13 failed with an UnboundLocalError; the fix is evidence-repo commit a9d38a77c3c41785393ed065f1688441fb39d2c5. Run #14 49849716513 is the pending verification. No DSH provider runtime code or live account inference changed.
