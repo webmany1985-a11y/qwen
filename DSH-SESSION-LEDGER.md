@@ -5048,3 +5048,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:31Z | Corrected reset-credit request method | Previous 20:45Z GET-with-body entry superseded: indexed run #14 u7y.java (SHA256 71bcf53c94ff017943a1bf1dd4529782c7ef71353ac75acde83e76c35840352f) explicitly sets zic0.c=POST before/after yle1 body serialization. Run #17 wle1 confirms redeemRequestId and nullable creditId. Correct route is POST /backend-api/wham/rate-limit-reset-credits/consume. wham/usage remains GET/no body. |
+
+
+| 2026-12-16 20:50Z | OAuth redirect probe #20 response | Run 49883819349: HTTP 400, error.code=invalid_authorize_request, message=Invalid authorize request; nested param/type present but values not retained. No credentials/cookies/redirects. Request rejected; exact parameter unknown, not yet evidence of redirect URI mismatch. |
