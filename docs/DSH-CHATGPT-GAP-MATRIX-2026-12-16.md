@@ -865,3 +865,21 @@ Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, dige
 | History repository | `p4c0` is HistoryRepository and depends on cpu/cache/state. | Exact endpoint mapping and history pagination remain pending. |
 
 Run #29 `49911778723` / job `153826652670` is active, exporting direct request builders and fallback versions of five partial classes. Run #28 `49910948996` / job `153823703406` is active for serializers and repository action fallbacks. No live consumer login/generation test.
+
+
+## 2026-12-16T21:44Z — serializer descriptors exported; native API export #26 and serializer export #28 validated
+
+Run #28 `49910948996` / job `153823703406` SUCCESS; artifact `17052476481`, SHA-256 `06661180b878452c19f3bfd3808e86236cb5b92862f39d451cd726e0ab3b93eb`; ZIP/base APK verified. Generated serializer descriptors are now concrete:
+
+| Schema | Descriptor | Confirmed fields | Status |
+|---|---|---|---|
+| Conversation | `zns.a`, 29 fields | shared id, remoteId, creationDate, modificationDate, currentLeafNodeId, title, defaultModelSlug, conversationOrigin, gizmoId/type, owner, isReadOnly, isStarred, isArchived, pinnedTime, isHiddenFromHistory | Confirmed serialization schema; full model/field type semantics still need cross-check. |
+| Message | `yom0.a`, 187 fields | shared id, parentId, streamingParentId/revision, conversationId, groupId, role/realRole, content, model, channel, recipient, finishType, attachments, sendStatus, endTurn, responseMessageId, remoteMessageId, isStream, asyncCompletionId, turnId, turnExchangeId, conversationStreamIndex, workingTurnId, serviceTier | Confirmed serialization schema; not equivalent to generation POST body. |
+
+Fallback decompilation for `kco/kgu/bo8` exits0 but is register-style pseudo-Java; it improves constructor/coroutine flow only. Exact server-side delete/archive/fetch behavior remains unproven.
+
+Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`; 14/14 hashes and APK identity verified. `vav.j` restricts traffic to `android.chat.openai.com:443` under `/backend-api` or `/backend-anon`. CPU wrapper paths and typed local request cancellation are mapped above. Run #29 `49911778723` / job `153826652670` remains active for concrete HTTP request builders and executors.
+
+Repository tree was obtained via Git Trees API at prior branch SHA `ab0c27996a2a1b5497820ebab3fb5825ba42cced`, 389 entries, not truncated. The qwen repo contains patch/evidence integration material and a minimal workflow app fixture, not the full pinned upstream DSH source tree. Previous fetch_file 404s were guessed-path errors, not a repository outage. The upstream source is separately referenced in `dsh-go-russian/README.md`.
+
+Still unverified: exact HTTP route/body for native methods, Free account entitlement and quota attribution, credential/session lifecycle, remote cancellation, challenge/integrity behavior for the public package, live generation and streaming parity. No provider source implementation or live account test.
