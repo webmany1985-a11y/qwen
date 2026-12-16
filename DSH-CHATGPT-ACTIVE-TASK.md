@@ -595,3 +595,11 @@ There are two distinct storage layers and they must not be conflated:
 - Auth0 SDK token cache: `com.auth0.authentication.storage`, obtained with Android `Context.getSharedPreferences(name, 0)`; DEX source shows access_token, refresh_token, id_token, token_type, expires_at, scope, refresh bookkeeping and key_pair_alias keys.
 - Valdi `OAICredentialStore`: namespace `com.openai.valdi.authenticated_session`, implemented as `PersistentStore` with `enableEncryption: true`, `disableBatchWrites: true`, userId and foreground access policy. It stores a bootstrap credential record containing either nativeSessionId or accessToken, plus account/session metadata. Web uses memory storage; if secure native storage is unavailable, Android fails closed with OAIUnavailableCredentialStore.
 The DPoP private key is separately managed through Android Keystore. Do not describe the Valdi encrypted store as the same thing as the Auth0 SharedPreferences cache.
+
+
+
+## 2026-12-16T22:13+03:00 — Capability contract needs native-versus-orchestrated tool distinction
+
+Patch 0117 currently defines ModelCapabilities.toolCalling as supported/unsupported/unknown, alongside streaming, cancellation, imageInput, fileInput, reasoning and contextWindowTokens. It has no field describing whether tool execution is native model function-calling or DSH-controlled orchestration.
+
+If the ChatGPT consumer adapter uses the approved prompt/parse/dispatch/follow-up orchestration candidate, do not report native toolCalling=supported. Keep native toolCalling unsupported (or unknown until verified) and extend the provider-neutral capability contract with an explicit mode/capability such as toolCallingMode=native|orchestrated|unsupported|unknown or toolOrchestration=CapabilitySupport. The UI can then truthfully distinguish model-native function calling from DSH-managed orchestration. This is a design requirement, not yet implemented.
