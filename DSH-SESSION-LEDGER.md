@@ -4742,3 +4742,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - New trace: bg8 + zf8 uses SharedPreferences com.auth0.authentication.storage (factory calls getSharedPreferences(name,0)) for this Auth0 store path. py2 uses g73 key-store abstraction and oy2/jy2 for DPoP key handling/signing; concrete gax key store absent. vdp0 calls network wrapper xep0.d.g("oauth/token", TokenExchange,...), parses token response, validates nonce and lookup-key identity, then persists credentials. aar0 is TokenExchange request descriptor. dng network wrapper and concrete serializer/transport are absent; md8 is coroutine continuation, not JSON DTO. ob8 requires user_id claim and derives expiry from exp.
 - Run #9 49815168926, exact SHA 9b8f78448ae9463efe196642fcc0263ba0e0e2bd, remains IN_PROGRESS; APK hash/ZIP and Java/JADX setup passed; DEX decompilation active; no artifact yet.
 - No DSH provider source implementation or live inference test.
+
+
+## 2026-12-16 — refresh and credential persistence callsites traced
+
+- di8 schema contains Auth0 access/refresh/ID tokens, expiry/cache-expiry, token type/scope, auth_session_logging_id, refresh flow/attempt IDs and timestamps, workspace tokens, user_id, key_pair_alias and pending_credential_deletion.
+- xg8 persists this schema in the Auth0 preference namespace; bg8 synchronously commits SharedPreferences and maps commit failure to SaveCredentialsFailed. xh8 performs locked credential deletion/update with account/session identity checks and pending-delete handling.
+- com/openai/feature/auth/impl/a.java creates a zp request/credential object and attaches the DPoP signer only when stored token_type is DPoP. Do not assume every account token uses DPoP.
+- Refresh telemetry classes pq/sq/n8m1 track trigger, execution context and outcomes, but do not reveal refresh endpoint/body schema.
+- Exact classes zp, dng and gax are not in the run #8 export; next targeted source export must include them explicitly.
