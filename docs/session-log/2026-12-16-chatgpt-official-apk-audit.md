@@ -513,3 +513,42 @@ Sources: OpenAI Developers, Sign in with ChatGPT Quickstart (https://developers.
 ## 2026-12-16T19:33Z — SIWC OSS eligibility caveat
 
 The qwen repository is public, but recursive Git tree inspection found no LICENSE/COPYING file in any path. Public visibility is not proof of an open-source license or OpenAI open-source-partner eligibility. The current Free account is also not listed as eligible for ChatGPT plan usage. Do not claim this route is available to DSH; keep it inactive unless the owner supplies licensing direction and OpenAI eligibility is established.
+
+
+
+## 2026-12-16T21:54+03:00 — Account/session lifecycle, full conversation transport and usage endpoint inventory
+
+Evidence:
+- Public APK base SHA-256: 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0.
+- Embedded-assets workflow run 49849716513, evidence-repo commit a9d38a77c3c41785393ed065f1688441fb39d2c5, artifact 17023104036; downloaded ZIP SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c. The bounded scan covered 119 Valdi modules and 477,542 printable strings; raw modules were not exported.
+- Targeted DEX source artifact 17024489686; downloaded ZIP SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270.
+
+### Account and session layer
+- ChatGPTAuthenticationApiClient.checkAccounts performs GET /backend-api/accounts/check/v4-2023-04-27. Its decoder includes account/account_user_id, plan_type, is_deactivated, and can_access_with_session. The controller excludes deactivated accounts and accounts explicitly marked can_access_with_session=false; plan_type is metadata, not proof of remaining message quota or Free-plan inference entitlement.
+- OAIAuthenticationController restores a saved native session through the native credential provider when a nativeSessionId exists; otherwise it can restore a saved access token. It validates the token and re-establishes the account session before admitting requests.
+- OAICredentialStore uses the secure persistent-store namespace com.openai.valdi.authenticated_session, with bootstrap/credential records. The saved record can hold a native session ID or access token plus account/session metadata. No credential values or key material were copied.
+- OAIBearerAPIService adds Authorization: Bearer ... and, when an active account is selected, ChatGPT-Account-Id. It obtains access tokens from OAIRequestCredential; on a 401 it parses the error envelope and may retry once for token_expired. token_revoked/token_invalidated and require_sso_login follow invalidation/reauth paths rather than being treated as an ordinary refresh failure.
+- The JS session layer delegates restore/refresh/clear to the native credential interface (OAINativeCredential). This is not an exported external token broker: the manifest audit found no exported account/session provider or credential-broker service. SessionAuthenticatedService also distinguishes Session and CodexCloud service categories; do not conflate ChatGPT consumer session with Codex.
+
+### OAuth package identity correction
+- z68 constructs the redirect URI from the running package name: <package>://auth.openai.com/android/<package>/callback.
+- zsq0 computes a package/signing-certificate-derived app_hash, but only in its z=true branch. The ordinary browser sign-in path in k5j1 calls the builder with z=false; it does not add app_hash, issuer, screen_hint, or hydra_flow. A separate first-party authorization flow (gcp0) calls with z=true.
+- Therefore the package-specific redirect remains confirmed, but app_hash is not a mandatory parameter of the ordinary browser login request. Server redirect/client policy for a DSH-owned callback remains unknown; do not spoof the official package or signing identity.
+
+### Conversation API and streaming — expanded source detail
+- Model catalog: GET /backend-api/models with iim=false and supports_model_picker_upgrade_presets=true; the client validates selected model against default_model_slug, models[].slug, and versions[].intelligence_presets[].model_slug.
+- Requirements: POST /backend-api/sentinel/chat-requirements with an empty JSON object. The response token is sent as OpenAI-Sentinel-Chat-Requirements-Token when no turnstile.required, proofofwork.required, or so.required challenge is set. Any required challenge causes the default provider to stop before sending a conversation request unless a native first-party integrity provider was injected.
+- New message: POST /backend-api/f/conversation, with bearer token, ChatGPT-Account-Id, JSON content type, and optional validated integrity headers/body patch. Body includes action=next, conversation_mode.kind=primary_assistant, history_and_training_disabled=false, user text or multimodal image pointers, optional attachment metadata, selected model, parent_message_id, stream=true, and timezone offset. Existing conversation context obtains parent_message_id through GET /backend-api/conversation/{id} when not supplied.
+- Streaming: foreground ServerSentEventClient over StreamingHTTPClient; cancellation propagates to pending request, uploads and stream. Decoder handles delta-encoded events, conversation state, reasoning, DIL results and entity references. Handoff requires resume_conversation_token and resume_sse_endpoint, validates the conversation ID, and resumes by POST to <endpoint>/resume with conversation_id, optional model, event offset, stream=true and x-conduit-token. Maximum three handoffs. No conversation SSE-to-WebSocket handoff callsite was found.
+- Files/history: POST /backend-api/files; upload content to a validated returned URL; POST /backend-api/files/process_upload_stream; history GET /backend-api/conversations (offset 0, limit 100, updated order, expand=false, is_archived=false), GET /backend-api/conversation/{id}, PATCH conversation metadata, pins endpoints, and /backend-api/files/download for authenticated image resolution.
+
+### Quota and entitlement — not yet established
+- The DEX contains a wham/usage request that adds OAI-App-Brand: chatgpt; its response schema and owning UI/callsite were not established in the bounded source export.
+- A separate wham/rate-limit-reset-credits/consume request with a two-string body DTO exists; its invocation semantics and relationship to ordinary message limits are not established.
+- Account-check plan_type and a model catalog do not prove Free-plan quota, reset window, or remaining generations. Do not mark consumer entitlement as confirmed until the actual usage response/call path and a legitimate account-level test establish it.
+
+### Remaining source gaps and next actions
+- DEX debug run 49873947466/job 153691332849 is still processing the per-DEX JADX pass (steps 1–5 completed; step 6 in progress at the last poll). Its log-fetch action returned HTTP 404; this is a tooling/log retrieval failure, not evidence that the decompile failed. No artifact yet.
+- After that run completes, inspect p68.f and the auth coroutine method dumps. If the DTO companion serializers remain absent, add exact classes qn8, rn8, xvz0, yvz0 and relevant auth request continuations to a bounded follow-up export; use exact DEX/smali only if JADX still omits method bodies.
+- Trace the wham/usage caller and decoder, and the reset-credit endpoint caller/DTO serializer. Then inspect the DSH provider/runtime integration seam and ordinary-chat tool registry before implementing an adapter.
+- No DSH runtime/provider source changed; no live ChatGPT account request or generation was made; no APK was installed and no device/account settings were changed.
