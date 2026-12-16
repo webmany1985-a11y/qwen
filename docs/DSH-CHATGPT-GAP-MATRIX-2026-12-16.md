@@ -240,3 +240,17 @@ Evidence: artifact 17021274825, downloaded ZIP SHA-256 45c27cd0e83059afef1632881
 | ID token validation | k5j1 nonce match; v6j1 validates issuer, subject, audience, azp, exp, iat. | Confirmed. Account check and credential storage were separately traced. |
 
 Evidence: public base APK SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; bounded DEX artifact 17024489686. Do not treat the public client ID as authorization for independent DSH use; server policy/enrollment remains a separate question.
+
+
+## 16. Public conversation wire contract and streaming — 2026-12-16T19:10Z
+
+| Function | Verified public-client behavior | Remaining gap |
+|---|---|---|
+| Models | GET /backend-api/models; decoder maps default_model_slug and available slugs. | Live account catalog/entitlement not observed. |
+| Requirements | POST /backend-api/sentinel/chat-requirements; decoder checks requiresDeviceIntegrity and token. | Live response for user's Free account unknown. |
+| Send | POST /backend-api/f/conversation with Bearer, ChatGPT-Account-Id, JSON, selected model, parent message, primary_assistant mode, text/multimodal content, attachments, stream=true and timezone offset. | Server acceptance for DSH identity not tested; serializer and optional body-patch schema need more export. |
+| Upload/history | /backend-api/files, /backend-api/files/process_upload_stream, /backend-api/files/download; GET /backend-api/conversations, GET /backend-api/conversation/{id}, PATCH conversation metadata, pins endpoints. | Full file-upload serializer/limits and all history decoders remain partial. |
+| Streaming | Foreground SSE; optional background stream worker; handoff uses resume_sse_endpoint, resume_conversation_token, endpoint + /resume, x-conduit-token, event offset; cancellation closes in-flight request/upload/stream. | No live stream/resume/cancel test. |
+| WebSocket | Separate oai_websocket and authenticated-account WS factory exist; no chatgpt_services conversation callsite found. | Do not describe conversation stream as SSE→WS; prior wording withdrawn. |
+
+Evidence: artifact 17021274825; module string export is bounded by 500k strings. No live consumer request or DSH runtime changes.
