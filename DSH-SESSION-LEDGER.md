@@ -5012,3 +5012,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:16+03:00 | Verified separate Auth0 cache, Valdi encrypted store and Android Keystore DPoP key | DEX confirms Auth0 SharedPreferences com.auth0.authentication.storage stores key_pair_alias and token metadata; ci8/py2/gax retrieve or generate EC secp256r1/SHA-256 keys in AndroidKeyStore. Valdi OAICredentialStore is a separate encrypted PersistentStore namespace with nativeSessionId/accessToken bootstrap and foreground policy. DSH must create its own key/session; no official credentials copied. |
+
+
+| 2026-12-16 20:35Z | Discovered concurrent reverse-reference export run | Evidence commit 134e892aaee475087cbefd6c588802ea4fc9181a adds auth serializer exact classes and full-source reverse-reference scan for yrp/u7y callers; run 49880064056 in_progress. Complements targeted run 49881258447; no duplicate exporter edit. |
