@@ -539,3 +539,8 @@ Evidence artifact: webmany1985-a11y/telefon-kanal workflow run 49881258447, arti
 - tp.invokeSuspend case 5 creates a DPoP proof by calling oy2.a(endpoint, j68(nowEpochSeconds)) and returns tnw. The proof/key helper classes oy2, tnw and vnw still need exact export; do not infer their full JWT/nonce behavior from the callsite alone.
 
 Next: inspect run 15 caller-source output; export oy2/tnw/vnw and request policy helpers; trace the wham/usage response decoder and UI caller; then prototype the DSH adapter with mock-only tests. No live account request or DSH runtime change.
+
+
+## 2026-12-16T19:31Z — Correction: reset-credit consume method is POST, not GET
+
+The earlier 2026-12-16T20:45Z note in section 27 and the matching progress entry saying GET-with-body were incorrect and are superseded. Rechecked the actual caller source from the run #14 artifact (artifact 17038290516, ZIP SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06; same official base APK SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0). The indexed `u7y.java` source hash is 71bcf53c94ff017943a1bf1dd4529782c7ef71353ac75acde83e76c35840352f. Lines 169-182 set `rjc0VarK3.b = zic0.c` (POST) before and after attaching the `yle1` body, then execute the request. `zic0.c` is the POST method. The `wle1` serializer in run #17 confirms body fields `redeemRequestId` and nullable `creditId`. Correct result: POST `/backend-api/wham/rate-limit-reset-credits/consume` with that JSON body. `wham/usage` remains GET with `OAI-App-Brand: chatgpt` and no body. This is static APK source evidence, not a live request or proof of quota semantics.
