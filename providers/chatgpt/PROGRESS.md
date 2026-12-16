@@ -1169,3 +1169,8 @@ Run #7 49803958202 / job 153443036248 completed FAILURE after successfully decom
 Fixed in evidence-repo commit 1674c0b6db0f46fd54ee0371167adf9020e688da (script blob 9b8c7cbf3e5f78026d8eff35f07c7971f050c980) by retaining the dependency source path in a (dex_name, rel) keyed map. Reread corrected lines 128-151.
 
 Run #8 49811473424 / job 153469376972, exact SHA 1674c0b6db0f46fd54ee0371167adf9020e688da, is in progress. APK reconstruction/hash/ZIP, Java 17 and JADX setup passed; per-DEX decompilation is running. Export, redaction and upload remain pending. Do not start provider source implementation until its output is validated and the Official App → DSH gap matrix is complete.
+
+
+### Run #6 deeper source trace
+
+The locally revalidated source bundle now establishes the native app authorize request builder (zsq0), callback composition (z68), native scope/authorize config (ib8), token-exchange coordinator (vdp0), Auth0 credential metadata keys (di8), Android Play Integrity service (com.openai.valdi.integrity.b), telemetry redaction (w051) and redirect-aware header stripping (x9e). The exact token serializer/network transport (md8/xep0), OAuth client config (t9h), secure-store implementation (bg8) and DPoP key provider (py2) were absent from run #6 and are explicit run #8 targets. Device integrity posts a nonce-bound Play Integrity token to /backend-api/playintegrity after /backend-api/sentinel/chat-requirements; this is client behavior only and does not prove server-side mandatory enforcement. Full details are in the audit checkpoint.
