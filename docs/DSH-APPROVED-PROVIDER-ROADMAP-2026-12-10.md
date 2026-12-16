@@ -1,3 +1,9 @@
+> **LATEST CHATGPT OWNER DECISION — 2026-12-16. READ BEFORE ANY HISTORICAL CHATGPT SECTION BELOW.** Canonical integration paths and exclusions: [DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md](DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md). Active task: [DSH-CHATGPT-ACTIVE-TASK.md](../DSH-CHATGPT-ACTIVE-TASK.md). DSH's multi-provider product architecture: [canonical decision](DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md) and [full goal](DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md).
+
+The ChatGPT primary route is official Android APK architecture research and reuse in DSH's own provider adapter. A reserved fallback is evidence-based client/protocol compatibility research if the primary route is insufficient. Neither route changes DSH into a ChatGPT-only product. SIWC/DCR/browser OAuth and Anonymous/guest/WebView are historical, not active routes. Never revive their old instructions from the sections retained below. Codex and API-key billing are not consumer ChatGPT account substitutes. Read the canonical ChatGPT decision first; it controls all conflicting historical text below.
+
+---
+
 > **CURRENT OWNER DECISIONS — 2026-12-16.** The complete product architecture is defined in [DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md](DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md) and its canonical decision entry in [DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md](DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md). The approved provider order below remains in force. Shared-conversation architecture must be designed from the beginning; the full common Account Runtime Gateway is integrated after individual provider route research. The active ChatGPT task is [DSH-CHATGPT-ACTIVE-TASK.md](../DSH-CHATGPT-ACTIVE-TASK.md), which supersedes all older SIWC/Anonymous task instructions.
 
 ---
