@@ -1664,3 +1664,10 @@ Run #15 `49880064056`, artifact `17039468587`, SHA-256 `55dec62cd534bfda52d70055
 - Client integrity consists of separate conversation `dgt`, request `p8e` X-Sentinel-Payload, and device-integrity `/sentinel/chat-requirements` + `/playintegrity` flows. Server enforcement per endpoint remains unproven.
 
 Next: export the remaining classes listed in the gap matrix to recover quota serializers, first-party authorize body, DPoP lookup-key transport, and integrity DTOs. No DSH source/runtime/device changes.
+
+
+## 2026-12-16T19:58Z — Public APK candidate found; acquisition workflow running
+
+The active integration decision requires public package `com.openai.chatgpt`, not the internal package. APKPure lists public version `1.2026.342` / versionCode `2634224`, XAPK 143.3 MB, SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`, signer SHA-1 `51a2f260766c9c1a83b7dd5b4572040ac23e4aea`. APKMirror's older 1.2026.328 entry corroborates the signer SHA-1 and certificate SHA-256 `b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c`.
+
+Created read-only acquisition/signature workflow in evidence repo: commit `4ded9af2b5aa93091e93c8a7c5ba199178eb14e1`, run `49888299556` in progress. Pending verification; no installation and no DSH source change.
