@@ -871,3 +871,8 @@ The planned run #25 set includes cpm0 even though a cpm0.java exists in run #15'
 - Latest provider progress commit: ca4bc05a0eda79522adb0b16cf9a7d9ce04c26e4. Latest audit/gap commits: 7448668c8e8831806c51056d4ca15cd27d2f366b and e8976a79b63a8f8356942d34e94994ec3abdc6db. Latest ledger commit: ac933daedf40ac683d675bcc9fe5e031c749b0e6.
 - Evidence workflow run #25: 49905613167, job 153804461569, still in_progress at step 6 (single-class decompilation) at last poll; no artifact. Job log retrieval at 21:14:26Z returned Azure BlobNotFound while active. This is not a failure conclusion. Do not duplicate the run.
 - The alternate official browser OAuth-code path is now source-confirmed; DSH callback acceptance remains unknown. No live probes, no app identity spoofing, no DSH source/runtime/device/account/settings changes.
+
+
+## Precedence correction — 2026-12-16T21:16Z
+
+The separate k5j1/m5j1 browser OAuth-code flow found in run #15 is documented solely as official-app source behavior under route-A research. It is **not an approved DSH integration route**. Section 4 of docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md explicitly excludes generic browser OAuth as an active solution unless a future evidence-backed owner decision selects it. Do not implement, resume live probes or treat this as the selected replacement for the superseded SIWC route. Keep only the static finding: official app has an app-specific=false browser code+PKCE path with package-derived callback; DSH acceptance remains unknown. The primary task remains official APK architecture research and DSH consumer adapter planning within the approved route-A/route-B boundary. The 2026-12-10 SIWC instruction is historical and superseded by the 2026-12-16 integration decision.
