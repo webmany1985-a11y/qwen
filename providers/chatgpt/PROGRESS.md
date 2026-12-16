@@ -1680,3 +1680,12 @@ Created read-only acquisition/signature workflow in evidence repo: commit `4ded9
 - First comparison run `49889456961` failed before comparison because the workflow expected an outer ZIP after download-artifact had already extracted the artifact; this was corrected and the second run passed. No DEX evidence from the failed run.
 - Run #22 `49887375620` / job `153738834868` is still in the single-class targeted decompilation step; no artifact yet. It targets missing first-party DTO, quota serializers and DPoP/JWT helpers. Do not duplicate the run.
 - Remaining evidence gaps: exact `jnb0` first-party request body/challenge transitions; `roe1` usage serializer and field semantics; lookup-key nonce caller/transport; remaining crypto/integrity DTOs; actual conversation inference/stream/cancel protocol. DSH adapter not implemented; no live account login or generation. No DSH source/runtime/device changes.
+
+
+## 2026-12-16T20:08Z — Targeted helper run #22 completed; run #23 in progress
+
+- Run #22 `49887375620` / job `153738834868` SUCCESS; artifact `17042277095`, ZIP SHA-256 `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; 31/31 targeted source hashes verified, callgraph exit 0, secret scan zero hits. Fourteen classes had JADX exit 3 but emitted source.
+- Corrections: `jnb0` is a synthetic coroutine lambda, not a first-party request DTO; `mte1` role in auth body unproven; `gy2` is a clock/time helper, `iy2` is signing coroutine, `j6w0` generic callback; `roe1` wraps missing `qoe1` usage serializer. `ki8` lists Email/Google/Phone/Apple/Microsoft; `gg8` is a sealed auth-method type with missing serializers. `gaz` validates a 43-char Base64URL challenge and calls `oy2.c`; `eaz/fxk0/axk0` remain missing.
+- DPoP: `qby0` header = typ=dpop+jwt, alg=ES256, public JWK; `tby0` callsite fields map to htm/htu/iat/jti/optional ath; `jan1.n` signs ECDSA and converts DER to JOSE raw R||S.
+- Run #23 `49892544896` / job `153757087883` in progress; adds conversation service/network and usage serializer targets, but repeats the prior 31 target classes. No artifact yet; do not duplicate.
+- Conversation source map: `u4t` coordinator supports streamConversation/steerTurn/pollConversation; SSE events and a separate Conduit prepare/token path are present; local coroutine/service cancellation is evidenced, remote cancel endpoint not. Request service/DTO/stream parser still being exported.
