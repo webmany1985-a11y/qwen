@@ -906,3 +906,14 @@ Conversation API export `49908886244` / job `153816261412` remains in progress a
 Full validation is recorded in `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH source/runtime/device/account/settings changes; no live ChatGPT login or generation. No DSH CI validates the documentation-only HEAD.
 
 Next: inspect Run #26 artifact and map the actual conversation API methods/body/response classes. Preserve remote cancel, streaming, integrity enforcement, Free entitlement and real generation as open gaps until proven.
+
+
+## Recovery checkpoint — 2026-12-16T21:35Z — serializer wrappers traced; implementations queued
+
+Run #27 `49909960132` / job `153820157957` completed SUCCESS. Artifact `17051421396`, SHA-256 `464813b29e7639f1aa0f2a30a01f048eea5ab2143e38a2667de37cc951871f35`; ZIP/base hash verified; 5/5 source hashes match; redaction 6/6; 14 files; independent token scan 0 hits.
+
+New exact mapping: `aos.serializer() → zns.a` for Conversation; `zom0.serializer() → yom0.a` for Message. The wrappers do not contain the descriptor field names; actual serializer implementations are being exported in Run #28. `qgu.B` is a request lifecycle/concurrency wrapper, not the HTTP endpoint. Delete and fetch operations pass separate continuations (`kco` case1 → `xfu/j2b`; `bo8` default → `yfu`); archive path `kgu` case0 updates local `hrt0` state, server-side effect still unproven.
+
+Run #28 `49910948996` / job `153823?` targets `zns,yom0` and fallback variants for `kco,kgu,bo8`; in progress at last poll. Run #26 `49908886244` / job `153816261412` still in conversation API class export; no artifact yet.
+
+Full evidence and limitations are in `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH source/runtime/device/account changes and no live generation.
