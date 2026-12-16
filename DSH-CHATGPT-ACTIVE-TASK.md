@@ -383,3 +383,8 @@ Evidence: `chatgpt_services.valdimodule` from public APK base SHA `99dd40bbf3f0f
 
 ### DSH relevance
 This closes much of the public consumer chat wire-contract gap at the client-source level. It does not authorize DSH to call private consumer endpoints or prove server acceptance from a different client identity. No live request, credential use or generation was performed.
+
+
+## Historical screenshot evidence — 2026-12-11
+
+The three user-supplied Chrome screenshots from 2026-12-11 show the older DSH Go → ChatGPT browser consent/pricing flow: the account UI showed the Free plan, and the consent page displayed that the required ChatGPT plan permission was unavailable, with Continue disabled. This is historical evidence for the superseded SIWC/browser-plan permission route only. It does not establish anything about the newly traced official Android OAuth authorization-code flow, and it must not trigger a restart of SIWC/DCR/browser OAuth (these remain inactive per the owner-approved 2026-12-16 decision). No personal account identifiers from the screenshots are copied into project records.
