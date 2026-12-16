@@ -1157,3 +1157,6 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 
 - Supplemental run #6 route evidence: yrp.java calls wham/usage with OAI-App-Brand: chatgpt; response schema and mapping to Free quota remain untraced. u7y.java calls wham/rate-limit-reset-credits/consume as a separate reset-credit action. These do not yet establish remaining quota or inference transport. See the latest audit checkpoint for source hashes.
+
+
+- 2026-12-16T13:19:23Z: a live-log fetch for run #7 / job 153443036248 returned HTTP 404 BlobNotFound while the run remained in progress at the per-DEX decompilation step. This is not a run failure; the prior comparable decompile took ~21m05s and only ~11m had elapsed. No unchanged retry.
