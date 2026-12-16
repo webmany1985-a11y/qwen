@@ -381,3 +381,11 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 - Public Google Play package `com.openai.chatgpt` APK has not been downloaded and audited. Internal-package integrity implementation remains explicitly separate and cannot be assumed to match public build.
 - DSH provider runtime is unchanged; no account credential was imported, no device/account/settings were touched, and no live ChatGPT Free generation was attempted.
 - Next: target the request descriptor/serializer classes used by `p68.a/b/c/g`, inspect `qx9` superclass and `av/ze1` request execution, recover the full body of `p68.f` with an alternate decompiler or smali-level analysis, then complete the Official App → DSH gap matrix. In parallel, obtain and verify public package APK bytes before relying on internal-build auth/integrity details.
+
+
+## 2026-12-16T18:42Z — JADX debug-dump rerun requested
+
+- Evidence repository `webmany1985-a11y/telefon-kanal` main HEAD advanced to `ba7d170ea9b1b8c2f12d0dc461adc3c72a038913` by commit `audit: retain JADX debug dumps for failed auth methods`.
+- Workflow `.github/workflows/chatgpt-apk-dex-decompile.yml` changed only to add `--comments-level debug` to both normal and classes3 retry JADX invocations. Reason: exported `p68.f` is currently a decompiler stub and the source explicitly recommends debug-level comments to expose the omitted method dump. No APK, DSH provider code, device or account was changed.
+- Push triggered workflow run `49873947466`, job `153691332849`, against exact SHA `ba7d170ea9b1b8c2f12d0dc461adc3c72a038913`. At last poll the job was in progress at checkout; all later steps were pending. No new artifact/result yet.
+- If debug comments still do not expose the method body, next fallback is a bounded smali export of the exact p68 class/method from the verified DEX, rather than another broad source export.
