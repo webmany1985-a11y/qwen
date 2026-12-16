@@ -62,7 +62,7 @@ DSH должен использовать настоящий ChatGPT Free accoun
 - Native ChatGPT request builder does not send a DSH tool/function schema and its decoder does not emit generic external tool-call events. This is not a hard blocker: owner-approved candidate is bounded DSH-controlled orchestration through the existing shared Host tool registry (prompt/parse/dispatch/follow-up), with strict schema/permission validation and mock-only fidelity tests. Do not claim native tool calling; capability contract needs a native-vs-orchestrated distinction if adopted.
 ## DSH / CI checkpoint
 
-- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `a1dd5954c545b1a0b1baaeb14b99486e647dc466` (documentation-only commits since last source checkpoint).
+- Primary repo: `webmany1985-a11y/qwen`; branch: `dsh-go-russian-integration`; HEAD at this checkpoint: `05615c58ef0c2a8ca6d03a62cb7195b22ec86d00` (documentation-only status commits; no DSH source changes) (documentation-only commits since last source checkpoint).
 - No CI run validates this documentation-only HEAD. Do not treat older CI as evidence for current SHA.
 - No DSH app/provider source, runtime, device, account or settings were changed in this audit phase. Evidence workflow changes are isolated to `webmany1985-a11y/telefon-kanal`.
 - Old SIWC invalid_grant and Anonymous 403/challenge results remain historical only. Codex remains separate and is not a substitute for ChatGPT consumer entitlement.
