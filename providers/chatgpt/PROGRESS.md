@@ -1751,3 +1751,14 @@ Run `49908465279` / job `153814740353` SUCCESS; artifact `17049014373`, SHA-256 
 qgu, gyw, hos, xme1, woe1 and cpm0 now have fallback-mode source exports (all exit0). Fallback outputs are larger and include more low-level control-flow, but remain pseudocode-style; not clean implementation source. Continue cross-checking static initializers and key callsites. The Conversation API export run `49908886244` / job `153816261412` is still in progress and targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0.
 
 See `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH source/runtime changes or live ChatGPT account request.
+
+
+## 2026-12-16T21:35Z — serializer factories identified; next layer exported
+
+Run #27 `49909960132` / job `153820157957` SUCCESS; artifact `17051421396`, SHA-256 `464813b29e7639f1aa0f2a30a01f048eea5ab2143e38a2667de37cc951871f35`; 5/5 hashes, ZIP/base APK, redaction 6/6, 14 files and secret scan 0 hits verified.
+
+- Conversation serializer factory `aos` delegates to `zns.a`; Message serializer factory `zom0` delegates to `yom0.a`. Run #28 is exporting those implementations.
+- qgu.B is request lifecycle/cleanup; qgu.f delete path uses kco→xfu/j2b; qgu.h fetch path uses bo8→yfu/v771; qgu.y archive path updates local hrt0 state via kgu/jgu. Do not equate these local repository paths with confirmed remote endpoints.
+- Run #28 `49910948996` (zns/yom0 + fallback kco/kgu/bo8) active. Run #26 `49908886244` (cpu/vav/qx9 and API helpers) active.
+
+Full checkpoint: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No live consumer generation or DSH source/runtime changes.
