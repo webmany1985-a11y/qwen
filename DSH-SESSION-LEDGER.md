@@ -4938,3 +4938,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 19:18Z | Reviewed three user-supplied 2026-12-11 screenshots as historical context | Older DSH Go → ChatGPT browser consent/pricing flow showed Free plan and "required ChatGPT plan permission unavailable" with Continue disabled. This is evidence for superseded SIWC/browser-plan route only; it does not apply to the public Android OAuth flow and does not reactivate the old route. Personal identifiers omitted. |
+
+
+| 2026-12-16 19:22Z | Audited exported Android integration surface | WebRedirectActivity is the exported OAuth callback; WebAuthenticationActivity is non-exported and receives the intent internally; no exported account/session provider or credential broker found. No external token-sharing bridge for DSH. |
