@@ -1110,3 +1110,8 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 - Appended section 8 to `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md`, explicitly superseding the older 35%/raw-APK-unavailable statements with the verified 11-DEX, 89,554-source baseline, run #5 failure cause, corrected redactor and current run #6 status. The owner-approved route decision is unchanged.
 - Decision update commit `9fba80fc718e3d556d68b398ad9c21ad51cac958`, blob `3a93d40e88d4bd0569e3171c1015ceae9fafcd3d`. Read-back verification pending.
+
+
+### Run #6 second live-log fetch attempt
+
+- Retried job-log retrieval for `153413661334` at 2026-12-16T12:29:30Z while the job remained in progress. GitHub again returned HTTP 404 `BlobNotFound`. This is the same log-store availability issue; do not retry unchanged until the job completes. Run status remains the source of truth.
