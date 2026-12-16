@@ -1142,3 +1142,15 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - The log shows sequential per-DEX JADX started at `2026-12-16T11:52:11.5408216Z` and finished the 11th DEX at `2026-12-16T12:13:16.4448430Z`, approximately 21 minutes 5 seconds. All 11 DEX emitted Java source files (per-DEX counts already preserved above); the later priority export then failed at the known redaction-helper SyntaxError.
 - Corrected run #6 began the same decompile step at `2026-12-16T12:22:40Z`; at this checkpoint it has not yet exceeded the observed run #5 decompilation duration. Its in-progress status is therefore not evidence of a hang or failure. Keep the 90-minute workflow timeout and wait for actual completion/status.
 - DSH branch at start of this note: `d385228e78364e6bafcb81b451940e09a2103f49`. No source/workflow change.
+
+
+## 2026-12-16 — corrected APK run #6 source review
+
+- Evidence repo run 49795475164 / job 153413661334 completed SUCCESS. Artifact ID 17000352607, SHA-256 1752bfbd28450507e48ca6ac865a5f65057c283bab427983161fc93f8983b267, size 4,250,846 bytes.
+- Base APK SHA-256 revalidated; 11 DEX extracted. JADX emitted 89,554 Java files; first nine DEX had nonzero exit codes but emitted source, last two exited zero.
+- Export: 2,760 priority sources (109 high + 2,651 bounded medium). All source hashes verified. Redaction self-test 6/6; 92,330 text files redacted; obvious JWT/Bearer/token-assignment scan found zero hits in the uploaded artifact.
+- Source review confirmed OAuth authorize configuration, PKCE/state/nonce, package-derived callback and conditional app_hash; oauth/token exchange, ID-token claim validation, Auth0 credential fields and DPoP key aliases; Play Integrity device and conversation-token paths; redirect header sanitization; and SSE→WebSocket handoff metadata.
+- Still unresolved: exact client ID (source config class t9h not in run #6 export), exact token body/network client, underlying credential store/DPoP key backend, inference request schema/callsite, integrity-token consumption, streaming transport/cancel, model/entitlement/quota attribution.
+- Expanded dependency-aware exporter added in evidence repo; run #7 49803958202 / job 153443036248 is in progress. Inspect its artifact before implementing the provider adapter.
+- DSH app/provider source unchanged. No live ChatGPT Free inference or device/APK runtime test has been performed.
+- Full evidence, source SHA-256 values, and unresolved items: docs/session-log/2026-12-16-chatgpt-official-apk-audit.md.
