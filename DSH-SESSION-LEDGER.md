@@ -5118,3 +5118,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16T22:xx+03:00 | Checkpoint append tooling correction | First attempt to append the current active-task checkpoint failed during JavaScript parsing because a Markdown backtick was not escaped in the tool script; no GitHub write occurred and no repository state changed. Reissued the same append as plain text; successful commit `b59dd6c80e677de6825acdef9a125435d2e07471`. |
+
+
+| 2026-12-16 | Timestamp precision correction | The immediately preceding checkpoint-tooling entry used a temporary 22:xx+03:00 placeholder because exact wall-clock time was not captured. Treat that event as date-only 2026-12-16; the placeholder is not an authoritative timestamp. |
