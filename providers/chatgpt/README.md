@@ -123,3 +123,11 @@ The previous status blocks above are historical; this section is the current rea
 - No DSH provider runtime source, device, account or settings were changed; no live ChatGPT account request or generation was made.
 
 Next: recover the DEX debug artifact; inspect p68.f and auth serializers; reverse-reference yrp/u7y and trace usage response; then design/test controlled orchestration against the shared DSH tool gateway before deciding the consumer adapter's final scope.
+
+
+
+## Newer DEX debug checkpoint — 2026-12-16T22:06+03:00
+
+Run 14 (49873947466) completed successfully, including per-DEX JADX debug dumps, source export, redaction and artifact upload. Artifact 17038290516 is SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. Its recovered p68.f dump confirms the OAuth token endpoint and DPoP timestamp correction retry; p68.g refresh and p68.h revoke paths are identified, but generated serializer companions and the tp request-builder class were not included.
+
+The evidence exporter was expanded in commit 134e892aaee475087cbefd6c588802ea4fc9181a to include those exact classes and reverse-reference callers for yrp/u7y. Run 15 (49880064056) is in progress. Do not treat run 14's missing serializer files as absent from the APK; they were not selected for export.
