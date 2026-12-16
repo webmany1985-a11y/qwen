@@ -437,3 +437,15 @@ The p68.i/p68.d path confirms a specific refresh-only clock correction:
 - The implementation updates the DPoP time offset from the server Date and retries the refresh request once. This does not mean every invalid_grant is a clock error; it means an invalid_grant from this refresh path is not by itself enough to rule out DPoP clock skew. Compare the response Date and DPoP iat before diagnosing.
 
 Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs/serializers and yrp/u7y reverse references. A subsequent exact-class pass may be needed for wrr, tnw, vnw and the feature-flagged request interceptor r3f1. No DSH runtime changes or live account calls.
+
+
+## 24. OAuth token exchange / refresh / revoke — debug export #16 (2026-12-16T20:25Z)
+
+| Operation | Confirmed endpoint and request | Remaining |
+|---|---|---|
+| Authorization code | POST https://auth.openai.com/oauth/token; JSON Kotlin-serialized sn8; fields by callsite: client ID, code, PKCE verifier, redirect URI, optional auth_session_logging_id; grant_type defaults authorization_code; DPoP header, optional ChatGPT-Account-ID, oai-uit: True. | qn8/rn8 serializer property names; tp DPoP proof builder; wrr default header names/values. |
+| Refresh | Same POST https://auth.openai.com/oauth/token; JSON zvz0 with two strings; grant_type defaults refresh_token; same DPoP/account/UI headers. | xvz0/yvz0 serializer property names and refresh caller mapping. |
+| Refresh clock correction | Only for zvz0; if selected DPoP/refresh errors plus Date header indicate skew >+30s or <-300s, adjusts DPoP clock offset and retries once. | Exact callsite/cooldown policy and full error decoder. |
+| Revoke | POST https://auth.openai.com/oauth/revoke; JSON aic1 with two strings. | yhc1 serializer field names/order; caller and exact values. |
+
+Do not confuse Android app `/oauth/token` with OSS SIWC `/api/accounts/oauth/token`. Evidence run 49873947466 artifact 17038290516, SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. 5,988/5,988 exported source hashes match; no missing/mismatches.
