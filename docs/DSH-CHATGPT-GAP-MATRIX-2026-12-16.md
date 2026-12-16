@@ -72,3 +72,26 @@ These are architectural entry points from the pinned upstream tree; verify their
 6. Run unit, integration, Android runtime/build and end-to-end account/plan/inference/stream/cancel/continuity/refresh/logout/quota tests. Keep live account tests gated and explicit.
 
 **Current result:** no ChatGPT Free consumer adapter has been implemented; no live ChatGPT account inference has been tested. The research adapter and Codex/SIWC routes do not count as completion.
+
+
+## 5. Supplemental source trace — authenticated API, stream handoff and DSH integration seams (2026-12-16)
+
+### Additional official-app evidence
+
+| Area | Newly verified source evidence | What it proves | Still unresolved |
+|---|---|---|---|
+| Authenticated account API | classes2/com/openai/valdi/oai/platform/OAIAuthenticatedAccountService.java exposes account identity, scope/lifetime, API service, authenticated WebSocket connect and revalidation. | A first-class account-scoped API abstraction exists in the Android app. | Exact creation/authorization callsite and whether conversation execution uses this same instance. |
+| Unary/stream API | OAIAPIService.java exposes send and chunked stream; both return OAIAPIRequestTask, whose cancel() is exposed. OAIAPIRequest.java carries method/path/body/headers/retry/gateway fields. | The platform API abstraction has request, streaming and cancellation surfaces. | Actual consumer chat request path/body, response schema and which calls use this service. |
+| Authenticated WebSocket | OAIAuthenticatedWebSocketRequest.java contains path, extra headers, subprotocols and health policy; the account service returns a WebSocket connection. | The authenticated account abstraction supports WebSocket transport. | Exact conversation WS URL, topic framing, revalidation behavior and cancellation/close mapping. |
+| SSE handoff | classes5/com/openai/feature/conversations/impl/conversation/stream/a.java detects resume_sse_endpoint and subscribe_ws_topic, captures resume endpoint/topic and triggers StreamHandoffException. | Conversation streaming can hand off from SSE to a resume/WebSocket path. | Complete resume request, event ordering, auth headers, terminal/error semantics and live behavior. |
+| DSH custom provider seam | Pinned upstream provider_backend.dart supports generic route settings, credentials and model declarations. | Existing reusable route/catalog/configuration boundary. | Not a ChatGPT consumer account auth/refresh/entitlement implementation. |
+| DSH account and secret storage | account_state.dart/account_api.dart are DeepSeek-specific; AppSecureStorage and ProviderKeyVault store generic secrets/custom API keys. | Reusable storage and account UI patterns exist. | ChatGPT account-bound secure credential lifecycle and provider account metadata are absent. |
+| DSH chat/model runtime | models_state.dart reads Host model catalog; chat_state.dart owns canonical conversation and turn orchestration. | Reusable ordinary-chat/model-selection/cancellation foundation. | A registered ChatGPT consumer route and provider-specific event adapter are absent. |
+
+### Updated assessment
+
+The official app's platform layer now has a concrete generic authenticated API/WebSocket contract, and the conversation SSE handoff condition is source-confirmed. This improves the streaming architecture map but does not identify the account bootstrap or consumer inference request itself. Do not equate an interface declaration with proof of the exact callsite.
+
+The DSH integration seam is clear enough to plan: add a provider-specific Host/runtime adapter and expose it through the existing model catalog and ordinary chat; retain DSH-owned history and provider provenance. Do not implement token import, app-identity spoofing, or attestation emulation as a shortcut. Account bootstrap, entitlement, consumer request and quota evidence remain hard prerequisites.
+
+Evidence run #12 49819133967 on 0c7e8314dbe7e77e5ce90dd2cbc9a7ebd0fb3d25 is still in progress at the last poll (2026-12-16T14:33:35Z); DEX decompilation is active and no artifact is available. The job-log 404 is a retrieval issue only.
