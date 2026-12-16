@@ -224,3 +224,19 @@ Evidence artifact 17003318679, downloaded ZIP digest 7a45d80d0d8aaa27dbc381ebf62
 | Embedded native module | DeviceIntegrityNativeModuleFactoryImpl → w9z → b, but b rejects package com.openai.chatgpt and requires com.openai.chatgpt.internal. | Not a usable provider under the public package if it is injected. |
 
 Evidence: artifact 17021274825, downloaded ZIP SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c; module scanner reached its 500,000-string cap. The actual live Free-account requiresDeviceIntegrity value is not known.
+
+
+## 15. Public OAuth authorization-code + PKCE trace — 2026-12-16T19:02Z
+
+| Stage | Verified evidence | Status / remaining |
+|---|---|---|
+| OAuth client | t9h supplies public client ID `app_xwBKzt04752TTSfXnki17hmB`; z68 injects it into ib8. | Confirmed public identifier; not a client secret. DSH's independent use/enrollment authorization remains unproven. |
+| Authorization endpoint | ib8.i = `https://auth.openai.com/api/accounts/authorize`. | Confirmed. |
+| Redirect | `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`. | Confirmed package-derived callback and matching manifest intent filter. |
+| PKCE | zsq0 generates 32-byte random verifier/state/nonce; S256 challenge. | Confirmed. Verifier/state/nonce held with in-memory auth transaction. |
+| Auth parameters | response_type=code, audience=https://api.openai.com/v1, scope list, client_id, redirect_uri, challenge, state, nonce, app version, locale; interactive issuer/screen_hint/hydra_flow and optional workspace metadata. | Confirmed source construction; optional app_hash is package/signing-derived, not proof of attestation acceptance. |
+| Browser callback | WebRedirectActivity forwards; WebAuthenticationActivity validates scheme/host/path/state and extracts code/errors. | Confirmed. |
+| Token exchange | p68.a builds authorization_code DTO sn8 with client ID/code/verifier/redirect URI; vdp0 calls relative path `oauth/token`. | Exact endpoint confirmed. Serializer property names, DPoP headers and token response details still pending. |
+| ID token validation | k5j1 nonce match; v6j1 validates issuer, subject, audience, azp, exp, iat. | Confirmed. Account check and credential storage were separately traced. |
+
+Evidence: public base APK SHA-256 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; bounded DEX artifact 17024489686. Do not treat the public client ID as authorization for independent DSH use; server policy/enrollment remains a separate question.
