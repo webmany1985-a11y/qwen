@@ -1061,3 +1061,14 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 - Preserved the historical SIWC `invalid_grant` finding and clarified that it is separate from the old Free eligibility blocker. Added the current APK audit coverage limits, DSH architecture findings, canonical decision/task/audit links, and end-to-end acceptance criteria.
 - README commit: `2f4a79da4b3af76fba892016a012d333e6f7a2e5`; blob `2ef0a14ee72aa9e8fb3b36c986d56f4736d57f31`. Read-back from GitHub confirmed the exact blob and branch HEAD.
 - No DSH source, workflow, APK or device state changed. The corrected per-DEX APK audit run `49790003646` remains in progress; next is to inspect its artifact when complete.
+
+
+## 2026-12-16 — corrected priority export failure and rerun
+
+- Run #5 `49790003646` completed **failure**, but not because APK assembly or decompilation failed: original APK hash and ZIP integrity passed; 11 DEX extracted; JADX completed for all 11 DEX, generating 87,554 Java files in this run. DEX 1–9 reported nonzero JADX statuses (classes3 exit 1, the others exit 3) but still emitted sources; classes10/11 exited 0.
+- Root cause was confirmed from job `153394848832` logs: `.github/scripts/chatgpt_apk_redaction.py` had a Python syntax error on line 12. The raw regex used a double-quoted Python literal containing an unescaped double quote inside its character class. The priority extraction step failed on import before copying sources; the redaction validation step failed on the same SyntaxError; artifact upload was skipped. No auth-source artifact exists for run #5.
+- First attempted repair commit `e6505e208f19ba9ad7bf9d4f8c40084daf5bcbbe` still had incorrectly doubled regex escapes; this attempt is preserved as failed and was superseded, not treated as a fix.
+- Corrected repair commit `129cc519973389259deb0ac86ca8badb64278812` uses triple-quoted raw regex literals for quote-containing patterns and single regex escapes. Local Python compile/behavior check passed all six redaction cases: Bearer authorization, quoted access token, refresh token, URL client_secret, id_token and JWT.
+- Updated workflow path filter in commit `cc5203cdb06ca398b9d1c39512acd166dd3befb6` so changes to `.github/scripts/chatgpt_apk_redaction.py` trigger the decompile workflow. Corrected run `49795475164` was observed in progress at checkpoint time; job `153413661334` had only just begun checkout. Its result and artifact remain unverified.
+- A separate legacy `chatgpt-apk-export.yml` workflow also triggered on commits and failed; it is not the per-DEX decompile job and is not evidence that the corrected decompile path failed. Investigate only if it blocks evidence retrieval.
+- Next: poll run `49795475164`; verify the corrected script from checked-out commit, confirm redaction self-test and export validation pass, inspect per-DEX priority counts and artifact; then trace source callsites. Do not infer OAuth/inference protocol from raw strings.
