@@ -1385,3 +1385,9 @@ Public chatgpt_services source confirms GET /backend-api/models, POST /backend-a
 ## 2026-12-16T19:15Z — Requirements challenges classified precisely
 
 POST /backend-api/sentinel/chat-requirements uses an empty JSON request. The client computes requiresDeviceIntegrity=true when any of turnstile.required, proofofwork.required or so.required is true; this is a computed boolean, not a literal server field and not Play Integrity alone. If none are required, it sends OpenAI-Sentinel-Chat-Requirements-Token. If any are required, the default provider throws without solving them. Optional native provider is used only when injected, returns validated headers plus an optional one-key app_attest_challenge body patch; the embedded Google Play Integrity Standard API implementation hardcodes the internal package and refuses public package. No attestation values were retained. Live challenge mix for a public Free account remains unknown.
+
+
+
+## 2026-12-16T21:54+03:00 — Account/session and conversation protocol source audit
+
+Downloaded and verified embedded-assets artifact 17023104036 (SHA-256 45c27cd0e83059afef1632881f9af0387b7a03fbcf70bbc4143b67844f32b53c) and targeted DEX artifact 17024489686 (SHA-256 cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270). Readable source fragments now confirm account check, secure session restore, native credential renewal delegation, bearer/account headers, model catalog, sentinel challenge, conversation request, SSE resume, upload and history endpoints. wham/usage and reset-credit endpoints are found but quota semantics are not proven. Normal browser login does not include app_hash; package-derived callback remains. DEX debug run 49873947466 remains in progress; p68.f and DTO serializers are still open. No DSH source or live account calls changed.
