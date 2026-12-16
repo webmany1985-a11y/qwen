@@ -388,3 +388,10 @@ This closes much of the public consumer chat wire-contract gap at the client-sou
 ## Historical screenshot evidence — 2026-12-11
 
 The three user-supplied Chrome screenshots from 2026-12-11 show the older DSH Go → ChatGPT browser consent/pricing flow: the account UI showed the Free plan, and the consent page displayed that the required ChatGPT plan permission was unavailable, with Continue disabled. This is historical evidence for the superseded SIWC/browser-plan permission route only. It does not establish anything about the newly traced official Android OAuth authorization-code flow, and it must not trigger a restart of SIWC/DCR/browser OAuth (these remain inactive per the owner-approved 2026-12-16 decision). No personal account identifiers from the screenshots are copied into project records.
+
+
+## 2026-12-16T19:22Z — Manifest confirms no exported credential/session bridge
+
+- The verified public APK manifest declares `WebRedirectActivity` exported for the package-derived OAuth callback scheme/host/path. `WebAuthenticationActivity` is explicitly non-exported. The redirect activity's reviewed implementation forwards the callback intent into the internal activity and finishes; it does not return an access token or Auth0 credential to the calling app.
+- The manifest audit found no exported OpenAI account/session `ContentProvider`, token-broker `Service`, or permission-protected API for external apps to read or renew ChatGPT consumer credentials. File providers for files/glyphs/persona/clipboard are non-exported. Other exported components are system/deep-link/widget/sticker/payment integrations, not account token sharing.
+- Therefore the public app's OAuth callback is an internal app flow, not an external DSH authentication bridge. Reusing the callback URI from DSH would not create an official credential-sharing API. No package/identity spoofing or token extraction is planned.
