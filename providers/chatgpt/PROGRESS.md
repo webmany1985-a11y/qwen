@@ -1743,3 +1743,11 @@ Run #25 `49905613167` / job `153804461569` SUCCESS; artifact `17049212866`, SHA-
 - Auto JADX exited 3 for qgu, gyw, hos, xme1, woe1, cpm0 but emitted source; fallback retry run `49908465279` / job `153814740353` is active. API dependency export run `49908886244` / job `153816261412` is active.
 
 Full audit/checkpoint: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH provider source/runtime or live account request changed.
+
+## 2026-12-16T21:28Z — fallback decompilation passed for all six partial Run #25 classes
+
+Run `49908465279` / job `153814740353` SUCCESS; artifact `17049014373`, SHA-256 `8b4677d8ab4373dc1d940a0295d7dfc6e57295fa74ffb58f3ccde13eebe7051f`. ZIP/base hash verified; six fallback source hashes matched; redaction 6/6; 16 files; independent token scan 0 hits.
+
+qgu, gyw, hos, xme1, woe1 and cpm0 now have fallback-mode source exports (all exit0). Fallback outputs are larger and include more low-level control-flow, but remain pseudocode-style; not clean implementation source. Continue cross-checking static initializers and key callsites. The Conversation API export run `49908886244` / job `153816261412` is still in progress and targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0.
+
+See `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH source/runtime changes or live ChatGPT account request.
