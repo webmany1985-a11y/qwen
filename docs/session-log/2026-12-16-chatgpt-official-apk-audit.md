@@ -1022,3 +1022,14 @@ Run `49909960132`, job `153820157957`, SUCCESS; artifact `17051421396`, SHA-256 
 `aos.serializer()` returns `zns.a` (Conversation serializer); `zom0.serializer()` returns `yom0.a` (Message serializer). The field descriptors are in zns/yom0, so a separate export was started. qgu.B is a generic request lifecycle wrapper (vrt0 creation, optional cached seed, active request tracking and cleanup) and not the HTTP route. qgu.f delete path uses kco case1 → xfu/j2b; qgu.h fetch path uses bo8 default → yfu and v771; qgu.y archive path uses kgu case0 → hrt0/jgu local state. Exact remote request builders and server endpoint effects remain pending.
 
 Run #28 `49910948996` exports zns/yom0 and fallback variants for kco/kgu/bo8; in progress at last poll. Run #26 `49908886244` remains in CPU API class export. See append-only ledger continuation for exact commits and job IDs.
+
+
+## 2026-12-16T21:39Z — Conversation API wrapper, native host filter and cancellation boundary
+
+Run `49908886244`, job `153816261412`, SUCCESS; artifact `17050503324`, SHA-256 `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`. Downloaded ZIP SHA matched; ZIP/base APK checks passed; 14/14 source hashes matched; redaction 6/6, 32 files; independent token scan 0 hits.
+
+`vav.j` accepts HTTPS/443 requests to `android.chat.openai.com` only when path prefix is `/backend-api` or `/backend-anon`. qgu.c/j/k delegate to `cpu.c/m/n`; CPU chains: c→abb/qao/m9v, m→we1/jw, n→dv90/h6/av. Exact request URL/method/body/response mapping is pending those builders.
+
+`v771` tracks typed requests and locally cancels one or all; `qx9` is the HTTP request executor and handles coroutine cancellation/cleanup. Do not equate these local cancellation paths with a server cancellation endpoint. `p4c0` is HistoryRepository.
+
+Run #29 `49911778723` / job `153826652670` is active for request builders and fallback versions of cpu/vav/qx9/v771/p4c0. Run #28 `49910948996` / job `153823703406` is active for serializer implementations and action fallbacks. No live consumer generation or DSH source/runtime/device/account changes.
