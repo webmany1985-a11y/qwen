@@ -930,3 +930,14 @@ Cancellation boundary: `v771.a/b` cancels one/all locally registered typed reque
 Run #28 `49910948996` / job `153823703406` (zns/yom0 serializer implementations and kco/kgu/bo8 fallback) and Run #29 `49911778723` / job `153826652670` (CPU HTTP request pipeline) were in progress at last poll. Full evidence is in `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`.
 
 No DSH source/runtime/device/account/settings changes; no live ChatGPT Free generation. No DSH CI validates the docs-only HEAD.
+
+
+## Recovery checkpoint — 2026-12-16T21:44Z — native serializer schemas confirmed; repository tree located
+
+Run #28 `49910948996` / job `153823703406` SUCCESS; artifact `17052476481`, SHA-256 `06661180b878452c19f3bfd3808e86236cb5b92862f39d451cd726e0ab3b93eb`; ZIP and base APK identity verified. Conversation serializer `zns.a` has 29 fields; Message serializer `yom0.a` has 187. Key fields include Conversation `remoteId/currentLeafNodeId/title/defaultModelSlug/isArchived` and Message `parentId/conversationId/role/content/model/channel/recipient/attachments/endTurn/responseMessageId/turnId`. Full exact descriptors are in evidence artifact 17052476481. Fallback kco/kgu/bo8 is register-style pseudo-Java and does not settle remote archive/delete/fetch endpoints.
+
+Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, digest `3962b92c3bcec4659271053b150d74e18e441bfbd009cb9703b5301289bd806f`; 14/14 hashes and APK identity verified. `vav.j` confirms native HTTPS host/path filter for `android.chat.openai.com:443` and `/backend-api` or `/backend-anon`. `cpu` request chains map to qao/m9v, we1/jw, dv90/h6/av; exact builders are Run #29.
+
+The qwen branch tree is accessible via Git Trees API: prior branch SHA `ab0c27996a2a1b5497820ebab3fb5825ba42cced`, 389 entries. It contains patch/evidence integration files and minimal workflow app fixture, not the pinned upstream DSH source tree; earlier guessed source paths returning 404 are not evidence of source absence in upstream. `dsh-go-russian/README.md` identifies upstream `ccch1mneyyy/dsh-go` pinned commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+
+Run #29 `49911778723` / job `153826652670` remains in progress exporting native HTTP request builders/executors. Next: inspect its artifact when complete, trace route/body/response, reconcile with Valdi stream evidence, then update gap matrix. No ChatGPT Free live login or generation; no DSH source/runtime/device/account changes.
