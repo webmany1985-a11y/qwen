@@ -1104,3 +1104,9 @@ A complete second invocation of `jarsigner -verify -verbose -certs` on `/mnt/dat
 
 - Updated `providers/chatgpt/README.md` to replace the stale "run #5 executing" status with the confirmed run #5 failure cause, corrected redaction helper commit, six locally passing redaction cases, workflow path-filter commit, and run #6 current in-progress status.
 - README commit `10c053f2f2c9cd6849dc32cc2049cbd131106638`, blob `24b6c93d5869b17981bcce54f007d647745f88d8`. Read-back verification pending.
+
+
+## 2026-12-16 — canonical decision checkpoint refreshed
+
+- Appended section 8 to `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md`, explicitly superseding the older 35%/raw-APK-unavailable statements with the verified 11-DEX, 89,554-source baseline, run #5 failure cause, corrected redactor and current run #6 status. The owner-approved route decision is unchanged.
+- Decision update commit `9fba80fc718e3d556d68b398ad9c21ad51cac958`, blob `3a93d40e88d4bd0569e3171c1015ceae9fafcd3d`. Read-back verification pending.
