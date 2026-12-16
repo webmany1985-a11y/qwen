@@ -701,3 +701,10 @@ Caller mapping is now confirmed: `zne1.b` uses `yrp(byte 4)` for GET `wham/usage
 Run #21 `49884093134` / artifact `17041272137` (SHA-256 `308ede7d008c38ce18ddc8e62c143e7e890425a241491988a7f5661a3a367cdc`) exported 17 classes, all hashes verified, callgraph exit 0. DPoP: AndroidKeyStore EC P-256 key, alias persisted under `openai.login.dpop.`; SHA256withECDSA signature; proof inputs include method, normalized URL, JTI, optional access-token hash, iat and public JWK; `k68` attaches DPoP header. Clock offset correction/retry is present in refresh path. Separate 32-byte Base64URL lookup-key nonce validation is confirmed, but its caller/transport is not. Standard DPoP-Nonce transport remains unresolved.
 
 Integrity is not one mechanism: conversation token generator `dgt`, request-level `p8e` X-Sentinel-Payload, and device-integrity `/sentinel/chat-requirements` + `/playintegrity` are distinct client-side flows. Server enforcement per endpoint is not proven. Next: targeted export the missing classes listed in the gap matrix; then close the static auth/integrity and quota response-schema gaps. No DSH runtime/device changes.
+
+
+### Public package acquisition — in progress
+
+The 2026-12-16 integration decision requires the public `com.openai.chatgpt` package; the internal package is not the implementation target. Found APKPure candidate `1.2026.342` / versionCode `2634224`, 143.3 MB XAPK, reported SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`, signer SHA-1 `51a2f260766c9c1a83b7dd5b4572040ac23e4aea`. APKMirror 1.2026.328 corroborates the signer fingerprint but is an older build.
+
+Read-only acquisition workflow created in evidence repo: `.github/workflows/chatgpt-public-apk-acquisition.yml`, commit `4ded9af2b5aa93091e93c8a7c5ba199178eb14e1`, run `49888299556` currently in progress. Next: inspect the artifact, verify package/version and every split signature, then enumerate/decompile the public APK's DEX. Do not treat the candidate as verified yet; no installation or DSH runtime change.
