@@ -356,3 +356,28 @@ No DSH provider runtime was changed; no account credential was extracted or tran
 - Next: obtain public package com.openai.chatgpt APK bundle through an accessible trusted source, verify its signing certificate and package ID, then run the same bounded DEX/Valdi audit and compare its auth/device-integrity/conversation modules. Continue static analysis of current internal app in parallel, but keep internal-only attestation findings explicitly separate.
 
 No DSH provider runtime was changed; no live ChatGPT account request or generation was made. Do not switch to Codex or other providers.
+
+
+## 2026-12-16T18:35Z — Targeted AuthApiImpl / DPoP source export reviewed (run 49851588371)
+
+### Evidence integrity
+- Evidence repository: webmany1985-a11y/telefon-kanal, main commit `78acdbffd6f3abf97f9430b8ae78c44933af2597`.
+- GitHub Actions run `49851588371`, job `153612022679`, conclusion SUCCESS. All steps passed, including APK reconstruction/hash/ZIP validation, per-DEX JADX, priority/dependency export, redaction validation and artifact upload.
+- Artifact `17024489686`, 12,952,738 bytes; GitHub digest and downloaded ZIP SHA-256 both `cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270`. ZIP extraction succeeded; 5,863 files total. Source index reports 5,847 Java sources copied. This is a bounded priority/dependency export, not a full APK source dump.
+
+### New source facts
+- `defpackage.p68` is AuthApiImpl. It calls a typed request layer `ytp0` and wraps responses in typed success/failure results. It distinguishes interactive auth errors including MFA and several account/policy cases.
+- Request DTO `sn8` carries an authorization-code grant (default `authorization_code`) and five string fields, with an optional field. `p68.a` constructs this DTO and submits it through the shared request layer. The exact route declaration and complete field mapping are still not proven by this export.
+- Request DTO `zvz0` defaults to `refresh_token`; `p68.g` constructs and submits it. This confirms a refresh-token request DTO and call path, but the exact endpoint, serializer field names and refresh response/rotation semantics are still unresolved.
+- Request DTO `hg81` defaults to the OAuth token-exchange grant `urn:ietf:params:oauth:grant-type:token-exchange`; its constructor sets Google ID-token subject type, Google issuer and audience `https://api.openai.com/v1`. This is a distinct Google identity/workspace token-exchange contract, not evidence that a Google token is the general ChatGPT consumer login credential.
+- `p68.d` contains DPoP clock-skew recovery: it adjusts the local DPoP timestamp offset from server timing and retries the request after an invalid proof timestamp response. The code names retryable response codes `invalid_dpop_proof`, `refresh_token_reused` and `token_expired`, associated with HTTP 400/401/403 classes. The exact low-level request implementation `p68.f` did not decompile; JADX emitted a method stub with its diagnostic dump omitted. Do not invent its body or endpoint.
+- `gax` is a concrete AndroidKeyStore helper. It lists/deletes aliases, decrypts AES/GCM values, creates AES/GCM keys requiring user authentication and invalidating on biometric enrollment, and creates/loads P-256 EC keypairs in AndroidKeyStore.
+- `zp` is an AccessToken value object with a token, token-type metadata and optional DPoP signer. Its string representation deliberately exposes only whether a DPoP signer is present.
+- Correction: the class named `dng` is not the missing network wrapper. It is a synthetic multi-interface dispatcher with unrelated onboarding/UI functions. Previous attribution of `dng` to the authenticated network layer is withdrawn; `qdx` remains the concrete AuthenticatedValdiApiService wrapper from the earlier run.
+
+### Remaining gaps and next work
+- The exact `ytp0` endpoint declaration/call mapping is not visible: the exported `ytp0` is a concrete qx9 subclass but delegates URL/request serialization to its superclass and descriptor classes not included. Need exact descriptor/serializer and callsite export, not string-only evidence.
+- Exact ChatGPT Browser auth client ID, authorize URL parameters, PKCE verifier storage/callback, token response serializer, refresh endpoint and token rotation/revocation remain open.
+- Public Google Play package `com.openai.chatgpt` APK has not been downloaded and audited. Internal-package integrity implementation remains explicitly separate and cannot be assumed to match public build.
+- DSH provider runtime is unchanged; no account credential was imported, no device/account/settings were touched, and no live ChatGPT Free generation was attempted.
+- Next: target the request descriptor/serializer classes used by `p68.a/b/c/g`, inspect `qx9` superclass and `av/ze1` request execution, recover the full body of `p68.f` with an alternate decompiler or smali-level analysis, then complete the Official App → DSH gap matrix. In parallel, obtain and verify public package APK bytes before relying on internal-build auth/integrity details.
