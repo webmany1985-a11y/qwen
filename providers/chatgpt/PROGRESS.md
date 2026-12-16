@@ -1460,3 +1460,9 @@ The owner-approved product goal says DSH is intended to replace the official Cha
 2. Reverse-reference yrp/u7y and export xle1/wle1 callers/response DTOs to understand usage/quota.
 3. Design a mock-only controlled-tool orchestration prototype against the existing DSH LlmAdapter event contract; no live ChatGPT account request until its protocol and user interaction requirements are established.
 4. Keep the delivery/package mechanism as a separate unresolved requirement.
+
+
+
+## 2026-12-16T22:02+03:00 — Bounded full-module search for external tool-call contract
+
+The complete extracted module-strings.tsv for all 119 Valdi modules was searched for external function/tool contract markers including tool_choice, tool_calls, tool_call_id, function_call, function_call_output, tool schema/definitions and external tool executors. No matching contract strings were found. The 5,847-source targeted DEX archive was also searched for these markers; no matches were found. This is bounded negative evidence over the exported public APK content, not proof that no undocumented server capability exists. Combined with the inspected ChatGPTDirectResponseClient request builder (no external tools array) and event decoder (tool-role/internal-recipient messages are not emitted as generic calls), native DSH tool calling is not present in the inspected public-client contract. Controlled orchestration remains a candidate under the owner-approved DSH architecture and is not yet tested.
