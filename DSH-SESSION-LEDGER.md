@@ -4687,3 +4687,11 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Rechecked the recursive tree at branch HEAD a134a98cbe6e6dd2d8e001d269b568b5286000b3 and read current patch 0118. The active patch is 0118-openai-codex-label-regression-tests.patch; no 0118-chatgpt-subscription-oauth-route.patch or 0119 file exists in the current branch.
 - Current patch 0118 explicitly changes the llm-pi-ai/openai-codex provider label from ChatGPT to Codex and adds regression tests. providers/chatgpt contains only docs; providers/chatgpt-anon is historical and excluded.
 - Appended a superseding correction to docs/DSH-UNIFIED-MULTI-MODEL-TOOL-GATEWAY-AUDIT-2026-12-16.md. Earlier 0118/0119 route descriptions are historical branch state, not current files. No app/provider source change.
+
+
+## 2026-12-16T13:19:23Z — usage endpoint lead and run #7 live-log retrieval
+
+- Run #6 source review found classes3/defpackage/yrp.java constructing wham/usage and setting OAI-App-Brand: chatgpt; exact response schema and relation to Free quota remain unresolved. classes7/defpackage/u7y.java calls wham/rate-limit-reset-credits/consume with a separate typed body; do not treat it as normal quota evidence. These findings and hashes were appended to the APK audit checkpoint.
+- Tried retrieving live logs for evidence run #7 / job 153443036248. GitHub returned HTTP 404 BlobNotFound at 2026-12-16T13:19:23.4757544Z. The run remained in_progress, with per-DEX decompilation active; this is a log retrieval failure, not a workflow failure. The previous comparable decompilation took ~21m05s; at this timestamp run #7 had been active ~11m, so no hang conclusion.
+- Rechecked current DSH patch inventory. Patch 0118 is 0118-openai-codex-label-regression-tests.patch and explicitly relabels llm-pi-ai/openai-codex as Codex; no 0118 ChatGPT OAuth route or 0119 patch exists in the current tree. Appended a superseding correction to the old Tool Gateway audit.
+- Documentation-only commits since DSH HEAD 6a1f4e8d322bc0e570e7a2ab56ba8af0be3263fb: APK audit checkpoint, progress, active task, canonical decision, ledger, and Tool Gateway audit correction. No app/provider source changes. Current branch head before this ledger append: 68fd67b5d3f9d31997d3f86efa008c9dc6106858.
