@@ -1579,3 +1579,12 @@ Therefore this new source finding does not explain or reclassify the old SIWC in
 ## 2026-12-16T20:38Z — OAuth redirect probe returned 400, cause unknown
 
 Run 49882095050 succeeded: non-interactive auth-code/PKCE request using official public Android client ID and loopback callback, no credentials/cookies, no redirects followed. Server returned HTTP 400 JSON, 160 bytes, no Location. Body was intentionally deleted after hashing, so error code is unknown; do not conclude redirect rejection. Update probe to retain sanitized error/error_description only, then retry once.
+
+
+## 2026-12-16T20:45Z — Targeted DEX #17: serializers and quota request semantics confirmed
+
+Run 49881258447 SUCCESS; artifact 17038352455 SHA256 bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f; 10/10 targeted source hashes verified, no missing/mismatches, no JWT/bearer/token/API-key pattern hits.
+- Serializer keys: auth code sn8 = clientId, code, codeVerifier, redirectUri, optional authSessionLoggingId, optional grantType=authorization_code; refresh zvz0 = clientId, refreshToken, optional grantType=refresh_token; revoke aic1 = clientId, token; reset-credit yle1 = redeemRequestId, nullable creditId.
+- hb0 case22 is no-op; rjc0 defaults GET and vjc0.b does not set method. Therefore wham/usage is GET/no body; wham/rate-limit-reset-credits/consume is GET with JSON body (unusual, verified).
+- wrr is Ktor request attributes, not headers; k68 sets NoIntegrityCheck, ManualUnauthorizedHandling, NoHttpLogging, optional NoAuth. tp case5 generates DPoP via oy2.a(url, clock callback).
+- Callgraph callers: yrp: lsp.a, zne1.b, gq81.H, kaa.invokeSuspend, z880.a; u7y: nh71.p, q8y.L, ytj0.O, lhi0.v. Inspect in-flight run 49880064056 before another targeted run.
