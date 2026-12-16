@@ -604,3 +604,30 @@ The 400 is explained only as rejection of a deliberately non-equivalent authoriz
 - `w051` explicitly includes `/api/accounts/authorize`, `/api/accounts/authorize/native`, and `/api/first_party_authorize/next` in its auth-sensitive path set and redacts code/token/DPoP/proof fields in diagnostics.
 - Source hashes (run #14): `gcp0.java` 8fb328dea3fb45555f17c2e54888d5644fc0dfa5026c1892882a58856c729781; `rcp0.java` 27f71ac98cf6b2a98620a70b84f17f5a9b22663ac352b72c22eb47443be85a10; `rg8.java` a22b7c7a94b78b264a6b97782342c822dafd5429d3305243437d2357b70c1134; `w051.java` 5f7b68d0f8dffb6d105d088ba7ec0b573df6afb1294aefb2a56173b11eb54355; `xep0.java` 43b9be11253c76fda2f1afe3444e545bf2d70bb006f1263de368703e9fba7203; `t651.java` de601176e0229d1a4ae917378a1c310eb394a7cdeb699a59e706afab81b23a0e.
 - Consequence: do not treat the public client ID + redirect URI as a complete substitute for the official Android login protocol. Wait for run #15 caller/dependency export and run #21 helper export to recover DTOs, challenge transitions and token handling. No DSH provider runtime changes.
+
+
+### Run #15/#21 source closure — quota callers and DPoP key lifecycle (2026-12-16 22:45+03:00)
+
+**Artifact verification**
+
+- Run #15 artifact `17039468587`, ZIP SHA-256 `55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf`. Original APK SHA matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Recomputed all 6,247 indexed Java hashes: 6,247/6,247 match. Secret-pattern scan: zero JWT-shaped strings, bearer values and token-literal assignments; two API-key regex hits were both false positives from one concatenated `toString` line naming `googlePlacesApiKey`, with no literal key.
+- Run #21 artifact `17041272137`, ZIP SHA-256 `308ede7d008c38ce18ddc8e62c143e7e890425a241491988a7f5661a3a367cdc`. Original APK SHA matched the same expected hash. Seventeen targeted Java files independently scanned: zero JWT, bearer, token-literal or API-key-literal hits. Full callgraph and target-edge export produced.
+
+**Quota / usage route trace**
+
+- `yrp` case 4 constructs `GET /backend-api/wham/usage` and sets `OAI-App-Brand: chatgpt`.
+- `zne1.b` calls `yrp` case 4 through the shared account API repository and decodes the response as `soe1`; it wraps that response with a fetch timestamp and prior state in `kqe1`. This confirms a real usage-response consumer/cache path. The serializer `roe1` and field semantics/UI mapping are not in the exported source set, so actual quota windows, plan, limits and reset semantics remain unknown.
+- `u7y` case 3 constructs `POST /backend-api/wham/rate-limit-reset-credits/consume`; serializer `wle1` requires `redeemRequestId` and includes nullable `creditId`. `ytj0` is a caller for this consume flow. This does not establish that Free accounts receive credits or how the server decides eligibility.
+
+**OAuth / DPoP and request policy**
+
+- Run #21 confirms the authorization-code token DTO serializer `qn8`: required `clientId`, `code`, `codeVerifier`, `redirectUri`; optional `authSessionLoggingId`; default `grantType=authorization_code`. Refresh serializer `xvz0`: required `clientId`, `refreshToken`; default `grantType=refresh_token`. Revoke serializer `yhc1`: `clientId`, `token`.
+- DPoP private key lifecycle is now source-confirmed: `gax.d(alias)` creates an EC key pair in `AndroidKeyStore` using `secp256r1` and SHA-256 with sign/verify purposes; `gax.f(alias)` loads the existing private/public key pair; `py2.b(alias)` reuses or creates it; `ci8.E(alias)` fails closed with `SigningKeyUnavailable` if the alias/key is missing. Auth storage records the alias, while private key material remains in AndroidKeyStore.
+- `oy2.a` builds a DPoP proof; `vk1.L` creates the JWK header and claims (default POST, normalized origin/path, random jti, optional SHA-256 access-token hash, iat); `jy2` delegates signing to the app's signer/crypto provider. `oy2.c` validates a 32-byte base64url lookup-key nonce, computes the public-key thumbprint and uses the crypto provider for the lookup-key nonce operation. Exact signature implementation and complete challenge exchange still need review of remaining crypto helpers.
+- `wrr` confirms request policy is carried in typed Ktor attributes, including `NoAuth`, `DisableDPoP`, `RequestAccessToken`, `ManualUnauthorizedHandling`, `RetryExpiredAccessToken`, `MixedAuth`, `NoAccountId`, `NoIntegrityCheck`, `NoHttpLogging`, `FailOnPlayIntegrity` and `BodyIntegrityCheck`.
+
+**Remaining evidence gaps**
+
+- Exact first-party onboarding request DTO `jnb0`, its body schema, server challenge transitions and exact interceptor/header behavior remain unexported. Run #21 did not include `jnb0`.
+- Usage response serializer `roe1`, nested types `jne1`/`nle1`/`bpe1`, field semantics and the final UI caller remain unexported.
+- The current findings are static source evidence only. No live login, token exchange, Free plan attribution, inference, streaming, cancellation or DSH adapter runtime has been verified.
