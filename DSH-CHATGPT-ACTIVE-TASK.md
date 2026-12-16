@@ -574,3 +574,8 @@ Run 15 exporter is already in progress and includes tp, k68, i68, the OAuth DTOs
 - Missing source classes/companions: `tp`, `wrr`, `hb0`, `qn8`, `rn8`, `xvz0`, `yvz0`, `yhc1`, `xle1`, `wle1`; export them with targeted `--single-class` passes where normal JADX output is absent.
 - Quota endpoints: `wham/usage` and `wham/rate-limit-reset-credits/consume` request builders both pass through `vjc0.b(...,23)` / `hb0(22)`; final HTTP methods remain unresolved until `hb0` is recovered. Reverse-scan the full normal decompile output for instantiating callers of `yrp` and `u7y`, then export response DTOs and UI/service callsites. Do not infer quota semantics from endpoint names.
 - Exact serializer property names for auth-code, refresh, revoke and reset-credit DTOs remain open. No live auth/token request, no account credentials, no live inference and no DSH provider source change.
+
+
+### Targeted DEX analysis run #17 — 2026-12-16T20:28Z
+
+Evidence repo commit `de2fb6831b04ad1057d7cc45a97fe609c530b9a5` added read-only workflow `.github/workflows/chatgpt-apk-targeted-analysis.yml`; run `49881258447` is `in_progress`. It reassembles and verifies the same base APK, uses JADX 1.5.7 `--single-class` debug (and fallback when needed) for missing `tp/wrr/hb0/qn8/rn8/xvz0/yvz0/yhc1/xle1/wle1`, and generates a DEX call graph to identify callers of `yrp/u7y`. This is evidence tooling only; no DSH source changed. Poll this run and validate the artifact before proceeding.
