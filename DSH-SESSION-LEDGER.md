@@ -4652,3 +4652,12 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Another live-log fetch returned HTTP 404 `BlobNotFound` at 12:30:52Z. This is a log retrieval failure, not evidence that JADX failed. Workflow inspection confirms a 90-minute timeout and pending priority extraction, redaction and upload steps.
 - Exact workflow/helper read-back SHAs: `22404963f556898a3b125bc020a7be3684f73809` / `e79cf630c1fa963435d417add933377101ffe6f0`.
 - Next: wait for run #6 completion; inspect the artifact and source index, validate redaction and hashes, then trace auth/session/network callsites. No provider implementation until the official-app-to-DSH gap matrix is evidence-backed.
+
+
+## 2026-12-16T12:33:04.973Z — preliminary DSH adapter seam audit
+
+- Reviewed pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` and target-branch patches. No DSH app/provider source was changed.
+- App-side provider seam: `app/lib/state/provider_backend.dart` blob `bd034252d1c8af0d20b9cf788c7392c59dbbab4e` wraps route/config listing, provider settings CRUD, credential describe/store/clear and model discovery; `providers_state.dart` blob `868f5486f298f0e9c4da2bc853bc71ab64ad08c6` maps route registration/config/credential state to UI health.
+- Engine auth bridge `app/assets/engine/auth/bridge.mjs` blob `8ff4aeb7b099fbb2f06d222e95cdbf662a438163` exposes list/usage/begin/poll/answer/cancel/signOut. Existing SIWC adapter `app/assets/engine/auth/siwc/provider.mjs` blob `4bfc70c5177e73ac5b9246bb12463404b5d6f712` demonstrates LlmAdapter/SSE/terminal-completion/AbortSignal mechanics but is a separate Responses/SIWC route, not the selected Android-app account protocol.
+- Target patch 0116 blob `d22e075408baa50dfaf9f50bae6c9070ad712fa2` is synthetic same-session model-switch coverage only; patch 0117 blob `6555401756698a1d5a4d4aa021411c7b3dc0f17d` is client-side capability DTO/parser only. No Host capability emitter was established.
+- This is a preliminary DSH seam map only. Official APK auth/session/inference callsites still need the corrected per-DEX export; no gap matrix conclusion or adapter implementation yet.
