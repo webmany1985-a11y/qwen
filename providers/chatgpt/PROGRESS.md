@@ -1633,3 +1633,10 @@ The earlier 20:45Z note saying GET-with-body was wrong and is superseded. Run #1
 ## 2026-12-16T20:50Z — OAuth authorize request rejected with invalid_authorize_request
 
 Run 49883819349 returned HTTP 400; nested error.code=invalid_authorize_request and message=Invalid authorize request. Nested param/type keys exist but values not captured. No credentials/cookies/redirects. Exact invalid parameter unknown; one final sanitized capture of param/type pending.
+
+
+## 2026-12-16T19:33Z — OAuth probe #21 result and official request-builder comparison
+
+Run `49884436796`, artifact `17039082526`, ZIP SHA-256 `84f1c21e01b0cdbce5d59bfd5e0bb8ca7469c743c5cbb584cba12ef0596634f4`: HTTP 400 JSON; `invalid_authorize_request`, `Invalid authorize request`, type `invalid_request_error`, param absent/null; body hash unchanged. No credentials/cookies/redirects/login. This is not proof of redirect rejection or client denial.
+- Run #14 indexed source `ib8/t9h/z68/zsq0` confirms package-derived callback `packageName://auth.openai.com/android/packageName/callback`, plus `requester_metadata_app_version`, `ui_locales`, `android_device_id`, issuer, screen_hint, hydra_flow and package/signing-certificate-derived `app_hash` in the app-bound branch. Official PKCE verifier/state/nonce are 32 random bytes Base64URL; probe used loopback redirect and 16-byte hex state/nonce. The test request was not equivalent to the app's real flow.
+- No further live authorize probe or app identity spoofing. Continue run `49884093134` (DPoP helper export) and `49880064056` (full-source caller export). No DSH source/runtime/device change.
