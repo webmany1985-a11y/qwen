@@ -4974,3 +4974,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:01+03:00 | Refined ChatGPT tool parity and app replacement status | No native external tool schema/event was found in the public Android client, but the owner-approved DSH goal allows controlled orchestration for providers without native tools. Recorded a prompt/parse/dispatch/follow-up candidate as untested, not a blocker. App replacement delivery mechanism remains unspecified; no package/signature/device changes. |
+
+
+| 2026-12-16 20:12Z | Non-interactive OAuth redirect-policy probe attempted | Prepared authorization-code/PKCE URL with official public client ID and independent loopback redirect; web opener marked auth.openai.com URL inaccessible and container.download rejected the exact URL. No server response/redirect validation obtained; no credentials entered. Tooling limitation only, not server rejection. |
