@@ -4577,3 +4577,11 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - DSH source review reconfirmed the existing same-session model-switch foundation and shared tool gateway; capability DTO patch 0117 is client-side only; the active workflow labels `openai-codex` as Codex and explicitly rejects a direct ChatGPT Free route until a separate contract exists. No DSH provider source or APK was changed.
 - Failed log fetch while run #5 was active returned HTTP 404 `BlobNotFound`; this is an unavailable in-progress log, not a decompilation failure. No device/app/account/settings/network changes.
 - Next: inspect the completed #5 artifact, validate redaction and targeted source selection, trace auth/session/network callsites, then produce the official-app-to-DSH gap matrix. Do not begin provider implementation until that evidence and comparison are complete.
+
+
+## 2026-12-16 — align ChatGPT provider recovery entry
+
+- Replaced the stale SIWC-first wording in `providers/chatgpt/README.md` with the owner-approved official Android APK research route, reserved protocol/client compatibility fallback, explicit historical-route exclusions, current audit evidence and DSH architecture baseline. Historical SIWC `invalid_grant` and Free eligibility findings remain preserved and clearly separated.
+- README commit `2f4a79da4b3af76fba892016a012d333e6f7a2e5`, blob `2ef0a14ee72aa9e8fb3b36c986d56f4736d57f31`. The update was read back and verified.
+- Appended the corresponding record to `providers/chatgpt/PROGRESS.md`, commit `46c7fe8767ed3f70ce6b16cb185aed4076bfed33`, blob `43824e93c983efff51e69481a43190cfad4f3d12`; read-back confirmed exact HEAD/blob.
+- No source code, workflow, APK or device state changed. The priority-ranked official APK per-DEX audit run `49790003646` (#5) remains in progress; inspect its completed artifact next.
