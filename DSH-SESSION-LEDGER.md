@@ -4970,3 +4970,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:06Z | Debug DEX pass completed | Run 49873947466/job 153691332849 on SHA ba7d170ea9b1b8c2f12d0dc461adc3c72a038913: APK verification, Java/JADX and all per-DEX decompilation with --comments-level debug succeeded; source export in progress; redaction/upload pending; no artifact yet. |
+
+
+
+| 2026-12-16 22:01+03:00 | Refined ChatGPT tool parity and app replacement status | No native external tool schema/event was found in the public Android client, but the owner-approved DSH goal allows controlled orchestration for providers without native tools. Recorded a prompt/parse/dispatch/follow-up candidate as untested, not a blocker. App replacement delivery mechanism remains unspecified; no package/signature/device changes. |
