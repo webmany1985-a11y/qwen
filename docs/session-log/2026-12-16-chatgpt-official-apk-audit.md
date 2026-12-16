@@ -100,3 +100,11 @@ Evidence repository: webmany1985-a11y/telefon-kanal, main.
 - The legacy full-APK export workflow had a malformed DEX inventory block with an upload step spliced into a shell block. Its automatic push trigger was disabled and the DEX inventory command repaired in evidence-repo commits 724f2bf6ad58f1ac68f279c43b044caa35d9f2ba, b1b369f89804edc9c6ecfcfbeedf1662f78e6100 and 1579b31199d23dfc4a4397cc9263c5326b15b288. It is now manual-only; the per-DEX workflow is the active audit.
 - Two legacy export workflow push runs (#30 and #31) failed with no job records exposed. The malformed workflow was confirmed by read-back; do not claim a more specific runner failure cause without logs.
 - Next: inspect run #7 artifact and trace the missing client-ID config, token request serializer/network client, credential backend/DPoP key provider, conversation request construction, integrity-token transport, stream handoff/cancel, account entitlement/model catalog and quota. Build the evidence-backed Official App → DSH gap matrix before implementing the provider adapter.
+
+
+### Supplemental usage-route observations from the same run #6 export
+
+- classes3/defpackage/yrp.java contains a concrete request construction for wham/usage and sets OAI-App-Brand: chatgpt. This is a real usage-related request callsite, not merely a DEX string. The response schema, caller, fields, reset semantics and mapping to the account's Free quota have not yet been traced; do not claim quota attribution from this alone.
+- classes7/defpackage/u7y.java contains a separate request to wham/rate-limit-reset-credits/consume with a typed request body. This appears to be a rate-limit-reset-credit action, not proof of the normal message usage endpoint or remaining quota.
+- classes2/defpackage/w4k0.java and classes4/defpackage/vmd.java contain conversation/prepare and conversation path allowlists for cookie/route handling. They do not establish the main inference request callsite.
+- Source hashes: yrp.java 19c2b59b48dc600c85ea1966d22576af5716b773c56364ed28f6b525c3e45bf7; u7y.java 0bf70bff50f51c2cb7d3d94d851f46d49da1c1058053438ce83be1d5f308b0a6.
