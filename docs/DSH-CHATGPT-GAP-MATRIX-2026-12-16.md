@@ -278,3 +278,17 @@ No live public-account challenge response has been captured. Attestation project
 | Other exported components | System/deep-link/widget/sticker/payment and Android service integrations. | Not account-session access. |
 
 This is manifest-level evidence, not proof that no future documented integration could exist. No token extraction or package identity spoofing is planned.
+
+
+## 19. Official OSS SIWC plan-usage route — assessed, not activated (2026-12-16T19:30Z)
+
+| Item | Official docs / project fact | Result for current DSH target |
+|---|---|---|
+| OSS eligibility | OpenAI documents plan usage for open-source partners; qwen repository is public. | Project visibility fits the OSS client category. |
+| Registration | dynamic_agent_client, agent_name_hint, stable ext_agent_host_id, loopback callback, PKCE, issued per-user/workspace oaiapp client ID. | A documented legitimate client registration route exists. |
+| Permission | Requires granted scope chatgpt.tokens.use.direct; Quickstart names eligible Plus and Pro users. | Free account not listed as eligible; no plan-use entitlement confirmed. |
+| Inference | Responses API at api.openai.com/v1; store=false, stream=true. | Not the private Android /backend-api/conversation protocol. |
+| Limitations | No ChatGPT conversation access; no Image Generation, File Search, Code Interpreter, native computer use, hosted MCP/connectors, audio/video, Files upload or transcription in this preview route. | Does not fully satisfy DSH's ChatGPT feature parity requirement. |
+| Owner priority | 2026-12-16 canonical decision explicitly marks SIWC/DCR/browser OAuth inactive. | Record only; do not activate or pivot without owner direction. |
+
+The 2026-12-11 screenshot's plan-permission-unavailable result is consistent with the documented Free-vs-Plus/Pro eligibility boundary. Official sources: https://developers.openai.com/siwc/quickstart ; https://developers.openai.com/siwc/token-sharing-open-source ; https://developers.openai.com/siwc/token-sharing-open-source/sign-in ; https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations .
