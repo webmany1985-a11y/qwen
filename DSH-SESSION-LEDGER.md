@@ -5039,3 +5039,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:22+03:00 | Resolved official APK quota request methods and auth DTO fields | Run 17 artifact 17038352455 SHA-256 bc9726413d3486e2af0d527fbc3c92718264479fedf9bf603b6f2c9886c0b52f confirms GET wham/usage + OAI-App-Brand: chatgpt; POST wham/rate-limit-reset-credits/consume with redeemRequestId and nullable creditId. qn8/xvz0/yhc1 serializers confirm auth-code, refresh and revoke fields. wrr is Ktor request attributes, not headers. Usage response semantics/Free eligibility and DPoP helpers remain open. |
+
+
+| 2026-12-16 20:42Z | OAuth redirect probe #19 result | Run 49882784039 returned same HTTP 400 application/json body SHA as first probe; 160 bytes, no Location, no credentials/cookies, no redirect. Top-level error fields absent; cause remains unknown. Need sanitized body excerpt, no raw headers/cookies. |
