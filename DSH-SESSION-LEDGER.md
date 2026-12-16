@@ -4984,3 +4984,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 22:06+03:00 | Completed DEX debug run 14 and queued expanded serializer/reverse-reference export | Run 49873947466/job 153691332849 succeeded through decompile, debug source export, redaction and upload. Artifact 17038290516 SHA-256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06. p68.f dump confirms auth.openai.com/oauth/token and DPoP timestamp correction retry; p68.g refresh DTO and p68.h revoke DTO identified, serializers/request-builder tp still missing. Updated evidence exporter in telefon-kanal commit 134e892aaee475087cbefd6c588802ea4fc9181a to include exact serializer classes and reverse-reference callers for yrp/u7y; run 15 id 49880064056 is in progress. No DSH runtime changes. |
+
+
+
+| 2026-12-16 22:08+03:00 | Recovered token request headers and refresh-only DPoP clock correction | k68 dump confirms POST auth.openai.com/oauth/token, ChatGPT-Account-ID when supplied, DPoP when present and oai-uit: True. p68.i/p68.d retries refresh DTO zvz0 once after server Date-based DPoP timestamp correction; HTTP 400 invalid_grant is one eligible case when clock skew exceeds thresholds, so invalid_grant alone is not root-cause evidence. Exact wrr/tnw/vnw helpers remain pending. No runtime changes. |
