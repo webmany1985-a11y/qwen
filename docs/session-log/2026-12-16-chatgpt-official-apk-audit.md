@@ -583,3 +583,15 @@ Evidence: pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02
 ### Decision and next work
 - Do not wire ChatGPT into the generic custom-provider form or relabel openai-codex as ChatGPT.
 - Continue the bounded DEX debug run for p68.f and serializer companions; trace the official APK's wham/usage caller/decoder separately from Codex; search the public ChatGPT modules for any external tool/function request contract; then decide whether a first-party consumer adapter can preserve DSH tools. No DSH runtime/provider source changed and no live account request was made.
+
+
+## 2026-12-16T19:58Z — Quota endpoint request methods and DTO shape verified
+
+From the already verified public DEX export (artifact 17024489686, SHA-256 `cefb801544aad9c6e74336282bfccd2a37cae2cff9fe636520a50d8ae9e23270`):
+- `defpackage.yrp` coroutine case 4 builds `GET wham/usage`, adds request header `OAI-App-Brand: chatgpt`, and executes the request through the generic network client. No request body is set in this branch.
+- `defpackage.u7y` coroutine default case builds `POST wham/rate-limit-reset-credits/consume`, serializes a `yle1` DTO containing exactly two string properties, and executes the request. The serializer companion/property names are not in the bounded export; the two values are passed from the caller as `q/r` strings.
+- Both classes are synthetic multi-case coroutine dispatchers used for unrelated endpoints as well (yrp also contains compliance and aip/ledger calls; u7y also contains image-gen delayed accept, favorite-conversation and websites calls). Therefore the endpoint-bearing lambda class alone does not identify the feature/UI caller.
+- No callsite for `new yrp(...)` or `new u7y(...)` is present in the selected source export, and no response decoder/caller was included. It is not yet known whether the usage response contains remaining messages, model-specific counters, reset timestamps, or whether the credit-consume endpoint is tied to ordinary chat limits.
+
+### Next exact export
+Add a reverse-reference pass over the full decompiled source roots for classes that instantiate `yrp` or `u7y`, and include the DTO serializer companions `xle1/wle1` plus relevant caller dependencies. Then trace the response decoder and the feature that calls each endpoint. Do not infer quota semantics from endpoint names or subscription UI strings.
