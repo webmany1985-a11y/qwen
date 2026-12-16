@@ -894,3 +894,15 @@ JADX auto-mode exit 3 for qgu, gyw, hos, xme1, woe1, cpm0 despite one source fil
 Detailed append-only record: `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. DSH branch HEAD `790d21c43ad29bc321f84610247a403b5d9267e1` was verified identical to the branch before this documentation update. No DSH source/runtime/device/account/settings changes; no live ChatGPT login or generation. No DSH CI validates the documentation-only HEAD.
 
 Next: inspect fallback output, inspect CPU service/API export, then update the gap matrix with remaining exact API/request/stream/cancel/integrity gaps. Do not start overlapping class exports.
+
+## Recovery checkpoint — 2026-12-16T21:28Z — fallback decompilation repaired six partial exports
+
+Fallback workflow `49908465279` / job `153814740353` completed SUCCESS. Artifact `17049014373`, SHA-256 `8b4677d8ab4373dc1d940a0295d7dfc6e57295fa74ffb58f3ccde13eebe7051f`; downloaded ZIP SHA and ZIP integrity independently verified. Base APK hash matched. All six alternate-mode source hashes matched. qgu, gyw, hos, xme1, woe1 and cpm0 all exited 0 in JADX fallback mode; redaction self-test 6/6; 16 files redacted; independent secret scan 0 hits.
+
+Fallback output is substantially more complete than auto mode (e.g. hos 858→2,619 lines; cpm0 4,029→10,438 lines), with no literal Method-not-decompiled/UnsupportedOperationException/return-null/TODO placeholders. It is low-level register-style output, not clean source; static initializer placeholders still need cross-check. This resolves the prior missing-output concern but does not itself prove semantic correctness.
+
+Conversation API export `49908886244` / job `153816261412` remains in progress at class export. It targets cpu/vav/qx9/gwa1/mou/uou/vou/v771/q771/p771/yes0/drt0/abb/p4c0. This is the next critical evidence set because Run #25 shows qgu delegates remote operations to cpu.c/m/n and v771.
+
+Full validation is recorded in `DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md`. No DSH source/runtime/device/account/settings changes; no live ChatGPT login or generation. No DSH CI validates the documentation-only HEAD.
+
+Next: inspect Run #26 artifact and map the actual conversation API methods/body/response classes. Preserve remote cancel, streaming, integrity enforcement, Free entitlement and real generation as open gaps until proven.
