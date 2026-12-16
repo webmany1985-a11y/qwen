@@ -4661,3 +4661,9 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Engine auth bridge `app/assets/engine/auth/bridge.mjs` blob `8ff4aeb7b099fbb2f06d222e95cdbf662a438163` exposes list/usage/begin/poll/answer/cancel/signOut. Existing SIWC adapter `app/assets/engine/auth/siwc/provider.mjs` blob `4bfc70c5177e73ac5b9246bb12463404b5d6f712` demonstrates LlmAdapter/SSE/terminal-completion/AbortSignal mechanics but is a separate Responses/SIWC route, not the selected Android-app account protocol.
 - Target patch 0116 blob `d22e075408baa50dfaf9f50bae6c9070ad712fa2` is synthetic same-session model-switch coverage only; patch 0117 blob `6555401756698a1d5a4d4aa021411c7b3dc0f17d` is client-side capability DTO/parser only. No Host capability emitter was established.
 - This is a preliminary DSH seam map only. Official APK auth/session/inference callsites still need the corrected per-DEX export; no gap matrix conclusion or adapter implementation yet.
+
+
+## 2026-12-16T12:33:37.539Z — per-DEX audit timing evidence
+
+- Retrieved completed run #5 log `49790003646` / job `153394848832`. Sequential JADX across all 11 DEX ran from `2026-12-16T11:52:11.5408216Z` to `12:13:16.4448430Z` (~21m05s); all DEX emitted sources before the later redaction SyntaxError.
+- Corrected run #6 decompilation began `12:22:40Z`; current in-progress time had not yet exceeded the observed prior duration. Do not label it hung/failed; wait for its actual result. No DSH source/workflow change.
