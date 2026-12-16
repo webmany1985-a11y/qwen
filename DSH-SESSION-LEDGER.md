@@ -4991,3 +4991,7 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 
 
 | 2026-12-16 20:25Z | Completed debug-level DEX export #16 and recovered token lifecycle endpoints | Run 49873947466/job 153691332849 SUCCESS; artifact 17038290516 SHA256 ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06; 11 DEX/89,554 emitted sources, 2,536 JADX errors across nine DEX; 5,988 selected sources hash verified. p68.f/k68 confirm POST https://auth.openai.com/oauth/token with JSON/DPoP; p68.h/o68 confirm POST /oauth/revoke; refresh-only one-time DPoP clock-skew correction. Missing serializers/helpers and quota callers remain. |
+
+
+
+| 2026-12-16 22:08+03:00 | Logged evidence-tool lookup failures and corrected run-15 job ID | A fetch_workflow_job_steps call used an incorrect guessed job ID 154112897001 and returned 404; fetch_workflow_run_jobs for run 49880064056 returned the actual job ID 153712938232, step 6 currently in progress. A local container.download of the raw exporter URL was also blocked because the URL had not been opened; GitHub fetch_file remained the source of truth. Neither failure indicates a workflow or source-export failure. |
