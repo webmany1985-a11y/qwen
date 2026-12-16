@@ -266,3 +266,15 @@ Evidence: artifact 17021274825; module string export is bounded by 500k strings.
 | Public APK native implementation | Google Play Integrity Standard API path hardcodes com.openai.chatgpt.internal and rejects com.openai.chatgpt. | Not a usable public-package fallback. |
 
 No live public-account challenge response has been captured. Attestation project identifiers/tokens/nonces are intentionally not recorded.
+
+
+## 18. External app integration surface — 2026-12-16T19:22Z
+
+| Surface | Manifest/source evidence | Result |
+|---|---|---|
+| OAuth callback | WebRedirectActivity exported for com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback; WebAuthenticationActivity non-exported; redirect activity forwards intent internally. | Internal OAuth callback only; no token result exposed to DSH. |
+| Account/session provider | No exported account/session ContentProvider or credential-broker Service found in verified manifest. | No supported manifest-level credential-sharing surface identified. |
+| File providers | File/glyph/persona/clipboard providers are non-exported. | Not a credential bridge. |
+| Other exported components | System/deep-link/widget/sticker/payment and Android service integrations. | Not account-session access. |
+
+This is manifest-level evidence, not proof that no future documented integration could exist. No token extraction or package identity spoofing is planned.
