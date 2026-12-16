@@ -1421,3 +1421,17 @@ Evidence: pinned upstream ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02
 ## 2026-12-16T19:58Z — Quota endpoint methods confirmed; callers still missing
 
 DEX source confirms `GET wham/usage` with `OAI-App-Brand: chatgpt` and no request body. It also confirms `POST wham/rate-limit-reset-credits/consume` with a `yle1` DTO containing two strings; serializer field names are not exported. The endpoint-bearing classes `yrp` and `u7y` are multi-case synthetic coroutine dispatchers also used for unrelated calls. Their instantiating callers and response decoders are absent from the bounded export, so quota meaning/reset semantics remain unknown. Next export must reverse-scan all decompiled Java for constructors of `yrp/u7y` and include `xle1/wle1` serializers.
+
+
+
+## 2026-12-16T21:59+03:00 — Confirmed DSH Host adapter extension point; SIWC code used as static architecture reference only
+
+Pinned upstream evidence: app/assets/engine/auth/siwc/provider.mjs, blob 4bfc70c5177e73ac5b9246bb12463404b5d6f712; app/assets/engine/auth/index.mjs, blob 78c3e9db53ca2d3df40f07ad704864f1789a20e6; app/assets/engine/auth/bridge.mjs, blob 8ff4aeb7b099fbb2f06d222e95cdbf662a438163. These are source inspections only; SIWC remains inactive and no SIWC request or login was performed.
+
+- The existing DSH custom Host adapter pattern is explicit: a provider module imports LlmAdapter from @deepseek-ai/dsh-llm, implements providerInfo/listModels/resolveModel/prepareCall/stream, and registers with llm.registerAdapter([providerId], adapter). It returns unregister/dispose/invalidate lifecycle hooks and uses AbortController/AbortSignal for request cancellation.
+- The SIWC reference adapter maps the DSH message/tool model to the OpenAI Responses API: options.tools are converted to Responses tools; function_call output events become DSH tool-call blocks; tool results are replayed in the transcript. It also maps text/reasoning/usage events, image attachments, model catalog and typed errors.
+- That reference is specifically tied to provider ID openai-siwc, API openai-responses, https://api.openai.com/v1/responses and the SIWC OAuth grant/plan-use permission. It is not the official Android ChatGPT consumer route and must not be activated for the current Free-account target.
+- This confirms a reusable Host-side adapter seam and demonstrates how DSH's shared tool registry can be preserved when the upstream protocol has a real function-call contract. It does not solve the official consumer route: the inspected Android /backend-api/f/conversation builder has no external tools schema, and its decoder does not emit generic external function-call events. Therefore a ChatGPT-specific LlmAdapter can be designed, but complete DSH tool parity remains unproven.
+- The ordinary custom-provider settings model remains a separate, insufficient path: only OpenAI Completions, OpenAI Responses and Anthropic Messages protocols are configurable, with static API-key references and headers; it has no consumer account/session lifecycle or custom streaming transport.
+
+Next: recover the official DEX debug artifact and exact token exchange serializers; trace the official APK's usage endpoint caller; then determine whether any legitimate consumer endpoint exposes an external tool-call round-trip. Do not copy the SIWC adapter's OAuth scope or Responses endpoint into the Free consumer adapter.
