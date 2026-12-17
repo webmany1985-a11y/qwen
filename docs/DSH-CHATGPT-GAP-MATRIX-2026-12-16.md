@@ -1589,3 +1589,12 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - This supports local coroutine/request/stream cancellation and SSE completion handling. It does **not** prove a separate server-side cancellation endpoint or that the remote server stops processing after local abort.
 - Run #62 `50087018628` / job `154423233413` is exporting `jcr`, `ikc0`, `czb`, `tgc0`, `rgc0`; Run #63 `50087457395` is queued for remaining `z7f`, `k1t` after the workflow script fix.
 - Full evidence: `docs/session-log/2026-12-17-chatgpt-stream-cancel-152330Z.md`. No DSH source/build/runtime/device/account/settings changes or live ChatGPT requests.
+
+
+## 2026-12-17T15:26Z — Ktor cancellation boundary proven locally
+
+- Run #62 `50087018628` / job `154423233413` SUCCESS; artifact `17133321134`, ZIP SHA-256 `de0ae8d9ae11e1ebc6bc1fbcc734ea01ed77200fffc094a0b568970bdc5aa5c1`; original APK hash matched, 11 DEX, 5/5 source-index hashes verified, redaction self-test 6/6, 14 text files redacted, independent strict scan 0 JWT/Bearer/OpenAI-key patterns.
+- `ikc0` is the Ktor HttpResponse abstraction; `tgc0` is HttpClientCall; `rgc0` is HttpClient pipeline. `plc0` executes the request in a coroutine; on cancellation it cancels the Job and calls `jcr.l(lic)`. Exact implementation: `jcr.l` invokes `lic.b(new IOException("Channel was cancelled"))`. `u9g0.g` reads the SSE stream via `lic` and checks terminal error at EOF.
+- Confirmed: local coroutine → Ktor request/response context → stream-channel cancellation. This is client-side transport/stream cancellation. No separate remote/server cancel endpoint was found in the traced path; whether the server stops generation after disconnect remains unproven.
+- Run #63 `50087457395` / job `154426558450` is still exporting `z7f/k1t`; remaining callback/cleanup path awaits artifact.
+- Full details: `docs/session-log/2026-12-17-chatgpt-ktor-cancel-152656Z.md`. No DSH source/build/runtime/device/account/settings changes or live ChatGPT requests.
