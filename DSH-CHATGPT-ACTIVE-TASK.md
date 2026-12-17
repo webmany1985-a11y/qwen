@@ -1874,3 +1874,14 @@ The existing verified Run #15 artifact plus Run #26 serializer source now confir
 - Full record: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`.
 
 After Run #27 is terminal, target `l9c`, `wt11`, `txq`, `whu`, `uhu`, `qdh`, `wft` and only proven dependencies. Then resolve the separate auth/first-party requestHash and quota/model/integrity results before implementation.
+
+
+---
+
+## Host adapter seam confirmed — implementation can follow the existing LlmAdapter contract
+
+Pinned upstream `app/assets/engine/auth/siwc/provider.mjs` is the concrete adapter example: extends `LlmAdapter`, registers with `llm.registerAdapter`, implements providerInfo/retry policy/listModels/resolveModel/prepareCall/stream, and handles normalized attachments, stream events, usage and AbortSignal cancellation.
+
+Only the interface/lifecycle is reusable. SIWC uses `api.openai.com/v1/responses`, Responses conversion/decoder, OAuth and SIWC plan gating; none of those are the consumer protocol. `auth/index.mjs` currently registers SIWC only; no consumer adapter exists.
+
+Implementation target is a separate `openai-chatgpt-consumer` adapter with Android ChatGPT consumer routes, native auth/DPoP, encrypted provider-scoped grants, Conduit/Sentinel/SSE and Free usage/quota mapping. Existing `chatgpt` subscription is Codex and `chatgptOfficial` is SIWC; do not relabel either as consumer. Full seam audit: `docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md`.
