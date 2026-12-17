@@ -994,3 +994,14 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Run #3 `49986438681`, job `154079515867`: still in progress at export step 6; steps 1–5 succeeded; no artifact yet. Poll; do not overlap the export.
 - Latest log retrieval attempt returned HTTP 404 `BlobNotFound` from GitHub/Azure storage; this is not a workflow failure.
 - qwen ledger append recorded in commit `04cde4a635ccd126685c80118a5109dd03c63953`. No source/runtime changes; all implementation gates remain closed.
+
+
+### Run #3 result — native POST conversation route and serialized body identified
+
+- Run #3 `49986438681` / job `154079515867` SUCCESS. Artifact `17085104754`, digest/local SHA-256 `e6a7c8998ab2be9d440123abbeabf7db5fb2a2240bb8953db343c7b60f5d95b7`; ZIP integrity passed; original APK identity passed; 35/35 source-index hashes match. Redaction self-test 6/6 PASS; 74 text files redacted; independent strict scan found no Bearer credential-value, OpenAI-key-like or JWT header/payload/signature patterns.
+- Confirmed `qao` branch 2 builds `rjc0` with `zic0.c=POST`, route segment `conversation`, and `abb` request body with its Kotlin serializer. This confirms a POST conversation request, not yet the complete consumer generation contract. Combined with the native `android.chat.openai.com:443` + `/backend-api` filter, likely full route is `/backend-api/conversation`; direct base-prefix assembly still to verify.
+- `abb` has two required String fields and one optional/default-false boolean; generated serializer `yab.a`. Field names and meanings remain unknown.
+- `cpu.c` constructs `abb(str3,str4,z)`, sends it via `m9v/qao`, and on success unwraps `dbb.a()` to `zgu`, maps the conversation-like response, and builds `dos`. Response DTO and stream contract remain open.
+- Optional second string is placed under native request attribute `wrr.j = ConversationRequestId`, not proven to be a literal header. `m0u(2)` calls `py61.g(..., ["new_branch"], false)`; exact query-builder semantics pending.
+- Run #4 targets serializer/response helpers `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, `z6p0`. Workflow commit `8fc8e2f81df7d72df742bbd3cb2a8f4e9d474ebd`; run `49996361698` queued at last poll.
+- Full append-only Run #3 evidence is in the session ledger and gap matrix. No DSH source/runtime changes or live consumer auth/generation.
