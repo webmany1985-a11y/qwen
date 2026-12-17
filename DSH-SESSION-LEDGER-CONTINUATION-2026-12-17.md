@@ -224,3 +224,13 @@ Run #30 / follow-up request-builder export:
 Correction to preceding entry: Run #29 was still active at the earlier 21:48Z checkpoint, but subsequently completed successfully at 21:57Z and the artifact has now been independently verified as above. The earlier status was accurate at its timestamp, not the final state.
 
 Next: poll Run #30, download and verify its artifact identically, then trace endpoint URL/path, HTTP method, request JSON serialization, SSE framing, response/error mapping and cancellation from concrete builder classes. Update the gap matrix and active-task docs only after those findings are grounded. No DSH source/runtime changes have been made.
+
+## 2026-12-17T04:08Z — active-task and gap-matrix append verified; Run #30 export progressing
+
+- Appended Run #29 verified transport facts to `DSH-CHATGPT-ACTIVE-TASK.md` (commit `9237203cc665ee09a7b65a942bb07b27e9b607a3`) and `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md` (commit `35cba64f408093bfb6b300f0c7b0d42ec56d1267`). Both updates were append-only; no earlier content was replaced.
+- Compared qwen branch from prior HEAD `fa9fdbcebba25336b19afe3000fdcbb62afcd56a` to `35cba64f408093bfb6b300f0c7b0d42ec56d1267`: exactly three documentation files changed, additions only (ACTIVE-TASK +12; ledger +26; gap matrix +14); no source/runtime files changed. Combined commit status returned no statuses, so no CI result is available for this docs-only HEAD.
+- Branch ref and ledger file were read back; branch HEAD equals `35cba64f408093bfb6b300f0c7b0d42ec56d1267`.
+- Run #30 `49973061368`, job `154035794522`: setup, checkout, base APK reconstruction/identity verification, Java 17 and pinned JADX 1.5.7 completed successfully. Export step is still `in_progress`; redaction and artifact upload pending. No duplicate workflow started.
+- Run #29 artifact local independent scan details: all 18 source-index hashes match downloaded source bytes; 40/40 files present; zero JWT-like/Bearer-token-like/OpenAI-key-like pattern hits. The source index was generated before redaction; all hashes still match because redaction made no content changes in these exported sources.
+
+Next: poll Run #30 until the export/redaction/upload steps complete. If successful, verify artifact digest, ZIP, APK identity, source-index hashes, redaction and local secret scan; then trace concrete request URLs/methods/DTOs/SSE and cancellation. If Run #30 fails, inspect the precise failed step/logs and target only missing classes in a non-overlapping follow-up.
