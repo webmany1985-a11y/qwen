@@ -1664,3 +1664,10 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - Existing subscription API supports begin/poll/answer/cancel/signOut. Current LoginStep has no secret flag and prompt TextField is unmasked; do not collect passwords until the UI is made secure. Prefer OTP first.
 - planEnabled is SIWC-specific entitlement metadata and must not gate a real Free consumer account.
 - Existing SIWC provider tests are harness examples only; do not copy Responses API protocol.
+
+
+## 2026-12-17 — Play Integrity and model picker gaps
+
+- Public auth uses Standard Integrity cloudProjectNumber 4906872596, a Play Integrity token requestHash and a cookie exchange via playintegrity/preauth_playintegrity; returned preauth_cookie is attached to authorization. Full base URL still unknown (un6 missing).
+- DSH package identity differs from official ChatGPT. Never reuse OpenAI's project number or spoof package/signature; backend acceptance of DSH's own linked project is unknown.
+- ModelPickerViewModel aqf0 uses missing y3u/e3u model-picker data; exact catalog endpoint/schema remains open. Add y3u/e3u/d2o0/n3u to next targeted export.
