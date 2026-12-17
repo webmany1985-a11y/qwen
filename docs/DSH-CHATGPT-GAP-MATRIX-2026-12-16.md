@@ -1632,3 +1632,16 @@ Run #25 `50137938608`, artifact `17154789520`, SHA-256 `89577fceaf080925cb9934a6
 **Revoke candidate, not closed:** `p68.c(zp,...)` is called by `com.openai.feature.auth.impl.b.a`; `zp` is constructed by `com.openai.feature.auth.impl.a.G(ob8)`. Need direct source to prove route, method, payload and logout semantics. `yhc1` serializes `aic1`; it is not proven to be the `zp` request serializer.
 
 Follow-up 22-class source export is prepared but not executed because no workflow-dispatch action is available through the connected GitHub tools. Direct source confirmation remains open.
+
+
+## 2026-12-17 — Full auth/storage/revocation evidence
+
+**Confirmed:**
+- Native first-party auth: `POST /api/accounts/authorize/native` (`un8`/`mte1`) and `POST /api/first_party_authorize/next` (`gcp0/rcp0`, `rg8` steps). `mte1` supports Password, OTP, Passkey, Google, Microsoft, Apple, SAML, OIDC, SSO and LookupKey methods; serializer property names still pending.
+- DPoP private key lifecycle: AndroidKeyStore EC P-256; `gax.d/f/e` create/load/delete; `py2.b/c/a` load-or-create/load-only/delete; `ci8` account alias association/cleanup; `nve1/jy2/oy2` signer; `jan1.n` converts DER ECDSA to raw 64-byte ES256 R||S.
+- Refresh revoke: `POST https://auth.openai.com/oauth/revoke`, JSON `{clientId,token}`, `aic1/yhc1`; `nf8` persists logout and pending refresh-token revocations, dispatching through `de` to `p68.h`.
+- Correction: `p68.c` is workspace-token switching, not revoke. `yhc1` is the serializer for the revoke request DTO `aic1`.
+- Official token store uses app-private SharedPreferences mode 0 (`bg8/zf8`) with no encryption wrapper at that layer; DSH must use encrypted storage.
+- DSH package ID is `io.github.ccch1mneyyy.dsh_app`. Official first-party auth conditionally derives `app_hash` from actual package/signing identity; no impersonation. Server-side validation remains unknown.
+
+**Still open:** `mte1`/first-party response serializers, `thk0` state, DPoP `oby0/rby0`, main conversation sentinel source/SSE parser, `wham/usage` nested quota serializers and model catalog. `/backend-api/sentinel/chat-requirements` is internal-only evidence, not a public route.
