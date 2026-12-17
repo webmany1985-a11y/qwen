@@ -1,0 +1,28 @@
+# ChatGPT integration continuation — 2026-12-17T19:31Z
+
+## Recovery and integrity checks
+- Re-read the canonical integration decision, active task, approved provider roadmap, unified multi-provider decision, gap matrix, provider progress and latest session-ledger tail.
+- Primary repository: `webmany1985-a11y/qwen`; working branch confirmed present: `dsh-go-russian-integration`.
+- GitHub compare from source checkpoint `c5540fa4c9ed07911be6707217d38888d3383ec9` to branch ref reports status `ahead`, `394` commits ahead, `0` behind. The compare result did not expose the current head SHA in its normalized payload; do not invent one. Listed changed paths are project documentation/session logs/progress, but the compare summary is not a replacement for a complete source-tree cleanliness check.
+- GitHub repository content fetch for source paths under `webmany1985-a11y/qwen` returned 404 for `app/assets/engine/auth/bridge.mjs`, `app/assets/engine/auth/siwc/provider.mjs`, `app/lib/state/provider_keys.dart`, and `app/lib/secrets/secure_storage.dart`. These paths belong to the pinned upstream source repository, not the documentation/patch repository. No code change was attempted.
+
+## Current evidence workflow
+- Evidence repository: `webmany1985-a11y/telefon-kanal`.
+- OAuth/DPoP targeted audit run `50137938608`, job `154602405863`, helper workflow commit `e034cc0064b35b6e405bafdfe9fd3502c8793c07`.
+- Latest poll: job remains `in_progress`; steps 1–5 (checkout, APK reconstruction/hash/ZIP verification, Java 17 and pinned JADX 1.5.7 verification) succeeded; step 6 (single-class targeted JADX export for the 16 remaining auth/quota classes) remains in progress; callgraph, redaction and artifact upload are pending. No artifact is available yet. Do not start a duplicate overlapping export.
+- Attempt to retrieve live job logs returned HTTP 404 Azure `BlobNotFound` at 2026-12-17T19:31:34Z. This is a log-storage retrieval failure, not a workflow failure. Job-step status polling remains available and succeeded.
+
+## Pinned DSH source seam / credential storage audit
+- Inspected pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+- `app/assets/engine/auth/bridge.mjs` blob `8ff4aeb7b099fbb2f06d222e95cdbf662a438163`: current appAuth subscription map identifies ChatGPT as `openai-codex`; grant records are read through Host `ctx.credentials` under `llm-pi-ai/openai-codex`. The bridge's usage path uses `https://chatgpt.com/backend-api/wham/usage`, not the Android consumer host. This is Codex subscription wiring and must not be relabeled or reused as the consumer ChatGPT route.
+- `app/assets/engine/auth/siwc/provider.mjs` blob `4bfc70c5177e73ac5b9246bb12463404b5d6f712`: historical SIWC adapter demonstrates the Host `LlmAdapter` seam and SSE-to-event mapping, but it targets `https://api.openai.com/v1` Responses API and SIWC OAuth; this is reference-only and remains excluded as an active ChatGPT solution.
+- `app/lib/state/provider_keys.dart` blob `887d5b73aecbc08d6c900e3f3a658d34a2cbf2ae`: `provider_key_<id>` vault is explicitly a backup/recovery copy for custom-provider API keys; it is not the Host generic OAuth grant store.
+- `app/lib/secrets/secure_storage.dart` blob `54cbd7ec474927e47fbfee84c26058f98de97c9c`: Flutter secure storage is used for Android; the custom HUKS method channel is OHOS-only.
+- `app/lib/remote/secret_store.dart` blob `94672e6e634e28564e869b396186ea8681a2b362`: existing `SecureSecretStore` wraps `AppSecureStorage` and namespaces keys under `remote.*`. It is currently used for remote-access secrets, not ChatGPT grants. The lower-level `packages/dsh_remote` `SecretStore` contract explicitly requires atomic per-key writes for rotating credentials; this is a possible design reference, not evidence that the ChatGPT adapter already uses it.
+- `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/SiwcStoreBridge.kt` blob `f08ef37ae536e481248d8c3b302acd6a4afccf28`: SIWC-specific AndroidKeyStore AES-GCM vault and same-UID local-socket bridge exist, but are scoped to `openai-siwc`; do not reuse the SIWC grant format or alias for consumer ChatGPT. A separate provider-specific native credential/DPoP boundary remains to be designed and tested.
+- `packages/dsh_remote/lib/src/account/secret_store.dart` blob `de6df117745ffdd2add0991616cb6c898829dfb2`: generic pluggable secret-store interface supports read/write/delete and documents atomic per-key writes; this interface alone does not provide a JS Host adapter or prove end-to-end account lifecycle integration.
+
+## Conclusions and next action
+- Confirmed: existing ChatGPT-labelled appAuth path is Codex, SIWC is a separate excluded route, custom-provider API-key vault is not OAuth storage, and a general Android Keystore-backed secret abstraction exists in app code but is not yet wired to a ChatGPT consumer adapter.
+- Not yet established: the current DSH build's exact runtime source pin/patch set, whether a provider-specific secure store can be exposed safely to the JS Host, complete DPoP signer bridge design, or any consumer account login/inference behavior.
+- Next: continue polling run `50137938608`; when complete, verify the artifact ZIP digest, pinned APK SHA-256, DEX inventory, all source-index hashes, redaction self-test and independent secret scan before interpreting `iy2`, refresh serializers and callgraph. Then close only the remaining static gaps and produce a concrete ChatGPT adapter/storage gap design. No DSH implementation, tests, build, runtime, device, app, account, network, region, timezone, VPN or settings were changed; no live ChatGPT login/inference was performed.
