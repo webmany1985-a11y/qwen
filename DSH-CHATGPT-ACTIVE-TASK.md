@@ -1693,3 +1693,13 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - The prepare endpoint is separate from main generation `POST /backend-api/f/conversation`. Conduit state is not OAuth access/refresh state and is not DPoP.
 - New evidence workflow in `webmany1985-a11y/telefon-kanal`: file `.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml`; commits `4b5e8b11135b3d185cc82d3ca5b12f52bf223d6b` and `e24a52ba56f9a1e1c9005ca14d079993012462bb`. Run `50092613515` / job `154442562345` has passed APK verification, DEX inventory, Python and Androguard setup; xref analysis is still in progress. Duplicate run `50092689063` is pending; do not repeat analysis.
 - Next exact step: validate the DEX xrefs for `kow0.Q/M` and `lau.p/e/j/l/m/k/q` to identify the actual prepare trigger and its order relative to main submission. Then proceed to the separate account OAuth/DPoP token chain. No DSH implementation/build/runtime, device/account/settings, or live ChatGPT requests changed.
+
+
+## 2026-12-17 — Conduit prepare caller audit correction
+
+- Recovered the last 15:46Z checkpoint and verified branch HEAD `532dacd119c93f06c9c79143f212e67c3e20d726`; comparison from source checkpoint `c5540fa4c9ed07911be6707217d38888d3383ec9` remains documentation-only (21 commits, 0 behind, 13 paths).
+- Original DEX xref workflow run `50092613515` / job `154442562345` completed successfully but artifact `17137726739` contained `TARGET_METHOD_NOT_FOUND` for every requested target. APK SHA-256 matched the pinned original and all 11 DEX files were present; this is a false-negative audit output, not proof the methods have no callers.
+- Inspected workflow source and found it matched JADX's `Ldefpackage/...` names as exact Androguard descriptors. The descriptor mismatch is the leading cause; exact DEX class descriptors remain to be confirmed by corrected run.
+- Fixed evidence workflow `.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml` in `webmany1985-a11y/telefon-kanal`, commit `ce0f757deaf56f130ba677ef511e0bac3c832208`. It now matches by the final simple class descriptor segment, independent of package prefix.
+- Corrected workflow run `50113335284` / job `154515840377` was in progress at the last poll (checkout step). Next: poll run `50113335284`, validate APK hash/DEX inventory and artifact, then inspect xrefs. Do not treat the first run's empty xrefs as evidence.
+- No DSH implementation, tests, build, runtime, device, account, app, network, region, timezone, VPN or settings were changed. No live ChatGPT login/inference was performed.
