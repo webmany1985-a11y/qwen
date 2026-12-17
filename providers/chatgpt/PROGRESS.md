@@ -2049,3 +2049,12 @@ Evidence: `docs/session-log/2026-12-17-chatgpt-oauth-dpop-followup-1940Z.md`.
 - `p68.i` allows Date-skew correction retry for HTTP 400 invalid_grant if skew exceeds 30s server-ahead or 300s client-ahead. This is a retry condition, not proof of root cause for any observed invalid_grant.
 - `z5j1` loads a DPoP signing key and maps failures to SigningKeyUnavailable; persistence, account binding, rotation and deletion remain open.
 - `p68.c`/ `zp` and `yhc1` require direct inspection before classifying a route as revoke/logout. No DSH implementation changes.
+
+
+## 2026-12-17 — DPoP key-provider and revoke callgraph
+
+- `py2.b` → `gax.d/f/e` → `jan1.u` → `oy2` maps key load/generate/delete/self-check and proof-provider construction.
+- `py2.a` deletes a key alias via `gax.e`; `ci8.g(Set)` calls it for account-related identifiers. Exact logout/account-removal trigger and alias semantics still need source.
+- `oy2.a` → `jy2.a` → `l171.b` signs/builds DPoP; `oy2.c` → `jan1.r` builds public JWK.
+- `p68.c(zp,...)` called by `com.openai.feature.auth.impl.b.a`; `zp` constructed by `com.openai.feature.auth.impl.a.G(ob8)`. Revoke/logout is a candidate only; endpoint and method not yet proven. `yhc1` serializes `aic1`, not proven `zp`.
+- 22-class follow-up workflow is prepared but not executed; no workflow-dispatch tool is exposed. No DSH source changes.
