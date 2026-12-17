@@ -46,3 +46,37 @@ The DSH branch had no new workflow runs/status checks associated with HEAD `16ef
 5. Do not begin live login/generation or change DSH runtime until the source gaps and approved secure grant-storage design are closed.
 
 **Status:** Run #44 evidence is validated. Run #45 is in progress. No DSH provider code has been implemented or changed; no live ChatGPT account request or inference was performed.
+
+
+## Run #45 completed — 2026-12-17T13:52:51Z; Run #46 started
+
+### Run #45 artifact validation
+
+- Workflow run `50067663497`, job `154354549809`, conclusion SUCCESS. Artifact `17124087417`, name `chatgpt-focused-fallback-2c6fdb31148ed1558ef5529c16370b787e40ba23`.
+- Downloaded ZIP SHA-256 `a3db5ea97142aa0ee537e596feea4ef40bdd89f82629ca9f4a714644b037e75f`, exactly matches GitHub artifact digest. ZIP integrity test passed.
+- Original APK expected/actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 11 DEX files present.
+- All 8/8 source-index hashes independently matched. All 8 targeted fallback decompilations exited 0. Independent scan across Java/text/log output found zero JWT-like, Bearer-value, OpenAI-key-like or access/refresh-token assignment matches.
+
+### New source findings
+
+- Fallback decompilation restored `u4t.Y0` as source rather than the auto-mode stub. The method processes the submitted message/history and calls `Z0`; `Z0` constructs the request/stream path via `H0` and `I0`.
+- `e3t` variant 0 is a real coroutine entrypoint: it receives a `cpm0` message and `u4t` coordinator, obtains the context from `gw91`, and calls `u4t.Y0`. It passes `gw91.e` message/context list, `dn11.e`, and the selected `hc90/ygl0/l641` values. `u4t.b` delegates to `Y0`; `v2t` is the generated continuation and simply resumes `Y0`, not a separate network route.
+- `ik11` is the serializer for `kk11`. Its exact JSON properties are `accountId`, `conversationId`, `deviceId`, `parentMessageId`.
+- Reopened Run #41 `dgt` source: `dgt.a` serializes `kk11`, base64-encodes the JSON and passes that value to the Play Integrity Standard API provider `tyu0.a`; the result is wrapped as the integrity token. `dgt.c` handles cache validation/refresh. This confirms the client-side Play Integrity request-hash inputs; it does not prove backend enforcement or enrollment acceptance.
+- Fallback `f5n0` confirms it consumes the pending Conduit state from `lau.l`, validates/consumes the reservation, extracts the Conduit token, updates the `fxu` request object, and constructs `rav` for the existing conversation send path `vav.b`. It does not mint the Conduit token. Keep `X-Sentinel-Payload` (Play Integrity token) distinct from `x-conduit-token`.
+- `ldc1` remains a monotonic time provider, not a network service. The actual Conduit prepare endpoint is still unconfirmed. DEX still points to `vav.e` / `kav` / `z9v`, with response processing in `mnw0` calling `lau.a`; inspect implementation before asserting URL/method/body/response.
+
+### Run #46 — focused Conduit boundary export
+
+- Updated the read-only evidence workflow in `webmany1985-a11y/telefon-kanal`; commit `a96803419b01811fef907dde24e44c894acca30b`.
+- Run `50069310758`, job `154360303154`, workflow name `ChatGPT APK Conduit prepare boundary (read-only)`. At checkpoint, checkout is in progress; APK verification/JADX setup/export/artifact upload are pending. No artifact yet.
+- Targets are only new classes: `vav`, `mnw0`, `zbt`, `m1t`, `dxu`, `zom0`, `pdd0`, `txu`, `b0x0`, `w9u`. Existing `kav/z9v` evidence comes from Run #37; do not re-export it.
+
+### DSH repository state
+
+- DSH branch HEAD before this checkpoint: `f8e6eb83bfee2a08b3720799cf3992a7f39b2817`. This interval changes documentation/progress only. No DSH provider source, tests, build, runtime, device, app, account or settings were changed.
+- No live ChatGPT account request or inference was performed.
+
+### Next exact step
+
+Poll Run #46 to completion. Validate its artifact digest, ZIP, APK hash, 10/10 source-index hashes and redaction. Inspect `vav.e` implementation, `mnw0` response handling, `zbt`, `m1t`, and `dxu/zom0` serializer schemas. Only then decide whether the Conduit prepare endpoint and consumer request body are fully mapped or require one additional targeted DEX/source pass.
