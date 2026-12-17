@@ -1719,3 +1719,13 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - Usage DTO soe1 fields mapped. Credits = unlimited/balance; upsell metadata fields mapped. Rate-window nested serializer and Free plan attribution remain open; no plan_type in soe1.
 - Model picker aqf0/y3u/e3u uses model config + tbh plan type + selected model. d2o0 instruments ModelsRepository/fetchModelData and models data key; service endpoint and model serializers remain open.
 - Detailed record: docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md.
+
+
+## 2026-12-17 — Native auth entry route and WebLogin distinction
+
+- Confirmed default email/OTP request is GET `/api/accounts/authorize` (`vn8`).
+- POST `/api/accounts/authorize/native` (`un8`, `mte1`) is used after `rg8.SocialTokenExchange` for Google login, not default email login.
+- POST `/api/first_party_authorize/next` advances the `rg8/gg8` step machine.
+- `tn8` carries polymorphic `ug8`, PKCE verifier/nonce-like values and optional `eaz`; final token/code mapping and `ug8` registry remain open.
+- `vdp0/p68/o7j1/pf91/z5j1` is a separate WebLogin token exchange branch, not yet linked to `gcp0`; do not use as primary or fallback.
+- Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
