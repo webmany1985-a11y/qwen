@@ -1720,3 +1720,17 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Read-only helper workflow commit e034cc0064b35b6e405bafdfe9fd3502c8793c07; run 50137938608 / job 154602405863 is in progress at checkout.
 - Focused export targets include the missing DPoP proof coroutine iy2, clock helper gy2, signer/result wrappers and refresh/network request serializers.
 - No DSH provider implementation, live account activity, phone or settings changed. Poll this run and inspect the artifact before making further claims.
+
+
+## Latest OAuth/DPoP checkpoint — 2026-12-17
+
+Full evidence and independent validation: `docs/session-log/2026-12-17-chatgpt-oauth-dpop-followup-1940Z.md`.
+
+- Run #25 `50137938608` / job `154602405863` SUCCESS; artifact `17154789520`, SHA-256 `89577fceaf080925cb9934a6482aa270fbf6058e0560296730897d13cd53ffc1`. ZIP integrity, pinned APK SHA-256, 11-DEX inventory and all 16/16 source-index hashes passed.
+- Redaction self-test PASS 6/6; 40 text files redacted; independent JWT/Bearer/OpenAI-key/PEM scan 0 hits. Callgraph exit 0.
+- `iy2` is the DPoP signing coroutine; `p171` carries KeyPair + signing bytes + context; `jan1.n` signs. `l171` forms the compact signed value. `qby0` defaults to `typ=dpop+jwt`, `alg=ES256`; payload serializer `rby0` and header serializer `oby0` still need direct export.
+- `zvz0`/`xvz0` definitively serialize refresh request fields `clientId`, `refreshToken`, optional/default `grantType=refresh_token`; `p68.g` sends to `https://auth.openai.com/oauth/token`.
+- Correction: `p68.i` explicitly permits a 400 `invalid_grant` response to enter the DPoP Date-skew correction retry if skew exceeds 30s server-ahead / 300s client-ahead. This does not prove a specific invalid_grant was clock-caused, but previous categorical exclusion was too strong.
+- `z5j1` confirms DPoP key-provider acquisition and `SigningKeyUnavailable` error mapping; it does not close key persistence/deletion/logout lifecycle.
+- Next: export/inspect `py2`, `gax`, `oy2`, `jan1`, `jy2`, `k68`, `oby0`, `rby0`, `yhc1`, `sn8`, `hg81`, `zp`, `ob8`, `vnw`. Follow-up workflow definition is prepared but not run; no dispatch action is available in the connected GitHub tools.
+- DSH source remains unchanged; no build/runtime/device/account changes or live ChatGPT requests.
