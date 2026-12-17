@@ -1612,3 +1612,14 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - The prepare endpoint is separate from main generation `POST /backend-api/f/conversation`. Conduit state is not OAuth access/refresh state and is not DPoP.
 - New evidence workflow in `webmany1985-a11y/telefon-kanal`: file `.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml`; commits `4b5e8b11135b3d185cc82d3ca5b12f52bf223d6b` and `e24a52ba56f9a1e1c9005ca14d079993012462bb`. Run `50092613515` / job `154442562345` has passed APK verification, DEX inventory, Python and Androguard setup; xref analysis is still in progress. Duplicate run `50092689063` is pending; do not repeat analysis.
 - Next exact step: validate the DEX xrefs for `kow0.Q/M` and `lau.p/e/j/l/m/k/q` to identify the actual prepare trigger and its order relative to main submission. Then proceed to the separate account OAuth/DPoP token chain. No DSH implementation/build/runtime, device/account/settings, or live ChatGPT requests changed.
+
+
+## 2026-12-17 — OAuth/DPoP refresh evidence update
+
+Run #25 `50137938608`, artifact `17154789520`, SHA-256 `89577fceaf080925cb9934a6482aa270fbf6058e0560296730897d13cd53ffc1`: ZIP/APK/DEX/source-index checks passed; 16/16 hashes match; redaction self-test 6/6; independent secret scan 0 hits; callgraph exit 0.
+
+**Confirmed:** DPoP signing coroutine `iy2`; signer `jan1.n`; keypair/signing input wrapper `p171`; compact signed-value construction `l171`; header defaults `qby0.typ=dpop+jwt`, `qby0.alg=ES256`; refresh request model/serializer `zvz0`/`xvz0`; refresh POST to `https://auth.openai.com/oauth/token`; bounded HTTP-Date correction in `p68.i`; DPoP key-load error mapping in `z5j1`.
+
+**Correction:** HTTP 400 `invalid_grant` is not categorically excluded from the Date-skew retry: if Date skew crosses the threshold, the code can retry after adjusting DPoP clock offset. This remains a retry rule, not evidence that a specific invalid_grant was caused by clock skew.
+
+**Open:** `oby0`/`rby0` serializer property names; `py2`/`gax`/`oy2` key lifecycle; `yhc1`/ `zp` revoke semantics; auth-code and token-response serializers; refresh-token rotation/concurrency; account middleware and live entitlement/runtime tests. No DSH source changes.
