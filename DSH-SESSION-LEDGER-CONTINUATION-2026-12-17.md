@@ -1154,3 +1154,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-17T21:30Z | Run #27 evidence verified and auth/quota/model mapped | Artifact 17165421824 SHA-256 7a4a2bd53b2d1cf120d55ee31a9aa7c14df33be95c6ec8be4f300e3ec63c622a; 33/33 source hashes, graph 306,823/1,075,859, redaction 6/6, secret scan 0; only regex validation failed. GET authorize default email/OTP; POST authorize/native Google social; POST first_party_authorize/next step machine. Usage schema mapped, Free attribution unknown; model picker service endpoint still open. Details: docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md. |
+
+
+| 2026-12-17T21:38Z | Host login state machine and secure prompt requirement | SubscriptionBackend/LoginSession is reusable. LoginStep lacks secret flag; prompt TextField unmasked and paste-enabled. Add secret metadata, obscureText and copy/paste suppression before password entry. Consumer must be separate wire ID openai-chatgpt-consumer; existing chatgpt=Codex, chatgptOfficial=SIWC. Details: docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md. |
