@@ -1922,3 +1922,16 @@ Exact source paths are `packages/dsh_client/lib/src/subscriptions_api.dart`, `ap
 - LoginStep currently has no secret flag and the prompt TextField is unmasked with a paste button. Before accepting any password prompt, add a secret property to the wire model and UI (obscureText, no copy/selection, no paste) with tests. OTP prompts can still support paste.
 - SubscriptionUsage contract is status + windows(id,usedPercent,resetAt,windowSeconds) + plan/reason. Map verified quota only; consumer Free must not depend on SIWC planEnabled.
 - Detailed record: `docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md`.
+
+
+---
+
+## Native auth route classification correction
+
+The default email/OTP flow uses `vn8` = GET `/api/accounts/authorize`. The `un8` = POST `/api/accounts/authorize/native` request is constructed only after `rg8.SocialTokenExchange` for Google login. Both flow through the same `gcp0` native login client; step transitions are POST `/api/first_party_authorize/next`.
+
+The native response wrapper `tn8` contains polymorphic `ug8`, PKCE-verifier/nonce-like values and optional `eaz`; final token/code response mapping and the `ug8` subtype registry remain open.
+
+Do not conflate the separate `vdp0/p68/o7j1/pf91/z5j1` WebLogin token-exchange branch with the approved `gcp0` native flow. No callsite currently proves they are the same path; browser/WebLogin fallback remains inactive.
+
+Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
