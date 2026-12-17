@@ -1086,3 +1086,10 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Fixed by materializing the generator with `dex_pairs = list(apk.get_all_dex())` in commit `76a12f3aebb49d4678db1f4b3145760f1250c6fe`; rerun `50016289467` queued at last poll. Direct scanner remains read-only and will not alter the APK.
 - Expanded JADX run `50015718094` remains in progress at export step 6; job log retrieval for job `154176248656` returned exact HTTP 404 `BlobNotFound`. Status/artifact polling remains available; no export result yet.
 - Corrected xref workflow run `50006290243` remains in progress at step 6 in the last status response. Do not treat either earlier xref run's zero-target report as absence of callers.
+
+
+### 2026-12-17 — Direct DEX scan result is inconclusive; descriptor debug rerun
+
+- Direct DEX scanner run `50016289467`, job `154178138432`, completed SUCCESS after the generator fix. Artifact `17098066894`, GitHub digest SHA-256 `a1af2ac6b1aaa7c0c72d7eed96b4594298bb8f0663356ae6f6b311f40d31705f`; downloaded ZIP SHA-256 matched and `unzip -t` passed. APK base hash matched and all 11 DEX files were enumerated. However, the report showed no `TARGET_DEF` rows and zero callsites for both `Ldefpackage/vav;->e` and `->b`. Because JADX source proves the methods exist, this is an unresolved Androguard direct-DEX descriptor/instruction lookup issue, not proof of no callers. Do not rely on the zero-callsite result.
+- Added debug output for per-DEX class counts/sample descriptors, any class name containing `vav`, and instruction output/operands mentioning `vav` in workflow commit `8572e251b6eb6c80139b2c92a88bdab557cc70c6`. Debug run `50016812407` was in progress at the raw DEX scan step 6 at last poll; no artifact yet.
+- Expanded JADX target run `50015718094` still in progress at export step 6; no artifact. Corrected Androguard xref run `50006290243` still in progress at analysis step 6; no artifact. These slow jobs remain under polling; the direct debug scan is the next quickest evidence path.
