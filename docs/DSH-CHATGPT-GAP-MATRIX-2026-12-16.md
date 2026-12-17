@@ -1736,3 +1736,16 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - 13/33 JADX auto_exit=3 remain partial; fallback priority: np,qoe1,bne1,lle1,aqf0,y3u,d2o0.
 - Patch 0119 failed once due missing Russian promptTitle context; follow-up commit d86498868a952021c5d9baaff442ddd0c528b775 fixed context. Current runtime-only run 50166007221 applied all 119 patches; Kotlin compilation in progress; tests/runtime smoke pending; no APK packaging.
 - Details: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
+
+## 2026-12-18 — execution and delivery status correction
+
+| Area | Current status | Evidence / next step |
+|---|---|---|
+| Secret login prompt UI | Applied as patch 0119; tests not yet run | Run #1538 stopped before test steps; verify in run #1539. Not a consumer provider implementation. |
+| DSH runtime-only CI | Run #1538 failed before Kotlin compilation due HTTP 502 from Aliyun Google Maven while resolving Gson 2.13.2; 38 similar dependency failures | Central-first mirrors + bounded network retry committed as c65f8c7; verify run #1539. |
+| Official ChatGPT DEX export | Run #27 artifact verified, graph usable; 13 classes had partial auto output | Evidence run #9 applies fallback on every nonzero exit and targets 38 classes; include `vdi1` next if still open. |
+| Consumer adapter/storage | Not implemented | Continue static closure, then implement distinct provider and separate encrypted AndroidKeyStore bridge. |
+| DSH APK | Not built with consumer provider | `[runtime-only]` skips APK packaging. Full APK only after adapter/tests pass. |
+| App substitution | Unresolved product/technical mechanism | DSH package `io.github.ccch1mneyyy.dsh_app` differs from ChatGPT `com.openai.chatgpt`; do not infer package/signature/data migration. |
+
+Full record: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
