@@ -910,3 +910,9 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Audited pinned DSH source `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`: existing custom `llm-pi-ai` routes are API-compatible OpenAI/Anthropic routes; existing `appAuth` ChatGPT route is `openai-codex` SIWC; provider-key vault is for custom API keys and is not the generic OAuth grant store. No ChatGPT consumer adapter exists in this seam. Previously verified Host generic OAuth grant file remains plaintext at `$DSH_HOME/.credentials.yaml`; secure storage is a prerequisite before any refresh-token persistence.
 - Evidence repo workflow default target list updated in `.github/workflows/chatgpt-apk-targeted-analysis.yml` by commit `340029bb685068ab1455e239d72c85831744b870`; workflow run #44 `50058962564`, job `154324434103`, was `in_progress` at checkout. Targets include `u4t`, `kk11`, `ldc1`, Conduit state/DTO classes, `fxu`, `cpm0`, `qft`, `dn11`.
 - No DSH source/build/runtime or device/account/app/settings/network/region/time/VPN changes. No live ChatGPT login/generation. Next: poll #44, validate artifact and source hashes, then trace `u4t.Y0` and inspect the `ldc1` service/DTO boundary.
+
+### 2026-12-17T13:05Z — run #44 remains in JADX export; in-progress log endpoint unavailable
+
+- Re-polled evidence workflow run `50058962564`, job `154324434103`: still `in_progress` at step 6 (targeted JADX export); steps 1–5 passed; DEX callgraph, redaction and artifact upload remain pending. Artifacts endpoint returned an empty list.
+- Attempted to retrieve the live job log via `fetch_workflow_job_logs`; exact result: HTTP 404 Azure `BlobNotFound` (“The specified blob does not exist”). This is a log-availability failure while the job is active, not evidence that the workflow failed. Do not retry the unchanged log endpoint repeatedly; continue polling job/artifact status.
+- No source or device changes.
