@@ -91,3 +91,23 @@ Create a new, isolated consumer store boundary:
 7. Connected GitHub tools expose no workflow-dispatch action, so the 31-class follow-up workflow is prepared but not executed.
 
 No source implementation is claimed by this document. It is the technical boundary for the next implementation stage once the missing protocol and identity conditions are verified.
+
+
+## 7. Delivery through the qwen patch pipeline
+
+The implementation target is the ordered patch series in `webmany1985-a11y/qwen/dsh-go-russian/patches`, not a direct write to the pinned upstream repository. The series currently contains 118 patches and the apply workflow hardcodes the range 0001–0118. A new consumer implementation should be delivered as patch 0119 (or a small ordered set), update the hardcoded range and README count, and run the main workflow with `[runtime-only]` first. That marker runs tests, ARM64 runtime build and auth smoke while skipping NDK/APK packaging.
+
+The workflow always applies the legacy `chatgpt-anon` overlay; it is not the consumer route and must not be used to satisfy the Free-account requirement. Keep Codex, SIWC and the new consumer provider IDs distinct.
+
+## 8. Host integration seams
+
+- `auth/index.mjs` currently registers the `appAuth` service and SIWC adapter. The consumer provider should register a new `LlmAdapter` under `openai-chatgpt-consumer`.
+- `bridge.mjs` currently supports Codex/Claude generic OAuth and SIWC separately. The consumer auth state machine should use native first-party prompts through the subscription begin/poll/answer/cancel/signOut contract, not the generic browser OAuth path.
+- Existing `Subscription` values are `openai-codex`, `openai-siwc` and Claude. Add a distinct consumer wire ID; do not relabel existing routes.
+- Codex usage calls `chatgpt.com/backend-api/wham/usage`; the consumer must use the official Android host `android.chat.openai.com/backend-api/wham/usage` and `OAI-App-Brand: chatgpt`.
+- `AppAuthGuest.kt` copies the engine auth overlay into `/opt/dsh-app/auth`; `RuntimeController.kt` starts a provider-specific local bridge and passes its endpoint to the engine. A consumer store must have its own asset subtree, environment variable, socket secret, AES-GCM key alias and credential file. Never reuse SIWC storage.
+- The current pubspec asset manifest explicitly lists the auth root and SIWC subdirectory; add the consumer asset directory when implementation starts.
+
+## 9. Native consumer storage boundary
+
+The native bridge should expose only narrow operations: load/save/delete one encrypted account grant, create/load public DPoP JWK, sign a DPoP input, delete an account key, and persist/read/complete pending revocations. It must keep private EC key material inside AndroidKeyStore, use a per-account alias, authenticate the local socket with same-UID plus HMAC, and atomically replace the complete grant record on refresh rotation. No token or proof secret may be logged or sent back to JS except the signed proof and public JWK.
