@@ -1160,3 +1160,5 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-17T21:45Z | Native auth entry routes classified | GET /api/accounts/authorize is default email/OTP; POST /api/accounts/authorize/native is Google SocialTokenExchange; POST /api/first_party_authorize/next advances steps. tn8/ug8 final token mapping open. vdp0/p68/o7j1/pf91/z5j1 is separate WebLogin branch, not proven part of gcp0. Details: docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md. |
+
+| 2026-12-17T22:00Z | Corrected Run #27 evidence and patch 0119 status | Run 50155596550 success; artifact 17167051275 checksum verified, graph usable. 13/33 classes remain auto_exit=3; fallback priority np,qoe1,bne1,lle1,aqf0,y3u,d2o0. Patch 0119 corrected after context failure; runtime-only run 50166007221 applied all 119 patches and is compiling Kotlin; no APK packaging. Details: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md. |
