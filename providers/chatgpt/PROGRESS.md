@@ -2236,3 +2236,11 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Evidence run #10 `50177063158`, job `154739846752`, commit `40b0862a91cf6d09eb48e4d6f6db0fa1018b1256`: setup, checkout, original APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 setup passed. Targeted class export step 6 remains IN_PROGRESS; callgraph, redaction and upload pending; no artifact is available yet.
 - Job log retrieval returned Azure BlobNotFound HTTP 404 twice. This is a log-download failure, not evidence that the workflow failed. The workflow's 24 target list includes auth challenge serialization, Sentinel/Conduit, DPoP and conversation transport classes; each JADX target is isolated so a single failure should not abort the remaining targets.
 - Next: poll until terminal; verify the artifact digest, ZIP integrity, target source hashes, per-class auto/fallback statuses, callgraph and redaction; then close only evidence gaps that remain. No DSH source, APK, device, account, or settings changes.
+
+
+## 2026-12-18 — Recovered owner intent for Android app substitution
+
+- Previous user conversations explicitly specify repackaging the original OpenAI ChatGPT APK and assigning it DSH's package ID; the user rejected a separate DSH app with its own package identity. The desired product is DSH replacing the official ChatGPT Android app as the familiar entry point, retaining the real account/plan/models and transferring history/attachments/settings as far as possible.
+- Current DSH package ID in project source/docs: `io.github.ccch1mneyyy.dsh_app`; official package: `com.openai.chatgpt`.
+- The previous discussion does not establish a working signing/proof-of-rotation strategy, installer/update mechanism, or exact data migration behavior. Recovered owner intent is not proof that a repackaged build will pass OAuth app_hash, Play Integrity or backend trust checks. No package/signature/device changes were made.
+- Next: statically inventory package-bound manifest/resources/native libraries and exact cryptographic identity/attestation dependencies, then document mechanical repackaging versus backend trust and Android update/data migration requirements.
