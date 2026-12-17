@@ -5283,3 +5283,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-17T21:38Z | Confirmed reusable Host login state machine and password prompt gap | Exact paths subscriptions_api.dart, app/lib/state/subscriptions_state.dart, app/lib/ui/providers/subscription_sheet.dart. Existing SubscriptionBackend/LoginSession supports begin/poll/answer/cancel/signOut and is reusable. LoginStep lacks secret flag; prompt TextField is unmasked and paste-enabled. Add secret metadata and mask/no-copy/no-paste before password collection. New consumer wire ID openai-chatgpt-consumer; current chatgpt=Codex and chatgptOfficial=SIWC. Full record docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md. |
+
+
+| 2026-12-17T21:45Z | Classified native auth route variants and separate WebLogin branch | Default email/OTP uses GET /api/accounts/authorize (vn8); POST /api/accounts/authorize/native (un8/mte1) only after Google SocialTokenExchange; POST /api/first_party_authorize/next handles steps. tn8 carries polymorphic ug8, verifier/nonce-like strings and eaz challenge; final token mapping open. vdp0/p68/o7j1/pf91/z5j1 is separate WebLogin branch, not proven linked to gcp0; do not use. Details docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md. |
