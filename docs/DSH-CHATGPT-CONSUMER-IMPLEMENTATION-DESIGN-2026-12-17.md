@@ -111,3 +111,14 @@ The workflow always applies the legacy `chatgpt-anon` overlay; it is not the con
 ## 9. Native consumer storage boundary
 
 The native bridge should expose only narrow operations: load/save/delete one encrypted account grant, create/load public DPoP JWK, sign a DPoP input, delete an account key, and persist/read/complete pending revocations. It must keep private EC key material inside AndroidKeyStore, use a per-account alias, authenticate the local socket with same-UID plus HMAC, and atomically replace the complete grant record on refresh rotation. No token or proof secret may be logged or sent back to JS except the signed proof and public JWK.
+
+
+## 10. Subscription UI and login prompt safety
+
+The existing Subscription enum maps ChatGPT to Codex (openai-codex) and “ChatGPT Official” to SIWC (openai-siwc). Add a separate openai-chatgpt-consumer route; do not relabel either existing provider. SubscriptionStatus.planEnabled is SIWC entitlement metadata and must not block a consumer Free account. The existing SubscriptionBackend begin/poll/answer/cancel/signOut contract can carry native first-party prompt states.
+
+Current LoginStep has no secret-input flag, and SubscriptionSheet._PromptBody uses an ordinary unmasked TextField. Do not collect a password through this UI. Prefer email OTP for the first native login path. If password support is required, add a secret flag end-to-end, obscure the TextField, disable clipboard/paste for secret prompts, and add API/widget tests. Passkey, Google, SSO and external identity steps remain separate work.
+
+The current Codex usage bridge calls the web chatgpt.com/backend-api/wham/usage endpoint. Consumer usage must call the Android android.chat.openai.com/backend-api/wham/usage endpoint and map the verified soe1 response into SubscriptionUsageWindow only after nested serializers are exported.
+
+The existing siwc-provider.test.mjs is a useful test-harness pattern (mock llm registration, fake fetch, SSE, abort, tools, images and catalog failures), but its Responses API protocol must not be copied.
