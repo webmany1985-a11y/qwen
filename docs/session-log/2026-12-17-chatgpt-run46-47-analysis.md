@@ -59,3 +59,10 @@ Poll Run #47 `50073002686` / job `154373195880`; independently validate the arti
 ### Scope clarification — pinned Host source vs DSH patch workspace
 
 The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host source commit 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442 in ccch1mneyyy/dsh-go. The active webmany1985-a11y/qwen repository is a DSH patch/workflow workspace and its current tree does not contain those base app source paths. Therefore this is confirmed in the pinned upstream source reference, not yet independently verified in a built APK from the current qwen branch. Reuse requires checking the exact base revision used by the target DSH build and adapting the patch workflow; do not assume the vault is present in every installed/current build.
+
+
+### 2026-12-17T14:19Z — Run #47 decompilation active; live log endpoint unavailable
+
+- Re-polled evidence run 50073002686 / job 154373195880. Checkout, original APK verification, 11-DEX inventory, Java 17 and pinned JADX 1.5.7 setup all completed successfully; targeted fallback decompilation is still in_progress. Redaction and artifact upload are pending.
+- One attempt to retrieve the active job log returned HTTP 404 Azure BlobNotFound: “The specified blob does not exist” at 2026-12-17T14:19:26.5859620Z. This is a log-availability failure, not evidence that the workflow failed. Do not retry the same live-log endpoint while the job remains active; poll run/job/artifact status instead.
+- No DSH source/build/runtime, device, app, account or settings changes. No live ChatGPT account request or inference.
