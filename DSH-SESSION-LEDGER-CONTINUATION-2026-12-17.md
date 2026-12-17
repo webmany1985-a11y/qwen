@@ -566,3 +566,9 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Branch compare `0ae376771e70e4f639b6def4a4a924e58f09b0c6...c49dc1439ea87fe803a6003a3873d417ad85b88e`: ahead=4, behind=0. Exactly those four documentation files changed; each has 12 additions and 0 deletions. No DSH source/build/runtime files changed.
 - Sequential documentation commits: ledger `43b0e3edab0859242646c96695027eb33d2903f8`; gap matrix `1d702bdc1a703124fff0579cd647269e8dc3c7cd`; active task `e7c0f0e256481314f1cfea1ee03c7b8e12f39f84`; APK audit log `c49dc1439ea87fe803a6003a3873d417ad85b88e`.
 - All four files were read back from the working branch and the new entry was present. Current qwen branch HEAD after this sync: `c49dc1439ea87fe803a6003a3873d417ad85b88e`. No CI run was triggered for these documentation-only commits; no DSH source validation is claimed.
+
+
+### 2026-12-17T09:15:49Z — Ledger HEAD correction
+
+- The preceding synchronization entry correctly records the four documentation commits through `c49dc1439ea87fe803a6003a3873d417ad85b88e`, but its “current HEAD after this sync” was superseded by this additional append-only ledger commit. The final qwen branch HEAD is now `0a27cb449c63bcc39a0368570c865d65dbc8594e`.
+- Re-compare from `0ae376771e70e4f639b6def4a4a924e58f09b0c6`: ahead=5, behind=0. Changed paths remain exactly the four documentation files; no source/build/runtime paths changed. The ledger has 20 additions because it contains both the 12-line DEX evidence entry and this synchronization/correction history. No CI or source validation is claimed.
