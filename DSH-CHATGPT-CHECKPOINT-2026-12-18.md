@@ -58,3 +58,13 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 4. Implement the distinct consumer adapter plus encrypted native store and tests as patch 0120+.
 5. Run `[runtime-only]`, then a full APK workflow only after the consumer route is actually integrated and verified.
 
+
+
+## Addendum — runtime CI and evidence audit status (2026-12-17T22:28Z)
+
+- Runtime-only qwen run #1539: `50167389838` / job `154706129329` completed SUCCESS on tested commit `c65f8c7cde43d422b4d210a84b946f7d283dab76`. All 119 patches applied; resources validated; Gradle Kotlin compilation succeeded (`BUILD SUCCESSFUL`, 170 actionable tasks); the configured Node/Flutter regression suites, provider diagnostics, model-switching/capability tests, ARM64 runtime build and host DSH auth smoke passed.
+- Integrated-source artifact `17167244819`, 657,909,498 bytes, SHA-256 `740949bd9649618cac82b64eeb07359389e0fe97280cb46dc42caf418ad6ddc5`.
+- This run was explicitly `[runtime-only]`: APK signing, packaging, APK validation and release upload were skipped. It is not a DSH APK build/device test and does not implement or prove ChatGPT consumer login/inference.
+- Evidence repo run #9 `50165568686` / job `154699728422` remains in progress at targeted single-class JADX step 6 after APK reconstruction/hash/ZIP validation and Java/JADX setup passed. Callgraph, redaction and artifact upload are pending; no artifact exists yet. The workflow has a 60-minute job timeout. Job-log retrieval returned Azure BlobNotFound 404, which is not a workflow failure result. Do not start an overlapping export.
+- Next: poll run #9; verify the uploaded artifact, all targeted source hashes, per-class auto/fallback exits, callgraph, redaction and independent secret scan. Then target only unresolved classes. No DSH provider source/runtime/device/account/settings or live consumer requests changed.
+- Append-only detailed records: `DSH-SESSION-LEDGER.md` and `providers/chatgpt/PROGRESS.md` (entries timestamped 2026-12-17T22:28Z).
