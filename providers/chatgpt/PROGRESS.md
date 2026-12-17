@@ -2204,3 +2204,12 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Patch 0119 initial run 50165450143 failed at subscription_sheet.dart:426 because the promptTitle hunk omitted Russian ссыл/адрес context. Follow-up branch commit d86498868a952021c5d9baaff442ddd0c528b775 corrected the context; current patch blob 206616bc00fb3d14dad7d75369a956130207a44a.
 - Runtime-only run 50166007221 has successfully applied all 119 patches, validated resources, resolved Flutter dependencies and generated L10n. Kotlin source compilation is in progress. APK packaging is skipped; no APK exists from this run. No live anonymous probe markers were used, so network probes are skipped.
 - Full record: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
+
+## 2026-12-18 — Gradle mirror failure isolated; retry run started
+
+- Run #1538 (`50166007221`, job `154701296112`) successfully applied all 119 patches and passed ARB/XML, Flutter dependency and L10n steps. It then failed before Kotlin source compilation: `:app:mergeArm64DebugAssets` could not resolve the runtime classpath because Aliyun Google Maven returned HTTP 502 for Gson 2.13.2; 38 additional dependency failures had the same cause. Later tests/runtime/host smoke were skipped.
+- Workflow commit `c65f8c7cde43d422b4d210a84b946f7d283dab76` reorders Central repositories before Google, adds named Central/Google fallbacks and retries up to three times only on transient network/5xx failures. Run #1539 (`50167389838`, job `154706129329`) is verifying this change; no APK packaging in `[runtime-only]` mode.
+- Evidence workflow run #9 (`50165568686`, job `154699728422`) is running the 38-class targeted export with fallback on any nonzero JADX auto exit. Include `vdi1` in the next export if still missing.
+- Patch 0119 is only the secure prompt UI prerequisite; its tests remain unexecuted because run #1538 stopped at dependency resolution. No consumer adapter/native store exists yet.
+- DSH package ID remains `io.github.ccch1mneyyy.dsh_app`, distinct from `com.openai.chatgpt`; owner-approved substitution mechanism remains unrecovered. No package/signing/device changes.
+- Full record: `docs/session-log/2026-12-18-chatgpt-continuation.md`; checkpoint: `DSH-CHATGPT-CHECKPOINT-2026-12-18.md`.
