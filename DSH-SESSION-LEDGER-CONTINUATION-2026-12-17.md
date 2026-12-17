@@ -1157,3 +1157,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-17T21:38Z | Host login state machine and secure prompt requirement | SubscriptionBackend/LoginSession is reusable. LoginStep lacks secret flag; prompt TextField unmasked and paste-enabled. Add secret metadata, obscureText and copy/paste suppression before password entry. Consumer must be separate wire ID openai-chatgpt-consumer; existing chatgpt=Codex, chatgptOfficial=SIWC. Details: docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md. |
+
+
+| 2026-12-17T21:45Z | Native auth entry routes classified | GET /api/accounts/authorize is default email/OTP; POST /api/accounts/authorize/native is Google SocialTokenExchange; POST /api/first_party_authorize/next advances steps. tn8/ug8 final token mapping open. vdp0/p68/o7j1/pf91/z5j1 is separate WebLogin branch, not proven part of gcp0. Details: docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md. |
