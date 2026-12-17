@@ -1821,3 +1821,12 @@ The current owner-approved route is the independent ChatGPT consumer integration
 - Normal message submission caller is `e3t` variant 0 → `u4t.Y0`; `v2t` is continuation. Play Integrity DTO keys are `accountId`, `conversationId`, `deviceId`, `parentMessageId`; `dgt.a` sends its serialized/base64 form to the Play Integrity Standard API provider.
 - `f5n0` consumes the Conduit token from prepared state; it is not the token-minting operation. `ldc1` is a monotonic clock source. Conduit prepare API remains unconfirmed; Run #46 is targeting `vav/mnw0/m1t/dxu/zom0` and related DTOs.
 - DSH implementation source remains unchanged; consumer adapter, secure grant backend and live account inference are not complete.
+## 2026-12-17 — Run #46 Conduit request path narrowed; Run #47 caller audit active
+
+- Run #46 `50069310758` / job `154360303154` SUCCESS; artifact `17123303631`, SHA-256 `7f2364ee31f4278ee8519ffdf8e82c9a0a84b99115df8c65b440540760a56b06`. ZIP integrity, original public APK hash `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, 11 DEX inventory, 10/10 source-index hashes and all 10 fallback decompilations verified; independent sensitive-pattern scan 0 hits.
+- Source-confirmed route filter: `vav.j` recognizes HTTPS/443 `android.chat.openai.com` requests whose path starts with `/backend-api` or `/backend-anon`; this does not enumerate endpoint paths.
+- Conversation send path: `vav.b` and `zbt` attach `x-conduit-token` to the normal conversation request when a prepared token is supplied; session/trace headers are added separately. `fxu` request serializer (`dxu`) includes `clientPrepareState`, `clientPrepareDispatch`, and `clientPrepareSource`.
+- Prepare-result handling: `mnw0` extracts the returned string and hands it to `lau.a` for token/state tracking. `vav.e` is coroutine orchestration/callback dispatch; it does not by itself identify the Conduit prepare HTTP endpoint. Endpoint URL/method/body/response remain unconfirmed.
+- Read-only caller export #47 was added to `telefon-kanal`: commit `a243e698e68b6c74c3d50e32bc03bcf08f7cf834`, run `50073002686`, job `154373195880`, in progress at checkout; target set includes `kav`, `t651`, `kvu`, `xzb`, `fau`, `rau`, `kow0`, `i8x`, `j5u`, `rnb1`.
+- DSH provider source/runtime remains unchanged; no live account login or generation. Next: validate Run #47 and map the actual request dispatch before any adapter implementation.
+
