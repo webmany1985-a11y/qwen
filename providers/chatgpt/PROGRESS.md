@@ -1939,3 +1939,17 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - Run #57 callback implementation audit commit `29976328cf36777592c7ef47f03c43ecf22bf2e4`; run `50079919024`, job `154397550605`, in progress/checkout. Targets `gav`, `fav`, `e510`, `whu`, `hos`.
 - Strong working model (not yet final): the conversation-send response contains `conduitToken`, which is stored and reused in the next request's `x-conduit-token` header. No separate token-mint endpoint is currently evidenced. Need confirm vav.b's HTTP method, full base URL/path, request/response semantics, and how the first response issues the token.
 - No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
+
+
+## 2026-12-17 — Conversation prepare route path decoded; scheme/method still under verification
+
+- Run #56 `50079711174` / job `154396805086` SUCCESS; artifact `17128283640`, GitHub digest/ZIP SHA-256 `d1655b4f71c329d97a428aab4e7b30091f6bfbbf275f1dba1aa1e528231027e2`; ZIP integrity, APK SHA-256, 5/5 source-index hashes and all 5 fallback exports verified; redaction self-test 6/6; 10 text files redacted; independent secret-pattern scan 0 hits.
+- `wrr.f` is the `MixedAuth` request feature flag, not an HTTP method. `rjc0.b` is a `zic0` method field; `vav.b` sets it to `zic0.c`. Method value remains pending Run #59.
+- `zbt` calls `vjc0.b(rjc0, "f", sf9.g, 7)`. `vjc0.b` appends the `f` path segment; because mask `7` omits the optional scheme override, it leaves the existing request-builder scheme unchanged. `sf9.g` appends path segments `conversation` and `prepare`. Confirmed relative route: `/f/conversation/prepare`.
+- The full base prefix/host is not yet fixed by this callsite. `vav.j` checks requests for host `android.chat.openai.com`, port 443, and base path `/backend-api` or `/backend-anon`; this establishes the accepted base prefixes but not which one the active client selects. Do not yet write a definitive `wss://` URL or assume a WebSocket handshake.
+- Run #57 `50079919024` / job `154397550605` SUCCESS; artifact `17129020971`, GitHub digest/ZIP SHA-256 `9c742115b3243fcfdddb35886b590e51b8614b5ea852ab7ea4311b640ff0b41d`; ZIP integrity, APK SHA-256, 5/5 source-index hashes and all 5 fallback exports verified; redaction self-test 6/6; 14 text files redacted; independent secret-pattern scan 0 hits.
+- Run #57 shows `fav` invokes `vav.b` (the send/prepare route with the `x-conduit-token` header), while `gav` invokes `vav.f` (the separate resume path). This aligns `kvu`'s `isResume`/`resumeTransport` metadata with stream resume, not token issuance.
+- Run #58 WebSocket scheme/base URL audit commit `7c8ce4a192a96ffc0c5d9f3236b013bb44f60ed4`; run `50080685882`, job `154400301514`, in progress at fallback export. Targets `ywd1`, `py61`, `wwd1`, `xwd1`, `rgc0`.
+- Run #59 request method enum audit commit `dddc5b8ca185743cd7eb18e236c597430c93c565`; run `50081004557`, job `154401431633`, in progress at checkout. Target `zic0` to decode `zic0.c`.
+- Current strongest model: request path `/f/conversation/prepare`; request builder sets `x-conduit-token` from stored state; successful response carries JSON field `conduitToken`, which `mnw0` stores for the next send. The path is confirmed, but scheme, HTTP method/upgrade semantics, selected base prefix and exact response event framing remain pending.
+- No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
