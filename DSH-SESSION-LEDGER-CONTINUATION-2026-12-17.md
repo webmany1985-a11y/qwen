@@ -234,3 +234,35 @@ Next: poll Run #30, download and verify its artifact identically, then trace end
 - Run #29 artifact local independent scan details: all 18 source-index hashes match downloaded source bytes; 40/40 files present; zero JWT-like/Bearer-token-like/OpenAI-key-like pattern hits. The source index was generated before redaction; all hashes still match because redaction made no content changes in these exported sources.
 
 Next: poll Run #30 until the export/redaction/upload steps complete. If successful, verify artifact digest, ZIP, APK identity, source-index hashes, redaction and local secret scan; then trace concrete request URLs/methods/DTOs/SSE and cancellation. If Run #30 fails, inspect the precise failed step/logs and target only missing classes in a non-overlapping follow-up.
+
+
+## 2026-12-17T04:10Z — Run #30 still exporting; CPU dispatch map expanded from verified Run #29 source
+
+Run #30 poll:
+- Evidence repo `webmany1985-a11y/telefon-kanal`; run `49973061368`; job `154035794522`; run head `94c9852dae05baea0b2b9ec87500a6d75dca42a8`.
+- Job remains `in_progress`. Steps 1–5 (setup, checkout, original APK reconstruction/hash+ZIP verification, Java 17, pinned JADX 1.5.7) are `success`; step 6 “Export request lambdas, endpoint builders and transport wrappers” remains `in_progress`; redaction and upload are pending. Artifact list is empty while active.
+- Job-log retrieval returned HTTP 404 with Azure `BlobNotFound` at `2026-12-17T04:10:31.3127207Z`. This is a log retrieval/availability error; it does not establish a workflow failure. No duplicate run was launched.
+
+Additional static dispatch mapping from the already verified Run #29 artifact `17051459677`:
+- Re-opened `defpackage/cpu.java` auto-decompilation (the exported CPU class is readable in auto mode). Its public coroutine methods dispatch into the following concrete wrapper/lambda classes; these are method-to-class mappings only, not endpoint claims:
+  - `cpu.a`: `pp(uw)` or feature-flag alternative `iz(hr0)`.
+  - `cpu.b`: `dv(l6)`.
+  - `cpu.c`: `m9v(qao)`, with `abb` request data.
+  - `cpu.d`: `rv(lz8)`; successful result is decoded through `kut`/ `rut`.
+  - `cpu.e`: `uv(de)` or `iz(i33/tde1)`.
+  - `cpu.f`: `ov(p4)`.
+  - `cpu.g`: `s9v(hz6)`.
+  - `cpu.i`: `cav(nor/iut)`.
+  - `cpu.k`/`cpu.l`: `y9v(vdb)` path.
+  - `cpu.m`: `jw(we1)`.
+  - `cpu.n`: `av(h6/dv90)`.
+  - `cpu.o`: `ze1(pz8)`.
+  - `cpu.p`: `dw(dav)`.
+  - `cpu.q`: `dv(hz6/tc00)`.
+  - `cpu.r`: `uv(nav)`.
+  - `cpu.s`: `iz(ee/hde1)`.
+  - `cpu.t`: `ze1(i33/qde1)` or `iz(c20/qde1)`, selected by a feature flag.
+- The mappings are grounded in the Run #29 artifact's `defpackage_cpu/auto/sources/defpackage/cpu.java`; exact URL/path constants, HTTP verbs, serialized bodies and response DTO semantics remain pending Run #30 class exports. Do not infer CRUD semantics from obfuscated method letters alone.
+- No DSH source/runtime/device/account/settings changes; no live ChatGPT authentication, Free entitlement, generation, streaming or quota test.
+
+Next: continue polling Run #30. When it completes, verify the artifact before using these lambda classes to claim endpoint contracts; if it fails, inspect the precise failing step and export only missing classes.
