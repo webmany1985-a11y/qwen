@@ -933,3 +933,8 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Precise correction: secure Android OAuth-grant storage exists, but it is hard-coded to one SIWC grant/file/key alias/endpoint namespace and only mounted for SIWC. No generic provider-scoped ChatGPT consumer grant backend is confirmed. Do not reactivate SIWC as the inference route or persist ChatGPT refresh tokens in plaintext $DSH_HOME/.credentials.yaml.
 - Candidate: generalize the existing native vault/socket design into provider-scoped atomic grant records, with separate namespaces, rotation/logout and lifecycle/readback tests. Design only; no code change or test performed.
 - Run #47 50073002686 / job 154373195880 remained in fallback JADX export at the last poll; continue polling and validate artifact before analysis.
+
+
+### Scope clarification — pinned Host source vs DSH patch workspace
+
+The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host source commit 3b9fbbbb5953ad1afc383ddec16bd63bc02c3442 in ccch1mneyyy/dsh-go. The active webmany1985-a11y/qwen repository is a DSH patch/workflow workspace and its current tree does not contain those base app source paths. Therefore this is confirmed in the pinned upstream source reference, not yet independently verified in a built APK from the current qwen branch. Reuse requires checking the exact base revision used by the target DSH build and adapting the patch workflow; do not assume the vault is present in every installed/current build.
