@@ -1826,3 +1826,18 @@ Detailed record: docs/session-log/2026-12-17-chatgpt-integrity-requesthash-model
 - Apply workflow blob `8b51c235c46663e32d6ace0f1bf8327bcc6c2f50`: `[runtime-only]` applies all patches, runs Flutter/Node regression suites, builds ARM64 Android runtime and runs host DSH auth smoke. It skips NDK, signing, Gradle APK packaging, packaged APK checks, artifact/release and the Android runtime engine-upgrade regression task. This gate does not validate an APK or device.
 - Existing CI includes Codex/SIWC, Anonymous, general diagnostics, cross-provider/model switching and model-capability tests. Patch 0119 must add ChatGPT consumer-specific mock/protocol and native bridge tests; SIWC/Anonymous tests cannot establish consumer Free behavior.
 - Full record: `docs/session-log/2026-12-17-chatgpt-runtime-only-gate-20261217-204257Z.md`.
+
+
+---
+
+## Latest continuation — Run #26 verified / Run #27 expanded — 2026-12-17
+
+Run #26 is no longer in progress. It completed SUCCESS and its artifact was downloaded and independently verified: artifact 17161542784, SHA-256 `d7e9f80e7dbff5c9cb0141e2d795274d6126e07ef8c0426b641fcca8739f37d9`; ZIP integrity, pinned original APK SHA-256, 11 DEX, 31/31 source-index hashes, redaction self-test 6/6 and independent zero-hit secret scan passed. Direct parsing confirms the callgraph contains 306,823 nodes and 1,075,859 edges; the old JADX progress line `0 of 0` is not a valid empty-graph conclusion.
+
+Run #26 confirms DPoP protected header serializer fields typ/alg/jwk (defaults dpop+jwt/ES256), EC/P-256 JWK public coordinates, and proof payload fields htm/htu/iat/jti/optional ath. It also confirms the Conduit prepare lambda `zbt` adds optional x-conduit-token, while `vav.a` sets session/conversation/trace headers and `vav.b` provides the HTTP/SSE transport. The main request callback `txq(vav, whu)` is not exported yet; the exact X-Sentinel-Payload producer remains unknown.
+
+JADX quality caveat: 15/31 classes exited 3 but emitted partial source. Current workflow fallback checks only whether a Java file exists, not whether auto JADX exited nonzero. Correct this for later targeted exports; do not treat these partial sources as complete.
+
+Run #27 targets 33 unresolved classes covering native onboarding, nested usage serializers, model picker, Play Integrity requestHash origin and base network client. Evidence run 50155489297/job 154664139655 was in progress at last poll; corrected run 50155596550 was pending. See `docs/session-log/2026-12-17-chatgpt-run26-verified-run27-targets-2100Z.md`.
+
+Next: validate Run #27 artifacts, inspect these missing DTOs/services, then target txq/whu and only proven dependencies to close the Sentinel/header gap. Once static gaps are closed or individually classified, implement a distinct `openai-chatgpt-consumer` adapter as patch 0119+; do not substitute Codex, SIWC, Anonymous or API billing. No DSH implementation source, APK build, runtime, device, account or live ChatGPT request has changed.
