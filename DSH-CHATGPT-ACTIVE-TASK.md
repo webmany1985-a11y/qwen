@@ -1745,3 +1745,18 @@ Full callgraph mapping: `docs/session-log/2026-12-17-chatgpt-dpop-key-lifecycle-
 - `oy2.a` calls `jy2.a` and `l171.b`; `oy2.c` uses `jan1.r` to build a public JWK. Key/proof orchestration is now substantially mapped.
 - Revoke candidate: `p68.c(zp,...)` is called by `com.openai.feature.auth.impl.b.a`; `zp` is built by `com.openai.feature.auth.impl.a.G(ob8)`. Route/method/serializer remain unproven. `yhc1` serializes `aic1`, not proven `zp`.
 - Follow-up workflow prepared for 22 source targets but not run; connected GitHub tools have no dispatch action. Do not report its sources as inspected.
+
+
+## 2026-12-17 — Full auth/storage/revocation and first-party onboarding audit
+
+Detailed evidence: `docs/session-log/2026-12-17-chatgpt-auth-storage-first-party-2010Z.md`. Implementation boundary: `docs/DSH-CHATGPT-CONSUMER-IMPLEMENTATION-DESIGN-2026-12-17.md`.
+
+- Verified the full-source run #15 artifact `17039468587` (SHA-256 `55dec62d3a8b2f6d2f3e46f7f0c2e9f4fce5a4f15b3eaf0a9c5e1b5b6b9f3c7d`): ZIP/APK/11-DEX checks passed; all 6,247 indexed Java-source hashes matched; redaction self-test 6/6; 95,818 text files redacted; independent secret scan 0 hits. Nine DEX JADX jobs still exited 3, so selected coroutine bodies remain partial.
+- Confirmed native login route `POST /api/accounts/authorize/native` with `mte1`; `gcp0/rcp0` orchestrate `/api/first_party_authorize/next`; `rg8` includes email/password/OTP/MFA/workspace/social/token-exchange steps. Exact request/response serializers remain open.
+- DPoP key lifecycle confirmed: AndroidKeyStore P-256; `gax` load/generate/delete; `py2` per-alias lifecycle and self-check; `ci8` account association/cleanup; `nve1/jy2/oy2` signer cache; `jan1.n` DER-to-raw 64-byte ES256 conversion.
+- Confirmed refresh-token revocation: `POST https://auth.openai.com/oauth/revoke`, body `{clientId, token}`, serializer `yhc1`; `nf8` persists logout and pending refresh-token revocations, then dispatches `de` → `p68.h`. Correction: `p68.c` is workspace-token switching, not revocation.
+- Official Auth0 token storage `bg8/zf8` is app-private SharedPreferences mode 0 with no encryption wrapper in that code path. DSH must use its own encrypted store, not copy this.
+- Native authorize flow can conditionally include `app_hash` derived from package/signing identity. DSH applicationId is `io.github.ccch1mneyyy.dsh_app`; no official package/signature/app_hash impersonation. Server acceptance of DSH's actual identity is unknown.
+- `GET /backend-api/wham/usage` and `OAI-App-Brand: chatgpt` confirmed; nested quota serializers still missing. `/backend-api/models` was not found in the 6,247-source export.
+- Main `POST /backend-api/f/conversation` attaches `X-Sentinel-Payload` and single-use `x-conduit-token`; exact sentinel-generation binding and SSE mapping remain open. Internal `/backend-api/sentinel/chat-requirements` is not a public route.
+- Prepared 31-class follow-up export; not run because no workflow-dispatch tool is exposed. No DSH source/build/runtime/device/account changes or live ChatGPT requests.
