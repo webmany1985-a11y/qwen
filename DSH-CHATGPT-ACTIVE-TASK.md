@@ -1760,3 +1760,12 @@ Detailed evidence: `docs/session-log/2026-12-17-chatgpt-auth-storage-first-party
 - `GET /backend-api/wham/usage` and `OAI-App-Brand: chatgpt` confirmed; nested quota serializers still missing. `/backend-api/models` was not found in the 6,247-source export.
 - Main `POST /backend-api/f/conversation` attaches `X-Sentinel-Payload` and single-use `x-conduit-token`; exact sentinel-generation binding and SSE mapping remain open. Internal `/backend-api/sentinel/chat-requirements` is not a public route.
 - Prepared 31-class follow-up export; not run because no workflow-dispatch tool is exposed. No DSH source/build/runtime/device/account changes or live ChatGPT requests.
+
+
+## 2026-12-17 — Patch delivery and Host integration recovered
+
+Detailed record: `docs/session-log/2026-12-17-chatgpt-patch-pipeline-host-integration-2040Z.md`. The qwen branch contains the ordered `dsh-go-russian/patches` series (118 patches) and `.github/workflows/dsh-go-russian-apply.yml`; implementation will be delivered as patch 0119+ against the pinned upstream source, not direct upstream edits. `[runtime-only]` is the first safe CI trigger: tests, ARM64 runtime build and auth smoke, no NDK/APK packaging. The workflow hardcodes 118 and README count, so both need updating with the new patch.
+
+Current Host architecture: `auth/index.mjs` registers `appAuth` plus SIWC; `bridge.mjs` supports Codex/Claude generic OAuth and SIWC. `Subscription` wire IDs are `openai-codex` and `openai-siwc`; neither is consumer ChatGPT. New provider ID proposed `openai-chatgpt-consumer`. Existing Codex usage path is web `chatgpt.com/backend-api/wham/usage`; consumer must use Android `android.chat.openai.com/backend-api/wham/usage` with `OAI-App-Brand: chatgpt`. AppAuthGuest/RuntimeController show how to mount a separate provider asset subtree and native store bridge. The always-applied `chatgpt-anon` overlay is legacy and not the approved Free-account route.
+
+Evidence workflow `50148131423`, job `154638197361`, is now running after workflow-file push commit `7bb00a7e...`; step 6 was still in progress at last poll. Earlier checkpoint wording that the follow-up workflow had not run is superseded; no overlapping duplicate started. The exact owner-approved app-substitution mechanism remains absent from accessible notes; do not infer it.
