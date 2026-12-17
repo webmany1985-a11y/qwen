@@ -375,3 +375,30 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - No push-triggered workflow runs were returned for the docs-only qwen commit; this is not CI validation of DSH source or app.
 - A stricter local scan over the 160 redacted Run #30 text files found zero JWT header/payload/signature patterns, zero 20+-character three-segment token patterns, zero Bearer credential values, and zero OpenAI API-key-like strings. The earlier broad JWT regex's 15 hits were false positives in class names and JADX stack traces.
 - Run #32 `49983682021` still active at `2026-12-17T05:28:51Z`, job `154070559241`, export step 6 in progress; no artifact yet. Its earlier step 3 APK verification passed on corrected workflow HEAD.
+
+
+## 2026-12-17 — Run #32 completed; endpoint interpretation corrected
+
+### Run #32 execution and artifact validation
+- Evidence repository: `webmany1985-a11y/telefon-kanal`; workflow source commit `6eec4f00465b659bf3c3605bb68a677d1b51ef12`; workflow run `49983682021`; job `154070559241`; conclusion SUCCESS.
+- Artifact ID `17083868508`, artifact name `chatgpt-request-helpers-6eec4f00465b659bf3c3605bb68a677d1b51ef12`; GitHub digest and local archive SHA-256 `5cbf4349cf121ac9d1f623cb67efe73b95ef1790c54e7e9532bd3fc95230fcc0` match.
+- Local `unzip -t` passed. Artifact's `base-verification.txt` reports expected and actual original APK SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- `source-index.txt` contains 29 entries. After removing the known `audit/request-helpers/` prefix stripped by artifact upload, all 29 source files exist and all 29 SHA-256 values match.
+- Redaction self-test was part of successful workflow. Independent scan of redacted text: zero Bearer credential-value hits; zero OpenAI-key-like hits. Broad three-segment/JWT pattern returned 10 false positives; manual review showed dotted Java type names and method signatures, not credential tokens. Do not claim that broad regex had zero hits.
+
+### Static findings and correction
+- `zic0` enum mapping confirmed: `b=GET`, `c=POST`, `d=PUT`, `e=PATCH`, `f=DELETE`; also HEAD, OPTIONS, TRACE and QUERY constants.
+- Reinterpret Run #30 with this mapping: `u9v` conversation history/list builder uses GET; `nor` serialized conversations request uses GET; `c20` conversation rename builder uses PATCH. They are not POST message-generation evidence. Withdraw any earlier tentative inference that the `conversation` route from `c20` is a POST/generation candidate.
+- `m9v` is a generic coroutine request executor accepting a request callback and transport `qx9`; `qao` is a synthetic multi-branch coroutine class. Their mapping through `cpu.c` does not identify a message DTO, endpoint or generation body.
+- `rjc0` is a mutable Ktor request-builder/configuration object defaulting to GET. `vjc0` applies URL/configuration attributes. `br6.g` constructs/configures `rjc0` via `vjc0`; these are generic helpers.
+- `wrr` contains auth/network option keys: NoAuth, DisableDPoP, RequestAccessToken, ManualUnauthorizedHandling, RetryExpiredAccessToken, MixedAuth, NoAccountId, NoIntegrityCheck, ConversationRequestId, ProjectRequestId, SensitiveFileRequestRoute, FailOnPlayIntegrity, BodyIntegrityCheck and related settings. This confirms available native framework controls, not a particular ChatGPT consumer auth grant or route behavior.
+- Main consumer message-send/generation endpoint, complete request DTO/body, response DTO/SSE event mapping, entitlement/quota and remote cancellation remain unknown.
+
+### Follow-up audit Run #3
+- Added only four requested classes (`abb`, `m0u`, `ezg`, `nrt0`) to the read-only workflow target list. Evidence repo commit `f66fff4631240e02309ccf67f6af747ba124504f`; workflow run `49986438681`; job `154079515867`.
+- Verified commit diff changes only the target list in `.github/workflows/chatgpt-apk-request-helper-audit.yml`; file was read back from GitHub and all four targets are present.
+- Latest poll: job in_progress, export step active, artifact not yet published. Do not overlap another export; poll this run.
+
+### qwen documentation synchronization
+- Appended Run #32 evidence/correction to `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md`; commit `cb57bac8a934d75d08e0fa5b42aeb1e2dd058365`, new blob `821ebc78b334f66a6fc99fc2141dbc04fbd47eb5`.
+- No DSH application source/runtime, device, account or settings changes; no live ChatGPT auth or generation.
