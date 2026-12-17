@@ -2106,3 +2106,12 @@ Public auth flow obtains Play Integrity cookie via Standard Integrity cloudProje
 ## 2026-12-17 — Integrity requestHash and model catalog gaps
 
 The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstream source flows through z5j1 and missing pf91/o7j1/lnk0 classes. Do not guess its content. Model picker uses missing y3u/e3u; catalog route unknown. Follow-up export after current run.
+## Continuation checkpoint — 2026-12-17T20:42:06Z
+
+- Current qwen branch HEAD observed: `900911407d9382538b74b00cc10870f3213b67a6`; 18 commits ahead/0 behind prior known checkpoint `b8ce7d933bc1609e74fa387554a0422dfa275f8b`; compare reports documentation-only paths, no DSH source change.
+- Evidence run #26 `50148131423` / job `154638197361` is the DPoP/key-lifecycle workflow at commit `7bb00a7e97fbf1377792103e5c2e4b8080098b9f`, not the separate targeted-analysis workflow. 31 default classes; step 6 still in progress, no artifact. No duplicate run.
+- Patch inventory confirmed 118 (0001–0118); workflow and README hardcode 118. Patch 0117 capability contract and 0118 Codex label correction reviewed. 0089/0090 are intentionally empty no-op placeholders.
+- Apply workflow unconditionally executes the legacy Anonymous overlay twice; its script injects Anonymous runtime/UI/tests/session-header hook/compaction policy. This is not the approved consumer Free integration and must not be used as substitute. No pipeline change made; any retirement/separation requires product-boundary reconciliation.
+- No DSH source/build/runtime/device/account/settings or live ChatGPT request changes. Open gaps remain first-party serializers/challenges, sentinel, conversation DTO/SSE mapping, quota/Free entitlement, model catalog, DSH identity/Integrity acceptance and real consumer runtime validation.
+- Detailed record: `docs/session-log/2026-12-17-chatgpt-continuation-20261217-204206Z.md`. Next: poll run #26; independently verify its artifact before adopting results; continue only unresolved static gaps.
+
