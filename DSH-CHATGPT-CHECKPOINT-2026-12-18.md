@@ -106,3 +106,11 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 - Job-log download returned Azure BlobNotFound HTTP 404 twice. This is an unavailable log endpoint, not a workflow failure conclusion. Evidence workflow source blob `cc029b5bb679d6877ffccac0969b7bdcb0beee5e` has 24 targeted classes and isolates each JADX result; fallback runs only when auto mode emitted no Java file.
 - No DSH source/provider implementation, APK packaging, device, account, settings, region, time, network or VPN changes. No live ChatGPT requests.
 - Next: poll run #10 until terminal. If successful, download and independently verify artifact digest/ZIP/source index and inspect the target sources and callgraph. If failed/timed out, preserve exact failure and retry only the unresolved target subset.
+
+
+## Owner-intent recovery — Android app substitution (2026-12-18)
+
+- Previous conversation history recovers an explicit owner direction from 2026-12-15: repackage the original OpenAI ChatGPT Android APK and assign it DSH's package ID; the user rejected delivering DSH as a separate app with its own package identity. The product goal is DSH replacing the official ChatGPT Android app as the familiar entry point, with the real account/plan/models and history/attachments/settings transferred as far as technically possible.
+- Current project DSH application ID recorded in source/docs: `io.github.ccch1mneyyy.dsh_app`; official app ID: `com.openai.chatgpt`.
+- The prior discussion did not specify a verified signing strategy, installer/update mechanism, proof-of-rotation path, or exact data-migration guarantees. Therefore the owner intent is now recovered, but technical feasibility and server-side app identity acceptance remain unproven. No package/signature/device changes were made.
+- Next research: statically map package-bound manifest/resources/native dependencies and cryptographic identity/attestation callsites; distinguish mechanical repackaging from backend-trusted official identity and Android update/data migration constraints.
