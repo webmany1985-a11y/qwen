@@ -966,3 +966,12 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - Added read-only evidence workflow in telefon-kanal: .github/workflows/chatgpt-apk-conduit-http-dispatch-audit.yml; workflow commit 271eeb1c52ab00d73ac9cf2b0dcf8aa7dfda016b; Run #49 50075331488 is queued. Targets: u9v, v9v, p5k1, plc0, lnb, c20, xsu, n9a, uav.
 - Run #48 50074626077 / job 154378889918 remains in fallback export for mav/lic/kpz0/b821/mk1/fwu/gcr. Run #49 is separate and read-only; no DSH source/build/runtime or device/account/settings changes.
 - Next: validate Run #48 when complete; inspect mav/lic for the vav.e callback path. Then validate Run #49 and inspect u9v/v9v for the direct HTTP request path. Keep both endpoint hypotheses open until concrete URL, method, body and response types are proven.
+
+
+## 2026-12-17 — Run #48 callback implementation validated
+
+- Run #48 50074626077 / job 154378889918 SUCCESS; artifact 17126831747; GitHub digest and downloaded ZIP SHA-256 `5604d98d04dfb38562f6d66b7ff5f0aa451239725e4044188d193766f8e4ca7b`; ZIP integrity passed; original APK SHA-256 matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 7/7 source-index hashes matched; all 7 fallback JADX exports exited 0; redaction self-test 6/6 passed; 18 text files redacted; independent sensitive-pattern scan 0 hits.
+- `lic` is a stream/control interface (Throwable/cancel/error state, `czb`, suspend `g(int, ...)`, boolean state), not an HTTP endpoint. `pdd0.B(lic, b0x0, continuation)` delegates to `u9g0.e` with a `com.openai.feature.conversations.impl.conversation.stream.a` consumer; this is stream consumption, not the Conduit URL.
+- `mav` is a coroutine wrapper that constructs `lav` and calls `vav.c`; it does not expose a URL/method/body. `kav` remains a wrapper around `vav.e`, and `vav.e` sends `kvu` to the internal `xzb` channel before calling the external callback. This callback branch is orchestration/stream handling, not yet the HTTP prepare request.
+- Run #49 50075331488 / job 154381368606 remains in fallback export for `u9v`, `v9v`, `p5k1`, `plc0`, `lnb`, `c20`, `xsu`, `n9a`, `uav`. This is the more direct HTTP-client candidate because `vav.d` constructs `u9v`/`v9v` and calls `p5k1.l`; still only a hypothesis pending source.
+- Next: validate Run #49 artifact and trace its concrete URL/method/body/response. No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
