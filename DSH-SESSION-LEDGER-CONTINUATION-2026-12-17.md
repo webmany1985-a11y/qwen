@@ -317,3 +317,16 @@ Read workflow `webmany1985-a11y/telefon-kanal/.github/workflows/chatgpt-apk-conv
 - Poll at `2026-12-17T04:26:39Z`: run `49973061368`/job `154035794522` still in progress; step 6 active, steps 7–8 pending, no artifact. Job-log retrieval returned Azure `BlobNotFound` again. The run started `04:06:59Z`; no conclusion yet.
 
 No DSH app source/runtime/device/account/settings changes. This entry records workflow inspection and hypotheses only.
+
+
+## 2026-12-17T04:28Z — 2026-12-11 user screenshots re-examined: SIWC Free gate evidence
+
+Inspected the three user-supplied Android Chrome screenshots dated 2026-12-11 (21:16–21:17 local):
+- Screenshot at 21:16 shows the ChatGPT → DSH Go consent screen. The displayed account plan is ChatGPT Free; the requested permission is described as allowing DSH Go to use the ChatGPT plan limits. The page explicitly states that the required permission is unavailable and that the flow cannot continue with this workspace and plan; the Continue button is disabled and the page offers Change plan.
+- Screenshot at 21:17 shows the ChatGPT Free web UI signed in and usable, so the failure is not evidence that the account itself cannot use ChatGPT Free in the browser.
+- The following pricing screenshot displays a Free consumer plan and its listed text-chat capability. This is a dated screenshot of the account-facing pricing page, not a live current pricing check.
+- Evidence interpretation: on this user's Free account, the attempted SIWC consent/permission path is denied even though ordinary ChatGPT Free web usage is available. This narrows the SIWC blocker to plan/workspace permission eligibility for that route, not a generic account-login failure. It does NOT prove that every Free account is ineligible, nor that all consumer ChatGPT routes are unavailable. The exact server-side entitlement/scope cause still needs safe response evidence or an authoritative route contract; do not infer it from the UI wording alone.
+- This is consistent with the previously inspected SIWC source gate requiring scopes `chatgpt.tokens.use.direct` and `resource.invoke`; the screenshot is an actual account UI observation, while the source inspection is static evidence. Neither establishes the official Android native conversation endpoint contract.
+- No account settings, plan, browser, phone or network settings were changed. No live token or credential data was collected.
+
+Run #30 `49973061368`/job `154035794522` was still active at `2026-12-17T04:27:30Z`: export step 6 in progress; redaction/upload pending; no artifact. No job conclusion or logs available yet.
