@@ -897,3 +897,19 @@ Run `49911778723` / job `153826652670` completed SUCCESS. Artifact `17051459677`
 | Auth telemetry | `qx9` classifies Authorization as absent, DPoP, Bearer or other and records request path/method, transport, durations/status. | Confirms supported auth header categories in the generic stack, not which scheme or grant a consumer Free request uses. |
 
 Run #30 `49973061368` is active. It exports request lambdas/builders and transport wrappers referenced by `cpu`/`vav`. Until that artifact is verified, no exact chat endpoint or request JSON schema is claimed. No live consumer account or DSH runtime tests.
+
+## 2026-12-17T08:30+03:00 — Request builders exported; helper enum audit pending
+
+Run #30 49973061368 / job 154035794522 SUCCESS. Artifact 17082508007 (440,987 bytes), SHA-256 630a5ffc36a640a25b9ad197b322549475d485ee1f854e057bb3b361fe18b875. ZIP, APK identity and 78/78 source-index hashes verified. Redaction 6/6; 160 files processed. 45 target classes exported; 12 auto mode success, 33 fallback sources generated (fallback output is pseudocode).
+
+| Area | Confirmed static evidence | Remaining gap |
+|---|---|---|
+| Conversation history/list | u9v builds conversations with nested messages, before/after, num_turns; optional Chatgpt-Project-ID and Chatgpt-Conv-Owner-ID headers. | zic0.b HTTP verb and helper path resolution pending. This is history/list, not generation. |
+| Conversation metadata/update | nor builds a conversations request with serialized iut payload and 30s timeout; c20 builds conversation rename using qde1; dav/nav have conversation and tbo operations. | Exact method mapping, path expansion, request semantics and response DTO need helper review. |
+| Product browse | vdb builds search/browse_turn_products with conversation_id, message_id, offset and optional filters. | Not a generation endpoint; not needed for core chat adapter. |
+| Explore | c20/i33 build explore/interactions; hr0 reports failures under /backend-api/explore/interactions. | Feature/telemetry only; not chat generation. |
+| Codex | p4 uses /v1/threads and sets X-OpenAI-Product-Sku: codex. | Explicitly excluded from ChatGPT consumer adapter. |
+| Message send/generation | No ordinary consumer message-send endpoint was identified in Run #30 targets. | Critical open gap: exact path, verb, complete body, response/stream mapping and server cancellation. Run #32 targets m9v/qao and request helpers. |
+| HTTP method/path helpers | Run #32 49983682021 targets zic0/rjc0/vjc0/wrr/br6 and related classes. | Await corrected workflow result before assigning HTTP verbs or full URL semantics. |
+
+Run #31 failed before decompilation due an over-escaped dex-file grep in the newly added audit workflow; APK hash and ZIP integrity passed. Corrected workflow commit 6eec4f00465b659bf3c3605bb68a677d1b51ef12 uses corrected escaping and a 240-second per-class timeout. Run #32 was in progress at last poll. No DSH app source/runtime/device/account changes or live ChatGPT auth/generation.
