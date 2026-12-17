@@ -199,3 +199,14 @@ Source audit: `docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md`.
 - Model picker `aqf0/y3u/e3u`: e3u includes model configuration, plan enum tbh, selected model and flags. `d2o0` instruments ModelsRepository/fetchModelData and a models data key; exact service endpoint and nested model serializers remain open.
 - Run #27 artifact 17165421824 is valid despite a validation-helper failure; full verification and detailed findings are in `docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md`.
 
+
+
+## 18. Existing Host login lifecycle and secret prompt requirement (2026-12-17T21:38Z)
+
+The existing Host already provides a reusable sign-in state machine through `SubscriptionBackend` and `LoginSession`: list/begin/poll/answer/cancel/signOut, 1-second polling, open/device/prompt/done/failed/cancelled phases, retry after three transient misses, answer-and-repoll and cancellation.
+
+Current provider IDs are `chatgpt -> openai-codex`, `chatgptOfficial -> openai-siwc`; consumer must be a distinct `openai-chatgpt-consumer` route. `planEnabled` is SIWC subscription inference and must not gate consumer Free. `SubscriptionUsage` expects status/windows/plan/reason.
+
+Security gap: `LoginStep` has no secret property, and `_PromptBody` uses a normal unmasked TextField with paste. Add optional secret metadata and mask/disable copy/selection/hide paste before accepting password prompts; preserve paste for OTP. No password has been collected.
+
+Exact sources and evidence: `docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md`.
