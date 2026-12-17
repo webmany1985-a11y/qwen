@@ -144,3 +144,17 @@ Android ModelPickerViewModel aqf0 consumes y3u/e3u model-picker data and updates
 The public Standard Integrity provider does not compute the requestHash itself: tyu0 passes its String argument unchanged to the StandardIntegrityTokenRequest builder via csa0. cnf0 receives that value from the Auth0WebLogin path; callgraph traces z5j1.i -> z5j1.c -> cnf0 and skg.r -> z5j1.i. The string's upstream source passes through missing pf91/o7j1/lnk0 classes. Do not substitute an email, password, account ID or constant. Export those caller classes and reproduce the exact transformation before implementing the cookie flow.
 
 The current model picker uses aqf0 and missing y3u/e3u service/response classes. No /backend-api/models string was found in the 6,247-class export. Catalog route/schema remain unknown.
+
+
+## 14. Sentinel request header chain — source evidence update (2026-12-17T21:08Z)
+
+The previously existing Run #15 source artifact was reopened and verified (artifact 17039468587; ZIP SHA-256 55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf; 6,247/6,247 indexed Java source hashes).
+
+- The main `vav.b` request header callback `lnb` case 3 sets `X-Sentinel-Payload` from its first string argument and `x-conduit-token` from its second, plus no-cache, keep-alive, session/conversation/trace and OAI-Echo-Logs headers.
+- `vav.b` callsites are `fav`, `jav`, and `qav`. `fav` and `jav` pass `txq(vav, whu)` as an additional callback. `l9c` constructs `fav`; `wt11` constructs `jav`. Their argument provenance is still open; target these classes next. Run #26's “no Sentinel literal” applied only to its 31-class subset, not the broader Run #15 export.
+- The public Standard Integrity generator `com.openai.integrity.impl.g` returns `hhc1` containing app package name, caller-provided requestHash, Google Play Integrity token and metadata. Provider preparation uses hardcoded OpenAI cloud project number 4906872596. `tyu0.a` passes its caller's requestHash unchanged; `cnf0` sends the `qyu0` payload through the `playintegrity` / `preauth_playintegrity` route segments and obtains the cookie.
+- `p8e` and `zxl` attach `X-Sentinel-Payload` from `hhc1.c`; the failure sentinel is `oai-android-play-integrity-token-failed`. This confirms a token-to-header path but does not yet prove the main conversation caller always supplies that exact value.
+- Separate Valdi `DeviceIntegrityService` uses `DeviceIntegrityRequest(accountId, accessToken, baseUrl, conversationId?, parentMessageId)`, calls `/backend-api/playintegrity` and `/backend-api/sentinel/chat-requirements`, and returns Chat-Requirements/Sentinel headers. Its implementation rejects every package except `com.openai.chatgpt.internal` and uses the same OpenAI project number. It is an internal-debug-specific module, not the public consumer route and not a DSH implementation template.
+- DSH's own Play Integrity project/package acceptance by the ChatGPT backend remains unknown. Do not reuse OpenAI's project number, package name or signing identity. This is a platform dependency to validate only through an approved DSH-owned configuration and live test.
+
+Next static export after Run #27: `l9c`, `wt11`, `txq`, `whu`, `uhu`, plus `vdi1` and only proven dependencies. Do not claim the main request's Sentinel value is fully mapped until the caller arguments are traced.
