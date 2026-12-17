@@ -210,3 +210,14 @@ Current provider IDs are `chatgpt -> openai-codex`, `chatgptOfficial -> openai-s
 Security gap: `LoginStep` has no secret property, and `_PromptBody` uses a normal unmasked TextField with paste. Add optional secret metadata and mask/disable copy/selection/hide paste before accepting password prompts; preserve paste for OTP. No password has been collected.
 
 Exact sources and evidence: `docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md`.
+
+
+## 19. Native login callsite correction and separate WebLogin branch (2026-12-17T21:45Z)
+
+The onboarding repository defaults to `vn8` = GET `/api/accounts/authorize` for email/OTP. It constructs `un8(subjectToken,mte1)` = POST `/api/accounts/authorize/native` only after `rg8.SocialTokenExchange` for Google login. Both use the `gcp0` native login client. Step transitions are POST `/api/first_party_authorize/next`.
+
+`tn8` carries a polymorphic `ug8` flow state, PKCE-verifier/nonce-like strings and optional `eaz` challenge. The `ug8` subtype registry and final token/code response mapping remain open.
+
+The `vdp0/p68/o7j1/pf91/z5j1` authorization-code token exchange is a separate WebLogin branch; no direct callsite proves it is the token exchange for `gcp0`. Keep it out of the active consumer route unless later evidence links it. The active task excludes browser/WebLogin fallback.
+
+Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
