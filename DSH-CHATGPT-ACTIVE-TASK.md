@@ -941,3 +941,15 @@ Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, dige
 The qwen branch tree is accessible via Git Trees API: prior branch SHA `ab0c27996a2a1b5497820ebab3fb5825ba42cced`, 389 entries. It contains patch/evidence integration files and minimal workflow app fixture, not the pinned upstream DSH source tree; earlier guessed source paths returning 404 are not evidence of source absence in upstream. `dsh-go-russian/README.md` identifies upstream `ccch1mneyyy/dsh-go` pinned commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
 
 Run #29 `49911778723` / job `153826652670` remains in progress exporting native HTTP request builders/executors. Next: inspect its artifact when complete, trace route/body/response, reconcile with Valdi stream evidence, then update gap matrix. No ChatGPT Free live login or generation; no DSH source/runtime/device/account changes.
+
+## Run #29 final result and Run #30 follow-up — 2026-12-17
+
+Supersedes the preceding line that said Run #29 was still in progress.
+
+- Run #29 `49911778723` / job `153826652670` completed SUCCESS. Artifact `17051459677`, 97,054 bytes, GitHub SHA-256 `797f9dff7fb76a3ee259c5a1fdbaf94e171456f13a837d512542ae033aa7f258`.
+- Independent download SHA matched GitHub digest; ZIP integrity passed; original APK SHA expected=actual `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Source index 18/18 paths and hashes verified after redaction. Redaction self-test 6/6; 40 files processed. Independent scan found zero JWT-like, Bearer-token-like or OpenAI-key-like literals.
+- Static transport facts: `vav.j` permits HTTPS `android.chat.openai.com:443` with first path segment `/backend-api` or `/backend-anon`; this is only an allow-filter. `vav.a` attaches `oai-session-id`, `x-oai-convo-session-id`, `x-oai-turn-trace-id`. `vav.b` builds a Ktor request and conditionally adds `Priority`, `x-openai-web-sse-compression`, and `debug=true`, then delegates through generic `plc0` transport.
+- `qx9.c` treats a request as eligible for SSE handling when method is GET/POST, `X-OpenAI-Target-Path` is present, a request attribute is not a special excluded value, and `Accept` contains the SSE media type. `qx9` telemetry records request path/method, transport, durations and response status; it classifies Authorization as absent, DPoP, Bearer or other without logging token values.
+- CPU orchestration chains call `pp`, `iz`, `dv`, `rv`, `hz6`, `s9v`, `nor`, `cav`, `ov`, `uv`, `de`, `vdb`, `we1`, `jw`, `dv90`, `h6`, `av`; these concrete builder lambdas were not in Run #29, so route paths and JSON body remain unverified.
+- Run #30 workflow was added in evidence repo `webmany1985-a11y/telefon-kanal` at commit `94c9852dae05baea0b2b9ec87500a6d75dca42a8`; run `49973061368` is active, exporting the missing request lambdas/builders and transport wrappers. Poll and verify its artifact before updating protocol claims.
+- No live account authentication, Free entitlement check, consumer generation, quota attribution, remote cancellation or DSH runtime test has occurred. No DSH source/runtime changes were made.
