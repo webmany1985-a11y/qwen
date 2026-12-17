@@ -969,3 +969,14 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - Run #4 remains active at last poll, export step 6; no artifact yet.
 - Run #5 `49997726662` queued on workflow commit `7831cf127ec3206543a07fc07a92fd8c2ef03a5c`, behind Run #4 under concurrency group with cancellation disabled.
 - Its 22 additional targets cover `vav.e`/ `vav.b`/ `vav.c` callback, operation and stream lifecycle types. Goal is to identify the request-builder callback and actual send/stream endpoint/body; no semantics assumed before artifact validation.
+
+## 2026-12-17 — Run #4 closes the POST conversation/new_branch ambiguity
+
+- Run #4 49996361698 SUCCESS; artifact 17090791417; digest/local ZIP SHA-256 5226894156246fadd013bf503eb0b659f3af1d2a10b7412e2e1ffe8326a4f94b. ZIP integrity and original APK identity passed; 45/45 source-index paths/hashes match. Redaction succeeded; independent strict scan across 94 text/source/log files found zero JWT, Bearer credential-value or OpenAI API-key-like patterns.
+- Generated serializer yab identifies abb properties as conversationId, messageId, and optional/default-false isContextTruncationContinuation.
+- qao branch 2 is POST with serialized abb; m0u(2) invokes py61.g(..., [new_branch], false). Inspection of py61.g/f/e shows path-segment appending, not query construction. Relative path is conversation/new_branch.
+- This is a conversation branch-creation operation anchored by conversation/message IDs, not the ordinary chat message-send/generation operation. The earlier unresolved-candidate status is closed and the route must not be used as the consumer generation endpoint.
+- dbb wraps zgu; serializer ugu was not exported, so zgu property names remain unresolved. Generic success/error wrappers do not resolve response streaming.
+- Run #5 49997726662 / job 154122980220 is in progress at export step 6; 22 targets cover vav turn/stream orchestration. No artifact yet.
+- Ordinary consumer generation endpoint/body, response DTO/SSE mapping, consumer auth/credential lifecycle and integrity challenge, Free entitlement/quota, remote cancellation and live generation remain open.
+- No DSH source/runtime/device/account/settings changes; static APK analysis only.
