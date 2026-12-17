@@ -1790,3 +1790,8 @@ Direct pinned-source audit: `docs/session-log/2026-12-17-chatgpt-host-auth-bridg
 - `AppAuthGuest` copies only base bridge modules plus separate SIWC modules; `RuntimeController` starts only `SiwcStoreBridge`. A consumer asset subtree and separate native bridge lifecycle are missing.
 - SIWC `LlmAdapter` gives reusable Host event-stream/cancellation patterns only; its Responses API, OAuth, `/models`, and usage route are not consumer protocol.
 - No source modifications. Next: continue active evidence workflow and close Android conversation sentinel/SSE and quota serializers before patch 0119 implementation.
+
+
+## 2026-12-17 — Subscription UI and prompt safety audit
+
+Detailed record: docs/session-log/2026-12-17-chatgpt-subscription-ui-integration-2055Z.md. Existing Subscription wires are Codex openai-codex, SIWC openai-siwc, and Claude; new consumer route must be distinct openai-chatgpt-consumer. SubscriptionBackend already supports begin/poll/answer/cancel/signOut. However LoginStep has no secret flag and the current prompt TextField is unmasked; do not collect passwords there. Prefer OTP, or add secret flag + obscured UI + tests before password support. planEnabled is SIWC entitlement metadata and must not gate a real Free consumer account. Existing SIWC adapter tests are only a test harness reference; Responses API route is excluded. Evidence run 50148131423 job 154638197361 remained at step 6 with no artifact; one log retrieval attempt returned Azure BlobNotFound.
