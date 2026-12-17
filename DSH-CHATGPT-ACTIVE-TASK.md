@@ -973,3 +973,15 @@ Owner-approved active route remains official Android ChatGPT APK static research
 ### Current implementation gate
 Do not change DSH source/runtime until the Android request method, URL, serialization/body and response/stream contract are sufficiently grounded. Keep credential lifecycle, integrity/challenge, Free entitlement/quota, stream/cancel and live generation explicitly open. No live ChatGPT auth/generation or device/account/settings changes have occurred.
 Full append-only evidence and commit trail: DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md.
+
+
+### Latest checkpoint — Run #32 validated; Run #3 pending
+
+- Run #32 `49983682021` SUCCESS; artifact `17083868508`; SHA-256 `5cbf4349cf121ac9d1f623cb67efe73b95ef1790c54e7e9532bd3fc95230fcc0`. ZIP integrity, original APK identity, 29/29 source-index hashes and redaction workflow passed. Independent scan: no Bearer credential values or OpenAI-key-like strings; broad JWT regex produced 10 manually confirmed false positives.
+- HTTP method enum: `zic0.b=GET`, `c=POST`, `d=PUT`, `e=PATCH`, `f=DELETE`. Corrected interpretation: Run #30 `u9v` and `nor` conversations builders are GET; `c20` conversation rename is PATCH. None proves message generation. Earlier tentative POST/generation interpretation of the `conversation` rename route is withdrawn.
+- `m9v/qao` are generic request execution/coroutine helpers, not an identified message DTO or generation endpoint. `rjc0/vjc0/br6` are generic Ktor request-builder/configuration helpers. `wrr` lists native auth/network option keys but does not prove which grant is used for a particular request.
+- Critical open gaps unchanged: ordinary ChatGPT consumer message-send endpoint and complete body; response DTO/SSE event mapping; consumer credential lifecycle and integrity/challenge; Free entitlement/quota; remote cancellation; live generation.
+- Follow-up narrow audit Run #3: commit `f66fff4631240e02309ccf67f6af747ba124504f`, run `49986438681`, job `154079515867`; exports only `abb`, `m0u`, `ezg`, `nrt0` in addition to helper context. Latest poll: in_progress, export step active, no artifact. Poll and validate before interpreting.
+- qwen gap matrix and ledger have append-only Run #32 findings. No DSH source/runtime/device/account/settings changes or live ChatGPT auth/generation.
+
+Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload-model linkage. Continue targeted read-only APK analysis until the consumer send/generation contract is grounded. Do not modify DSH source/runtime before that gate is met.
