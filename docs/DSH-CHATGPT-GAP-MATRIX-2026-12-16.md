@@ -980,3 +980,9 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - Run #5 49997726662 / job 154122980220 is in progress at export step 6; 22 targets cover vav turn/stream orchestration. No artifact yet.
 - Ordinary consumer generation endpoint/body, response DTO/SSE mapping, consumer auth/credential lifecycle and integrity challenge, Free entitlement/quota, remote cancellation and live generation remain open.
 - No DSH source/runtime/device/account/settings changes; static APK analysis only.
+## 2026-12-17 — vav POST executor exposes a streaming-capable response channel
+
+- Run #4 vav.b sets POST and delegates request-specific path/body construction to a caller-supplied Function1 over rjc0. It also applies interceptors, optional Priority and x-openai-web-sse-compression, timeout and optional debug flag, then dispatches through plc0.
+- Reused validated Run #30 c20 mode 12 shows response bodyAsChannel is passed to a caller Function5 with response metadata and RTT/TTFB metrics. This establishes a streaming-capable transport path, but does not identify SSE framing, message event mapping, endpoint or body.
+- vav.e orchestrates kvu emission, caller callback to lic, pdd0 stream/lifecycle handling and cleanup. The request-specific callback remains under investigation in Run #5.
+- Run #5 49997726662 / job 154122980220 is in progress at export step 6; no artifact yet. Generation route/body remains unconfirmed.
