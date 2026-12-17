@@ -1188,3 +1188,11 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Main request contract is now: HTTP `POST`; URL path segments `f/conversation`; body is the 61-field serialized `fxu` DTO plus `stream: true`; query parameter is typed as ConversationRequestId; session/sentinel/conduit headers are injected by `lnb`; optional ProjectRequestId and auth/attachment-specific hooks exist. Exact base host/prefix and query wire name remain open.
 - Message/action serializer export run `50026726563`, targets `xs4`, `ys4`, `hxu`, `gxu`, queued; raw DEX qav constructor-xref run `50026469148` is scanning. These will map message fields/action enum and trace the origin of `fxu` plus sentinel/session inputs.
 - No DSH source/build/runtime, device/account/settings, network/region/time/VPN changes; no live ChatGPT auth or generation.
+
+
+### 2026-12-17 — qav constructor caller traced to rav; exact-signature xref failure corrected
+
+- Raw DEX run `50026469148`, job `154212926675`, completed SUCCESS. Artifact `17102503799`, GitHub digest and downloaded ZIP SHA-256 both `fa93e44ed9a05778db4538bbe5fa1242dc004b1d60b9ff11e3d49592de5f4479`; ZIP integrity passed and APK expected/actual SHA-256 matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- First xref attempt used a fully qualified qav constructor descriptor and returned CALLSITE_COUNT=0. Diagnosis: Androguard's formatted method reference inserts spaces between descriptor tokens, so the exact contiguous string did not match. Changed target to prefix `Lqav;-><init>(`; corrected run `50026469148` returns 2 callsites, proving the class and constructor exist. One is the expected self-copy in `qav.G` at offset 58; the external constructor call is `rav.invokeSuspend` in `classes6.dex` at offset 1404. Do not treat the first zero as evidence of no callers.
+- The next upstream owner of the serialized `fxu` payload and four transport strings is therefore `rav.invokeSuspend`. Focused JADX export for `rav` is run `50027135402`, job `154215171461`, currently at checkout/setup, no artifact yet. Inspect it to map the `fxu` construction, message/action values, sentinel payload, conduit token, session ID and turn-trace ID.
+- No DSH source/build/runtime, device/account/settings, network/region/time/VPN changes; no live ChatGPT auth or generation.
