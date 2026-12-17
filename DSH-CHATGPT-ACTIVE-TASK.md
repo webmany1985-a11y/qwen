@@ -1013,3 +1013,10 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Keep the POST `conversation` + serialized `abb` request confirmed as a conversation operation, but do not assume it is the full generation endpoint.
 - Run #4 serializer/response helper audit `49996361698` is still in progress at export step 6. Once it finishes and validates, schedule a narrow follow-up for `hz6`, `s9v`, `uym1` and any linked stream/request helpers.
 - No DSH source/runtime changes. Full investigation appended to session ledger.
+
+
+### Correction: cpu.g / hz6 is GET conversation, not message send
+
+- Re-inspection of already exported Run #30 `hz6` and `s9v` corrects the prior lead: `cpu.g → s9v → hz6` builds a GET request on relative route `conversation`, with 45-second timeout and optional `Chatgpt-Project-ID` header; it reads/maps a conversation. `s9v` is a generic request executor, not proof of streaming generation.
+- A separate potential turn pipeline exists in `vav.e(...)`, which orchestrates `kvu`, `b0x0`, `pdd0`, and `lic`; endpoint/body remain unknown. Investigate these request callbacks and lifecycle types before assigning generation semantics.
+- The previous “cpu.g may be message-send” hypothesis is superseded by this correction. Run #4 remains in progress.
