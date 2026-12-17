@@ -962,3 +962,10 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - Correction: `cpu.g → s9v → hz6` is a GET on relative route `conversation`, with 45-second timeout and optional `Chatgpt-Project-ID` header; it reads/maps a conversation. `s9v` is a generic request executor, not proof of generation streaming. The earlier hypothesis that this could be the send path is withdrawn.
 - New unconfirmed lead: `vav.e(...)` orchestrates `kvu`, `b0x0`, `pdd0`, and `lic` with cancellation and lifecycle cleanup. Need inspect its callback/request builder and support classes to identify whether this is the actual chat turn path and where the endpoint/body are built.
 - Run #4 serializer/response audit remains in progress at last poll; job logs could not be fetched (HTTP 404 BlobNotFound), which does not establish run failure.
+
+
+## 2026-12-17 — Run #5 queued to resolve vav request callback
+
+- Run #4 remains active at last poll, export step 6; no artifact yet.
+- Run #5 `49997726662` queued on workflow commit `7831cf127ec3206543a07fc07a92fd8c2ef03a5c`, behind Run #4 under concurrency group with cancellation disabled.
+- Its 22 additional targets cover `vav.e`/ `vav.b`/ `vav.c` callback, operation and stream lifecycle types. Goal is to identify the request-builder callback and actual send/stream endpoint/body; no semantics assumed before artifact validation.
