@@ -883,3 +883,17 @@ Run #26 `49908886244` / job `153816261412` SUCCESS; artifact `17050503324`, SHA-
 Repository tree was obtained via Git Trees API at prior branch SHA `ab0c27996a2a1b5497820ebab3fb5825ba42cced`, 389 entries, not truncated. The qwen repo contains patch/evidence integration material and a minimal workflow app fixture, not the full pinned upstream DSH source tree. Previous fetch_file 404s were guessed-path errors, not a repository outage. The upstream source is separately referenced in `dsh-go-russian/README.md`.
 
 Still unverified: exact HTTP route/body for native methods, Free account entitlement and quota attribution, credential/session lifecycle, remote cancellation, challenge/integrity behavior for the public package, live generation and streaming parity. No provider source implementation or live account test.
+
+## Run #29 — native HTTP transport evidence (2026-12-17)
+
+Run `49911778723` / job `153826652670` completed SUCCESS. Artifact `17051459677`; SHA-256 `797f9dff7fb76a3ee259c5a1fdbaf94e171456f13a837d512542ae033aa7f258`. Independent ZIP digest, ZIP integrity, base APK identity, 18/18 source-index entries/hashes, redaction self-test 6/6 and independent secret scan passed.
+
+| Area | Newly confirmed static evidence | Updated gap |
+|---|---|---|
+| Native API origin filter | `vav.j`: HTTPS `android.chat.openai.com:443`; first path segment `/backend-api` or `/backend-anon`. | Confirms allowed origin/path family only. Exact request routes, methods and bodies remain open. `/backend-anon` is not an approved DSH route. |
+| Conversation/session headers | `vav.a`: `oai-session-id`, `x-oai-convo-session-id`, `x-oai-turn-trace-id` are conditionally attached. | Header names and conditions mapped; source of IDs, requiredness and server acceptance for DSH remain open. |
+| Ktor request construction | `vav.b`: initializes request builder, invokes header interceptor, conditionally sets `Priority`, `x-openai-web-sse-compression`, `debug=true`, then delegates through `plc0`. | Transport wrapper mapped; request-specific lambda supplies endpoint/body and is targeted by Run #30. |
+| SSE eligibility | `qx9.c`: checks GET/POST, `X-OpenAI-Target-Path`, a non-excluded request attribute and `Accept` containing SSE media type. | Client predicate mapped; actual chat stream route, event parser, continuation and cancellation remain open. |
+| Auth telemetry | `qx9` classifies Authorization as absent, DPoP, Bearer or other and records request path/method, transport, durations/status. | Confirms supported auth header categories in the generic stack, not which scheme or grant a consumer Free request uses. |
+
+Run #30 `49973061368` is active. It exports request lambdas/builders and transport wrappers referenced by `cpu`/`vav`. Until that artifact is verified, no exact chat endpoint or request JSON schema is claimed. No live consumer account or DSH runtime tests.
