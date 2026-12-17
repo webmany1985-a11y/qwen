@@ -1909,3 +1909,16 @@ Artifact `17165421824` from run `50155489297` is usable even though the job conc
 - Detailed record: `docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md`.
 
 Next export must include the 13 nonzero decompilation classes as fallback, main-send wiring, first-party serializer envelopes and missing model/quota serializers. Do not start patch 0119 until those gaps are closed or explicitly classified.
+
+
+---
+
+## Existing Host login UI and secure prompt requirement
+
+Exact source paths are `packages/dsh_client/lib/src/subscriptions_api.dart`, `app/lib/state/subscriptions_state.dart`, `app/lib/ui/providers/subscription_sheet.dart`.
+
+- Existing enum routes: `chatgpt -> openai-codex`, `chatgptOfficial -> openai-siwc`. Add a separate `openai-chatgpt-consumer` subscription; do not repurpose either.
+- SubscriptionBackend/LoginSession already supports list/begin/poll/answer/cancel/signOut, open/device/prompt phases, 1s polling and cancellation. Reuse it for first-party login.
+- LoginStep currently has no secret flag and the prompt TextField is unmasked with a paste button. Before accepting any password prompt, add a secret property to the wire model and UI (obscureText, no copy/selection, no paste) with tests. OTP prompts can still support paste.
+- SubscriptionUsage contract is status + windows(id,usedPercent,resetAt,windowSeconds) + plan/reason. Map verified quota only; consumer Free must not depend on SIWC planEnabled.
+- Detailed record: `docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md`.
