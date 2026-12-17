@@ -2075,3 +2075,12 @@ Evidence: `docs/session-log/2026-12-17-chatgpt-auth-storage-first-party-2010Z.md
 ## 2026-12-17 — Patch pipeline and Host integration
 
 The qwen branch contains 118 ordered DSH patches and the apply workflow; consumer implementation will be a new patch 0119+ against pinned upstream. `[runtime-only]` can validate tests/runtime/auth smoke without APK packaging. Existing appAuth routes are Codex and SIWC; new consumer route must have a distinct ID `openai-chatgpt-consumer`, native first-party auth and a separate AndroidKeyStore-backed bridge. Codex usage uses web `chatgpt.com`; consumer usage must use Android `android.chat.openai.com/backend-api/wham/usage`. Legacy `chatgpt-anon` overlay remains non-target.
+
+
+## 2026-12-17 — Refresh/DPoP deep audit
+
+- Run #25 artifact 17154789520 downloaded and verified against GitHub SHA-256; ZIP, pinned APK hash and 11-DEX inventory pass. Full record: `docs/session-log/2026-12-17-chatgpt-refresh-dpop-deep-audit-2025Z.md`.
+- `iy2` signs through `jan1.n` and retries local signing once only under `InvalidKeyException` or configured `SignatureException` conditions; this is not a network retry.
+- `p68.d/i` owns the refresh Date-skew correction path: >30s server-ahead / >300s client-ahead; 400 `invalid_grant` can qualify but is not proven root cause. `vdp0` is a separate PKCE/token-exchange path.
+- JADX exit-code and callgraph `0 of 0` caveats retained. New run `50148131423` still running at targeted decompilation step 6; no artifact yet.
+- No provider implementation or DSH source changes. Next: finish active auth/quota/conversation evidence and then implement against the approved patch pipeline.
