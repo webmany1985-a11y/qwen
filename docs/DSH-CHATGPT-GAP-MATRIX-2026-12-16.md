@@ -934,3 +934,15 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - This is a concrete candidate call chain for a message/conversation operation, not proof of message generation. The output is JADX fallback register-style pseudocode; no URL, HTTP method, request schema, response DTO semantics, or stream mapping can be assigned from it yet.
 - Run #3 exports `abb`, `m0u`, `ezg`, and `nrt0` to resolve the candidate. At the latest poll run `49986438681` / job `154079515867` remained in progress at step 6; no artifact was available. Continue polling and validate evidence before updating the generation row.
 - The critical message-send/generation contract gap remains open.
+
+
+## 2026-12-17 — Run #3 identifies native POST conversation request
+
+- Run #3 `49986438681` SUCCESS; artifact `17085104754`; SHA-256 `e6a7c8998ab2be9d440123abbeabf7db5fb2a2240bb8953db343c7b60f5d95b7`. ZIP integrity and original APK identity passed; 35/35 source-index hashes match. Redaction self-test 6/6 PASS; 74 text files redacted; independent strict scan found no Bearer credential-value, OpenAI-key-like or JWT header/payload/signature patterns.
+- `qao` branch 2 constructs request builder `rjc0`, sets method `zic0.c=POST`, appends relative route segment `conversation`, attaches serialized `abb` body, and returns a `plc0` request wrapper. Serializer is resolved for `abb.class` via `wuz0` and attached by `nrt0.w`.
+- `abb` data class: two required strings and one optional/default-false boolean. Generated serializer `yab.a`. Exact serialized property names and meanings unresolved.
+- `cpu.c` constructs `abb(str3,str4,z)`, dispatches via `m9v/qao`, and processes successful `dbb.a()` → `zgu` result into a conversation-like object and `dos`. This strongly links the POST to conversation creation/update, but does not yet prove the full generation request/stream contract.
+- Combined with Run #29 host/path filter (`android.chat.openai.com:443`, path prefix `/backend-api` or `/backend-anon`), likely route is `/backend-api/conversation`; direct base URL/path assembly remains to be verified.
+- Optional caller string is associated with `wrr.j = ConversationRequestId` request attribute; do not describe it as a raw HTTP header. `m0u(2)` calls `py61.g(..., ["new_branch"], false)`; query serialization/semantics pending.
+- Run #4 follow-up workflow commit `8fc8e2f81df7d72df742bbd3cb2a8f4e9d474ebd`, run `49996361698` queued; targets `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, `z6p0` to identify payload property names and response mapping.
+- Open gaps: consumer auth/credential grant and integrity challenge; exact serialized JSON keys/semantics; base URL assembly; response DTO/event/SSE framing; entitlement/Free quota; remote cancellation; live generation.
