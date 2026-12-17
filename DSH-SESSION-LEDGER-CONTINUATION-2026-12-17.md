@@ -365,3 +365,13 @@ Run:
 - Do not rerun the unchanged failed workflow. Corrected source has already been pushed; monitor Run #32.
 
 No DSH app source/runtime/device/account/settings changes. This records the failed attempt and correction without deleting history.
+
+
+## 2026-12-17T08:32+03:00 — Project checkpoint and gap matrix synchronized
+
+- Appended current active checkpoint to DSH-CHATGPT-ACTIVE-TASK.md; commit `f4f8da5aab3c8cf19b29540fb7303c81a90d36be`, blob `0386e3526c00644af037b93314a62fa00516b6f8`.
+- Appended Run #30 evidence and outstanding gaps to docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md; commit `c1da98dd18fe3192a0b8a58173c4e815f181ec70`, blob `9fb21685474421539df373150e5fb6e8696e5a88`.
+- Verified branch ref at `c1da98dd18fe3192a0b8a58173c4e815f181ec70`; active task and gap matrix readbacks contain their new sections. The two commits are append-only docs changes; no source files changed.
+- No push-triggered workflow runs were returned for the docs-only qwen commit; this is not CI validation of DSH source or app.
+- A stricter local scan over the 160 redacted Run #30 text files found zero JWT header/payload/signature patterns, zero 20+-character three-segment token patterns, zero Bearer credential values, and zero OpenAI API-key-like strings. The earlier broad JWT regex's 15 hits were false positives in class names and JADX stack traces.
+- Run #32 `49983682021` still active at `2026-12-17T05:28:51Z`, job `154070559241`, export step 6 in progress; no artifact yet. Its earlier step 3 APK verification passed on corrected workflow HEAD.
