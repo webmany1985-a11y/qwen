@@ -1148,3 +1148,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-17T21:15Z | Conversation Integrity requestHash schema confirmed | dgt builds kk11(accountId, conversationId, deviceId, parentMessageId); ik11 descriptor confirms fields; pnb1.Q SHA-256 hashes UTF-8 JSON and formats hex; tyu0.a receives it unchanged (source=4). fgt/xft uft pair returns hhc1.c Integrity token and optional qdh.a cached token; lnb maps these two slots to X-Sentinel-Payload/x-conduit-token. l9c/wt11 send-site forwarding remains to export; auth/first-party requestHash remains separate. Details: docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md. |
+
+
+| 2026-12-17T21:21Z | Host adapter contract verified | Pinned SIWC provider source confirms LlmAdapter registration and methods providerInfo/retry/listModels/resolveModel/prepareCall/stream. Reuse lifecycle only; SIWC Responses API/OAuth/planEnabled not consumer. New openai-chatgpt-consumer adapter requires native DPoP/auth, encrypted grant store and Android consumer protocol. Details: docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md. |
