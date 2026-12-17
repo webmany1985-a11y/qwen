@@ -558,3 +558,11 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Source review of `vav.e` confirms it emits turn lifecycle metadata, invokes an injected `Function1` to obtain a `lic` stream/lifecycle object, passes it to `pdd0.B`, and performs cancellation/error cleanup. It does not itself establish the HTTP endpoint or request body. The next step is to inspect `kav` and identify the concrete callback supplied to `vav.e`.
 - Existing JADX export run `50015718094`, job `154176248656`, was still in progress at export step 6 at the time of this entry; its target list includes `kav` and `jav` plus previously missing helper classes. No artifact yet. Inspect and validate it before queuing any further class export; then target only the callback/request classes revealed by `kav`.
 - The older Analysis/xref run `50006290243` still uses the incorrect `Ldefpackage/vav;` descriptor and is not authoritative. Do not rely on its zero-target output. No live consumer login, generation, streaming, cancellation, Free entitlement or quota attribution has been tested.
+
+
+### 2026-12-17T09:15:20Z — DSH documentation synchronization verified
+
+- After the DEX call-site evidence was reviewed, appended the same 12-line, additions-only checkpoint to the four controlling records: `DSH-CHATGPT-ACTIVE-TASK.md`, `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md`, this append-only ledger, and `docs/session-log/2026-12-16-chatgpt-official-apk-audit.md`.
+- Branch compare `0ae376771e70e4f639b6def4a4a924e58f09b0c6...c49dc1439ea87fe803a6003a3873d417ad85b88e`: ahead=4, behind=0. Exactly those four documentation files changed; each has 12 additions and 0 deletions. No DSH source/build/runtime files changed.
+- Sequential documentation commits: ledger `43b0e3edab0859242646c96695027eb33d2903f8`; gap matrix `1d702bdc1a703124fff0579cd647269e8dc3c7cd`; active task `e7c0f0e256481314f1cfea1ee03c7b8e12f39f84`; APK audit log `c49dc1439ea87fe803a6003a3873d417ad85b88e`.
+- All four files were read back from the working branch and the new entry was present. Current qwen branch HEAD after this sync: `c49dc1439ea87fe803a6003a3873d417ad85b88e`. No CI run was triggered for these documentation-only commits; no DSH source validation is claimed.
