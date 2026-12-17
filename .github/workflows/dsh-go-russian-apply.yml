@@ -84,7 +84,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 118 active patches in order
+      - name: Verify and apply all 119 active patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 118); do
+          for number in $(seq -f "%04g" 1 119); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -594,7 +594,7 @@ jobs:
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
           subscription_tests = Path("test/providers/subscriptions_test.dart").read_text(encoding="utf-8")
           subscription_error_tests = Path("test/providers/subscription_error_test.dart").read_text(encoding="utf-8")
-          # The active 118-patch baseline deliberately excludes deferred SIWC
+          # The active 119-patch baseline deliberately excludes deferred SIWC
           # plan-use work. Keep the Codex subscription route labelled as Codex;
           # the separate SIWC diagnostic route is not an inference provider.
           if "'openai-codex': Object.freeze({" not in bridge or "displayName: 'Codex'" not in bridge:
