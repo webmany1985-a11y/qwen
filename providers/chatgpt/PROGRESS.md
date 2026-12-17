@@ -2024,3 +2024,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - The prepare endpoint is separate from main generation `POST /backend-api/f/conversation`. Conduit state is not OAuth access/refresh state and is not DPoP.
 - New evidence workflow in `webmany1985-a11y/telefon-kanal`: file `.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml`; commits `4b5e8b11135b3d185cc82d3ca5b12f52bf223d6b` and `e24a52ba56f9a1e1c9005ca14d079993012462bb`. Run `50092613515` / job `154442562345` has passed APK verification, DEX inventory, Python and Androguard setup; xref analysis is still in progress. Duplicate run `50092689063` is pending; do not repeat analysis.
 - Next exact step: validate the DEX xrefs for `kow0.Q/M` and `lau.p/e/j/l/m/k/q` to identify the actual prepare trigger and its order relative to main submission. Then proceed to the separate account OAuth/DPoP token chain. No DSH implementation/build/runtime, device/account/settings, or live ChatGPT requests changed.
+
+
+## 2026-12-17 — Official Android Conduit and OAuth/DPoP source findings
+
+- Read-only evidence run `50136739789` / job `154598204371` SUCCESS; 41 DEX callsites across 12 Conduit methods; original APK SHA-256 and 11-DEX inventory verified. Prepare chain and local reservation/cancellation lifecycle are recorded in `docs/session-log/2026-12-17-chatgpt-conduit-xrefs-oauth-dpop-1921Z.md`.
+- OAuth/DPoP follow-up confirms AndroidKeyStore P-256 keypair, DPoP JWT serializer fields, DPoP header attachment, per-account credential records, refresh request endpoint and Date-based clock-offset retry. No live account/network test was performed; clock skew is not proven root cause of historical invalid_grant.
+- No provider implementation or app source changed. Next: export exact `iy2` proof builder and complete refresh/token/revoke/logout callsites, then design secure ChatGPT credential backend before implementation.
