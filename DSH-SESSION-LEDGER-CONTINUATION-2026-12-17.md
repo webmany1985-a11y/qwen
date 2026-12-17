@@ -292,3 +292,16 @@ Run #30 poll:
 - This was read-only research. No DSH source/runtime/device/account/settings changes. No live ChatGPT authentication, Free entitlement, generation, streaming or quota test.
 
 Next: continue waiting for Run #30 to finish or reach its 90-minute timeout. On completion, verify the artifact and inspect concrete request builders; on failure, use exact terminal status and export only missing classes in smaller batches. Keep the active task on the official Android → DSH consumer adapter route.
+
+
+## 2026-12-17T04:25Z — DSH adapter and secure-storage test harness reviewed
+
+Pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` read-only review:
+- `app/lib/secrets/secure_storage.dart` confirms `AppSecureStorage` delegates non-OHOS platforms to the injected/default `FlutterSecureStorage`; OHOS uses the `dsh/secrets` MethodChannel. It exposes read/write/delete/readAll and explicit, confirmed OHOS recovery. This abstraction is a candidate building block for a ChatGPT-specific credential vault; no claim is made here about the exact Android keystore implementation details.
+- `app/test/secrets/secure_storage_test.dart` verifies Android/default and injected FlutterSecureStorage behavior with test mocks, OHOS channel behavior, error propagation, and separation of the existing `provider_key_` namespace. These are unit-level storage contract tests, not hardware-backed Android device validation.
+- `app/tool/engine_auth/siwc-provider.test.mjs` (622 lines) provides a useful *test-harness pattern only*: mock `llm.registerAdapter`, fake credential/account state and fetch, SSE fixtures, and assertions for model catalog, normalized stream events, usage, malformed/unfinished responses, error mapping, cancellation, account replacement and no-network behavior when already aborted. It is the inactive SIWC provider test suite and must not be copied as an active SIWC implementation or used as evidence that ChatGPT consumer protocol works.
+- Together with the already verified `LlmAdapter` seam, this gives a concrete test structure for a future separate ChatGPT consumer adapter once the official APK request builders and legitimate authentication/entitlement requirements are fully mapped. Adapter implementation remains gated on closing/classifying the APK protocol gaps.
+
+Run #30 `49973061368` remained active at `2026-12-17T04:24:39Z`; export step 6 in progress, redaction/upload pending, no artifact. No DSH source/runtime/device/account/settings changes and no live ChatGPT account test.
+
+Next: continue monitoring Run #30. When its artifact exists, validate it independently and inspect route/body/response DTOs. Only then complete the consumer adapter design and add mock protocol/credential lifecycle tests.
