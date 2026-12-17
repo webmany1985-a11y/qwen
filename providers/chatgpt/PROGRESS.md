@@ -2000,3 +2000,13 @@ Full evidence: `docs/session-log/2026-12-17-chatgpt-stream-cancel-152330Z.md`.
 - Run #49 `plc0` binds HTTP execution to a coroutine and on cancellation performs Job cancellation plus `ikc0.b()` → `jcr.l(lic)` cleanup. This supports local transport/stream cancellation; it does not establish a remote cancellation endpoint.
 - Run #62 `50087018628` is exporting `jcr/ikc0/czb/tgc0/rgc0`; Run #63 `50087457395` is queued for `z7f/k1t`.
 - Next: validate both artifacts and close exact Ktor cancellation semantics. No DSH source/build/runtime or live ChatGPT auth/inference changes.
+
+
+## 2026-12-17T15:26:56Z — Ktor request/stream cancellation confirmed
+
+Full details: `docs/session-log/2026-12-17-chatgpt-ktor-cancel-152656Z.md`.
+
+- Run #62 `50087018628` succeeded; artifact `17133321134`, SHA-256 `de0ae8d9ae11e1ebc6bc1fbcc734ea01ed77200fffc094a0b568970bdc5aa5c1`; APK identity, 5/5 source hashes, redaction and strict scan passed.
+- Ktor types mapped: `ikc0` HttpResponse, `tgc0` HttpClientCall, `rgc0` HttpClient pipeline. `plc0` cancels the request coroutine Job and calls `jcr.l(lic)`; `jcr.l` explicitly sets `IOException("Channel was cancelled")` on the stream channel. This confirms client-side cancellation reaches the Ktor/stream layer.
+- No separate remote/server cancellation endpoint found in this path; remote stop remains unproven.
+- Run #63 `50087457395` is in progress for `z7f/k1t`. No DSH source/runtime or live account request changes.
