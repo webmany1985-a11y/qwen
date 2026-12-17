@@ -1841,3 +1841,18 @@ JADX quality caveat: 15/31 classes exited 3 but emitted partial source. Current 
 Run #27 targets 33 unresolved classes covering native onboarding, nested usage serializers, model picker, Play Integrity requestHash origin and base network client. Evidence run 50155489297/job 154664139655 was in progress at last poll; corrected run 50155596550 was pending. See `docs/session-log/2026-12-17-chatgpt-run26-verified-run27-targets-2100Z.md`.
 
 Next: validate Run #27 artifacts, inspect these missing DTOs/services, then target txq/whu and only proven dependencies to close the Sentinel/header gap. Once static gaps are closed or individually classified, implement a distinct `openai-chatgpt-consumer` adapter as patch 0119+; do not substitute Codex, SIWC, Anonymous or API billing. No DSH implementation source, APK build, runtime, device, account or live ChatGPT request has changed.
+
+
+---
+
+## Sentinel and Play Integrity chain — newly recovered from existing Run #15 artifact
+
+The old Run #15 artifact was reopened and verified (artifact 17039468587; SHA-256 55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf; 6,247/6,247 source hashes). This closes the question of where the header is injected, but not yet which value the main conversation caller supplies.
+
+- `lnb` case 3 injects `X-Sentinel-Payload` and `x-conduit-token` into `vav.b` requests, plus no-cache/keep-alive/session/trace/OAI-Echo-Logs headers.
+- `vav.b` is called by `fav`, `jav`, `qav`; `fav` and `jav` pass `txq(vav, whu)` as an additional callback. `l9c` creates `fav`; `wt11` creates `jav`. Export those classes after Run #27 to map argument provenance.
+- Public-app Play Integrity generator `com.openai.integrity.impl.g` creates `hhc1` with package, caller-supplied requestHash, Play Integrity token and metadata. Provider preparation uses OpenAI's hardcoded project number 4906872596. `tyu0.a` passes requestHash unchanged; `cnf0` exchanges the `qyu0` body through playintegrity/preauth_playintegrity and reads the cookie. `p8e` and `zxl` attach `X-Sentinel-Payload` from `hhc1.c`; the failure sentinel is `oai-android-play-integrity-token-failed`.
+- Separate Valdi `DeviceIntegrityService` is internal-debug-only and explicitly requires package `com.openai.chatgpt.internal`; do not use it as DSH's public consumer route.
+- The DSH package's acceptance with an independently owned Play Integrity project is unknown. Do not reuse OpenAI's project number or spoof package/signature. This is a platform dependency requiring an approved live test after implementation.
+- Next: target `l9c`, `wt11`, `txq`, `whu`, `uhu` and any proven requestHash caller/serializer. Do not claim the main request's Sentinel value is confirmed until that chain is mapped.
+- Full evidence: `docs/session-log/2026-12-17-chatgpt-sentinel-integrity-chain-run15-2108Z.md`.
