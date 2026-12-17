@@ -2096,3 +2096,8 @@ The qwen branch contains 118 ordered DSH patches and the apply workflow; consume
 ## 2026-12-17 — Subscription UI and prompt safety
 
 New consumer wire ID proposed: openai-chatgpt-consumer; existing openai-codex and openai-siwc remain separate. Existing begin/poll/answer/cancel/signOut API is reusable. Current prompt TextField is unmasked; do not collect passwords until a secret-input flag and obscured UI are implemented. Prefer OTP. SIWC planEnabled metadata must not gate Free consumer access. Android usage serializer still pending.
+
+
+## 2026-12-17 — Play Integrity and model catalog
+
+Public auth flow obtains Play Integrity cookie via Standard Integrity cloudProjectNumber 4906872596, then playintegrity/preauth_playintegrity request and preauth_cookie attachment. DSH own package identity differs; do not spoof or reuse OpenAI project. Backend acceptance unknown. ModelPickerViewModel aqf0 uses missing y3u/e3u service/response classes; exact model catalog endpoint remains unknown. Evidence run 50148131423 is still in progress.
