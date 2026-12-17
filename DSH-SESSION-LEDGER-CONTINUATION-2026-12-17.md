@@ -1151,3 +1151,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-17T21:21Z | Host adapter contract verified | Pinned SIWC provider source confirms LlmAdapter registration and methods providerInfo/retry/listModels/resolveModel/prepareCall/stream. Reuse lifecycle only; SIWC Responses API/OAuth/planEnabled not consumer. New openai-chatgpt-consumer adapter requires native DPoP/auth, encrypted grant store and Android consumer protocol. Details: docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md. |
+
+
+| 2026-12-17T21:30Z | Run #27 evidence verified and auth/quota/model mapped | Artifact 17165421824 SHA-256 7a4a2bd53b2d1cf120d55ee31a9aa7c14df33be95c6ec8be4f300e3ec63c622a; 33/33 source hashes, graph 306,823/1,075,859, redaction 6/6, secret scan 0; only regex validation failed. GET authorize default email/OTP; POST authorize/native Google social; POST first_party_authorize/next step machine. Usage schema mapped, Free attribution unknown; model picker service endpoint still open. Details: docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md. |
