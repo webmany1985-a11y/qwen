@@ -1620,3 +1620,16 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - Run #59 request method enum audit commit `dddc5b8ca185743cd7eb18e236c597430c93c565`; run `50081004557`, job `154401431633`, in progress at checkout. Target `zic0` to decode `zic0.c`.
 - Current strongest model: request path `/f/conversation/prepare`; request builder sets `x-conduit-token` from stored state; successful response carries JSON field `conduitToken`, which `mnw0` stores for the next send. The path is confirmed, but scheme, HTTP method/upgrade semantics, selected base prefix and exact response event framing remain pending.
 - No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
+
+
+## 2026-12-17 — POST method confirmed for conversation prepare route
+
+- Run #59 `50081004557` / job `154401431633` SUCCESS; artifact `17128289572`, GitHub digest/ZIP SHA-256 `c7c843b5d8165733e21c7438c425de1d00968871d120c18d03c22a9d40d5729a`; ZIP integrity, APK SHA-256, 1/1 source-index hash and fallback export verified; redaction self-test 6/6; 6 text files redacted; independent secret-pattern scan 0 hits.
+- `zic0` is the HTTP method value class; static field `zic0.c` is explicitly `POST`. `vav.b` assigns `rjc0.b = zic0.c`, confirming POST for the `vav.b` request.
+- `zbt` invokes `vjc0.b(rjc0, "f", sf9.g, 7)`. `vjc0.b` appends `f`; `sf9.g` appends `conversation` then `prepare`. Combined with `zic0.c=POST`, the source-confirmed request is **POST `/f/conversation/prepare`**. The body is the `fxu` conversation request; the optional `x-conduit-token` header is attached by `zbt`.
+- The response path yields `rau` whose serializer field is `conduitToken`; `mnw0` extracts it from the successful result and stores it in `lau`, and `f5n0` retrieves that stored value for the next send. This is a source-confirmed token return/store/reuse cycle. No separate token-mint endpoint is evidenced.
+- `vjc0.b` call mask 7 leaves the request-builder scheme unchanged; `wrr.f` is MixedAuth, not a method. Therefore scheme and selected base prefix still require Run #58. `vav.j` checks `android.chat.openai.com:443` with base prefixes `/backend-api` or `/backend-anon`; do not claim a definitive full URL until the base client is inspected.
+- Run #58 `50080685882` / job `154400301514` remains in fallback export for `ywd1`, `py61`, `wwd1`, `xwd1`, `rgc0`; it should resolve scheme/base URL selection.
+- Validation note: one local optional secret-regex scan command had a Python quoting SyntaxError; it was rerun with simpler patterns. ZIP integrity, APK hash, source-index hash and the corrected JWT/Bearer/OpenAI-key scan all passed (0 matches). No source-analysis result was affected.
+- Current protocol model: POST `/f/conversation/prepare` (full base URL pending), `fxu` body, optional `x-conduit-token` header; streamed/structured response contains `conduitToken`; persist per conversation and send it on the next request. Exact base URL scheme/prefix and first-request/no-token behavior remain to be verified.
+- No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
