@@ -1700,3 +1700,12 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - p8e/zxl attach X-Sentinel-Payload from hhc1.c; failure path explicitly uses oai-android-play-integrity-token-failed. This confirms a token-to-header path but not yet the exact main-conversation argument mapping.
 - Separate Valdi DeviceIntegrityService requires `com.openai.chatgpt.internal` and uses OpenAI's project number; classify as internal-only, not public consumer integration.
 - DSH-owned package/project acceptance remains unknown; do not spoof OpenAI identity or project.
+
+
+## 2026-12-17 — Conversation requestHash schema closed
+
+- Status: CONFIRMED for the conversation-specific `dgt` flow. `kk11` fields are `accountId`, `conversationId`, `deviceId`, `parentMessageId`; JSON is SHA-256 hashed over UTF-8 and formatted as hex by `pnb1.Q`. `dgt.a` passes the hash unchanged to `tyu0.a` (source=4).
+- `fgt/xft` implement `uft`: `a()` = Play Integrity token `hhc1.c`; `xft.b()` = optional cached `qdh.a` while `qdh.b` is valid. `lnb` case 3 maps the corresponding first/second strings to X-Sentinel-Payload/x-conduit-token. Direct main-send forwarding through `l9c/wt11` still requires source export.
+- The auth/first-party requestHash chain via `z5j1/pf91/o7j1/lnk0` is a separate gap and remains open for Run #27.
+- Standard Integrity provider uses OpenAI project number 4906872596. DSH-owned package/project acceptance remains unknown.
+- Evidence: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`.
