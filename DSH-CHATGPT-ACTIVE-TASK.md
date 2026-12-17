@@ -1807,3 +1807,13 @@ ModelPickerViewModel aqf0 consumes y3u/e3u model-picker data; those classes and 
 ## 2026-12-17 — Play Integrity requestHash origin
 
 Detailed record: docs/session-log/2026-12-17-chatgpt-integrity-requesthash-model-catalog-2130Z.md. tyu0 passes its requestHash String unchanged to the StandardIntegrityTokenRequest builder; cnf0 receives it from z5j1, and callgraph traces skg.r -> z5j1.i -> z5j1.c -> cnf0. Upstream string source is through missing pf91/o7j1/lnk0 classes. Do not substitute email, password, account ID or constant. Model picker aqf0 uses missing y3u/e3u; exact catalog route remains unknown. Export these missing classes after current run 50148131423 completes; do not modify active run.
+
+---
+
+## Continuation checkpoint — 2026-12-17T20:42:06Z
+
+- Latest qwen branch HEAD observed: `900911407d9382538b74b00cc10870f3213b67a6`; compare against prior known checkpoint `b8ce7d933bc1609e74fa387554a0422dfa275f8b` reports 18 ahead, 0 behind, documentation-only changed paths. No DSH app/provider source was changed.
+- Run #26 `50148131423` / job `154638197361` is confirmed by run metadata to use `.github/workflows/chatgpt-dpop-key-lifecycle-audit.yml` at evidence-repo commit `7bb00a7e97fbf1377792103e5c2e4b8080098b9f`, with 31 default target classes. Latest poll: steps 1–5 passed; step 6 still running; callgraph/redaction/artifact pending; no artifact. Do not launch an overlapping run. The separate `chatgpt-apk-targeted-analysis.yml` is not this run.
+- Delivery pipeline audit: `dsh-go-russian/patches` contains 118 numbered patches. `.github/workflows/dsh-go-russian-apply.yml` hardcodes 0001–0118; README says 118. New consumer work requires patch 0119+ and synchronized pipeline/README updates. Patch 0117 capability contract and 0118 Codex label regression patch were reviewed. 0089/0090 are intentionally empty no-op placeholders.
+- The apply workflow currently executes `scripts/apply-chatgpt-anon.py` twice unconditionally. That script injects a separate Anonymous route, UI/tests, local session-header hook and Anonymous compaction changes. This legacy overlay is not the owner-approved genuine ChatGPT Free integration; do not claim it as a substitute. No removal or workflow change was made pending product-boundary reconciliation.
+- Exact status, limitations, and next actions are recorded in `docs/session-log/2026-12-17-chatgpt-continuation-20261217-204206Z.md` and `providers/chatgpt/PROGRESS.md`.
