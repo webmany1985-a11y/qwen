@@ -1856,3 +1856,21 @@ The old Run #15 artifact was reopened and verified (artifact 17039468587; SHA-25
 - The DSH package's acceptance with an independently owned Play Integrity project is unknown. Do not reuse OpenAI's project number or spoof package/signature. This is a platform dependency requiring an approved live test after implementation.
 - Next: target `l9c`, `wt11`, `txq`, `whu`, `uhu` and any proven requestHash caller/serializer. Do not claim the main request's Sentinel value is confirmed until that chain is mapped.
 - Full evidence: `docs/session-log/2026-12-17-chatgpt-sentinel-integrity-chain-run15-2108Z.md`.
+
+
+---
+
+## Conversation Integrity requestHash — confirmed; send-site forwarding still open
+
+The existing verified Run #15 artifact plus Run #26 serializer source now confirms the conversation-specific requestHash:
+
+- `dgt` is `ConversationIntegrityTokenGenerator`. It builds `kk11(accountId, conversationId, deviceId, parentMessageId)`; `ik11` serializer confirms those four JSON field names/order. AccountId, conversationId and parentMessageId are nullable; deviceId is required.
+- The JSON is SHA-256 hashed over UTF-8 bytes by `pnb1.Q`, formatted as hex, and passed unchanged to `tyu0.a` with source=4. This is not base64-encoded JSON.
+- `fof0` stages: ConversationOpen, ComposerActivity, AfterSubmission, Submission. `u4t.U0` uses dgt.f for the AfterSubmission stage.
+- `fgt/xft` implement `uft`: `a()` returns the Play Integrity token `hhc1.c`; `xft.b()` returns the optional cached `qdh.a` value if `qdh.b` is still valid. `dgt.e` refreshes qdh via wft/p5k1.
+- `lnb` case 3 writes its first argument to X-Sentinel-Payload and its second to x-conduit-token. The uft two-value interface matches those headers, but `l9c` and `wt11` still need source export to prove the exact main-send forwarding.
+- The auth/first-party requestHash chain through z5j1/pf91/o7j1/lnk0 is separate and remains open in Run #27.
+- OpenAI project number 4906872596 is hardcoded in the official Standard Integrity provider. DSH-owned package/project acceptance remains unknown; do not spoof or reuse OpenAI identity.
+- Full record: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`.
+
+After Run #27 is terminal, target `l9c`, `wt11`, `txq`, `whu`, `uhu`, `qdh`, `wft` and only proven dependencies. Then resolve the separate auth/first-party requestHash and quota/model/integrity results before implementation.
