@@ -2187,3 +2187,12 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - LoginStep has no secret flag. The current prompt TextField is not obscured, has no secret-specific copy suppression and exposes paste. If a password step is returned, current UI is unsafe. Add optional secret field, obscureText, disable copy/selection, hide paste for secret prompts, and tests before collecting any password. OTP prompts can remain paste-friendly.
 - SubscriptionUsage expects status/windows(id,usedPercent,resetAt,windowSeconds)/plan/reason. Map verified consumer usage only; do not infer Free from SIWC planEnabled.
 - Full record: `docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md`. No source changes or credentials collected.
+
+
+## 2026-12-17 — Native auth route callsites classified
+
+- Onboarding repository defaults to `vn8(null)` = GET `/api/accounts/authorize` for email/OTP. It creates `un8(subjectToken,mte1)` = POST `/api/accounts/authorize/native` only after `rg8.SocialTokenExchange` with `ki8.Google`.
+- Both are accepted by `gcp0`; POST `/api/first_party_authorize/next` advances the step state machine.
+- `tn8` carries polymorphic `ug8`, PKCE verifier/nonce-like values and optional `eaz`; concrete `ug8` subtype registry and final token/code response mapping still open.
+- `vdp0/p68/o7j1/pf91/z5j1` is a separate WebLogin OAuth-token exchange branch, not proven linked to `gcp0`; active task excludes browser/WebLogin fallback. Do not copy it.
+- Full record: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
