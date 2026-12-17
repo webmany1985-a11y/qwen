@@ -1044,3 +1044,9 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Reused validated Run #30 c20.java: mode 12 obtains response bodyAsChannel and passes the channel plus response metadata/RTT/TTFB to a caller Function5. This confirms a streaming-capable body path, not SSE framing or a generation endpoint.
 - vav.e creates/emits kvu, invokes a caller Function1 returning lic, creates pdd0 and calls pdd0.B(lic,...), then cleans up lifecycle state. Run #5 must resolve these callback types and the request-specific builder.
 - Run #5 49997726662 / job 154122980220 remains in_progress at export step 6; no artifact yet. Do not assign a route or body until validation and callback inspection.
+### Refined vav call-flow and Run #5 log retrieval
+
+- Direct inspection of the validated Run #4 vav.java shows vav.e emits kvu, invokes the caller-supplied Function1, casts its result to lic, and calls pdd0.B(lic,...), then closes/releases lic. The injected callback is the unresolved request/stream implementation boundary.
+- vav.b separately accepts a Function1 that configures rjc0 and a Function5 that consumes response channel/metadata; it builds POST and dispatches through plc0. The callback, not vav.b, determines route/body.
+- vav.f is a retry/resume helper and vav.k/l/m are recovery/error handling paths; they do not establish the primary send endpoint.
+- Run #5 49997726662 / job 154122980220 remains in_progress at export step 6 with no artifact. Job log retrieval returned HTTP 404 BlobNotFound from the GitHub/Azure log blob; status polling still works. Do not repeat unchanged log retrieval.
