@@ -1709,3 +1709,13 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - The auth/first-party requestHash chain via `z5j1/pf91/o7j1/lnk0` is a separate gap and remains open for Run #27.
 - Standard Integrity provider uses OpenAI project number 4906872596. DSH-owned package/project acceptance remains unknown.
 - Evidence: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`.
+
+
+## 2026-12-17 — Run #27 auth, quota and model-picker status
+
+- Evidence artifact 17165421824 verified (SHA-256 7a4a2bd53b2d1cf120d55ee31a9aa7c14df33be95c6ec8be4f300e3ec63c622a; 33/33 source hashes; 306,823 nodes/1,075,859 edges; redaction 6/6; secret scan 0). Job failed only due an over-escaped callgraph validation regex; corrected run 50155596550 pending. 13/33 classes auto_exit=3 need fallback.
+- Auth route distinction confirmed: GET /api/accounts/authorize default email/OTP; POST /api/accounts/authorize/native is Google social-token exchange; POST /api/first_party_authorize/next advances first-party step state machine. PKCE/app_hash fields mapped. cf-mitigated challenge is an interactive gate.
+- Auth challenge model eaz(type,purpose,data), nested daz(challengeId,challenge,purpose,issuedAt,expiresAt,signature); AuthStepData types include axk0 (JWK+challenge+string) and kg81 (Google subject token/type). td8/axk0 serializers remain open.
+- Usage DTO soe1 fields mapped. Credits = unlimited/balance; upsell metadata fields mapped. Rate-window nested serializer and Free plan attribution remain open; no plan_type in soe1.
+- Model picker aqf0/y3u/e3u uses model config + tbh plan type + selected model. d2o0 instruments ModelsRepository/fetchModelData and models data key; service endpoint and model serializers remain open.
+- Detailed record: docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md.
