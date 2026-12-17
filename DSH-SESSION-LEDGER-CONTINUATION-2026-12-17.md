@@ -473,3 +473,17 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Rechecked `source-index.txt`: 78 entries, all 78 paths exist after accounting for the artifact's stripped `audit/request-builders/` prefix, all 78 SHA-256 hashes match.
 - Independent scan across 160 extracted text/source/log files found zero Bearer credential-value patterns, zero OpenAI API-key-like patterns, and zero JWT header/payload/signature patterns.
 - No source changes were made to DSH; this was read-only evidence reuse.
+
+## 2026-12-17 — Run #4 serializer and conversation-branch operation confirmed
+
+- Run #4 49996361698, job 154111879955, completed SUCCESS. Artifact 17090791417, GitHub digest and local ZIP SHA-256 both 5226894156246fadd013bf503eb0b659f3af1d2a10b7412e2e1ffe8326a4f94b; ZIP integrity passed.
+- Original APK expected and actual SHA-256 both 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0. Artifact has 94 files; source index has 45 entries and all 45 paths/hashes match after accounting for the stripped audit/request-helpers/ prefix.
+- Redaction/validation workflow step succeeded. Independent strict scan across 94 text/source/log files found zero JWT header/payload/signature patterns, zero Bearer credential-value patterns and zero OpenAI API-key-like patterns.
+- Run #4 auto JADX succeeded for yab, dbb, zgu, dos, mou, f7p0, e7p0, z6p0; py61 auto exited 3 but emitted source and fallback exited 0. Treat fallback output as register-style pseudocode where applicable.
+- yab serializer conclusively names the three abb properties: required conversationId, required messageId, and optional/default-false isContextTruncationContinuation.
+- qao branch 2 sets POST, starts with relative route segment conversation, and attaches serialized abb. The m0u(2) callback adds new_branch through py61.g. Inspection of py61.g → f → e shows it appends encoded URI path segments to the URL path list (not query parameters); therefore the operation is POST on the relative path conversation/new_branch (native base-prefix assembly still not independently reconstructed here).
+- This resolves the prior ambiguity: the POST conversation/new_branch body identifies an operation to create a new branch at a specified conversation/message, with a context-truncation-continuation flag. It is not the ordinary user-message generation request. Withdraw any earlier suggestion that this POST was a possible generation endpoint.
+- dbb is a response wrapper around zgu; zgu is a 23-property response/data model, but its generated serializer field-name class ugu was not exported in this run. f7p0/e7p0/z6p0 form a generic success/error result wrapper, not generation semantics. dos is a four-field model created in the post-success mapping path; field names were not resolved here.
+- py61 is a generic URI builder/path-segment utility. It is not a request DTO. Do not call new_branch a query parameter.
+- Run #5 49997726662, job 154122980220, is now in_progress at export step 6; initial APK assembly and pinned JADX setup passed. No artifact yet. It exports the 22 vav turn/stream dependencies; poll and validate before interpreting.
+- No DSH source/runtime changes, device/account/settings changes, or live ChatGPT authentication/generation. All findings above are static APK evidence.
