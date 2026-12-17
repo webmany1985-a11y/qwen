@@ -266,3 +266,18 @@ Additional static dispatch mapping from the already verified Run #29 artifact `1
 - No DSH source/runtime/device/account/settings changes; no live ChatGPT authentication, Free entitlement, generation, streaming or quota test.
 
 Next: continue polling Run #30. When it completes, verify the artifact before using these lambda classes to claim endpoint contracts; if it fails, inspect the precise failing step and export only missing classes.
+
+
+## 2026-12-17T04:14Z — pinned upstream credential seam rechecked; Run #30 still active
+
+Read-only source review at pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`:
+- `app/lib/secrets/secure_storage.dart`: `AppSecureStorage` wraps `flutter_secure_storage` on non-OHOS platforms; OHOS uses the `dsh/secrets` MethodChannel/HUKS path. The abstraction exposes read/write/delete/readAll and guarded OHOS recovery.
+- `app/lib/state/provider_keys.dart`: `SecureProviderKeyVault` reads/writes only keys with prefix `provider_key_`; it is a separate local cache used to heal missing custom-provider API keys back into the local engine. It does not by itself establish secure storage for generic OAuth grants.
+- `app/lib/state/provider_backend.dart`: custom-provider key writes are forwarded to Host credential RPCs via `client.setProviderKey`; remote-host keys are deliberately not copied into phone-local vault.
+- `packages/dsh_client/lib/src/providers_api.dart`: profiles are constrained to OpenAI Completions, OpenAI Responses and Anthropic Messages; keys are credential references, not profile values. This confirms that the custom-provider profile is not the consumer ChatGPT session adapter seam.
+- This is a source re-read, not a source modification. It reinforces the existing design requirement: a ChatGPT refresh token must use a provider-specific secure credential backend with explicit lifecycle/ownership; do not simply put it into custom provider API-key profile storage or assume the Host's YAML grant store is encrypted.
+
+Run #30 poll:
+- `49973061368` / job `154035794522` remains `in_progress`; steps 1–5 succeeded, export step 6 remains active, redaction/upload pending. Artifact list still empty. Run metadata updated_at remains `2026-12-17T04:07:12Z`, so no evidence of a recent runner update; this could be long-running decompilation or stalled runner, not yet a confirmed failure.
+- Workflow source was reviewed: it exports 45 class targets sequentially with JADX auto mode and fallback only on nonzero exit; timeout is 90 minutes. Do not start overlapping duplicate while status is active. If the run reaches failure/timeout, use its exact logs and then split only the unexported targets into smaller batches.
+- No DSH source/runtime/device/account/settings changes; no live ChatGPT auth or generation.
