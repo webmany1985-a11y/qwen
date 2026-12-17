@@ -437,3 +437,11 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Updated only the target list in evidence workflow `.github/workflows/chatgpt-apk-request-helper-audit.yml` to export `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, and `z6p0`.
 - Workflow commit `8fc8e2f81df7d72df742bbd3cb2a8f4e9d474ebd`; readback confirms all nine targets. Run #4 `49996361698` was queued at latest poll; await completion, then validate artifact before interpreting serializers/response wrappers.
 - No DSH source/runtime changes, device/account/settings changes, or live ChatGPT auth/generation. The endpoint/body discovery is static APK evidence only.
+
+
+## 2026-12-17 — Additional candidate: cpu.g → s9v → hz6 may be the generation path
+
+- Further inspection of Run #3 `cpu.java` shows a separate method `cpu.g(oms, String, String, String, boolean)`. It calls `p5k1.l(new s9v(new hz6(z, vav, str3, str2, ...), p5k1, p5k1.q(), ...), continuation)`; on success it takes the returned `zgu` and maps it through `uym1.k(zgu, str, str2, new jdc1(timestamp))`.
+- This differs from `cpu.c`, which uses `m9v(qao(abb))` and the confirmed POST `conversation` builder. The separate `s9v/hz6` path may be the actual message-send/streaming operation; this is a hypothesis pending direct inspection of `hz6` and `s9v`, not a confirmed endpoint.
+- Cross-check of `qao` branch 2: JADX auto output and fallback register-style output agree on method POST, relative route segment `conversation`, `abb` body, serializer lookup, optional `ConversationRequestId` request attribute and `plc0` wrapper. The auto invocation exited 3, so fallback corroboration is retained as additional evidence; neither output alone resolves the route's business semantics.
+- Do not implement the consumer adapter based only on POST `conversation`. Run #4 currently exports payload/response helpers. After it finishes, the next narrow export should include at least `hz6`, `s9v`, plus `uym1` and any direct response/stream helper classes discovered in Run #4.
