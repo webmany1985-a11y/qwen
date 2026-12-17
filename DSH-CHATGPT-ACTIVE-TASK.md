@@ -1470,3 +1470,14 @@ Poll run #44 / workflow run `50058962564`, job `154324434103`. It targets `u4t`,
 - Focused fallback workflow added in `webmany1985-a11y/telefon-kanal`, commit `2c6fdb31148ed1558ef5529c16370b787e40ba23`. Run #45 `50067663497` / job `154354549809` is in progress at fallback export; setup, original APK verification, 11-DEX inventory, Java 17 and pinned JADX checksum passed. No artifact yet. One active-job log retrieval returned Azure `BlobNotFound` 404; do not repeat while active. Run #45 includes redundant `j5n0/ay0/qq0` targets already covered by Run #36; do not repeat their analysis.
 - **Next exact step:** poll Run #45 to completion; validate ZIP digest/integrity, original APK hash, source-index hashes and redaction; inspect new fallback output for `u4t/e3t/v2t/f5n0/ik11`. Then run a non-overlapping focused export for `vav/mnw0/m1t/dxu/zom0` and relevant request/response classes to confirm Conduit prepare HTTP contract. No live login/generation until source gaps and secure grant storage are resolved.
 - Detailed append-only record: `docs/session-log/2026-12-17-chatgpt-run44-45-analysis.md`.
+
+
+## Latest checkpoint — Run #45 validated; Run #46 Conduit boundary active
+
+- Run #45 `50067663497` / artifact `17124087417` SUCCESS. ZIP digest matches GitHub; ZIP integrity passed; original APK SHA-256 matched; 11 DEX; 8/8 source-index hashes; all eight fallback exports exited 0; independent secret-pattern scan 0 hits.
+- `u4t.Y0` is now restored by fallback JADX. `e3t` variant 0 is the real caller and passes the `cpm0` message into the coordinator; `u4t.b` delegates and `v2t` is only a continuation. `Y0` reaches `Z0` then `H0/I0` request/stream setup.
+- `ik11` confirms Play Integrity request-hash keys: `accountId`, `conversationId`, `deviceId`, `parentMessageId`. `dgt.a` serializes/base64-encodes this DTO and passes it to Play Integrity Standard API provider `tyu0.a`.
+- `f5n0` consumes the prepared Conduit state/token and constructs `rav` for `vav.b`; it does not mint the token. `ldc1` is a monotonic clock provider, not a network client. Conduit prepare endpoint remains unconfirmed; `vav.e` and `mnw0` are the candidate request/response path.
+- Run #46 `50069310758` / job `154360303154` is in progress at checkout. Workflow commit `a96803419b01811fef907dde24e44c894acca30b`; targets `vav/mnw0/zbt/m1t/dxu/zom0/pdd0/txu/b0x0/w9u`. No artifact yet.
+- **Next exact step:** poll Run #46; verify ZIP/digest/APK/source hashes/redaction; inspect `vav.e` and `mnw0`, plus `m1t` and `dxu/zom0` serializers. Keep the Conduit endpoint status as unknown until source confirms it. No DSH provider source or live ChatGPT account request has been changed/performed.
+- Detailed append-only record: `docs/session-log/2026-12-17-chatgpt-run44-45-analysis.md`.
