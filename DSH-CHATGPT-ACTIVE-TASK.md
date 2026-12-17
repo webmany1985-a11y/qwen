@@ -1679,3 +1679,17 @@ Full source/artifact verification: `docs/session-log/2026-12-17-chatgpt-ktor-can
 - `ikc0` is Ktor HttpResponse; `tgc0` is HttpClientCall; `rgc0` is HttpClient pipeline. `plc0` executes requests in a coroutine, cancels the Job on request cancellation/error and calls `jcr.l(lic)`; exact source says `jcr.l` sets `IOException("Channel was cancelled")` on the stream-control channel. The SSE parser sees the terminal error through `lic.c()`.
 - Confirmed client-side Ktor/request/stream cancellation. No separate server-side cancel endpoint identified; server-side generation stop remains unproven.
 - Run #63 `50087457395` / job `154426558450` is still exporting `z7f/k1t`; inspect its artifact next.
+
+
+## 2026-12-17T15:46Z — Conduit prepare caller-chain continuation
+
+Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-conduit-prepare-callsite-1546Z.md`.
+
+- Re-read the approved provider roadmap, ChatGPT execution plan, active task, integration decision, gap matrix, continuation ledger and provider progress. Continued only the ChatGPT token/auth source audit; did not inspect the pending cancellation auxiliary artifact or switch provider.
+- Revalidated source artifacts #38/#41/#45/#46/#47/#55. ZIP integrity and pinned APK identity passed. Selected source-index hashes for `h1t`, `lau`, `f5n0`, `mnw0`, and `zbt` independently match their indexes.
+- Confirmed `kow0.Q` calls `lau.p(fxu,...)` to reserve a local prepare attempt; when a `fau` reservation is returned it calls `kow0.M`, which constructs and executes `mnw0`.
+- `mnw0` builds `zbt`; `zbt` is the request builder for HTTPS POST `/f/conversation/prepare` with `fxu` body and optional existing `x-conduit-token`. Successful response `rau` serializes its string as `conduitToken`; `mnw0` passes that string to `lau.a` to complete the reservation.
+- `h1t` registers pending `eau/p9u` state for the main submission. `f5n0` consumes it through `lau.l`; context and reservation are checked, and `lau.m` extracts `conduit_uuid` from the returned JWT. Single-use duplicate use is rejected. The header value is the extracted UUID, not the complete JWT. If no tracked prepare is available, the main callsite uses its explicit fallback string.
+- The prepare endpoint is separate from main generation `POST /backend-api/f/conversation`. Conduit state is not OAuth access/refresh state and is not DPoP.
+- New evidence workflow in `webmany1985-a11y/telefon-kanal`: file `.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml`; commits `4b5e8b11135b3d185cc82d3ca5b12f52bf223d6b` and `e24a52ba56f9a1e1c9005ca14d079993012462bb`. Run `50092613515` / job `154442562345` has passed APK verification, DEX inventory, Python and Androguard setup; xref analysis is still in progress. Duplicate run `50092689063` is pending; do not repeat analysis.
+- Next exact step: validate the DEX xrefs for `kow0.Q/M` and `lau.p/e/j/l/m/k/q` to identify the actual prepare trigger and its order relative to main submission. Then proceed to the separate account OAuth/DPoP token chain. No DSH implementation/build/runtime, device/account/settings, or live ChatGPT requests changed.
