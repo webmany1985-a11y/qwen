@@ -2031,3 +2031,9 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Read-only evidence run `50136739789` / job `154598204371` SUCCESS; 41 DEX callsites across 12 Conduit methods; original APK SHA-256 and 11-DEX inventory verified. Prepare chain and local reservation/cancellation lifecycle are recorded in `docs/session-log/2026-12-17-chatgpt-conduit-xrefs-oauth-dpop-1921Z.md`.
 - OAuth/DPoP follow-up confirms AndroidKeyStore P-256 keypair, DPoP JWT serializer fields, DPoP header attachment, per-account credential records, refresh request endpoint and Date-based clock-offset retry. No live account/network test was performed; clock skew is not proven root cause of historical invalid_grant.
 - No provider implementation or app source changed. Next: export exact `iy2` proof builder and complete refresh/token/revoke/logout callsites, then design secure ChatGPT credential backend before implementation.
+
+
+## 2026-12-17 — Targeted OAuth/DPoP source export in progress
+
+- Helper workflow run 50137938608 / job 154602405863, commit e034cc0064b35b6e405bafdfe9fd3502c8793c07; focused targets cover iy2, DPoP claim/signature wrappers, refresh request models and auth transport. At last check the job was in progress at checkout.
+- No new source findings until artifact is complete and verified.
