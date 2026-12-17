@@ -913,3 +913,16 @@ Run #30 49973061368 / job 154035794522 SUCCESS. Artifact 17082508007 (440,987 by
 | HTTP method/path helpers | Run #32 49983682021 targets zic0/rjc0/vjc0/wrr/br6 and related classes. | Await corrected workflow result before assigning HTTP verbs or full URL semantics. |
 
 Run #31 failed before decompilation due an over-escaped dex-file grep in the newly added audit workflow; APK hash and ZIP integrity passed. Corrected workflow commit 6eec4f00465b659bf3c3605bb68a677d1b51ef12 uses corrected escaping and a 240-second per-class timeout. Run #32 was in progress at last poll. No DSH app source/runtime/device/account changes or live ChatGPT auth/generation.
+
+
+## 2026-12-17 — Run #32 helper audit and method mapping
+
+- Run #32 `49983682021` completed successfully (job `154070559241`). Artifact `17083868508`, SHA-256 `5cbf4349cf121ac9d1f623cb67efe73b95ef1790c54e7e9532bd3fc95230fcc0`; local ZIP SHA-256 matched, ZIP integrity passed, original APK SHA-256 matched expected `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. All 29 source-index entries exist after accounting for the archive's stripped `audit/request-helpers/` prefix, and all 29 SHA-256 values match.
+- `zic0` maps `b=GET`, `c=POST`, `d=PUT`, `e=PATCH`, `f=DELETE`; it also defines HEAD/OPTIONS/TRACE/QUERY constants. This is a confirmed enum mapping, not by itself endpoint evidence.
+- Run #30 builders must now be interpreted with the mapping: `u9v` conversations history/list and `nor` serialized conversations request both use `zic0.b=GET`; `c20` conversation rename builder uses `zic0.e=PATCH`. Therefore these are not POST message-generation evidence. Earlier tentative wording that treated the `conversation` route as a POST/generation candidate is superseded and withdrawn.
+- `m9v` is a generic coroutine request executor around a supplied `qao` callback and transport `qx9`; `qao` is a synthetic multi-branch coroutine class, not an identified message payload DTO. Their appearance in `cpu.c` does not identify a generation route or request body.
+- `rjc0` is a mutable Ktor request-builder/configuration object defaulting to GET; `vjc0` applies URL/configuration attributes. `br6.g` creates/configures `rjc0` through `vjc0`; it is a helper, not the specific chat endpoint.
+- `wrr` exposes native network/auth attributes including NoAuth, DisableDPoP, RequestAccessToken, ManualUnauthorizedHandling, RetryExpiredAccessToken, MixedAuth, NoAccountId, NoIntegrityCheck, ConversationRequestId, ProjectRequestId and BodyIntegrityCheck. These show framework capabilities/options, not which grant/flow is used by a particular consumer request.
+- The ordinary consumer ChatGPT message-send/generation endpoint, complete request DTO/body, response DTO/SSE event mapping, entitlement/quota behavior and remote cancellation remain unidentified. Run #3 is a narrow follow-up export of `abb`, `m0u`, `ezg`, and `nrt0` to investigate payload-model linkage.
+- Independent local scan of the redacted Run #32 text: zero Bearer credential-value hits and zero OpenAI-key-like hits. Ten broad three-segment/JWT-regex hits were manually inspected and were false positives from dotted Java type names and method signatures; do not report the broad regex as zero-hit.
+- No DSH app source/runtime, device, account or settings changes; no live ChatGPT auth or generation.
