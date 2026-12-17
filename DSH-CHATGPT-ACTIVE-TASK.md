@@ -1935,3 +1935,14 @@ The native response wrapper `tn8` contains polymorphic `ug8`, PKCE-verifier/nonc
 Do not conflate the separate `vdp0/p68/o7j1/pf91/z5j1` WebLogin token-exchange branch with the approved `gcp0` native flow. No callsite currently proves they are the same path; browser/WebLogin fallback remains inactive.
 
 Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
+
+---
+
+## Latest execution status — 2026-12-17T22:00Z
+
+- Run #27 corrected evidence is complete and verified: artifact 17167051275, SHA-256 06e55d6994e8712991496ae2073077214069c4403db894895fd6abf97ed642ad; local ZIP checksum and unzip integrity passed; callgraph 306,823 nodes / 1,075,859 edges, usable.
+- 13/33 targeted classes still have JADX auto_exit=3. Prioritize fallback for np,qoe1,bne1,lle1,aqf0,y3u,d2o0; do not re-export known separate WebLogin/overlap classes without a concrete gap.
+- Patch 0119 first CI attempt failed due promptTitle context missing Russian ссыл/адрес; follow-up commit d86498868a952021c5d9baaff442ddd0c528b775 corrected it.
+- Runtime-only run 50166007221 has applied all 119 patches and passed resource validation, dependency resolution and L10n generation. Kotlin source compile is running; tests and runtime/host smoke are pending. It is not building an APK; APK packaging steps are skipped by the marker.
+- No live anonymous probes were triggered; they require separate explicit commit markers.
+- Detailed log: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
