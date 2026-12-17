@@ -1407,3 +1407,18 @@ Repository tree fetch succeeded: qwen branch prior SHA `ab0c27996a2a1b5497820eba
 - Updated only `telefon-kanal/.github/workflows/chatgpt-apk-targeted-analysis.yml` to target `u4t`, `kk11`, `ldc1`, Conduit state/DTO classes (`w9u`, `r9u`, `q9u`, `x9u`, `y9u`, `fau`, `eau`, `gau`, `iau`, `jau`, `kau`), `fxu`, `cpm0`, `qft`, `dn11`. Evidence-repo commit `340029bb685068ab1455e239d72c85831744b870`.
 - Push workflow run `50058962564`, job `154324434103`, was observed `in_progress` at checkout. This is the next focused run; do not start an overlapping export.
 - No DSH source/build/runtime, device, account, app, network, region, time or VPN changes. No live ChatGPT login or generation.
+
+### 2026-12-17T13:18Z — independent DEX artifact revalidation and pinned Host adapter seam
+
+**Completed evidence re-check**
+- Re-downloaded completed DEX run #18 artifact `17108982391` from workflow `50040044143`. Local ZIP SHA-256 `a57b206a2686747dc40ad02d61901c6a7b5b3a6f64bfe65fab4a11dfcfb255dd` exactly matches GitHub artifact digest. `unzip -t` passed. Embedded base APK expected and actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; DEX inventory contains 11 files.
+- Re-read direct DEX callsite evidence: `u4t.Y0` calls `u4t.Z0`; `w2t.invokeSuspend` is the second callsite into `u4t.Z0`. This is consistent with the earlier classification of `Y0` as the normal coordinator submit path and `w2t` as a separate path. It does not expose the body of `Y0` or the origin of its turn-trace argument; run #44 remains needed.
+- The artifact's direct scan is limited to the requested `vav` references and should not be represented as a full DEX call graph or as a new export of `u4t`.
+
+**Pinned DSH host seam source review**
+- Read `ccch1mneyyy/dsh-go@app/assets/engine/auth/siwc/provider.mjs` at pinned upstream commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` (blob `4bfc70c5177e73ac5b9246bb12463404b5d6f712`). This confirms the Host adapter extension contract shape: adapter class extends `LlmAdapter`; implements `providerInfo`, optional retry policy, `listModels`, `resolveModel`, `prepareCall(provider,id,signal)` returning `{model, stream(options)}`, and/or `stream(options)`; registration uses `llm.registerAdapter([providerId], adapter)`. This is a static Host API contract reference only. The file is the historical SIWC adapter and is not approved to activate or reuse its OAuth, endpoints, token handling, or consumer route.
+- Rechecked `app/assets/engine/auth/bridge.mjs` at the same pinned commit: its comments explicitly identify the existing ChatGPT login route as `openai-codex` under `llm-pi-ai`, with grants stored through `ctx.credentials` / `credentials-local` in `$DSH_HOME/.credentials.yaml`. This is not the selected ChatGPT consumer route and must not be used for it.
+- Rechecked `app/lib/state/provider_keys.dart` and `app/lib/secrets/secure_storage.dart`: Android Keystore-backed `provider_key_<id>` vault is a duplicate/recovery store for custom-provider API keys; it is not the Host generic OAuth grant store. Do not write a consumer refresh token to the current YAML grant file. A provider-specific encrypted/Keystore-backed grant backend remains a prerequisite.
+- No DSH source/build/runtime, device/account/app/settings/network/region/time/VPN changes. No live login or generation.
+
+**Run #44** `50058962564` / job `154324434103` was re-polled after this review: still `in_progress` at step 6 (single-class JADX export), no artifact; callgraph/redaction/upload steps pending. Do not start a parallel export.
