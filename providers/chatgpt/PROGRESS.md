@@ -1803,3 +1803,13 @@ Runs #41 (`50040021133`) and #43 (`50041315370`) completed SUCCESS. Artifacts `1
 - DSH adapter seam remains separate: current `llm-pi-ai` custom routes are API-compatible; `appAuth` ChatGPT login is `openai-codex` SIWC. No consumer ChatGPT adapter or DSH source changes.
 
 Next: poll evidence run #44 `50058962564` / job `154324434103`; target set includes `u4t`, `kk11`, `ldc1`, Conduit DTO/state classes and conversation request models.
+
+## 2026-12-17 — Owner-approved consumer route checkpoint (supersedes earlier SIWC-only work queue)
+
+The current owner-approved route is the independent ChatGPT consumer integration, not the historical SIWC/Codex path. See root `DSH-CHATGPT-ACTIVE-TASK.md` and `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md` for the live checkpoint.
+
+- Run #44 official APK audit validated: artifact `17120396721`, ZIP digest/integrity, original APK SHA-256, 11 DEX and 18/18 source-index hashes all checked; redaction passed.
+- `u4t.Y0` remains partially decompiled; Run #45 focused fallback is in progress.
+- Conduit correction: `ldc1` is a monotonic time provider, not a network service. `vav.e`/ `mnw0` are the leading candidate prepare path; endpoint and DTO contract remain unconfirmed.
+- DSH implementation source remains unchanged; no consumer adapter, secure grant backend or live account inference has been completed.
+- Do not resume SIWC, Codex, Anonymous or WebView as the selected consumer inference route. Reuse historical SIWC source only as a Host adapter API-shape reference.
