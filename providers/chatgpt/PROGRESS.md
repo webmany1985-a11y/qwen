@@ -2115,3 +2115,10 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - No DSH source/build/runtime/device/account/settings or live ChatGPT request changes. Open gaps remain first-party serializers/challenges, sentinel, conversation DTO/SSE mapping, quota/Free entitlement, model catalog, DSH identity/Integrity acceptance and real consumer runtime validation.
 - Detailed record: `docs/session-log/2026-12-17-chatgpt-continuation-20261217-204206Z.md`. Next: poll run #26; independently verify its artifact before adopting results; continue only unresolved static gaps.
 
+## Runtime-only validation gate audit — 2026-12-17T20:42:57Z
+
+- Inspected apply workflow blob `8b51c235c46663e32d6ace0f1bf8327bcc6c2f50`. `[runtime-only]` still applies all patches and runs Flutter/Node regression suites, builds the ARM64 runtime, and runs host DSH auth smoke. It skips NDK/release signing/Gradle APK packaging/packaged APK checks/artifact/release. The Android runtime engine-upgrade regression task is also gated off. It is not APK/device validation.
+- Existing test set includes SIWC/Codex auth bridge, runtime bridge, usage, diagnostics, Anonymous overlay, localization/subscription/model switching and model-capability tests. Add consumer-specific mock/native tests with patch 0119; SIWC and Anonymous tests are not consumer acceptance.
+- Last run #26 poll: still step 6 in progress, no artifact. No duplicate run.
+- Full record: `docs/session-log/2026-12-17-chatgpt-runtime-only-gate-20261217-204257Z.md`. No source changes.
+
