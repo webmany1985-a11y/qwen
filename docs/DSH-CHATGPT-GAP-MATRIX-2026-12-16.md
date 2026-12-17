@@ -1385,3 +1385,9 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 | DSH adapter seam | Existing custom `llm-pi-ai` profiles support API-compatible OpenAI/Anthropic protocols; existing `appAuth` ChatGPT route is `openai-codex` SIWC. | **Not a consumer ChatGPT adapter.** A separate Host `LlmAdapter` and secure provider-specific grant store are still required; no source implementation started. |
 
 Evidence: run #41 `50040021133` / artifact `17109975565`; run #43 `50041315370` / artifact `17109518387`; both validated against APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, with 15/15 and 25/25 source-index hashes respectively and zero sensitive-pattern hits in independent scans. The next targeted export is run `50058962564` (job `154324434103`), in progress at the time of this update.
+
+### 2026-12-17T13:18Z — Host seam / credential storage evidence
+
+- **Adapter API boundary — source-confirmed:** pinned upstream `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` historical SIWC adapter shows the `LlmAdapter` lifecycle (`providerInfo`, `listModels`, `resolveModel`, `prepareCall`, `stream`) and `llm.registerAdapter` registration. Use only as a Host extension-contract reference; SIWC remains excluded as an active ChatGPT route.
+- **Credential persistence — blocker confirmed:** `appAuth` bridge documents the generic `credentials-local` grant record in `$DSH_HOME/.credentials.yaml`; the Android Keystore-backed `provider_key_<id>` vault stores only a recovery copy of custom API keys. Neither provides an approved secure persistence path for a ChatGPT consumer refresh token. Implement and test a provider-specific secure grant backend before login/token persistence.
+- **DEX submit callsite — partial:** revalidated run #18 artifact #17108982391; `u4t.Y0` calls `u4t.Z0`, while `w2t.invokeSuspend` is a distinct second caller. Need run #44's `u4t` export for the Y0 body and argument mapping.
