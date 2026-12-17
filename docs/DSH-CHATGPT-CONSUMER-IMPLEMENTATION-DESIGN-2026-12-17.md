@@ -182,3 +182,20 @@ The pinned Host source `app/assets/engine/auth/siwc/provider.mjs` confirms the a
 For the consumer adapter, reuse only this interface/lifecycle and the tested event-contract patterns. SIWC's `api.openai.com/v1/responses`, Responses conversion/decoder, SIWC OAuth and `planEnabled` entitlement are out of scope. The consumer route is `openai-chatgpt-consumer` and must have its own native auth/DPoP bridge, encrypted provider-scoped grants, Android consumer transport, Conduit/Sentinel/SSE, model catalog and Free usage mapping. No implementation exists yet.
 
 Source audit: `docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md`.
+
+
+## 17. First-party login, usage DTO and model-picker findings (2026-12-17T21:30Z)
+
+### First-party login
+
+- Default email/OTP authorize request is GET `/api/accounts/authorize` (`vn8`). Google social-token exchange is a distinct POST `/api/accounts/authorize/native` (`un8`, `mte1` body), used after the `SocialTokenExchange` step. Step transitions use POST `/api/first_party_authorize/next` with `td8(rg8 step, gg8 AuthStepData)`.
+- GET authorize query contains PKCE verifier/state/nonce, S256 challenge, response_type=code, audience, client_id, redirect_uri, scopes, app version, locale, android_device_id, workspace selection, and app_hash. app_hash binds the actual package name and signing-certificate hash; DSH must use its own identity, and server acceptance is unknown.
+- First-party response may contain `eaz(type,purpose,data)`; nested `daz` fields: challengeId, challenge, purpose, issuedAt, expiresAt, signature. AuthStepData types found: `axk0` (JWK + challenge + string) and `kg81` (Google subject token/type). Exact td8/axk0 serializer names remain open.
+- `cf-mitigated: challenge` triggers AuthorizeChallengeException; expose as an interactive gate, do not bypass.
+
+### Usage and model picker
+
+- Usage DTO `soe1`: rateLimit, codeReviewRateLimit, additionalRateLimits, credits, rateLimitUpsell, premiumExhaustedAt, premiumExhaustionStateKnown, showUnifiedUsageInSettings. Credits has unlimited/balance; rateLimitUpsell is UI metadata. No plan-type field in this DTO; Free attribution is not confirmed.
+- Model picker `aqf0/y3u/e3u`: e3u includes model configuration, plan enum tbh, selected model and flags. `d2o0` instruments ModelsRepository/fetchModelData and a models data key; exact service endpoint and nested model serializers remain open.
+- Run #27 artifact 17165421824 is valid despite a validation-helper failure; full verification and detailed findings are in `docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md`.
+
