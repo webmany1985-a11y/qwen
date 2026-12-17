@@ -1946,3 +1946,19 @@ Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-
 - Runtime-only run 50166007221 has applied all 119 patches and passed resource validation, dependency resolution and L10n generation. Kotlin source compile is running; tests and runtime/host smoke are pending. It is not building an APK; APK packaging steps are skipped by the marker.
 - No live anonymous probes were triggered; they require separate explicit commit markers.
 - Detailed log: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
+
+---
+
+## 21. Current continuation correction — 2026-12-18
+
+Correction to the 2026-12-17T22:00Z status above: runtime-only run `50166007221` is terminal **failure**, not still compiling. Patch application and resource/L10n steps passed, but step 18 failed before Kotlin source compilation because Aliyun Google Maven returned HTTP 502 for Gson 2.13.2; 38 other dependency failures had the same mirror/network cause. Later tests, runtime build and host smoke were skipped. Exact record: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
+
+Commit `c65f8c7cde43d422b4d210a84b946f7d283dab76` reorders Central mirrors before Google mirrors, adds named direct fallbacks for Central/Google and adds up to three retries only for transient 5xx/network failures. Runtime-only run #1539 (`50167389838`, job `154706129329`) is now verifying that change; at last poll it had applied all 119 patches and was setting up Flutter. The run is not an APK build.
+
+Evidence run #9 (`telefon-kanal` run `50165568686`, job `154699728422`) is in progress on commit `2ff6adb1e0bf97c37440fb6908b5112e47f71d7b`, at the 38-class targeted decompilation step. Fallback now triggers on any nonzero JADX auto exit. The `vdi1` class remains to be included in a subsequent export if not covered.
+
+Patch 0119 is a narrow secure-login-prompt UI prerequisite only; it is not the consumer provider. It adds `LoginStep.secret`, masking, selection/paste suppression and tests. Its patch application is confirmed, but its tests have not run yet because run #1538 failed earlier at dependency resolution.
+
+Package substitution remains unresolved: DSH source uses `io.github.ccch1mneyyy.dsh_app` (side build `.test`), while official ChatGPT is `com.openai.chatgpt`. Android in-place updates require matching application ID and signing certificate/proof-of-rotation; otherwise uninstall is required and erases app data. Do not invent the owner-approved substitution mechanism or change package/signing/device state.
+
+Checkpoint: `DSH-CHATGPT-CHECKPOINT-2026-12-18.md`. Latest session log: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
