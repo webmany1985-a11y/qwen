@@ -1028,3 +1028,13 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Queued Run #5 `49997726662` behind Run #4 using the workflow concurrency group with `cancel-in-progress: false`; workflow commit `7831cf127ec3206543a07fc07a92fd8c2ef03a5c`.
 - Run #5 exports 22 vav pipeline dependencies (`b0x0`, `kvu`, `pdd0`, `lic`, `z9v`, `mav`, `q9v`, `gcr`, `z7f`, `lnb`, `j5u`, `gxg0`, `fwu`, `xzb`, `pzg`, `uav`, `txu`, `swo0`, `yea1`, `oks`, `qfu`, `lav`) to resolve the request-builder callback and stream lifecycle. All target names were confirmed in workflow readback.
 - No DSH source/runtime changes or live consumer authentication/generation.
+
+### Run #4 result — POST conversation/new_branch is branch creation, not generation
+
+- Run #4 49996361698 / job 154111879955 SUCCESS. Artifact 17090791417; GitHub digest/local ZIP SHA-256 5226894156246fadd013bf503eb0b659f3af1d2a10b7412e2e1ffe8326a4f94b; ZIP integrity passed. Original APK hash verified; all 45/45 source-index entries and hashes match. Redaction step passed; independent strict scan across 94 text/source/log files: zero JWT, Bearer-value or OpenAI-key-like hits.
+- yab names abb fields: conversationId, messageId, isContextTruncationContinuation.
+- qao branch 2 sets POST and attaches abb; m0u(2) adds new_branch through py61.g. py61.g/f/e appends encoded URL path segments, so the relative route is conversation/new_branch, not a query parameter. This operation creates a branch at a conversation/message and carries the context-truncation-continuation flag. It is not ordinary message generation; remove it from generation candidates.
+- dbb wraps zgu; zgu field names remain unresolved because serializer ugu was not included. Generic result wrappers f7p0/e7p0/z6p0 do not establish generation semantics.
+- Run #5 49997726662, job 154122980220, is in_progress at export step 6. Initial APK/JADX setup passed; no artifact yet. It targets the vav turn/stream pipeline.
+- Critical gaps remain: actual ordinary ChatGPT send/generation endpoint and body; response/SSE event mapping; credential lifecycle/integrity challenge; Free entitlement/quota; remote cancellation; live generation.
+- No DSH source/runtime/device/account/settings changes; no live ChatGPT authentication or generation.
