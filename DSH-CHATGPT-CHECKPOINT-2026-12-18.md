@@ -88,3 +88,12 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 
 - Corrected evidence workflow push run `50175497958`, job `154734415844`, commit `660d35cf4f91f407c6a160550ac254cca6c7a926` is confirmed. Setup, checkout, APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 passed; targeted class export is still running; callgraph/redaction/upload are pending.
 - Partial class evidence: `vft` issues `sentinel/chat-requirements` with body `{}`; headers are not established from this class. `cnf0` calls Play Integrity refresh using `_preauth_playintegrity` and `_playintegrity`; `z5j1` includes a DPoP signing-key failure/lifecycle path, not the complete proof chain. `aqf0/y3u` model picker classes do not establish catalog endpoint; `qoe1/xme1/lle1` expose quota/credit serialization fields without Free-plan attribution. Conversation send/SSE, exact header forwarding, full token exchange and Free entitlement attribution remain unresolved.
+
+
+## Addendum — completed evidence audit #9 and expanded audit #10 (2026-12-18T01:55+03:00)
+
+- Audit #9 run `50175497958` completed SUCCESS. Artifact `17172053172` (7,850,593 bytes), SHA-256 `b1187dcf5bf705eb70e29bf546833356a6d2d19eab04d4a1c43aea8405e0036a`; downloaded ZIP SHA-256 matches and ZIP integrity test passed (20 files).
+- Original APK integrity reconfirmed: expected/actual SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, 11 DEX. `ud8` cannot be emitted by JADX single-class auto or fallback (both exit 1, 0 Java); exact DONT_GENERATE error persists. `ywk0,lg8,tn8,ug8,vdi1` exported (5 source hashes). Callgraph generation exit 0; redaction 6/6 and 20 text files.
+- Partial structures: `ywk0` serializes publicKey/challenge/deviceSignature; `tn8` contains ug8 + two strings + eaz; `ug8` is polymorphic base with mg8 payload and rg8 discriminator; `vdi1` has 7 fields including enum shh1 and integer. Do not infer exact protocol semantics without call-site evidence.
+- Expanded audit #10 run `50177063158`, commit `40b0862a91cf6d09eb48e4d6f6db0fa1018b1256`, queued; target list covers attestation serializers, Sentinel, DPoP and conversation transport classes. Poll job, download/verify artifact, then correlate source and callgraph.
+- No DSH consumer adapter, live login/inference or APK build yet. No device/account/settings changes.
