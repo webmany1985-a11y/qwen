@@ -198,3 +198,29 @@ Run #29 status rechecked:
 - Fetching job logs returned HTTP 404 / Azure `BlobNotFound` at 2026-12-16T21:47:32Z. As with earlier active-run log retrieval, this is a log transport/availability failure, not a workflow conclusion. Do not retry log retrieval as if it were a source-export failure; poll the job and retrieve logs/artifact after completion.
 
 Current next step: continue polling Run #29 without launching an overlapping export. On completion, inspect job step conclusions, download the artifact, verify GitHub digest/ZIP integrity/base APK identity/source hashes/redaction and independent secret scan, then map the concrete HTTP request builders and reconcile the APK-native endpoint contract with DSH's ordinary-chat adapter seam. Free eligibility and live quota remain open.
+
+## 2026-12-17T04:05Z — Run #29 completed; verified HTTP pipeline artifact; request-builder follow-up queued
+
+Run #29 final state and evidence:
+- Evidence repo `webmany1985-a11y/telefon-kanal`; workflow run `49911778723`; job `153826652670`; conclusion SUCCESS. Steps 1–8 and cleanup completed successfully.
+- Artifact ID `17051459677`, name `chatgpt-conversation-http-pipeline-6c953063f122e93ccb67f26756fd89fc09f296e1`, size 97,054 bytes, GitHub digest `sha256:797f9dff7fb76a3ee259c5a1fdbaf94e171456f13a837d512542ae033aa7f258`.
+- Downloaded ZIP SHA-256 independently equals GitHub digest. ZIP integrity test passed. Base APK expected and actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Artifact contains 40 files, including 18 Java source outputs. Source index has 18 entries; all paths exist and all 18 indexed hashes match the downloaded post-redaction source files. Independent local scans found 0 JWT-like, 0 Bearer-token-like, and 0 OpenAI-key-like matches. Workflow redaction self-test PASS (6/6); 40 text files passed through redaction.
+- JADX 1.5.7 auto mode succeeded cleanly for `p5k1` and `dv90`; auto mode exited 3 for multiple other classes but emitted Java files. Fallback mode exited 0 for `cpu`, `vav`, `qx9`, `v771`, and `p4c0`. Treat fallback as register-style pseudocode, not fully reconstructed source.
+
+Confirmed static APK HTTP transport facts from `vav` and `qx9` exports:
+- `vav.j(cke1)` allows the native HTTPS filter only for host `android.chat.openai.com`, port 443, and first path segment `/backend-api` or `/backend-anon`. This is a host/path allow-filter, not a complete endpoint list and not authorization to use anonymous routes.
+- `vav.a(...)` adds `oai-session-id` and `x-oai-convo-session-id` when a session ID is present, and `x-oai-turn-trace-id` when a trace ID is present.
+- `vav.b(...)` builds a Ktor request with method initialized to `zic0.c` (the enum mapping still needs exact symbolic verification), applies request-header interceptors, conditionally adds `Priority`, conditionally adds `x-openai-web-sse-compression`, and conditionally adds `debug=true`; it then creates `plc0` and dispatches a generic coroutine request. The exact endpoint and body are delegated into request lambdas, not yet identified.
+- `qx9.c(ikc0)` identifies eligible response streaming by checking a GET/POST method enum, presence of `X-OpenAI-Target-Path`, a non-special request attribute, and an `Accept` value containing the SSE media type. It is a streaming/request eligibility predicate, not the route itself.
+- `qx9` telemetry extracts `request_path`, `request_method`, queue/request durations, transport and response status. Error telemetry distinguishes Authorization absent, DPoP, Bearer, or other; it does not disclose token values. This supports that both DPoP and Bearer schemes exist in the native networking stack, but does not map a specific ChatGPT Free grant.
+- `cpu` request orchestration methods dispatch through wrapper/lambda classes including `pp`, `iz`, `dv`, `rv`, `hz6`, `s9v`, `nor`, `cav`, `ov`, `uv`, `de`, `vdb`, `we1`, `jw`, `dv90`, `h6`, and `av`. The first Run #29 export did not include enough of these classes to reconstruct route constants or JSON request bodies. Conversation CRUD path mapping remains unresolved.
+- These are static APK code facts only. No live session, Free entitlement, generation, quota, cancellation parity, or endpoint compatibility test was performed.
+
+Run #30 / follow-up request-builder export:
+- Created read-only workflow `.github/workflows/chatgpt-apk-conversation-request-builders-audit.yml` in evidence repo `webmany1985-a11y/telefon-kanal`; commit `94c9852dae05baea0b2b9ec87500a6d75dca42a8`.
+- Workflow run `49973061368` was observed queued after push. It targets the concrete request lambdas and transport wrappers referenced by `cpu`/`vav` (`u9v`, `v9v`, `lnb`, `plc0`, `c20`, `vdb`, `y9v`, `we1`, `jw`, `dv90`, `h6`, `av`, `pp`, `iz`, `dv`, `rv`, `hz6`, `s9v`, `nor`, `cav`, `ov`, `uv`, `de`, `pz8`, `ze1`, `dav`, `dw`, `tc00`, `nav`, `ee`, `qde1`, `hde1`, `i33`, `abb`, `lz8`, `p4`, `hr0`, `uw`, `tde1`, `iut`, `kut`, `rut`, `qjc0`, `kp`, `zgu`) with fallback when auto decompilation fails.
+- This workflow changes only the separate private evidence mailbox, not DSH source. Continue polling run `49973061368`; do not launch a duplicate export.
+
+Correction to preceding entry: Run #29 was still active at the earlier 21:48Z checkpoint, but subsequently completed successfully at 21:57Z and the artifact has now been independently verified as above. The earlier status was accurate at its timestamp, not the final state.
+
+Next: poll Run #30, download and verify its artifact identically, then trace endpoint URL/path, HTTP method, request JSON serialization, SSE framing, response/error mapping and cancellation from concrete builder classes. Update the gap matrix and active-task docs only after those findings are grounded. No DSH source/runtime changes have been made.
