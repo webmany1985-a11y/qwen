@@ -1411,3 +1411,11 @@ Evidence: run #41 `50040021133` / artifact `17109975565`; run #43 `50041315370` 
 - **Conduit handoff clarified:** `f5n0` consumes state from `lau.l`, validates/consumes the reservation, extracts the prepared Conduit token, updates the `fxu` request object and creates `rav` for `vav.b`. It does not mint the token. Keep Play Integrity `X-Sentinel-Payload` separate from `x-conduit-token`.
 - **Still open:** `ldc1` is a monotonic clock provider, not a network client. The DEX candidate for prepare remains `vav.e` with `kav/z9v`; `mnw0` processes the result and calls `lau.a`. Do not claim a concrete endpoint until `vav.e` source confirms URL/method/body/response.
 - Run #46 `50069310758` / job `154360303154` is active. Evidence workflow commit `a96803419b01811fef907dde24e44c894acca30b`; targets `vav/mnw0/zbt/m1t/dxu/zom0/pdd0/txu/b0x0/w9u`. Next: validate the artifact and map the Conduit prepare API plus `fxu/cpm0` serialization. No ChatGPT consumer adapter or live inference has been completed.
+## 2026-12-17T14:10Z — Run #46 source findings; prepare endpoint still open
+
+- **Host filter — source-confirmed:** `vav.j` matches HTTPS port 443, host `android.chat.openai.com`, and URL paths `/backend-api` or `/backend-anon`. This is a shared route filter, not proof of any individual endpoint.
+- **Conversation request — source-confirmed:** `vav.b`/`zbt` send the `fxu` conversation request and conditionally attach `x-conduit-token`; the request serializer `dxu` contains `clientPrepareState`, `clientPrepareDispatch`, and `clientPrepareSource` metadata fields.
+- **Prepare response handling — source-confirmed:** `mnw0` routes the returned string into `lau.a` and updates prepare state/reservation telemetry. This confirms downstream handling only.
+- **Prepare endpoint — unresolved:** Run #46's `vav.e` is coroutine orchestration and callback dispatch, not the concrete URL/method/body contract. The exact prepare request caller and dispatch types are being exported in Run #47 `50073002686` / job `154373195880` (evidence commit `a243e698e68b6c74c3d50e32bc03bcf08f7cf834`).
+- No inference, account login, quota test, DSH source change, APK build/install or device mutation occurred in this stage.
+
