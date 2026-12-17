@@ -1,0 +1,93 @@
+# DSH ChatGPT consumer provider — implementation design checkpoint
+
+Date: 2026-12-17  
+Status: architecture checkpoint, **not implemented**  
+Pinned DSH source: `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`  
+Working documentation repo: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`
+
+## 1. Product and provider boundary
+
+Implement a distinct consumer ChatGPT provider for a real ChatGPT account and its actual plan/quota. It must not be relabeled as:
+- `openai-codex` (Codex subscription credentials/usage);
+- `openai-siwc` (SIWC OAuth/Responses API and its entitlement path);
+- a custom OpenAI API-key provider.
+
+The SIWC adapter is useful only as a reference for the generic Host `LlmAdapter` interface and DSH event stream. Its `https://api.openai.com/v1/responses` endpoint, OAuth grant, provider ID and SIWC vault are not the consumer ChatGPT solution.
+
+## 2. Host integration seam
+
+Pinned DSH's existing SIWC provider demonstrates:
+- adapter registration with `llm.registerAdapter([providerId], adapter)`;
+- `providerInfo()`, `listModels()`, `resolveModel()`, `prepareCall()`, and `stream()`;
+- `AssistantMessageEventStream` events including text delta, reasoning delta, tool-call delta/end, block end and finish;
+- cancellation through AbortSignal and response-stream cleanup.
+
+The consumer adapter should register under a new provider ID, use the standard DSH message/tool structures, and translate the official Android conversation SSE protocol into DSH events. Do not reuse SIWC OAuth or Responses API request construction.
+
+## 3. Official Android protocol facts
+
+### Authentication and account lifecycle
+- Native authorization request: `POST /api/accounts/authorize/native` with an `mte1` body.
+- First-party onboarding step endpoint: `POST /api/first_party_authorize/next`; step enum `rg8` includes login, OTP, password, MFA, workspace, social and token-exchange states.
+- The app also has a separate `GET /api/accounts/authorize` PKCE flow. Its redirect URI is package-derived; browser OAuth is not the selected DSH route under the current project decision.
+- The app computes an optional `app_hash` from its actual package/signing identity for a specific onboarding state. DSH must send only its own actual identity. Never spoof the official package, signing certificate, app hash, User-Agent or Play Integrity verdict.
+- Token endpoint: `https://auth.openai.com/oauth/token`. Refresh request uses `clientId`, `refreshToken`, optional/default `grantType=refresh_token`.
+- Revoke endpoint: `POST https://auth.openai.com/oauth/revoke`, JSON `{clientId, token}`. The app has a durable refresh-token-revocation queue and logout persistence/fallback path.
+- Clock correction: retry DPoP proof after an HTTP Date skew above 30 seconds server-ahead or 300 seconds client-ahead on the recognized error path. A 400 `invalid_grant` may enter that retry; it is not proof of root cause.
+
+### DPoP
+- AndroidKeyStore EC P-256 keypair, SHA-256, ES256; private key remains in AndroidKeyStore.
+- `py2/gax` load/create/delete; `jan1.u` self-check; `jan1.n` converts DER ECDSA signature to 64-byte raw R||S; `jan1.r` creates public JWK.
+- `nve1/jy2/oy2` wrap and cache signer/proof creation.
+- Protected header defaults: `typ=dpop+jwt`, `alg=ES256`, JWK. Exact `oby0/rby0` property names and complete payload claims still need export.
+
+### Conversation
+- Main route: `POST /backend-api/f/conversation`.
+- Headers include `X-Sentinel-Payload` and `x-conduit-token`; the latter is the extracted single-use `conduit_uuid`, not the whole Conduit JWT.
+- `lnb` attaches the sentinel and Conduit headers; `vav.b` constructs the request. The exact source of the sentinel string and all caller behavior remain open.
+- The public app has Play Integrity Standard API code, but the exact mapping to the main conversation request is not yet established.
+- Do not use the internal-only `/backend-api/sentinel/chat-requirements` route or fabricate a failure marker.
+
+### Usage/quota
+- `GET /backend-api/wham/usage`, header `OAI-App-Brand: chatgpt`.
+- Response `soe1` and nested quota models need serializer/source export before field semantics or Free-plan windows can be implemented.
+- `POST /backend-api/wham/rate-limit-reset-credits/consume` exists; its semantics are not closed.
+- No model-catalog endpoint was confirmed in the full-source export. Do not invent `/backend-api/models`.
+
+## 4. Credential and DPoP storage design
+
+Do not copy the official app's Auth0 SharedPreferences storage: the inspected `bg8/zf8` path uses app-private `com.auth0.authentication.storage` with mode 0 and no encryption wrapper at that layer.
+
+DSH has Android `AppSecureStorage`/FlutterSecureStorage and a generic `SecretStore` interface, but the Dart store is not currently exposed to the JS Host. `SecureSecretStore` is namespaced `remote.*`; `provider_key_*` is a custom API-key backup; SIWC's bridge is provider-specific. None is already the ChatGPT consumer grant store.
+
+Create a new, isolated consumer store boundary:
+- Separate namespace and versioned record per stable account identifier.
+- Store the complete token grant as one encrypted JSON value per account so refresh-token rotation is one atomic per-key replacement.
+- Keep access token, refresh token, expiry, token type, scope, user/account identity, client ID and DPoP key alias together; never log values.
+- Generate one AndroidKeyStore P-256 DPoP key per account. Return only public JWK and opaque alias; sign inside native code. Never export private key bytes to JavaScript.
+- Expose only narrow authenticated operations to the engine: read/save/delete grant, create/load public key, sign proof, delete key, and persist/read pending revoke work.
+- Use a separate HMAC-authenticated same-UID local-socket bridge or an equivalent reviewed native boundary. Do not reuse SIWC alias/file/namespace.
+- Use a per-account single-flight refresh lock; persist the rotated refresh token atomically before reporting refresh success.
+- Logout must be idempotent: enqueue revocation durably, attempt remote revoke, clear local grant and key according to the confirmed cleanup semantics, and retain retry state without retaining active credentials.
+
+## 5. Required tests before runtime claims
+
+- DPoP: P-256 key creation/load/delete, self-check, public JWK coordinates, raw ES256 signature format, header/payload serialization, iat/htu/htm/jti/ath rules, key invalidation and account isolation.
+- OAuth: native authorize request serialization, first-party step transitions, token exchange, refresh rotation, server-Date skew correction, invalid_grant classification, revoke payload and retry queue.
+- Storage: encrypted-at-rest check, atomic per-account replacement, concurrent refresh single-flight, process restart, account switch, logout/revoke retry, backup exclusion.
+- Conversation: Conduit reservation/complete/cancel, single-use conduit_uuid, auth/account headers, sentinel source, request JSON, SSE parsing, cancellation, tool calls, errors and retry boundaries.
+- Usage: exact `soe1` serializers and Free-plan entitlement/quota mapping.
+- Adapter: list/resolve model behavior, message/tool conversion, DSH stream event mapping and abort cleanup.
+- Build/runtime/device verification is a separate stage; do not claim APK behavior from source inspection alone.
+
+## 6. Open blockers
+
+1. Exact source for first-party native request/response serializers and the missing `thk0` state.
+2. Exact DPoP header/payload serializers `oby0/rby0`.
+3. Direct source for main conversation callers `vav/fav/jav/qav/zbt`, sentinel generation binding and SSE parser.
+4. Usage/quota nested serializers and model catalog discovery.
+5. Whether the public backend accepts DSH's actual package/signing identity and Play Integrity result. Server-side validation is unknown; no impersonation or live probe has been performed.
+6. The owner-approved product substitution mechanism referenced by project context has not been located in the accessible repository notes; do not invent it.
+7. Connected GitHub tools expose no workflow-dispatch action, so the 31-class follow-up workflow is prepared but not executed.
+
+No source implementation is claimed by this document. It is the technical boundary for the next implementation stage once the missing protocol and identity conditions are verified.
