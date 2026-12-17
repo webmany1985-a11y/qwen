@@ -953,3 +953,23 @@ Supersedes the preceding line that said Run #29 was still in progress.
 - CPU orchestration chains call `pp`, `iz`, `dv`, `rv`, `hz6`, `s9v`, `nor`, `cav`, `ov`, `uv`, `de`, `vdb`, `we1`, `jw`, `dv90`, `h6`, `av`; these concrete builder lambdas were not in Run #29, so route paths and JSON body remain unverified.
 - Run #30 workflow was added in evidence repo `webmany1985-a11y/telefon-kanal` at commit `94c9852dae05baea0b2b9ec87500a6d75dca42a8`; run `49973061368` is active, exporting the missing request lambdas/builders and transport wrappers. Poll and verify its artifact before updating protocol claims.
 - No live account authentication, Free entitlement check, consumer generation, quota attribution, remote cancellation or DSH runtime test has occurred. No DSH source/runtime changes were made.
+
+## Current checkpoint — 2026-12-17T08:30+03:00 — Run #30 route-builder export validated; helper audit #32 active
+
+Owner-approved active route remains official Android ChatGPT APK static research → a separate ChatGPT consumer adapter in the ordinary DSH chat. SIWC/DCR/browser OAuth, Anonymous, Codex and API-key billing are not substitutes.
+
+### Latest completed evidence
+- Run #30 in webmany1985-a11y/telefon-kanal, workflow 49973061368, job 154035794522, SUCCESS. Artifact 17082508007, SHA-256 630a5ffc36a640a25b9ad197b322549475d485ee1f854e057bb3b361fe18b875; downloaded digest and ZIP integrity verified; original APK identity verified.
+- 45 target classes exported, 78 Java outputs. 12 auto-mode exports exit 0; 33 auto-mode exits 3 with fallback exit 0. Fallback sources are register-style pseudocode. All 78 source-index paths and SHA-256 hashes independently verified. Redaction 6/6; 160 text files processed. Strict JWT/Bearer/OpenAI-key scans found no credential-like values; broad JWT regex false positives came from Java class names and stack traces.
+- Concrete static builders now include: u9v conversations history request with nested messages, before/after, num_turns, optional project/owner headers; vdb product browse request; nor serialized conversations payload with 30s timeout; c20 conversation rename and separate Explore/tbo operations; dav/nav conversation, tbo, file routes. Exact HTTP verbs still await zic0 enum mapping.
+- p4 /v1/threads explicitly sends X-OpenAI-Product-Sku: codex; exclude it from the consumer ChatGPT route. hr0 /backend-api/explore/interactions is Explore telemetry/error reporting, not chat generation.
+- The ordinary ChatGPT message-send/generation endpoint, complete request body, response DTO mapping, SSE event mapping, entitlement/quota and remote cancellation are still NOT established.
+
+### Helper audit / known failed attempt
+- Run #31 49983579774 failed before JADX because the helper workflow's dex-file grep regex was over-escaped. Base APK hash and ZIP integrity themselves passed. This was an audit workflow bug, not an APK or app failure.
+- Corrected workflow commit 6eec4f00465b659bf3c3605bb68a677d1b51ef12; corrected grep and printf escaping; added 240-second per-class timeout.
+- Run #32 49983682021 / job 154070559241 was in progress at last poll. Targets include zic0, rjc0, vjc0, wrr, br6, m9v, qao, and related helpers. Next: verify artifact, map HTTP method enum and exact URL/request-body builders, then update gap matrix and decide whether another narrow export is required.
+
+### Current implementation gate
+Do not change DSH source/runtime until the Android request method, URL, serialization/body and response/stream contract are sufficiently grounded. Keep credential lifecycle, integrity/challenge, Free entitlement/quota, stream/cancel and live generation explicitly open. No live ChatGPT auth/generation or device/account/settings changes have occurred.
+Full append-only evidence and commit trail: DSH-SESSION-LEDGER-CONTINUATION-2026-12-17.md.
