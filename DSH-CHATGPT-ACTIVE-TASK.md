@@ -1308,3 +1308,11 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - The controlling `kbv.s0` feature flag is not a descriptive named flag in this APK: it is registered by opaque remote-config identifier `3594657685`. Source proves the branch behavior only: when `kbv.s0` is false, call `dgt.c(conversationId,parentMessageId)` and serialize its success/error result; when true, skip the provider call and pass null to the header builder. Do not invent a friendly flag name or assume its default value.
 - Next serializer-descriptor export should target `n3b`, `m3b`, `k3b`, `g3b`, and `j3b` to resolve exact JSON keys. Auth-context export `50034136555` remains in progress; DEX xref `50034287977` remains in progress with h1t/dnd/dgt callsites.
 - No DSH source/build/runtime, device/account/settings, network/region/time/VPN changes; no live ChatGPT auth or integrity requests.
+
+
+### 2026-12-17 — raw DEX xrefs identify u4t as the conversation orchestration entry
+
+- Raw DEX xref run `50034287977`, job `154239748637`, completed SUCCESS. Artifact `17106555772`; ZIP SHA-256 `f6ce7de02c9a2221a17c291007dbf2b86cd2966bec3dc3d7a2414d17e68ab61f`, matching GitHub digest; ZIP integrity passed; original APK expected/actual SHA-256 matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. It scanned all 11 DEX files.
+- `h1t.<init>` has two callsites: its generated `create` copy and the real external constructor call in `u4t.H0` (classes.dex, offset 1362). `u4t.H0` has a long parameter list containing the strings later captured by `h1t`; this is the next high-level orchestration method to decompile to identify the origin/meaning of the session, turn-trace and conduit-fallback strings.
+- `dnd.<init>` has 12 callsites across unrelated coroutine variants; the conversation-send construction is `h1t.invokeSuspend` (classes6.dex, offset 534). `dgt.c` has two callsites: the main conversation-send worker `dnd.invokeSuspend` (classes5.dex, offset 190) and a second integrity-token caller `agt.invokeSuspend` (classes5.dex, offset 24). The latter is a separate path and should be inspected only after the main send path is complete.
+- The next focused JADX run `50035050022` targets `u4t`; it is in progress at checkout/setup. No live integrity request or DSH runtime change.
