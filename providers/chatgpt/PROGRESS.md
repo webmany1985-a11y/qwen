@@ -1790,3 +1790,16 @@ Repository-source recovery:
 - qwen repository branch tree at `ab0c27996a2a1b5497820ebab3fb5825ba42cced` contains 389 entries and is a patch/evidence repo with minimal workflow fixture, not the pinned upstream DSH source tree. No source files changed in upstream or qwen branch.
 
 Next: poll Run #29 and map concrete native request builders; compare the confirmed API body/event protocol with upstream DSH ordinary-chat request lifecycle and plugin adapter interfaces. Then define an adapter contract and tests before source changes. Keep live consumer auth, entitlement, quota, remote cancellation and real Free generation unverified.
+
+
+## 2026-12-17T12:57Z — Play Integrity, Conduit and content schema verified
+
+Runs #41 (`50040021133`) and #43 (`50041315370`) completed SUCCESS. Artifacts `17109975565` and `17109518387` passed ZIP integrity, base APK SHA-256 verification, 15/15 and 25/25 source-index checks, and independent sensitive-pattern scans (0 hits).
+
+- `dgt`: Play Integrity Standard API request DTO generation, cache and refresh path confirmed; exact `kk11` serializer remains pending. Client integration does not prove backend enforcement.
+- `lau`: Conduit JWT-payload claim extraction, context/attempt/expiry tracking, reservation checks and single-use dispatch confirmed. Exact `ldc1` request endpoint/body remains pending.
+- Message content serializers now expose concrete JSON fields across text, code, execution, multimodal, user context, thoughts, recap, screenshot/computer output, error and developer content.
+- `w2t` is an alternate coroutine into `u4t.Z0`; ordinary-submit equivalence is unproven.
+- DSH adapter seam remains separate: current `llm-pi-ai` custom routes are API-compatible; `appAuth` ChatGPT login is `openai-codex` SIWC. No consumer ChatGPT adapter or DSH source changes.
+
+Next: poll evidence run #44 `50058962564` / job `154324434103`; target set includes `u4t`, `kk11`, `ldc1`, Conduit DTO/state classes and conversation request models.
