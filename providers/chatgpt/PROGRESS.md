@@ -2196,3 +2196,11 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - `tn8` carries polymorphic `ug8`, PKCE verifier/nonce-like values and optional `eaz`; concrete `ug8` subtype registry and final token/code response mapping still open.
 - `vdp0/p68/o7j1/pf91/z5j1` is a separate WebLogin OAuth-token exchange branch, not proven linked to `gcp0`; active task excludes browser/WebLogin fallback. Do not copy it.
 - Full record: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
+
+## 2026-12-17T22:00Z — Corrected Run #27 and patch 0119
+
+- Corrected evidence run 50155596550 completed successfully. Artifact 17167051275, SHA-256 06e55d6994e8712991496ae2073077214069c4403db894895fd6abf97ed642ad; downloaded and local SHA verified; ZIP integrity passed. Callgraph validation: 306,823 nodes / 1,075,859 edges, graph_status=usable.
+- Decompilation completeness remains partial: 13/33 classes auto_exit=3: np,dw,qoe1,bne1,lle1,aqf0,y3u,d2o0,pf91,o7j1,tyu0,cnf0,z5j1. Active fallback priorities: np,qoe1,bne1,lle1,aqf0,y3u,d2o0.
+- Patch 0119 initial run 50165450143 failed at subscription_sheet.dart:426 because the promptTitle hunk omitted Russian ссыл/адрес context. Follow-up branch commit d86498868a952021c5d9baaff442ddd0c528b775 corrected the context; current patch blob 206616bc00fb3d14dad7d75369a956130207a44a.
+- Runtime-only run 50166007221 has successfully applied all 119 patches, validated resources, resolved Flutter dependencies and generated L10n. Kotlin source compilation is in progress. APK packaging is skipped; no APK exists from this run. No live anonymous probe markers were used, so network probes are skipped.
+- Full record: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
