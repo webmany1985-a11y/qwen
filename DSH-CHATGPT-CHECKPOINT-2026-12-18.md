@@ -73,3 +73,12 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 ## Repository integrity verification — 2026-12-17T22:29Z
 
 - Latest verified branch head after this documentation update: `65b706c464db889002daf98efca2c78be0e6421` (the append-only ledger/progress update commit). Previous checkpoint `df5a85cd7d0cca0d6822807e1bfb405cc3a467ad` compared with tested source/workflow commit `c65f8c7cde43d422b4d210a84b946f7d283dab76` as 13 commits ahead / 0 behind, with documentation-only paths and no source/workflow changes. No workflow run is associated with `df5a85c`; run #1539 therefore validates `c65f8c7`, not the documentation-only head. The evidence workflow is independent in `webmany1985-a11y/telefon-kanal`.
+
+
+## Addendum — evidence audit #9 partial result and continuation harness (2026-12-18)
+
+- qwen runtime CI #1539 remains SUCCESS on tested source SHA `c65f8c7cde43d422b4d210a84b946f7d283dab76`; it is runtime-only, not APK packaging/device test.
+- Evidence run #9 `50165568686` / job `154699728422` completed with targeted step failure at `defpackage.ud8`: JADX says class is marked `DONT_GENERATE` and cannot be saved by current single-class settings. 33 target classes were exported before interruption; fallback succeeded for classes whose auto exit was 3. Later targets `ywk0, lg8, tn8, ug8` were not reached. Callgraph step skipped; source index absent. Redaction passed (6/6 self-tests, 114 text files).
+- Partial artifact `17170398164`, 215,156 bytes, SHA-256 `ee70c38c6a5b95a4a52156ad8001d22b8da013dbcfa3be298a56bb90e576956b`. Original APK reconstructed hash `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, ZIP integrity OK, 11 DEX.
+- Updated evidence workflow in `telefon-kanal` commit `660d35cf4f91f407c6a160550ac254cca6c7a926` to isolate each JADX exit status and continue after an individual failure; follow-up targets `ud8,ywk0,lg8,tn8,ug8,vdi1`. A push run was not yet visible when checked; verify workflow status before assuming it launched.
+- No DSH provider source/runtime/device/account/settings or live consumer requests changed. Next: get the follow-up audit running, resolve DONT_GENERATE class via alternate DEX-level inspection if necessary, complete callgraph/redaction/source-index, then update provider gap map.
