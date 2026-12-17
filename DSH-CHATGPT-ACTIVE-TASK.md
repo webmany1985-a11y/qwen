@@ -1657,3 +1657,15 @@ Read the full evidence and exact verification results in `docs/session-log/2026-
 - Revalidated Run #23 artifact: coordinator cancels/replaces its local stream coroutine job; the 20-minute `ConversationStreamingService` is a keepalive/failsafe stopped after stream completion. This does not prove a remote cancellation API. Remote cancel semantics remain open.
 - Keep Conduit `POST /f/conversation/prepare` and its short-lived `conduitToken` separate from the main consumer generation route `POST /backend-api/f/conversation`.
 - Next exact task: trace `h1t` → `pdd0.B` / `lic` → Ktor request/task to prove whether cancellation closes the active HTTP/SSE request, then map resume/terminal events. No live auth/inference and no DSH source changes yet.
+
+
+## Latest stream/cancellation checkpoint — 2026-12-17T15:23:30Z
+
+Full artifact hashes, workflow failure cause and source analysis: `docs/session-log/2026-12-17-chatgpt-stream-cancel-152330Z.md`.
+
+- Run #61 `50085819548` produced a partial artifact despite FAILURE: `pdd0`, `u9g0`, `h1t` exported; `f0t` is marked DONT_GENERATE and exposed a missing-output-directory bug in the audit script. Redaction/upload succeeded; the APK itself verified. Do not classify as a DSH/APK failure.
+- `pdd0.B` → `u9g0.e` → `u9g0.g` is the stream-consumer path. Bytecode-oriented output shows line-based SSE parsing of `event:`, `data:`, `data: [DONE]`, JSON/delta decoding and EOF/error handling. JADX hit a StackOverflowError in this method, so the decompile is partial.
+- `plc0` ties the HTTP request to a coroutine, propagates cancellation, then runs `ikc0.b()` → `jcr.l(lic)` cleanup; callgraph shows `jcr.l` calls `lic.b(Throwable)`. Exact cleanup helper and Ktor wrapper sources are being exported in Run #62.
+- Run #62 `50087018628` / job `154423233413` in progress; Run #63 `50087457395` queued with corrected workflow targeting `z7f/k1t`.
+- Confirmed: local coroutine/stream cancellation and SSE completion parsing. Not confirmed: exact Ktor transport abort semantics and any separate server-side cancel endpoint. No DSH source changes or live ChatGPT requests.
+- Next: inspect Run #62/#63 artifacts, then update the gap matrix with the final cancellation boundary.
