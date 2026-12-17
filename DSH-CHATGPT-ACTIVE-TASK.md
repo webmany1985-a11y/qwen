@@ -1795,3 +1795,10 @@ Direct pinned-source audit: `docs/session-log/2026-12-17-chatgpt-host-auth-bridg
 ## 2026-12-17 — Subscription UI and prompt safety audit
 
 Detailed record: docs/session-log/2026-12-17-chatgpt-subscription-ui-integration-2055Z.md. Existing Subscription wires are Codex openai-codex, SIWC openai-siwc, and Claude; new consumer route must be distinct openai-chatgpt-consumer. SubscriptionBackend already supports begin/poll/answer/cancel/signOut. However LoginStep has no secret flag and the current prompt TextField is unmasked; do not collect passwords there. Prefer OTP, or add secret flag + obscured UI + tests before password support. planEnabled is SIWC entitlement metadata and must not gate a real Free consumer account. Existing SIWC adapter tests are only a test harness reference; Responses API route is excluded. Evidence run 50148131423 job 154638197361 remained at step 6 with no artifact; one log retrieval attempt returned Azure BlobNotFound.
+
+
+## 2026-12-17 — Play Integrity cookie and model picker audit
+
+Detailed record: docs/session-log/2026-12-17-chatgpt-play-integrity-cookie-audit-2115Z.md. Official auth uses Standard Play Integrity preparation with cloudProjectNumber 4906872596 (see0 -> asa0), then cnf0 sends integrity token via b70/llq0 to path segments playintegrity or preauth_playintegrity and z5j1 attaches the returned preauth_cookie to authorization. Full base URL remains unknown because un6 is missing. This is distinct from main conversation X-Sentinel-Payload and internal sentinel/chat-requirements. DSH package io.github.ccch1mneyyy.dsh_app produces a different app identity; do not use OpenAI's cloud project number, spoof identity or fabricate tokens. Google docs confirm requestHash and requestPackageName/package-signing metadata binding; backend acceptance of DSH's own project is unknown.
+
+ModelPickerViewModel aqf0 consumes y3u/e3u model-picker data; those classes and d2o0/n3u are missing, so catalog endpoint remains unknown. Add to a later export after current 31-class run. Evidence run 50148131423/job 154638197361 still decompiling; no artifact.
