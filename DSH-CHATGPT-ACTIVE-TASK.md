@@ -1525,3 +1525,11 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - The first active-job log retrieval for Run #47 returned HTTP 404 Azure BlobNotFound; after the job completed, the same log endpoint became available and confirmed all fallback exports, redaction self-test and artifact upload succeeded. Record the transient failure; do not repeat it.
 - Run #48 workflow added to `telefon-kanal`: commit `1b789e35fbd542e022235ac0352b18093487a365`; run `50074626077`, job `154378889918`, in progress at fallback export. Targets: `mav`, `lic`, `kpz0`, `b821`, `mk1`, `fwu`, `gcr`.
 - Next: validate Run #48 artifact and inspect `mav`/`lic` callback implementation. The Conduit URL, HTTP method, request body and response DTO remain unresolved. No DSH source/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
+
+
+## 2026-12-17 — New HTTP-dispatch branch identified; Run #49 queued
+
+- Re-read Run #46 vav source around static method d: it constructs u9v and v9v, then dispatches them through p5k1.l. Unlike vav.e (coroutine/channel/callback orchestration), this is a direct HTTP-client execution branch candidate. The endpoint and purpose are not yet established; this is a hypothesis requiring u9v/v9v/p5k1 source inspection.
+- Added read-only evidence workflow in telefon-kanal: .github/workflows/chatgpt-apk-conduit-http-dispatch-audit.yml; workflow commit 271eeb1c52ab00d73ac9cf2b0dcf8aa7dfda016b; Run #49 50075331488 is queued. Targets: u9v, v9v, p5k1, plc0, lnb, c20, xsu, n9a, uav.
+- Run #48 50074626077 / job 154378889918 remains in fallback export for mav/lic/kpz0/b821/mk1/fwu/gcr. Run #49 is separate and read-only; no DSH source/build/runtime or device/account/settings changes.
+- Next: validate Run #48 when complete; inspect mav/lic for the vav.e callback path. Then validate Run #49 and inspect u9v/v9v for the direct HTTP request path. Keep both endpoint hypotheses open until concrete URL, method, body and response types are proven.
