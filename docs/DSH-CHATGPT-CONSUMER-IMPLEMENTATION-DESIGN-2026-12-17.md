@@ -229,3 +229,17 @@ Run #27 corrected evidence completed successfully: artifact 17167051275, SHA-256
 Patch 0119 first failed due missing Russian ссыл/адрес promptTitle context; follow-up commit d86498868a952021c5d9baaff442ddd0c528b775 corrected it. Runtime-only run 50166007221 applied all 119 patches and passed resource validation, Flutter dependency resolution and L10n generation; Kotlin compilation is in progress. APK packaging is skipped, so this is not a DSH APK build.
 
 Detailed evidence: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
+
+## 21. Runtime-only dependency failure and retry correction (2026-12-18)
+
+Run #1538 (`50166007221`, job `154701296112`, commit `d86498868a952021c5d9baaff442ddd0c528b775`) applied all 119 patches and passed resource validation, Flutter dependency resolution and L10n generation. It failed before Kotlin source compilation at `:app:mergeArm64DebugAssets`: Aliyun Google Maven returned HTTP 502 for `com.google.code.gson:gson:2.13.2`, with 38 similar dependency failures. No source compile or later tests/runtime smoke completed.
+
+Workflow commit `c65f8c7cde43d422b4d210a84b946f7d283dab76` puts Central mirrors before Google mirrors, gives each mirror a unique repository name, adds direct Central/Google fallbacks, and retries up to three times only for 5xx/network failures. Run #1539 (`50167389838`, job `154706129329`) is the verification run. `[runtime-only]` still skips APK packaging.
+
+Patch 0119 is applied but only adds the secret prompt wire/UI prerequisite; its tests have not yet executed. It is not the `openai-chatgpt-consumer` implementation.
+
+Evidence run #9 (`50165568686`, job `154699728422`) is exporting 38 targeted classes with fallback on nonzero JADX exits. Add `vdi1` to the next export if it remains unresolved.
+
+DSH package ID is `io.github.ccch1mneyyy.dsh_app`; official ChatGPT is `com.openai.chatgpt`. Android's in-place update rules require matching application ID and signing certificate/proof-of-rotation; the owner-approved substitution mechanism remains unrecovered. No identity/device changes.
+
+Detailed record: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
