@@ -954,3 +954,11 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - Hypothesis: `cpu.g/s9v/hz6` may be the ordinary message-send/streaming request. Not confirmed until `hz6` and `s9v` are exported and their request builder/stream response are inspected.
 - Therefore POST `conversation` + `abb` is confirmed as a native conversation operation, but not yet identified as the full message-generation endpoint.
 - Run #4 remains active at last poll, exporting `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, `z6p0`. After validation, target `hz6`, `s9v`, `uym1` and related response/stream helpers.
+
+
+## 2026-12-17 — Corrected cpu.g route and new vav.e orchestration lead
+
+- Run #30 `hz6` / `s9v` artifacts were reused and inspected; ZIP SHA-256 `630a5ffc36a640a25b9ad197b322549475d485ee1f854e057bb3b361fe18b875` and ZIP integrity match prior validation.
+- Correction: `cpu.g → s9v → hz6` is a GET on relative route `conversation`, with 45-second timeout and optional `Chatgpt-Project-ID` header; it reads/maps a conversation. `s9v` is a generic request executor, not proof of generation streaming. The earlier hypothesis that this could be the send path is withdrawn.
+- New unconfirmed lead: `vav.e(...)` orchestrates `kvu`, `b0x0`, `pdd0`, and `lic` with cancellation and lifecycle cleanup. Need inspect its callback/request builder and support classes to identify whether this is the actual chat turn path and where the endpoint/body are built.
+- Run #4 serializer/response audit remains in progress at last poll; job logs could not be fetched (HTTP 404 BlobNotFound), which does not establish run failure.
