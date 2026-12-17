@@ -137,3 +137,10 @@ Google's official Play Integrity documentation states that Standard API preparat
 ## 12. Model picker source gap
 
 Android ModelPickerViewModel aqf0 consumes y3u/e3u model-picker data and updates gof0 state. Those service/response classes are absent from the current source export; x2u is a conversation/model coordinator, not the catalog endpoint. The exact model-list route/schema remains open. Add y3u, e3u, d2o0, n3u and related classes to a later targeted export; do not assume /backend-api/models.
+
+
+## 13. Play Integrity requestHash origin is still unresolved
+
+The public Standard Integrity provider does not compute the requestHash itself: tyu0 passes its String argument unchanged to the StandardIntegrityTokenRequest builder via csa0. cnf0 receives that value from the Auth0WebLogin path; callgraph traces z5j1.i -> z5j1.c -> cnf0 and skg.r -> z5j1.i. The string's upstream source passes through missing pf91/o7j1/lnk0 classes. Do not substitute an email, password, account ID or constant. Export those caller classes and reproduce the exact transformation before implementing the cookie flow.
+
+The current model picker uses aqf0 and missing y3u/e3u service/response classes. No /backend-api/models string was found in the 6,247-class export. Catalog route/schema remain unknown.
