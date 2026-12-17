@@ -946,3 +946,11 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - Optional caller string is associated with `wrr.j = ConversationRequestId` request attribute; do not describe it as a raw HTTP header. `m0u(2)` calls `py61.g(..., ["new_branch"], false)`; query serialization/semantics pending.
 - Run #4 follow-up workflow commit `8fc8e2f81df7d72df742bbd3cb2a8f4e9d474ebd`, run `49996361698` queued; targets `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, `z6p0` to identify payload property names and response mapping.
 - Open gaps: consumer auth/credential grant and integrity challenge; exact serialized JSON keys/semantics; base URL assembly; response DTO/event/SSE framing; entitlement/Free quota; remote cancellation; live generation.
+
+
+## 2026-12-17 — Separate cpu.g / s9v / hz6 path may be the actual generation call
+
+- Run #3 `cpu.java` also contains `cpu.g(...)`, which dispatches `s9v(hz6(...))` through `p5k1` and maps successful `zgu` response data via `uym1.k(...)`. This is a separate candidate path from `cpu.c` → `m9v/qao` → POST `conversation`.
+- Hypothesis: `cpu.g/s9v/hz6` may be the ordinary message-send/streaming request. Not confirmed until `hz6` and `s9v` are exported and their request builder/stream response are inspected.
+- Therefore POST `conversation` + `abb` is confirmed as a native conversation operation, but not yet identified as the full message-generation endpoint.
+- Run #4 remains active at last poll, exporting `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, `z6p0`. After validation, target `hz6`, `s9v`, `uym1` and related response/stream helpers.
