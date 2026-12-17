@@ -1444,3 +1444,10 @@ The prior checkpoint's statement that run #41 and #43 were still exporting is su
 
 ### Next exact step
 Poll run #44 / workflow run `50058962564`, job `154324434103`. It targets `u4t`, `kk11`, `ldc1`, Conduit prepare DTO/state classes, `fxu`, `cpm0`, `qft` and `dn11`. Validate the artifact, APK hash, ZIP, every source-index hash and redaction before using any source output. Then trace the normal `u4t.Y0` caller and inspect the actual Conduit request DTO/service boundary. Do not start a parallel export or move to live login/generation yet.
+
+### Run #44 live status — 2026-12-17T13:05Z
+
+- Workflow `50058962564`, job `154324434103`: `in_progress` at targeted JADX export step 6; setup, original APK verification, 11-DEX inventory, Java 17 and JADX checksum/setup steps passed. No artifact yet.
+- Job-log retrieval returned HTTP 404 Azure `BlobNotFound` while the job was active. This does not mean the workflow failed. Avoid repeated unchanged log retrieval; poll status/artifact.
+- DSH branch verified at HEAD `c586b637f23bb074c847a51b0ae18d1e40724398`; comparison to this SHA is identical. Since the source checkpoint `c5540fa4c9ed07911be6707217d38888d3383ec9`, the changed paths remain documentation/progress only; no DSH implementation source changes.
+- Next: wait for run #44 artifact, verify APK hash/ZIP/source-index/redaction, then inspect `u4t.Y0` caller and `ldc1` request boundary.
