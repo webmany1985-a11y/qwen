@@ -11,7 +11,7 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 ## Repositories and pinned source
 
 - DSH source: `ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
-- Delivery repo: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, HEAD at checkpoint `c65f8c7cde43d422b4d210a84b946f7d283dab76`.
+- Delivery repo: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, current HEAD `e9cdd4eaa868583dca58f8806617528315bed416`. The latest code/workflow commit is `c65f8c7cde43d422b4d210a84b946f7d283dab76`; all commits after it are documentation/checkpoint-only.
 - Evidence repo: `webmany1985-a11y/telefon-kanal`, branch `main`, HEAD `2ff6adb1e0bf97c37440fb6908b5112e47f71d7b`.
 - qwen patch series contains 119 active patches. Patch 0119 is only the secure login prompt UI prerequisite; it is not the consumer provider.
 
