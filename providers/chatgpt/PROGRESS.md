@@ -1989,3 +1989,14 @@ See `docs/session-log/2026-12-17-chatgpt-continuation-151114Z.md` for full hashe
 - Run #23 artifact `17046997135` revalidated (ZIP SHA-256 `e95243996548aab87005d1a47efb6b63ae81d940d1c7581d5d44cd7ba9dc71c8`; APK identity and 46/46 source hashes pass). `u4t.I0` cancels the existing local stream coroutine job before replacing it. `ConversationStreamingService` is a 20-minute keepalive/failsafe stopped after stream completion. No remote cancel endpoint was identified in these inspected classes.
 - Conduit `POST /f/conversation/prepare` is a short-lived per-conversation preparation/token flow, not account OAuth refresh and not the main `POST /backend-api/f/conversation` message-send route.
 - Next: follow cancellation through `h1t` → `pdd0.B` / `lic` → Ktor request/task; map whether the in-flight HTTP/SSE request is closed and whether a separate remote cancel API exists. No DSH source/runtime or live account request changed.
+
+
+## 2026-12-17T15:23:30Z — SSE reader and cancellation boundary
+
+Full evidence: `docs/session-log/2026-12-17-chatgpt-stream-cancel-152330Z.md`.
+
+- Run #61 `50085819548` produced a useful partial artifact (`pdd0`, `u9g0`, `h1t`) but the workflow failed because JADX marked `f0t` DONT_GENERATE and the script ran `find` on a missing output directory. APK hash and ZIP integrity passed; redaction and strict secret scan passed; no source-index was produced. Workflow corrected to target only remaining classes and handle missing outputs.
+- SSE reader path: `pdd0.B` → `u9g0.e` → `u9g0.g`; bytecode-oriented output shows `event:`, `data:`, `data: [DONE]`, JSON/delta parsing and EOF/error checks. JADX method is partial due StackOverflowError.
+- Run #49 `plc0` binds HTTP execution to a coroutine and on cancellation performs Job cancellation plus `ikc0.b()` → `jcr.l(lic)` cleanup. This supports local transport/stream cancellation; it does not establish a remote cancellation endpoint.
+- Run #62 `50087018628` is exporting `jcr/ikc0/czb/tgc0/rgc0`; Run #63 `50087457395` is queued for `z7f/k1t`.
+- Next: validate both artifacts and close exact Ktor cancellation semantics. No DSH source/build/runtime or live ChatGPT auth/inference changes.
