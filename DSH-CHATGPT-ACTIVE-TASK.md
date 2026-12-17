@@ -1780,3 +1780,13 @@ Evidence: `docs/session-log/2026-12-17-chatgpt-refresh-dpop-deep-audit-2025Z.md`
 - JADX nonzero exits for 7 classes and callgraph log `0 of 0` are explicit completeness limitations; do not overstate them.
 - Independent evidence run `50148131423` / job `154638197361` still in progress at targeted decompilation step 6; no artifact yet. Do not duplicate.
 - No DSH implementation/build/runtime/device/account/live requests. Next: verify run `50148131423`, inspect remaining auth/quota/conversation serializers and continue DSH Host integration audit.
+
+
+## Host auth bridge integration gap — 2026-12-17 20:20Z
+
+Direct pinned-source audit: `docs/session-log/2026-12-17-chatgpt-host-auth-bridge-gap-audit-2020Z.md`.
+
+- `AuthBridge.PROVIDERS` supports Codex/Anthropic only; `#spec` special-cases SIWC and rejects other IDs. `appAuth/index.mjs` owns only `#siwc`; `subscriptions_api.dart` has no consumer enum. Consumer requires a distinct native-auth/store path through engine and Flutter contract, not generic Host OAuth or SIWC.
+- `AppAuthGuest` copies only base bridge modules plus separate SIWC modules; `RuntimeController` starts only `SiwcStoreBridge`. A consumer asset subtree and separate native bridge lifecycle are missing.
+- SIWC `LlmAdapter` gives reusable Host event-stream/cancellation patterns only; its Responses API, OAuth, `/models`, and usage route are not consumer protocol.
+- No source modifications. Next: continue active evidence workflow and close Android conversation sentinel/SSE and quota serializers before patch 0119 implementation.
