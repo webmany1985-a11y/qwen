@@ -1020,3 +1020,11 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Re-inspection of already exported Run #30 `hz6` and `s9v` corrects the prior lead: `cpu.g → s9v → hz6` builds a GET request on relative route `conversation`, with 45-second timeout and optional `Chatgpt-Project-ID` header; it reads/maps a conversation. `s9v` is a generic request executor, not proof of streaming generation.
 - A separate potential turn pipeline exists in `vav.e(...)`, which orchestrates `kvu`, `b0x0`, `pdd0`, and `lic`; endpoint/body remain unknown. Investigate these request callbacks and lifecycle types before assigning generation semantics.
 - The previous “cpu.g may be message-send” hypothesis is superseded by this correction. Run #4 remains in progress.
+
+
+### Run #5 queued — vav turn/stream request callbacks
+
+- Run #4 serializer/response helper audit `49996361698` remains active at export step 6; initial APK/JADX setup passed.
+- Queued Run #5 `49997726662` behind Run #4 using the workflow concurrency group with `cancel-in-progress: false`; workflow commit `7831cf127ec3206543a07fc07a92fd8c2ef03a5c`.
+- Run #5 exports 22 vav pipeline dependencies (`b0x0`, `kvu`, `pdd0`, `lic`, `z9v`, `mav`, `q9v`, `gcr`, `z7f`, `lnb`, `j5u`, `gxg0`, `fwu`, `xzb`, `pzg`, `uav`, `txu`, `swo0`, `yea1`, `oks`, `qfu`, `lav`) to resolve the request-builder callback and stream lifecycle. All target names were confirmed in workflow readback.
+- No DSH source/runtime changes or live consumer authentication/generation.
