@@ -221,3 +221,11 @@ The onboarding repository defaults to `vn8` = GET `/api/accounts/authorize` for 
 The `vdp0/p68/o7j1/pf91/z5j1` authorization-code token exchange is a separate WebLogin branch; no direct callsite proves it is the token exchange for `gcp0`. Keep it out of the active consumer route unless later evidence links it. The active task excludes browser/WebLogin fallback.
 
 Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
+
+## 20. Run #27 corrected and secure-prompt patch CI status (2026-12-17T22:00Z)
+
+Run #27 corrected evidence completed successfully: artifact 17167051275, SHA-256 06e55d6994e8712991496ae2073077214069c4403db894895fd6abf97ed642ad, local checksum/unzip verified; callgraph 306,823 nodes / 1,075,859 edges, usable. 13/33 JADX classes remain auto_exit=3; fallback priorities are np,qoe1,bne1,lle1,aqf0,y3u,d2o0.
+
+Patch 0119 first failed due missing Russian ссыл/адрес promptTitle context; follow-up commit d86498868a952021c5d9baaff442ddd0c528b775 corrected it. Runtime-only run 50166007221 applied all 119 patches and passed resource validation, Flutter dependency resolution and L10n generation; Kotlin compilation is in progress. APK packaging is skipped, so this is not a DSH APK build.
+
+Detailed evidence: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
