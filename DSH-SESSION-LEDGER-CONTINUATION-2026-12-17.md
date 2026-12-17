@@ -305,3 +305,15 @@ Pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` re
 Run #30 `49973061368` remained active at `2026-12-17T04:24:39Z`; export step 6 in progress, redaction/upload pending, no artifact. No DSH source/runtime/device/account/settings changes and no live ChatGPT account test.
 
 Next: continue monitoring Run #30. When its artifact exists, validate it independently and inspect route/body/response DTOs. Only then complete the consumer adapter design and add mock protocol/credential lifecycle tests.
+
+
+## 2026-12-17T04:27Z — Run #30 workflow static execution review
+
+Read workflow `webmany1985-a11y/telefon-kanal/.github/workflows/chatgpt-apk-conversation-request-builders-audit.yml` at commit `94c9852dae05baea0b2b9ec87500a6d75dca42a8` (blob `bcd04ceadf621207ef94fca966d6727ca912cce1`), 129 lines:
+- Step 6 loops sequentially over 45 JADX `--single-class` targets. Each class gets auto mode; fallback runs only when auto exits nonzero. There is no per-class timeout or heartbeat/artifact checkpoint. The job-level timeout is 90 minutes. Therefore a single slow/hung JADX invocation is a plausible explanation for the frozen job `updated_at`, but remains a hypothesis until logs/terminal state identify the class.
+- The target list includes `defpackage.kp` and bare `zgu`, while earlier planning flagged possible `kpz0`/package qualification mismatch. This is a target-resolution hypothesis, not a confirmed missing class; inspect per-class logs/summary or artifact before changing targets.
+- Redaction and artifact upload are separate steps gated by the redaction output and marked `if: always()`; they cannot provide intermediate export evidence while step 6 remains active.
+- No workflow/source changes made. Do not start a parallel export while this run is active. If it times out, next run should be split into small deterministic batches with a timeout per class and an appendable per-target status file, preserving verified output and avoiding repeated classes.
+- Poll at `2026-12-17T04:26:39Z`: run `49973061368`/job `154035794522` still in progress; step 6 active, steps 7–8 pending, no artifact. Job-log retrieval returned Azure `BlobNotFound` again. The run started `04:06:59Z`; no conclusion yet.
+
+No DSH app source/runtime/device/account/settings changes. This entry records workflow inspection and hypotheses only.
