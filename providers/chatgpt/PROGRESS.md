@@ -2091,3 +2091,8 @@ The qwen branch contains 118 ordered DSH patches and the apply workflow; consume
 - Pinned source audit confirms current appAuth service supports generic Codex/Anthropic plus SIWC special case only; no consumer provider ID in `PROVIDERS`, no consumer branch in `index.mjs`, and no consumer enum in `subscriptions_api.dart`.
 - `AppAuthGuest` and `RuntimeController` currently copy/start only the SIWC-specific native bridge. Consumer needs its own assets, secure native bridge lifecycle, subscription methods/status, and distinct LlmAdapter. Full record: `docs/session-log/2026-12-17-chatgpt-host-auth-bridge-gap-audit-2020Z.md`.
 - SIWC stream-event conversion is reusable as a pattern only; no reuse of Responses API or SIWC OAuth/storage. No implementation yet.
+
+
+## 2026-12-17 — Subscription UI and prompt safety
+
+New consumer wire ID proposed: openai-chatgpt-consumer; existing openai-codex and openai-siwc remain separate. Existing begin/poll/answer/cancel/signOut API is reusable. Current prompt TextField is unmasked; do not collect passwords until a secret-input flag and obscured UI are implemented. Prefer OTP. SIWC planEnabled metadata must not gate Free consumer access. Android usage serializer still pending.
