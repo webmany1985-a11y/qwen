@@ -1428,3 +1428,19 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - lt4 is the polymorphic content serializer wrapper for yr4, with JSON property content and default singleton i46. The inner content object uses its own content_type discriminator. st4 is a custom rt4 metadata serializer: it normalizes special object-valued parent_id/async_completion_id cases and handles elicitation_metadata.plugin_data separately before returning the metadata object. The full 239 optional metadata property names remain inventoried in docs/DSH-CHATGPT-MESSAGE-METADATA-SCHEMA-2026-12-17.md.
 - kt4/jt4 implement special author-enum deserialization normalization for one enum ordinal. JADX reports an enum visitor error and labels Critic as a fake field, so do not infer which semantic role that ordinal maps to without a raw bytecode check; the visible role names are known, but that one normalization edge is not yet resolved.
 - Follow-up runs: #41 50040021133 remains exporting Sentinel/conduit helpers; #43 50041315370 is exporting concrete content serializer companions plus w2t/agt; DEX #19 was just queued to trace u4t.Y0/w2t entrypoint callers. No DSH source/build/runtime or device/account/settings changes.
+
+
+---
+
+## Latest checkpoint — 2026-12-17T12:57Z — run #41/#43 reviewed; next targeted run active
+
+The prior checkpoint's statement that run #41 and #43 were still exporting is superseded.
+
+- Run #41 `50040021133` / job `154259469253` completed SUCCESS; artifact `17109975565`, SHA-256 `4625360bb0ac82035455b80574a05295694d18f7a43d2c97c6056f791fcf8909`. Base APK SHA-256 verified; 15/15 source-index hashes matched; ZIP integrity passed; independent sensitive-pattern scan 0 hits.
+- Run #43 `50041315370` / job `154263913555` completed SUCCESS; artifact `17109518387`, SHA-256 `a231cf08ad12e746285e2d0d917e0af3d88cf00fd3f5433de58cf0c8e046ef1f`. Base APK SHA-256 verified; 25/25 source-index hashes matched; ZIP integrity passed; independent sensitive-pattern scan 0 hits.
+- New evidence: `dgt` Play Integrity Standard API request construction/cache/refresh; `lau` Conduit token parsing, context/reservation validation and single-use handoff; complete JSON property names for the exported polymorphic content serializers; `w2t` is an alternate coroutine path into `u4t.Z0`, not yet proven to be normal submission.
+- DSH source seam audit confirms the existing `llm-pi-ai` custom route is API-compatible (OpenAI Completions/Responses and Anthropic Messages), while `appAuth` currently wires ChatGPT sign-in to `openai-codex` SIWC. Neither is the selected ChatGPT consumer adapter. Generic OAuth grant storage remains a security gap; do not store a consumer refresh token in the current plaintext Host grant file.
+- No DSH implementation source was changed. No live account login/generation or device/app/settings changes occurred.
+
+### Next exact step
+Poll run #44 / workflow run `50058962564`, job `154324434103`. It targets `u4t`, `kk11`, `ldc1`, Conduit prepare DTO/state classes, `fxu`, `cpm0`, `qft` and `dn11`. Validate the artifact, APK hash, ZIP, every source-index hash and redaction before using any source output. Then trace the normal `u4t.Y0` caller and inspect the actual Conduit request DTO/service boundary. Do not start a parallel export or move to live login/generation yet.
