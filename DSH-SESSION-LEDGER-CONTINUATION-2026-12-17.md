@@ -464,3 +464,12 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Added 22 targets referenced by the `vav.e`/ `vav.b`/ `vav.c` orchestration path: `b0x0`, `kvu`, `pdd0`, `lic`, `z9v`, `mav`, `q9v`, `gcr`, `z7f`, `lnb`, `j5u`, `gxg0`, `fwu`, `xzb`, `pzg`, `uav`, `txu`, `swo0`, `yea1`, `oks`, `qfu`, `lav`.
 - Readback of workflow source confirms all 22 targets. Run #4 `49996361698` remains in_progress at export step 6 with no artifact; its initial APK/JADX setup steps succeeded.
 - Purpose: identify the callback that configures the POST request in `vav.b`, the `vav.e` turn lifecycle, and the actual message-send/stream endpoint/body. These are leads, not confirmed endpoint semantics.
+
+
+## 2026-12-17 — Revalidation of Run #30 helper artifact during current investigation
+
+- Re-downloaded prior Run #30 artifact `17082508007` to reuse its already-exported `hz6`/`s9v` evidence instead of repeating APK decompilation.
+- Local ZIP SHA-256 `630a5ffc36a640a25b9ad197b322549475d485ee1f854e057bb3b361fe18b875`; ZIP integrity passed.
+- Rechecked `source-index.txt`: 78 entries, all 78 paths exist after accounting for the artifact's stripped `audit/request-builders/` prefix, all 78 SHA-256 hashes match.
+- Independent scan across 160 extracted text/source/log files found zero Bearer credential-value patterns, zero OpenAI API-key-like patterns, and zero JWT header/payload/signature patterns.
+- No source changes were made to DSH; this was read-only evidence reuse.
