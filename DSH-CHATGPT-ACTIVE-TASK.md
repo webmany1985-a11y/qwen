@@ -1703,3 +1703,13 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Fixed evidence workflow `.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml` in `webmany1985-a11y/telefon-kanal`, commit `ce0f757deaf56f130ba677ef511e0bac3c832208`. It now matches by the final simple class descriptor segment, independent of package prefix.
 - Corrected workflow run `50113335284` / job `154515840377` was in progress at the last poll (checkout step). Next: poll run `50113335284`, validate APK hash/DEX inventory and artifact, then inspect xrefs. Do not treat the first run's empty xrefs as evidence.
 - No DSH implementation, tests, build, runtime, device, account, app, network, region, timezone, VPN or settings were changed. No live ChatGPT login/inference was performed.
+
+
+## 2026-12-17 — Conduit xrefs closed; OAuth/DPoP source follow-up
+
+- Corrected DEX xref workflow run `50136739789` / job `154598204371` SUCCESS; artifact `17155492612`, SHA-256 `c5d517ea4a0fd90145a934a19a9b1e2c7d0404cfb2df82f0b8d4f41771e854f1`. Pinned APK hash matched and 11 DEX were scanned. The earlier zero-match was a root-descriptor matcher bug; corrected scan confirms 41 callsites across all 12 target methods.
+- Confirmed prepare chain: `e7v.invokeSuspend -> kow0.Q -> lau.p -> kow0.M -> mnw0 -> zbt -> POST /f/conversation/prepare`; successful `rau.conduitToken` completes the reservation through `lau.a`. The main conversation POST is separate and consumes one-time context-bound state through `h1t/f5n0/lau.l/lau.m`; header value is extracted `conduit_uuid`, not the complete JWT.
+- Cancellation in `kow0.M` cleans local prepare-job/reservation state. `kow0.O/S` are conversation-state/expiry predicates; these do not prove a persistent Conduit socket lifecycle. Main generation and streaming are separate.
+- OAuth/DPoP source re-read: per-account `ci8/di8` credential records; `py2/gax` manages AndroidKeyStore EC P-256 signing keys and local key self-check; `oy2/jy2/jan1` build/sign DPoP; serializers confirm protected header `typ/alg/jwk` and payload `htm/htu/iat/jti/ath?`; `k68` attaches DPoP header. `p68` refresh uses `https://auth.openai.com/oauth/token` and adjusts DPoP clock offset from HTTP Date for classified failures before retry. This does not establish that the previously observed invalid_grant was caused by clock skew.
+- Remaining gaps: exact `iy2` proof claim builder, complete auth transport/token-exchange serializers, refresh/revoke/logout and concurrency lifecycle, account-bound conversation middleware, live login/generation/streaming/cancel/quota validation.
+- Full evidence: `docs/session-log/2026-12-17-chatgpt-conduit-xrefs-oauth-dpop-1921Z.md`.
