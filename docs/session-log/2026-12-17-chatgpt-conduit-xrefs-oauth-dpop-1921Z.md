@@ -84,3 +84,11 @@ Source artifacts re-read from the already identity-verified public-release DEX s
 ## Exact next step
 
 Close the remaining OAuth/DPoP source gaps by exporting `iy2`, the DPoP request builder and the `xep0`/refresh network request serializer callsites, then trace refresh/revoke/logout ownership and account-bound conversation request middleware. After that, update the DSH provider gap matrix and implement only the secure provider adapter seam with source tests before any live account validation.
+
+
+## Follow-up targeted OAuth/DPoP export started
+
+- Evidence workflow .github/workflows/chatgpt-apk-targeted-analysis.yml updated in webmany1985-a11y/telefon-kanal, commit e034cc0064b35b6e405bafdfe9fd3502c8793c07.
+- Default targets focus on remaining proof/refresh gaps: iy2, gy2, tnw, l171, p171, qby0, tby0, zvz0, xvz0, xep0, md8, tp, qje1, vdp0, p68, z5j1. The workflow concurrency group was isolated for this OAuth/DPoP run.
+- Run 50137938608 (#8), job 154602405863: IN_PROGRESS at checkout; no DEX decompilation or callgraph result yet.
+- Read-only public APK analysis. No DSH source/provider code, live account, phone, app installation, settings, network, or tokens were changed.
