@@ -1885,3 +1885,27 @@ Pinned upstream `app/assets/engine/auth/siwc/provider.mjs` is the concrete adapt
 Only the interface/lifecycle is reusable. SIWC uses `api.openai.com/v1/responses`, Responses conversion/decoder, OAuth and SIWC plan gating; none of those are the consumer protocol. `auth/index.mjs` currently registers SIWC only; no consumer adapter exists.
 
 Implementation target is a separate `openai-chatgpt-consumer` adapter with Android ChatGPT consumer routes, native auth/DPoP, encrypted provider-scoped grants, Conduit/Sentinel/SSE and Free usage/quota mapping. Existing `chatgpt` subscription is Codex and `chatgptOfficial` is SIWC; do not relabel either as consumer. Full seam audit: `docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md`.
+
+
+---
+
+## Run #27 findings — auth, usage and model picker
+
+Artifact `17165421824` from run `50155489297` is usable even though the job concluded failure: callgraph generation, redaction and upload passed; only the validation regex was over-escaped. Verified SHA-256 `7a4a2bd53b2d1cf120d55ee31a9aa7c14df33be95c6ec8be4f300e3ec63c622a`, 33/33 source hashes, 306,823 graph nodes / 1,075,859 edges, redaction self-test 6/6 and independent secret scan 0. 13/33 targets have auto_exit=3 and need fallback. Corrected run `50155596550` was pending at last poll.
+
+### Native auth route distinction
+
+- Default email/OTP route: GET `/api/accounts/authorize` (request object `vn8`).
+- Google social token exchange only: POST `/api/accounts/authorize/native` with `mte1` (request object `un8`), used after `rg8.SocialTokenExchange` with Google subject token type.
+- Step transitions: POST `/api/first_party_authorize/next` with `td8(step=rg8,data=gg8)`.
+- GET authorize uses PKCE verifier/state/nonce, S256 challenge, client_id/redirect_uri/scope, audience, app version/locale, android_device_id, workspace flags and app_hash. app_hash is computed from package name + signing-certificate hash; DSH must use its own identity and backend acceptance is unknown.
+- Response may include `eaz(type,purpose,data)`, where `daz` carries challengeId/challenge/purpose/issuedAt/expiresAt/signature. `axk0` AuthStepData includes JWK + challenge + string; `kg81` is Google subject token/type.
+- An authorize response with `cf-mitigated: challenge` raises AuthorizeChallengeException. It is an interactive gate; do not bypass.
+
+### Usage/model evidence
+
+- `soe1` usage schema: rateLimit, codeReviewRateLimit, additionalRateLimits, credits, rateLimitUpsell, premiumExhaustedAt, premiumExhaustionStateKnown, showUnifiedUsageInSettings. Credits contains unlimited/balance; rateLimitUpsell is UI metadata. No plan type in this DTO, so Free attribution is still unproven.
+- Model picker is `aqf0/y3u/e3u`; e3u contains model config, `tbh` plan type, selected model and flags. `d2o0` uses ModelsRepository/fetchModelData and a `models` data key. Exact catalog service/endpoint remains open.
+- Detailed record: `docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md`.
+
+Next export must include the 13 nonzero decompilation classes as fallback, main-send wiring, first-party serializer envelopes and missing model/quota serializers. Do not start patch 0119 until those gaps are closed or explicitly classified.
