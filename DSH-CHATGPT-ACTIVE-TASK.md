@@ -985,3 +985,12 @@ Full append-only evidence and commit trail: DSH-SESSION-LEDGER-CONTINUATION-2026
 - qwen gap matrix and ledger have append-only Run #32 findings. No DSH source/runtime/device/account/settings changes or live ChatGPT auth/generation.
 
 Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload-model linkage. Continue targeted read-only APK analysis until the consumer send/generation contract is grounded. Do not modify DSH source/runtime before that gate is met.
+
+
+### Run #3 investigation update — candidate call chain, not endpoint proof
+
+- From Run #32's fallback `cpu` output, method `cpu.c(oms, String, String, boolean)` constructs `abb(String, String, boolean)`, wraps it in `qao` (mode 2), and dispatches through generic `m9v`. The success path unwraps `dbb`, calls `dbb.a()` to obtain `zgu`, maps data through `uym1.l(...).j(...)`, then builds `dos` and returns `mod1`.
+- Treat this only as a candidate message/conversation operation. The source is fallback register-style pseudocode; no endpoint, HTTP verb, complete body, or generation semantics are established until `abb` and linked classes are inspected.
+- Run #3 `49986438681`, job `154079515867`: still in progress at export step 6; steps 1–5 succeeded; no artifact yet. Poll; do not overlap the export.
+- Latest log retrieval attempt returned HTTP 404 `BlobNotFound` from GitHub/Azure storage; this is not a workflow failure.
+- qwen ledger append recorded in commit `04cde4a635ccd126685c80118a5109dd03c63953`. No source/runtime changes; all implementation gates remain closed.
