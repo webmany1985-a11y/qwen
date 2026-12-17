@@ -173,3 +173,12 @@ The conversation-specific `dgt` generator is now source-mapped:
 - OpenAI's Play Integrity project number 4906872596 is hardcoded in the official provider. DSH-owned package/project acceptance remains unknown; do not spoof OpenAI identity.
 
 Detailed evidence: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`.
+
+
+## 16. DSH Host adapter contract (2026-12-17T21:21Z)
+
+The pinned Host source `app/assets/engine/auth/siwc/provider.mjs` confirms the actual adapter contract: extend `LlmAdapter`, register with `llm.registerAdapter([PROVIDER], adapter)`, and implement `providerInfo`, `providerRetryPolicy`, `listModels`, `resolveModel`, `prepareCall`, and `stream`. The adapter lifecycle already supports model catalog, normalized attachment reads, reasoning/tool events, usage, replay metadata and AbortSignal cancellation.
+
+For the consumer adapter, reuse only this interface/lifecycle and the tested event-contract patterns. SIWC's `api.openai.com/v1/responses`, Responses conversion/decoder, SIWC OAuth and `planEnabled` entitlement are out of scope. The consumer route is `openai-chatgpt-consumer` and must have its own native auth/DPoP bridge, encrypted provider-scoped grants, Android consumer transport, Conduit/Sentinel/SSE, model catalog and Free usage mapping. No implementation exists yet.
+
+Source audit: `docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md`.
