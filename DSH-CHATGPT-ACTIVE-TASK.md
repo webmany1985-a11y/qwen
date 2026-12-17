@@ -1669,3 +1669,13 @@ Full artifact hashes, workflow failure cause and source analysis: `docs/session-
 - Run #62 `50087018628` / job `154423233413` in progress; Run #63 `50087457395` queued with corrected workflow targeting `z7f/k1t`.
 - Confirmed: local coroutine/stream cancellation and SSE completion parsing. Not confirmed: exact Ktor transport abort semantics and any separate server-side cancel endpoint. No DSH source changes or live ChatGPT requests.
 - Next: inspect Run #62/#63 artifacts, then update the gap matrix with the final cancellation boundary.
+
+
+## Latest Ktor cancellation proof — 2026-12-17T15:26:56Z
+
+Full source/artifact verification: `docs/session-log/2026-12-17-chatgpt-ktor-cancel-152656Z.md`.
+
+- Run #62 `50087018628` SUCCESS; artifact `17133321134`, ZIP SHA-256 `de0ae8d9ae11e1ebc6bc1fbcc734ea01ed77200fffc094a0b568970bdc5aa5c1`; APK identity, 5/5 source hashes, redaction and strict secret scan passed.
+- `ikc0` is Ktor HttpResponse; `tgc0` is HttpClientCall; `rgc0` is HttpClient pipeline. `plc0` executes requests in a coroutine, cancels the Job on request cancellation/error and calls `jcr.l(lic)`; exact source says `jcr.l` sets `IOException("Channel was cancelled")` on the stream-control channel. The SSE parser sees the terminal error through `lic.c()`.
+- Confirmed client-side Ktor/request/stream cancellation. No separate server-side cancel endpoint identified; server-side generation stop remains unproven.
+- Run #63 `50087457395` / job `154426558450` is still exporting `z7f/k1t`; inspect its artifact next.
