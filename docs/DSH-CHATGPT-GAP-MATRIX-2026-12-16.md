@@ -926,3 +926,11 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - The ordinary consumer ChatGPT message-send/generation endpoint, complete request DTO/body, response DTO/SSE event mapping, entitlement/quota behavior and remote cancellation remain unidentified. Run #3 is a narrow follow-up export of `abb`, `m0u`, `ezg`, and `nrt0` to investigate payload-model linkage.
 - Independent local scan of the redacted Run #32 text: zero Bearer credential-value hits and zero OpenAI-key-like hits. Ten broad three-segment/JWT-regex hits were manually inspected and were false positives from dotted Java type names and method signatures; do not report the broad regex as zero-hit.
 - No DSH app source/runtime, device, account or settings changes; no live ChatGPT auth or generation.
+
+
+## 2026-12-17 — Run #3 candidate call-chain lead (unconfirmed)
+
+- Run #32 fallback output for `cpu.c(oms, String, String, boolean)` shows construction of `abb(String, String, boolean)`, wrapped in `qao` and dispatched via generic executor `m9v`. The success path unwraps `dbb`, obtains `zgu`, maps data through `uym1.l(...).j(...)`, then creates `dos` and returns `mod1`.
+- This is a concrete candidate call chain for a message/conversation operation, not proof of message generation. The output is JADX fallback register-style pseudocode; no URL, HTTP method, request schema, response DTO semantics, or stream mapping can be assigned from it yet.
+- Run #3 exports `abb`, `m0u`, `ezg`, and `nrt0` to resolve the candidate. At the latest poll run `49986438681` / job `154079515867` remained in progress at step 6; no artifact was available. Continue polling and validate evidence before updating the generation row.
+- The critical message-send/generation contract gap remains open.
