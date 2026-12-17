@@ -2084,3 +2084,10 @@ The qwen branch contains 118 ordered DSH patches and the apply workflow; consume
 - `p68.d/i` owns the refresh Date-skew correction path: >30s server-ahead / >300s client-ahead; 400 `invalid_grant` can qualify but is not proven root cause. `vdp0` is a separate PKCE/token-exchange path.
 - JADX exit-code and callgraph `0 of 0` caveats retained. New run `50148131423` still running at targeted decompilation step 6; no artifact yet.
 - No provider implementation or DSH source changes. Next: finish active auth/quota/conversation evidence and then implement against the approved patch pipeline.
+
+
+## 2026-12-17 — Host auth bridge integration gap
+
+- Pinned source audit confirms current appAuth service supports generic Codex/Anthropic plus SIWC special case only; no consumer provider ID in `PROVIDERS`, no consumer branch in `index.mjs`, and no consumer enum in `subscriptions_api.dart`.
+- `AppAuthGuest` and `RuntimeController` currently copy/start only the SIWC-specific native bridge. Consumer needs its own assets, secure native bridge lifecycle, subscription methods/status, and distinct LlmAdapter. Full record: `docs/session-log/2026-12-17-chatgpt-host-auth-bridge-gap-audit-2020Z.md`.
+- SIWC stream-event conversion is reusable as a pattern only; no reuse of Responses API or SIWC OAuth/storage. No implementation yet.
