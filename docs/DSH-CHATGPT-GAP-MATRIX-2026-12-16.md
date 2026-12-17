@@ -1623,3 +1623,12 @@ Run #25 `50137938608`, artifact `17154789520`, SHA-256 `89577fceaf080925cb9934a6
 **Correction:** HTTP 400 `invalid_grant` is not categorically excluded from the Date-skew retry: if Date skew crosses the threshold, the code can retry after adjusting DPoP clock offset. This remains a retry rule, not evidence that a specific invalid_grant was caused by clock skew.
 
 **Open:** `oby0`/`rby0` serializer property names; `py2`/`gax`/`oy2` key lifecycle; `yhc1`/ `zp` revoke semantics; auth-code and token-response serializers; refresh-token rotation/concurrency; account middleware and live entitlement/runtime tests. No DSH source changes.
+
+
+### DPoP key lifecycle and revoke-path callgraph update (2026-12-17)
+
+**Callgraph-confirmed:** `py2.b` invokes `gax.d/f/e` for key load/generation/deletion, `jan1.u` for key self-check and constructs `oy2`; `py2.a` deletes through `gax.e`; `ci8.g(Set)` invokes `py2.a` for account-related identifiers. `oy2.a` invokes `jy2.a` and `l171.b`; `oy2.c` invokes `jan1.r` for public JWK construction.
+
+**Revoke candidate, not closed:** `p68.c(zp,...)` is called by `com.openai.feature.auth.impl.b.a`; `zp` is constructed by `com.openai.feature.auth.impl.a.G(ob8)`. Need direct source to prove route, method, payload and logout semantics. `yhc1` serializes `aic1`; it is not proven to be the `zp` request serializer.
+
+Follow-up 22-class source export is prepared but not executed because no workflow-dispatch action is available through the connected GitHub tools. Direct source confirmation remains open.
