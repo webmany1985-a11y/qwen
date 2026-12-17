@@ -2177,3 +2177,13 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - `soe1` usage DTO fields mapped: rateLimit, codeReviewRateLimit, additionalRateLimits, credits, rateLimitUpsell, premiumExhaustedAt, premiumExhaustionStateKnown, showUnifiedUsageInSettings. Credits = unlimited + balance; upsell is UI metadata. No plan-type field here; Free entitlement attribution still open.
 - Model picker uses `aqf0/y3u/e3u`; e3u contains model config, tbh plan type, selected model and flags. `d2o0` instruments ModelsRepository/fetchModelData and a models key; actual service/endpoint and nested catalog serializers remain open.
 - Full record: `docs/session-log/2026-12-17-chatgpt-run27-auth-quota-model-findings-2130Z.md`.
+
+
+## 2026-12-17 — Host sign-in state machine and secret prompt gap confirmed
+
+- Correct Host paths: `packages/dsh_client/lib/src/subscriptions_api.dart`, `app/lib/state/subscriptions_state.dart`, `app/lib/ui/providers/subscription_sheet.dart`.
+- Current Subscription enum: `chatgpt -> openai-codex`, `chatgptOfficial -> openai-siwc`. New consumer route must have distinct wire ID `openai-chatgpt-consumer`; do not relabel existing routes.
+- SubscriptionBackend/LoginSession already supports list/begin/poll/answer/cancel/signOut, 1s polling, open/device/prompt/done/failed/cancelled, answer-and-repoll, retry after 3 transient misses and cancellation. Reuse this state machine.
+- LoginStep has no secret flag. The current prompt TextField is not obscured, has no secret-specific copy suppression and exposes paste. If a password step is returned, current UI is unsafe. Add optional secret field, obscureText, disable copy/selection, hide paste for secret prompts, and tests before collecting any password. OTP prompts can remain paste-friendly.
+- SubscriptionUsage expects status/windows(id,usedPercent,resetAt,windowSeconds)/plan/reason. Map verified consumer usage only; do not infer Free from SIWC planEnabled.
+- Full record: `docs/session-log/2026-12-17-chatgpt-login-state-machine-secret-input-2138Z.md`. No source changes or credentials collected.
