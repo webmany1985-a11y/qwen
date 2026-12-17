@@ -97,3 +97,12 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 - Partial structures: `ywk0` serializes publicKey/challenge/deviceSignature; `tn8` contains ug8 + two strings + eaz; `ug8` is polymorphic base with mg8 payload and rg8 discriminator; `vdi1` has 7 fields including enum shh1 and integer. Do not infer exact protocol semantics without call-site evidence.
 - Expanded audit #10 run `50177063158`, commit `40b0862a91cf6d09eb48e4d6f6db0fa1018b1256`, queued; target list covers attestation serializers, Sentinel, DPoP and conversation transport classes. Poll job, download/verify artifact, then correlate source and callgraph.
 - No DSH consumer adapter, live login/inference or APK build yet. No device/account/settings changes.
+
+
+## Continuation addendum — evidence audit #10 poll (2026-12-18)
+
+- Canonical ChatGPT route was re-read from `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` and `DSH-CHATGPT-ACTIVE-TASK.md`: official Android app architecture research and evidence-based DSH reuse remain primary. SIWC/Anonymous/Codex/API billing remain excluded as active solutions.
+- Evidence run #10: `50177063158`, job `154739846752`, evidence-repo source commit `40b0862a91cf6d09eb48e4d6f6db0fa1018b1256`. Setup, checkout, APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 setup passed. Targeted single-class decompilation remains IN_PROGRESS at step 6; callgraph, redaction and artifact upload have not started; no artifact is available.
+- Job-log download returned Azure BlobNotFound HTTP 404 twice. This is an unavailable log endpoint, not a workflow failure conclusion. Evidence workflow source blob `cc029b5bb679d6877ffccac0969b7bdcb0beee5e` has 24 targeted classes and isolates each JADX result; fallback runs only when auto mode emitted no Java file.
+- No DSH source/provider implementation, APK packaging, device, account, settings, region, time, network or VPN changes. No live ChatGPT requests.
+- Next: poll run #10 until terminal. If successful, download and independently verify artifact digest/ZIP/source index and inspect the target sources and callgraph. If failed/timed out, preserve exact failure and retry only the unresolved target subset.
