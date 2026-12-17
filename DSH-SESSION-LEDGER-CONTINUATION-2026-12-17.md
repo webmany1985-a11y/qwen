@@ -455,3 +455,12 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Separate lead in `vav.e(...)`: this orchestration method creates a `kvu` operation object, enters `b0x0Var.e.d(...)`, then works with `pdd0` and `lic` stream/lifecycle objects. It contains explicit cancellation propagation and event/lifecycle cleanup. It may be part of the ordinary chat turn pipeline, but no endpoint or body can be assigned yet; the callback/request builder and these supporting classes need targeted inspection.
 - Do not use the prior ledger statement that `cpu.g/s9v/hz6` may be message-send as current guidance; this appended correction supersedes it.
 - Run #4 remains active at last poll; its export step is still running and no artifact is available. A log-fetch attempt returned HTTP 404 `BlobNotFound` from GitHub/Azure storage; this is a log retrieval problem, not a workflow failure.
+
+
+## 2026-12-17 — Run #5 queued for vav turn/stream callsite investigation
+
+- While Run #4 remains active, queued the next read-only audit behind it using the workflow's existing concurrency group (`cancel-in-progress: false`); no overlap/cancellation of Run #4 is intended.
+- Evidence workflow commit `7831cf127ec3206543a07fc07a92fd8c2ef03a5c`; run #5 `49997726662`, queued at latest poll.
+- Added 22 targets referenced by the `vav.e`/ `vav.b`/ `vav.c` orchestration path: `b0x0`, `kvu`, `pdd0`, `lic`, `z9v`, `mav`, `q9v`, `gcr`, `z7f`, `lnb`, `j5u`, `gxg0`, `fwu`, `xzb`, `pzg`, `uav`, `txu`, `swo0`, `yea1`, `oks`, `qfu`, `lav`.
+- Readback of workflow source confirms all 22 targets. Run #4 `49996361698` remains in_progress at export step 6 with no artifact; its initial APK/JADX setup steps succeeded.
+- Purpose: identify the callback that configures the POST request in `vav.b`, the `vav.e` turn lifecycle, and the actual message-send/stream endpoint/body. These are leads, not confirmed endpoint semantics.
