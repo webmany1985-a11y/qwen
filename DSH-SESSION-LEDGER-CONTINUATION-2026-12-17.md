@@ -924,3 +924,12 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Added read-only evidence workflow `.github/workflows/chatgpt-apk-conduit-caller-audit.yml` in `telefon-kanal`; commit `a243e698e68b6c74c3d50e32bc03bcf08f7cf834`; run #47 `50073002686`, job `154373195880`, was in progress at checkout when recorded. Targets: `kav`, `t651`, `kvu`, `xzb`, `fau`, `rau`, `kow0`, `i8x`, `j5u`, `rnb1`. No DSH source, build, runtime, device, app, account or settings changes; no live ChatGPT login or inference.
 - Next: poll #47; validate artifact digest/ZIP/APK/source-index/redaction before inspecting output. Trace the concrete `kav` callback and only claim a Conduit endpoint when URL/method/body/response are source-confirmed.
 
+
+
+### 2026-12-17T14:18Z — Corrected secure-grant storage gap after pinned Host audit
+
+- Read pinned Host source ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442. Found SiwcStoreBridge.kt (blob f08ef37ae536e481248d8c3b302acd6a4afccf28) and siwc/store.mjs (blob c7275b74b5dd146395a90052a9cb24f0483c24bb): same-UID abstract socket, per-launch HMAC-SHA256 challenge, 64 KiB bounded grant, AES-256-GCM AndroidKeyStore key, AtomicFile under noBackupFilesDir, clear deletes key and ciphertext, save acknowledgement-loss readback.
+- RuntimeController.kt blob 1df1a0e50f1bf790111946ab5aaaea51893f98a5 starts this bridge only when normal-mode appAuth overlay and SIWC files are written; publishes per-launch endpoint and closes on process exit/start failure. AppAuthGuest.kt blob 9fc751c2068f87368b491e066847eaf99a43df8c confirms SIWC files are separate optional modules.
+- Precise correction: secure Android OAuth-grant storage exists, but it is hard-coded to one SIWC grant/file/key alias/endpoint namespace and only mounted for SIWC. No generic provider-scoped ChatGPT consumer grant backend is confirmed. Do not reactivate SIWC as the inference route or persist ChatGPT refresh tokens in plaintext $DSH_HOME/.credentials.yaml.
+- Candidate: generalize the existing native vault/socket design into provider-scoped atomic grant records, with separate namespaces, rotation/logout and lifecycle/readback tests. Design only; no code change or test performed.
+- Run #47 50073002686 / job 154373195880 remained in fallback JADX export at the last poll; continue polling and validate artifact before analysis.
