@@ -1689,3 +1689,14 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - Callgraph validity correction: direct DOT parse shows 306,823 nodes / 1,075,859 edges. The log line `0 of 0` is progress output, not proof of an empty graph.
 - JADX auto decompilation exited 3 for 15/31 classes while emitting partial Java. Current fallback condition only checks missing source files; later evidence workflow must run fallback for nonzero auto exits too.
 - Run #27 targets the remaining onboarding, usage/quota, model-picker and integrity classes; no conclusion until artifact and source hashes are verified.
+
+
+## 2026-12-17 — Sentinel and Play Integrity chain expanded
+
+- Run #15 artifact 17039468587 was re-downloaded and validated: SHA-256 55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf; ZIP test passed; 6,247/6,247 indexed Java source hashes match.
+- Confirmed main HTTP request header injection: `lnb` case 3 sets X-Sentinel-Payload from its first string and x-conduit-token from its second, plus no-cache/keep-alive/session/trace/OAI-Echo-Logs. `vav.b` callers are fav/jav/qav. The higher-level argument source for the main request is not yet confirmed.
+- `fav` is constructed by `l9c`; `jav` is constructed by `wt11`; both use `txq(vav, whu)` as an additional callback. Target these classes next.
+- Standard Play Integrity generator `com.openai.integrity.impl.g` returns hhc1(package, requestHash, integrity token, metadata); provider initialization uses hardcoded OpenAI project number 4906872596. tyu0.a passes requestHash unchanged; cnf0 sends qyu0 through playintegrity/preauth_playintegrity and obtains the cookie.
+- p8e/zxl attach X-Sentinel-Payload from hhc1.c; failure path explicitly uses oai-android-play-integrity-token-failed. This confirms a token-to-header path but not yet the exact main-conversation argument mapping.
+- Separate Valdi DeviceIntegrityService requires `com.openai.chatgpt.internal` and uses OpenAI's project number; classify as internal-only, not public consumer integration.
+- DSH-owned package/project acceptance remains unknown; do not spoof OpenAI identity or project.
