@@ -986,3 +986,9 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - Reused validated Run #30 c20 mode 12 shows response bodyAsChannel is passed to a caller Function5 with response metadata and RTT/TTFB metrics. This establishes a streaming-capable transport path, but does not identify SSE framing, message event mapping, endpoint or body.
 - vav.e orchestrates kvu emission, caller callback to lic, pdd0 stream/lifecycle handling and cleanup. The request-specific callback remains under investigation in Run #5.
 - Run #5 49997726662 / job 154122980220 is in progress at export step 6; no artifact yet. Generation route/body remains unconfirmed.
+## 2026-12-17 — vav call-flow narrowed to injected request callback
+
+- Direct inspection of validated Run #4 vav.java: vav.e emits kvu, invokes a caller Function1, casts its result to lic, and hands lic to pdd0.B; it then releases lic. This identifies the unresolved callback as the actual request/stream boundary.
+- vav.b takes a separate request-builder Function1 and response-consumer Function5, builds POST and dispatches via plc0. The request-specific route/body are not in vav.b itself.
+- vav.f is retry/resume and vav.k/l/m are recovery/error paths, not primary endpoint evidence.
+- Run #5 49997726662 / job 154122980220 is in progress at export step 6. Job-log retrieval returned HTTP 404 BlobNotFound; run/job status polling remains available. No artifact yet.
