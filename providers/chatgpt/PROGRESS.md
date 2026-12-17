@@ -2228,3 +2228,11 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 
 
 | 2026-12-18T01:55+03:00 | Audit #9 SUCCESS; audit #10 queued | Run `50175497958` SUCCESS. Artifact `17172053172`, 7,850,593 bytes, SHA-256 `b1187dcf5bf705eb70e29bf546833356a6d2d19eab04d4a1c43aea8405e0036a`; downloaded ZIP hash matches, ZIP test OK, 20 files. Original APK hash verified, 11 DEX. Targeted outputs: ud8 remains DONT_GENERATE (auto/fallback exit=1); ywk0/lg8/tn8/ug8/vdi1 each exported; 5 source hashes. Callgraph generated successfully (exit=0); redaction self-test 6/6 and 20 files processed. Follow-up audit #10 `50177063158` commit `40b0862a91cf6d09eb48e4d6f6db0fa1018b1256` queued with 24 targets covering challenge serialization, Sentinel, DPoP and send transport. No consumer adapter source yet; no device or account changes. |
+
+
+## 2026-12-18 — Continuation poll: evidence audit #10 remains in JADX export
+
+- Re-read canonical integration decision and active task: primary route remains official Android app architecture research and evidence-based reuse; SIWC/Anonymous/Codex/API billing are excluded as active solutions. No provider implementation was changed.
+- Evidence run #10 `50177063158`, job `154739846752`, commit `40b0862a91cf6d09eb48e4d6f6db0fa1018b1256`: setup, checkout, original APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 setup passed. Targeted class export step 6 remains IN_PROGRESS; callgraph, redaction and upload pending; no artifact is available yet.
+- Job log retrieval returned Azure BlobNotFound HTTP 404 twice. This is a log-download failure, not evidence that the workflow failed. The workflow's 24 target list includes auth challenge serialization, Sentinel/Conduit, DPoP and conversation transport classes; each JADX target is isolated so a single failure should not abort the remaining targets.
+- Next: poll until terminal; verify the artifact digest, ZIP integrity, target source hashes, per-class auto/fallback statuses, callgraph and redaction; then close only evidence gaps that remain. No DSH source, APK, device, account, or settings changes.
