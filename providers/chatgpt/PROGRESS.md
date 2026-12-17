@@ -2122,3 +2122,15 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Last run #26 poll: still step 6 in progress, no artifact. No duplicate run.
 - Full record: `docs/session-log/2026-12-17-chatgpt-runtime-only-gate-20261217-204257Z.md`. No source changes.
 
+
+
+## 2026-12-17 — Run #26 artifact verified; DPoP and conversation-header follow-up
+
+- Run #26 `50148131423` / job `154638197361` SUCCESS. Artifact `17161542784`, 7,975,878 bytes, SHA-256 `d7e9f80e7dbff5c9cb0141e2d795274d6126e07ef8c0426b641fcca8739f37d9`; downloaded ZIP SHA and ZIP integrity verified.
+- Original APK SHA-256 expected/actual match the pinned `99dd40bb...`; 11 DEX inventoried; targeted source-index 31/31 hashes match. Redaction self-test 6/6; 70 text files redacted; independent secret-pattern scan 0 hits.
+- Actual callgraph is valid: 306,823 nodes / 1,075,859 edges. Earlier `0 of 0` progress line was misleading; direct DOT parse confirms graph contents.
+- DPoP serializers: `oby0` header = typ/alg/jwk, defaults dpop+jwt/ES256; `g150` = EC/P-256 public JWK X/Y; `rby0` payload = htm/htu/iat/jti/optional ath.
+- `zbt` case 1 is the Conduit prepare request; it attaches optional `x-conduit-token`. `vav.a` sets session/conversation/trace headers; `vav.b` is HTTP/SSE transport and sets optional Priority/compression. Main request callback `txq(vav, whu)` remains unexported; no Sentinel header literal in this 31-class export.
+- 15/31 classes returned JADX auto_exit=3 but emitted Java source; fallback currently runs only when no Java file exists. Treat those 15 sources as partial and fix the evidence workflow fallback condition before relying on them as complete.
+- Run #27 expanded to 33 unresolved onboarding, quota, model-picker and integrity classes. First run `50155489297` / job `154664139655` was in progress at last poll; corrected queued run `50155596550` carries the same target set. Full record: `docs/session-log/2026-12-17-chatgpt-run26-verified-run27-targets-2100Z.md`.
+- No DSH implementation/build/runtime/device/account/settings or live ChatGPT requests changed.
