@@ -2070,3 +2070,8 @@ Evidence: `docs/session-log/2026-12-17-chatgpt-auth-storage-first-party-2010Z.md
 - Official Auth0 tokens are stored via app-private SharedPreferences mode 0; DSH should use encrypted AppSecureStorage/native bridge. SIWC bridge remains excluded.
 - `wham/usage` GET and `OAI-App-Brand: chatgpt` confirmed; quota serializers missing. Main conversation POST attaches `X-Sentinel-Payload` and single-use `x-conduit-token`; exact sentinel provider binding and SSE parser still open.
 - DSH's actual package ID differs from ChatGPT; native authorize may conditionally send app_hash derived from actual package/signing identity. Do not impersonate; server acceptance unknown.
+
+
+## 2026-12-17 — Patch pipeline and Host integration
+
+The qwen branch contains 118 ordered DSH patches and the apply workflow; consumer implementation will be a new patch 0119+ against pinned upstream. `[runtime-only]` can validate tests/runtime/auth smoke without APK packaging. Existing appAuth routes are Codex and SIWC; new consumer route must have a distinct ID `openai-chatgpt-consumer`, native first-party auth and a separate AndroidKeyStore-backed bridge. Codex usage uses web `chatgpt.com`; consumer usage must use Android `android.chat.openai.com/backend-api/wham/usage`. Legacy `chatgpt-anon` overlay remains non-target.
