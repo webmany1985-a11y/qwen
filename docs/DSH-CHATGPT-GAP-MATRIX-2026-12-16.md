@@ -1645,3 +1645,14 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - DSH package ID is `io.github.ccch1mneyyy.dsh_app`. Official first-party auth conditionally derives `app_hash` from actual package/signing identity; no impersonation. Server-side validation remains unknown.
 
 **Still open:** `mte1`/first-party response serializers, `thk0` state, DPoP `oby0/rby0`, main conversation sentinel source/SSE parser, `wham/usage` nested quota serializers and model catalog. `/backend-api/sentinel/chat-requirements` is internal-only evidence, not a public route.
+
+
+## 2026-12-17 — Host integration and delivery path
+
+- qwen contains 118 ordered patches; apply workflow hardcodes 0001–0118. New consumer route should be delivered as patch 0119+ and validated with `[runtime-only]` first.
+- Existing `appAuth` supports `openai-codex` and `anthropic`; SIWC is separate `openai-siwc`. Neither is consumer ChatGPT. New route ID proposed `openai-chatgpt-consumer`.
+- Existing `SubscriptionBackend` begin/poll/answer/cancel/signOut and `AppAuthGuest` overlay/RuntimeController bridge lifecycle are reusable UI/host seams, not existing consumer implementation.
+- Codex usage is `chatgpt.com/backend-api/wham/usage`; official Android consumer usage is `android.chat.openai.com/backend-api/wham/usage` plus `OAI-App-Brand: chatgpt`.
+- The workflow always applies the legacy `chatgpt-anon` overlay; it is not the Free-account solution. Do not reuse its anonymous route.
+- Follow-up evidence run `50148131423` / job `154638197361` is in progress at single-class decompilation; no artifact yet. Do not duplicate.
+- Exact app-substitution mechanism is not present in the accessible project notes; do not invent package/signing/installer changes.
