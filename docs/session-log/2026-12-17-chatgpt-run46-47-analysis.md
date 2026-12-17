@@ -44,3 +44,13 @@ Evidence repository: `webmany1985-a11y/telefon-kanal`
 ## Next step
 
 Poll Run #47 `50073002686` / job `154373195880`; independently validate the artifact and inspect the concrete `kav` callback/request dispatch types. Keep the Conduit endpoint unresolved until the URL, method, body and response DTO are source-confirmed.
+
+
+## Addendum — existing Android secure OAuth-grant vault found in pinned Host source (2026-12-17)
+
+- Read-only audit of pinned Host source `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` found a native AndroidKeyStore-backed grant vault that was not represented in the earlier “secure grant backend missing” summary.
+- `SiwcStoreBridge.kt` (blob `f08ef37ae536e481248d8c3b302acd6a4afccf28`) uses a same-UID abstract local socket, per-launch random endpoint secret, HMAC-SHA256 challenge-response, bounded 64 KiB grant payloads, and native AES-256-GCM encryption with a key in AndroidKeyStore. Ciphertext is stored with `AtomicFile` under `context.noBackupFilesDir`; clear deletes both ciphertext and the key alias. The Node side (`store.mjs`, blob `c7275b74b5dd146395a90052a9cb24f0483c24bb`) validates the launch endpoint, removes the secret from its environment, and exposes load/save/clear with bounded data and acknowledgement-loss readback.
+- `RuntimeController.kt` (blob `1df1a0e50f1bf790111946ab5aaaea51893f98a5`) starts this bridge only when the normal-mode `appAuth` overlay and SIWC guest files are successfully written; it publishes the endpoint only for that engine launch and closes the bridge on process exit/start failure. `AppAuthGuest.kt` (blob `9fc751c2068f87368b491e066847eaf99a43df8c`) confirms the SIWC modules are optional and separately installed.
+- **Correction / precise status:** DSH does have an AndroidKeyStore-backed secure OAuth-grant storage implementation, but it is hard-coded to one SIWC grant (`openai-siwc.grant`, alias `dsh-app.openai-siwc.v1`, endpoint namespace `dsh-app.siwc.*`) and is mounted only with the SIWC route. It is not currently a generic ChatGPT consumer grant store and must not silently activate SIWC OAuth as the inference route.
+- **Promising reuse candidate:** extract/generalize the native vault and socket protocol into a provider-scoped grant store (atomic per-provider records, independent namespaces, explicit logout/rotation, bounded payload, lifecycle/readback tests), then let the separate ChatGPT consumer adapter use that store. This is a design option, not implemented or tested for the target route. Do not write a ChatGPT refresh token into the plaintext `$DSH_HOME/.credentials.yaml` generic grant store.
+- No DSH source/runtime changes or live account operations were made during this audit.
