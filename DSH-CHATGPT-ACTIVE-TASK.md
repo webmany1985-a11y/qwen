@@ -1734,3 +1734,14 @@ Full evidence and independent validation: `docs/session-log/2026-12-17-chatgpt-o
 - `z5j1` confirms DPoP key-provider acquisition and `SigningKeyUnavailable` error mapping; it does not close key persistence/deletion/logout lifecycle.
 - Next: export/inspect `py2`, `gax`, `oy2`, `jan1`, `jy2`, `k68`, `oby0`, `rby0`, `yhc1`, `sn8`, `hg81`, `zp`, `ob8`, `vnw`. Follow-up workflow definition is prepared but not run; no dispatch action is available in the connected GitHub tools.
 - DSH source remains unchanged; no build/runtime/device/account changes or live ChatGPT requests.
+
+
+## DPoP key lifecycle callgraph checkpoint — 2026-12-17
+
+Full callgraph mapping: `docs/session-log/2026-12-17-chatgpt-dpop-key-lifecycle-callgraph-1945Z.md`.
+
+- Parsed the verified run #25 DOT callgraph. `py2.b(String)` loads/generates a per-identifier KeyPair via `gax.d/f`, may delete stale alias via `gax.e`, self-checks with `jan1.u`, and constructs `oy2(alias, keyPair, jy2)`.
+- `py2.c(String)` uses `gax.f`; `py2.a(String)` deletes through `gax.e`. `ci8.g(Set)` invokes `py2.a` for account-related identifiers. This proves an account-repository key deletion path exists; exact logout/account-removal trigger still requires direct source.
+- `oy2.a` calls `jy2.a` and `l171.b`; `oy2.c` uses `jan1.r` to build a public JWK. Key/proof orchestration is now substantially mapped.
+- Revoke candidate: `p68.c(zp,...)` is called by `com.openai.feature.auth.impl.b.a`; `zp` is built by `com.openai.feature.auth.impl.a.G(ob8)`. Route/method/serializer remain unproven. `yhc1` serializes `aic1`, not proven `zp`.
+- Follow-up workflow prepared for 22 source targets but not run; connected GitHub tools have no dispatch action. Do not report its sources as inspected.
