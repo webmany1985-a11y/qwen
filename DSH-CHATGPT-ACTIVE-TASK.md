@@ -1038,3 +1038,9 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Run #5 49997726662, job 154122980220, is in_progress at export step 6. Initial APK/JADX setup passed; no artifact yet. It targets the vav turn/stream pipeline.
 - Critical gaps remain: actual ordinary ChatGPT send/generation endpoint and body; response/SSE event mapping; credential lifecycle/integrity challenge; Free entitlement/quota; remote cancellation; live generation.
 - No DSH source/runtime/device/account/settings changes; no live ChatGPT authentication or generation.
+### vav POST transport and response channel — route still unresolved
+
+- Run #4 vav.java shows vav.b is a generic POST executor. It sets POST, invokes a caller Function1 to mutate the request builder (therefore route/body are supplied externally), applies request interceptors, optional Priority and x-openai-web-sse-compression, timeout and optional debug flag, then dispatches through plc0.
+- Reused validated Run #30 c20.java: mode 12 obtains response bodyAsChannel and passes the channel plus response metadata/RTT/TTFB to a caller Function5. This confirms a streaming-capable body path, not SSE framing or a generation endpoint.
+- vav.e creates/emits kvu, invokes a caller Function1 returning lic, creates pdd0 and calls pdd0.B(lic,...), then cleans up lifecycle state. Run #5 must resolve these callback types and the request-specific builder.
+- Run #5 49997726662 / job 154122980220 remains in_progress at export step 6; no artifact yet. Do not assign a route or body until validation and callback inspection.
