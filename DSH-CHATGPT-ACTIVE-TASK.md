@@ -1769,3 +1769,14 @@ Detailed record: `docs/session-log/2026-12-17-chatgpt-patch-pipeline-host-integr
 Current Host architecture: `auth/index.mjs` registers `appAuth` plus SIWC; `bridge.mjs` supports Codex/Claude generic OAuth and SIWC. `Subscription` wire IDs are `openai-codex` and `openai-siwc`; neither is consumer ChatGPT. New provider ID proposed `openai-chatgpt-consumer`. Existing Codex usage path is web `chatgpt.com/backend-api/wham/usage`; consumer must use Android `android.chat.openai.com/backend-api/wham/usage` with `OAI-App-Brand: chatgpt`. AppAuthGuest/RuntimeController show how to mount a separate provider asset subtree and native store bridge. The always-applied `chatgpt-anon` overlay is legacy and not the approved Free-account route.
 
 Evidence workflow `50148131423`, job `154638197361`, is now running after workflow-file push commit `7bb00a7e...`; step 6 was still in progress at last poll. Earlier checkpoint wording that the follow-up workflow had not run is superseded; no overlapping duplicate started. The exact owner-approved app-substitution mechanism remains absent from accessible notes; do not infer it.
+
+
+## Refresh/DPoP deep audit — 2026-12-17 20:05Z
+
+Evidence: `docs/session-log/2026-12-17-chatgpt-refresh-dpop-deep-audit-2025Z.md`.
+
+- Verified run #25 artifact ZIP SHA-256 against GitHub digest; APK SHA-256 and 11-DEX inventory passed. Detailed source review of `iy2`, `p68`, `md8`, `vdp0`, `zvz0`, `xvz0`, `l171`, `tnw`, `qby0`, `gy2` recorded.
+- `iy2` confirms local signing retry semantics; `p68.d/i` confirms bounded Date correction retry for refresh and the exact thresholds. HTTP 400 `invalid_grant` can be included, but this is not causal proof. `vdp0` is PKCE/token exchange and must remain distinct from refresh grant.
+- JADX nonzero exits for 7 classes and callgraph log `0 of 0` are explicit completeness limitations; do not overstate them.
+- Independent evidence run `50148131423` / job `154638197361` still in progress at targeted decompilation step 6; no artifact yet. Do not duplicate.
+- No DSH implementation/build/runtime/device/account/live requests. Next: verify run `50148131423`, inspect remaining auth/quota/conversation serializers and continue DSH Host integration audit.
