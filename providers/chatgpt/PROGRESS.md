@@ -1813,3 +1813,11 @@ The current owner-approved route is the independent ChatGPT consumer integration
 - Conduit correction: `ldc1` is a monotonic time provider, not a network service. `vav.e`/ `mnw0` are the leading candidate prepare path; endpoint and DTO contract remain unconfirmed.
 - DSH implementation source remains unchanged; no consumer adapter, secure grant backend or live account inference has been completed.
 - Do not resume SIWC, Codex, Anonymous or WebView as the selected consumer inference route. Reuse historical SIWC source only as a Host adapter API-shape reference.
+
+
+## 2026-12-17 — Run #45: coordinator and Play Integrity source closure
+
+- Run #45 fallback export validated (artifact `17124087417`; 8/8 source hashes, APK hash and ZIP integrity verified; redaction scan 0 hits).
+- Normal message submission caller is `e3t` variant 0 → `u4t.Y0`; `v2t` is continuation. Play Integrity DTO keys are `accountId`, `conversationId`, `deviceId`, `parentMessageId`; `dgt.a` sends its serialized/base64 form to the Play Integrity Standard API provider.
+- `f5n0` consumes the Conduit token from prepared state; it is not the token-minting operation. `ldc1` is a monotonic clock source. Conduit prepare API remains unconfirmed; Run #46 is targeting `vav/mnw0/m1t/dxu/zom0` and related DTOs.
+- DSH implementation source remains unchanged; consumer adapter, secure grant backend and live account inference are not complete.
