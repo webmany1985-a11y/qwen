@@ -503,3 +503,11 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - vav.f is a distinct retry/resume helper: emits kvu, selects xsu using a string identifier and mode, then handles completion/errors. vav.k/l/m are recovery/retry/error handling paths. Do not treat these as primary message-send route evidence.
 - Run #5 remains in_progress at export step 6 with no artifact. Job-log retrieval was attempted once for job 154122980220 and returned exact HTTP 404 BlobNotFound from the GitHub/Azure log blob. This is a log-storage retrieval failure only; it does not mean the workflow failed. Avoid repeating this unchanged log-fetch path. Job status polling remains available.
 - No source/runtime, device/account/settings changes, and no live ChatGPT auth or generation.
+
+### 2026-12-17 — Added DEX call-site xref audit
+
+- Created a separate read-only workflow in evidence repo `webmany1985-a11y/telefon-kanal`: `.github/workflows/chatgpt-apk-dex-callsite-audit.yml`. It assembles the pinned official APK, verifies SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, checks all 11 DEX files, installs pinned Androguard 4.1.3, and resolves DEX cross-references/callers for `Ldefpackage/vav;->e` and `->b`, including caller instruction listings. This is static APK analysis only; no runtime or device changes.
+- Initial workflow commit `ede7560fae18a275baaa5523d51dfc5f9f74e5da`, run `50006268597`, job `154144423390`; at last poll it was in progress at checkout. The first workflow revision had over-escaped newline delimiters in its report formatting.
+- Corrected the report newline escaping in commit `7875dd18b96e6ab5dc2418a7d007692076f4d37a`; readback verified the corrected Python output line. Corrected workflow run `50006290243` was pending at last poll. Prefer its artifact for formatted output; first run remains separate evidence and must be interpreted cautiously.
+- Existing Run #5 JADX export `49997726662` / job `154122980220` remained in progress at step 6 with no artifact. Neither audit has yet established a message-generation route/body.
+- No DSH source/runtime changes, device/account/settings changes, or live ChatGPT auth/generation. Next: poll both audits, validate artifact hashes/source or DEX coverage/redaction, inspect exact callers, then append evidence and corrections to the three qwen documents.
