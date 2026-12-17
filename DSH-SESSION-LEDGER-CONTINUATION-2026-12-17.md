@@ -1090,3 +1090,13 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - The `POST /f/conversation/prepare` + `conduitToken` mechanism is short-lived per-conversation preparation, distinct from account OAuth refresh and from the main `POST /backend-api/f/conversation` generation route.
 - No DSH source or device/account/settings changes; no live ChatGPT auth/inference. No DSH source CI run because only documentation was added.
 - Next: trace cancellation through `h1t` → `pdd0.B` / `lic` → Ktor request/task and distinguish local HTTP/SSE abort from a separate remote cancel API; map stream resume/terminal events.
+
+
+## 2026-12-17T15:23:30Z — SSE reader and Ktor cancellation boundary
+
+- Full evidence and exact hashes: `docs/session-log/2026-12-17-chatgpt-stream-cancel-152330Z.md`.
+- Run #61 `50085819548` / job `154418455987` FAILURE is a workflow-script defect: target `f0t` is marked DONT_GENERATE; the script then ran `find` on a nonexistent auto-output directory under `set -euo pipefail` and exited before remaining targets/source-index. Artifact `17130904299` still uploaded and contains valid `pdd0`, `u9g0`, `h1t` sources. APK hash, ZIP integrity, redaction and strict secret scan passed; 3 source hashes independently computed. Do not treat this as APK/DSH failure.
+- `pdd0.B` delegates to `u9g0.e`; `u9g0.g`'s bytecode-oriented decompilation shows a line-based SSE reader: `event:`, `data:`, `data: [DONE]`, JSON/delta decoding, EOF/error check through `lic.h()`/`lic.c()`. JADX's method body is partially unrecoverable due RegionMakerVisitor StackOverflowError; mark as partially recovered, not a clean decompile.
+- Run #49 `plc0` source: HTTP request executes through `rgc0.c` inside coroutine; cancellation exceptions propagate; completion cleanup cancels the Job, obtains `lic` from `ikc0.b()` and invokes `jcr.l(lic)`. Callgraph shows `jcr.l` invokes `lic.b(Throwable)`; exact implementation pending Run #62. Strong evidence for local coroutine/stream cleanup, not a remote cancel endpoint.
+- Run #62 `50087018628` / job `154423233413` is in progress at `jcr/ikc0/czb/tgc0/rgc0` export. Run #63 `50087457395` is queued for corrected `z7f/k1t` export; workflow fix commit `0565dc26e75ab7fa953976c4e8f48c3a8e86a307`.
+- No DSH source/build/runtime or device/account/settings changes; no live ChatGPT auth/inference. Next: validate Runs #62/#63 and close local HTTP/SSE abort semantics; remote cancellation remains unproven.
