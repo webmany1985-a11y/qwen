@@ -1656,3 +1656,11 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - The workflow always applies the legacy `chatgpt-anon` overlay; it is not the Free-account solution. Do not reuse its anonymous route.
 - Follow-up evidence run `50148131423` / job `154638197361` is in progress at single-class decompilation; no artifact yet. Do not duplicate.
 - Exact app-substitution mechanism is not present in the accessible project notes; do not invent package/signing/installer changes.
+
+
+## 2026-12-17 — Subscription UI and prompt safety
+
+- New consumer route needs a distinct openai-chatgpt-consumer wire ID; existing Codex/SIWC wires are not consumer ChatGPT.
+- Existing subscription API supports begin/poll/answer/cancel/signOut. Current LoginStep has no secret flag and prompt TextField is unmasked; do not collect passwords until the UI is made secure. Prefer OTP first.
+- planEnabled is SIWC-specific entitlement metadata and must not gate a real Free consumer account.
+- Existing SIWC provider tests are harness examples only; do not copy Responses API protocol.
