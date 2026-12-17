@@ -1713,3 +1713,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - OAuth/DPoP source re-read: per-account `ci8/di8` credential records; `py2/gax` manages AndroidKeyStore EC P-256 signing keys and local key self-check; `oy2/jy2/jan1` build/sign DPoP; serializers confirm protected header `typ/alg/jwk` and payload `htm/htu/iat/jti/ath?`; `k68` attaches DPoP header. `p68` refresh uses `https://auth.openai.com/oauth/token` and adjusts DPoP clock offset from HTTP Date for classified failures before retry. This does not establish that the previously observed invalid_grant was caused by clock skew.
 - Remaining gaps: exact `iy2` proof claim builder, complete auth transport/token-exchange serializers, refresh/revoke/logout and concurrency lifecycle, account-bound conversation middleware, live login/generation/streaming/cancel/quota validation.
 - Full evidence: `docs/session-log/2026-12-17-chatgpt-conduit-xrefs-oauth-dpop-1921Z.md`.
+
+
+## OAuth/DPoP follow-up export — in progress
+
+- Read-only helper workflow commit e034cc0064b35b6e405bafdfe9fd3502c8793c07; run 50137938608 / job 154602405863 is in progress at checkout.
+- Focused export targets include the missing DPoP proof coroutine iy2, clock helper gy2, signer/result wrappers and refresh/network request serializers.
+- No DSH provider implementation, live account activity, phone or settings changed. Poll this run and inspect the artifact before making further claims.
