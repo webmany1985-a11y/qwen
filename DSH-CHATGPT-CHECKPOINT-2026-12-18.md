@@ -68,3 +68,8 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 - Evidence repo run #9 `50165568686` / job `154699728422` remains in progress at targeted single-class JADX step 6 after APK reconstruction/hash/ZIP validation and Java/JADX setup passed. Callgraph, redaction and artifact upload are pending; no artifact exists yet. The workflow has a 60-minute job timeout. Job-log retrieval returned Azure BlobNotFound 404, which is not a workflow failure result. Do not start an overlapping export.
 - Next: poll run #9; verify the uploaded artifact, all targeted source hashes, per-class auto/fallback exits, callgraph, redaction and independent secret scan. Then target only unresolved classes. No DSH provider source/runtime/device/account/settings or live consumer requests changed.
 - Append-only detailed records: `DSH-SESSION-LEDGER.md` and `providers/chatgpt/PROGRESS.md` (entries timestamped 2026-12-17T22:28Z).
+
+
+## Repository integrity verification — 2026-12-17T22:29Z
+
+- Latest verified branch head after this documentation update: `65b706c464db889002daf98efca2c78be0e6421` (the append-only ledger/progress update commit). Previous checkpoint `df5a85cd7d0cca0d6822807e1bfb405cc3a467ad` compared with tested source/workflow commit `c65f8c7cde43d422b4d210a84b946f7d283dab76` as 13 commits ahead / 0 behind, with documentation-only paths and no source/workflow changes. No workflow run is associated with `df5a85c`; run #1539 therefore validates `c65f8c7`, not the documentation-only head. The evidence workflow is independent in `webmany1985-a11y/telefon-kanal`.
