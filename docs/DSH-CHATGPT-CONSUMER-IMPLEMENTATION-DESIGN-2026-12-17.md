@@ -122,3 +122,18 @@ Current LoginStep has no secret-input flag, and SubscriptionSheet._PromptBody us
 The current Codex usage bridge calls the web chatgpt.com/backend-api/wham/usage endpoint. Consumer usage must call the Android android.chat.openai.com/backend-api/wham/usage endpoint and map the verified soe1 response into SubscriptionUsageWindow only after nested serializers are exported.
 
 The existing siwc-provider.test.mjs is a useful test-harness pattern (mock llm registration, fake fetch, SSE, abort, tools, images and catalog failures), but its Responses API protocol must not be copied.
+
+
+## 11. Play Integrity prerequisite and package binding
+
+The official Android login path also has a Play Integrity cookie manager:
+- Standard Integrity provider preparation uses cloudProjectNumber 4906872596 (source call see0 -> asa0.a).
+- asa0 prepares the Standard Integrity provider; csa0 requests a token with requestHash.
+- cnf0 sends the token through b70/llq0 to the confirmed path segments playintegrity or preauth_playintegrity, stores the returned cookie, and z5j1 Auth0WebLogin attaches preauth_cookie / preauth_cookie_failed to the authorization flow.
+- The full base URL is not yet confirmed because the un6 client configuration is missing. This flow is distinct from main conversation X-Sentinel-Payload and internal sentinel/chat-requirements.
+
+Google's official Play Integrity documentation states that Standard API preparation uses a Cloud project number, request tokens are bound to requestHash, and verdicts include requestPackageName; Play Integrity collects app package/version/signing-certificate and Play-license metadata. DSH's package is io.github.ccch1mneyyy.dsh_app, so its token will identify DSH, not com.openai.chatgpt. Do not reuse OpenAI's project number, spoof the official package/signature, or fabricate a token. Whether OpenAI accepts DSH's own linked Play Integrity project is unknown and requires a separately approved verification path.
+
+## 12. Model picker source gap
+
+Android ModelPickerViewModel aqf0 consumes y3u/e3u model-picker data and updates gof0 state. Those service/response classes are absent from the current source export; x2u is a conversation/model coordinator, not the catalog endpoint. The exact model-list route/schema remains open. Add y3u, e3u, d2o0, n3u and related classes to a later targeted export; do not assume /backend-api/models.
