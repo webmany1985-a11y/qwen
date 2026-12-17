@@ -1100,3 +1100,12 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - Run #49 `plc0` source: HTTP request executes through `rgc0.c` inside coroutine; cancellation exceptions propagate; completion cleanup cancels the Job, obtains `lic` from `ikc0.b()` and invokes `jcr.l(lic)`. Callgraph shows `jcr.l` invokes `lic.b(Throwable)`; exact implementation pending Run #62. Strong evidence for local coroutine/stream cleanup, not a remote cancel endpoint.
 - Run #62 `50087018628` / job `154423233413` is in progress at `jcr/ikc0/czb/tgc0/rgc0` export. Run #63 `50087457395` is queued for corrected `z7f/k1t` export; workflow fix commit `0565dc26e75ab7fa953976c4e8f48c3a8e86a307`.
 - No DSH source/build/runtime or device/account/settings changes; no live ChatGPT auth/inference. Next: validate Runs #62/#63 and close local HTTP/SSE abort semantics; remote cancellation remains unproven.
+
+
+## 2026-12-17T15:26:56Z — Ktor cancellation proof confirmed
+
+- Full hashes and source evidence: `docs/session-log/2026-12-17-chatgpt-ktor-cancel-152656Z.md`.
+- Run #62 `50087018628` / job `154423233413` SUCCESS; artifact `17133321134`, ZIP SHA-256 `de0ae8d9ae11e1ebc6bc1fbcc734ea01ed77200fffc094a0b568970bdc5aa5c1`; APK identity, ZIP integrity, 5/5 source hashes, redaction 6/6 and strict secret scan all passed.
+- `ikc0` = Ktor HttpResponse abstraction; `tgc0` = HttpClientCall wrapper; `rgc0` = Ktor HttpClient pipeline. `plc0` executes the HTTP request in a coroutine and cancels its Job on cancellation/exception; it then calls `jcr.l(lic)`. Exact implementation: `jcr.l` invokes `lic.b(new IOException("Channel was cancelled"))`. The SSE reader observes this through `lic.h()`/`lic.c()`.
+- Confirmed local chain: coordinator Job cancellation → request coroutine/Ktor context cancellation → stream channel gets IOException. No separate remote/server cancel endpoint was found in the traced path; server-side stop remains unproven.
+- Run #63 `50087457395` / job `154426558450` is in progress at `z7f/k1t` export. No DSH source/build/runtime or live ChatGPT requests.
