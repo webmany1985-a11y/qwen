@@ -402,3 +402,13 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 ### qwen documentation synchronization
 - Appended Run #32 evidence/correction to `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md`; commit `cb57bac8a934d75d08e0fa5b42aeb1e2dd058365`, new blob `821ebc78b334f66a6fc99fc2141dbc04fbd47eb5`.
 - No DSH application source/runtime, device, account or settings changes; no live ChatGPT auth or generation.
+
+
+## 2026-12-17 — Run #3 in progress; message-operation call-chain lead
+
+- Rechecked qwen branch before documentation update: `dsh-go-russian-integration` HEAD `2cc8c687974f99fee0c850b297914a1a9478aff5`; no intervening branch movement was present.
+- Reviewed the already validated Run #32 fallback output for `defpackage.cpu`. In method `c(oms, String, String, boolean)`, the code constructs `abb(String, String, boolean)`, wraps it in `qao` (constructor mode 2), and dispatches through generic executor `m9v`. On success it unwraps `dbb`, calls `dbb.a()` to obtain `zgu`, maps data through `uym1.l(...).j(...)`, creates `dos` with the original arguments, a converted metadata map, and the boolean, then returns a `mod1` wrapper.
+- This is a concrete call-chain lead for a message/conversation operation, but its semantic purpose is NOT yet established. Run #32's `cpu` output is JADX fallback register-style pseudocode; do not infer an endpoint, HTTP verb, full body, or generation semantics from it.
+- Run #3 specifically exports `abb`, `m0u`, `ezg`, and `nrt0` to resolve this lead and payload/serializer relationships. Evidence repo commit `f66fff4631240e02309ccf67f6af747ba124504f`; run `49986438681`; job `154079515867`. Latest poll: step 6 export still in progress; steps 1–5 succeeded; no artifact published.
+- A fresh attempt to retrieve the live job log returned HTTP 404 `BlobNotFound` from GitHub/Azure log storage. This is a log retrieval failure only; it does not establish workflow failure or a stalled export.
+- No DSH source/runtime, device, account, region, timezone, VPN, network, or settings changes. No live ChatGPT authentication or generation.
