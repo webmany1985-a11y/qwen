@@ -2058,3 +2058,15 @@ Evidence: `docs/session-log/2026-12-17-chatgpt-oauth-dpop-followup-1940Z.md`.
 - `oy2.a` → `jy2.a` → `l171.b` signs/builds DPoP; `oy2.c` → `jan1.r` builds public JWK.
 - `p68.c(zp,...)` called by `com.openai.feature.auth.impl.b.a`; `zp` constructed by `com.openai.feature.auth.impl.a.G(ob8)`. Revoke/logout is a candidate only; endpoint and method not yet proven. `yhc1` serializes `aic1`, not proven `zp`.
 - 22-class follow-up workflow is prepared but not executed; no workflow-dispatch tool is exposed. No DSH source changes.
+
+
+## 2026-12-17 — Auth lifecycle and native first-party flow
+
+Evidence: `docs/session-log/2026-12-17-chatgpt-auth-storage-first-party-2010Z.md`; design: `docs/DSH-CHATGPT-CONSUMER-IMPLEMENTATION-DESIGN-2026-12-17.md`.
+
+- Native auth path confirmed: `POST /api/accounts/authorize/native` with `mte1`; `gcp0/rcp0` use `/api/first_party_authorize/next` and `rg8` step states. Missing serializers and `thk0` still prevent complete request/response mapping.
+- DPoP lifecycle source-confirmed: AndroidKeyStore P-256; `gax` create/load/delete; `py2` key lifecycle; `ci8` account alias association/cleanup; `nve1/jy2/oy2` signer; `jan1.n` raw 64-byte ES256 signature conversion.
+- Refresh-token revoke source-confirmed: POST `auth.openai.com/oauth/revoke`, `{clientId,token}`; `yhc1` serializes `aic1`; `nf8` logout/revocation queue → `de` → `p68.h`. `p68.c` is workspace-token switch, not revoke.
+- Official Auth0 tokens are stored via app-private SharedPreferences mode 0; DSH should use encrypted AppSecureStorage/native bridge. SIWC bridge remains excluded.
+- `wham/usage` GET and `OAI-App-Brand: chatgpt` confirmed; quota serializers missing. Main conversation POST attaches `X-Sentinel-Payload` and single-use `x-conduit-token`; exact sentinel provider binding and SSE parser still open.
+- DSH's actual package ID differs from ChatGPT; native authorize may conditionally send app_hash derived from actual package/signing identity. Do not impersonate; server acceptance unknown.
