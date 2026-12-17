@@ -158,3 +158,18 @@ The previously existing Run #15 source artifact was reopened and verified (artif
 - DSH's own Play Integrity project/package acceptance by the ChatGPT backend remains unknown. Do not reuse OpenAI's project number, package name or signing identity. This is a platform dependency to validate only through an approved DSH-owned configuration and live test.
 
 Next static export after Run #27: `l9c`, `wt11`, `txq`, `whu`, `uhu`, plus `vdi1` and only proven dependencies. Do not claim the main request's Sentinel value is fully mapped until the caller arguments are traced.
+
+
+## 15. Conversation Integrity requestHash and header value mapping (2026-12-17T21:15Z)
+
+The conversation-specific `dgt` generator is now source-mapped:
+
+- `dgt` is `ConversationIntegrityTokenGenerator`. It constructs `kk11(accountId, conversationId, deviceId, parentMessageId)`; `ik11` descriptor confirms field names and order.
+- It serializes kk11 to JSON, then `pnb1.Q` computes SHA-256 over UTF-8 JSON bytes and formats the digest as hex. The resulting requestHash is passed unchanged to `tyu0.a` with source=4. This is not base64-encoded JSON.
+- `fof0` stages are ConversationOpen, ComposerActivity, AfterSubmission and Submission. `u4t.U0` calls `dgt.f(conversationId,parentMessageId,AfterSubmission)`.
+- `fgt`/`xft` implement `uft`: `a()` returns `hhc1.c` (Play Integrity token); `xft.b()` returns optional cached `qdh.a` while `qdh.b` expiry remains valid. `dgt.e` refreshes qdh through the wft/p5k1 service.
+- `lnb` case 3 injects its first string as X-Sentinel-Payload and second as x-conduit-token. The uft pair matches those headers, although the exact send-site forwarding through `l9c`/`wt11` still needs direct source confirmation.
+- The separate Auth0WebLogin/first-party requestHash path via `z5j1/pf91/o7j1/lnk0` remains open; do not conflate it with conversation requestHash.
+- OpenAI's Play Integrity project number 4906872596 is hardcoded in the official provider. DSH-owned package/project acceptance remains unknown; do not spoof OpenAI identity.
+
+Detailed evidence: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`.
