@@ -1817,3 +1817,12 @@ Detailed record: docs/session-log/2026-12-17-chatgpt-integrity-requesthash-model
 - Delivery pipeline audit: `dsh-go-russian/patches` contains 118 numbered patches. `.github/workflows/dsh-go-russian-apply.yml` hardcodes 0001–0118; README says 118. New consumer work requires patch 0119+ and synchronized pipeline/README updates. Patch 0117 capability contract and 0118 Codex label regression patch were reviewed. 0089/0090 are intentionally empty no-op placeholders.
 - The apply workflow currently executes `scripts/apply-chatgpt-anon.py` twice unconditionally. That script injects a separate Anonymous route, UI/tests, local session-header hook and Anonymous compaction changes. This legacy overlay is not the owner-approved genuine ChatGPT Free integration; do not claim it as a substitute. No removal or workflow change was made pending product-boundary reconciliation.
 - Exact status, limitations, and next actions are recorded in `docs/session-log/2026-12-17-chatgpt-continuation-20261217-204206Z.md` and `providers/chatgpt/PROGRESS.md`.
+
+
+---
+
+## Runtime-only CI gate clarification — 2026-12-17T20:42:57Z
+
+- Apply workflow blob `8b51c235c46663e32d6ace0f1bf8327bcc6c2f50`: `[runtime-only]` applies all patches, runs Flutter/Node regression suites, builds ARM64 Android runtime and runs host DSH auth smoke. It skips NDK, signing, Gradle APK packaging, packaged APK checks, artifact/release and the Android runtime engine-upgrade regression task. This gate does not validate an APK or device.
+- Existing CI includes Codex/SIWC, Anonymous, general diagnostics, cross-provider/model switching and model-capability tests. Patch 0119 must add ChatGPT consumer-specific mock/protocol and native bridge tests; SIWC/Anonymous tests cannot establish consumer Free behavior.
+- Full record: `docs/session-log/2026-12-17-chatgpt-runtime-only-gate-20261217-204257Z.md`.
