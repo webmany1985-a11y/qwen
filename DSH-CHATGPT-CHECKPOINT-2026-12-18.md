@@ -82,3 +82,9 @@ Ship a real ChatGPT consumer account integration in DSH with actual Free-plan en
 - Partial artifact `17170398164`, 215,156 bytes, SHA-256 `ee70c38c6a5b95a4a52156ad8001d22b8da013dbcfa3be298a56bb90e576956b`. Original APK reconstructed hash `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, ZIP integrity OK, 11 DEX.
 - Updated evidence workflow in `telefon-kanal` commit `660d35cf4f91f407c6a160550ac254cca6c7a926` to isolate each JADX exit status and continue after an individual failure; follow-up targets `ud8,ywk0,lg8,tn8,ug8,vdi1`. A push run was not yet visible when checked; verify workflow status before assuming it launched.
 - No DSH provider source/runtime/device/account/settings or live consumer requests changed. Next: get the follow-up audit running, resolve DONT_GENERATE class via alternate DEX-level inspection if necessary, complete callgraph/redaction/source-index, then update provider gap map.
+
+
+## Addendum — follow-up audit running and partial static findings (2026-12-18T01:45+03:00)
+
+- Corrected evidence workflow push run `50175497958`, job `154734415844`, commit `660d35cf4f91f407c6a160550ac254cca6c7a926` is confirmed. Setup, checkout, APK reconstruction/hash/ZIP validation, Java 17 and pinned JADX 1.5.7 passed; targeted class export is still running; callgraph/redaction/upload are pending.
+- Partial class evidence: `vft` issues `sentinel/chat-requirements` with body `{}`; headers are not established from this class. `cnf0` calls Play Integrity refresh using `_preauth_playintegrity` and `_playintegrity`; `z5j1` includes a DPoP signing-key failure/lifecycle path, not the complete proof chain. `aqf0/y3u` model picker classes do not establish catalog endpoint; `qoe1/xme1/lle1` expose quota/credit serialization fields without Free-plan attribution. Conversation send/SSE, exact header forwarding, full token exchange and Free entitlement attribution remain unresolved.
