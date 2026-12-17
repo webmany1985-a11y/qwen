@@ -500,18 +500,23 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-                  maven { url = uri("https://maven.google.com") }
-                  maven { url = uri("https://dl.google.com/dl/android/maven2") }
+                  // Central first: a transient Google-mirror 502 must not block Central-only artifacts.
+                  maven { name = "DshPluginCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshPluginCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshPluginCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
+                  maven { name = "DshPluginGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { name = "DshPluginGoogleDirect"; url = uri("https://maven.google.com") }
+                  maven { name = "DshPluginGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
+                  maven { name = "DshPluginGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
                   gradlePluginPortal()
               }
               settings.dependencyResolutionManagement.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshRuntimeCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshRuntimeCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshRuntimeCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
+                  maven { name = "DshRuntimeGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { name = "DshRuntimeGoogleDirect"; url = uri("https://maven.google.com") }
+                  maven { name = "DshRuntimeGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
               }
           }
           // Flutter plugins can declare their own buildscript.repositories
@@ -521,10 +526,13 @@ jobs:
           // the first/only source for legacy plugin Kotlin Gradle dependencies.
           gradle.beforeProject { project ->
               project.buildscript.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                  maven { name = "DshBuildCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshBuildCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshBuildCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
+                  maven { name = "DshBuildGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { name = "DshBuildGoogleDirect"; url = uri("https://maven.google.com") }
+                  maven { name = "DshBuildGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
+                  maven { name = "DshBuildGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               // bcpkix 1.81 requests bcutil-jdk15to18 in the dynamic range
               // [1.81,1.82). Pin both modules here as in the release build so
@@ -568,8 +576,29 @@ jobs:
               source = source.replace(anchor, block + anchor, 1)
               path.write_text(source, encoding='utf-8')
           PY
-          gradle :app:compileArm64DebugKotlin --no-daemon
-        timeout-minutes: 20
+          status=1
+          for attempt in 1 2 3; do
+            log_file="$RUNNER_TEMP/dsh-gradle-kotlin-$attempt.log"
+            echo "ANDROID_KOTLIN_COMPILE_ATTEMPT=$attempt"
+            set +e
+            gradle :app:compileArm64DebugKotlin --no-daemon 2>&1 | tee "$log_file"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$status" -eq 0 ]]; then
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP/1\.1 5[0-9][0-9]|Received status code 5[0-9][0-9]|Could not GET.*(502|503|504)|Connection timed out|UnknownHostException|Temporary failure in name resolution' "$log_file"; then
+              echo "ANDROID_KOTLIN_COMPILE_NON_NETWORK_FAILURE exitCode=$status"
+              exit "$status"
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              delay=$((attempt * 30))
+              echo "ANDROID_KOTLIN_COMPILE_NETWORK_RETRY delaySeconds=$delay"
+              sleep "$delay"
+            fi
+          done
+          exit "$status"
+        timeout-minutes: 25
       - name: Run Antigravity exact model metadata contract regression
         if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') }}
         run: |
@@ -881,23 +910,26 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-              // Match upstream's mirror-first policy: AGP lives in Google's Maven
-              // repository, so probe Aliyun's Google mirror before direct Google hosts.
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
-              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://maven.google.com") }
-              maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              gradlePluginPortal()
+                  // Central first for Central-only transitive dependencies; Google mirrors serve AGP/AndroidX.
+                  maven { name = "DshReleasePluginCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshReleasePluginCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshReleasePluginCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
+                  maven { name = "DshReleasePluginGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { name = "DshReleasePluginGoogleDirect"; url = uri("https://maven.google.com") }
+                  maven { name = "DshReleasePluginGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
+                  maven { name = "DshReleasePluginGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                  gradlePluginPortal()
               }
               // Flutter's included build uses FAIL_ON_PROJECT_REPOS and resolves its
               // compile classpath only from dependencyResolutionManagement. Inject mirrors
               // here (not at project scope) so the Flutter build keeps that policy intact.
               settings.dependencyResolutionManagement.repositories {
-                  maven { url = uri("https://maven.aliyun.com/repository/google") }
-                  maven { url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshReleaseCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshReleaseCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshReleaseCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
+                  maven { name = "DshReleaseGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { name = "DshReleaseGoogleDirect"; url = uri("https://maven.google.com") }
+                  maven { name = "DshReleaseGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
               }
               // AGP's marker POM can be absent or rate-limited even when the real
               // com.android.tools.build:gradle module is available from Google Maven.
@@ -912,12 +944,13 @@ jobs:
           }
           gradle.beforeProject { project ->
               project.buildscript.repositories {
-              maven { url = uri("https://maven.aliyun.com/repository/google") }
-              maven { url = uri("https://maven.aliyun.com/repository/central") }
-              maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
-              maven { url = uri("https://maven.google.com") }
-              maven { url = uri("https://dl.google.com/dl/android/maven2") }
-              maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+                  maven { name = "DshReleaseBuildCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { name = "DshReleaseBuildCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshReleaseBuildCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
+                  maven { name = "DshReleaseBuildGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
+                  maven { name = "DshReleaseBuildGoogleDirect"; url = uri("https://maven.google.com") }
+                  maven { name = "DshReleaseBuildGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
+                  maven { name = "DshReleaseBuildGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
               }
               project.configurations.configureEach {
                   // bcutil 1.81 declares bcprov as the dynamic range [1.81,1.82).
