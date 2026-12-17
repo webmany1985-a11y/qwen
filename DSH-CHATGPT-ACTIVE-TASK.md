@@ -1005,3 +1005,11 @@ Next: poll Run #3, validate archive/hash/source-index/redaction, inspect payload
 - Optional second string is placed under native request attribute `wrr.j = ConversationRequestId`, not proven to be a literal header. `m0u(2)` calls `py61.g(..., ["new_branch"], false)`; exact query-builder semantics pending.
 - Run #4 targets serializer/response helpers `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, `z6p0`. Workflow commit `8fc8e2f81df7d72df742bbd3cb2a8f4e9d474ebd`; run `49996361698` queued at last poll.
 - Full append-only Run #3 evidence is in the session ledger and gap matrix. No DSH source/runtime changes or live consumer auth/generation.
+
+
+### New generation-path lead — do not equate POST /conversation with the send operation
+
+- Additional review of Run #3 `cpu.java` found `cpu.g(...)` dispatching `s9v(hz6(...))` through `p5k1`, then mapping the returned `zgu` via `uym1.k(zgu, ...)`. This separate path may be the actual message-send/streaming call; endpoint and semantics are not yet known.
+- Keep the POST `conversation` + serialized `abb` request confirmed as a conversation operation, but do not assume it is the full generation endpoint.
+- Run #4 serializer/response helper audit `49996361698` is still in progress at export step 6. Once it finishes and validates, schedule a narrow follow-up for `hz6`, `s9v`, `uym1` and any linked stream/request helpers.
+- No DSH source/runtime changes. Full investigation appended to session ledger.
