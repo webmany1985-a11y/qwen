@@ -353,3 +353,15 @@ Run:
 - These source findings do not yet identify the ordinary ChatGPT message-send/generation endpoint, its complete body, response DTO mapping, SSE framing, entitlement/quota behavior, or remote cancellation.
 - A follow-up bounded helper audit workflow was created in evidence repo main: `.github/workflows/chatgpt-apk-request-helper-audit.yml`, commit `423958b04c8f573818bd60e8e01ff66a25c86256`. It exports the HTTP method enum and URL/request-builder helpers, with a 240s timeout per JADX invocation and redaction. Its run is `49983579774`, status in_progress at initial poll. No overlap with Run #30 (which is complete).
 - No DSH app source/runtime/device/account/settings changes. This is static APK evidence only; no live ChatGPT auth, Free entitlement or generation test.
+
+
+## 2026-12-17T08:27+03:00 — Helper audit attempt #31 failed on workflow validation; corrected #32
+
+- Added read-only helper audit workflow `.github/workflows/chatgpt-apk-request-helper-audit.yml` at evidence repo commit `423958b04c8f573818bd60e8e01ff66a25c86256`.
+- Run #31 `49983579774`, job `154070223522`, FAILED at step 3 (APK assembly/validation), before JADX ran. Logs establish exact cause: the generated grep expression was over-escaped (`\\.dex` in the workflow source became a regex matching a literal backslash before any character), so the expected 11 dex entries were not counted. The APK concatenation itself succeeded; expected and actual base APK SHA-256 matched and ZIP integrity passed. This was an audit workflow bug, not an APK or DSH application failure.
+- The unconditional redaction/upload steps still ran and created an effectively empty 352-byte artifact; it contains no usable decompilation evidence and must not be treated as a successful audit.
+- Corrected workflow source in commit `6eec4f00465b659bf3c3605bb68a677d1b51ef12`; readback confirms grep expression is now `\.dex` and printf uses single escaped newline sequences. Added per-class 240-second timeout in the export step.
+- New push-triggered Run #32 `49983682021` started on corrected HEAD `6eec4f00465b659bf3c3605bb68a677d1b51ef12`; at `2026-12-17T05:26:43Z`, job `154070559241` was in progress during checkout, with no artifact yet.
+- Do not rerun the unchanged failed workflow. Corrected source has already been pushed; monitor Run #32.
+
+No DSH app source/runtime/device/account/settings changes. This records the failed attempt and correction without deleting history.
