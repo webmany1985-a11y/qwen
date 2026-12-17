@@ -1451,3 +1451,11 @@ Poll run #44 / workflow run `50058962564`, job `154324434103`. It targets `u4t`,
 - Job-log retrieval returned HTTP 404 Azure `BlobNotFound` while the job was active. This does not mean the workflow failed. Avoid repeated unchanged log retrieval; poll status/artifact.
 - DSH branch verified at HEAD `c586b637f23bb074c847a51b0ae18d1e40724398`; comparison to this SHA is identical. Since the source checkpoint `c5540fa4c9ed07911be6707217d38888d3383ec9`, the changed paths remain documentation/progress only; no DSH implementation source changes.
 - Next: wait for run #44 artifact, verify APK hash/ZIP/source-index/redaction, then inspect `u4t.Y0` caller and `ldc1` request boundary.
+
+### 2026-12-17T13:18Z — pinned adapter boundary and DEX artifact revalidated
+
+- Re-downloaded DEX run #18 artifact `17108982391`; ZIP SHA-256 `a57b206a2686747dc40ad02d61901c6a7b5b3a6f64bfe65fab4a11dfcfb255dd` matches GitHub digest; ZIP integrity passed; original APK expected/actual SHA-256 matched; 11 DEX files present. Direct DEX evidence confirms `u4t.Y0 → u4t.Z0` and separate `w2t.invokeSuspend → u4t.Z0`; does not yet expose Y0's body or turn-trace argument origin.
+- Pinned source `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` confirms the Host LlmAdapter contract through historical `app/assets/engine/auth/siwc/provider.mjs`: `providerInfo`, `listModels`, `resolveModel`, `prepareCall(provider,id,signal)` returning `{model, stream(options)}`, `stream(options)`, and `llm.registerAdapter([providerId], adapter)`. This is API-shape evidence only; do not activate SIWC or reuse its OAuth/token/endpoints.
+- Same pinned source confirms current ChatGPT appAuth bridge is `openai-codex` / `llm-pi-ai`, and its generic grant store is `$DSH_HOME/.credentials.yaml`. Android `provider_key_<id>` secure vault is only a custom API-key recovery copy, not the Host OAuth grant store. A separate secure grant backend is required before consumer refresh-token persistence.
+- Run #44 `50058962564` / job `154324434103` still in progress at single-class JADX step 6; no artifact. Do not launch an overlapping export.
+- No DSH implementation source, build, runtime, device, app, account or settings changes.
