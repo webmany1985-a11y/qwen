@@ -2145,3 +2145,14 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - `p8e` and `zxl` attach `X-Sentinel-Payload` from `hhc1.c`; failure sentinel is `oai-android-play-integrity-token-failed`. This is a confirmed token-to-header path, but it does not yet prove the main conversation caller always passes that same raw value.
 - Separate `com.openai.valdi.integrity.DeviceIntegrityService` is internal-only: rejects packages other than `com.openai.chatgpt.internal`, uses the same OpenAI Play Integrity project number, and returns Chat-Requirements/Sentinel headers. Do not copy it as the public consumer route.
 - DSH-owned package/project acceptance by the ChatGPT backend remains unknown. Do not spoof OpenAI package, signer or project. Full record: `docs/session-log/2026-12-17-chatgpt-sentinel-integrity-chain-run15-2108Z.md`.
+
+
+## 2026-12-17 — Conversation Integrity requestHash and Sentinel/Conduit values mapped
+
+- Reused verified Run #15 source archive; no new APK export needed. `dgt` is ConversationIntegrityTokenGenerator. It builds `kk11(accountId, conversationId, deviceId, parentMessageId)`; `ik11` descriptor confirms field names/order and nullable fields.
+- `dgt.a` serializes kk11 to JSON then `pnb1.Q` computes SHA-256 over UTF-8 JSON bytes and formats hex. The resulting hash is passed unchanged to `tyu0.a` with source=4. This is a SHA-256 hex requestHash, not base64 JSON.
+- `fof0` operation stages are ConversationOpen, ComposerActivity, AfterSubmission, Submission. `u4t.U0` calls `dgt.f(conversationId,parentMessageId,AfterSubmission)`.
+- `fgt/xft` implement `uft`: `a()` returns `hhc1.c` (Play Integrity token); `xft.b()` returns the optional cached `qdh.a` value when `qdh.b` expiry is still valid. `dgt.e` refreshes qdh through the wft/p5k1 service.
+- `lnb` case 3 maps its first string to `X-Sentinel-Payload` and second to `x-conduit-token`. The uft two-value shape matches this header pair; l9c/wt11 still need export to confirm exact argument forwarding at the send sites.
+- The auth/first-party requestHash chain through z5j1/pf91/o7j1/lnk0 is separate and remains open for Run #27.
+- Full record: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`. OpenAI Play Integrity project number 4906872596 remains a platform dependency; DSH-owned project acceptance is unknown.
