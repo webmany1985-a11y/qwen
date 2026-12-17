@@ -330,3 +330,26 @@ Inspected the three user-supplied Android Chrome screenshots dated 2026-12-11 (2
 - No account settings, plan, browser, phone or network settings were changed. No live token or credential data was collected.
 
 Run #30 `49973061368`/job `154035794522` was still active at `2026-12-17T04:27:30Z`: export step 6 in progress; redaction/upload pending; no artifact. No job conclusion or logs available yet.
+
+
+## 2026-12-17T08:25+03:00 — Run #30 completed; request-builder artifact independently validated
+
+Run:
+- Evidence repo `webmany1985-a11y/telefon-kanal`, workflow run `49973061368`, job `154035794522`, workflow commit `94c9852dae05baea0b2b9ec87500a6d75dca42a8`.
+- Run and job conclusion SUCCESS; all export, redaction and upload steps completed.
+- Artifact ID `17082508007`, name `chatgpt-conversation-request-builders-94c9852dae05baea0b2b9ec87500a6d75dca42a8`, size 440,987 bytes, GitHub digest SHA-256 `630a5ffc36a640a25b9ad197b322549475d485ee1f854e057bb3b361fe18b875`.
+- Downloaded ZIP SHA-256 independently matches GitHub digest; `unzip -t` passed. Base APK expected and actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Artifact contains 160 files and 78 Java outputs for 45 requested targets. 12 targets completed in JADX auto mode (exit 0); 33 auto invocations exited 3 but each fallback invocation exited 0 and emitted a source file. Treat fallback output as register-style pseudocode, not fully reconstructed source. `kp` and bare `zgu` both resolved and exported in auto mode.
+- Source index has 78 entries. After accounting for the artifact's root-directory stripping of `audit/request-builders/`, all 78 paths exist and all 78 SHA-256 values match.
+- Redaction self-test PASS 6/6; workflow redacted 160 text files. Independent local scan: zero Bearer-token-like hits and zero OpenAI-key-like hits. A broad three-segment/JWT regex gave 15 false positives from Java fully-qualified class names and JADX stack traces; manual inspection showed no JWT-like credential values. Do not describe that naive regex as a clean zero-hit scan.
+- Exact useful endpoint evidence from auto-mode source:
+  * `defpackage.u9v` constructs a `conversations` request with nested `messages`, `after` or `before`, and `num_turns`; optionally adds `Chatgpt-Project-ID` and `Chatgpt-Conv-Owner-ID`; method enum assigned `zic0.b`. This is a concrete conversation-history/list request builder, but the enum's HTTP verb still awaits mapping from `zic0`.
+  * `defpackage.vdb` includes a `search/browse_turn_products` request with `conversation_id`, `message_id`, `offset`, optional `category`, `generate_filters`, and serialized `filters`; distinct product browsing feature, not chat generation.
+  * `defpackage.nor` includes a `conversations` request with serialized `iut` payload, an optional boolean helper, 30s request timeout and method enum `zic0.b`. Request helper `br6.g(23,...)` still needs inspection to recover exact path and method mapping.
+  * `defpackage.c20` includes a conversation rename request builder using path segment `conversation`, serializer `qde1`, method enum `zic0.e`; also separate `tbo/start_dot_thread` and `explore/interactions` builders. These are not message-generation evidence.
+  * `defpackage.dav` builds `conversation` and `tbo` routes with serialized payloads; `defpackage.nav` builds conversation, tbo, and `/files/{file_id}/simple` routes. Their exact feature/verb semantics need helper mapping.
+  * `defpackage.p4` uses literal `/v1/threads` and explicitly sets `X-OpenAI-Product-Sku: codex`; this is the separate Codex API path and must be excluded from the ChatGPT consumer adapter route.
+  * `defpackage.hr0` logs failed Explore interactions to telemetry and records `/backend-api/explore/interactions`; this is telemetry/error reporting, not itself proof of a chat request.
+- These source findings do not yet identify the ordinary ChatGPT message-send/generation endpoint, its complete body, response DTO mapping, SSE framing, entitlement/quota behavior, or remote cancellation.
+- A follow-up bounded helper audit workflow was created in evidence repo main: `.github/workflows/chatgpt-apk-request-helper-audit.yml`, commit `423958b04c8f573818bd60e8e01ff66a25c86256`. It exports the HTTP method enum and URL/request-builder helpers, with a 240s timeout per JADX invocation and redaction. Its run is `49983579774`, status in_progress at initial poll. No overlap with Run #30 (which is complete).
+- No DSH app source/runtime/device/account/settings changes. This is static APK evidence only; no live ChatGPT auth, Free entitlement or generation test.
