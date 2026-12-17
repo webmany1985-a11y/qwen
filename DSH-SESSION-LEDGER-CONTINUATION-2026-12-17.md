@@ -412,3 +412,28 @@ No DSH app source/runtime/device/account/settings changes. This records the fail
 - Run #3 specifically exports `abb`, `m0u`, `ezg`, and `nrt0` to resolve this lead and payload/serializer relationships. Evidence repo commit `f66fff4631240e02309ccf67f6af747ba124504f`; run `49986438681`; job `154079515867`. Latest poll: step 6 export still in progress; steps 1–5 succeeded; no artifact published.
 - A fresh attempt to retrieve the live job log returned HTTP 404 `BlobNotFound` from GitHub/Azure log storage. This is a log retrieval failure only; it does not establish workflow failure or a stalled export.
 - No DSH source/runtime, device, account, region, timezone, VPN, network, or settings changes. No live ChatGPT authentication or generation.
+
+
+## 2026-12-17 — Run #3 validated; native POST /conversation candidate confirmed
+
+### Run #3 execution and artifact integrity
+- Evidence repo `webmany1985-a11y/telefon-kanal`; workflow commit `f66fff4631240e02309ccf67f6af747ba124504f`; run `49986438681`; job `154079515867`; conclusion SUCCESS.
+- Artifact ID `17085104754`, size 120,539 bytes; GitHub digest and local ZIP SHA-256 both `e6a7c8998ab2be9d440123abbeabf7db5fb2a2240bb8953db343c7b60f5d95b7`. Local `unzip -t` passed.
+- Base APK expected and actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Source index has 35 entries; after removing artifact upload's known `audit/request-helpers/` prefix, all 35 files exist and all 35 SHA-256 hashes match.
+- Workflow log confirms redaction self-test PASS (6 cases) and 74 text files redacted. Independent scan of the 74 text/log/source files found no Bearer credential-value, OpenAI API-key-like, or JWT header/payload/signature pattern hits.
+- JADX auto mode succeeded cleanly for `abb` and `m0u`; auto mode exited 3 for `ezg` and `nrt0`, but fallback emitted source. Interpret fallback output cautiously.
+
+### Confirmed request-builder chain
+- Run #3 `qao.invokeSuspend` branch 2 creates a new `rjc0`, assigns `rjc0.b = zic0.c` (Run #32 mapped `zic0.c=POST`), invokes `vjc0.b(rjc0, "conversation", new m0u((byte)2), 7)`, then assigns the `abb` object as request body and resolves serializer for `abb.class` through `wuz0.a/wuz0.e`; `nrt0.w` attaches serializer metadata and `plc0` wraps the built request.
+- This confirms a native POST request on relative route segment `conversation` with serialized `abb` body. Combined with Run #29 native host/path filter (`android.chat.openai.com:443`, `/backend-api` or `/backend-anon`), this is strong evidence for the ordinary `/backend-api/conversation` route; exact fully resolved URL/base-prefix assembly still requires direct confirmation. Do not equate it yet with the full consumer generation/streaming contract.
+- `abb` is a concrete Kotlin-serializable data class with two required strings (`a`, `b`) and an optional/default-false boolean (`c`). Its generated serializer is `yab.a`. Field names/semantic meanings are not yet established; do not guess them.
+- `cpu.c(oms, String, String, boolean)` constructs `abb(str3,str4,z)`, calls the network executor through `m9v(qao(...))`, and on success unwraps `dbb.a()` to `zgu`, maps a conversation-like object, then constructs `dos(str3,str4,linkedHashMap,z2)`. This links the POST to a conversation operation and successful response processing, but complete response DTO and stream semantics remain open.
+- In the request builder, optional `str2` is attached via `wrr.j`; Run #32 mapped `wrr.j` to the request attribute named `ConversationRequestId`. It is an attribute, not evidence that the string is a literal HTTP header.
+- `m0u((byte)2)` invokes `py61.g(wwd1,new String[]{"new_branch"},false)`; exact URL query-builder semantics still need inspection. Do not report the query parameter as fully resolved until `py61` is exported.
+- `ezg` and `nrt0` exports are mostly generic synthetic helper methods and do not add independent endpoint semantics.
+
+### Run #4 follow-up
+- Updated only the target list in evidence workflow `.github/workflows/chatgpt-apk-request-helper-audit.yml` to export `yab`, `py61`, `dbb`, `zgu`, `dos`, `mou`, `f7p0`, `e7p0`, and `z6p0`.
+- Workflow commit `8fc8e2f81df7d72df742bbd3cb2a8f4e9d474ebd`; readback confirms all nine targets. Run #4 `49996361698` was queued at latest poll; await completion, then validate artifact before interpreting serializers/response wrappers.
+- No DSH source/runtime changes, device/account/settings changes, or live ChatGPT auth/generation. The endpoint/body discovery is static APK evidence only.
