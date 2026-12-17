@@ -1729,3 +1729,10 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 - `tn8` carries polymorphic `ug8`, PKCE verifier/nonce-like values and optional `eaz`; final token/code mapping and `ug8` registry remain open.
 - `vdp0/p68/o7j1/pf91/z5j1` is a separate WebLogin token exchange branch, not yet linked to `gcp0`; do not use as primary or fallback.
 - Evidence: `docs/session-log/2026-12-17-chatgpt-native-auth-route-classification-2145Z.md`.
+
+## 2026-12-17T22:00Z — Corrected evidence and patch 0119
+
+- Run 50155596550 completed successfully; artifact 17167051275 verified locally (SHA-256 06e55d6994e8712991496ae2073077214069c4403db894895fd6abf97ed642ad, unzip test passed). Callgraph 306,823/1,075,859, usable.
+- 13/33 JADX auto_exit=3 remain partial; fallback priority: np,qoe1,bne1,lle1,aqf0,y3u,d2o0.
+- Patch 0119 failed once due missing Russian promptTitle context; follow-up commit d86498868a952021c5d9baaff442ddd0c528b775 fixed context. Current runtime-only run 50166007221 applied all 119 patches; Kotlin compilation in progress; tests/runtime smoke pending; no APK packaging.
+- Details: docs/session-log/2026-12-17-chatgpt-run27-corrected-patch119-status-2200Z.md.
