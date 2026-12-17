@@ -1370,3 +1370,18 @@ Run #31 failed before decompilation due an over-escaped dex-file grep in the new
 - lt4 is the polymorphic content serializer wrapper for yr4, with JSON property content and default singleton i46. The inner content object uses its own content_type discriminator. st4 is a custom rt4 metadata serializer: it normalizes special object-valued parent_id/async_completion_id cases and handles elicitation_metadata.plugin_data separately before returning the metadata object. The full 239 optional metadata property names remain inventoried in docs/DSH-CHATGPT-MESSAGE-METADATA-SCHEMA-2026-12-17.md.
 - kt4/jt4 implement special author-enum deserialization normalization for one enum ordinal. JADX reports an enum visitor error and labels Critic as a fake field, so do not infer which semantic role that ordinal maps to without a raw bytecode check; the visible role names are known, but that one normalization edge is not yet resolved.
 - Follow-up runs: #41 50040021133 remains exporting Sentinel/conduit helpers; #43 50041315370 is exporting concrete content serializer companions plus w2t/agt; DEX #19 was just queued to trace u4t.Y0/w2t entrypoint callers. No DSH source/build/runtime or device/account/settings changes.
+
+
+---
+
+## 2026-12-17T12:57Z — verified integrity, Conduit and content-schema increment
+
+| Area | Current evidence | Status / remaining gap |
+|---|---|---|
+| Play Integrity | `dgt` uses Play Integrity Standard API; main conversation submit passes conversation ID and parent-message ID into token generation; cache/refresh path mapped. | **Client integration confirmed.** `kk11` request DTO schema still unexported; backend enforcement per endpoint and legitimate DSH enrollment remain unproven. |
+| Conduit prepare/handoff | `lau` parses JWT payload claims `conduit_uuid`, `iat`, `exp`; tracks context-bound token, prepare attempt, expiry and single-use consumption; completion/fallback selection is context/reservation guarded. | **Client lifecycle confirmed.** Exact `ldc1` network path, request/response DTO and token minting endpoint remain unknown. |
+| Conversation/message content | `zs4` message envelope and all listed content serializer fields are now source-confirmed; `content_type` is the polymorphic discriminator. | **Static schema substantially mapped.** Remaining nested payload types, uncommon fields and stream event DTOs still need mapping. |
+| Turn/session identity | Conversation session ID, turn-session ID and turn-trace header are distinct; `w2t` alternate coroutine calls `u4t.Z0`. | **Partial.** Need trace caller(s) of `u4t.Y0` and exact origin of the turn-trace String. |
+| DSH adapter seam | Existing custom `llm-pi-ai` profiles support API-compatible OpenAI/Anthropic protocols; existing `appAuth` ChatGPT route is `openai-codex` SIWC. | **Not a consumer ChatGPT adapter.** A separate Host `LlmAdapter` and secure provider-specific grant store are still required; no source implementation started. |
+
+Evidence: run #41 `50040021133` / artifact `17109975565`; run #43 `50041315370` / artifact `17109518387`; both validated against APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, with 15/15 and 25/25 source-index hashes respectively and zero sensitive-pattern hits in independent scans. The next targeted export is run `50058962564` (job `154324434103`), in progress at the time of this update.
