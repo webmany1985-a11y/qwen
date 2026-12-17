@@ -1,0 +1,60 @@
+# DSH ChatGPT checkpoint — 2026-12-18
+
+## First message for a new session
+
+Continue DSH ChatGPT consumer integration from this checkpoint. First verify the current qwen branch HEAD and the two in-progress GitHub Actions runs below. Read `DSH-CHATGPT-ACTIVE-TASK.md`, this checkpoint, and the latest session log before editing. Do not repeat completed evidence research or use SIWC/Codex/Anonymous/API-key/browser fallbacks as the consumer route.
+
+## Goal
+
+Ship a real ChatGPT consumer account integration in DSH with actual Free-plan entitlement/quota. New provider ID: `openai-chatgpt-consumer`. Existing `chatgpt -> openai-codex` and `chatgptOfficial -> openai-siwc` remain separate. The consumer provider is not implemented yet.
+
+## Repositories and pinned source
+
+- DSH source: `ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+- Delivery repo: `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, HEAD at checkpoint `c65f8c7cde43d422b4d210a84b946f7d283dab76`.
+- Evidence repo: `webmany1985-a11y/telefon-kanal`, branch `main`, HEAD `2ff6adb1e0bf97c37440fb6908b5112e47f71d7b`.
+- qwen patch series contains 119 active patches. Patch 0119 is only the secure login prompt UI prerequisite; it is not the consumer provider.
+
+## In-progress workflows
+
+1. qwen runtime-only run #1539: run ID `50167389838`, job ID `154706129329`, commit `c65f8c7cde43d422b4d210a84b946f7d283dab76`. It has applied 119 patches and passed resource validation; at last poll Flutter setup was in progress. It includes Central-first Maven mirrors and retries for transient network failures. `[runtime-only]` skips APK packaging.
+2. `telefon-kanal` evidence run #9: run ID `50165568686`, job ID `154699728422`, commit `2ff6adb1e0bf97c37440fb6908b5112e47f71d7b`. At last poll the 38-class single-class decompilation step was in progress; no artifact yet. Fallback now runs for every nonzero JADX auto exit. Add `vdi1` to a later run if not closed.
+
+## Recent confirmed events
+
+- Run #27 corrected evidence: artifact `17167051275`, SHA-256 `06e55d6994e8712991496ae2073077214069c4403db894895fd6abf97ed642ad`, unzip valid, graph 306,823 nodes / 1,075,859 edges, usable.
+- Run #27 had 13/33 classes with auto_exit=3 and partial Java output: `np,dw,qoe1,bne1,lle1,aqf0,y3u,d2o0,pf91,o7j1,tyu0,cnf0,z5j1`.
+- Evidence workflow commit `2ff6adb1...` changed the fallback gate and default targets to 38 classes; current run #9 is executing that change.
+- Patch 0119 initial commit `73573d9...` failed apply because the promptTitle hunk omitted Russian `ссыл/адрес` context already added by patch 0081. Commit `d864988...` fixed the patch; compare confirms only patch 0119 changed. Run #1538 applied all 119 patches successfully.
+- Run #1538 (`50166007221`, job `154701296112`) failed at step 18 before source compilation because Aliyun Google Maven returned HTTP 502 for Gson 2.13.2; 38 other dependency failures had the same network/mirror cause. Later tests/runtime smoke were skipped.
+- Commit `c65f8c7...` changed Gradle repository order to Central-first, added named Central/Google fallbacks, and bounded retries for 5xx/network errors. Run #1539 is the verification run.
+
+## DSH package identity blocker
+
+- Current DSH application ID: `io.github.ccch1mneyyy.dsh_app` (side-build suffix `.test`). Official ChatGPT package: `com.openai.chatgpt`.
+- Android in-place updates require matching application ID and signing certificate/proof-of-rotation. Otherwise uninstall is required and erases app data. The owner-approved substitution mechanism is not present in accessible notes. Do not invent or change package/signing/install/data-migration behavior.
+
+## Remaining technical gaps
+
+- First-party native flow: GET `/api/accounts/authorize` is default email/OTP; POST `/api/accounts/authorize/native` is for Google SocialTokenExchange; POST `/api/first_party_authorize/next` advances steps. `tn8/ug8` final token/code mapping remains open.
+- DPoP exact `oby0/rby0` serializer fields and complete payload claims remain open.
+- Main send callers `l9c/wt11/txq/whu/uhu`, Sentinel requestHash/header forwarding and SSE details remain to be closed by the current export.
+- Usage `soe1` fields are mapped, but nested serializers and Free-plan attribution remain open.
+- Model picker `aqf0/y3u/e3u` uses ModelsRepository/fetchModelData; exact catalog endpoint/schema remains open.
+- DSH needs a separate encrypted consumer grant store and AndroidKeyStore P-256 DPoP signer; do not reuse SIWC storage or official app SharedPreferences.
+
+## Non-actions / constraints
+
+- No consumer login, token exchange, model list, prompt generation, streaming, cancellation or Free quota attribution has been verified.
+- No DSH APK has been built with the consumer provider. Runtime-only runs are not APK builds.
+- No device installation or app/account/settings/network changes. No credentials or secrets collected. No live consumer API calls.
+- Continue with source/CI/evidence work autonomously. Ask the user only for a genuinely necessary interactive login/CAPTCHA/identity action or explicit approval to install an APK.
+
+## Next steps
+
+1. Poll run #1539 and diagnose exact Gradle/network results.
+2. Poll evidence run #9, download and verify artifact, inspect classes and graph; include `vdi1` in follow-up if needed.
+3. Close static auth/send/DPoP/Sentinel/Conduit/SSE/model/quota gaps.
+4. Implement the distinct consumer adapter plus encrypted native store and tests as patch 0120+.
+5. Run `[runtime-only]`, then a full APK workflow only after the consumer route is actually integrated and verified.
+
