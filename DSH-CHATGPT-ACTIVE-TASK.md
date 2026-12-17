@@ -1646,3 +1646,14 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - Run #60 default client base URL audit `a1933f3acf9ddb77fa20447d45048aa0a7312617`; run `50081785211`, job `154404217355`, in progress at private evidence checkout. Targets `xgc0`, `yjc0`, `qkc0`, `flc0`, `kjc0`, `cke1` to identify the base URL and prefix selection.
 - Correction: earlier partial wording described the route as WebSocket. That was premature; source now supports HTTPS POST with streamed response. Keep SSE/stream framing distinct from WebSocket resume metadata (`kvu.resumeTransport`).
 - No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
+
+
+## Latest continuation checkpoint — 2026-12-17T15:11:14Z
+
+Read the full evidence and exact verification results in `docs/session-log/2026-12-17-chatgpt-continuation-151114Z.md`.
+
+- Current verified DSH branch HEAD before this documentation update: `f33678a29815c5a143ba8c923959ee6f289dd78f`. Changes since source checkpoint `c5540fa4c9ed07911be6707217d38888d3383ec9` are documentation/progress only; no implementation source/test/build/runtime changes.
+- Evidence Run #60 `50081785211` completed SUCCESS but its six targets were tracing/URL-value classes, not the DefaultRequest config; it did not resolve URL selection. Do not repeat it.
+- Revalidated Run #23 artifact: coordinator cancels/replaces its local stream coroutine job; the 20-minute `ConversationStreamingService` is a keepalive/failsafe stopped after stream completion. This does not prove a remote cancellation API. Remote cancel semantics remain open.
+- Keep Conduit `POST /f/conversation/prepare` and its short-lived `conduitToken` separate from the main consumer generation route `POST /backend-api/f/conversation`.
+- Next exact task: trace `h1t` → `pdd0.B` / `lic` → Ktor request/task to prove whether cancellation closes the active HTTP/SSE request, then map resume/terminal events. No live auth/inference and no DSH source changes yet.
