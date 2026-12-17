@@ -1079,3 +1079,14 @@ The AndroidKeyStore SIWC vault findings above are from the pinned upstream Host 
 - Run #60 default client base URL audit `a1933f3acf9ddb77fa20447d45048aa0a7312617`; run `50081785211`, job `154404217355`, in progress at private evidence checkout. Targets `xgc0`, `yjc0`, `qkc0`, `flc0`, `kjc0`, `cke1` to identify the base URL and prefix selection.
 - Correction: earlier partial wording described the route as WebSocket. That was premature; source now supports HTTPS POST with streamed response. Keep SSE/stream framing distinct from WebSocket resume metadata (`kvu.resumeTransport`).
 - No DSH implementation/build/runtime or device/account/settings changes; no live ChatGPT login/inference.
+
+
+## 2026-12-17T15:11:14Z — Run #60 closed; local stream-cancellation evidence revalidated
+
+- Full append-only checkpoint: `docs/session-log/2026-12-17-chatgpt-continuation-151114Z.md`.
+- DSH branch HEAD before this documentation update: `f33678a29815c5a143ba8c923959ee6f289dd78f`; compare from source checkpoint `c5540fa4c9ed07911be6707217d38888d3383ec9` shows documentation/progress-only changes and no DSH source/test/build/runtime modifications.
+- Run #60 `50081785211` / job `154404217355` SUCCESS; artifact `17129077260`, SHA-256 `b1bbe65bcd172fe17e573307e7d2b26307399f32843c9ed2aec0320260d2ce4f`; APK identity, ZIP, 6/6 source hashes, redaction and independent strict secret scan passed. Its targets were tracing spans/registry and a Ktor URL value class, not the client DefaultRequest configuration; it did not resolve URL selection. Do not repeat this target set. Native host and `/backend-api` prefix were already established by separate source evidence.
+- Run #23 `49892544896` / job `153757087883` artifact `17046997135`, SHA-256 `e95243996548aab87005d1a47efb6b63ae81d940d1c7581d5d44cd7ba9dc71c8`; ZIP/APK identity and 46/46 source hashes passed; independent strict scan 0 hits. `u4t.I0` cancels/replaces the existing stream coroutine job locally; `ConversationStreamingService` uses a 20-minute keepalive timeout and is stopped on stream completion. No remote cancel endpoint was identified in the inspected exports; do not generalize this to the whole app.
+- The `POST /f/conversation/prepare` + `conduitToken` mechanism is short-lived per-conversation preparation, distinct from account OAuth refresh and from the main `POST /backend-api/f/conversation` generation route.
+- No DSH source or device/account/settings changes; no live ChatGPT auth/inference. No DSH source CI run because only documentation was added.
+- Next: trace cancellation through `h1t` → `pdd0.B` / `lic` → Ktor request/task and distinguish local HTTP/SSE abort from a separate remote cancel API; map stream resume/terminal events.
