@@ -2037,3 +2037,15 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 - Helper workflow run 50137938608 / job 154602405863, commit e034cc0064b35b6e405bafdfe9fd3502c8793c07; focused targets cover iy2, DPoP claim/signature wrappers, refresh request models and auth transport. At last check the job was in progress at checkout.
 - No new source findings until artifact is complete and verified.
+
+
+## 2026-12-17 — OAuth refresh and DPoP signer follow-up
+
+Evidence: `docs/session-log/2026-12-17-chatgpt-oauth-dpop-followup-1940Z.md`.
+
+- Run #25 `50137938608` / job `154602405863` SUCCESS; artifact `17154789520`, SHA-256 `89577fceaf080925cb9934a6482aa270fbf6058e0560296730897d13cd53ffc1`. ZIP integrity, original APK SHA-256, 11 DEX, 16/16 source-index hashes passed. Redaction self-test 6/6, 40 text files redacted, independent secret scan 0 hits.
+- DPoP: `iy2` signing coroutine → `p171` KeyPair/signing bytes/context → `jan1.n`; `l171` joins compact signing input and Base64URL signature. `qby0` defaults typ/alg to dpop+jwt/ES256. Serializer names for header/payload remain pending.
+- Refresh: `zvz0`/`xvz0` fields clientId, refreshToken, grantType (default refresh_token); `p68.g` posts to auth.openai.com/oauth/token.
+- `p68.i` allows Date-skew correction retry for HTTP 400 invalid_grant if skew exceeds 30s server-ahead or 300s client-ahead. This is a retry condition, not proof of root cause for any observed invalid_grant.
+- `z5j1` loads a DPoP signing key and maps failures to SigningKeyUnavailable; persistence, account binding, rotation and deletion remain open.
+- `p68.c`/ `zp` and `yhc1` require direct inspection before classifying a route as revoke/logout. No DSH implementation changes.
