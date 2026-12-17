@@ -2101,3 +2101,8 @@ New consumer wire ID proposed: openai-chatgpt-consumer; existing openai-codex an
 ## 2026-12-17 — Play Integrity and model catalog
 
 Public auth flow obtains Play Integrity cookie via Standard Integrity cloudProjectNumber 4906872596, then playintegrity/preauth_playintegrity request and preauth_cookie attachment. DSH own package identity differs; do not spoof or reuse OpenAI project. Backend acceptance unknown. ModelPickerViewModel aqf0 uses missing y3u/e3u service/response classes; exact model catalog endpoint remains unknown. Evidence run 50148131423 is still in progress.
+
+
+## 2026-12-17 — Integrity requestHash and model catalog gaps
+
+The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstream source flows through z5j1 and missing pf91/o7j1/lnk0 classes. Do not guess its content. Model picker uses missing y3u/e3u; catalog route unknown. Follow-up export after current run.
