@@ -2156,3 +2156,12 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - `lnb` case 3 maps its first string to `X-Sentinel-Payload` and second to `x-conduit-token`. The uft two-value shape matches this header pair; l9c/wt11 still need export to confirm exact argument forwarding at the send sites.
 - The auth/first-party requestHash chain through z5j1/pf91/o7j1/lnk0 is separate and remains open for Run #27.
 - Full record: `docs/session-log/2026-12-17-chatgpt-conversation-integrity-requesthash-2115Z.md`. OpenAI Play Integrity project number 4906872596 remains a platform dependency; DSH-owned project acceptance is unknown.
+
+
+## 2026-12-17 — Consumer LlmAdapter seam confirmed
+
+- Pinned upstream `app/assets/engine/auth/siwc/provider.mjs` fully retrieved (21,479 bytes). It extends `LlmAdapter`, registers via `llm.registerAdapter`, and implements providerInfo/retry policy/listModels/resolveModel/prepareCall/stream. This is the actual host adapter contract.
+- Reuse the interface, model contract, attachment normalization and stream-event lifecycle only. SIWC's `api.openai.com/v1/responses`, Responses conversion/decoder, OAuth and planEnabled checks are not the consumer route.
+- `auth/index.mjs` registers SIWC only; AuthBridge generic routes are Codex/Anthropic plus SIWC special case. No consumer adapter exists.
+- New provider must be distinct `openai-chatgpt-consumer`, with native consumer auth/DPoP, encrypted provider-scoped grant storage, Android ChatGPT API/Conduit/Sentinel/SSE and Free quota semantics. Flutter subscription `chatgpt` remains Codex; `chatgptOfficial` remains SIWC; consumer requires a distinct route/status.
+- Full record: `docs/session-log/2026-12-17-chatgpt-llm-adapter-seam-2121Z.md`. No source/build/runtime/device/account/live requests changed.
