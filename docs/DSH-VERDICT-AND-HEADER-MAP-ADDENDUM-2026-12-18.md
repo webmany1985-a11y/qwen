@@ -52,9 +52,9 @@
 `u4t:12737` / `b3t:63` → `new d3t/new t2t` → `new l9c(..., (byte)4)` (`d3t:83`, `t2t:64`) → `l9c` case 4 → `vav.h(..., new fav(...))` → `fav:67 vav.b(...)` → `vav:85 new lnb((byte)3, ...)` → `lnb` case 3.
 
 Параметры:
-- `fav.w` → `vav.b` параметр `str` → Sentinel в `lnb` → входная строка callback `invoke(obj)`, переданная конвейером отправки (`dnd/v6p)); nullable.
+- `fav.w` → `vav.b` параметр `str` → Sentinel в `lnb` → входная строка callback `invoke(obj)`, переданная конвейером отправки (`dnd/v6p`); nullable.
 - `fav.v` → `vav.b` параметр `str2` → Conduit в `lnb` → `(String)obj4`, связанный с полем конвейера `b3t.str5` / `t2t.w` либо параметром `d3t); nullable.
-- `u4t.Z1` — UUID клиента (`ix61.g().toString()`, `u4t:66/179)), не Sentinel и не Play Integrity token.
+- `u4t.Z1` — UUID клиента (`ix61.g().toString()`, `u4t:66/179`), не Sentinel и не Play Integrity token.
 
 Иными словами, в чате оба значения — входные строки конвейера отправки и могут быть null. Это не тот же сценарий, что mint/refresh в `p8e` и `zxl`, где Sentinel берётся из результата `tyu0.a → integrity.impl.g.d → e7p0(hhc1)`.
 
