@@ -2282,3 +2282,11 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Просмотрены три загруженных скриншота от 2026-12-11. Первый показывает ChatGPT Free home/account state; второй — экран OAuth «Подключить DSH Go к ChatGPT» с сообщением «Необходимое разрешение недоступно. Нельзя продолжить с этой рабочей областью и планом»; третий — публичную страницу тарифов с планом Free и его описанием.
 - Это прямое пользовательское свидетельство, что наблюдавшийся SIWC authorize flow был отклонён для текущего Free account/plan в той сессии. Оно объясняет, почему SIWC нельзя объявлять решением для Free. Оно НЕ доказывает, что native Android first-party login/consumer route будет принят сервером, и не доказывает причину будущего отказа генерации.
 - Личные идентификаторы со скриншотов в журнал не переносились. Устройство/аккаунт/настройки не менялись; live requests не выполнялись.
+
+
+## 2026-12-18T20:22:33.739Z — Создан самодостаточный checkpoint продолжения
+
+- Checkpoint: `docs/DSH-CHATGPT-CHECKPOINT-2026-12-18-CONTINUATION.md`.
+- Commit: `4786fc7a5b6344bb78b57000c7a98ad248588e7c`; blob после read-back: `0611e73fdf2766c1d46972c069ce60a13f3ba5cc`.
+- Включает repo/branch/base HEAD, активные патчи, CI state, доказательства JADX, подтверждённый SIWC Free denial, текущие пробелы, ошибки evidence workflow, ограничения и точные следующие шаги.
+- Runtime-only run `50379640345` всё ещё выполняется; тесты подписочного API и secret-prompt UI пока не завершились.
