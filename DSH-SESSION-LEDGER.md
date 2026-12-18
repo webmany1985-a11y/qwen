@@ -5333,3 +5333,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-18T20:35:53.154Z | Patch 0120 apply PASS; runtime CI pending | Branch HEAD `a20d1b4ff3d1e2907aa2c40baac3b70dd64dd836`; code patch commit `ffcde6f80d859843d6232e551564f8066cb972be`, blob `413355e8500950b159c493a2e00de7801850f1ae`. Run `50382429358` / job `155438503126` / source SHA `ffcde6f80d859843d6232e551564f8066cb972be`: all 120 patches apply, ARB/XML, Flutter deps/fonts/L10n PASS; Kotlin compile IN_PROGRESS, remaining Dart/UI tests and runtime build pending. Job log retrieval failed twice with Azure BlobNotFound request IDs `adb6b4ed-401e-0033-1c2e-8fafc9000000`, `7c828ad8-f01e-0027-242f-8f6239000000`; monitor steps endpoint, do not repeat log retrieval until compile ends. First patch 0120 attempt run `50382315250` failed at line 535 and remains in history. |
+
+
+| 2026-12-18T20:36:44.058Z | Создан и перечитан post-0120 checkpoint | docs/DSH-CHATGPT-CHECKPOINT-2026-12-18-POST-0120.md; commit eb4f13448df3279791bb3816b977c1951d039d83; blob b6e6c9802b7f36d3a8ff2fef6cf813f5346cc34e. Self-contained state includes current branch, active patches, CI run, source evidence, unresolved tests, blockers and next steps. |
