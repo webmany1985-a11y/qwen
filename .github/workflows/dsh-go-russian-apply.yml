@@ -672,6 +672,19 @@ jobs:
           tool/engine_auth/siwc-oauth.test.mjs
           tool/engine_auth/usage.test.mjs
 
+      - name: Run DSH subscription API contract tests
+        timeout-minutes: 8
+        working-directory: upstream/packages/dsh_client
+        run: |
+          dart pub get
+          dart analyze lib/src/subscriptions_api.dart test/subscriptions_api_test.dart
+          dart test test/subscriptions_api_test.dart
+
+      - name: Run ChatGPT subscription secret-prompt UI regressions
+        timeout-minutes: 12
+        working-directory: upstream/app
+        run: flutter test test/providers/subscriptions_test.dart
+
       - name: Run unified provider diagnostics regression tests
         timeout-minutes: 14
         working-directory: upstream/app
