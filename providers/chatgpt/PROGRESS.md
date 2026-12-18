@@ -2275,3 +2275,10 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Прочитаны целиком `DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md` и `DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` из загруженных файлов. Они подтверждают: активная цель — только ChatGPT; Codex не является заменой и его quota не расходуется; критерий готовности — реальная consumer-plan генерация, streaming/cancellation/session/quota, а не только OAuth/CI/APK.
 - В этих двух документах не найдено описание механизма package substitution оригинального ChatGPT APK. Они фиксируют DSH provider integration, не подмену приложения. Более поздние декабрьские решения и checkpoint по native Android auth остаются актуальнее по реализации; никаких старых SIWC/WebLogin вариантов автоматически не активируется.
 - CI run `50379640345` / job `155428442378` на source SHA `bb06f1e92dec4d95604b4aad660573b05f25623e` ещё выполняет Kotlin compilation; добавленные Dart subscription tests пока не стартовали. Это source/runtime validation, не APK/device check.
+
+
+## 2026-12-18T20:21:44.758Z — Повторно учтены скриншоты исходной SIWC-проверки
+
+- Просмотрены три загруженных скриншота от 2026-12-11. Первый показывает ChatGPT Free home/account state; второй — экран OAuth «Подключить DSH Go к ChatGPT» с сообщением «Необходимое разрешение недоступно. Нельзя продолжить с этой рабочей областью и планом»; третий — публичную страницу тарифов с планом Free и его описанием.
+- Это прямое пользовательское свидетельство, что наблюдавшийся SIWC authorize flow был отклонён для текущего Free account/plan в той сессии. Оно объясняет, почему SIWC нельзя объявлять решением для Free. Оно НЕ доказывает, что native Android first-party login/consumer route будет принят сервером, и не доказывает причину будущего отказа генерации.
+- Личные идентификаторы со скриншотов в журнал не переносились. Устройство/аккаунт/настройки не менялись; live requests не выполнялись.
