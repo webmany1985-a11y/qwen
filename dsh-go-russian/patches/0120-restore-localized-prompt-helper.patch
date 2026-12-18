@@ -1,0 +1,6 @@
+diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers/subscription_sheet.dart
+--- a/app/lib/ui/providers/subscription_sheet.dart
++++ b/app/lib/ui/providers/subscription_sheet.dart
+@@ -535,1 +535,1 @@
+-            helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,
++            helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,
