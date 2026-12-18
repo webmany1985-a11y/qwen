@@ -2244,3 +2244,14 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Current DSH package ID in project source/docs: `io.github.ccch1mneyyy.dsh_app`; official package: `com.openai.chatgpt`.
 - The previous discussion does not establish a working signing/proof-of-rotation strategy, installer/update mechanism, or exact data migration behavior. Recovered owner intent is not proof that a repackaged build will pass OAuth app_hash, Play Integrity or backend trust checks. No package/signature/device changes were made.
 - Next: statically inventory package-bound manifest/resources/native libraries and exact cryptographic identity/attestation dependencies, then document mechanical repackaging versus backend trust and Android update/data migration requirements.
+
+
+## 2026-12-18T20:15:16.600Z — Добавлены отсутствовавшие CI-проверки secret-prompt patch 0119
+
+- Исходный HEAD: `f90b2d88537113486e95a42c7180948eb1e30e92`; ветка: `dsh-go-russian-integration`.
+- Повторно проверен успешный runtime-only run `50167389838` / job `154706129329`: 119 патчей применены, Kotlin compilation и runtime build прошли. Список шагов показал, что Flutter-тесты `packages/dsh_client/test/subscriptions_api_test.dart` и `app/test/providers/subscriptions_test.dart` не запускались; следовательно, проверки `LoginStep.secret`, masked TextField и отсутствия clipboard affordance не подтверждены этим run.
+- Изменён только workflow `.github/workflows/dsh-go-russian-apply.yml`: добавлены отдельные шаги `dart pub get`, `dart analyze`, `dart test test/subscriptions_api_test.dart` и `flutter test test/providers/subscriptions_test.dart`. Патч 0119 и исходники приложения не изменялись.
+- Workflow commit: `bb06f1e92dec4d95604b4aad660573b05f25623e`; blob после read-back: `7ba7c623b3f44cf88c512b2cad8665e22a208305`. Ветка после commit подтверждена на этом SHA.
+- Новый runtime-only workflow run: `50379640345`, job `155428442378`, source SHA `bb06f1e92dec4d95604b4aad660573b05f25623e`; на момент записи выполняется. Это source/runtime CI, не APK build и не device test.
+- Ошибки/ограничения: GitHub Actions run ещё не завершён; результаты новых Dart tests пока неизвестны. Live ChatGPT request, аккаунт, телефон и настройки не затрагивались.
+- Следующий шаг: дождаться terminal status run `50379640345`, проверить новые шаги и устранить обнаруженные ошибки; затем вернуться к реализации отдельного native consumer provider.
