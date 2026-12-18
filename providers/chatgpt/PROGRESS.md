@@ -2310,3 +2310,10 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Попытка получить live job log дважды вернула Azure `BlobNotFound`: RequestId `adb6b4ed-401e-0033-1c2e-8fafc9000000` (20:32:55Z) и `7c828ad8-f01e-0027-242f-8f6239000000` (20:33:34Z). Вместо логов проверяется официальный endpoint job steps; повторно logs до завершения compile не запрашивать.
 - Run `50382315250` остаётся зафиксированным как неудачная первая попытка 0120 с hunk offset line 535; corrected patch применяется успешно.
 - Следующий шаг: дождаться terminal status run `50382429358`, проверить blocking targeted UI tests и non-blocking full-suite output; затем продолжить native consumer provider.
+
+
+## 2026-12-18T20:36:44.058Z — Создан post-0120 checkpoint
+
+- Файл: docs/DSH-CHATGPT-CHECKPOINT-2026-12-18-POST-0120.md.
+- Commit: eb4f13448df3279791bb3816b977c1951d039d83; blob после read-back: b6e6c9802b7f36d3a8ff2fef6cf813f5346cc34e.
+- Зафиксированы patch 0120, успешный apply 120 patches, run 50382429358 IN_PROGRESS на Kotlin compilation, test failures из 50379640345, verified JADX artifact, ограничения и следующие действия.
