@@ -5321,3 +5321,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-18T20:20:46.294Z | Сверены пользовательские документы 10–11 декабря | Прочитаны загруженные `DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md` и `DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md`: активная цель только ChatGPT, Codex не подмена, готовность требует реальной consumer-plan генерации/streaming/cancellation/session/quota. Механизм package substitution оригинального ChatGPT APK в этих документах не описан; они посвящены DSH provider integration. Более поздние native-auth checkpoint решения сохраняют приоритет. CI `50379640345` / job `155428442378` всё ещё на Kotlin compile; новые Dart tests pending. |
+
+
+| 2026-12-18T20:21:44.758Z | Скриншоты подтверждают отказ наблюдавшегося SIWC authorize для Free | Просмотрены три пользовательских скриншота 2026-12-11: ChatGPT account показывает Free; SIWC OAuth page сообщает, что требуемое разрешение недоступно для этого workspace/plan; pricing page показывает Free plan. Это подтверждает отказ именно того SIWC authorize flow в той сессии, но не доказывает работоспособность native Android consumer route и не объясняет генерационный отказ. Идентификаторы не журналировались; device/account/settings/live requests не затрагивались. |
