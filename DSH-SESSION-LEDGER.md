@@ -5324,3 +5324,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 
 
 | 2026-12-18T20:21:44.758Z | Скриншоты подтверждают отказ наблюдавшегося SIWC authorize для Free | Просмотрены три пользовательских скриншота 2026-12-11: ChatGPT account показывает Free; SIWC OAuth page сообщает, что требуемое разрешение недоступно для этого workspace/plan; pricing page показывает Free plan. Это подтверждает отказ именно того SIWC authorize flow в той сессии, но не доказывает работоспособность native Android consumer route и не объясняет генерационный отказ. Идентификаторы не журналировались; device/account/settings/live requests не затрагивались. |
+
+
+| 2026-12-18T20:22:33.739Z | Создан self-contained checkpoint | Файл `docs/DSH-CHATGPT-CHECKPOINT-2026-12-18-CONTINUATION.md` создан и перечитан; commit `4786fc7a5b6344bb78b57000c7a98ad248588e7c`, blob `0611e73fdf2766c1d46972c069ce60a13f3ba5cc`. Включает baseline, активные патчи, CI, evidence hashes, ограничения, blockers и следующий шаг. Run `50379640345` ещё in_progress. |
