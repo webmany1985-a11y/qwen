@@ -2300,3 +2300,13 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Первый apply run `50382315250`, SHA `298d0968d07e09d42465c50d9ecfc24fdf9a04e3`, завершился FAILURE на patch 0120: `error: patch failed: app/lib/ui/providers/subscription_sheet.dart:535`; причина — неверная строка hunk header, не конфликт содержимого. Patch исправлен: line 536 + context `hintText/helperMaxLines`; новый commit `ffcde6f80d859843d6232e551564f8066cb972be`, blob `413355e8500950b159c493a2e00de7801850f1ae`.
 - Workflow обновлён на 120 patches и разделяет full suite (diagnostic, continue-on-error) от двух blocking targeted UI tests: secret prompt и обычный prompt paste/localization. Workflow commit `6c3271f4970a38e05e60556c2b81eb8a520d3bb9`; README commit `0de4a163d7eb99afd9a70832c3755cbefc9426b7`.
 - Следующий шаг: проверить новый run на SHA `ffcde6f80d859843d6232e551564f8066cb972be`; сначала подтвердить применение patch 0120, затем targeted UI tests. После этого отдельно разобрать 8 остальных UI fixture/expectation failures.
+
+
+## 2026-12-18T20:35:53.154Z — Patch 0120 apply подтверждён; runtime CI продолжается
+
+- Branch HEAD на момент записи: `a20d1b4ff3d1e2907aa2c40baac3b70dd64dd836` (последующие коммиты — только append-only progress/ledger; кодовый patch commit ниже является предком).
+- Patch commit `ffcde6f80d859843d6232e551564f8066cb972be` / blob `413355e8500950b159c493a2e00de7801850f1ae` — исправленный `0120-restore-localized-prompt-helper.patch` с контекстом line 536.
+- Runtime-only run `50382429358`, job `155438503126`, source SHA `ffcde6f80d859843d6232e551564f8066cb972be`: patch apply всех 120 патчей PASS, ARB/Android XML validation PASS, Flutter setup/dependencies/fonts/L10n PASS. Kotlin compilation выполняется; Node 24, Dart API, full UI diagnostic, targeted secret/paste UI tests и runtime build ещё pending.
+- Попытка получить live job log дважды вернула Azure `BlobNotFound`: RequestId `adb6b4ed-401e-0033-1c2e-8fafc9000000` (20:32:55Z) и `7c828ad8-f01e-0027-242f-8f6239000000` (20:33:34Z). Вместо логов проверяется официальный endpoint job steps; повторно logs до завершения compile не запрашивать.
+- Run `50382315250` остаётся зафиксированным как неудачная первая попытка 0120 с hunk offset line 535; corrected patch применяется успешно.
+- Следующий шаг: дождаться terminal status run `50382429358`, проверить blocking targeted UI tests и non-blocking full-suite output; затем продолжить native consumer provider.
