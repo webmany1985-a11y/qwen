@@ -26,3 +26,6 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
 +      });
 +
 +      testWidgets('Android: Flutter\'s clipboard, trimmed, only filled in', (tester) async {
+@@ -547,1 +547,1 @@
+-        expect(find.text('Enter your password'), findsOneWidget);
++        expect(find.text('Enter your password'), findsNothing);
