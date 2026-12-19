@@ -14,7 +14,7 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
-@@ -536,1 +536,11 @@
+@@ -536,1 +536,10 @@
 -      testWidgets('Android: Flutter\'s clipboard, trimmed, only filled in', (tester) async {
 +      testWidgets('localized Russian flow helper remains visible', (tester) async {
 +        const message = 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда';
