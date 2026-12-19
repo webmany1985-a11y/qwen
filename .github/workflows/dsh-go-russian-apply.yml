@@ -84,7 +84,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 120 active patches in order
+      - name: Verify and apply all 121 active patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 120); do
+          for number in $(seq -f "%04g" 1 121); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -271,11 +271,10 @@ jobs:
           helper_rows = [i for i, line in enumerate(sheet_lines) if "helperText:" in line and "widget.helper" in line]
           if len(helper_rows) != 1:
               raise SystemExit(f"Expected one Claude prompt helperText row, found {len(helper_rows)}")
-          i = helper_rows[0]
-          indent = sheet_lines[i][:len(sheet_lines[i]) - len(sheet_lines[i].lstrip())]
-          sheet_lines[i] = indent + "helperText: widget.helper?.trim().isNotEmpty == true ? widget.helper!.trim() : null,"
-          sheet_path.write_text("\n".join(sheet_lines) + "\n", encoding="utf-8")
-          print("CLAUDE_COPY_CODE_HELPER_NORMALIZED")
+          helper_line = sheet_lines[helper_rows[0]]
+          if "_localizedFlowText.hasMatch(widget.helper ?? '')" not in helper_line:
+              raise SystemExit("Localized-flow helper filter was overwritten before Claude prompt validation")
+          print("CLAUDE_COPY_CODE_HELPER_LOCALIZATION_PRESERVED")
           PY
           fi
           python - <<'PY'
@@ -623,7 +622,7 @@ jobs:
           smoke = Path("tool/engine_auth/smoke-real-dsh.mjs").read_text(encoding="utf-8")
           subscription_tests = Path("test/providers/subscriptions_test.dart").read_text(encoding="utf-8")
           subscription_error_tests = Path("test/providers/subscription_error_test.dart").read_text(encoding="utf-8")
-          # The active 120-patch baseline deliberately excludes deferred SIWC
+          # The active 121-patch baseline deliberately excludes deferred SIWC
           # plan-use work. Keep the Codex subscription route labelled as Codex;
           # the separate SIWC diagnostic route is not an inference provider.
           if "'openai-codex': Object.freeze({" not in bridge or "displayName: 'Codex'" not in bridge:
