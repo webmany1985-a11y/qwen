@@ -243,3 +243,18 @@ Evidence run #9 (`50165568686`, job `154699728422`) is exporting 38 targeted cla
 DSH package ID is `io.github.ccch1mneyyy.dsh_app`; official ChatGPT is `com.openai.chatgpt`. Android's in-place update rules require matching application ID and signing certificate/proof-of-rotation; the owner-approved substitution mechanism remains unrecovered. No identity/device changes.
 
 Detailed record: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
+
+
+## 22. Evidence refresh and first implementation milestone — 2026-12-19
+
+Read-only APK artifacts from runs #25, #26 and #27 were downloaded and verified against their GitHub SHA-256 digests; each contains the same pinned base APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`. Source indexes verified 16/16, 31/31 and 29/29 respectively. Full evidence and artifact digests are recorded in [the 2026-12-19 session report](../session-log/2026-12-19-chatgpt-dpop-artifacts-and-first-implementation.md).
+
+Confirmed DTOs: DPoP protected header is `typ=dpop+jwt`, `alg=ES256`, required `jwk`; JWK is `kty=EC`, `crv=P-256`, `x`, `y`. Payload fields are required `htm`, `htu`, `iat` (long), `jti`, with optional `ath`. Signing input is UTF-8; the compact JWS appends Base64URL(signature). `iy2` retries once after `InvalidKeyException`; `SignatureException` retry is feature-flag gated. Exact claim-value and `ath` inclusion rules remain unconfirmed.
+
+Account evidence: `ob8` derives `user_id` and expiry from the access-token JWT; its `n` field carries a DPoP alias. `ci8` stores a per-account `key_pair_alias`, resolves it through the signer repository, and raises `SigningKeyUnavailable` for absent aliases. `ci8` was only partially decompiled (auto exit 3), so cleanup and rotation semantics still need the fallback artifact. `ib8` confirms the native authorize URLs and declared scopes. `vav.j` is an origin guard for HTTPS `android.chat.openai.com:443` and `/backend-api` or `/backend-anon`; it does not prove a specific send route. `vav.b` invokes a header callback and `zbt` has an `x-conduit-token` header path; callback provenance is still open.
+
+First implementation milestone: active patch 0122 adds DSH-owned per-account AndroidKeyStore P-256 DPoP keys, public JWK export, ES256 signing, DER-to-JOSE conversion and JVM tests. This is not yet a complete consumer store or provider. qwen CI run `50538408890` is still compiling at last poll; its targeted DPoP test is pending. A separate workflow correction for the prompt test's literal-newline bug is in commit `d2df4384bf72559b4fb16331052a9c29639caff2`, with run `50539157003` queued.
+
+The evidence workflow in `telefon-kanal` was corrected in commit `a5bef5bca3848451a100fadd987aea06abd87619` so JADX fallback runs after any nonzero auto-decompile exit, even when partial Java exists. Its 57-class Run-31 audit is queued as `50539035860`. It targets missing DPoP signer/proof helpers, native auth serializers and conversation header callsites. Do not rely on partial auto output where fallback is pending.
+
+No native store socket bridge, encrypted grant vault, Node client, DPoP proof builder, native login provider, token/refresh DTOs, conversation/SSE transport, quota mapping or model catalog is complete. No APK was packaged or installed; no device/account/settings changes or live OpenAI requests occurred.
