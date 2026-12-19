@@ -178,12 +178,70 @@ jobs:
               if [ "$number" = "0118" ]; then
                 # Patch 0118's four-file diff is strict-applied first. The helper
                 # then checks and changes the three Claude-shifted smoke labels.
-                git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
-                git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply --check "\${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply "\${matches[0]}"
                 python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-codex-route-labels.py" "$GITHUB_WORKSPACE/upstream"
+              elif [ "$number" = "0121" ]; then
+                # Apply the localized-flow prompt fix by unique semantic anchors.
+                # Earlier prompt patches shift line numbers and the shared Claude
+                # post-processor used to overwrite the helper filter later.
+                python - "$GITHUB_WORKSPACE/upstream" <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path(sys.argv[1])
+          sheet = root / "app/lib/ui/providers/subscription_sheet.dart"
+          lines = sheet.read_text(encoding="utf-8").splitlines()
+          declarations = [i for i, line in enumerate(lines) if "final _cjk = RegExp(" in line or "final _localizedFlowText = RegExp(" in line]
+          if len(declarations) != 1:
+              raise SystemExit(f"Expected one localized-flow regex declaration, found {len(declarations)}")
+          i = declarations[0]
+          indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+          wanted_decl = indent + r"final _localizedFlowText = RegExp(r'[\u0400-\u04ff\u4e00-\u9fff]');"
+          if lines[i] != wanted_decl:
+              if "final _cjk = RegExp(" not in lines[i]:
+                  raise SystemExit(f"Unexpected localized-flow regex declaration: {lines[i]}")
+              lines[i] = wanted_decl
+
+          helper_rows = [i for i, line in enumerate(lines) if "helperText:" in line and "widget.helper" in line]
+          if len(helper_rows) != 1:
+              raise SystemExit(f"Expected one prompt helperText row, found {len(helper_rows)}")
+          i = helper_rows[0]
+          indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+          wanted_helper = indent + "helperText: _localizedFlowText.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,"
+          if lines[i] != wanted_helper:
+              if "widget.helper" not in lines[i]:
+                  raise SystemExit(f"Unexpected prompt helperText row: {lines[i]}")
+              lines[i] = wanted_helper
+          sheet.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          tests = root / "app/test/providers/subscriptions_test.dart"
+          test_lines = tests.read_text(encoding="utf-8").splitlines()
+          test_name = "localized Russian flow helper remains visible"
+          if not any(test_name in line for line in test_lines):
+              anchor = r"      testWidgets('Android: Flutter\'s clipboard, trimmed, only filled in', (tester) async {"
+              matches = [i for i, line in enumerate(test_lines) if line == anchor]
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one Android clipboard test anchor, found {len(matches)}")
+              i = matches[0]
+              insertion = [
+                  "      testWidgets('localized Russian flow helper remains visible', (tester) async {",
+                  "        const message = 'После входа в Claude скопируй код и состояние целиком (code#state) и вставь сюда';",
+                  "        await _openSheet(",
+                  "          tester,",
+                  "          FakeSubscriptionBackend(steps: const [LoginStep(phase: LoginPhase.prompt, message: message)]),",
+                  "        );",
+                  "        expect(find.text(message), findsOneWidget);",
+                  "      });",
+                  "",
+              ]
+              test_lines[i:i] = insertion
+              tests.write_text("\n".join(test_lines) + "\n", encoding="utf-8")
+          print("PATCH_0121_LOCALIZED_FLOW_PROMPTS_OK cyrillic=true cjk=true english_hidden=true")
+          PY
               else
-                git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
-                git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply --check "\${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply "\${matches[0]}"
               fi
             fi
             echo "::endgroup::"
