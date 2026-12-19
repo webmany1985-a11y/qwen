@@ -8,11 +8,9 @@ diff --git a/app/lib/ui/providers/subscription_sheet.dart b/app/lib/ui/providers
 +/// Localized flow text: show Cyrillic and CJK messages; hide unlocalized English.
 +// l10n:keep detects localized engine text
 +final _localizedFlowText = RegExp(r'[\u0400-\u04ff\u4e00-\u9fff]');
-
 @@ -536,1 +536,1 @@
 -            helperText: _cjk.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,
 +            helperText: _localizedFlowText.hasMatch(widget.helper ?? '') ? widget.helper!.trim() : null,
-
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
