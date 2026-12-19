@@ -68,3 +68,8 @@ Confirmed from serializers:
 - No live OpenAI requests sent.
 - No tokens, cookies, passwords or private keys saved in this checkpoint.
 - Do not claim native consumer login or DSH completion.
+
+
+## First message for the next chat
+
+Continue DSH from this checkpoint; do not restart the research. First verify current branch HEAD and the latest states of runs `50539381381`, `50539157003`, and `50539035860`. The last code-bearing checkpoint SHA is `c3301a0bfcf0360e8cda3f787722fa2dfe004957`; commits after it are documentation-only. Confirm the corrected 0122 test hunk, finish the DPoP unit and prompt regression tests, then inspect the Run-31 fallback artifact. Continue with the native consumer store bridge only after those checks; no live OpenAI requests or device changes without explicit approval.
