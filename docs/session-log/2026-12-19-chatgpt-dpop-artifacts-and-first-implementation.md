@@ -82,3 +82,8 @@ The older full subscription UI diagnostic run `50440565171` reported 33 passed /
 3. Build the isolated consumer native store bridge and Node protocol only after the current DPoP primitive patch passes. Keep SIWC, Codex and Anonymous storage/routes separate.
 4. Implement DPoP proof construction only after the exact claim-value rules and signer/key lifecycle are directly confirmed.
 5. Continue native first-party auth only after its DTO serializers and account-state transitions are directly verified.
+
+
+## Verification follow-up — 2026-12-19T21:08Z
+
+Run `50538408890` applied all 122 patches and compiled Android main Kotlin successfully, then failed while compiling the new unit test: `ChatGptDpopKeyStoreTest.kt:51:6 Syntax error: Missing '}'`. The patch contained 52 added test lines but declared a 51-line hunk, omitting the final class brace. Corrected the hunk to `@@ -0,0 +1,52 @@` in commit `c3301a0bfcf0360e8cda3f787722fa2dfe004957`. A structural check now confirms both new-file hunk counts exactly match their added lines (147/147 and 52/52), and the repository contains exactly 122 ordered patches. Replacement CI run `50539381381` applied all 122 patches successfully; Android Kotlin compilation and the DPoP test are pending. The separate prompt workflow run `50539157003` predates the hunk fix and is superseded by `50539381381`.
