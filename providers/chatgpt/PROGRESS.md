@@ -2317,3 +2317,13 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Файл: docs/DSH-CHATGPT-CHECKPOINT-2026-12-18-POST-0120.md.
 - Commit: eb4f13448df3279791bb3816b977c1951d039d83; blob после read-back: b6e6c9802b7f36d3a8ff2fef6cf813f5346cc34e.
 - Зафиксированы patch 0120, успешный apply 120 patches, run 50382429358 IN_PROGRESS на Kotlin compilation, test failures из 50379640345, verified JADX artifact, ограничения и следующие действия.
+
+
+## 2026-12-19T04:00:00Z — Исправлен конфликт localized prompt post-processing; patch 0121
+
+- Подтверждён root cause падения prompt test в run `50382429358`: workflow после применения патчей запускал Claude copy-code post-processor, который безусловно заменял `helperText` на `widget.helper` и тем самым отменял фильтр из patch 0120. Это был не сбой `git apply`, а последующая мутация того же файла.
+- Workflow исправлен: post-processor теперь проверяет сохранность локализующего фильтра и не переписывает `helperText`. Порог active patches увеличен до 121.
+- Patch `0121-localized-flow-prompt-text.patch` расширяет распознавание локализованного текста на кириллицу и CJK; добавляет widget regression для русского Claude copy-code prompt. Из-за line drift патч применяется workflow special handler по уникальным anchors; handler проверяет уникальность regex declaration/helper row и вставляет тест только при его отсутствии. Повторный запуск идемпотентен.
+- Неудачные попытки сохранены: run `50440249295` — `patch fragment without header` (лишняя пустая строка между hunks); run `50440310567` — `corrupt patch ...:29` (неверный hunk new-line count); run `50440361336` — `patch failed` по контексту строк 425/536; run `50440514233` — custom handler patch 0121 выполнился, но generic loop получил буквальный `\u0024{matches[0]}` из-за экранирования shell interpolation. В workflow устранено экранирование; точный pipeline rerun ниже.
+- Workflow/source commit SHA: `76f191fda50e4a5faaee215d6ec5f80adc499ecb`; branch `dsh-go-russian-integration`. Run `50440565171`, job `155635587183`, этот же SHA: all 121 patches apply PASS; SIWC guard PASS; ARB/XML PASS; Flutter setup/deps/fonts/L10n PASS; Gradle setup PASS; Kotlin source compile IN_PROGRESS. No APK packaging, no device changes, no live ChatGPT requests.
+- Следующий шаг: дождаться terminal result run `50440565171`; проверить Kotlin compile, DSH API tests, secret prompt, обычный English-hide test и новый Russian-helper test. Затем отдельно продолжить native ChatGPT consumer implementation; anonymous route не считать целевым решением.
