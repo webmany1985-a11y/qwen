@@ -243,7 +243,7 @@ jobs:
           hidden_secret_rows = [i for i, line in enumerate(test_lines) if hidden_expectation in line]
           if len(old_secret_rows) == 1 and not hidden_secret_rows:
               test_lines[old_secret_rows[0]] = test_lines[old_secret_rows[0]].replace(secret_expectation, hidden_expectation)
-              tests.write_text("\\n".join(test_lines) + "\\n", encoding="utf-8")
+              tests.write_text("\n".join(test_lines) + "\n", encoding="utf-8")
           elif len(hidden_secret_rows) == 1 and not old_secret_rows:
               pass
           else:
