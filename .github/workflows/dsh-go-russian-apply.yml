@@ -182,7 +182,7 @@ jobs:
                 git -C "$GITHUB_WORKSPACE/upstream" apply "\${matches[0]}"
                 python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-codex-route-labels.py" "$GITHUB_WORKSPACE/upstream"
               elif [ "$number" = "0121" ]; then
-                # Apply the localized-flow prompt fix by unique semantic anchors.
+                # [runtime-only] Apply the localized-flow prompt fix by unique semantic anchors.
                 # Earlier prompt patches shift line numbers and the shared Claude
                 # post-processor used to overwrite the helper filter later.
                 python - "$GITHUB_WORKSPACE/upstream" <<'PY'
