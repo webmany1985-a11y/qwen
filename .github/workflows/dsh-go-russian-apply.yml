@@ -178,8 +178,8 @@ jobs:
               if [ "$number" = "0118" ]; then
                 # Patch 0118's four-file diff is strict-applied first. The helper
                 # then checks and changes the three Claude-shifted smoke labels.
-                git -C "$GITHUB_WORKSPACE/upstream" apply --check "\${matches[0]}"
-                git -C "$GITHUB_WORKSPACE/upstream" apply "\${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
                 python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-codex-route-labels.py" "$GITHUB_WORKSPACE/upstream"
               elif [ "$number" = "0121" ]; then
                 # [runtime-only] Apply the localized-flow prompt fix by unique semantic anchors.
@@ -240,8 +240,8 @@ jobs:
           print("PATCH_0121_LOCALIZED_FLOW_PROMPTS_OK cyrillic=true cjk=true english_hidden=true")
           PY
               else
-                git -C "$GITHUB_WORKSPACE/upstream" apply --check "\${matches[0]}"
-                git -C "$GITHUB_WORKSPACE/upstream" apply "\${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
+                git -C "$GITHUB_WORKSPACE/upstream" apply "${matches[0]}"
               fi
             fi
             echo "::endgroup::"
