@@ -5362,3 +5362,14 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - DPoP primitive run `50538408890` / code SHA `2b4a247936102817110fd2bc9d5608713863a7b7`: 122 patches apply PASS; Android Kotlin compile still in progress at last poll; DPoP JUnit test pending. Do not mark patch 0122 verified yet.
 - No live OpenAI requests, APK packaging/install, device/account/settings changes, or consumer provider completion.
 - Next: verify run `50538408890` and DPoP tests; verify corrected prompt run `50539157003`; inspect Run-31 artifact `50539035860` for fallback source of `gax/py2/jan1/oy2/jy2`, native auth serializers and `l9c/txq/whu/lnb`; only then implement consumer socket/vault bridge and DPoP proof builder.
+
+
+## 2026-12-19T21:08Z — DPoP test compile defect isolated and patch hunk corrected
+
+- Run `50538408890` / job `155940437504` / source SHA `2b4a247936102817110fd2bc9d5608713863a7b7`: 122 patches apply PASS; Android main Kotlin compilation PASS; targeted DPoP JUnit compilation failed at `ChatGptDpopKeyStoreTest.kt:51:6` with `Syntax error: Missing '}'`. Root cause confirmed by patch inspection: test file contained 52 added lines but hunk header declared 51, so final class-closing brace was not applied.
+- Corrected `0122-chatgpt-dpop-keystore-primitives.patch` test hunk from `@@ -0,0 +1,51 @@` to `@@ -0,0 +1,52 @@` in commit `c3301a0bfcf0360e8cda3f787722fa2dfe004957`. Verified by parsing both new-file hunks: source 147/147 lines, test 52/52 lines. Verified repository tree contains exactly 122 ordered patches 0001–0122; workflow apply count and loop both equal 122.
+- New verification run `50539381381` / job `155943498683` / code SHA `c3301a0bfcf0360e8cda3f787722fa2dfe004957`: 122 patch apply PASS; Android Kotlin compile in progress at last poll; DPoP test and remaining tests pending. Docs-only checkpoint commit(s) are on top; code tree is unchanged.
+- Prompt workflow fix commit `d2df4384bf72559b4fb16331052a9c29639caff2` corrects literal backslash-n serialization. Run `50539157003` was still in progress at last poll and predates the 0122 hunk fix; superseded by `50539381381` for combined verification.
+- Read-only APK evidence workflow run `50539035860` / job `155942446892` remains in target decompilation (57 classes); no artifact yet. Logs endpoint returned BlobNotFound while the job was in progress; this is a log-availability limitation, not an audit failure.
+- No APK build/install, device/account/settings changes or live OpenAI requests were performed by this stage. Anonymous probe steps remain gated by explicit commit-message markers; current runtime-only commits do not contain those markers.
+- Next: verify `50539381381` DPoP unit tests and corrected secret/Russian prompt tests; verify `50539035860` artifact digest/source hashes and inspect fallback output before implementing store bridge.
