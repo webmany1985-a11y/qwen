@@ -7,6 +7,7 @@ Deliver the original DSH Go Android app with a native ChatGPT consumer sign-in a
 - Main patch repository: `webmany1985-a11y/qwen`
 - Branch: `dsh-go-russian-integration`
 - Verified HEAD: `c3301a0bfcf0360e8cda3f787722fa2dfe004957`
+- Current branch HEAD after checkpoint creation: `58af1f956000b1b30cf6ccf9ebd086d370f23d59` (checkpoint-only commit; code tree unchanged).
 - Pinned DSH source: `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`
 - Evidence mailbox/workflow repository: `webmany1985-a11y/telefon-kanal`, branch `main`
 - Pinned original ChatGPT APK SHA-256: `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`
