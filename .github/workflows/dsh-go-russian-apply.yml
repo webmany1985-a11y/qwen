@@ -237,7 +237,18 @@ jobs:
               ]
               test_lines[i:i] = insertion
               tests.write_text("\n".join(test_lines) + "\n", encoding="utf-8")
-          print("PATCH_0121_LOCALIZED_FLOW_PROMPTS_OK cyrillic=true cjk=true english_hidden=true")
+          secret_expectation = "expect(find.text('Enter your password'), findsOneWidget);"
+          hidden_expectation = "expect(find.text('Enter your password'), findsNothing);"
+          old_secret_rows = [i for i, line in enumerate(test_lines) if secret_expectation in line]
+          hidden_secret_rows = [i for i, line in enumerate(test_lines) if hidden_expectation in line]
+          if len(old_secret_rows) == 1 and not hidden_secret_rows:
+              test_lines[old_secret_rows[0]] = test_lines[old_secret_rows[0]].replace(secret_expectation, hidden_expectation)
+              tests.write_text("\\n".join(test_lines) + "\\n", encoding="utf-8")
+          elif len(hidden_secret_rows) == 1 and not old_secret_rows:
+              pass
+          else:
+              raise SystemExit(f"Expected exactly one localized secret-helper assertion, found visible={len(old_secret_rows)} hidden={len(hidden_secret_rows)}")
+          print("PATCH_0121_LOCALIZED_FLOW_PROMPTS_OK cyrillic=true cjk=true english_hidden=true secret_helper_hidden=true")
           PY
               else
                 git -C "$GITHUB_WORKSPACE/upstream" apply --check "${matches[0]}"
