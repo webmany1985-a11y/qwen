@@ -2117,3 +2117,8 @@ Run #1601 50671731285 / job 156357092556 has passed patch application, resource 
 ## Run #1600 consumer-store validation progression — 2026-12-20 19:55Z
 
 Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: Kotlin compile, DPoP JVM tests, metadata regression, Node 22 setup, route-scope check and Node 22 OAuth/SIWC regression suite all SUCCESS. The Node 22 suite validates the corrected consumer-store import path. Node 24 setup is IN_PROGRESS; Node 24 tests pending. This does not test AndroidKeyStore hardware or real device behavior. Parallel run #1601 and APK Run #28 remain active; see session log.
+
+
+## Run #1600 Node 24 progression — 2026-12-20 19:56Z
+
+Run 50671598249 / job 156356676315: Node 24.22.1 setup and Node 24 regression suite SUCCESS; DSH subscription API contract tests SUCCESS. Full subscription UI suite step27 IN_PROGRESS (diagnostic; legacy fixture failures are tracked separately). Both Node 22 and 24 consumer-store test suites have passed. No AndroidKeyStore hardware/device validation. See session log.
