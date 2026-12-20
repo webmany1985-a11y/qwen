@@ -1,9 +1,0 @@
-diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
---- a/app/test/providers/subscriptions_test.dart
-+++ b/app/test/providers/subscriptions_test.dart
-@@ -692,4 +692,4 @@
--    testWidgets('[login-cancel] retry after Host failure cancels only the new attempt', (tester) async {
-+    testWidgets('[login-cancel] retry after Host failure keeps the new attempt', (tester) async {
-       final bridge = _CancellationBridge(
-         steps: const [LoginStep(phase: LoginPhase.failed, error: '授权已过期')],
-       );
