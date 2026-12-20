@@ -2108,3 +2108,7 @@ Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c58
 ## Prior APK artifact deduplication — 2026-12-20 19:50Z
 
 Reopened official APK Run #15 artifact 17039468587 (source SHA 134e892aaee475087cbefd6c588802ea4fc9181a; SHA-256 55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf). ZIP valid; independently verified 6,247/6,247 source-index hashes. The old full-Dex decompile has errors in classes.dex–classes9.dex; targeted single-class debug mode is still required for damaged classes. Run #28 covers gcp0/rg8/ki8; missing quota/model/transport targets for a later non-overlapping Run #29 are bpe1/nle1/jne1/noe1, y3u/e3u/d2o0/n3u, l9c/wt11/txq/whu/uhu/vdi1, plus targeted re-decompile of aqf0/x9e as needed. Do not change the evidence workflow until Run #28 terminates (concurrency cancels prior run). See session log for detailed inventory and limitations.
+
+### Run #1601 latest poll — 2026-12-20
+
+Run #1601 50671731285 / job 156357092556 has passed patch application, resource validation, Flutter setup/dependencies, L10n, Gradle setup and mirror configuration. Android Kotlin compile step 18 is still IN_PROGRESS. A job-log retrieval attempt at 19:52:54Z returned Azure BlobNotFound HTTP 404 (RequestId 735aa31b-401e-001b-10bb-90cc6c000000). Do not retry the active log endpoint unchanged; poll job steps until step 18 advances or the job terminates. The explicit Plugin Portal mirror correction remains unverified until compile and downstream tests finish.
