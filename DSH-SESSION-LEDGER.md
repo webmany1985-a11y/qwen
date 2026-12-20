@@ -6010,3 +6010,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20T19:55Z — Run #1600 Kotlin, DPoP, metadata and Node 22 PASS |
 |---|
 | Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: step 18 Kotlin compile SUCCESS; step 19 DPoP/proof JVM tests SUCCESS; step 20 metadata regression SUCCESS; step 21 Node22 setup SUCCESS; step 22 route-scope verification SUCCESS; step 23 OAuth/SIWC regression suite SUCCESS. This validates the corrected test import and Plugin Portal-first order. Step24 Node24 setup IN_PROGRESS; step25 Node24 regression pending. Not an AndroidKeyStore hardware/device test. Parallel run #1601 (job156357092556, source a576901...) is still compiling; official APK Run #28 still on targeted decomp step7. Full detail in session log. |
+
+| 2026-12-20T20:25Z — User-provided ChatGPT/SIWC screenshots rechecked |
+|---|
+| Reviewed the three exact mounted Chrome screenshots from 2026-12-11. Screenshot 21:17:27 shows ChatGPT web loaded and account marked Free. Screenshot 21:16:41 shows DSH Go → ChatGPT consent with selected plan/workspace permission unavailable and Continue disabled. Screenshot 21:17:04 shows the web pricing page with Free available alongside Go/Plus. |
+| Confirmed interpretation: web Free was available historically; the SIWC/consent route was blocked for the selected Free plan/workspace. This does not prove the independent native Android consumer route is unavailable, and does not prove DSH consumer login works. Account email shown in screenshot intentionally not recorded. Detailed note in session log commit a074f8012f0d4702c96dc7e10d1f98354bce9f3e. |
