@@ -5620,3 +5620,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Patch 0124 follow-up UI/provider regressions PASS |
 |---|
 | Run `50615461886` / #1566: step 26 DSH subscription API contract PASS; step 27 subscription UI diagnostic step SUCCESS (legacy fixture failures remain separately tracked); step 28 ChatGPT secret-prompt UI PASS; step 29 unified provider diagnostics PASS; step 30 anonymous DSH session-header seam PASS. Step 31 anonymous bridge protocol/integration compile IN_PROGRESS. No failures through step 30. |
+
+
+| 2026-12-20 — Run #1566 targeted prompt, diagnostics and session-header regressions PASS |
+|---|
+| Later poll: steps 28–30 are SUCCESS — targeted ChatGPT secret-prompt UI regression tests (both named tests in step 28), unified provider diagnostics regression suite, and ChatGPT anonymous DSH session-header seam Node tests. Step 31 anonymous bridge protocol/integration Flutter tests is IN_PROGRESS; steps 32 onward pending. Step 27 full subscription UI suite remains a diagnostic with `continue-on-error: true`; its step conclusion alone does not disclose test-level pass/fail counts. Job log endpoint remains stale at 10:57:21Z and does not yet include steps 27–31 output. No live anonymous probes are enabled by this run's commit markers. |
