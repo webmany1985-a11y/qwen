@@ -287,3 +287,10 @@ Step 44 ARM64 Android runtime build: SUCCESS. Step 45 Android/runtime upgrade-pa
 - Full UI diagnostic: **35 passed / 7 failed**. The retry-after-Host-failure cancellation test is now fixed by patch 0099; seven remaining failures are legacy/inactive route fixtures (Codex/Anonymous row, SIWC labels/dialogs, two catalog summary assertions). The step is continue-on-error and is not a full UI green result.
 - Source artifact ID 17362754242, size 672,725,750 bytes, SHA-256 `de7d18ff2e9fb62f4a8f954f29f80a80a2c05ffaa6c60cca7e51c9fc826f7756`. Not an APK.
 - Steps 49–61 were skipped: no NDK/release signing/APK packaging, APK publication or device test. #1591 remains authoritative for current branch after the merged test-title update.
+
+
+## Focused retained-browser regression step — 2026-12-20
+
+- Workflow commit `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18` added a dedicated gating step 28: `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart` (5-minute timeout).
+- Run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: all 124 patches applied; resources, Flutter setup/deps, fonts, Russian L10n, Gradle and mirror setup passed; Kotlin compile step 18 IN_PROGRESS. This is the authoritative run for the focused regression.
+- Run #1591 `50618636278` is the same 124-patch source without the focused step; compile passed and DPoP tests were in progress. #1588 `50618488990` is older 125-patch snapshot with redundant patch 0125; not authoritative.
