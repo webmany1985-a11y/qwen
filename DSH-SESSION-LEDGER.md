@@ -5665,3 +5665,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 integrated source artifact uploaded |
 |---|
 | Step 42 `Upload integrated source tree` completed SUCCESS. Artifact ID `17362376263`, name `dsh-go-russian-upstream-integrated`, size `672,726,483` bytes, digest `sha256:1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`, not expired at read time. Step 43 cache verified runtime downloads is IN_PROGRESS; step 44 arm64 Android runtime build and later host smoke remain pending. Artifact not downloaded because of its 672 MB size; metadata/digest recorded from GitHub artifact API. |
+
+
+| 2026-12-20 — Runtime cache step PASS; ARM64 runtime build active |
+|---|
+| Step 43 `Cache verified runtime downloads` completed SUCCESS. Step 44 `Build arm64 Android runtime` is IN_PROGRESS. Source artifact step 42 is SUCCESS (artifact `17362376263`, 672,726,483 bytes, SHA-256 `1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`). Runtime build log endpoint remains at the earlier 10:57:21Z snapshot and does not yet expose build progress/output. Steps 45–61 pending. |
