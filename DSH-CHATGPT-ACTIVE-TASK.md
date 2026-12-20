@@ -2122,3 +2122,8 @@ Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c58
 ## Run #1600 Node 24 progression — 2026-12-20 19:56Z
 
 Run 50671598249 / job 156356676315: Node 24.22.1 setup and Node 24 regression suite SUCCESS; DSH subscription API contract tests SUCCESS. Full subscription UI suite step27 IN_PROGRESS (diagnostic; legacy fixture failures are tracked separately). Both Node 22 and 24 consumer-store test suites have passed. No AndroidKeyStore hardware/device validation. See session log.
+
+
+## Run #1600 offline UI regression progression — 2026-12-20 19:57Z
+
+Run 50671598249: steps27–31 SUCCESS (subscription UI diagnostic, retained browser attempt after Host failure, secret-prompt UI, unified provider diagnostics, anonymous DSH session-header seam). Step32 anonymous bridge protocol/integration compile IN_PROGRESS; step33 pending. Live probes 34–37 remain gated off; no live OpenAI request. Anonymous adapter remains unregistered. Steps38–49 pending.
