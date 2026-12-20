@@ -1807,3 +1807,8 @@ The earlier row “Conversation send/stream/cancel — Open” is too broad. Pub
 | Integrity boundary | **Confirmed limitation** | Sentinel-only path is safe only when no challenge is required. Bundled native DeviceIntegrity is internal-only and not reusable by DSH. If a challenge is required without supported first-party provider, fail explicitly; do not forge package identity or attestation. |
 
 See design section 26 and `docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md`. These are static public-client findings, not proof of Free-plan entitlement or live DSH server acceptance.
+
+
+## 2026-12-20 — build infrastructure: Gradle Plugin Portal resolution
+
+Run #1599 failed before source compilation because the effective plugin repository list omitted Gradle Plugin Portal. Google Storage/Aliyun Central returned Resource missing for org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2; Maven Central returned HTTP 429. Workflow commit a576901c247d063faa34a83b1193931da19bf001 adds an explicit https://plugins.gradle.org/m2 repository plus Aliyun public and repo1.maven.org mirrors. Run #1601 50671731285 is pending; do not mark this resolved until the corrected run passes Kotlin compile and downstream tests.
