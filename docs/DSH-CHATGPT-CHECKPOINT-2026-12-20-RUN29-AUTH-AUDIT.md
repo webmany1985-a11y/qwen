@@ -110,3 +110,8 @@ Continue DSH from this checkpoint. First verify the current DSH branch HEAD, Run
 
 - Corrected DSH Run #1602 `50672694514`: Kotlin compile, DPoP JVM tests, exact model metadata, route-scope check, Node22/24 OAuth/SIWC suites and subscription API contracts have passed. Full subscription UI diagnostic step27 remains IN_PROGRESS; later regression/runtime steps pending. The run is clean of Anonymous tests/probes and runtime-only (no APK).
 - Official APK Run #29 `50673756148` / job `156363491176` remains at 21-class decompilation step7; no artifact yet.
+
+
+## 2026-12-20T20:15:52.369Z — Native authorize endpoint caller trace
+
+The call path is now directly confirmed: `com.openai.feature.onboarding.impl.next.repository.a.d(String)` first calls `i(rg8.SocialTokenExchange)`, then creates `un8` with that result. `un8` is POST `api/accounts/authorize/native`. The common `a.a` path acquires the login signing-key lease for `un8`; `kcp0` invokes `gcp0.a`, and `gcp0` constructs the URL from `wn8.i()`. The `gcp0` default path remains `api/first_party_authorize/next`. The actual request lambda `ey`, HTTP interceptor `osb0` and native-login client registration `n10` are included in Run #29. Do not conflate the separate `rj60` SocialTokenExchange → `oauth/token` flow with this `un8` native-authorize path.
