@@ -291,3 +291,10 @@ Latest job-steps poll: step 27 full subscription UI diagnostic SUCCESS; step 28 
 ## Run #1600 host DSH smoke scope checked — no live OpenAI/Anthropic calls
 
 Read the exact pinned upstream script app/tool/engine_auth/smoke-real-dsh.mjs at ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442 before allowing step 49. It starts a throwaway real DSH web process with isolated HOME/DSH_HOME, calls only its local 127.0.0.1 RPC API, checks appAuth/list, begins existing openai-codex and anthropic attempts only to inspect the returned authorize URLs and local callback listeners, then cancels without opening/fetching those URLs. It seeds a fake unsigned JWT grant with example.invalid email, checks the existing openai-codex route/model catalog, then signs out and verifies grant deletion. The script explicitly states no login is completed and nothing is sent to OpenAI or Anthropic. It is an offline regression of the existing Codex/SIWC bridge, not ChatGPT consumer auth and not a live consumer-provider test. No user device is touched.
+
+
+## Run #1600 offline anonymous tests passed; all live probes skipped — 2026-12-20
+
+Latest job-steps poll: step 32 anonymous bridge protocol/integration compile tests SUCCESS; step 33 source analysis SUCCESS. Steps 34–37 (anonymous catalogue, generation, Sentinel and MWeb live probes) all SKIPPED as required by absent commit markers. Step 38 Qwen Account OAuth/proxy/AuthBridge tests SKIPPED under runtime-only scope. Step 39 Russian localization regression is IN_PROGRESS; steps 40–49 pending. This confirms no live OpenAI/Anthropic request was made by Run #1600. The anonymous adapter remains unregistered and is not the selected route.
+
+Parallel Run #1601 / job 156357092556 / source SHA a576901... has now passed step 18 Android Kotlin compilation; step 19 DPoP JVM tests are IN_PROGRESS. It is the additional mirror configuration follow-up; no later test result inferred.
