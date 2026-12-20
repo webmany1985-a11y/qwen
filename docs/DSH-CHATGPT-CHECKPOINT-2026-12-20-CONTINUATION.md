@@ -157,3 +157,10 @@
 
 - Step 42 upload SUCCESS. Artifact `dsh-go-russian-upstream-integrated`, ID `17362376263`, size 672,726,483 bytes, SHA-256 digest `1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`; not expired at read time. Not downloaded due to size; GitHub artifact metadata/digest recorded.
 - Step 43 cache verified runtime downloads: IN_PROGRESS. Step 44 arm64 Android runtime build pending; host install/auth smoke pending.
+
+
+## Run #1566 runtime build stage — 2026-12-20
+
+- Step 43 cache verified runtime downloads: SUCCESS.
+- Step 44 arm64 Android runtime build: IN_PROGRESS. Step 42 source artifact is uploaded (ID 17362376263, 672,726,483 bytes, SHA-256 `1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`).
+- Current log download is stale at 10:57:21Z, so no runtime build output/result is yet visible. Steps 45–61 pending. APK packaging remains excluded.
