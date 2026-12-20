@@ -5893,3 +5893,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20T19:41Z — Run #1598 Android Kotlin compilation PASS |
 |---|
 | Job-steps endpoint for qwen run 50670026885 / job 156351733661 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13 confirms step 18 Android Kotlin source compilation SUCCESS. Step 19 DPoP keystore self-check and proof-builder JVM tests are now IN_PROGRESS; steps 20 onward pending. This supersedes the earlier pending compile status. No DPoP test conclusion, APK package, or device result is inferred. The earlier active job-log fetch BlobNotFound at 19:35:14.969Z must not be retried until step 19 advances or the job terminates. Detailed status appended to docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md. |
+
+
+| 2026-12-20T19:42Z — Run #1598 DPoP and metadata regressions PASS |
+|---|
+| Run 50670026885 / job 156351733661 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13: step 18 Android Kotlin compilation SUCCESS; step 19 ChatGptDpopKeyStoreTest + ChatGptDpopProofTest SUCCESS (Gradle BUILD SUCCESSFUL in 2m 2s); step 20 Antigravity exact model metadata contract SUCCESS; step 21 Node 22 setup IN_PROGRESS. Test-source inspection confirms DPoP tests are JVM pure-JOSE/proof-builder tests with ordinary JCA test keys, not a physical AndroidKeyStore/device test. No test yet for patch 0125 AES-GCM vault/LocalSocket; its Node fake-bridge tests await steps 23 and 25. Detailed qualification appended to docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md. |
