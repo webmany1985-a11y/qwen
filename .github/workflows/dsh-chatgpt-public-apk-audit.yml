@@ -74,7 +74,7 @@ jobs:
                   files = sorted(folder.glob("*.b64"))
                   if len(files) != item["chunks"]:
                       raise SystemExit(f"{name}: expected {item['chunks']} chunks, found {len(files)}")
-                  encoded = "".join(p.read_text() for p in files)
+                  encoded = "".join("".join(p.read_text().split()) for p in files)
                   data = base64.b64decode(encoded, validate=True)
               else:
                   source = root / item["decoded_path"]
