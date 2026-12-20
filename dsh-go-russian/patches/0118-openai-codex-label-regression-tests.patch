@@ -114,10 +114,10 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(find.descendant(of: legacyCard, matching: find.text('Claude')), findsOneWidget);
  
        final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
-@@ -218 +218 @@
+@@ -220 +220 @@
 -      expect(find.text('登录 ChatGPT'), findsOneWidget);
 +      expect(find.text('登录 ChatGPT plan'), findsOneWidget);
-@@ -245 +245 @@
+@@ -247 +247 @@
 -        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
 +        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT plan'), findsOneWidget);
 @@ -296,7 +296,7 @@
@@ -138,10 +138,10 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          expect(find.text('Claude'), findsOneWidget);
        });
      }
-@@ -352 +352 @@
+@@ -354 +354 @@
 -      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
 +      expect(find.textContaining('个渠道'), findsOneWidget);
-@@ -371 +371 @@
+@@ -373 +373 @@
 -      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
 +      expect(find.textContaining('个渠道'), findsOneWidget);
 @@ -389,7 +389,7 @@
