@@ -2092,3 +2092,7 @@ Fixed without weakening tests in commit 45da042b15d49109ce8cfbb1a322abd8d2e127ae
 Run #1599 50671184652 / source SHA 45da042b15d49109ce8cfbb1a322abd8d2e127ae failed at Kotlin compile step 18 before source compilation could proceed. The Gradle plugin marker org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2 was not resolved: Central mirrors returned Resource missing; direct Maven Central returned HTTP 429 on all three attempts. Patch application and setup passed. This is a network/repository resolution failure, not a Kotlin compile diagnostic.
 
 Corrected repository order in workflow commit 4e3e5bb7e4ad764b36b2674101655c5811e35b21: Gradle Plugin Portal now precedes direct Maven Central for plugin markers in injected pluginManagement and the Flutter fallback settings. Awaiting new run. Details and public repository evidence are in the append-only session log.
+
+## Run #1600 progression — 2026-12-20 19:48Z
+
+Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: all 125 patches applied; Flutter dependencies, fonts, L10n, Gradle setup and mirror configuration PASS. Android Kotlin compile step 18 IN_PROGRESS. Plugin Portal repository-order fix is not yet validated until compilation completes. See append-only session log.
