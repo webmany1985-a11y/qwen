@@ -3,35 +3,6 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
 +++ b/app/test/providers/subscriptions_test.dart
 @@ -692,30 +692,31 @@
 -    testWidgets('[login-cancel] retry after Host failure cancels only the new attempt', (tester) async {
-       final bridge = _CancellationBridge(
-         steps: const [LoginStep(phase: LoginPhase.failed, error: '授权已过期')],
-       );
-       try {
-         await _openSheet(tester, bridge);
-         expect(find.text('登录没有完成'), findsOneWidget);
-         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1']);
-         bridge.steps = const [LoginStep(phase: LoginPhase.open, url: _url)];
-         await tester.tap(find.text('再试一次'));
-         await settle(tester);
-         expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), [
-           'begin:openai-codex',
-           'begin:openai-codex',
-         ]);
-         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1', 'poll:att-2']);
-         expect(find.text('在浏览器中完成登录'), findsOneWidget);
-         await tester.tap(find.byTooltip('关闭'));
-         await settle(tester);
-         await Future.wait(bridge.cancellations);
-         expect(find.byType(SubscriptionLoginSheet), findsNothing);
-         expect(find.text('result: false'), findsOneWidget);
--        expect(bridge.calls.where((c) => c.startsWith('cancel:')).toList(), ['cancel:att-2']);
-         final polls = bridge.polls;
-         await tester.pump(const Duration(seconds: 3));
-         expect(bridge.polls, polls);
-       } finally {
-         await _closeCancellationSheet(tester, bridge);
-       }
-     });
 +    testWidgets('[login-cancel] retry after Host failure keeps the new attempt', (tester) async {
        final bridge = _CancellationBridge(
          steps: const [LoginStep(phase: LoginPhase.failed, error: '授权已过期')],
@@ -54,6 +25,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          await Future.wait(bridge.cancellations);
          expect(find.byType(SubscriptionLoginSheet), findsNothing);
          expect(find.text('result: false'), findsOneWidget);
+-        expect(bridge.calls.where((c) => c.startsWith('cancel:')).toList(), ['cancel:att-2']);
 +        // Closing the sheet stops polling but leaves the browser-owned attempt alive.
 +        expect(bridge.calls.where((c) => c.startsWith('cancel:')), isEmpty);
          final polls = bridge.polls;
