@@ -128,3 +128,11 @@
 - Step 32 Dart source/test analysis: IN_PROGRESS.
 - Steps 33–36 are optional live probes and are not enabled in this run; they are not being executed. Existing anonymous route remains a separate diagnostic path, not the approved ChatGPT consumer integration.
 - Steps 28–31 are SUCCESS; step 27 is diagnostic with continue-on-error and test-level results still need log inspection.
+
+
+## Run #1566 source analysis and localization stage — 2026-12-20
+
+- Step 32 anonymous bridge Dart analysis: SUCCESS.
+- Optional live probes (anonymous model catalogue, generation, Sentinel and MWeb) steps 33–36: SKIPPED. Qwen-specific tests step 37: SKIPPED by this run configuration.
+- Step 38 Russian localization regression suite: IN_PROGRESS. Steps 39–61 pending.
+- No optional live anonymous probe was sent. This remains a regression/runtime validation run, not the consumer ChatGPT route implementation.
