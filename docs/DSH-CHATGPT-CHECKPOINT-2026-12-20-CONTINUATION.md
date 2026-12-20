@@ -317,3 +317,8 @@ Artifact upload SUCCESS: ID `17363309129`, name `dsh-go-russian-upstream-integra
 - Full UI diagnostic: 35 passed / 7 failed; retained-browser retry test is now passing. Seven remaining failures are unchanged legacy inactive provider-row/SIWC label/dialog/catalog-summary tests; diagnostic is continue-on-error.
 - Artifact ID 17363309129, size 672,726,507 bytes, SHA-256 `62957314a3d682a25ed3ffd8b2269c02bf8be6b45ae423f0622cc4d16bc18e3a`; integrated source tree, not APK.
 - Run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`, is authoritative because it includes the new dedicated gating retry test. Step28 focused retained-browser test SUCCESS; steps29–32 secret-prompt/diagnostics/bridge SUCCESS; steps39–41 localization/model-switch/capability SUCCESS; steps43–44 source upload/cache SUCCESS; step45 ARM64 runtime build IN_PROGRESS. Its source artifact ID 17363194801, size 672,726,523 bytes, SHA-256 `d8d5bb1f07e4abb49cb928a53e21f97679bb0844849c87f0529e0d46848eecf4`.
+
+
+## Official APK evidence Run #26 — targeted classes completed
+
+In `webmany1985-a11y/telefon-kanal`, Run #26 `50616690504` / job `156185034841`, source SHA `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`: step 7 targeted single-class debug decompilation of the remaining 52 auth/quota/identity classes completed SUCCESS. Step 8 DEX call graph generation is IN_PROGRESS. Steps 1–6 remain SUCCESS. No artifact yet; redaction validation and upload steps 9–10 pending. Raw extraction is not yet validated evidence; wait for callgraph, hash inventory, redaction self-test and independent scan.
