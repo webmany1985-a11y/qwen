@@ -143,3 +143,11 @@
 - Step 38 Russian localization regression suite: SUCCESS.
 - Step 39 cross-provider same-session model-switch regression: IN_PROGRESS.
 - Steps 40–61 pending. Steps 18–38 have SUCCESS conclusions except step 27's full UI diagnostic, which is continue-on-error and still needs test-level output inspection. Optional live probes and Qwen-specific tests were skipped.
+
+
+## Run #1566 model-switch and provider capability regression — 2026-12-20
+
+- Step 39 cross-provider same-session model-switch regression: SUCCESS.
+- Step 40 DSH client provider capability contract regression: SUCCESS.
+- Step 41 Qwen subscription Flutter model test: SKIPPED because this is not a Qwen-subscription run.
+- Step 42 integrated source-tree artifact upload: IN_PROGRESS. Runtime cache/build and host auth smoke (steps 43–48) have not started yet; APK packaging steps remain excluded by runtime-only marker.
