@@ -66,3 +66,13 @@
 3. Map `ug8` concrete serializer subtype registry and `tn8/td8/axk0` exact field names, including the unresolved `thk0` state and DSH app_hash behavior. Keep the WebLogin token exchange branch separate.
 4. Only after DTO/callsite evidence, implement DSH-owned native auth and provider-scoped encrypted credential storage. Keep app identity distinct from official ChatGPT; do not forge package/app-hash/Play Integrity identity or bypass challenges.
 5. Add contract/unit/integration tests; run runtime-only CI. Then test real user-authorized login and generation only through a supported legitimate route. Do not claim success until plan/account, models, generation, streaming, cancellation, continuity, refresh/logout and quota are verified.
+
+
+## Continuation update — 2026-12-20, after run #1566 recheck
+
+- Current working branch HEAD: `0071cbbb0ec3e8691ac37b01becf98a6469a77bc`. Compared with run #1566 source SHA `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`, the only later change is documentation in `providers/chatgpt/PROGRESS.md`; no DSH source or workflow code changed after the run SHA.
+- Run `50615461886` / #1566 / job `156181130364` is still reported `in_progress`, step 18 (Android Kotlin source compile). Steps 1–17 pass, including all 124 patches, ARB/XML, Flutter dependencies and Russian L10n. The last accessible log line is `2026-12-20T10:53:37.1933332Z` during Gradle `MergeInstrumentationAnalysisTransform`. The log contains only `ANDROID_KOTLIN_COMPILE_ATTEMPT=1`; no retry marker, build success/failure, or DPoP test output. Step 19 is pending.
+- Workflow source read-back confirms retry policy: up to 3 compile attempts; matches HTTP 429/5xx and network failures; delays 30s then 60s. The corrected retry path is not yet demonstrated by run #1566.
+- Run #1565 `50615248596` is terminal FAILURE at step 18 before project Kotlin source compilation because Maven Central returned HTTP 429 for Flutter's Kotlin DSL plugin marker and mirrors reported missing resources. No DPoP or later tests ran. This is dependency-resolution/network failure, not a confirmed Kotlin source defect.
+- Patch 0124 read-back: blob `9def7a6d1a38a7e3df4052d1c95808c82cb61737`; P-256 key generation requests SIGN|VERIFY, performs immediate SHA256withECDSA sign/verify, deletes alias if self-check throws, and adds matching/mismatched software P-256 JVM tests. Local software-provider smoke is not AndroidKeyStore hardware/provider validation.
+- Do not claim compilation, DPoP Gradle tests, APK build, or phone verification. Next: poll #1566 steps/logs until terminal; then inspect exact compile result and execute the downstream tests if CI proceeds. No APK installation or device/account/settings changes.
