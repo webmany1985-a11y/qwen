@@ -5441,3 +5441,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Evidence workflow concurrency queue diagnosed |
 |---|
 | Queried all known Run-32 commit associations: helper commit `6c3e16c42619c7a291aefbf0478857cad27bcd6b` has run #22 `50612485595`, still IN_PROGRESS at step 6 (single-class JADX export); refined commit `dcbc33ff807f12bde040c8d6d95fd3596fb19b04` run #23 `50612789190` is CANCELLED; final expanded commit `8859e6e62266626990f51a048c894b5f1ae42a8a` run #24 `50613279497` is PENDING. Workflow concurrency group is `chatgpt-apk-targeted-analysis-${{ github.ref }}` with `cancel-in-progress: false`; run #22 holds the group and run #24 waits behind it. This explains the pending/no-job state; it is not a missing dispatch tool or workflow failure. Continue polling #22, then #24. |
+
+
+| 2026-12-20 — Patch 0123 Android compile and DPoP Gradle tests PASS |
+|---|
+| Runtime-only CI run `50613034698` / run #1559 / job `156173470692` / source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`: step 18 Android Kotlin source compilation PASS; step 19 `ChatGptDpopKeyStoreTest` + `ChatGptDpopProofTest` PASS; Antigravity exact model metadata contract regression PASS; Node 22 OAuth bridge/SIWC tests PASS; Node 24 runtime parity OAuth bridge/SIWC tests PASS. No failures through step 25. Remaining API/UI/localization/runtime/host smoke steps still pending at this checkpoint. APK packaging/signing/upload/device checks remain skipped by runtime-only configuration. |
