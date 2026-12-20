@@ -112,3 +112,11 @@
 - Run #1566 step 27 (full subscription UI diagnostic suite) has completed, and step 28 (targeted ChatGPT secret-prompt UI regression tests) is IN_PROGRESS.
 - Important: workflow source sets `continue-on-error: true` on step 27. Therefore the step's GitHub conclusion SUCCESS does not prove the entire Flutter UI suite passed. The test log/summary must be inspected for actual passed/failed counts and preserved legacy fixture failures.
 - Steps 18–26 remain SUCCESS. Step 28 onward is not yet confirmed.
+
+
+## Run #1566 targeted prompt and diagnostics tests — 2026-12-20
+
+- Steps 28–30 SUCCESS: both targeted ChatGPT secret-prompt UI tests, unified provider diagnostics regression suite, and anonymous DSH session-header seam Node tests.
+- Step 31 anonymous bridge protocol/integration Flutter tests is IN_PROGRESS; steps 32 onward pending.
+- Step 27 full subscription UI suite is configured `continue-on-error: true`; its step conclusion SUCCESS does not prove all tests passed. Its detailed test counts are not yet visible because the current job-log snapshot stops before these steps.
+- No live anonymous catalogue/generation/sentinel/MWeb probes are enabled in run #1566. Anonymous tests are regression checks only, not the approved ChatGPT consumer integration.
