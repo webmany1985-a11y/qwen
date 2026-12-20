@@ -208,3 +208,8 @@ A read-only attempt to fetch `/repos/webmany1985-a11y/telefon-kanal/actions/jobs
 - Run #1569 failed during patch application at patch 0099 line 276: `patch fragment without header`. The hunk-count parser had passed, but an unprefixed blank line between two hunks made the unified diff malformed.
 - Commit `c05e5bc8cacd524751340b0ff3cf3af838b1c097` removed the stray blank line and included `[runtime-only]` marker.
 - New run #1573 `50617606607` / job `156187808190`, source SHA `c05e5bc8cacd524751340b0ff3cf3af838b1c097`: all 124 patch applications SUCCESS, resource validation SUCCESS, Flutter setup IN_PROGRESS; Qwen-only steps skipped. Continue through compile, DPoP tests, diagnostic UI suite and runtime smoke. Not terminal yet.
+
+
+## Run #1573 active log retrieval limitation — 2026-12-20
+
+One attempt to download active job `156187808190` logs returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:13:30.1035199Z`, RequestId `017d0a7c-301e-0014-2c73-900582000000`. The steps endpoint reports Kotlin compile step 18 IN_PROGRESS with steps 1–17 successful. This is log storage availability, not workflow failure. Do not retry unchanged until the step/job advances or terminates; poll job steps.
