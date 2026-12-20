@@ -5426,3 +5426,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Local DPoP proof codec validation completed |
 |---|
 | Reproduced the committed `ChatGptDpopProof.kt` logic in an isolated Kotlin compile with a stub `ChatGptDpopKeyStore`; `kotlinc` syntax/type compilation passed. Local codec smoke passed for compact header/payload, escaped jti, optional SHA-256 ath and three-segment output. Negative checks passed for non-HTTPS, query, fragment, lowercase method, malformed P-256 JWK and non-64-byte JOSE signature. This is only an isolated pure-Kotlin codec check; it does not exercise AndroidKeyStore or replace Android Gradle CI. CI run `50613034698` remains IN_PROGRESS at Kotlin compile; targeted Gradle test not yet run. |
+
+
+| 2026-12-20 — Patch 0123 unit-test source locally executed 5/5 |
+|---|
+| Compiled the exact committed `ChatGptDpopProofTest` source against a minimal local JUnit-compatible assertion shim and executed all five test methods; result PASS 5/5. This supplements the pure Kotlin codec smoke/negative checks. It is not the Android Gradle/JUnit CI run and uses a stub `ChatGptDpopKeyStore`, so AndroidKeyStore signing remains covered only by the existing `ChatGptDpopKeyStoreTest` CI test once run #1559 reaches step 19. |
