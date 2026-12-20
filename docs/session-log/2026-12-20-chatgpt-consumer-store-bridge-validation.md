@@ -218,3 +218,7 @@ Further inspection of Run #15 files shows soe1 is a kotlinx-serializable usage m
 Model-picker pass should include aqf0 (old source has duplicated/type-inference warnings), y3u, e3u, d2o0 and n3u (not exported). Include x9e only if its failed switch restoration is needed for the mapped request path; it is damaged in the old source but not yet confirmed essential to the provider.
 
 Conversation/integrity pass remains l9c, wt11, txq, whu, uhu and vdi1 (not exported in Run #15 or Run #28). The already mapped conversation request/SSE/Conduit route must not be re-exported wholesale; only these missing helper/callsite classes are planned. This refined target list is based on actual source-file presence and serializer references, not guesses.
+
+## Live-probe safety gate verified for Run #1600
+
+Read back the exact workflow step conditions in .github/workflows/dsh-go-russian-apply.yml at source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21. Anonymous catalogue, generation, Sentinel and MWeb live probes each require a distinct explicit commit-message marker: [chatgpt-anon-live-probe], [chatgpt-anon-generation-probe], [chatgpt-anon-sentinel-probe], [chatgpt-anon-mweb-probe]. Run #1600 commit message is [runtime-only] fix: prioritize Gradle plugin portal before Maven Central and contains none of those markers. Therefore those live probes are gated off for this run; only offline tests/static checks may execute. This preserves the 2026-12-16 decision and the no-live-OpenAI-request checkpoint.
