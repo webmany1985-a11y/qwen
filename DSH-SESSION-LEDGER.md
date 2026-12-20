@@ -5471,3 +5471,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Russian localization regression PASS on patch 0123 tree |
 |---|
 | Run `50613034698`: step 38 Russian localization regression PASS; step 39 cross-provider same-session model switching IN_PROGRESS; steps 40–41 DSH provider capability and Qwen subscription model tests pending. No new failure observed. |
+
+
+| 2026-12-20 — Provider switching and capability contracts PASS |
+|---|
+| Run `50613034698`: step 39 cross-provider same-session model switching regression PASS; step 40 DSH client provider capability contract regression PASS. Step 41 Qwen subscription Flutter model test SKIPPED because Qwen provider integration is not enabled. Step 42 integrated source tree upload IN_PROGRESS; runtime build and host smoke pending. |
