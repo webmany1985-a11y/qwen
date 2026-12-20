@@ -2056,3 +2056,8 @@ Current DSH runtime run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb
 3. Use Run #28 output to close the exact `gcp0` first-party request/response serializers and challenge mapping. Keep email/OTP separate from the Google `SocialTokenExchange` route; do not infer missing DTO fields.
 4. Add the actual `chatgpt-consumer/provider.mjs` only after request/response, token/refresh, challenge, entitlement, model catalogue and conversation transport contracts are sufficiently grounded. Then the existing gated native store bridge can be activated and tested.
 5. Keep APK package/sign/publish, device install, account login and device/network/region/time/VPN changes out of scope unless explicitly requested.
+
+
+## Run #1598 progression — 2026-12-20 19:41Z
+
+Run `50670026885` / job `156351733661` / source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: step 18 Android Kotlin source compilation **SUCCESS**. Step 19 DPoP keystore self-check and proof-builder JVM tests **IN_PROGRESS**. No later test, runtime, APK or device status is inferred. See latest append-only ledger and `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
