@@ -1,0 +1,212 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDpopProof.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDpopProof.kt
+new file mode 100644
+--- /dev/null
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDpopProof.kt
+@@ -0,0 +1,111 @@
++package io.github.ccch1mneyyy.dsh_app.runtime
++
++import java.net.URI
++import java.nio.charset.StandardCharsets
++import java.security.MessageDigest
++import java.util.Base64
++import java.util.Locale
++
++/**
++ * Builds compact DPoP proofs using the account's non-exportable AndroidKeyStore key.
++ *
++ * The caller supplies the request target and issued-at value so endpoint-specific URI
++ * normalization and any verified server clock offset remain explicit at the callsite.
++ * Pass accessTokenForAth only when the target endpoint requires the optional ath claim.
++ */
++internal object ChatGptDpopProof {
++    fun create(
++        accountId: String,
++        htm: String,
++        htu: String,
++        iat: Long,
++        jti: String,
++        accessTokenForAth: String? = null,
++    ): String {
++        val jwk = ChatGptDpopKeyStore.publicJwk(accountId)
++        val signingInput = signingInput(jwk, htm, htu, iat, jti, accessTokenForAth)
++        val signature = ChatGptDpopKeyStore.sign(accountId, signingInput)
++        return compact(signingInput, signature)
++    }
++
++    internal fun signingInput(
++        jwk: Map<String, String>,
++        htm: String,
++        htu: String,
++        iat: Long,
++        jti: String,
++        accessTokenForAth: String? = null,
++    ): ByteArray {
++        require(htm.isNotBlank() && htm == htm.uppercase(Locale.ROOT) &&
++            htm.all { it.code in 0x21..0x7e }) { "DPoP htm must be an uppercase HTTP method" }
++        val target = runCatching { URI(htu) }.getOrNull()
++        require(target != null && target.isAbsolute && target.scheme.equals("https", ignoreCase = true) &&
++            !target.host.isNullOrBlank() && target.rawUserInfo == null &&
++            target.rawQuery == null && target.rawFragment == null) {
++            "DPoP htu must be an absolute HTTPS URI without user info, query or fragment"
++        }
++        require(iat > 0) { "DPoP iat must be positive epoch seconds" }
++        require(jti.isNotBlank() && jti.length <= 256 && jti.none { it.code < 0x20 || it.code == 0x7f }) {
++            "DPoP jti must be a non-empty printable value"
++        }
++
++        val kty = jwk["kty"] ?: throw IllegalArgumentException("DPoP JWK is missing kty")
++        val crv = jwk["crv"] ?: throw IllegalArgumentException("DPoP JWK is missing crv")
++        val x = jwk["x"] ?: throw IllegalArgumentException("DPoP JWK is missing x")
++        val y = jwk["y"] ?: throw IllegalArgumentException("DPoP JWK is missing y")
++        require(kty == "EC" && crv == "P-256" &&
++            x.matches(Regex("[A-Za-z0-9_-]{43}")) &&
++            y.matches(Regex("[A-Za-z0-9_-]{43}"))) {
++            "DPoP requires a public P-256 EC JWK"
++        }
++
++        val header = "{\"typ\":\"dpop+jwt\",\"alg\":\"ES256\",\"jwk\":{\"kty\":" +
++            quote(kty) + ",\"crv\":" + quote(crv) + ",\"x\":" + quote(x) + ",\"y\":" + quote(y) + "}}"
++        val ath = accessTokenForAth?.let { token ->
++            require(token.isNotEmpty()) { "DPoP access token must not be empty" }
++            base64Url(MessageDigest.getInstance("SHA-256").digest(token.toByteArray(StandardCharsets.UTF_8)))
++        }
++        val payload = buildString {
++            append("{")
++            append("\"htm\":").append(quote(htm))
++            append(",\"htu\":").append(quote(htu))
++            append(",\"iat\":").append(iat)
++            append(",\"jti\":").append(quote(jti))
++            if (ath != null) append(",\"ath\":").append(quote(ath))
++            append("}")
++        }
++        return (base64Url(header.toByteArray(StandardCharsets.UTF_8)) + "." +
++            base64Url(payload.toByteArray(StandardCharsets.UTF_8))).toByteArray(StandardCharsets.US_ASCII)
++    }
++
++    internal fun compact(signingInput: ByteArray, joseSignature: ByteArray): String {
++        require(joseSignature.size == 64) { "ES256 JOSE signature must be 64 bytes" }
++        val input = signingInput.toString(StandardCharsets.US_ASCII)
++        require(input.count { it == '.' } == 1) { "DPoP signing input must contain two compact segments" }
++        return input + "." + base64Url(joseSignature)
++    }
++
++    private fun base64Url(bytes: ByteArray): String =
++        Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
++
++    private fun quote(value: String): String = buildString {
++        append('"')
++        for (char in value) {
++            when (char) {
++                '"' -> append("\\\"")
++                '\\' -> append("\\\\")
++                '\b' -> append("\\b")
++                '\u000c' -> append("\\f")
++                '\n' -> append("\\n")
++                '\r' -> append("\\r")
++                '\t' -> append("\\t")
++                else -> if (char.code < 0x20) {
++                    append("\\u").append(char.code.toString(16).padStart(4, '0'))
++                } else {
++                    append(char)
++                }
++            }
++        }
++        append('"')
++    }
++}
+
+diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDpopProofTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDpopProofTest.kt
+new file mode 100644
+--- /dev/null
++++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDpopProofTest.kt
+@@ -0,0 +1,90 @@
++package io.github.ccch1mneyyy.dsh_app.runtime
++
++import java.nio.charset.StandardCharsets
++import java.security.MessageDigest
++import java.util.Base64
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertThrows
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++class ChatGptDpopProofTest {
++    private val jwk = linkedMapOf(
++        "kty" to "EC",
++        "crv" to "P-256",
++        "x" to "A".repeat(43),
++        "y" to "B".repeat(43),
++    )
++
++    private fun decoded(input: ByteArray, index: Int): String {
++        val segment = input.toString(StandardCharsets.US_ASCII).split(".")[index]
++        return Base64.getUrlDecoder().decode(segment).toString(StandardCharsets.UTF_8)
++    }
++
++    @Test
++    fun emitsRequiredHeaderAndClaimsWithoutOptionalAth() {
++        val input = ChatGptDpopProof.signingInput(jwk, "POST", "https://auth.openai.com/oauth/token", 1_800_000_000L, "jti-1")
++        val header = decoded(input, 0)
++        val payload = decoded(input, 1)
++
++        assertTrue(header.contains("\"typ\":\"dpop+jwt\""))
++        assertTrue(header.contains("\"alg\":\"ES256\""))
++        assertTrue(header.contains("\"kty\":\"EC\""))
++        assertTrue(header.contains("\"crv\":\"P-256\""))
++        assertTrue(payload.contains("\"htm\":\"POST\""))
++        assertTrue(payload.contains("\"htu\":\"https://auth.openai.com/oauth/token\""))
++        assertTrue(payload.contains("\"iat\":1800000000"))
++        assertTrue(payload.contains("\"jti\":\"jti-1\""))
++        assertFalse(payload.contains("\"ath\""))
++    }
++
++    @Test
++    fun hashesAccessTokenForOptionalAthClaim() {
++        val token = "synthetic-access-token"
++        val expected = Base64.getUrlEncoder().withoutPadding().encodeToString(
++            MessageDigest.getInstance("SHA-256").digest(token.toByteArray(StandardCharsets.UTF_8)),
++        )
++        val input = ChatGptDpopProof.signingInput(
++            jwk, "GET", "https://android.chat.openai.com/backend-api/wham/usage",
++            1_800_000_001L, "jti-2", token,
++        )
++        assertTrue(decoded(input, 1).contains("\"ath\":\"" + expected + "\""))
++    }
++
++    @Test
++    fun escapesJtiAndProducesThreeCompactSegments() {
++        val input = ChatGptDpopProof.signingInput(
++            jwk, "POST", "https://auth.openai.com/oauth/token", 1_800_000_002L, "quoted\"jti",
++        )
++        assertTrue(decoded(input, 1).contains("\"jti\":\"quoted\\\"jti\""))
++        val signature = ByteArray(64) { it.toByte() }
++        val compact = ChatGptDpopProof.compact(input, signature)
++        val segments = compact.split(".")
++        assertEquals(3, segments.size)
++        assertEquals(signature.toList(), Base64.getUrlDecoder().decode(segments[2]).toList())
++    }
++
++    @Test
++    fun rejectsNonHttpsQueryFragmentAndInvalidMethods() {
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDpopProof.signingInput(jwk, "POST", "http://auth.openai.com/oauth/token", 1L, "jti")
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDpopProof.signingInput(jwk, "POST", "https://auth.openai.com/oauth/token?x=1", 1L, "jti")
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDpopProof.signingInput(jwk, "post", "https://auth.openai.com/oauth/token", 1L, "jti")
++        }
++    }
++
++    @Test
++    fun rejectsMalformedJwkAndNonJoseSignatureWidth() {
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDpopProof.signingInput(jwk + ("x" to "short"), "GET", "https://auth.openai.com/", 1L, "jti")
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDpopProof.compact(byteArrayOf('a'.code.toByte(), '.'.code.toByte(), 'b'.code.toByte()), ByteArray(63))
++        }
++    }
++}
