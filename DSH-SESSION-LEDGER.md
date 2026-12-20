@@ -5845,3 +5845,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1592 focused retained-browser test PASS |
 |---|
 | Run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: step 28 `Verify retained browser attempt after Host failure` completed SUCCESS using `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart`. Steps 18 Kotlin compile, 19 DPoP tests, 20–26 model metadata/OAuth/API tests, 27 full UI diagnostic wrapper and 28 focused retry test are SUCCESS. Step 29 secret-prompt UI regression is IN_PROGRESS. The full UI diagnostic remains continue-on-error; its test-level counts will be inspected after the job log refreshes/terminates. |
+
+
+| 2026-12-20 — Current 124-patch source artifact uploaded in run #1591 |
+|---|
+| Run #1591 `50618636278` source SHA `56825195373c54add1ddcaae555b9e9f27ba12bd` artifact upload SUCCESS: artifact ID `17363309129`, name `dsh-go-russian-upstream-integrated`, size `672,726,507` bytes, digest `sha256:62957314a3d682a25ed3ffd8b2269c02bf8be6b45ae423f0622cc4d16bc18e3a`, not expired at read time. Step 43 cache verification SUCCESS; step 44 ARM64 runtime build IN_PROGRESS. This artifact is the current 124-patch source tree including the merged patch0099 test-title update, but run #1591 predates the focused test workflow step added in #1592. Not an APK. |
