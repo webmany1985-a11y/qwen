@@ -1999,3 +1999,12 @@ The append-only session ledger and dated continuation checkpoint contain the det
 - Run #1573 is terminal SUCCESS, not still running. Steps 18–48 passed, including ARM64 runtime build and real-runtime auth bridge smoke. UI diagnostic produced 35 passed / 7 failed; the retry-after-Host-failure assertion is fixed by patch 0099. Seven legacy/inactive route UI tests remain failed and the diagnostic is continue-on-error. Steps 49–61 were skipped; no APK.
 - Current branch has 124 active patches, with the retry test-title rename merged into patch 0099 and patch 0125 removed. Run #1591 on SHA `56825195373c54add1ddcaae555b9e9f27ba12bd` is the authoritative current-patch validation: patch apply/resource/Flutter/L10n/Gradle setup passed; Kotlin compile step 18 is still IN_PROGRESS. Run #1588 is an older 125-patch snapshot and is not authoritative.
 - Official APK evidence Run #26 remains IN_PROGRESS at step 7, decompiling the remaining auth/quota/identity classes. No artifact yet. Keep polling it; do not implement the consumer adapter before evidence closure.
+
+
+## 2026-12-20 latest CI correction — focused retained-browser test
+
+- Workflow commit `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18` added a dedicated, gating step 28: `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart` with a 5-minute timeout. This avoids relying only on the continue-on-error full UI suite to validate the retained-attempt behavior.
+- New run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: all 124 patches PASS; resources, Flutter stable/dependencies, Noto CJK fonts, Russian L10n, Gradle setup and mirror configuration PASS; Android Kotlin compile step 18 IN_PROGRESS. This is the authoritative run for the focused regression step.
+- Run #1591 `50618636278` / job `156190989388` uses the same 124-patch source but predates the focused test step; Kotlin compile PASS and DPoP unit tests IN_PROGRESS. Run #1588 `50618488990` is an older 125-patch snapshot with redundant patch 0125; do not use it as final evidence.
+- Run #1573 is terminal SUCCESS with 35/7 diagnostic UI counts, ARM64 runtime build and host auth bridge smoke passed. The seven remaining UI failures are legacy inactive-route tests; no APK packaging occurred.
+- Official APK evidence Run #26 in `telefon-kanal` remains IN_PROGRESS at step 7, decompiling 52 remaining auth/quota/identity classes; no artifact yet.
