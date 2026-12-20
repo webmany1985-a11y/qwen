@@ -114,7 +114,7 @@ jobs:
           test "$CERT_SHA1" = "51a2f260766c9c1a83b7dd5b4572040ac23e4aea"
           test "$CERT_SHA256" = "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
           sha256sum audit/public/base.apk > audit/public/base-apk.sha256
-          unzip -Z1 audit/public/base.apk | grep -E '^classes([0-9]+)?[.]dex
+          unzip -Z1 audit/public/base.apk | grep -E '^classes([0-9]+)?[.]dex' | sort -V > audit/public/dex-files.txt
           test "$(wc -l < audit/public/dex-files.txt)" -eq 11 || { echo "DEX inventory mismatch:"; cat audit/public/dex-files.txt; exit 1; }
           printf 'package=com.openai.chatgpt\\nversion=1.2026.342\\nversion_code=2634224\\nsource_repo=webmany1985-a11y/telefon-kanal\\nsource_commit=256d341dbaf43b16b1418a28fd60f9b38afd9a3e\\nbase_apk_sha256=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0\\n' > audit/public/verified-release.txt
           printf 'base.apk,51a2f260766c9c1a83b7dd5b4572040ac23e4aea,b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c\\n' > audit/public/certificate-fingerprints.csv
