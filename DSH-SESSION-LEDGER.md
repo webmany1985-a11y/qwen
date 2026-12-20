@@ -5436,3 +5436,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — End-to-end compact DPoP proof verified with software P-256 key |
 |---|
 | Built an isolated local test keystore using a real software P-256 EC keypair, signed the generated `ChatGptDpopProof` signing input with SHA256withECDSA, converted DER to JOSE R||S, reconstructed DER from the emitted 64-byte signature, and verified the compact JWT signature against the public key. Result PASS. Header/payload segments and jti were also checked. This validates compact assembly/signature format end-to-end at the codec level, but it does not exercise AndroidKeyStore hardware/provider behavior; that remains for Android CI/device validation. |
+
+
+| 2026-12-20 — Evidence workflow concurrency queue diagnosed |
+|---|
+| Queried all known Run-32 commit associations: helper commit `6c3e16c42619c7a291aefbf0478857cad27bcd6b` has run #22 `50612485595`, still IN_PROGRESS at step 6 (single-class JADX export); refined commit `dcbc33ff807f12bde040c8d6d95fd3596fb19b04` run #23 `50612789190` is CANCELLED; final expanded commit `8859e6e62266626990f51a048c894b5f1ae42a8a` run #24 `50613279497` is PENDING. Workflow concurrency group is `chatgpt-apk-targeted-analysis-${{ github.ref }}` with `cancel-in-progress: false`; run #22 holds the group and run #24 waits behind it. This explains the pending/no-job state; it is not a missing dispatch tool or workflow failure. Continue polling #22, then #24. |
