@@ -309,3 +309,11 @@ Step 28 `Verify retained browser attempt after Host failure` completed SUCCESS i
 ## Run #1591 current source artifact — 2026-12-20
 
 Artifact upload SUCCESS: ID `17363309129`, name `dsh-go-russian-upstream-integrated`, size 672,726,507 bytes, SHA-256 `62957314a3d682a25ed3ffd8b2269c02bf8be6b45ae423f0622cc4d16bc18e3a`. Step43 cache verification SUCCESS; step44 ARM64 runtime build IN_PROGRESS. Source SHA `56825195373c54add1ddcaae555b9e9f27ba12bd` is the current 124-patch series with patch0099 title update. Not an APK; run #1591 predates the focused test step, which is in #1592.
+
+
+## Run #1591 terminal result and run #1592 current runtime stage — 2026-12-20
+
+- Run #1591 `50618636278` / job `156190989388`, SHA `56825195373c54add1ddcaae555b9e9f27ba12bd`, terminal SUCCESS at 11:39:30Z. Steps 18–48 passed: Kotlin compile, DPoP, OAuth/API/runtime regressions, targeted secret-prompt, diagnostics/bridge tests, localization/model-switch/capability, ARM64 runtime build, upgrade contract, Antigravity exclusion, host DSH install and real-runtime auth smoke. Conditional probes/Qwen-specific tests skipped. Steps 49–61 release APK steps skipped.
+- Full UI diagnostic: 35 passed / 7 failed; retained-browser retry test is now passing. Seven remaining failures are unchanged legacy inactive provider-row/SIWC label/dialog/catalog-summary tests; diagnostic is continue-on-error.
+- Artifact ID 17363309129, size 672,726,507 bytes, SHA-256 `62957314a3d682a25ed3ffd8b2269c02bf8be6b45ae423f0622cc4d16bc18e3a`; integrated source tree, not APK.
+- Run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`, is authoritative because it includes the new dedicated gating retry test. Step28 focused retained-browser test SUCCESS; steps29–32 secret-prompt/diagnostics/bridge SUCCESS; steps39–41 localization/model-switch/capability SUCCESS; steps43–44 source upload/cache SUCCESS; step45 ARM64 runtime build IN_PROGRESS. Its source artifact ID 17363194801, size 672,726,523 bytes, SHA-256 `d8d5bb1f07e4abb49cb928a53e21f97679bb0844849c87f0529e0d46848eecf4`.
