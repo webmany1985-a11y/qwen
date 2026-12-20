@@ -761,6 +761,10 @@ jobs:
         timeout-minutes: 12
         working-directory: upstream/app
         run: flutter test test/providers/subscriptions_test.dart
+      - name: Verify retained browser attempt after Host failure
+        timeout-minutes: 5
+        working-directory: upstream/app
+        run: flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart
 
       - name: Run ChatGPT secret-prompt UI regression tests
         timeout-minutes: 12
