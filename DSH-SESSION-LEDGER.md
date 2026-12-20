@@ -5625,3 +5625,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 targeted prompt, diagnostics and session-header regressions PASS |
 |---|
 | Later poll: steps 28–30 are SUCCESS — targeted ChatGPT secret-prompt UI regression tests (both named tests in step 28), unified provider diagnostics regression suite, and ChatGPT anonymous DSH session-header seam Node tests. Step 31 anonymous bridge protocol/integration Flutter tests is IN_PROGRESS; steps 32 onward pending. Step 27 full subscription UI suite remains a diagnostic with `continue-on-error: true`; its step conclusion alone does not disclose test-level pass/fail counts. Job log endpoint remains stale at 10:57:21Z and does not yet include steps 27–31 output. No live anonymous probes are enabled by this run's commit markers. |
+
+
+| 2026-12-20 — Patch 0124 anonymous bridge protocol regression PASS |
+|---|
+| Run `50615461886`: step 31 ChatGPT anonymous bridge protocol/integration compile PASS. Step 32 source/test analysis IN_PROGRESS. No live anonymous catalogue/generation/Sentinel/MWeb probes have run; steps 33–36 remain conditional on explicit marker. |
