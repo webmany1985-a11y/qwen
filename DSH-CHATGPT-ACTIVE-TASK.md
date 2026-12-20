@@ -2199,3 +2199,11 @@ Run #1600 50671598249 / job 156356676315: Node 22 and Node 24 regression suites,
 ## 2026-12-20T20:12:12.396Z — Continuation checkpoint published
 
 Self-contained checkpoint: `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AUDIT.md`, created in commit `9f8f7a7633b96855ade33e290d5e6acecbbd9f5b`. It records the current repo refs, patch/source state, Anonymous workflow correction, Run #1600–1602 status, verified Run #28 artifact and native auth findings, Run #29 target list, remaining unknowns, failed log retrievals and the exact first message for a new continuation. Read this checkpoint before repeating any research.
+
+
+## 2026-12-20T20:12:59.393Z — Corrected DSH run passes compile and core regression gates
+
+- Corrected Run #1602 `50672694514` / job `156360159456` / source `bf006fee9c43af819ef7a8299bf301f926885fbb` has now passed: step 18 Android Kotlin compilation; step 19 ChatGPT DPoP keystore self-check/proof-builder JVM tests; step 20 exact model metadata; step 22 route-scope verification; steps 23 and 25 Node 22/24 OAuth/SIWC regressions; step 26 subscription API contracts. Steps 1–17 (including the negative Anonymous-exclusion gate) also passed.
+- Step 27 full subscription UI suite is IN_PROGRESS and explicitly diagnostic with legacy fixture failures tracked separately. Steps 28–35 remain pending. The corrected run contains no Anonymous test or live-probe steps. Runtime-only; APK packaging excluded.
+- Official APK Run #29 `50673756148` / job `156363491176` remains at 21-class targeted decompilation step 7 IN_PROGRESS. No new artifact yet.
+- This confirms compilation and the current JVM/Node regression seams only. It does not prove real ChatGPT login, DSH app_hash acceptance, Free entitlement, model catalog, generation, streaming, cancellation, quota, AndroidKeyStore hardware behavior or physical-device behavior.
