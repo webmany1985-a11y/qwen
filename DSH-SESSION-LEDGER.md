@@ -5925,3 +5925,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | External evidence: Plugin Portal lists 6.4.2; marker artifact is in Gradle Plugins repository; Gradle plugin DSL resolves marker artifacts. URLs recorded in session log. |
 | Workflow commit 4e3e5bb7e4ad764b36b2674101655c5811e35b21 moves gradlePluginPortal() before direct Maven Central in injected pluginManagement and Flutter fallback pluginManagement blocks. This avoids Central 429 short-circuiting the plugin marker lookup while preserving central/google mirrors for dependencies. Awaiting run association and exact run status. |
 | Full error and repository-order change in docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md. |
+
+
+| 2026-12-20T19:48Z — Run #1600 progressed to Kotlin compile after Plugin Portal reorder |
+|---|
+| Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21. Step 5 all 125 patches PASS; steps 1–10 PASS; step 11 Flutter deps PASS; steps 12–13 fonts PASS; step 15 L10n PASS; steps 16–17 Gradle setup/mirror config PASS. Step 18 Android Kotlin compile IN_PROGRESS. The log endpoint returned Azure BlobNotFound at 19:48:12.962Z; do not retry until step advances or job terminates. Plugin Portal reorder remains unverified until step18 finishes. Detailed status in session log. |
