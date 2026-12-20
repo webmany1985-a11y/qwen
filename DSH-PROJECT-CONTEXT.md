@@ -4668,3 +4668,58 @@ This decision is the current starting point and supersedes contradictory older p
 The canonical product concept is the owner's full “DSH — концепция интеграции нескольких ИИ-провайдеров” specification: one persistent conversation, switching provider/model for each next message, shared complete DSH-owned history, provider-compatible context handoff, Model Selector, Account Manager (including multiple accounts per provider where routes permit), Account Runtime Gateway contract, independent ChatGPT/Gemini/Qwen Chat/Claude/DeepSeek adapters, Context Manager, common DSH tool registry/gateway, multi-model comparison/review/handoff, explicit Conversation/Message/Execution provenance, streaming/cancellation/usage/diagnostics. See docs/DSH-UNIFIED-MULTI-MODEL-GOAL-2026-12-15.md and docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md.
 
 The approved provider implementation order from 2026-12-10 remains unchanged: provider/plan matrix → ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → full common Account Runtime Gateway after individual provider route research. Shared-conversation compatibility is designed from the beginning; it does not reorder provider work. Fast substitution/replacement of the official ChatGPT Android app is a separate delivery decision, not the multi-provider architecture itself.
+
+
+---
+
+## Current mandatory restoration pointer — 2026-12-20
+
+**Start a new DSH continuation by reading this checkpoint first:**
+- Canonical current checkpoint: docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN27-VAULT.md
+- Detailed current session log: docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md
+- Active task: DSH-CHATGPT-ACTIVE-TASK.md
+- Append-only journal: DSH-SESSION-LEDGER.md
+- Provider progress: providers/chatgpt/PROGRESS.md
+- Gap matrix: docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md
+- Implementation design: docs/DSH-CHATGPT-CONSUMER-IMPLEMENTATION-DESIGN-2026-12-17.md
+
+### Current active scope and owner direction
+
+The 2026-12-10 approved roadmap and 2026-12-11 execution plan keep ChatGPT as the only active provider until a clear result or documented blocker; do not start Gemini, Qwen Chat, Claude, DeepSeek or the shared Account Runtime Gateway in parallel. The 2026-12-16 owner-approved ChatGPT integration decision supersedes SIWC, Anonymous/guest and Codex as active ChatGPT solutions. Current technical work is official Android consumer-app research and a separate DSH ChatGPT consumer adapter; do not substitute another route.
+
+The separate owner-directed final delivery track is to repackage the original ChatGPT APK with the DSH package ID as the final replacement, not ship a separate package as the final product. This is separate from the provider implementation. Signing/update/install/data migration and backend acceptance remain unproven. Use truthful DSH package identity; do not assume same-package update or server acceptance. No APK/package/device action has been performed.
+
+### Current source and CI state
+
+- Repository: webmany1985-a11y/qwen; branch dsh-go-russian-integration. Branch HEAD before this context append: 81a72e30569831fc9c3055fe66aae5b69400718a.
+- Pinned source: ccch1mneyyy/dsh-Go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442.
+- Ordered patch series: 125 patches. Patch 0125 adds a separate ChatGPT consumer AndroidKeyStore AES-GCM vault and same-UID socket/HMAC bridge, DPoP public JWK/proof/key-delete operations and Node client. It is dormant until chatgpt-consumer/provider.mjs exists; that provider file is not present.
+- Patch 0125 test import corrected to ../../assets/engine/auth/chatgpt-consumer/store.mjs; local Node 22 tests in mirrored app layout pass 6/6. Corrected patch blob SHA 4d54f9284aa6431962d3260a5b3763daf5dd0770.
+- Run #1598 50670026885 failed only at Node 22 step 23 because of the old wrong test import; Kotlin compile and DPoP tests passed, 88 tests passed and 6 new tests failed. The import is fixed.
+- Run #1599 50671184652 failed at Kotlin compile step 18 before source compilation because the effective Gradle plugin repository list omitted Gradle Plugin Portal and Maven Central returned HTTP 429 for org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2.
+- Workflow commit a576901c247d063faa34a83b1193931da19bf001 adds explicit https://plugins.gradle.org/m2 plus Aliyun public and repo1.maven.org mirrors to pluginManagement/buildscript/Flutter settings. Readback verified.
+- Run #1601 50671731285, source a576901c247d063faa34a83b1193931da19bf001, passed patch application, resources, Flutter, L10n, Gradle setup and mirror configuration. Kotlin compile step 18 remained IN_PROGRESS at last poll. Active job log fetch at 2026-12-20T19:52:54Z returned Azure BlobNotFound 404 (RequestId 735aa31b-401e-001b-10bb-90cc6c000000); poll steps, do not retry active log endpoint unchanged.
+
+### Official APK evidence state
+
+- Public APK base hash: 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0; public package com.openai.chatgpt, version 1.2026.342/code 2634224, 11 DEX.
+- Official APK Run #27 50662254071 / artifact 17382053270 is terminal SUCCESS; artifact SHA-256 bab237abbb10b78d55514c4fa63be37f5d8b99aaf605f8223d32b9d66a95daf0; 42 targets, 46/46 source hashes, callgraph exit 0, redaction 6/6, independent secret scan 0.
+- Official APK Run #28 50667613971 / job 156344186624 / source ad8adabf7121c543d51060b43ed9171e8e71e3b0 has steps 1–6 PASS and 78-class decompilation step 7 IN_PROGRESS. No artifact yet. Do not duplicate its target set or update the evidence workflow while it runs; concurrency may cancel it. Planned non-overlapping Run #29 is limited to missing/damaged classes l9c, wt11, txq, whu, uhu, vdi1 after Run #28 finishes.
+- Run #27 source confirms jnb0 -> gcp0 first-party stage dispatch via rg8/gg8; Run #28 is extracting the request/response serializers and challenge mapping. Do not infer field semantics from obfuscated DTOs before its artifact is verified.
+
+### Confirmed public transport and integrity boundary
+
+- Native API origin android.chat.openai.com; OAuth host auth.openai.com.
+- GET /backend-api/models; GET /backend-api/conversation/{id}; POST /backend-api/sentinel/chat-requirements; POST /backend-api/f/conversation.
+- POST SSE reconnect disabled; stream_handoff resumes at supplied path plus /resume with conversation/model/offset/stream/x-conduit-token, max three; guarded JSON-patch operations Add/Append/Patch/Remove/Replace/Truncate. Decoder filters tool-role and internal recipient-directed assistant messages; no generic external tool-call events. Local request cancellation confirmed; remote cancellation and WS/conduit relationship open.
+- Sentinel-only fallback may proceed only if no turnstile/proof-of-work/device challenge is returned. The bundled DeviceIntegrity service is internal-only and is not reusable by DSH. Never fabricate attestation, package identity or sentinel headers.
+- DSH Host supports custom authorization flows and direct LlmAdapter registration. Current AuthBridge assumes llm-pi-ai routes and credentials grants; a direct consumer adapter needs explicit direct-adapter handling and client Subscription enum/UI. Keep access/refresh tokens only in the native vault, not default YAML credentials.
+- DSH-controlled orchestration through the shared Host tool registry is a candidate, not native ChatGPT function calling.
+
+### Immediate next steps
+
+1. Poll Run #1601 to terminal completion; if the explicit Plugin Portal mirror works, verify Kotlin compile, DPoP, Node 22/24, runtime build and smoke. If it fails, inspect the exact post-run logs before changing mirrors again.
+2. Poll official APK Run #28; verify artifact ZIP hash, base APK hash, 11 DEX, source-index hashes, redaction and callgraph.
+3. After Run #28, run the non-overlapping six-class Run #29 only if those targets remain absent/damaged.
+4. Close first-party request/response serializers and challenge mapping; then implement the separate chatgpt-consumer/provider.mjs and AuthBridge direct-adapter/UI path.
+5. Keep physical-device install, account login, network/region/time/VPN changes and APK repackaging out of scope unless the user explicitly directs them. No such changes have been performed.
