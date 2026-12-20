@@ -160,15 +160,34 @@ jobs:
         if: ${{ inputs.profile == 'targeted' }}
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p audit/targeted
           targets=(defpackage.daz defpackage.xwk0 defpackage.wwk0 defpackage.uwk0 defpackage.ey defpackage.osb0 defpackage.n10 defpackage.bpe1 defpackage.nle1 defpackage.jne1 defpackage.noe1 defpackage.y3u defpackage.e3u defpackage.d2o0 defpackage.n3u defpackage.l9c defpackage.wt11 defpackage.txq defpackage.whu defpackage.uhu defpackage.vdi1)
+          : > audit/targeted-summary.txt
+          echo "target_count=${#targets[@]} targets=${targets[*]}" | tee -a audit/targeted-summary.txt
           for cls in "${targets[@]}"; do
             safe="${cls//./_}"
-            mkdir -p "audit/targeted/$safe"
-            JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "audit/targeted/$safe" audit/base.apk > "audit/$safe-jadx.log" 2>&1
+            out="audit/targeted/$safe"
+            mkdir -p "$out/auto"
+            if JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "$out/auto" audit/base.apk > "audit/$safe-auto.log" 2>&1; then
+              status=0
+            else
+              status=$?
+            fi
+            count="$(find "$out/auto" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf '%s auto_exit=%s java_files=%s\n' "$cls" "$status" "$count" | tee -a audit/targeted-summary.txt
+            if [[ "$status" -ne 0 || "$count" -eq 0 ]]; then
+              mkdir -p "$out/fallback"
+              if JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/$safe-fallback.log" 2>&1; then
+                status=0
+              else
+                status=$?
+              fi
+              count="$(find "$out/fallback" -type f -name '*.java' 2>/dev/null | wc -l)"
+              printf '%s fallback_exit=%s java_files=%s\n' "$cls" "$status" "$count" | tee -a audit/targeted-summary.txt
+            fi
           done
-          JAVA_OPTS="-Xms256m -Xmx6g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --no-src --threads-count 1 --call-graph dot -d audit/callgraph audit/base.apk > audit/callgraph-jadx.log 2>&1 || true
+          find audit/targeted -type f -name '*.java' -print0 | sort -z | xargs -0 -r sha256sum > audit/targeted-source-index.txt
 
       - name: Decompile every DEX and export priority auth sources
         if: ${{ inputs.profile == 'full' }}
@@ -214,6 +233,7 @@ jobs:
             audit/embedded-assets/**
             audit/valdi-modules/**
             audit/targeted/**
+            audit/targeted-source-index.txt
             audit/targeted-summary.txt
             audit/auth-sources/**
             audit/auth-source-index.txt
