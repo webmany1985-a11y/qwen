@@ -136,3 +136,10 @@
 - Optional live probes (anonymous model catalogue, generation, Sentinel and MWeb) steps 33–36: SKIPPED. Qwen-specific tests step 37: SKIPPED by this run configuration.
 - Step 38 Russian localization regression suite: IN_PROGRESS. Steps 39–61 pending.
 - No optional live anonymous probe was sent. This remains a regression/runtime validation run, not the consumer ChatGPT route implementation.
+
+
+## Run #1566 localization and model-switch tests — 2026-12-20
+
+- Step 38 Russian localization regression suite: SUCCESS.
+- Step 39 cross-provider same-session model-switch regression: IN_PROGRESS.
+- Steps 40–61 pending. Steps 18–38 have SUCCESS conclusions except step 27's full UI diagnostic, which is continue-on-error and still needs test-level output inspection. Optional live probes and Qwen-specific tests were skipped.
