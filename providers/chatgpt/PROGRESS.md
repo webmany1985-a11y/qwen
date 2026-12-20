@@ -2394,3 +2394,12 @@ Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds co
 - Следующий шаг: дождаться Run #1598; затем закрыть first-party auth serializers по Run #28 и реализовать provider отдельно от Codex/SIWC.
 
 Подробные доказательства: `DSH-SESSION-LEDGER.md` и `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
+
+
+## 2026-12-20 — DSH Host extension seam
+
+- **Подтверждено:** pinned upstream supports plugin-owned authorization flows via `ctx.authorization.registerFlow` and direct LLM adapters via `ctx.llm.registerAdapter([providerId], adapter extends LlmAdapter)`. The DSH stream contract and event mapping are visible in the existing adapter implementation.
+- **Ограничение текущего AuthBridge:** `PROVIDERS`, `#ensureRoute` and `#removeRoute` assume `llm-pi-ai` settings routes and a credentials grant. A direct consumer adapter must add a separate `directAdapter` path that skips pi-ai route mutation and uses native vault status/sign-out. Tokens must not be copied into default YAML credentials; at most a non-secret metadata sentinel can be stored if existing UI requires it.
+- **UI work identified:** the client `Subscription` enum currently recognizes Codex, Claude and SIWC. A separate consumer wire ID requires enum, labels, provider/subscription pages and tests to be updated; current profile UI assumes a `llm-pi-ai` route and needs a null/direct-adapter branch.
+- **Важно:** SIWC provider source was inspected only for the generic `LlmAdapter` contract and stream event mapping. Its OAuth, endpoint, credential and token path are not the ChatGPT consumer solution. The synthetic `app-auth-live.py` fixture proves only the Host authorization seam, not the actual OpenAI flow.
+- Detailed source references are in design section 24. Real consumer flow remains dependent on verified Run #28 first-party serializers/callsites.
