@@ -2008,3 +2008,10 @@ The append-only session ledger and dated continuation checkpoint contain the det
 - Run #1591 `50618636278` / job `156190989388` uses the same 124-patch source but predates the focused test step; Kotlin compile PASS and DPoP unit tests IN_PROGRESS. Run #1588 `50618488990` is an older 125-patch snapshot with redundant patch 0125; do not use it as final evidence.
 - Run #1573 is terminal SUCCESS with 35/7 diagnostic UI counts, ARM64 runtime build and host auth bridge smoke passed. The seven remaining UI failures are legacy inactive-route tests; no APK packaging occurred.
 - Official APK evidence Run #26 in `telefon-kanal` remains IN_PROGRESS at step 7, decompiling 52 remaining auth/quota/identity classes; no artifact yet.
+
+
+## 2026-12-20 evidence progress — Run #26 class extraction complete
+
+In `webmany1985-a11y/telefon-kanal`, Run #26 `50616690504` / job `156185034841`, SHA `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`: step 7 successfully decompiled the remaining 52 targeted auth/quota/identity classes. Step 8 DEX call graph generation is now IN_PROGRESS. Steps 9–10 redaction validation and artifact upload are pending. Do not use the class dump as evidence until callgraph generation, file hashes, redaction self-test and independent scan pass.
+
+Current DSH runtime run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: focused retry test step 28 PASS; steps 29–44 PASS (including source artifact/cache); step 45 ARM64 runtime build IN_PROGRESS. Artifact ID 17363194801, SHA-256 `d8d5bb1f07e4abb49cb928a53e21f97679bb0844849c87f0529e0d46848eecf4`. No APK packaging.
