@@ -76,3 +76,31 @@ No live OpenAI requests, credentials, device changes, APK packaging/install, or 
 ## Trigger correction
 
 The preceding statement that the log-only commit itself triggers runtime CI was premature. The workflow push path filter excludes `docs/**`; commit `51782fc44c7328143daa275f42327c57b17f467a` therefore produced no run, and the associated `50669383507` result was SKIPPED. It does not validate patch 0125. A separate comment-only change to this workflow (which is included in its own push path filter) is being used to trigger the runtime-only validation.
+
+
+## Run 27 official APK evidence — independently verified
+
+Evidence repo `webmany1985-a11y/telefon-kanal`, run `50662254071` (#27), job `156327458871`, source SHA `d47ee7741e25aacbea8dc183a6bff07b5747c911`.
+Artifact `17382053270`, 7,897,446 bytes, digest `sha256:bab237abbb10b78d55514c4fa63be37f5d8b99aaf605f8223d32b9d66a95daf0`.
+- Downloaded artifact SHA matches provider digest; ZIP integrity passes.
+- Reconfirmed base APK SHA `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; 11 DEX files.
+- 42 requested classes yielded 46 Java files (four fallback duplicates). All 46 source-index SHA-256 values independently match; zero mismatches.
+- DEX callgraph exit 0; independent DOT parse confirms 306,823 nodes and 1,075,859 edges.
+- Job log confirms redaction self-test 6/6 and 107 text files redacted. Independent conservative scan of exported .java/.txt/.log/.dot/.json found zero JWT-shaped values, bearer-token literals or quoted access/refresh/ID-token assignments.
+- Run 27 is not the final auth-flow export: its 42-target set contains serializer companion accessors and payload models, but not the request builder trio `gcp0/np/dw/td8` or polymorphic serializer `wg8/tg8`. Those are included in Run 28's expanded 78-target list.
+
+## Run 28 official APK follow-up — active at last poll
+
+Evidence repo run `50667613971` (#28), job `156344186624`, source SHA `ad8adabf7121c543d51060b43ed9171e8e71e3b0`. Steps 1–6 PASS; step 7 targeted decompilation remains IN_PROGRESS; callgraph, redaction and artifact upload are pending. Its 78-target list includes `gcp0`, `np`, `dw`, `td8`, `wg8`, `tg8`, `rg8`, `gg8`, `ki8`, `axk0`, `g150`, `gaz` and the generated subtype serializers. No new artifact is claimed until steps 7–10 finish.
+
+Run 27 source review also confirms the first-party coroutine lambda `jnb0` calls repository `gcp0` with the selected `rg8` stage, `gg8` authentication method and `oy2` signer; its branch constructs `np` and `dw` work and dispatches through the repository's `ytp0` request pipeline. This identifies the call chain, but exact serialized body and response mapping remain pending Run 28 source output.
+
+## Patch 0125 lifecycle review
+
+Read pinned upstream `RuntimeController.kt` at `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` and read back patch 0125. The consumer store is closed on all three observed ownership exits: process `onExit`, stale generation/no-process branch, and startup exception catch. This resolves the initial lifecycle concern; no missing normal-stop close was found. The bridge remains a single encrypted grant file and has no provider module, so it is not yet a multi-account vault or active consumer adapter.
+
+## Runtime-only CI for patch 0125
+
+Commit `28f3fe65c5b98319e392ec4301059f6bda5fbd13` (#1598, run `50670026885`), source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`. Step 5 confirmed all 125 patches apply; resource validation, Flutter setup/dependency resolution, font preparation, Russian L10n, Gradle setup and Maven mirror setup PASS. Android Kotlin source compilation step 18 remains IN_PROGRESS; DPoP tests and Node 22/24 consumer-store tests have not started yet.
+- One active-job log retrieval returned Azure BlobNotFound HTTP 404 at `2026-12-20T19:35:14.9690699Z`, RequestId `4fbbed66-e01e-005a-34b9-908106000000`. This is log storage unavailability while compilation is active, not a workflow failure. Do not retry the same log endpoint until the step advances or the job terminates; continue using the job-steps endpoint.
+- Earlier docs-only commit `51782fc44c7328143daa275f42327c57b17f467a` did not trigger CI because `docs/**` is absent from workflow push paths. This was corrected by the workflow-comment commit above; run #1597 SKIPPED is not evidence for patch 0125.
