@@ -2411,3 +2411,11 @@ Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds co
 - **Исправлено, локально проверено:** import исправлен на `../../assets/engine/auth/chatgpt-consumer/store.mjs`; в зеркальной структуре app каталога Node 22 повторно прошёл 6/6. Новый patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
 - **Выполняется:** Run #1599 `50671184652`, commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`; patch apply и resource validation прошли, Flutter setup step 10 был IN_PROGRESS. Node 22/24, runtime build и smoke ещё не подтверждены.
 - Ошибка была в тестовом пути, не в Android Kotlin bridge. Никаких выводов о живом AndroidKeyStore или устройстве пока нет.
+
+
+## 2026-12-20 — Gradle Kotlin DSL plugin repository failure
+
+- **Подтверждено:** Run #1599 остановился на шаге 18 до компиляции исходников. Маркер org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2 отсутствовал на Google Storage/Aliyun Central, а Maven Central отвечал HTTP 429 на повторах. В фактическом списке репозиториев Gradle Plugin Portal не отображался. Это ошибка разрешения зависимости/сети, не доказанная ошибка Kotlin bridge.
+- Публичные метаданные подтверждают, что marker и реализация Gradle Kotlin DSL 6.4.2 опубликованы в Gradle Plugins repository.
+- **Выполнено, CI ожидается:** workflow дополнен явным Maven URL https://plugins.gradle.org/m2, Aliyun public и repo1.maven.org в pluginManagement/buildscript/Flutter settings. Readback прошёл. Commit a576901c247d063faa34a83b1193931da19bf001, workflow blob f44b210258317561efe8b82b20b7acd5d1fd2a26.
+- Run #1601 50671731285 проверяет исправление; на последнем опросе job 156357092556 находился на checkout step 3. Kotlin compile, Node 22/24 и runtime tests ещё не подтверждены.
