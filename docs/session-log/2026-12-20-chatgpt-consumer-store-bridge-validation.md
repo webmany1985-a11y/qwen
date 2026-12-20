@@ -192,3 +192,14 @@ Public repository metadata was checked: Gradle Kotlin DSL plugin 6.4.2 is publis
 Workflow correction: commit a576901c247d063faa34a83b1193931da19bf001, workflow blob f44b210258317561efe8b82b20b7acd5d1fd2a26. It adds explicit https://plugins.gradle.org/m2, Aliyun public and repo1.maven.org mirrors to pluginManagement, buildscript and Flutter settings. Readback verified the new repositories. Existing transient-network retry remains.
 
 Run #1601 (50671731285, job 156357092556, source a576901c247d063faa34a83b1193931da19bf001) was IN_PROGRESS at checkout step 3 at last poll. It is the validation run for the repository correction. Do not mark the Gradle issue resolved until Kotlin compile and downstream Node 22/24/runtime tests pass.
+
+
+## Run #15 prior full-Dex artifact re-opened to avoid duplicate targets
+
+Retrieved existing artifact from evidence repo run 49880064056 / source SHA 134e892aaee475087cbefd6c588802ea4fc9181a: artifact 17039468587, 14,812,479 bytes, SHA-256 55dec62cd534bfda52d70055eeed52e1f41634b271c5339ecae729eaaea216bf. ZIP integrity passes. Independently recomputed all 6,247 auth-source-index entries: 6,247/6,247 match, zero mismatches.
+
+Important qualification: the old full-Dex JADX run is not equivalent to targeted debug decompilation. classes.dex through classes9.dex reported exit=3 with thousands of decompiler errors (classes10.dex and classes11.dex exit=0). Some individual files are usable, but several relevant classes contain explicit decompilation damage: gcp0 has JADX ERROR; rg8 enum visitor and ki8 enum patterns are damaged; aqf0 has duplicated/failed type inference blocks; x9e has failed switch restoration. Run #28 already targets gcp0/rg8/ki8 and related auth classes in single-class debug mode. Do not rely on the Run #15 versions for these.
+
+Deduplication for the next targeted APK pass: Run #15 already contains files for soe1, wgf0, kqe1, vi51, aqf0, x9e, gcp0, rg8, gg8, ki8 and g150. However the relevant missing nested quota types bpe1/nle1/jne1/noe1, model-picker types y3u/e3u/d2o0/n3u, and conversation/integrity classes l9c/wt11/txq/whu/uhu/vdi1 are not in the old source export. The current Run #28 target list does not include those usage/model/transport types. After Run #28 finishes (do not change its workflow while active because concurrency cancels the prior run), prepare a non-overlapping Run #29 for only these missing or explicitly damaged classes; include aqf0/x9e and the required quota types for targeted debug decompilation, but do not re-export classes already cleanly covered by Run #26/#27/#28.
+
+Local path /mnt/data/run15 contains the downloaded archive and extracted source; source-index verification was performed independently in the current container session.
