@@ -2491,3 +2491,8 @@ Patch0126 adds the distinct raw device-key challenge proof bridge operation (DEV
 ## 2026-12-20T20:32:21.668Z — Run #1602 complete; patch0126 verification and UI test gaps
 
 Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 0 wrong-arch, 0 warnings), upgrade contract and host auth-bridge smoke passed; runtime-only APK steps skipped. The 502s were transient Gradle retries during Kotlin compile, which ultimately passed. UI diagnostic suite remains 36/42: six official OpenAI UI cases fail; likely stale host-selection fixture because providerOverrides does not pin activeHostProvider, not yet proven. Patch0126 is applied in Run #1606 and compiles; Node22/24 bridge tests pass, but workflow step19 does not yet include ChatGptDeviceKeyProofTest. Official axk0 has JWK+daz challenge+signature; zwk0/ywk0 serializer and provider composition remain open. Run1606 step39 upgrade contract in progress; Run29 step7 decompilation in progress.
+
+
+## 2026-12-20T20:33:43.899Z — Run #1606 terminal SUCCESS
+
+126-patch corrected run #1606 completed SUCCESS. Kotlin compile, DPoP tests, Node22/24, metadata/API/provider checks, ARM64 runtime build (835 ELF, 0 wrong-arch, 0 warnings), upgrade contract and host auth-bridge smoke passed; APK packaging skipped. Precision: workflow step19 did not execute the new `ChatGptDeviceKeyProofTest` despite its source being present; add it. UI suite remains 36/42 with six official OpenAI cases failing; likely host fixture issue remains unverified. Run #29 has passed decompilation/callgraph and is in redaction step9.
