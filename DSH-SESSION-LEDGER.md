@@ -5605,3 +5605,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 advanced through DSH subscription API tests |
 |---|
 | Later poll of run `50615461886` / #1566 / job `156181130364` shows steps 18–26 SUCCESS: Kotlin compile; DPoP keystore/proof-builder unit tests; Antigravity metadata contract; Node 22 OAuth/SIWC tests; Node 24 runtime parity; DSH subscription API contract. Step 27 full subscription UI diagnostic is now IN_PROGRESS (it was not yet complete in the preceding entry). Steps 28–40 pending at this poll; run still IN_PROGRESS, no terminal conclusion. No APK packaging/device verification under runtime-only marker. |
+
+
+| 2026-12-20 — Second ledger append conflict resolved |
+|---|
+| First attempt to append patch 0124 DPoP Gradle PASS returned HTTP 409 because the ledger blob changed between fetch and update (`expected c4b2782997f5a5c597aeb22ce42836e6f94daaae`). Re-fetched latest blob `53efc27dc86d74472ab25c72ed70762ad2cf7fac` and successfully appended in commit `30117b3bd35ac3a587b042e495d7220ddce20bb7`. No content overwritten; append-only history retained. |
