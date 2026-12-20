@@ -1,0 +1,311 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt
+@@ -31,8 +31,8 @@
+  * This deliberately does not share the SIWC socket, key alias, grant file or
+  * environment variable. The local socket is same-UID only; the HMAC proves the
+  * native endpoint to the Node client. Tokens remain encrypted with an
+- * AndroidKeyStore AES-GCM key. DPoP signing stays in AndroidKeyStore through
+- * ChatGptDpopProof; private EC key material never crosses the socket.
++ * AndroidKeyStore AES-GCM key. DPoP and device-key challenge signing stay in
++ * AndroidKeyStore; private EC key material never crosses the socket.
+  */
+ internal class ChatGptConsumerStoreBridge private constructor(
+     private val context: Context,
+@@ -121,6 +121,11 @@
+                         }
+                     } finally { payload.fill(0) }
+                 }
++                OP_DEVICE_KEY_PROOF -> {
++                    val payload = readPayload(input)
++                    try { withVault { createDeviceKeyProof(payload) } }
++                    finally { payload.fill(0) }
++                }
+                 else -> throw IOException("unsupported operation")
+             }
+             try {
+@@ -158,6 +163,28 @@
+         return ChatGptDpopProof.create(accountId, htm, htu, iat, jti, ath).toByteArray(Charsets.US_ASCII)
+     }
+ 
++    private fun createDeviceKeyProof(payload: ByteArray): ByteArray {
++        val json = JSONObject(payload.toString(Charsets.UTF_8))
++        val accountId = json.getString("accountId")
++        require(accountId.isNotBlank() && accountId.length <= MAX_ACCOUNT_ID_CHARS)
++        val challenge = ChatGptDeviceKeyProof.decodeLookupKeyChallenge(json.getString("challenge"))
++        try {
++            val jwk = JSONObject(ChatGptDpopKeyStore.publicJwk(accountId))
++            val signature = ChatGptDpopKeyStore.sign(accountId, challenge)
++            try {
++                return JSONObject()
++                    .put("jwk", jwk)
++                    .put("signature", ChatGptDeviceKeyProof.encodeSignature(signature))
++                    .toString()
++                    .toByteArray(Charsets.UTF_8)
++            } finally {
++                signature.fill(0)
++            }
++        } finally {
++            challenge.fill(0)
++        }
++    }
++
+     override fun close() {
+         if (closed) return
+         closed = true
+@@ -189,6 +216,7 @@
+         private const val OP_DPOP_PROOF = 5
+         private const val OP_DPOP_DELETE = 6
+         private const val OP_DPOP_JWK = 7
++        private const val OP_DEVICE_KEY_PROOF = 8
+         private const val STATUS_OK = 0
+         private const val STATUS_ERROR = 1
+ 
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDeviceKeyProof.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDeviceKeyProof.kt
+new file mode 100644
+--- /dev/null
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDeviceKeyProof.kt
+@@ -0,0 +1,33 @@
++package io.github.ccch1mneyyy.dsh_app.runtime
++
++import java.util.Base64
++
++/** Strict encoding for the first-party lookup-key DEVICE_KEY challenge proof. */
++internal object ChatGptDeviceKeyProof {
++    private const val CHALLENGE_BYTES = 32
++    private const val CHALLENGE_CHARS = 43
++    private const val SIGNATURE_BYTES = 64
++
++    fun decodeLookupKeyChallenge(value: String): ByteArray {
++        require(value.length == CHALLENGE_CHARS && value.all {
++            it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '_'
++        }) { "Invalid device-key challenge" }
++        val decoded = try {
++            Base64.getUrlDecoder().decode(value)
++        } catch (error: IllegalArgumentException) {
++            throw IllegalArgumentException("Invalid device-key challenge", error)
++        }
++        if (decoded.size != CHALLENGE_BYTES ||
++            Base64.getUrlEncoder().withoutPadding().encodeToString(decoded) != value
++        ) {
++            decoded.fill(0)
++            throw IllegalArgumentException("Invalid device-key challenge")
++        }
++        return decoded
++    }
++
++    fun encodeSignature(signature: ByteArray): String {
++        require(signature.size == SIGNATURE_BYTES) { "Invalid P-256 JOSE signature width" }
++        return Base64.getUrlEncoder().withoutPadding().encodeToString(signature)
++    }
++}
+diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDeviceKeyProofTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDeviceKeyProofTest.kt
+new file mode 100644
+--- /dev/null
++++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptDeviceKeyProofTest.kt
+@@ -0,0 +1,45 @@
++package io.github.ccch1mneyyy.dsh_app.runtime
++
++import java.util.Base64
++import org.junit.Assert.assertArrayEquals
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertThrows
++import org.junit.Test
++
++class ChatGptDeviceKeyProofTest {
++    @Test
++    fun acceptsCanonicalThirtyTwoByteChallenge() {
++        val raw = ByteArray(32) { it.toByte() }
++        val encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(raw)
++        assertArrayEquals(raw, ChatGptDeviceKeyProof.decodeLookupKeyChallenge(encoded))
++    }
++
++    @Test
++    fun rejectsWrongLengthAndInvalidAlphabet() {
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDeviceKeyProof.decodeLookupKeyChallenge("short")
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDeviceKeyProof.decodeLookupKeyChallenge("!".repeat(43))
++        }
++    }
++
++    @Test
++    fun rejectsNonCanonicalBase64UrlTrailingBits() {
++        val nonCanonical = "A".repeat(42) + "B"
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDeviceKeyProof.decodeLookupKeyChallenge(nonCanonical)
++        }
++    }
++
++    @Test
++    fun encodesExactlySixtyFourJoseSignatureBytes() {
++        val raw = ByteArray(64) { (it + 1).toByte() }
++        val encoded = ChatGptDeviceKeyProof.encodeSignature(raw)
++        assertEquals(86, encoded.length)
++        assertArrayEquals(raw, Base64.getUrlDecoder().decode(encoded))
++        assertThrows(IllegalArgumentException::class.java) {
++            ChatGptDeviceKeyProof.encodeSignature(ByteArray(63))
++        }
++    }
++}
+diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engine/auth/chatgpt-consumer/store.mjs
+--- a/app/assets/engine/auth/chatgpt-consumer/store.mjs
++++ b/app/assets/engine/auth/chatgpt-consumer/store.mjs
+@@ -9,7 +9,7 @@
+ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}'
+ const ENDPOINT = new RegExp('^(dsh-app\\.chatgpt-consumer\\.' + UUID + '):([0-9a-f]{64})$')
+ const HOST_ID = new RegExp('^' + UUID + '$')
+-const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK] = [1, 2, 3, 4, 5, 6, 7]
++const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF] = [1, 2, 3, 4, 5, 6, 7, 8]
+ const SAVE_UNCONFIRMED = Symbol('save confirmation lost')
+ 
+ // Retain the launch descriptor only in this module, not in the environment of
+@@ -97,6 +97,17 @@
+ 
+ const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+ 
++function isCanonicalBase64Url(value, expectedBytes) {
++  if (typeof value !== 'string' || value.length !== Math.ceil(expectedBytes * 4 / 3) ||
++      !/^[A-Za-z0-9_-]+$/.test(value)) return false
++  const bytes = Buffer.from(value, 'base64url')
++  try {
++    return bytes.length === expectedBytes && bytes.toString('base64url') === value
++  } finally {
++    bytes.fill(0)
++  }
++}
++
+ export async function openChatGptConsumerStore() {
+   if (process.platform !== 'linux' && process.platform !== 'android') return null
+   if (!launchEndpoint) return null
+@@ -173,6 +184,30 @@
+           payload.fill(0)
+         }
+       },
++      async signDeviceChallenge(accountId, challenge) {
++        if (typeof accountId !== 'string' || !accountId.trim() || accountId.length > 1024 ||
++            !isCanonicalBase64Url(challenge, 32)) throw storeError()
++        const payload = Buffer.from(JSON.stringify({ accountId, challenge }), 'utf8')
++        try {
++          const bytes = await call(DEVICE_KEY_PROOF, payload)
++          try {
++            const result = JSON.parse(bytes.toString('utf8'))
++            const jwk = result?.jwk
++            const signature = result?.signature
++            if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' ||
++                !isCanonicalBase64Url(jwk?.x, 32) ||
++                !isCanonicalBase64Url(jwk?.y, 32) ||
++                !isCanonicalBase64Url(signature, 64)) throw storeError()
++            return { jwk, signature }
++          } catch {
++            throw storeError()
++          } finally {
++            bytes.fill(0)
++          }
++        } finally {
++          payload.fill(0)
++        }
++      },
+       async publicJwk(accountId) {
+         if (typeof accountId !== 'string' || !accountId.trim() || accountId.length > 1024) throw storeError()
+         const payload = Buffer.from(JSON.stringify({ accountId }), 'utf8')
+@@ -181,7 +216,7 @@
+           try {
+             const jwk = JSON.parse(bytes.toString('utf8'))
+             if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' ||
+-                !/^[A-Za-z0-9_-]{43}$/.test(jwk?.x ?? '') || !/^[A-Za-z0-9_-]{43}$/.test(jwk?.y ?? '')) throw storeError()
++                !isCanonicalBase64Url(jwk?.x, 32) || !isCanonicalBase64Url(jwk?.y, 32)) throw storeError()
+             return jwk
+           } catch {
+             throw storeError()
+diff --git a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs b/app/tool/engine_auth/chatgpt-consumer-store.test.mjs
+--- a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs
++++ b/app/tool/engine_auth/chatgpt-consumer-store.test.mjs
+@@ -3,14 +3,19 @@
+ import { createServer } from 'node:net'
+ import test from 'node:test'
+ 
+-const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK] = [1, 2, 3, 4, 5, 6, 7]
++const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF] = [1, 2, 3, 4, 5, 6, 7, 8]
++const FAKE_JWK = {
++  kty: 'EC', crv: 'P-256',
++  x: Buffer.alloc(32, 0x01).toString('base64url'),
++  y: Buffer.alloc(32, 0x02).toString('base64url'),
++}
+ 
+ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
+   const address = 'dsh-app.chatgpt-consumer.' + randomUUID()
+   const secret = randomBytes(32)
+   const signingSecret = wrongMac ? randomBytes(32) : secret
+   const state = {
+-    hostId: randomUUID(), grant: null, operations: [], proofs: [], deleted: [], jwks: [],
++    hostId: randomUUID(), grant: null, operations: [], proofs: [], deleted: [], jwks: [], deviceProofs: [],
+     loseSaveAck,
+   }
+   const server = createServer((socket) => {
+@@ -28,7 +33,7 @@
+       }
+       if (stage !== 'operation' || buffer.length < 1) return
+       const op = buffer[0]
+-      const hasPayload = [SAVE, DPOP_PROOF, DPOP_DELETE, DPOP_JWK].includes(op)
++      const hasPayload = [SAVE, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF].includes(op)
+       let payload = Buffer.alloc(0)
+       if (hasPayload) {
+         if (buffer.length < 5) return
+@@ -61,7 +66,14 @@
+         } else if (op === CLEAR) state.grant = null
+         else if (op === DPOP_PROOF) state.proofs.push(JSON.parse(payload.toString('utf8'))), response = Buffer.from('header.payload.signature')
+         else if (op === DPOP_DELETE) state.deleted.push(JSON.parse(payload.toString('utf8')).accountId)
+-        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify({ kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })) }
++        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify(FAKE_JWK)) }
++        else if (op === DEVICE_KEY_PROOF) {
++          state.deviceProofs.push(JSON.parse(payload.toString('utf8')))
++          response = Buffer.from(JSON.stringify({
++            jwk: FAKE_JWK,
++            signature: Buffer.alloc(64, 0x02).toString('base64url'),
++          }))
++        }
+         else throw new Error('unknown op')
+         socket.end(Buffer.concat([Buffer.from([0]), response]))
+       } catch {
+@@ -133,7 +145,7 @@
+     iat: 1800000000, jti: 'unique-jti',
+   }
+   assert.equal(await api.dpop.createProof(input), 'header.payload.signature')
+-  assert.deepEqual(await api.dpop.publicJwk('account-3'), { kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })
++  assert.deepEqual(await api.dpop.publicJwk('account-3'), FAKE_JWK)
+   await api.dpop.deleteKey('account-3')
+   assert.deepEqual(server.state.proofs, [input])
+   assert.deepEqual(server.state.jwks, ['account-3'])
+@@ -141,6 +153,30 @@
+   assert.deepEqual(server.state.operations, [IDENTIFY, DPOP_PROOF, DPOP_JWK, DPOP_DELETE])
+ })
+ 
++test('device-key challenge proof signs a raw canonical nonce separately from a DPoP JWT', async (t) => {
++  const server = await fakeBridge()
++  t.after(server.close)
++  const { openChatGptConsumerStore } = await importStore(server.endpoint)
++  const api = await openChatGptConsumerStore()
++  const challenge = Buffer.alloc(32, 0x07).toString('base64url')
++  const signature = Buffer.alloc(64, 0x02).toString('base64url')
++
++  assert.deepEqual(await api.dpop.signDeviceChallenge('account-4', challenge), { jwk: FAKE_JWK, signature })
++  assert.deepEqual(server.state.deviceProofs, [{ accountId: 'account-4', challenge }])
++  assert.deepEqual(server.state.operations, [IDENTIFY, DEVICE_KEY_PROOF])
++})
++
++test('device-key challenge rejects malformed and noncanonical nonce before bridge call', async (t) => {
++  const server = await fakeBridge()
++  t.after(server.close)
++  const { openChatGptConsumerStore } = await importStore(server.endpoint)
++  const api = await openChatGptConsumerStore()
++
++  await assert.rejects(api.dpop.signDeviceChallenge('account-5', 'short'), /Android ChatGPT consumer secure storage failed/)
++  await assert.rejects(api.dpop.signDeviceChallenge('account-5', 'A'.repeat(42) + 'B'), /Android ChatGPT consumer secure storage failed/)
++  assert.deepEqual(server.state.operations, [IDENTIFY])
++})
++
+ test('a wrong HMAC peer is rejected and never exposes a store handle', async (t) => {
+   const server = await fakeBridge({ wrongMac: true })
+   t.after(server.close)
