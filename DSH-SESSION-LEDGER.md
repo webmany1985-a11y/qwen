@@ -6071,3 +6071,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20T20:12:12.396Z — Self-contained DSH continuation checkpoint published |
 |---|
 | Created `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AUDIT.md` in commit `9f8f7a7633b96855ade33e290d5e6acecbbd9f5b`. The checkpoint captures repository/branch/HEAD, last source commit, workflow correction, Run #1600–1602 results, verified Run #28 artifact and auth findings, Run #29 targets/status, known unknowns, failed attempts and the exact first message for a new continuation. |
+
+
+| 2026-12-20T20:12:59.393Z — Corrected DSH compile and core regressions passed |
+|---|
+| Run #1602 `50672694514` / job `156360159456` / source `bf006fee9c43af819ef7a8299bf301f926885fbb`: steps1–17 PASS incl. 125 patches, negative Anonymous-exclusion gate and SIWC guard; step18 Kotlin compile PASS; step19 DPoP JVM self-check/proof tests PASS; step20 model metadata PASS; step22 route-scope PASS; steps23/25 Node22/24 OAuth/SIWC PASS; step26 subscription API contracts PASS. Step27 subscription UI diagnostic IN_PROGRESS; steps28+ pending. No Anonymous tests/probes in corrected run; runtime-only, no APK. |
+| Run #29 `50673756148` / job `156363491176` remains at 21-class decompilation step7; no artifact yet. |
+| These results are build/JVM/Node checks, not real consumer login, Free entitlement, generation, streaming, quota or device validation. |
