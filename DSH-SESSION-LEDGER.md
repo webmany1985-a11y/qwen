@@ -5486,3 +5486,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Integrated source artifact metadata recorded |
 |---|
 | Run `50613034698` uploaded artifact `dsh-go-russian-upstream-integrated`, artifact ID `17360874014`, size 672,720,483 bytes, digest `sha256:e92a567e3c4b92c249706c6750f8d70e0e60bb668cf5d491d2c0967b48a8c20e`, source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`. Artifact exists and is not expired. It was not downloaded due to 672 MB size; patch application and Kotlin compilation already validate the new source inclusion. Runtime build step 44 remains IN_PROGRESS. |
+
+
+| 2026-12-20 — Run-22 job log retrieval unavailable |
+|---|
+| Tried read-only job-log fetch for `telefon-kanal` Run-22 job `156171762403` while target decompilation step 6 was active. GitHub log endpoint returned Azure `BlobNotFound` HTTP 404, RequestId `3cbcbcb7-701e-0087-776e-900be1000000`, timestamp `2026-12-20T10:38:59.0604417Z`. This is log storage availability, not workflow failure. Do not retry unchanged until the job reaches terminal state; continue polling the steps endpoint. |
