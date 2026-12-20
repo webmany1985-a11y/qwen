@@ -655,7 +655,7 @@ jobs:
             if [[ "$status" -eq 0 ]]; then
               exit 0
             fi
-            if ! grep -Eqi 'HTTP/1\.1 5[0-9][0-9]|Received status code 5[0-9][0-9]|Could not GET.*(502|503|504)|Connection timed out|UnknownHostException|Temporary failure in name resolution' "$log_file"; then
+            if ! grep -Eqi 'HTTP/1\.1 (429|5[0-9][0-9])|Received status code (429|5[0-9][0-9])|Too Many Requests|Could not GET.*(429|502|503|504)|Connection timed out|UnknownHostException|Temporary failure in name resolution' "$log_file"; then
               echo "ANDROID_KOTLIN_COMPILE_NON_NETWORK_FAILURE exitCode=$status"
               exit "$status"
             fi
