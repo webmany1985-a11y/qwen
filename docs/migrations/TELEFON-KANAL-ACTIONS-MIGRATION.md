@@ -23,6 +23,6 @@ GitHub does not support transferring historical Actions run IDs, logs, artifacts
 
 ## Activation and remaining work
 
-The new workflow is manual-only and is not run automatically on push. GitHub workflow_dispatch requires the workflow to be present on the default branch before it can be dispatched. Merge/PR integration to main is therefore required for manual dispatch availability. The working branch remains separate until review.
+The new workflow has a narrow push trigger for changes to its own workflow or the five helper scripts on dsh-go-russian-integration, plus workflow_dispatch. GitHub workflow_dispatch requires the workflow to be present on the default branch before it can be dispatched; the narrow push trigger allows an initial validation run when merged into the working branch. The working branch remains separate until review.
 
 Before first full profile run, verify the pinned external XAPK is still downloadable and matches the expected SHA-256 and signing certificate. A mismatch must fail closed; do not silently accept a changed package.
