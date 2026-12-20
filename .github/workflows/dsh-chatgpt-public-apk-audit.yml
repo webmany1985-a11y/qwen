@@ -10,6 +10,8 @@ on:
     paths:
       - ".github/workflows/dsh-chatgpt-public-apk-audit.yml"
       - ".github/scripts/chatgpt_apk_*.py"
+      - "docs/migrations/telefon-kanal-apk-chunks/**"
+      - "fajly/dsh-chatgpt-base-part05-export-20261215t224314-base.part05"
   workflow_dispatch:
     inputs:
       profile:
@@ -44,56 +46,46 @@ jobs:
           cmdline-tools-version: 12266719
           packages: 'build-tools;35.0.0'
 
-      - name: Require read-only access to the private APK source
-        shell: bash
-        env:
-          TELEFON_KANAL_READ_TOKEN: ${{ secrets.TELEFON_KANAL_READ_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$TELEFON_KANAL_READ_TOKEN" ]]; then
-            echo "::error::Add a fine-grained read-only GitHub token as qwen secret TELEFON_KANAL_READ_TOKEN (Contents: read on webmany1985-a11y/telefon-kanal)."
-            exit 1
-          fi
-
-      - name: Diagnose private source repository and pinned commit access
-        shell: bash
-        env:
-          GH_READ_TOKEN: ${{ secrets.TELEFON_KANAL_READ_TOKEN }}
-        run: |
-          set -euo pipefail
-          api="https://api.github.com/repos/webmany1985-a11y/telefon-kanal"
-          headers=(-H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_READ_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
-          repo_code="$(curl --silent --show-error --output "$RUNNER_TEMP/source-repo.json" --write-out '%{http_code}' "${api}" "${headers[@]}")"
-          echo "private_repo_api_http=$repo_code"
-          if [[ "$repo_code" != "200" ]]; then
-            python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); print("private_repo_api_message="+str(d.get("message","unavailable")))' "$RUNNER_TEMP/source-repo.json"
-            exit 1
-          fi
-          commit_code="$(curl --silent --show-error --output "$RUNNER_TEMP/source-commit.json" --write-out '%{http_code}' "${api}/git/commits/256d341dbaf43b16b1418a28fd60f9b38afd9a3e" "${headers[@]}")"
-          echo "pinned_commit_api_http=$commit_code"
-          if [[ "$commit_code" != "200" ]]; then
-            python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); print("pinned_commit_api_message="+str(d.get("message","unavailable")))' "$RUNNER_TEMP/source-commit.json"
-            exit 1
-          fi
-          echo "private_source_api_read=confirmed"
-          unset GH_READ_TOKEN
-
-      - name: Checkout only the pinned official APK base parts
+      - name: Checkout qwen pinned APK source and audit scripts
         uses: actions/checkout@v4
         with:
-          repository: webmany1985-a11y/telefon-kanal
-          ref: 256d341dbaf43b16b1418a28fd60f9b38afd9a3e
-          token: ${{ secrets.TELEFON_KANAL_READ_TOKEN }}
-          path: private-source
-          fetch-depth: 1
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /fajly/dsh-chatgpt-base-part00-export-20261215t224158-base.part00
-            /fajly/dsh-chatgpt-base-part01-export-20261215t224304-base.part01
-            /fajly/dsh-chatgpt-base-part02-export-20261215t224306-base.part02
-            /fajly/dsh-chatgpt-base-part03-export-20261215t224308-base.part03
-            /fajly/dsh-chatgpt-base-part04-export-20261215t224311-base.part04
-            /fajly/dsh-chatgpt-base-part05-export-20261215t224314-base.part05
+          ref: ${{ github.sha }}
+          path: qwen-source
+
+      - name: Reconstruct and verify pinned APK parts from migrated Git objects
+        shell: bash
+        working-directory: qwen-source
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import json
+          from pathlib import Path
+          import os
+
+          root = Path(".")
+          manifest = json.loads((root / "docs/migrations/telefon-kanal-apk-chunks/manifest.json").read_text())
+          out = Path(os.environ["RUNNER_TEMP"])
+          for item in manifest["source_parts"]:
+              name = item["part"]
+              if item["chunks"]:
+                  folder = root / "docs/migrations/telefon-kanal-apk-chunks" / name
+                  files = sorted(folder.glob("*.b64"))
+                  if len(files) != item["chunks"]:
+                      raise SystemExit(f"{name}: expected {item['chunks']} chunks, found {len(files)}")
+                  encoded = "".join(p.read_text() for p in files)
+                  data = base64.b64decode(encoded, validate=True)
+              else:
+                  source = root / item["decoded_path"]
+                  data = source.read_bytes()
+              git_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+              if git_sha != item["sha256_git"]:
+                  raise SystemExit(f"{name}: Git blob SHA mismatch: {git_sha}")
+              target = out / f"{name}.part"
+              target.write_bytes(data)
+              print(f"{name}: bytes={len(data)} git_blob_sha={git_sha} verified")
+          PY
 
       - name: Assemble and verify pinned official ChatGPT base APK
         shell: bash
@@ -101,12 +93,12 @@ jobs:
           set -euo pipefail
           mkdir -p audit/public
           cat \
-            private-source/fajly/dsh-chatgpt-base-part00-export-20261215t224158-base.part00 \
-            private-source/fajly/dsh-chatgpt-base-part01-export-20261215t224304-base.part01 \
-            private-source/fajly/dsh-chatgpt-base-part02-export-20261215t224306-base.part02 \
-            private-source/fajly/dsh-chatgpt-base-part03-export-20261215t224308-base.part03 \
-            private-source/fajly/dsh-chatgpt-base-part04-export-20261215t224311-base.part04 \
-            private-source/fajly/dsh-chatgpt-base-part05-export-20261215t224314-base.part05 \
+            "$RUNNER_TEMP/part00.part" \
+            "$RUNNER_TEMP/part01.part" \
+            "$RUNNER_TEMP/part02.part" \
+            "$RUNNER_TEMP/part03.part" \
+            "$RUNNER_TEMP/part04.part" \
+            "$RUNNER_TEMP/part05.part" \
             > audit/public/base.apk
           echo '99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0  audit/public/base.apk' | sha256sum -c -
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -126,7 +118,7 @@ jobs:
           test "$(wc -l < audit/public/dex-files.txt)" -eq 11
           printf 'package=com.openai.chatgpt\\nversion=1.2026.342\\nversion_code=2634224\\nsource_repo=webmany1985-a11y/telefon-kanal\\nsource_commit=256d341dbaf43b16b1418a28fd60f9b38afd9a3e\\nbase_apk_sha256=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0\\n' > audit/public/verified-release.txt
           printf 'base.apk,51a2f260766c9c1a83b7dd5b4572040ac23e4aea,b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c\\n' > audit/public/certificate-fingerprints.csv
-          printf 'pinned private source commit; only six APK part files were checked out\\n' > audit/public/source-info.txt
+          printf 'pinned source commit migrated into qwen; six APK Git blobs individually verified before assembly\\n' > audit/public/source-info.txt
 
       - name: Upload verified public APK input
         uses: actions/upload-artifact@v4
