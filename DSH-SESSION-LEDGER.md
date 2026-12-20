@@ -998,7 +998,6 @@ Commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a` corrects the provider subtitle
 
 
 ## 2026-12-10 — Runtime-only workflow #751 all functional checks passed
-
 Run `48575413702` / workflow #751 / job `149254457876`, commit `1b0a4e90bdbc17662d7a0117d9c2b1965242b10a`: ARM64 runtime build SUCCESS; packaged ACP provider verification SUCCESS; Android OAuth browser handoff shim SUCCESS; official Antigravity CLI ACP initialization SUCCESS; host DSH install SUCCESS; real DSH runtime auth-bridge smoke SUCCESS. UI subtitle now accurately says Google AI Plus receives a weekly Antigravity baseline quota and regional restrictions still apply. The run was in post-action cleanup when checked. Runtime-only mode deliberately skips APK build/sign/package/upload/release. This confirms the updated runtime path and account OAuth bridge, not a bypass of the BY location gate or a successful live model generation in Belarus.
 
 
@@ -1998,7 +1997,6 @@ Resume Qwen prototype only after this ChatGPT/Gemini closeout, with one focused 
 
 
 ## 2026-12-12T04:10:35.013Z — подготовлен, но не отправлен запрос в OpenAI Support
-
 - В evidence packet добавлен copy/paste support request для корреляции request IDs `ba4d585a-f8c9-4c80-ac49-876a9ab3389c` и `d7864518-c2e9-4c52-94f4-ed92cd9e5123`; commit `7c7e92bfb12b8ca9fca3fab2d6f62d45306f65e8`.
 - Обращение не отправлялось; серверные логи OpenAI недоступны из текущих инструментов. Причина invalid_grant пока неизвестна.
 
@@ -2997,8 +2995,7 @@ Current observation from source: anonymous Flutter bridge protocol/client/runtim
 
 ## 2026-12-14 — Direct Anonymous/MWeb follow-up; no inference submitted
 
-- Current owner-approved target remains Anonymous-only in ordinary DSH chat. WebView is prohibited; SIWC/OAuth is not the active task.
-- Checked branch head before this ledger update: `ba9bea7026b03e11e36e8fc29bbd3568dcfcb199`. Active plan version updated to 2.2 in commit `34e69f478232efe91254a88a170bd04f3ee6cf0a`; progress update commit `549088c212b573f5c548b7fd338020c6536d4661`; README update `e6b21465dc3e520afea7b3955248b52a020d3d09`; checkpoint update `e473f4f7929e01a158c6e897849f1b5cbfcbd618`.
+- Current owner-approved target remains Anonymous-only in ordinary DSH chat. WebView is prohibited; SIWC/OAuth is not the active task.- Checked branch head before this ledger update: `ba9bea7026b03e11e36e8fc29bbd3568dcfcb199`. Active plan version updated to 2.2 in commit `34e69f478232efe91254a88a170bd04f3ee6cf0a`; progress update commit `549088c212b573f5c548b7fd338020c6536d4661`; README update `e6b21465dc3e520afea7b3955248b52a020d3d09`; checkpoint update `e473f4f7929e01a158c6e897849f1b5cbfcbd618`.
 - Direct requirements run `49246625622`, source SHA `bedcd38afbba5a6a74c7cdf8752b2a6770c85820`, SUCCESS. Observed: landing GET 200; Sentinel requirements POST 200; `persona=chatgpt-noauth`; `force_login=true`; PoW/Turnstile/`so` required; direct no-message conduit prepare 200 with conduit token. No conversation POST/prompt was sent.
 - MWeb guarded run `49246545057`, source SHA `72fad82fcb8087b8668099729a1f59e1f7a8c5b8`, SUCCESS. Requirements prepare/finalize returned 200, but PoW/Turnstile/`so` required and `force_login=true`; script correctly skipped generation before prompt. No conversation update was sent.
 - MWeb conversation prepare succeeds without `clientContextualInfo` (HTTP 200, conduit token present). Supplying the attempted DSH/native object returned HTTP 400 `Invalid clientContextualInfo`. No fake browser context was added.
@@ -3997,8 +3994,7 @@ Compared `af5e90d42d29ded0be335cabf2a8d2719494c464` to latest `3a27491eee738d4a9
 - Runtime-only run 49490063504 on 3bc4 failed in patch installation because the clean pinned DSH source starts at runtime revision r15, while the installer expected r16. Exact error recorded in PROGRESS.md.
 - Fixed the installer to replace pinned r15 directly with r17 in commit d490b1d710a7b6b5d975c4ce0d67bd4a710580b9. GitHub read-back confirms the r15 anchor and r17 replacement.
 - Follow-up test commit 1f829e61445c4db7dedfbddb152227f0253e5d13 corrected escaped SSE delimiters in runtime fixtures and asserts compaction preserves prior user-success status while service-only compaction does not mark a user turn. Commit 44d1f75ffac22d95b94c4930e878479eef0b1914 triggers runtime-only validation.
-- CI run 49490203086 is still running on d490b1d710a7b6b5d975c4ce0d67bd4a710580b9; CI run 49490285998 is running on latest source SHA 44d1f75ffac22d95b94c4930e878479eef0b1914. Stale rerun 49486758909 attempt 2 remains active on 11a6b9d95c2c9102998e01b7b82254eed7912d2e. No cancellation action is available in the connected GitHub toolset.
-- Do not treat skipped intermediate runs as validation. Next: follow run 49490285998 through clean-source patch installation, Kotlin compile, Anonymous Flutter tests, compaction runtime smoke, runtime build, and auth-bridge checks; diagnose any Maven 429 from its exact log.
+- CI run 49490203086 is still running on d490b1d710a7b6b5d975c4ce0d67bd4a710580b9; CI run 49490285998 is running on latest source SHA 44d1f75ffac22d95b94c4930e878479eef0b1914. Stale rerun 49486758909 attempt 2 remains active on 11a6b9d95c2c9102998e01b7b82254eed7912d2e. No cancellation action is available in the connected GitHub toolset.- Do not treat skipped intermediate runs as validation. Next: follow run 49490285998 through clean-source patch installation, Kotlin compile, Anonymous Flutter tests, compaction runtime smoke, runtime build, and auth-bridge checks; diagnose any Maven 429 from its exact log.
 
 
 ## 2026-12-15T07:48:03Z — Compaction tool-schema compatibility follow-up
@@ -5000,7 +4996,6 @@ No DSH provider runtime was changed; no live ChatGPT account request or generati
 | 2026-12-16 20:28Z | Started targeted DEX analysis run #17 | Evidence repo commit de2fb6831b04ad1057d7cc45a97fe609c530b9a5 adds single-class debug/fallback export for missing auth/serializer classes and DEX call graph for yrp/u7y callers. Run 49881258447 in progress; no DSH source changes. |
 
 
-
 | 2026-12-16 22:13+03:00 | Corrected Android consumer API base host | OAIAuthenticationController defaults native baseUrl to https://android.chat.openai.com and web baseUrl to https://chatgpt.com; session apiService is used by conversation/model/requirements/history/file clients. OAuth remains auth.openai.com. DSH Codex bridge chatgpt.com host is not Android consumer evidence. Updated audit/progress/gap/README. |
 
 
@@ -5998,7 +5993,6 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | Run #29 candidate targets уже deduplicated по Run #15 source inventory: quota `soe1, roe1, bpe1, nle1, jne1, fne1, noe1, vi51, sk51, p3e1, kqe1`; model picker `aqf0, y3u, e3u, d2o0, n3u`; conversation/integrity `l9c, wt11, txq, whu, uhu, vdi1`. Это план после terminal Run #28, не запущенная работа; не менять workflow concurrency group до его завершения. |
 | Новых source/workflow изменений, APK сборки/установки, device/account/settings changes или live OpenAI requests не было. Следующий шаг прежний: дождаться продвижения/terminal Run #28 и Run #1601 через job-step polling; после Run #28 проверить и перепроверить evidence artifact прежде, чем добавлять новые targets или писать provider. |
 
-
 | 2026-12-20T20:20Z — Current checkpoint and project-context pointers finalized |
 |---|
 | Re-read the complete user-provided DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md and DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md from their exact mounted paths. The roadmap defines the provider order and plan-by-plan evidence; the execution plan keeps ChatGPT as the only active provider until a clear result or documented blocker. The 2026-12-16 owner-approved decision supersedes SIWC/Anonymous/Codex as active ChatGPT solutions; current work remains the ChatGPT consumer integration, not a new provider family. |
@@ -6094,3 +6088,16 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | Step27 UI diagnostic: 36 passed / 6 failed. Failures are the official OpenAI UI tests (local Android row/shared sheet; three previous-registration actions; official catalog/no pi-ai override; disabled plan/revocation). Likely test fixture issue: `providerOverrides` does not pin `activeHostProvider`, whose SharedPreferences restore can select remote and hide the local OpenAI row; hypothesis only pending a test-helper patch/rerun. |
 | Patch0126 operation8 device-key bridge compiled and Node22/24 tests passed in Run #1606. Coverage gap: step19 does not include `ChatGptDeviceKeyProofTest`; add it. Official `axk0` contains JWK+`daz` challenge metadata+signature; `zwk0/ywk0` serializer missing, so provider must validate/compose full challenge object; target serializers in Run30 if still missing. |
 | Run #1606 `50674813706` step39 upgrade contract IN_PROGRESS after runtime build; Run #29 `50673756148` step7 targeted decompilation IN_PROGRESS. Planned patch0127 after Run1606 terminates: pin activeHostProvider in test helper and add device-proof unit test to CI. |
+
+
+| 2026-12-20 — Actions migration from telefon-kanal to qwen |
+|---|
+| Source repository: private `webmany1985-a11y/telefon-kanal`, source commit `256d341dbaf43b16b1418a28fd60f9b38afd9a3e`. Target: public `webmany1985-a11y/qwen`; working branch `dsh-go-russian-integration`; default branch `main`. |
+| Archived 36 ChatGPT/OAuth/APK workflow definitions and five helper scripts byte-for-byte under `docs/migrations/telefon-kanal-workflows/` and `docs/migrations/telefon-kanal-scripts/`. Added the five helpers to `.github/scripts/`. The migration archive preserves source blob SHAs. No private mailbox files, screenshots, device logs, exports or personal data were copied. |
+| Added manual-only `.github/workflows/dsh-chatgpt-public-apk-audit.yml` to both qwen main and dsh working branch. Profiles: identity, assets, targeted, full. Targeted JADX flow preserves the source Run #29 auto-then-fallback behavior. Signer fingerprint comparison normalizes colon-separated apksigner output. Workflow and helpers are on qwen default branch, so workflow_dispatch is available. |
+| Source Run #29 `50673756148` completed SUCCESS; artifact `17386542102`. Verified original base APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`, 11 DEX, 21 targeted classes, and callgraph artifact. Public acquisition Run `49888299556` / artifact `17041219962` also succeeded; XAPK SHA-256 `0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11`. |
+| Qwen runner acquisition attempts: run `50676338232` (APKPure direct endpoint HTTP 403), `50676560193` (APKCombo page HTTP 403), `50676692842` (APKFab returned HTML, failing pinned XAPK SHA check). All three failed in acquire job; audit job was skipped. These are source-access failures, not DSH provider test failures. Do not retry those unchanged endpoints. |
+| Final acquisition path uses a pinned sparse checkout of only six APK base-part files from `telefon-kanal` commit `256d341dbaf43b16b1418a28fd60f9b38afd9a3e`. It assembles base.apk and checks SHA-256, package, version/versionCode and signer SHA-1/SHA-256 before uploading only the verified base APK and metadata to a same-run qwen artifact. |
+| Required secret: `TELEFON_KANAL_READ_TOKEN` in qwen repository Actions secrets. It must be a fine-grained token limited to `webmany1985-a11y/telefon-kanal` with Contents: Read-only. Token was not requested or stored in chat. GitHub connection exposes no repository-secret creation tool. Workflow has not yet been run on the private-source bridge; first successful qwen run remains the verification gate. |
+| Old `telefon-kanal` workflows remain intact for rollback; no queued or in-progress source runs at checkpoint. They have not been disabled because the available GitHub connection exposes no workflow-disable operation. Historical run IDs/artifacts/logs cannot be moved between repositories. Disable old workflows only after the qwen bridge passes. No DSH provider source code was changed. |
+| Next: add the read-only secret in qwen Settings → Secrets and variables → Actions; manually dispatch the qwen workflow with profile `targeted`; inspect base verification and output artifact. After a successful run, retire the old private workflows and continue migrating any remaining specialized audit profiles. |
