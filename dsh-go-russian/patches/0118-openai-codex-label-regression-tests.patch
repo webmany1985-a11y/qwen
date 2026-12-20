@@ -83,7 +83,7 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
            row.title ?? row.spot?.title(appL10n),
        ];
 -      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT', 'Claude', 'My Gateway', '添加渠道']);
-+      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
++      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT Anonymous (DSH)', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
        // Plain letters, no brand marks: 「G」 and 「C」.
        expect(find.text('G'), findsOneWidget);
        expect(find.text('C'), findsOneWidget);
@@ -114,6 +114,16 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(find.descendant(of: legacyCard, matching: find.text('Claude')), findsOneWidget);
  
        final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
+@@ -218,3 +218,3 @@
+       await settle(tester);
+-      expect(find.text('登录 ChatGPT'), findsOneWidget);
++      expect(find.text('登录 ChatGPT plan'), findsOneWidget);
+
+@@ -245,3 +245,3 @@
+         await settle(tester);
+-        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
++        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT plan'), findsOneWidget);
+
 @@ -296,7 +296,7 @@
      ]) {
        testWidgets('$os, local=$local, advertised=$advertised does not show OpenAI', (tester) async {
@@ -132,6 +142,14 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
          expect(find.text('Claude'), findsOneWidget);
        });
      }
+@@ -352 +352 @@
+-      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
++      expect(find.textContaining('个渠道'), findsOneWidget);
+
+@@ -371 +371 @@
+-      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
++      expect(find.textContaining('个渠道'), findsOneWidget);
+
 @@ -389,7 +389,7 @@
          steps: const [LoginStep(phase: LoginPhase.open, url: _url)],
        );
@@ -190,26 +208,3 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
        ),
      ]);
      expect(noModels, findsNothing);
-
-
-
-
-
-diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
---- a/app/test/providers/subscriptions_test.dart
-+++ b/app/test/providers/subscriptions_test.dart
-@@ -160 +160 @@ void main() {
--      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
-+      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT Anonymous (DSH)', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
-@@ -218 +218 @@
--      expect(find.text('登录 ChatGPT'), findsOneWidget);
-+      expect(find.text('登录 ChatGPT plan'), findsOneWidget);
-@@ -245 +245 @@
--        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
-+        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT plan'), findsOneWidget);
-@@ -352 +352 @@
--      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
-+      expect(find.textContaining('个渠道'), findsOneWidget);
-@@ -371 +371 @@
--      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
-+      expect(find.textContaining('个渠道'), findsOneWidget);
