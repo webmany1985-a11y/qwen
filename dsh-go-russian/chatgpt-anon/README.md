@@ -1,8 +1,10 @@
-# ChatGPT Anonymous — DSH direct HTTP bridge
+# ChatGPT Anonymous — archived research (not an active DSH provider)
 
-## Active architecture
+> **Superseded on 2026-12-16.** This directory, scripts and probe records are retained as historical technical evidence only. The owner-approved ChatGPT integration decision excludes Anonymous/guest endpoints as an active DSH solution. The active DSH build must not apply `apply-chatgpt-anon.py`, copy these modules into the pinned DSH source, register the provider or UI, patch runtime compaction/session handling, run its tests as active-provider validation, or execute its live probes.
 
-ChatGPT Anonymous is integrated into the ordinary DSH chat through a local OpenAI-compatible loopback provider. The upstream transport is the direct Anonymous HTTP client in `chatgpt_anon_client.dart`.
+## Historical experimental architecture (not active)
+
+The earlier prototype was integrated into ordinary DSH chat through a local OpenAI-compatible loopback provider. That integration is no longer part of the active DSH build and is not evidence of a working ChatGPT consumer-account route.
 
 **WebView is not used.** The experimental guest WebView transport, page driver, Android plugin, and related runtime/UI wiring have been removed from the source overlay and installer. The installer also removes stale generated WebView files and registrations from an existing pinned DSH source tree.
 
@@ -46,9 +48,9 @@ No automatic retries are made for generation. HTTP 403 and 429 remain distinct a
 - `dsh_session_header.mjs`: forwards DSH's durable session ID to the local Anonymous route.
 - `../scripts/apply-chatgpt-anon.py`: idempotently installs the direct client and bridge into the pinned DSH tree and removes stale experimental WebView artifacts.
 
-## Validation policy
+## Historical validation policy
 
-Mock tests validate DSH's local bridge only; they do not prove live upstream generation. A working integration requires a real ChatGPT response through the ordinary DSH composer, plus streaming, cancellation and session continuity checks. CI results must be tied to the exact source SHA. APK packaging is deferred until the Anonymous-only source and tests pass.
+All test counts, endpoint responses and workflow links below are historical research evidence. They do not establish an active DSH provider, consumer-account entitlement, or real ChatGPT generation. The current build workflow deliberately excludes this directory and its installer. Do not run live probes or revive this route without a new explicit owner decision that supersedes the 2026-12-16 integration decision.
 
 ## New direct Anonymous endpoint candidate — research only
 
