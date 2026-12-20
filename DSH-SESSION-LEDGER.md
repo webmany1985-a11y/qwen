@@ -5716,3 +5716,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | APK evidence Run #26 (`telefon-kanal`, `50616690504`, job `156185034841`) still reports step 7 targeted decompilation IN_PROGRESS; steps 1–6 SUCCESS, 8–10 pending, no artifact. Attempting active-job log retrieval returned Azure BlobNotFound 404 at 11:08:26Z. This is log availability during execution, not a workflow failure. Do not retry the same log endpoint until the job advances/terminates; continue using the job-steps endpoint. |
 | Runtime #1566 is terminal SUCCESS (47 successful, 22 skipped, 0 failed at workflow level), but that overall conclusion must be reported alongside the eight test-level failures in continue-on-error step 27. It is runtime-only: no APK package/sign/publish or phone verification; no live ChatGPT requests. |
 | Next: inspect the pinned upstream test/source at `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` and the patch that defines login-attempt lifetime. Then decide whether to update stale regression fixtures or fix a real behavior defect; do not revive SIWC or alter cancellation semantics without source-level evidence. Continue polling APK evidence Run #26 via steps. |
+
+
+| 2026-12-20 — Evidence job detail endpoint unavailable through GitHub connector |
+|---|
+| Attempted read-only GET `/repos/webmany1985-a11y/telefon-kanal/actions/jobs/156185034841` to obtain per-step start timestamps/runner details while Run #26 step 7 remains active. GitHub connector rejected this URL with HTTP 400 `INVALID_ARGUMENT`: endpoint not in its allowlist. No repository or workflow state changed. Do not retry this endpoint; continue with supported run/jobs/steps/artifact surfaces. |
