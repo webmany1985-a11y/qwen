@@ -1857,3 +1857,12 @@ No /backend-api/wham/usage or /backend-api/usage string was found in the 119-mod
 - The actual request lambda `ey`, HTTP interceptor `osb0`, and named native-login client registration `n10` remain missing and are included in Run #29. This is why exact headers/body and server acceptance are still open.
 - Separate flow warning: `rj60` also triggers `SocialTokenExchange`, but then `vdp0` proceeds through `oauth/token` with `rg8.TokenExchange`. Do not conflate that path with the `un8` native-authorize path.
 - A guessed patch path `dsh-go-russian/patches/0123-chatgpt-dpop-keystore.patch` returned GitHub 404; fetching a directory path via `fetch_file` returned UNKNOWN. No source was assumed from either failed lookup; continue with exact known patch paths/artifacts.
+
+
+## 2026-12-20T19:28:00Z — Device-key challenge signing bridge primitive implemented; CI pending
+
+Run28 official source confirms lookup_key_authentication / DEVICE_KEY: a 43-character canonical base64url challenge decodes to 32 bytes; the per-account AndroidKeyStore P-256 key signs those bytes with SHA256withECDSA; DER is converted to 64-byte JOSE R||S and base64url-encoded without padding. oy2.c returns the public JWK plus signature (fxk0), and axk0 carries the lookup-key-authentication request. This is distinct from DPoP compact JWT.
+
+Patch0126 adds native DEVICE_KEY_PROOF=8, strict Kotlin challenge/signature encoding helpers, and Node dpop.signDeviceChallenge. It reuses the per-account AndroidKeyStore key and never exports private material. Run #1606 has successfully applied 126 patches; Kotlin compilation and tests are pending. The Node/Kotlin tests cover wire contract, canonical challenge and signature width, but not AndroidKeyStore hardware.
+
+Still open: exact axk0 serializer fields (ywk0/zwk0), provider wiring to the new operation, native authorize request headers/body, DSH package/app_hash acceptance, real login/token exchange, Free entitlement, catalog/generation/streaming/cancel/quota, and device validation. Run #29 is currently decompiling daz,xwk0,wwk0,uwk0,ey,osb0,n10 plus quota/model/conversation classes; wait for its artifact before choosing the next targets.
