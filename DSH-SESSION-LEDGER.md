@@ -5421,3 +5421,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — First-party authorize callgraph confirms DPoP signer handoff |
 |---|
 | Directly inspected `gcp0.a` from the verified Run-31 source. It passes `oy2` (account DPoP signer) into the request coroutine `ey` together with the route builder and PKCE state, confirming the native first-party authorize pipeline is DPoP-aware. Exact per-request method/URL/header values remain in `ey` and are included in Run-32 targets. This supports a generic DPoP proof builder but does not yet prove exact claims/headers at each endpoint. Checkpoint updated in commit `6463af9776c264d72c02bf32bd707b00da9d260c`. |
+
+
+| 2026-12-20 — Local DPoP proof codec validation completed |
+|---|
+| Reproduced the committed `ChatGptDpopProof.kt` logic in an isolated Kotlin compile with a stub `ChatGptDpopKeyStore`; `kotlinc` syntax/type compilation passed. Local codec smoke passed for compact header/payload, escaped jti, optional SHA-256 ath and three-segment output. Negative checks passed for non-HTTPS, query, fragment, lowercase method, malformed P-256 JWK and non-64-byte JOSE signature. This is only an isolated pure-Kotlin codec check; it does not exercise AndroidKeyStore or replace Android Gradle CI. CI run `50613034698` remains IN_PROGRESS at Kotlin compile; targeted Gradle test not yet run. |
