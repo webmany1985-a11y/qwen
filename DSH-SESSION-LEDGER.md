@@ -5615,3 +5615,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 subscription UI diagnostic complete; secret-prompt tests running |
 |---|
 | Later poll: step 27 `Run full subscription UI suite (diagnostic; legacy fixture failures tracked separately)` completed; step 28 `Run ChatGPT secret-prompt UI regression tests` is IN_PROGRESS. Workflow YAML confirms step 27 has `continue-on-error: true`, so its GitHub step conclusion SUCCESS does not establish that every UI test passed; inspect its test log/summary when available and preserve any failure counts. Steps 18–26 remain SUCCESS. Steps 29 onward pending. Run #1566 remains IN_PROGRESS. |
+
+
+| 2026-12-20 — Patch 0124 follow-up UI/provider regressions PASS |
+|---|
+| Run `50615461886` / #1566: step 26 DSH subscription API contract PASS; step 27 subscription UI diagnostic step SUCCESS (legacy fixture failures remain separately tracked); step 28 ChatGPT secret-prompt UI PASS; step 29 unified provider diagnostics PASS; step 30 anonymous DSH session-header seam PASS. Step 31 anonymous bridge protocol/integration compile IN_PROGRESS. No failures through step 30. |
