@@ -5969,3 +5969,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | Run #1601 50671731285 / job 156357092556 / source a576901c247d063faa34a83b1193931da19bf001 passed patch application, resource validation, Flutter setup/dependencies, Noto font preparation, Russian L10n, Gradle setup and mirror configuration. Android Kotlin compile step 18 remains IN_PROGRESS. |
 | One active job-log retrieval at 2026-12-20T19:52:54.0261310Z failed with Azure BlobNotFound HTTP 404, RequestId 735aa31b-401e-001b-10bb-90cc6c000000. Do not retry the same active log endpoint unchanged; poll job-step status until step 18 advances or the job terminates. The explicit Plugin Portal mirror correction is not yet validated. |
 | Updated active task commit 259fdb5d60194fa58982cd66264c8f95fe405faf; progress commit c71cfbe36498e49ee844b598595aac74d0c32ec6; gap matrix commit 7e935d4979bd2d01b702e61fb6da7fd330d1d7a9; checkpoint commit bf92403d49fb9655eef086a1c6ca880112510653; session log commit 82f5c8e4ff8fb9c3bf70b7af506d55e7b811ccf0. |
+
+
+| 2026-12-20T20:14Z — Verified anonymous live-probe gates are disabled |
+|---|
+| Read .github/workflows/dsh-go-russian-apply.yml around steps 796–844. Anonymous bridge protocol/unit tests and Dart analysis run as regression checks. Four live anonymous probes are individually gated by explicit commit-message markers: [chatgpt-anon-live-probe], [chatgpt-anon-generation-probe], [chatgpt-anon-sentinel-probe], [chatgpt-anon-mweb-probe]. Current Run #1601 commit message contains none, so the live anonymous probes are skipped. This does not select Anonymous as a provider; active route remains official ChatGPT consumer integration. Details in session log commit 6384f9ead6f7e1b114675f362b4bfda5bd796a43. |
