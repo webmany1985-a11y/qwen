@@ -115,3 +115,14 @@ Continue DSH from this checkpoint. First verify the current DSH branch HEAD, Run
 ## 2026-12-20T20:15:52.369Z — Native authorize endpoint caller trace
 
 The call path is now directly confirmed: `com.openai.feature.onboarding.impl.next.repository.a.d(String)` first calls `i(rg8.SocialTokenExchange)`, then creates `un8` with that result. `un8` is POST `api/accounts/authorize/native`. The common `a.a` path acquires the login signing-key lease for `un8`; `kcp0` invokes `gcp0.a`, and `gcp0` constructs the URL from `wn8.i()`. The `gcp0` default path remains `api/first_party_authorize/next`. The actual request lambda `ey`, HTTP interceptor `osb0` and native-login client registration `n10` are included in Run #29. Do not conflate the separate `rj60` SocialTokenExchange → `oauth/token` flow with this `un8` native-authorize path.
+
+
+## Addendum 2026-12-20T19:28:00Z — Run #1602 and patch #0126
+
+Run #1602 (50672694514, source bf006fee...) is now terminal SUCCESS. It passed 125-patch application plus the negative Anonymous-exclusion gate, Kotlin compile, DPoP JVM tests, Node22/24 OAuth/SIWC, subscription API/UI diagnostic, localization, model-switching/provider-capability checks, ARM64 runtime build and offline host auth smoke. Runtime-only: no APK packaging or device install; no live OpenAI/Anthropic request.
+
+Run28 artifact 17384379181 SHA-256 89220aaabd06406b7b5e6099a6425415adfee2afc81e573ebeb4c51b9a58e527: ZIP integrity passed; 106/106 source hashes verified; 78 target classes; 227 redacted files; 6/6 redaction tests; zero secret scan hits; callgraph 306,823 nodes, 1,075,859 edges, 6,414 target edges.
+
+Patch0126 (current patch blob SHA 75376d0ce54f244728c8a26eb6d1cff7dc3f6477) adds DEVICE_KEY_PROOF=8, canonical 32-byte base64url challenge decode, P-256 JOSE signature encoding and Node dpop.signDeviceChallenge. It reuses AndroidKeyStore and returns JWK+signature only. Run #1606 (50674813706, source 4f7c8680...) has applied all 126 patches and passed the SIWC guard; Kotlin compile step18 is in progress. Runs #1603–1605 were skipped because the marker was absent; the corrected [runtime-only] marker now triggers #1606.
+
+Run #29 official APK audit (50673756148 / job156363491176) remains at 21-class decompilation step7. Next: finish #1606; consume Run29 artifact; target axk0 serializer (ywk0/zwk0) if still absent; wire the provider only after exact request DTO mapping. No live login or physical-device action has occurred.
