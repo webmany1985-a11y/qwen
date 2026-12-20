@@ -5541,3 +5541,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Retry-classifier run 1566 applies all 124 patches |
 |---|
 | New run `50615461886` / #1566 on retry-classifier commit `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`: step 5 all 124 patches SUCCESS; SIWC guard and ARB/XML validation SUCCESS; Flutter setup IN_PROGRESS. No failures at last poll. Kotlin compile will exercise the new 429 retry classification. |
+
+
+| 2026-12-20 — Local P-256 self-check positive/negative smoke PASS |
+|---|
+| Reproduced the new `ChatGptDpopKeyStore.selfCheck` algorithm with software P-256 keypairs: matching private/public pair passed SHA256withECDSA sign/verify; mismatched pair correctly threw `IllegalStateException`. Result PASS. This verifies the pure JCA self-check logic, not AndroidKeyStore provider behavior. Run #1566 Gradle compile/tests remain pending. |
