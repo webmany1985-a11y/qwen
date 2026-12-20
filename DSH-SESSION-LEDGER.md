@@ -5481,3 +5481,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Integrated source artifact uploaded successfully |
 |---|
 | Run `50613034698`: step 42 Upload integrated source tree PASS. Step 43 Cache verified runtime downloads IN_PROGRESS; arm64 runtime build and host auth smoke pending. This is still runtime-only; APK packaging/signing/upload/device checks remain skipped. |
+
+
+| 2026-12-20 — Integrated source artifact metadata recorded |
+|---|
+| Run `50613034698` uploaded artifact `dsh-go-russian-upstream-integrated`, artifact ID `17360874014`, size 672,720,483 bytes, digest `sha256:e92a567e3c4b92c249706c6750f8d70e0e60bb668cf5d491d2c0967b48a8c20e`, source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`. Artifact exists and is not expired. It was not downloaded due to 672 MB size; patch application and Kotlin compilation already validate the new source inclusion. Runtime build step 44 remains IN_PROGRESS. |
