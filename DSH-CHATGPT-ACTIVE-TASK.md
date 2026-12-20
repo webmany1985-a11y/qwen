@@ -1992,3 +1992,10 @@ The owner-approved primary route remains the official ChatGPT Android applicatio
 4. Keep APK package/sign/publish, physical-device installation, account login, live OpenAI authorize/generation and phone settings out of scope until the owner explicitly directs those actions.
 
 The append-only session ledger and dated continuation checkpoint contain the detailed run IDs, commit SHAs, errors and verification evidence. Always verify branch HEAD and the latest ledger entry before continuing.
+
+
+## 2026-12-20 status correction after run #1573 completion
+
+- Run #1573 is terminal SUCCESS, not still running. Steps 18–48 passed, including ARM64 runtime build and real-runtime auth bridge smoke. UI diagnostic produced 35 passed / 7 failed; the retry-after-Host-failure assertion is fixed by patch 0099. Seven legacy/inactive route UI tests remain failed and the diagnostic is continue-on-error. Steps 49–61 were skipped; no APK.
+- Current branch has 124 active patches, with the retry test-title rename merged into patch 0099 and patch 0125 removed. Run #1591 on SHA `56825195373c54add1ddcaae555b9e9f27ba12bd` is the authoritative current-patch validation: patch apply/resource/Flutter/L10n/Gradle setup passed; Kotlin compile step 18 is still IN_PROGRESS. Run #1588 is an older 125-patch snapshot and is not authoritative.
+- Official APK evidence Run #26 remains IN_PROGRESS at step 7, decompiling the remaining auth/quota/identity classes. No artifact yet. Keep polling it; do not implement the consumer adapter before evidence closure.
