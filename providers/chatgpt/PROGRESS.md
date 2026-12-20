@@ -2444,3 +2444,8 @@ Workflow `bf006fee9c43af819ef7a8299bf301f926885fbb` no longer invokes the histor
 ## 2026-12-20 — Run #1600 latest step status
 
 Run 50671598249 / job 156356676315: Node 22/24 regressions, DPoP, exact model metadata, subscription API contract, retained-browser, secret-prompt and unified diagnostics — SUCCESS. Step 27 full subscription UI now has SUCCESS conclusion, but is continue-on-error; test-level summary remains unverified. Step 31 anonymous session-header seam tests IN_PROGRESS; live anonymous probes are gated off. Runtime build/smoke pending, no APK/device test.
+
+
+## 2026-12-20T20:00:01.208Z — Corrected and pre-correction CI status
+
+Run #1602 `50672694514` on corrected workflow commit `bf006fee9c43af819ef7a8299bf301f926885fbb`: all 125 patches and the negative Anonymous-exclusion gate PASS; SIWC transformed guard PASS; Kotlin compilation step 18 IN_PROGRESS. No Anonymous tests/probes are in this run; runtime-only, no APK. Old Run #1601 has Kotlin compile PASS and DPoP JVM tests IN_PROGRESS but still uses the old Anonymous-integrating workflow. Old Run #1600 has Anonymous offline tests PASS, live probes SKIPPED, and has reached integrated source-tree upload; do not use either old run as clean active-build proof. Official APK Run #28 remains on step 7 decompilation. No live ChatGPT inference or device proof.
