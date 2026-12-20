@@ -120,3 +120,8 @@ The separate owner-directed product-delivery track is recorded in the ledger: re
 ## Run #1601 poll update
 
 Run #1601 50671731285 / job 156357092556 passed all steps through Gradle mirror configuration; Kotlin compile step 18 remains IN_PROGRESS. Active job log retrieval at 2026-12-20T19:52:54Z returned Azure BlobNotFound 404, RequestId 735aa31b-401e-001b-10bb-90cc6c000000. Do not retry the same log endpoint until the step advances or job terminates. The explicit Plugin Portal correction is not yet verified.
+
+
+## Current repository pointer at this checkpoint update
+
+At the time of this update, qwen branch dsh-go-russian-integration HEAD was c2e13a1960e6b56e49be184a83723f87b9587228 (documentation-only ledger append after the source/CI commits). The source validation target for Run #1601 remains a576901c247d063faa34a83b1193931da19bf001. Latest known statuses: Run #1601 50671731285 Kotlin compile step 18 IN_PROGRESS; Run #28 50667613971 targeted decompilation step 7 IN_PROGRESS. No final artifacts for either run yet.
