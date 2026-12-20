@@ -3,7 +3,7 @@
 ## Repository baseline
 - Main repository: `webmany1985-a11y/qwen`
 - Working branch: `dsh-go-russian-integration`
-- Confirmed branch HEAD at latest read: `32f4c6c49859d66bc42a81fc7902cf2dd784fddc`.
+- Confirmed branch HEAD at latest read: `57c5d2b8d11a1dd08a9a7fa17b5e8062b9917a00`.
 - Code/workflow history: `c3301a0` (patch 0122 test-hunk correction) → `5dec896` (patch 0123) → `6d179e2` (workflow count/test update) → `f512266` (README update); later docs-only commits include checkpoint and ledger updates.
 - Active patch series: 123 patches, 0001–0123. Patch 0123 adds `ChatGptDpopProof.kt` and `ChatGptDpopProofTest.kt`; no direct changes were made to the pinned upstream repository.
 
