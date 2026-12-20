@@ -6020,3 +6020,7 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20T19:56Z — Run #1600 Node 24 and subscription API PASS |
 |---|
 | Run 50671598249 / job 156356676315: step24 Node24.22.1 setup SUCCESS; step25 OAuth/SIWC regression suite on Node24 SUCCESS; step26 DSH subscription API contract tests SUCCESS. Step27 full subscription UI suite IN_PROGRESS (diagnostic; legacy fixture failures tracked separately). Steps28–35 pending. Anonymous live probes remain gated off by absent commit markers. Both Node22 and Node24 consumer-store tests have passed in #1600. No hardware AndroidKeyStore/device result. See session log. |
+
+| 2026-12-20T19:57Z — Run #1600 UI and offline seam regressions PASS |
+|---|
+| Run 50671598249: steps27–31 all SUCCESS (subscription UI diagnostic, retained browser attempt after Host failure, ChatGPT secret-prompt UI, unified provider diagnostics, anonymous DSH session-header seam). Step32 anonymous bridge protocol/integration compile IN_PROGRESS; step33 analysis pending. Steps34–37 are live probes gated off by absent commit markers; no live OpenAI requests. Anonymous adapter remains unregistered and inactive. Steps38–49 pending. See session log. |
