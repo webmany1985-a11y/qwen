@@ -5610,3 +5610,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Second ledger append conflict resolved |
 |---|
 | First attempt to append patch 0124 DPoP Gradle PASS returned HTTP 409 because the ledger blob changed between fetch and update (`expected c4b2782997f5a5c597aeb22ce42836e6f94daaae`). Re-fetched latest blob `53efc27dc86d74472ab25c72ed70762ad2cf7fac` and successfully appended in commit `30117b3bd35ac3a587b042e495d7220ddce20bb7`. No content overwritten; append-only history retained. |
+
+
+| 2026-12-20 — Run #1566 subscription UI diagnostic complete; secret-prompt tests running |
+|---|
+| Later poll: step 27 `Run full subscription UI suite (diagnostic; legacy fixture failures tracked separately)` completed; step 28 `Run ChatGPT secret-prompt UI regression tests` is IN_PROGRESS. Workflow YAML confirms step 27 has `continue-on-error: true`, so its GitHub step conclusion SUCCESS does not establish that every UI test passed; inspect its test log/summary when available and preserve any failure counts. Steps 18–26 remain SUCCESS. Steps 29 onward pending. Run #1566 remains IN_PROGRESS. |
