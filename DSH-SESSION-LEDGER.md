@@ -5536,3 +5536,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 |---|
 | Run `50615248596` / #1565 / job `156180457525`: all 124 patches applied SUCCESS, but step 18 Kotlin compile failed before project source compilation while resolving Flutter included-build plugin `org.gradle.kotlin.kotlin-dsl:6.4.2`. Exact log: Maven Central `HTTP/1.1 429 Too Many Requests` for plugin marker; Google Storage and Aliyun mirrors returned `Resource missing`; Gradle then reported plugin not found. The existing retry classifier only matched HTTP 5xx/timeouts/DNS and therefore mislabeled this 429 as `ANDROID_KOTLIN_COMPILE_NON_NETWORK_FAILURE`; this was a workflow retry-classification gap, not evidence of Kotlin source error. |
 | Updated workflow commit `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00` to classify `HTTP/1.1 429`, `Received status code 429`, `Too Many Requests`, and `Could not GET ...429` as retryable network failures. Existing bounded policy retries up to 3 attempts with 30s/60s backoff. Workflow file read-back confirmed the regex. `fetch_commit_workflow_runs` returned empty immediately after commit; poll for trigger/run creation. |
+
+
+| 2026-12-20 — Retry-classifier run 1566 applies all 124 patches |
+|---|
+| New run `50615461886` / #1566 on retry-classifier commit `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`: step 5 all 124 patches SUCCESS; SIWC guard and ARB/XML validation SUCCESS; Flutter setup IN_PROGRESS. No failures at last poll. Kotlin compile will exercise the new 429 retry classification. |
