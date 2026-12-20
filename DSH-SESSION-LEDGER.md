@@ -5466,3 +5466,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Static bridge analysis PASS; live probes correctly skipped |
 |---|
 | Run `50613034698`: step 32 ChatGPT anonymous bridge source/test analysis PASS. Steps 33–36 (anonymous catalogue, generation, Sentinel, MWeb probes) were SKIPPED because no explicit probe marker was used; no live OpenAI requests occurred. Step 37 Qwen Account OAuth/proxy/AuthBridge tests SKIPPED because the Qwen provider integration was not enabled in this run. Step 38 Russian localization regression is IN_PROGRESS; same-session switching and provider capability tests pending. |
+
+
+| 2026-12-20 — Russian localization regression PASS on patch 0123 tree |
+|---|
+| Run `50613034698`: step 38 Russian localization regression PASS; step 39 cross-provider same-session model switching IN_PROGRESS; steps 40–41 DSH provider capability and Qwen subscription model tests pending. No new failure observed. |
