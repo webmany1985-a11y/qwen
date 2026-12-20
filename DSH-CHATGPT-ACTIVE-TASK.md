@@ -2194,3 +2194,8 @@ Run #1600 50671598249 / job 156356676315: Node 22 and Node 24 regression suites,
 - Official APK Run #29 `50673756148`, source `256d341dbaf43b16b1418a28fd60f9b38afd9a3e`, job `156363491176`: checkout, base APK verification, package/signing metadata setup, Java 17 and pinned JADX 1.5.7 setup SUCCESS; 21-class single-class decompilation step 7 IN_PROGRESS.
 - Failed log retrieval: after #1602 advanced from step 6 to step 18, a second `fetch_workflow_job_logs` attempt still returned Azure `BlobNotFound` HTTP 404. The tool result did not expose a request ID for this second attempt. Do not retry the same log endpoint while step 18 remains unchanged; continue using job-step polling and retry only after progress/termination.
 - The 2026-12-20 root cause of the general chat freeze remains UNKNOWN. Run #1602 is build/test validation only; no physical-device reproduction, consumer-account login or real ChatGPT generation has occurred.
+
+
+## 2026-12-20T20:12:12.396Z — Continuation checkpoint published
+
+Self-contained checkpoint: `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AUDIT.md`, created in commit `9f8f7a7633b96855ade33e290d5e6acecbbd9f5b`. It records the current repo refs, patch/source state, Anonymous workflow correction, Run #1600–1602 status, verified Run #28 artifact and native auth findings, Run #29 target list, remaining unknowns, failed log retrievals and the exact first message for a new continuation. Read this checkpoint before repeating any research.
