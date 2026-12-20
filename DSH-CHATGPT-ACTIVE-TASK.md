@@ -2066,3 +2066,8 @@ Run `50670026885` / job `156351733661` / source SHA `28f3fe65c5b98319e392ec43010
 ## Run #1598 DPoP and metadata regression progression — 2026-12-20 19:42Z
 
 Run `50670026885` / job `156351733661` / source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: step 18 Kotlin compile SUCCESS; step 19 DPoP key/proof JVM unit tests SUCCESS; step 20 Antigravity metadata contract SUCCESS; step 21 Node 22 setup IN_PROGRESS. DPoP tests cover pure-JVM JCA/JOSE behavior, not hardware AndroidKeyStore or patch 0125 vault. See latest append-only session log for exact scope.
+
+
+### DSH Host integration seam discovered — 2026-12-20
+
+Pinned upstream confirms two separate extension points: custom authorization flows through `ctx.authorization.registerFlow`, and direct provider adapters through `ctx.llm.registerAdapter([providerId], adapter extends LlmAdapter)`. The generic DSH stream event contract is known. Current `AuthBridge` route management assumes `llm-pi-ai` settings and credential grants, so a direct consumer adapter needs explicit direct-adapter handling and a distinct client `Subscription` enum/UI route. A candidate wire ID is `openai-chatgpt-consumer`; this is not yet committed. Keep tokens only in the native vault, not the default YAML credentials file. The synthetic authorization fixture proves only the Host seam, not the OpenAI login protocol. See design section 24 and the updated gap matrix.
