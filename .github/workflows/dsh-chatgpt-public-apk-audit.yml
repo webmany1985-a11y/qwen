@@ -1,11 +1,6 @@
 name: DSH ChatGPT APK audit (migrated from telefon-kanal)
 
 on:
-  push:
-    branches: [dsh-go-russian-integration]
-    paths:
-      - '.github/workflows/dsh-chatgpt-public-apk-audit.yml'
-      - '.github/scripts/chatgpt_apk_*.py'
   workflow_dispatch:
     inputs:
       profile:

@@ -2,27 +2,38 @@
 
 Date: 2026-12-20
 
-Source repository: webmany1985-a11y/telefon-kanal
-Source commit: 256d341dbaf43b16b1418a28fd60f9b38afd9a3e
-Target repository: webmany1985-a11y/qwen
-Target working branch: dsh-migrate-telefon-kanal-actions-v2
+Source repository: webmany1985-a11y/telefon-kanal (private)
+Target repository: webmany1985-a11y/qwen (public)
+Target working branch: dsh-private-apk-source-bridge
 
 ## Preserved source inventory
 
-36 workflow YAML files and five helper scripts were copied byte-for-byte into docs/migrations/. Source blob SHAs are retained. The source repository remains unchanged.
+36 ChatGPT/OAuth/APK workflow definitions and five helper scripts were copied byte-for-byte into docs/migrations/. Source blob SHAs are retained. The source repository and its historical runs remain unchanged.
 
 ## Runtime migration
 
-A consolidated, manual-only workflow is added at .github/workflows/dsh-chatgpt-public-apk-audit.yml. It downloads the pinned public ChatGPT XAPK, verifies its SHA-256, package/version/versionCode and signing certificate on every split, publishes only the verified base APK as a same-run artifact, and runs identity/assets/targeted/full audit profiles in qwen.
+The consolidated workflow is .github/workflows/dsh-chatgpt-public-apk-audit.yml. It runs only in qwen and supports identity, assets, targeted and full profiles.
 
-No files from the private fajly mailbox, private APK dumps, device screenshots, logs or personal exports are copied to the public repository. Historical internal-vs-public comparison jobs are retained only as archived definitions; they cannot be run against private internal inputs in public qwen.
+The GitHub-hosted runners returned HTTP 403 for APKPure and APKCombo pages. APKFab returned an HTML page rather than an XAPK. Those acquisition attempts are recorded in the workflow history and are not used.
 
-## Historical runs
+A successful public APK acquisition already exists in telefon-kanal run 49888299556 (artifact 17041219962). The official ChatGPT 1.2026.342 package was independently verified in targeted analysis run 50673756148. Its assembled base APK SHA-256 is:
+`99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
 
-GitHub does not support transferring historical Actions run IDs, logs, artifacts or billing records between repositories. Existing runs remain in telefon-kanal. Future migrated runs must execute in qwen.
+To avoid mirror blocks and avoid copying private mailbox content into qwen, the qwen workflow checks out only six pinned base-APK part files from the private source repository at commit 256d341dbaf43b16b1418a28fd60f9b38afd9a3e. It does not check out any other fajly files, split APKs, screenshots, device logs, exports or personal data. It assembles the base APK, verifies the pinned SHA-256, package, version/versionCode and signing certificate, then uploads only that verified base APK and metadata as a same-run artifact for analysis.
 
-## Activation and remaining work
+## Required one-time GitHub secret
 
-The new workflow has a narrow push trigger for changes to its own workflow or the five helper scripts on dsh-go-russian-integration, plus workflow_dispatch. GitHub workflow_dispatch requires the workflow to be present on the default branch before it can be dispatched; the narrow push trigger allows an initial validation run when merged into the working branch. The working branch remains separate until review.
+Because telefon-kanal is private and qwen is public, GitHub's qwen GITHUB_TOKEN cannot read it. Create a fine-grained GitHub token restricted to repository webmany1985-a11y/telefon-kanal with **Contents: Read-only**, then add it to qwen as repository Actions secret:
+`TELEFON_KANAL_READ_TOKEN`.
 
-Before first full profile run, verify the pinned external XAPK is still downloadable and matches the expected SHA-256 and signing certificate. A mismatch must fail closed; do not silently accept a changed package.
+Do not paste the token into chat or commit it. The workflow uses it only for the sparse checkout of the six pinned APK part files.
+
+## Historical runs and shutdown
+
+GitHub does not support transferring historical Actions run IDs, logs, artifacts or billing records between repositories. Existing runs remain in telefon-kanal. The latest source audit run 50673756148 completed successfully; there are no queued or in-progress runs in telefon-kanal at the time of this migration checkpoint.
+
+The old repository's workflows have not been disabled because the available GitHub connection does not expose a workflow-disable action. Do not delete the source repository or its workflows; keep it as a historical archive. Future DSH APK analysis is intended to run in qwen after the secret is configured and the workflow is enabled on the default branch.
+
+## Activation
+
+The workflow is manual-only. It must be present on qwen's default branch for workflow_dispatch to be available. The working-branch changes are kept separate from main; after the required secret is configured, merge the small workflow integration into main and dispatch the desired profile.
