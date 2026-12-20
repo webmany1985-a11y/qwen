@@ -5635,3 +5635,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 anonymous bridge protocol tests PASS; source analysis started |
 |---|
 | Step 31 `Run ChatGPT anonymous bridge protocol and integration compile tests` is SUCCESS. Step 32 `Analyze ChatGPT anonymous bridge source and tests` is IN_PROGRESS. Steps 33–36 are conditional live probes and are not enabled by this run's commit markers; do not treat them as executed or as the approved consumer route. Steps 28–31 all SUCCESS; step 27 remains diagnostic/continue-on-error. Run #1566 remains IN_PROGRESS. |
+
+
+| 2026-12-20 — Patch 0124 bridge analysis PASS; live probes skipped |
+|---|
+| Run `50615461886`: step 32 ChatGPT anonymous bridge source/test analysis PASS. Steps 33–36 anonymous catalogue/generation/Sentinel/MWeb live probes SKIPPED because no explicit probe marker; step 37 Qwen Account OAuth/proxy/AuthBridge tests SKIPPED because Qwen provider is not enabled. Step 38 Russian localization regression IN_PROGRESS. No live OpenAI requests occurred. |
