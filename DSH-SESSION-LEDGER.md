@@ -5660,3 +5660,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 model-switch and provider capability contracts PASS |
 |---|
 | Step 39 cross-provider same-session model-switch regression: SUCCESS. Step 40 DSH client provider capability contract regression: SUCCESS. Step 41 Qwen subscription Flutter model test: SKIPPED (Qwen subscription mode not enabled). Step 42 upload integrated source tree: IN_PROGRESS; steps 43–61 pending. This extends the successful core regression group; runtime build and host auth smoke have not yet started. Run #1566 remains IN_PROGRESS. |
+
+
+| 2026-12-20 — Run #1566 integrated source artifact uploaded |
+|---|
+| Step 42 `Upload integrated source tree` completed SUCCESS. Artifact ID `17362376263`, name `dsh-go-russian-upstream-integrated`, size `672,726,483` bytes, digest `sha256:1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`, not expired at read time. Step 43 cache verified runtime downloads is IN_PROGRESS; step 44 arm64 Android runtime build and later host smoke remain pending. Artifact not downloaded because of its 672 MB size; metadata/digest recorded from GitHub artifact API. |
