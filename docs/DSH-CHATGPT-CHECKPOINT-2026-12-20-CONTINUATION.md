@@ -294,3 +294,8 @@ Step 44 ARM64 Android runtime build: SUCCESS. Step 45 Android/runtime upgrade-pa
 - Workflow commit `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18` added a dedicated gating step 28: `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart` (5-minute timeout).
 - Run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: all 124 patches applied; resources, Flutter setup/deps, fonts, Russian L10n, Gradle and mirror setup passed; Kotlin compile step 18 IN_PROGRESS. This is the authoritative run for the focused regression.
 - Run #1591 `50618636278` is the same 124-patch source without the focused step; compile passed and DPoP tests were in progress. #1588 `50618488990` is older 125-patch snapshot with redundant patch 0125; not authoritative.
+
+
+## Run #1592 active DPoP-test log snapshot — 2026-12-20
+
+A log retrieval returned a stale 33,033-line snapshot ending at 11:33:22.7747129Z during Android manifest merge for the DPoP Gradle test build. Step API still reports step19 IN_PROGRESS; no test result/error is visible. This is stale output, not a test failure. Do not retry until step19 advances or the job terminates.
