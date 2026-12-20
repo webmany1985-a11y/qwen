@@ -2419,3 +2419,8 @@ Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds co
 - Публичные метаданные подтверждают, что marker и реализация Gradle Kotlin DSL 6.4.2 опубликованы в Gradle Plugins repository.
 - **Выполнено, CI ожидается:** workflow дополнен явным Maven URL https://plugins.gradle.org/m2, Aliyun public и repo1.maven.org в pluginManagement/buildscript/Flutter settings. Readback прошёл. Commit a576901c247d063faa34a83b1193931da19bf001, workflow blob f44b210258317561efe8b82b20b7acd5d1fd2a26.
 - Run #1601 50671731285 проверяет исправление; на последнем опросе job 156357092556 находился на checkout step 3. Kotlin compile, Node 22/24 и runtime tests ещё не подтверждены.
+
+
+## 2026-12-20 — Run #1601 current state
+
+Run #1601 50671731285 / job 156357092556 прошёл все шаги до mirror configuration; Kotlin compile step 18 всё ещё IN_PROGRESS. Попытка получить активный job log в 19:52:54Z вернула Azure BlobNotFound 404, RequestId 735aa31b-401e-001b-10bb-90cc6c000000. Не повторять тот же log-запрос, пока шаг не продвинется или job не завершится. Явное добавление Gradle Plugin Portal пока не подтверждено компиляцией.
