@@ -98,3 +98,10 @@
 - Patches 0122–0124 were read back. There is already a Kotlin DPoP proof helper `ChatGptDpopProof` (patch 0123) in addition to AndroidKeyStore P-256 primitives (0122) and keypair self-check (0124). The earlier phrase “No DPoP JWT request builder” is too broad and is corrected here.
 - The remaining gap is production wiring: no verified consumer-auth callsite supplies the native flow's method, normalized target URI, clock-adjusted `iat`, unique `jti`, and endpoint-specific optional `ath`, nor attaches the generated compact proof to the first-party authorize/refresh requests. The native auth state machine, secure token bridge/vault, model catalogue and conversation transport are still not complete.
 - Read-only review found no newly confirmed defect in these patch sources. Unit tests are pending in run #1566; JVM software-key checks do not prove AndroidKeyStore device behavior.
+
+
+## Run #1566 latest regression status — 2026-12-20
+
+- Later poll confirms steps 18–26 SUCCESS: Android Kotlin compile, DPoP keystore and proof-builder unit tests, Antigravity metadata contract, Node 22 OAuth/SIWC tests, Node 24 runtime parity tests, and DSH subscription API contract.
+- Step 27 full subscription UI diagnostic is now IN_PROGRESS. Steps 28–40 are pending at this poll; run #1566 remains IN_PROGRESS with no terminal conclusion.
+- No APK build/signing/publication or device tests occur under this `[runtime-only]` run.
