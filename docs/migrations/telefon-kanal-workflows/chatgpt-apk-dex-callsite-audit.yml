@@ -1,0 +1,143 @@
+name: ChatGPT APK DEX call-site audit (read-only)
+
+concurrency:
+  group: chatgpt-apk-request-helper-audit-main
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-dex-callsite-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dex_xrefs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/dex-callsite
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/dex-callsite/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+          unzip -Z1 audit/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/dex-callsite/dex-files.txt
+          test "$(wc -l < audit/dex-callsite/dex-files.txt)" -eq 11
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned Androguard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check androguard==4.1.3
+          python -c 'import androguard; print("androguard", androguard.__version__)'
+
+      - name: Resolve DEX call sites for vav.e and vav.b
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from androguard.misc import AnalyzeAPK
+          from pathlib import Path
+
+          out = Path("audit/dex-callsite/vav-callers.txt")
+          apk, dexes, analysis = AnalyzeAPK("audit/base.apk")
+          with out.open("w", encoding="utf-8") as f:
+              f.write(f"DEX_COUNT={len(dexes)}\n")
+              targets = [
+                  ("Ldefpackage/vav;", "e"),
+                  ("Ldefpackage/vav;", "b"),
+              ]
+              internal = list(analysis.get_internal_methods())
+              for class_name, method_name in targets:
+                  matches = [
+                      ma for ma in internal
+                      if ma.get_method().get_class_name() == class_name
+                      and ma.get_method().get_name() == method_name
+                  ]
+                  f.write(f"\nTARGET {class_name}->{method_name} OVERLOADS={len(matches)}\n")
+                  if not matches:
+                      f.write("TARGET_METHOD_NOT_FOUND\n")
+                  for target in matches:
+                      tm = target.get_method()
+                      f.write(f"METHOD {tm.get_class_name()}->{tm.get_name()}{tm.get_descriptor()}\n")
+                      callers = target.get_xref_from()
+                      f.write(f"CALLER_COUNT={len(callers)}\n")
+                      for caller_class, caller_analysis, offset in sorted(
+                          callers,
+                          key=lambda item: (
+                              item[0].name,
+                              item[1].get_method().get_name(),
+                              item[1].get_method().get_descriptor(),
+                              item[2],
+                          ),
+                      ):
+                          cm = caller_analysis.get_method()
+                          f.write(
+                              f"CALLER {cm.get_class_name()}->{cm.get_name()}"
+                              f"{cm.get_descriptor()} OFFSET={offset}\n"
+                          )
+                          try:
+                              code = cm.get_code()
+                              if code is not None:
+                                  f.write("INSTRUCTIONS_BEGIN\n")
+                                  for ins in code.get_bc().get_instructions():
+                                      f.write(f"{ins.get_name()} {ins.get_output()}\n")
+                                  f.write("INSTRUCTIONS_END\n")
+                          except Exception as exc:
+                              f.write(f"INSTRUCTION_DUMP_ERROR={type(exc).__name__}: {exc}\n")
+              f.write("\nEND_OF_AUDIT\n")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - name: Redact and validate DEX call-site evidence
+        id: redact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit/dex-callsite")
+          count = 0
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix.lower() in {".txt", ".log", ".java", ".json"}:
+                  path.write_text(
+                      redact_text(path.read_text(encoding="utf-8", errors="replace")),
+                      encoding="utf-8",
+                  )
+                  count += 1
+          print("REDACTED_TEXT_FILES", count)
+          PY
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload DEX call-site evidence
+        if: always() && steps.redact.outputs.safe == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-dex-callsite-${{ github.sha }}
+          path: audit/dex-callsite/
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7

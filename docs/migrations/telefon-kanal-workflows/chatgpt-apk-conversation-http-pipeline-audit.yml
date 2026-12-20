@@ -1,0 +1,128 @@
+name: ChatGPT APK conversation HTTP request pipeline audit (read-only)
+
+concurrency:
+  group: chatgpt-apk-conversation-http-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-conversation-http-pipeline-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  http_pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/http-pipeline
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/http-pipeline/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+          unzip -Z1 audit/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/http-pipeline/dex-files.txt
+          test "$(wc -l < audit/http-pipeline/dex-files.txt)" -eq 11
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download and verify pinned JADX 1.5.7
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --silent --show-error https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o "$RUNNER_TEMP/jadx.zip"
+          echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  $RUNNER_TEMP/jadx.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          "$RUNNER_TEMP/jadx/bin/jadx" --version
+
+      - name: Export request executors and direct conversation request builders
+        shell: bash
+        run: |
+          set -uo pipefail
+          JADX="$RUNNER_TEMP/jadx/bin/jadx"
+          auto_targets=(defpackage.p5k1 defpackage.qao defpackage.m9v defpackage.we1 defpackage.jw defpackage.dv90 defpackage.h6 defpackage.av)
+          fallback_targets=(defpackage.cpu defpackage.vav defpackage.qx9 defpackage.v771 defpackage.p4c0)
+          : > audit/http-pipeline/summary.txt
+          for cls in "${auto_targets[@]}"; do
+            safe="${cls//./_}"
+            out="audit/http-pipeline/$safe"
+            mkdir -p "$out/auto"
+            echo "=== $cls (auto) ===" | tee -a audit/http-pipeline/summary.txt
+            set +e
+            JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$JADX" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "$out/auto" audit/base.apk > "audit/http-pipeline/$safe-auto.log" 2>&1
+            status=$?
+            set -e
+            count="$(find "$out/auto" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf 'auto_exit=%s java_files=%s\n' "$status" "$count" | tee -a audit/http-pipeline/summary.txt
+          done
+          for cls in "${fallback_targets[@]}"; do
+            safe="${cls//./_}"
+            out="audit/http-pipeline/$safe"
+            mkdir -p "$out/auto" "$out/fallback"
+            echo "=== $cls (auto) ===" | tee -a audit/http-pipeline/summary.txt
+            set +e
+            JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$JADX" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "$out/auto" audit/base.apk > "audit/http-pipeline/$safe-auto.log" 2>&1
+            status=$?
+            set -e
+            count="$(find "$out/auto" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf 'auto_exit=%s java_files=%s\n' "$status" "$count" | tee -a audit/http-pipeline/summary.txt
+            echo "=== $cls (fallback) ===" | tee -a audit/http-pipeline/summary.txt
+            set +e
+            JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$JADX" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/http-pipeline/$safe-fallback.log" 2>&1
+            status=$?
+            set -e
+            count="$(find "$out/fallback" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf 'fallback_exit=%s java_files=%s\n' "$status" "$count" | tee -a audit/http-pipeline/summary.txt
+          done
+          find audit/http-pipeline -type f -name '*.java' -print0 | sort -z | xargs -0 -r sha256sum > audit/http-pipeline/source-index.txt
+
+      - name: Redact and validate HTTP pipeline evidence
+        id: redact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit/http-pipeline")
+          count = 0
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix.lower() in {".txt", ".log", ".java", ".json"}:
+                  path.write_text(redact_text(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+                  count += 1
+          print("REDACTED_TEXT_FILES", count)
+          PY
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload HTTP pipeline evidence
+        if: always() && steps.redact.outputs.safe == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-conversation-http-pipeline-${{ github.sha }}
+          path: audit/http-pipeline/
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7

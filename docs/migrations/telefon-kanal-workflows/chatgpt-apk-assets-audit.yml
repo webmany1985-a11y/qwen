@@ -1,0 +1,100 @@
+name: ChatGPT APK embedded asset audit (read-only)
+# Revision 4: add binary AndroidManifest package/version identity extraction.
+
+concurrency:
+  group: chatgpt-apk-assets-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-assets-audit.yml'
+      - '.github/scripts/chatgpt_apk_assets_export.py'
+      - '.github/scripts/chatgpt_apk_valdimodule_scan.py'
+      - '.github/scripts/chatgpt_apk_manifest_extract.py'
+      - '.github/scripts/chatgpt_apk_redaction.py'
+      - 'fajly/*base.part*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Reassemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+
+      - name: Extract package and version from binary AndroidManifest.xml
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/chatgpt_apk_manifest_extract.py
+          python3 .github/scripts/chatgpt_apk_manifest_extract.py --self-test
+          python3 .github/scripts/chatgpt_apk_manifest_extract.py --apk audit/base.apk --out audit/manifest-summary.json
+
+      - name: Inventory and export bounded textual assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/chatgpt_apk_redaction.py .github/scripts/chatgpt_apk_assets_export.py
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 .github/scripts/chatgpt_apk_assets_export.py
+
+      - name: Scan Valdi modules and extract redacted printable strings
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/chatgpt_apk_valdimodule_scan.py
+          python3 .github/scripts/chatgpt_apk_valdimodule_scan.py
+
+      - name: Validate redaction and redact inventories
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit")
+          count = 0
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix.lower() in {".txt", ".tsv", ".log", ".js", ".mjs", ".cjs", ".json", ".map", ".html", ".xml", ".properties", ".proto", ".graphql", ".gql", ".yaml", ".yml", ".css", ".plist", ".strings", ".toml"}:
+                  value = path.read_text(encoding="utf-8", errors="replace")
+                  path.write_text(redact_text(value), encoding="utf-8")
+                  count += 1
+          print("REDACTED_ASSET_AND_INDEX_FILES", count)
+          PY
+
+      - name: Upload read-only embedded asset evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-embedded-assets-${{ github.sha }}
+          path: |
+            audit/base-verification.txt
+            audit/manifest-summary.json
+            audit/apk-entry-inventory.tsv
+            audit/embedded-asset-index.tsv
+            audit/embedded-assets/**
+            audit/valdi-modules/**
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7
