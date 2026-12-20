@@ -5764,3 +5764,9 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | Patch 0125 currently contains only a context-anchored test-name change. Patch 0099 already changes the retry cancellation assertion to `isEmpty`; duplicating that assertion in 0125 caused a patch failure and was removed. Run #1582 `50618407074` failed because the title-only hunk's line offset was stale; the current context-based patch is in run #1583 `50618488990`, queued for validation. |
 | Run #1573 `50617606607`: patch 0099 applies, all 124 patches pass, Kotlin compilation PASS; DPoP keystore/proof-builder test step 19 is IN_PROGRESS. No final conclusion until the DPoP step and subsequent checks complete. |
 | Current branch HEAD at this append: `78c11a540d0f03d2a94a3935236328202a1d53b4`. |
+
+
+| 2026-12-20 — Concurrent patch-0125 correction and Run-1588 apply pass |
+|---|
+| Run `50618087376` / #1581 failed before applying patch 0125 because patch 0118 was reported corrupt at line 121. The current patch 0118 blob has since changed to `4933bb0377cd4e46e8f95b8c25d502a35dfda4af`; a concurrent commit `78c11a540d0f03d2a94a3935236328202a1d53b4` also rewrote patch 0125 to a minimal contextual test-title hunk. New run `50618488990` / #1588 has step 5 all 125 patches applied SUCCESS; Flutter setup IN_PROGRESS. |
+| Coordination note: current patch 0125 blob `893069603ece63468d76fbc36e7af1853136c325` changes only the test title from “cancels only the new attempt” to “keeps the new attempt”; it does not yet change the stale `cancel:att-2` expectation to `isEmpty`. The diagnostic failure will remain until the assertion is also reconciled with patch 0099's keep-attempt browser-handoff contract. Avoid overwriting concurrent edits; inspect next run and coordinate through this ledger. |
