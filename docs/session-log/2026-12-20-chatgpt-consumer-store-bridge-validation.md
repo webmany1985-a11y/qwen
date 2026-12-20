@@ -71,3 +71,8 @@ A new runtime-only CI run is triggered by this log commit. Verify against the ex
 After that, add Android-side bridge/vault tests before depending on this storage layer, then finish the missing native auth DTO/challenge serializer export and the official-app-to-DSH gap matrix. Do not start live login or consumer inference until the protocol is grounded. Do not install an APK or alter device/account/settings as part of this step.
 
 No live OpenAI requests, credentials, device changes, APK packaging/install, or provider inference were performed in this stage.
+
+
+## Trigger correction
+
+The preceding statement that the log-only commit itself triggers runtime CI was premature. The workflow push path filter excludes `docs/**`; commit `51782fc44c7328143daa275f42327c57b17f467a` therefore produced no run, and the associated `50669383507` result was SKIPPED. It does not validate patch 0125. A separate comment-only change to this workflow (which is included in its own push path filter) is being used to trigger the runtime-only validation.
