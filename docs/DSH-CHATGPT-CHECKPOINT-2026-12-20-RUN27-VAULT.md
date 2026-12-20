@@ -108,3 +108,10 @@ Run #1598 failed at Node 22 step 23 due the six new test imports pointing beside
 ## Build infrastructure correction after Run #1599
 
 Run #1599 50671184652 failed at Kotlin compile step 18 before source compilation: Gradle Kotlin DSL marker 6.4.2 was not found on Google Storage/Aliyun Central and repo.maven.apache.org returned HTTP 429. The effective repository list omitted Gradle Plugin Portal. The workflow now explicitly adds https://plugins.gradle.org/m2, Aliyun public and repo1.maven.org to pluginManagement/buildscript/Flutter settings. Workflow commit a576901c247d063faa34a83b1193931da19bf001, blob f44b210258317561efe8b82b20b7acd5d1fd2a26. Run #1601 50671731285 is validating this change; at last poll it was at checkout step 3. Wait for Kotlin compile and Node 22/24 tests before marking resolved.
+
+
+## Source precedence and active project scope
+
+The user-provided 2026-12-10 approved provider roadmap sets the overall five-family order (ChatGPT → Gemini → Qwen Chat → Claude → DeepSeek → shared Account Runtime Gateway) and requires plan-by-plan evidence for login, credentials, entitlement, models, real inference, streaming, cancellation, sessions and quota. The 2026-12-11 ChatGPT execution plan says ChatGPT is the only active provider until a clear result or documented blocker; do not start the other provider families in parallel. The 2026-12-16 owner-approved ChatGPT integration decision supersedes historical SIWC, Anonymous/guest and Codex routes as active solutions and selects official Android consumer-app research followed by a separate DSH consumer adapter. This work remains the ChatGPT task, not a switch to another provider. Do not use Codex, SIWC, Anonymous, API-key billing or another provider as a substitute.
+
+The separate owner-directed product-delivery track is recorded in the ledger: repackage the original ChatGPT APK with DSH package ID as the final replacement. This does not change the current provider implementation priority. The exact signing/update/install/data-migration mechanism and server acceptance are still unproven; no package or device changes have been performed.
