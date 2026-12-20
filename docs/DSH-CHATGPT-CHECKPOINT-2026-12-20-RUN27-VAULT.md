@@ -103,3 +103,8 @@ Pinned upstream supports `ctx.authorization.registerFlow({key,label,methods,run(
 ## Corrected CI status
 
 Run #1598 failed at Node 22 step 23 due the six new test imports pointing beside the test file. Kotlin compile and DPoP tests passed; 88 tests passed and 6 failed with module-not-found. Corrected import is `../../assets/engine/auth/chatgpt-consumer/store.mjs`; local Node 22 tests in mirrored app layout pass 6/6. Corrected patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`. Run #1599 `50671184652`, commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`, has applied all 125 patches and passed resource validation; Flutter setup was in progress at last poll. Poll it to terminal completion.
+
+
+## Build infrastructure correction after Run #1599
+
+Run #1599 50671184652 failed at Kotlin compile step 18 before source compilation: Gradle Kotlin DSL marker 6.4.2 was not found on Google Storage/Aliyun Central and repo.maven.apache.org returned HTTP 429. The effective repository list omitted Gradle Plugin Portal. The workflow now explicitly adds https://plugins.gradle.org/m2, Aliyun public and repo1.maven.org to pluginManagement/buildscript/Flutter settings. Workflow commit a576901c247d063faa34a83b1193931da19bf001, blob f44b210258317561efe8b82b20b7acd5d1fd2a26. Run #1601 50671731285 is validating this change; at last poll it was at checkout step 3. Wait for Kotlin compile and Node 22/24 tests before marking resolved.
