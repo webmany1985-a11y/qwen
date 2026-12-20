@@ -84,3 +84,10 @@
 - Step 19, `Run ChatGPT DPoP keystore self-check and proof builder unit tests`, is now **IN_PROGRESS**. Steps 20 onward remain pending; run #1566 has no terminal conclusion yet.
 - The log-download endpoint still returns the earlier 16,895-line snapshot ending at `2026-12-20T10:53:37.1933332Z`, so the compile completion output and DPoP test result are not yet visible in the log. Step 18 SUCCESS is confirmed by the job-steps endpoint; do not infer DPoP tests passed.
 - No source changes were made. Continue polling step 19 and then downstream regressions. Runtime-only workflow still skips APK packaging and device verification.
+
+
+## Correction — compile log and DPoP test execution
+
+- The refreshed job log now explicitly confirms Android Kotlin compilation: `BUILD SUCCESSFUL in 6m 7s` at `2026-12-20T10:56:43.9679361Z`. Step 18 is SUCCESS.
+- Step 19 has started the exact Gradle command targeting both `ChatGptDpopKeyStoreTest` and `ChatGptDpopProofTest`; it remains IN_PROGRESS. No test pass/fail output is available yet. The latest log ends at `2026-12-20T10:57:21.5881422Z` during manifest-merger output.
+- Run #1566 remains IN_PROGRESS. Do not mark the DPoP tests or later regressions successful until their own step conclusions are visible. This runtime-only run does not package an APK or verify a device.
