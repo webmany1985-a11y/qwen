@@ -130,3 +130,10 @@ At the time of this update, qwen branch dsh-go-russian-integration HEAD was c2e1
 ## Historical Free-plan and SIWC screenshot evidence
 
 The three user-provided Chrome screenshots from 2026-12-11 were rechecked. They show ChatGPT web loaded with the account marked Free; a separate DSH Go → ChatGPT consent screen states the selected plan/workspace permission is unavailable and disables Continue; the web pricing page lists Free as available. This supports that the SIWC/consent route was blocked for that selected Free plan/workspace, but it does not prove the independent native Android consumer route is unavailable or that DSH consumer login works. The account email shown in the screenshot is intentionally not recorded.
+
+
+## Run #1600 corrected-patch regression progress
+
+Run #1600 50671598249 / job 156356676315 / source commit 4e3e5bb7e4ad764b36b2674101655c5811e35b21 includes the corrected patch 0125 test import and the first Gradle Plugin Portal ordering change. Confirmed step results: all 125 patches applied; resource/Flutter/L10n/Gradle setup passed; Kotlin compile step 18 SUCCESS (the log reports the compile task UP-TO-DATE in this run; Run #1598 had the actual Kotlin compile pass); DPoP step 19 SUCCESS; exact model metadata step 20 SUCCESS; Node 22 setup, route-scope check and Node 22 regression step 23 SUCCESS; Node 24 setup and regression step 25 SUCCESS; DSH subscription API contract step 26 SUCCESS; retained-browser step 28 SUCCESS; secret-prompt UI step 29 SUCCESS; diagnostics step 30 SUCCESS. Both Node 22 and 24 suites now validate the corrected consumer-store import.
+
+Step 27 full subscription UI suite is marked SUCCESS, but the workflow declares continue-on-error; its test-level summary has not been independently recovered, so do not claim all UI assertions passed until the job log/result is verified. Step 31 anonymous session-header seam tests were IN_PROGRESS at last poll; live anonymous probes remain gated off by commit markers. Runtime build and smoke remain pending. This run is runtime-only and does not build an APK or test a physical device.
