@@ -2434,3 +2434,8 @@ Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c58
 ## 2026-12-20 — Run #1600 Node 24 and subscription API regressions passed
 
 Run 50671598249 / job 156356676315: Node 24.22.1 setup, Node 24 OAuth/SIWC regression suite and DSH subscription API contract tests all passed. Both Node 22 and Node 24 consumer-store client tests are now green. Full subscription UI suite step27 remains in progress as a diagnostic; existing fixture failures are tracked separately. Anonymous live probes remain gated off. No AndroidKeyStore hardware/device test. See session log.
+
+
+## 2026-12-20T19:59:10.123Z — Anonymous route removed from active build
+
+Workflow `bf006fee9c43af819ef7a8299bf301f926885fbb` no longer invokes the historical Anonymous installer, runs its tests/probes, or triggers on changes to that research folder. A negative source gate checks that Anonymous app files, provider UI, session-header hooks and runtime compaction changes are absent from the active build. The README marks the folder historical-only. Run #1602 `50672694514` passed patch application (including the negative gate); step 6 SIWC guard was still running. Earlier #1600/#1601 runs are superseded for clean-build proof because they started on the old workflow. No live probes or APK packaging in #1602.
