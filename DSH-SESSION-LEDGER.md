@@ -5815,3 +5815,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Workflow poll argument typo corrected |
 |---|
 | One poll attempt used `repo_many` instead of required `repo_full_name` and was rejected by tool schema validation before any GitHub request. Reissued with the correct argument and received the run-1591 step status. No project state changed. |
+
+
+| 2026-12-20 — Superseded run #1573 progressed to ARM64 runtime build |
+|---|
+| Run #1573 `50617606607` / job `156187808190` advanced: step 18 Kotlin compile SUCCESS; step 19 DPoP key/proof unit tests SUCCESS; steps 20–26 metadata, OAuth/SIWC, runtime parity and subscription API tests SUCCESS; step 27 full UI diagnostic completed with wrapper SUCCESS (`continue-on-error`, test-level result not visible in current log snapshot); steps 28–32 targeted prompt, diagnostics, bridge tests and source analysis SUCCESS; steps 33–37 conditional live probes/Qwen tests SKIPPED; steps 38–40 localization, model switch and capability contracts SUCCESS; step 41 Qwen Flutter test SKIPPED; steps 42 source artifact upload and 43 cache verification SUCCESS; step 44 ARM64 runtime build IN_PROGRESS. The log endpoint returns a stale 33,034-line snapshot ending at `2026-12-20T11:20:45.1197898Z` during step19 test Gradle/manifest output and does not include later UI/runtime steps. This run predates the merged retry test-title update and is superseded by #1591 for current patch validation. |
