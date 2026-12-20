@@ -5835,3 +5835,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Dedicated retained-browser regression added; run #1592 active |
 |---|
 | Workflow commit `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18` adds gating step 28: `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart` (5-minute timeout). This explicitly validates the behavior rather than relying on the continue-on-error full UI suite. Run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: 124 patches, resources, Flutter/deps/fonts, Russian L10n, Gradle and Maven mirror steps all SUCCESS; Kotlin compile step18 IN_PROGRESS. #1591 `50618636278` is same 124-patch source without focused step, compile SUCCESS, DPoP tests IN_PROGRESS. #1588 `50618488990` is old 125-patch snapshot, not authoritative. |
+
+
+| 2026-12-20 — Run #1592 active DPoP-test log snapshot stale |
+|---|
+| One log retrieval for run #1592 `50618756904` / job `156191358187` returned a 33,033-line snapshot ending at `2026-12-20T11:33:22.7747129Z` during Android manifest merge for the DPoP Gradle test build. Step API still reports step19 DPoP self-check/proof tests IN_PROGRESS; no test result/error is visible in this snapshot. This is stale log output, not a test failure. Do not retry until step19 advances or the job terminates. |
