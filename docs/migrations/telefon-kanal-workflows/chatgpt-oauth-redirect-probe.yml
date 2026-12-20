@@ -1,0 +1,169 @@
+name: ChatGPT Android OAuth redirect-policy probe (no login)
+
+concurrency:
+  group: chatgpt-android-oauth-redirect-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-oauth-redirect-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Send one non-interactive redirect validation request
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/oauth-probe
+          verifier="$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')"
+          challenge="$(printf '%s' "$verifier" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')"
+          state="$(openssl rand -hex 16)"
+          nonce="$(openssl rand -hex 16)"
+          headers="$RUNNER_TEMP/oauth-headers"
+          body="$RUNNER_TEMP/oauth-body"
+          set +e
+          curl --silent --show-error --max-redirs 0 --connect-timeout 10 --max-time 30 \
+            --dump-header "$headers" --output "$body" --get \
+            --data-urlencode 'client_id=app_xwBKzt04752TTSfXnki17hmB' \
+            --data-urlencode 'response_type=code' \
+            --data-urlencode 'redirect_uri=http://127.0.0.1:1455/auth/callback' \
+            --data-urlencode 'scope=openid email profile offline_access model.request model.read organization.read organization.write' \
+            --data-urlencode 'audience=https://api.openai.com/v1' \
+            --data-urlencode "code_challenge=$challenge" \
+            --data-urlencode 'code_challenge_method=S256' \
+            --data-urlencode "state=$state" \
+            --data-urlencode "nonce=$nonce" \
+            'https://auth.openai.com/api/accounts/authorize'
+          curl_status=$?
+          set -e
+          http_status="$(awk 'NR==1 {print $2}' "$headers" 2>/dev/null || true)"
+          location="$(awk 'BEGIN{IGNORECASE=1} /^Location:/ {sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); sub(/\?.*$/, ""); print; exit}' "$headers" 2>/dev/null || true)"
+          content_type="$(awk 'BEGIN{IGNORECASE=1} /^Content-Type:/ {sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); print; exit}' "$headers" 2>/dev/null || true)"
+          body_bytes="$(wc -c < "$body" 2>/dev/null || echo 0)"
+          body_sha="$(sha256sum "$body" 2>/dev/null | cut -d' ' -f1 || true)"
+          readarray -t error_fields < <(python3 - "$body" <<'PY'
+          import json, re, sys
+          try:
+              data = json.loads(open(sys.argv[1], encoding="utf-8", errors="replace").read())
+          except Exception:
+              data = {}
+          def clean(value):
+              if not isinstance(value, str):
+                  return "none"
+              value = re.sub(r"\s+", " ", value).strip()
+              value = re.sub(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", "[REDACTED]", value)
+              value = re.sub(r"(?i)Bearer\s+\S+", "Bearer [REDACTED]", value)
+              value = re.sub(r"https?://\S+", "[URL]", value)
+              value = re.sub(r"(?i)(access|refresh|id)_token\s*[:=]\s*\S+", r"\1_token=[REDACTED]", value)
+              value = re.sub(r"(?i)\b(client_secret|code_verifier|authorization|cookie|state|nonce|code|redirect_uri)\b\s*[:=]\s*[^,\s;&]+", r"\1=[REDACTED]", value)
+              value = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[EMAIL]", value)
+              value = re.sub(r"(?<![A-Za-z0-9])[A-Za-z0-9_-]{40,}(?![A-Za-z0-9])", "[OPAQUE]", value)
+              return value[:240] or "none"
+          def walk(node, path=""):
+              found = []
+              if isinstance(node, dict):
+                  for key, value in node.items():
+                      normalized = re.sub(r"[^a-z0-9_]", "", str(key).lower())
+                      full = f"{path}.{key}" if path else str(key)
+                      if normalized in {"error", "errorcode", "error_description", "errordescription", "message", "detail", "description"} or (normalized in {"code", "param", "type"} and path.lower().endswith("error")):
+                          if isinstance(value, str):
+                              if normalized == "code":
+                                  safe_code = value if re.fullmatch(r"[a-z][a-z0-9_.-]{0,79}", value) else "[REDACTED]"
+                                  found.append(("errorcode", full, safe_code))
+                              elif normalized == "param":
+                                  found.append(("errorparam", full, clean(value)))
+                              elif normalized == "type":
+                                  found.append(("errortype", full, clean(value)))
+                              else:
+                                  found.append((normalized, full, clean(value)))
+                          elif isinstance(value, dict):
+                              found.append((normalized + "_keys", full, ",".join(sorted(str(k)[:60] for k in value.keys())[:12])))
+                      if isinstance(value, (dict, list)):
+                          found.extend(walk(value, full))
+              elif isinstance(node, list):
+                  for index, value in enumerate(node[:10]):
+                      if isinstance(value, (dict, list)):
+                          found.extend(walk(value, f"{path}[{index}]"))
+              return found
+          top_keys = ",".join(sorted(str(k)[:60] for k in data.keys())[:20]) if isinstance(data, dict) else type(data).__name__
+          fields = walk(data)
+          error_values = [value for key, _, value in fields if key in {"error", "errorcode"}]
+          descriptions = [f"{path}={value}" for key, path, value in fields if key in {"error_description", "errordescription", "message", "detail", "description"}]
+          meta = [f"{path}={value}" for key, path, value in fields if key.endswith("_keys")]
+          params = [f"{path}={value}" for key, path, value in fields if key == "errorparam"]
+          types = [f"{path}={value}" for key, path, value in fields if key == "errortype"]
+          print("json_top_level_keys=" + (top_keys or "none"))
+          print("error_values=" + (" | ".join(error_values[:3]) or "none"))
+          print("description_values=" + (" | ".join(descriptions[:3]) or "none"))
+          print("nested_error_keys=" + (" | ".join(meta[:3]) or "none"))
+          print("error_param_values=" + (" | ".join(params[:3]) or "none"))
+          print("error_type_values=" + (" | ".join(types[:3]) or "none"))
+          PY
+          )
+          json_keys="${error_fields[0]:-none}"
+          error_code="${error_fields[1]:-none}"
+          error_description="${error_fields[2]:-none}"
+          nested_error_keys="${error_fields[3]:-none}"
+          error_param="${error_fields[4]:-none}"
+          error_type="${error_fields[5]:-none}"
+          case "$error_code" in
+            invalid_redirect_uri|redirect_uri_mismatch) classification=redirect_uri_rejected ;;
+            invalid_client) classification=client_rejected ;;
+            invalid_scope) classification=scope_rejected ;;
+            unsupported_response_type) classification=response_type_rejected ;;
+            *) 
+              if [[ "$http_status" == "302" || "$http_status" == "303" ]]; then
+                classification=redirected_without_following
+              elif [[ "$curl_status" -ne 0 ]]; then
+                classification=network_or_tls_failure
+              elif [[ "$http_status" == "400" ]]; then
+                classification=oauth_error_unspecified
+              else
+                classification=other_response
+              fi
+              ;;
+          esac
+          {
+            echo "probe=single_noninteractive_authorize_request"
+            echo "credentials_sent=false"
+            echo "cookies_sent=false"
+            echo "redirects_followed=false"
+            echo "login_completed=false"
+            echo "client_id=public_android_client_id"
+            echo "redirect_uri=http://127.0.0.1:1455/auth/callback"
+            echo "http_status=${http_status:-unavailable}"
+            echo "curl_exit=$curl_status"
+            echo "classification=$classification"
+            echo "json_top_level_keys=$json_keys"
+            echo "oauth_error_code=$error_code"
+            echo "oauth_error_description=$error_description"
+            echo "oauth_error_param=$error_param"
+            echo "oauth_error_type=$error_type"
+            echo "nested_error_keys=$nested_error_keys"
+            echo "content_type=${content_type:-unavailable}"
+            echo "location_without_query=${location:-none}"
+            echo "body_bytes=$body_bytes"
+            echo "body_sha256=${body_sha:-unavailable}"
+          } | tee audit/oauth-probe/result.txt
+          rm -f "$headers" "$body"
+          unset verifier challenge state nonce
+
+      - name: Upload sanitized OAuth redirect probe result
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-android-oauth-redirect-probe-${{ github.sha }}
+          path: audit/oauth-probe/result.txt
+          if-no-files-found: error
+          retention-days: 7

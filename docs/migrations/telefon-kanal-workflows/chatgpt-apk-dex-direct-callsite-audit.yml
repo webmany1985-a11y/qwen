@@ -1,0 +1,157 @@
+name: ChatGPT APK direct DEX call-site audit (read-only)
+
+concurrency:
+  group: chatgpt-turn-trace-entrypoint-xref-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-dex-direct-callsite-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dex_scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/dex-direct
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/dex-direct/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+          unzip -Z1 audit/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/dex-direct/dex-files.txt
+          test "$(wc -l < audit/dex-direct/dex-files.txt)" -eq 11
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned Androguard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check androguard==4.1.3
+          python -c 'import androguard; print("androguard", androguard.__version__)'
+
+      - name: Scan raw DEX class/method definitions and invoke instructions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from androguard.core.dex import DEX
+          from pathlib import Path
+          import logging
+          import re
+          import zipfile
+
+          logging.getLogger("androguard").setLevel(logging.WARNING)
+          with zipfile.ZipFile("audit/base.apk") as archive:
+              dex_names = [name for name in archive.namelist()
+                           if name == "classes.dex" or re.fullmatch(r"classes[0-9]+\.dex", name)]
+              dex_names.sort(key=lambda name: 1 if name == "classes.dex" else int(name[7:-4]))
+              dex_pairs = [(name, archive.read(name)) for name in dex_names]
+          out = Path("audit/dex-direct/vav-direct-callers.txt")
+          targets = ("Lvav;->e(", "Lvav;->b(", "Lvav;->h(", "Lvav;->c(", "Lqav;-><init>(", "Lrav;-><init>(", "Lf5n0;-><init>(", "Lj5n0;-><init>(", "Lh1t;-><init>(", "Ldnd;-><init>(", "Ldgt;->c(", "Lu4t;->H0(", "Lu4t;->I0(", "Lwrr;->j Lnv7;", "Lwrr;->k Lnv7;", "Lwrr;->f Lnv7;", "Lwrr;->i Lnv7;", "Lwrr;->m Lnv7;", "Lix61;->g(", "Lix61;->j(", "Lu4t;->Z0(", "Ldgt;->c(", "Lu4t;->Y0(", "Lw2t;-><init>(", "Lw2t;->invokeSuspend(", "Lagt;-><init>(")
+          hits = {target: [] for target in targets}
+          definitions = []
+          class_summaries = []
+          vav_mentions = []
+          for dex_name, dex_bytes in dex_pairs:
+              dex = DEX(dex_bytes)
+              classes = list(dex.get_classes())
+              class_summaries.append((dex_name, len(classes), [c.get_name() for c in classes[:3]]))
+              for cls in classes:
+                  class_name = cls.get_name()
+                  if "vav" in class_name.lower():
+                      for method in cls.get_methods():
+                          definitions.append(
+                              f"TARGET_DEF {class_name}->{method.get_name()}{method.get_descriptor()}"
+                          )
+                  for method in cls.get_methods():
+                      code = method.get_code()
+                      if code is None:
+                          continue
+                      bc = code.get_bc()
+                      offset = 0
+                      instructions = []
+                      for ins in bc.get_instructions():
+                          output = ins.get_output()
+                          instructions.append((offset, ins.get_name(), output, repr(ins.get_operands())))
+                          if "vav" in output.lower() and len(vav_mentions) < 200:
+                              vav_mentions.append(
+                                  f"MENTION dex={dex_name} {class_name}->{method.get_name()}"
+                                  f"{method.get_descriptor()} OFFSET={offset} {ins.get_name()} {output}"
+                                  f" OPERANDS={repr(ins.get_operands())}"
+                              )
+                          offset += ins.get_length()
+                      for target in targets:
+                          for index, (off, opname, output, operands) in enumerate(instructions):
+                              if target in output or target in operands:
+                                  hits[target].append((dex_name, class_name, method.get_name(),
+                                      method.get_descriptor(), off, instructions[max(0,index-4):index+5]))
+          with out.open("w", encoding="utf-8") as f:
+              f.write(f"DEX_COUNT={len(dex_pairs)}\n")
+              for dex_name, count, sample in class_summaries:
+                  f.write(f"DEX_CLASSES {dex_name} COUNT={count} SAMPLE={sample}\n")
+              for line in definitions:
+                  f.write(line + "\n")
+              f.write("\nVAV_INSTRUCTION_MENTIONS\n")
+              for line in vav_mentions:
+                  f.write(line + "\n")
+              for target in targets:
+                  f.write(f"\nTARGET {target} CALLSITE_COUNT={len(hits[target])}\n")
+                  for dex_name, cls, name, desc, off, window in hits[target]:
+                      f.write(f"CALLER dex={dex_name} {cls}->{name}{desc} OFFSET={off}\n")
+                      for ins_off, opname, output, operands in window:
+                          f.write(f"  {ins_off:08x}: {opname} {output} OPERANDS={operands}\n")
+              f.write("\nEND_OF_AUDIT\n")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - name: Redact and validate direct DEX evidence
+        id: redact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit/dex-direct")
+          count = 0
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix.lower() in {".txt", ".log", ".java", ".json"}:
+                  path.write_text(redact_text(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+                  count += 1
+          print("REDACTED_TEXT_FILES", count)
+          PY
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload direct DEX evidence
+        if: always() && steps.redact.outputs.safe == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-dex-direct-callsite-${{ github.sha }}
+          path: audit/dex-direct/
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7

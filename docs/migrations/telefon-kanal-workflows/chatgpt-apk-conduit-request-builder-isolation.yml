@@ -1,0 +1,113 @@
+name: ChatGPT APK Conduit request-builder isolation (read-only)
+
+concurrency:
+  group: chatgpt-apk-conduit-request-builder-isolation-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-conduit-request-builder-isolation.yml'
+      - '.github/scripts/chatgpt_apk_redaction.py'
+
+permissions:
+  contents: read
+
+jobs:
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/targeted
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+          unzip -Z1 audit/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/dex-files.txt
+          test "$(wc -l < audit/dex-files.txt)" -eq 11
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download and verify pinned JADX 1.5.7
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --silent --show-error https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o "$RUNNER_TEMP/jadx.zip"
+          echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  $RUNNER_TEMP/jadx.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          "$RUNNER_TEMP/jadx/bin/jadx" --version
+
+      - name: Fallback-decompile isolated Conduit request builders
+        shell: bash
+        run: |
+          set -uo pipefail
+          JADX="$RUNNER_TEMP/jadx/bin/jadx"
+          targets=(defpackage.u9v defpackage.v9v)
+          : > audit/targeted-summary.txt
+          for cls in "${targets[@]}"; do
+            safe="${cls//./_}"
+            out="audit/targeted/$safe/fallback"
+            mkdir -p "$out"
+            echo "=== $cls (fallback) ===" | tee -a audit/targeted-summary.txt
+            set +e
+            JAVA_OPTS="-Xms256m -Xmx5g -XX:+UseG1GC" "$JADX" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out" audit/base.apk > "audit/$safe-fallback.log" 2>&1
+            status=$?
+            set -e
+            count="$(find "$out" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf 'fallback_exit=%s java_files=%s\n' "$status" "$count" | tee -a audit/targeted-summary.txt
+          done
+          find audit/targeted -type f -name '*.java' -print0 | sort -z | xargs -0 -r sha256sum > audit/targeted-source-index.txt
+
+      - name: Redact and validate targeted text evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit")
+          count = 0
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix.lower() in {".txt", ".log", ".java"}:
+                  path.write_text(redact_text(path.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+                  count += 1
+          print("REDACTED_TEXT_FILES", count)
+          PY
+
+      - name: Upload focused fallback evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-conduit-request-builder-isolation-${{ github.sha }}
+          path: |
+            audit/base-verification.txt
+            audit/dex-files.txt
+            audit/targeted-summary.txt
+            audit/targeted-source-index.txt
+            audit/targeted/**
+            audit/*-fallback.log
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7

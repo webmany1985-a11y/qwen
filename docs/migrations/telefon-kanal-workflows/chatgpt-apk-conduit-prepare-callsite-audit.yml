@@ -1,0 +1,198 @@
+name: ChatGPT Conduit prepare trigger/call-site audit (read-only)
+
+concurrency:
+  group: chatgpt-conduit-prepare-callsite-root-descriptor-fix
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-conduit-prepare-callsite-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dex_xrefs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/conduit-prepare-callsite
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/conduit-prepare-callsite/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+          unzip -Z1 audit/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/conduit-prepare-callsite/dex-files.txt
+          test "$(wc -l < audit/conduit-prepare-callsite/dex-files.txt)" -eq 11
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pinned Androguard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check androguard==4.1.3
+          python -c 'import androguard; print("androguard", androguard.__version__)'
+
+      - name: Resolve Conduit prepare and lifecycle call sites with direct DEX scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from androguard.core.dex import DEX
+          from pathlib import Path
+          import logging
+          import re
+          import zipfile
+
+          logging.getLogger("androguard").setLevel(logging.ERROR)
+          apk_path = "audit/base.apk"
+          out = Path("audit/conduit-prepare-callsite/callers.txt")
+          targets = [
+              ("kow0", "M"), ("kow0", "Q"), ("kow0", "O"), ("kow0", "S"),
+              ("lau", "p"), ("lau", "e"), ("lau", "j"), ("lau", "l"),
+              ("lau", "m"), ("lau", "k"), ("lau", "q"), ("vav", "b"),
+          ]
+          hits = {target: [] for target in targets}
+          definitions = {target: [] for target in targets}
+          target_class_names = {name for name, _ in targets}
+          target_method_names = {name for _, name in targets}
+          debug_classes = []
+          debug_methods = []
+          debug_invokes = []
+          with zipfile.ZipFile(apk_path) as archive:
+              names = [n for n in archive.namelist()
+                       if n == "classes.dex" or re.fullmatch(r"classes[0-9]+\.dex", n)]
+              names.sort(key=lambda n: 1 if n == "classes.dex" else int(n[7:-4]))
+              dex_pairs = [(n, archive.read(n)) for n in names]
+
+          # Decode each method once. Inspect only invoke instructions for target
+          # references; avoid materializing operands for every instruction.
+          for dex_index, (dex_name, dex_bytes) in enumerate(dex_pairs, 1):
+              dex = DEX(dex_bytes)
+              class_count = 0
+              method_count = 0
+              invoke_count = 0
+              for cls in dex.get_classes():
+                  class_count += 1
+                  class_name = cls.get_name()
+                  simple_name = class_name.rsplit("/", 1)[-1].removesuffix(";")
+                  if any(name in class_name for name in target_class_names) and len(debug_classes) < 100:
+                      debug_classes.append(class_name)
+                  for method in cls.get_methods():
+                      method_count += 1
+                      key = (simple_name, method.get_name())
+                      if method.get_name() in target_method_names and len(debug_methods) < 200:
+                          debug_methods.append(
+                              f"DEF {class_name}->{method.get_name()}{method.get_descriptor()} DEX={dex_name}"
+                          )
+                      if key in definitions:
+                          definitions[key].append(
+                              f"DEF {class_name}->{method.get_name()}{method.get_descriptor()} DEX={dex_name}"
+                          )
+                      code = method.get_code()
+                      if code is None:
+                          continue
+                      instructions = []
+                      offset = 0
+                      for ins in code.get_bc().get_instructions():
+                          opname = ins.get_name()
+                          output = ins.get_output()
+                          instructions.append((offset, opname, output))
+                          if opname.startswith("invoke-"):
+                              invoke_count += 1
+                              if any(name in output for name in target_class_names) and len(debug_invokes) < 200:
+                                  debug_invokes.append(f"{dex_name} {class_name}->{method.get_name()} OFFSET={offset}: {output}")
+                              for target in targets:
+                                  class_simple, method_name = target
+                                  if f"L{class_simple};->{method_name}(" in output:
+                                      index = len(instructions) - 1
+                                      window = instructions[max(0, index - 3):index + 4]
+                                      hits[target].append((
+                                          dex_name, class_name, method.get_name(),
+                                          method.get_descriptor(), offset, window
+                                      ))
+                          offset += ins.get_length()
+              print(
+                  f"SCANNED {dex_name} classes={class_count} methods={method_count} "
+                  f"invoke_instructions={invoke_count}",
+                  flush=True,
+              )
+
+          with out.open("w", encoding="utf-8") as f:
+              f.write(f"DEX_COUNT={len(dex_pairs)}\n")
+              f.write("DEBUG_CLASS_DESCRIPTORS\n")
+              for item in debug_classes:
+                  f.write(item + "\n")
+              f.write("DEBUG_TARGET_METHOD_NAMES\n")
+              for item in debug_methods:
+                  f.write(item + "\n")
+              f.write("DEBUG_INVOKE_OUTPUTS\n")
+              for item in debug_invokes:
+                  f.write(item + "\n")
+              for key in targets:
+                  f.write(f"\nTARGET {key[0]}.{key[1]}\n")
+                  for line in definitions[key]:
+                      f.write(line + "\n")
+                  f.write(f"CALLSITE_COUNT={len(hits[key])}\n")
+                  for dex_name, caller_class, caller_name, caller_desc, off, window in hits[key]:
+                      f.write(f"CALLER DEX={dex_name} {caller_class}->{caller_name}{caller_desc} OFFSET={off}\n")
+                      for ins_off, opname, output in window:
+                          f.write(f"  {ins_off:08x}: {opname} {output}\n")
+              f.write("\nEND_OF_AUDIT\n")
+          total_hits = sum(len(items) for items in hits.values())
+          total_definitions = sum(len(items) for items in definitions.values())
+          print(f"DEX_COUNT={len(dex_pairs)} TARGET_DEFINITIONS={total_definitions} TARGET_CALLSITES={total_hits}")
+          for key in targets:
+              print(f"TARGET {key[0]}.{key[1]} definitions={len(definitions[key])} callsites={len(hits[key])}")
+          PY
+
+      - name: Redact and validate DEX call-site evidence
+        id: redact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit/conduit-prepare-callsite")
+          count = 0
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix.lower() in {".txt", ".log", ".java", ".json"}:
+                  path.write_text(
+                      redact_text(path.read_text(encoding="utf-8", errors="replace")),
+                      encoding="utf-8",
+                  )
+                  count += 1
+          print("REDACTED_TEXT_FILES", count)
+          PY
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Conduit prepare call-site evidence
+        if: always() && steps.redact.outputs.safe == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-conduit-prepare-callsite-${{ github.sha }}
+          path: audit/conduit-prepare-callsite/
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7
