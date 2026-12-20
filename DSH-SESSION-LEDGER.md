@@ -5655,3 +5655,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 Russian localization suite PASS; model-switch regression running |
 |---|
 | Step 38 `Run Russian localization regression tests` is SUCCESS. Step 39 `Run cross-provider same-session model switching regression` is IN_PROGRESS. Steps 40–61 pending. Earlier steps 18–38 are confirmed SUCCESS except step 27 is a diagnostic suite with continue-on-error (test-level failures/counts still not visible); optional probes 33–36 and Qwen step 37 are SKIPPED. Run remains IN_PROGRESS. |
+
+
+| 2026-12-20 — Run #1566 model-switch and provider capability contracts PASS |
+|---|
+| Step 39 cross-provider same-session model-switch regression: SUCCESS. Step 40 DSH client provider capability contract regression: SUCCESS. Step 41 Qwen subscription Flutter model test: SKIPPED (Qwen subscription mode not enabled). Step 42 upload integrated source tree: IN_PROGRESS; steps 43–61 pending. This extends the successful core regression group; runtime build and host auth smoke have not yet started. Run #1566 remains IN_PROGRESS. |
