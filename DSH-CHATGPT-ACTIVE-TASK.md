@@ -2071,3 +2071,10 @@ Run `50670026885` / job `156351733661` / source SHA `28f3fe65c5b98319e392ec43010
 ### DSH Host integration seam discovered — 2026-12-20
 
 Pinned upstream confirms two separate extension points: custom authorization flows through `ctx.authorization.registerFlow`, and direct provider adapters through `ctx.llm.registerAdapter([providerId], adapter extends LlmAdapter)`. The generic DSH stream event contract is known. Current `AuthBridge` route management assumes `llm-pi-ai` settings and credential grants, so a direct consumer adapter needs explicit direct-adapter handling and a distinct client `Subscription` enum/UI route. A candidate wire ID is `openai-chatgpt-consumer`; this is not yet committed. Keep tokens only in the native vault, not the default YAML credentials file. The synthetic authorization fixture proves only the Host seam, not the OpenAI login protocol. See design section 24 and the updated gap matrix.
+
+
+### Run #1598 failure isolated and corrected — 2026-12-20
+
+- Run #1598 `50670026885` ended FAILURE only at step 23, “Run OAuth bridge and SIWC regression tests”. Android Kotlin compile step 18 and DPoP self-check/proof-builder step 19 both PASSED. The Node 22 suite reported 88 passed / 6 failed; all six new consumer-store tests failed because their relative import looked for `app/tool/engine_auth/store.mjs`, while the module is correctly located under `app/assets/engine/auth/chatgpt-consumer/store.mjs`. Node 24 and downstream steps were skipped as a consequence. This was a test-path defect, not a Kotlin/DPoP failure.
+- Corrected the patch 0125 test import to `../../assets/engine/auth/chatgpt-consumer/store.mjs`. Re-ran the tests in a mirrored `app/tool/engine_auth` + `app/assets/engine/auth/chatgpt-consumer` tree: 6/6 PASS. Updated patch blob SHA: `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
+- Run #1599 `50671184652`, source commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`, was triggered by the patch correction. At last poll all 125 patches applied SUCCESS and resource validation passed; Flutter setup step 10 was IN_PROGRESS. Wait for this run to finish; do not treat the earlier #1598 failure as unresolved.
