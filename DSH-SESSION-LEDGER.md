@@ -5431,3 +5431,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Patch 0123 unit-test source locally executed 5/5 |
 |---|
 | Compiled the exact committed `ChatGptDpopProofTest` source against a minimal local JUnit-compatible assertion shim and executed all five test methods; result PASS 5/5. This supplements the pure Kotlin codec smoke/negative checks. It is not the Android Gradle/JUnit CI run and uses a stub `ChatGptDpopKeyStore`, so AndroidKeyStore signing remains covered only by the existing `ChatGptDpopKeyStoreTest` CI test once run #1559 reaches step 19. |
+
+
+| 2026-12-20 — End-to-end compact DPoP proof verified with software P-256 key |
+|---|
+| Built an isolated local test keystore using a real software P-256 EC keypair, signed the generated `ChatGptDpopProof` signing input with SHA256withECDSA, converted DER to JOSE R||S, reconstructed DER from the emitted 64-byte signature, and verified the compact JWT signature against the public key. Result PASS. Header/payload segments and jti were also checked. This validates compact assembly/signature format end-to-end at the codec level, but it does not exercise AndroidKeyStore hardware/provider behavior; that remains for Android CI/device validation. |
