@@ -91,3 +91,10 @@
 - The refreshed job log now explicitly confirms Android Kotlin compilation: `BUILD SUCCESSFUL in 6m 7s` at `2026-12-20T10:56:43.9679361Z`. Step 18 is SUCCESS.
 - Step 19 has started the exact Gradle command targeting both `ChatGptDpopKeyStoreTest` and `ChatGptDpopProofTest`; it remains IN_PROGRESS. No test pass/fail output is available yet. The latest log ends at `2026-12-20T10:57:21.5881422Z` during manifest-merger output.
 - Run #1566 remains IN_PROGRESS. Do not mark the DPoP tests or later regressions successful until their own step conclusions are visible. This runtime-only run does not package an APK or verify a device.
+
+
+## DPoP implementation wording correction and source audit — 2026-12-20
+
+- Patches 0122–0124 were read back. There is already a Kotlin DPoP proof helper `ChatGptDpopProof` (patch 0123) in addition to AndroidKeyStore P-256 primitives (0122) and keypair self-check (0124). The earlier phrase “No DPoP JWT request builder” is too broad and is corrected here.
+- The remaining gap is production wiring: no verified consumer-auth callsite supplies the native flow's method, normalized target URI, clock-adjusted `iat`, unique `jti`, and endpoint-specific optional `ath`, nor attaches the generated compact proof to the first-party authorize/refresh requests. The native auth state machine, secure token bridge/vault, model catalogue and conversation transport are still not complete.
+- Read-only review found no newly confirmed defect in these patch sources. Unit tests are pending in run #1566; JVM software-key checks do not prove AndroidKeyStore device behavior.
