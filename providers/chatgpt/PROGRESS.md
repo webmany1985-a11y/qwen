@@ -2459,3 +2459,8 @@ Corrected Run #1602 `50672694514`: patches + negative Anonymous-exclusion gate +
 ## 2026-12-20T20:09:32.059Z — Run #28 evidence verified; Run #29 started
 
 Run #28 `50667613971` SUCCESS. Artifact `17384379181`, SHA-256 `89220aaabd06406b7b5e6099a6425415adfee2afc81e573ebeb4c51b9a58e527`; original APK hash matches, 11 DEX, 78 targets, 106/106 source hashes, callgraph exit0, redaction 6/6, 227 files redacted, independent secret scan 0. Mapped native first-party endpoint `api/first_party_authorize/next`, DEVICE_KEY challenge validation, separate 32-byte lookup-key nonce proof and DPoP ES256 flow, AndroidKeyStore P-256 account-bound signing key. Remaining missing DTO/request/interceptor classes were added to Run #29; run `50673756148` on commit `256d341dbaf43b16b1418a28fd60f9b38afd9a3e` is at target decompilation step7. See active task and session log for detailed class facts and unresolved items.
+
+
+## 2026-12-20T20:10:57.565Z — CI progression
+
+Pre-correction Run #1601 and #1600 are now terminal SUCCESS: Kotlin/DPoP JVM, Node22/24, provider regressions, runtime build and host auth-bridge smoke passed; old workflow still injected Anonymous, while its live probes were skipped. Corrected Run #1602 has 125 patches + Anonymous-exclusion gate + SIWC guard PASS; Kotlin compile step18 remains IN_PROGRESS, no Anonymous steps in this run. Official APK Run #29 has passed base APK/package/JADX setup and is at 21-class decompilation step7. No physical-device or real ChatGPT consumer inference proof.
