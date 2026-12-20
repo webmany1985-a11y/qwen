@@ -55,6 +55,29 @@ jobs:
             exit 1
           fi
 
+      - name: Diagnose private source repository and pinned commit access
+        shell: bash
+        env:
+          GH_READ_TOKEN: ${{ secrets.TELEFON_KANAL_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/webmany1985-a11y/telefon-kanal"
+          headers=(-H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_READ_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
+          repo_code="$(curl --silent --show-error --output "$RUNNER_TEMP/source-repo.json" --write-out '%{http_code}' "${api}" "${headers[@]}")"
+          echo "private_repo_api_http=$repo_code"
+          if [[ "$repo_code" != "200" ]]; then
+            python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); print("private_repo_api_message="+str(d.get("message","unavailable")))' "$RUNNER_TEMP/source-repo.json"
+            exit 1
+          fi
+          commit_code="$(curl --silent --show-error --output "$RUNNER_TEMP/source-commit.json" --write-out '%{http_code}' "${api}/git/commits/256d341dbaf43b16b1418a28fd60f9b38afd9a3e" "${headers[@]}")"
+          echo "pinned_commit_api_http=$commit_code"
+          if [[ "$commit_code" != "200" ]]; then
+            python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); print("pinned_commit_api_message="+str(d.get("message","unavailable")))' "$RUNNER_TEMP/source-commit.json"
+            exit 1
+          fi
+          echo "private_source_api_read=confirmed"
+          unset GH_READ_TOKEN
+
       - name: Checkout only the pinned official APK base parts
         uses: actions/checkout@v4
         with:
