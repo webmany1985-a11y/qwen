@@ -1,0 +1,146 @@
+name: Compare public ChatGPT DEX with existing audit base (read-only)
+
+concurrency:
+  group: chatgpt-public-dex-compare-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-public-dex-compare.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Set up Android build tools
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          packages: 'build-tools;35.0.0'
+
+      - name: Download verified public APK acquisition artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: chatgpt-public-apk-1.2026.342-4ded9af2b5aa93091e93c8a7c5ba199178eb14e1
+          repository: ${{ github.repository }}
+          run-id: 49888299556
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: audit/public-artifact
+
+      - name: Assemble and verify both base APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/old audit/public audit/old-dex audit/public-dex
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/old/base.apk
+          OLD_EXPECTED=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          OLD_ACTUAL="$(sha256sum audit/old/base.apk | cut -d' ' -f1)"
+          printf 'old_expected_sha256=%s\nold_actual_sha256=%s\n' "$OLD_EXPECTED" "$OLD_ACTUAL" | tee audit/old/base-verification.txt
+          test "$OLD_ACTUAL" = "$OLD_EXPECTED"
+
+          XAPK="$(find audit/public-artifact -type f -name '*.xapk' | head -n1)"
+          test -n "$XAPK"
+          grep -q 'status=verified_public_release' "$(find audit/public-artifact -type f -name 'download-status.txt' | head -n1)"
+          EXPECTED_XAPK=0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11
+          ACTUAL_XAPK="$(sha256sum "$XAPK" | cut -d' ' -f1)"
+          printf 'public_xapk_expected_sha256=%s\npublic_xapk_actual_sha256=%s\n' "$EXPECTED_XAPK" "$ACTUAL_XAPK" | tee audit/public/xapk-verification.txt
+          test "$ACTUAL_XAPK" = "$EXPECTED_XAPK"
+          unzip -t "$XAPK" > audit/public/xapk-integrity.txt
+          unzip -q "$XAPK" -d audit/public/xapk
+          cp audit/public/xapk/com.openai.chatgpt.apk audit/public/base.apk
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
+          AAPT="$SDK_ROOT/build-tools/35.0.0/aapt"
+          "$AAPT" dump badging audit/old/base.apk > audit/old/badging.txt
+          "$AAPT" dump badging audit/public/base.apk > audit/public/badging.txt
+          grep -q "name='com.openai.chatgpt' versionCode='2634224' versionName='1.2026.342'" audit/old/badging.txt
+          grep -q "name='com.openai.chatgpt' versionCode='2634224' versionName='1.2026.342'" audit/public/badging.txt
+          "$APKSIGNER" verify --verbose --print-certs audit/old/base.apk > audit/old/certificate.txt
+          "$APKSIGNER" verify --verbose --print-certs audit/public/base.apk > audit/public/certificate.txt
+          EXPECTED_CERT=b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c
+          for f in audit/old/certificate.txt audit/public/certificate.txt; do
+            actual_cert="$(grep -i 'certificate SHA-256 digest:' "$f" | head -n1 | sed 's/.*digest: *//' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+            test "$actual_cert" = "$EXPECTED_CERT"
+          done
+          printf 'old_base_sha256=%s\npublic_base_sha256=%s\npackage=com.openai.chatgpt\nversion=1.2026.342\nversion_code=2634224\ncommon_signer_sha256=b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c\n' \
+            "$OLD_ACTUAL" "$(sha256sum audit/public/base.apk | cut -d' ' -f1)" > audit/base-comparison-input.txt
+
+      - name: Extract and compare DEX hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dex in $(unzip -Z1 audit/old/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V); do
+            unzip -p audit/old/base.apk "$dex" > "audit/old-dex/$dex"
+          done
+          for dex in $(unzip -Z1 audit/public/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V); do
+            unzip -p audit/public/base.apk "$dex" > "audit/public-dex/$dex"
+          done
+          (cd audit/old-dex && sha256sum *.dex | sort -V) > audit/old-dex-sha256.txt
+          (cd audit/public-dex && sha256sum *.dex | sort -V) > audit/public-dex-sha256.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          old_dir = Path("audit/old-dex")
+          new_dir = Path("audit/public-dex")
+          old = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in old_dir.glob("*.dex")}
+          new = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in new_dir.glob("*.dex")}
+          names = sorted(set(old) | set(new), key=lambda x: (0, "classes.dex") if x == "classes.dex" else (int(x[7:-4]), x))
+          rows = []
+          for name in names:
+              a, b = old.get(name), new.get(name)
+              rows.append({"dex": name, "old_sha256": a, "public_sha256": b, "status": "identical" if a == b and a else "different" if a and b else "missing"})
+          identical = sum(x["status"] == "identical" for x in rows)
+          different = sum(x["status"] == "different" for x in rows)
+          missing = sum(x["status"] == "missing" for x in rows)
+          report = {
+              "old_dex_count": len(old), "public_dex_count": len(new),
+              "identical": identical, "different": different, "missing": missing,
+              "rows": rows
+          }
+          Path("audit/dex-comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+          lines = [
+              f"old_dex_count={len(old)}", f"public_dex_count={len(new)}",
+              f"identical={identical}", f"different={different}", f"missing={missing}",
+              "status=" + ("same_dex_payloads" if different == 0 and missing == 0 and identical == len(old) == len(new) else "different_dex_payloads")
+          ]
+          Path("audit/dex-comparison.txt").write_text("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          for row in rows:
+              print(row["dex"], row["status"], row["old_sha256"], row["public_sha256"])
+          PY
+
+      - name: Upload read-only DEX comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-public-dex-comparison-${{ github.sha }}
+          path: |
+            audit/old/base-verification.txt
+            audit/old/badging.txt
+            audit/old/certificate.txt
+            audit/public/xapk-verification.txt
+            audit/public/xapk-integrity.txt
+            audit/public/badging.txt
+            audit/public/certificate.txt
+            audit/base-comparison-input.txt
+            audit/old-dex-sha256.txt
+            audit/public-dex-sha256.txt
+            audit/dex-comparison.json
+            audit/dex-comparison.txt
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 14

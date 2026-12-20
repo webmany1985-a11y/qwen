@@ -1,0 +1,117 @@
+name: ChatGPT public vs internal APK DEX comparison (read-only)
+
+concurrency:
+  group: chatgpt-public-vs-internal-dex-compare-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-public-vs-internal-dex-compare.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Download verified public APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: chatgpt-public-apk-1.2026.342-4ded9af2b5aa93091e93c8a7c5ba199178eb14e1
+          run-id: 49888299556
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: audit/public-artifact
+
+      - name: Set up Android build tools
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          packages: 'build-tools;35.0.0'
+
+      - name: Reconstruct internal APK and compare public/internal DEX
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/compare/internal audit/compare/public
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/compare/internal/base.apk
+          INTERNAL_EXPECTED=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          INTERNAL_ACTUAL="$(sha256sum audit/compare/internal/base.apk | cut -d' ' -f1)"
+          printf 'internal_expected_sha256=%s\ninternal_actual_sha256=%s\n' "$INTERNAL_EXPECTED" "$INTERNAL_ACTUAL" > audit/compare/base-verification.txt
+          test "$INTERNAL_ACTUAL" = "$INTERNAL_EXPECTED"
+          XAPK=audit/public-artifact/chatgpt-public-1.2026.342.xapk
+          PUBLIC_EXPECTED_XAPK=0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11
+          PUBLIC_ACTUAL_XAPK="$(sha256sum "$XAPK" | cut -d' ' -f1)"
+          printf 'public_expected_xapk_sha256=%s\npublic_actual_xapk_sha256=%s\n' "$PUBLIC_EXPECTED_XAPK" "$PUBLIC_ACTUAL_XAPK" >> audit/compare/base-verification.txt
+          test "$PUBLIC_ACTUAL_XAPK" = "$PUBLIC_EXPECTED_XAPK"
+          unzip -q "$XAPK" -d audit/compare/public/splits
+          PUBLIC_BASE=audit/compare/public/splits/com.openai.chatgpt.apk
+          test -s "$PUBLIC_BASE"
+          PUBLIC_EXPECTED_BASE=a1d022de0153d22cefc654ff1a4b1589f1bef60845f8e768fc58c3fea5285030
+          PUBLIC_ACTUAL_BASE="$(sha256sum "$PUBLIC_BASE" | cut -d' ' -f1)"
+          printf 'public_expected_base_sha256=%s\npublic_actual_base_sha256=%s\n' "$PUBLIC_EXPECTED_BASE" "$PUBLIC_ACTUAL_BASE" >> audit/compare/base-verification.txt
+          test "$PUBLIC_ACTUAL_BASE" = "$PUBLIC_EXPECTED_BASE"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT="$SDK_ROOT/build-tools/35.0.0/aapt"
+          APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
+          "$AAPT" dump badging "$PUBLIC_BASE" > audit/compare/public-package.txt
+          "$AAPT" dump badging audit/compare/internal/base.apk > audit/compare/internal-package.txt
+          "$APKSIGNER" verify --verbose --print-certs "$PUBLIC_BASE" > audit/compare/public-cert.txt 2>&1
+          "$APKSIGNER" verify --verbose --print-certs audit/compare/internal/base.apk > audit/compare/internal-cert.txt 2>&1
+          for kind in public internal; do
+            case "$kind" in
+              public) apk="$PUBLIC_BASE" ;;
+              internal) apk=audit/compare/internal/base.apk ;;
+            esac
+            out="audit/compare/$kind/dex"
+            mkdir -p "$out"
+            unzip -q "$apk" 'classes*.dex' -d "$out"
+            (cd "$out" && sha256sum classes*.dex | sort -V) > "audit/compare/$kind-dex-sha256.txt"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('audit/compare')
+          def load(kind):
+              result={}
+              for p in (root/kind/'dex').glob('classes*.dex'):
+                  result[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+              return result
+          pub=load('public'); internal=load('internal')
+          names=sorted(set(pub)|set(internal), key=lambda s:(len(s),s))
+          same=0; different=0; missing=0
+          lines=['dex,public_sha256,internal_sha256,result']
+          for name in names:
+              a=pub.get(name,''); b=internal.get(name,'')
+              if not a or not b: status='missing'; missing+=1
+              elif a==b: status='identical'; same+=1
+              else: status='different'; different+=1
+              lines.append(f'{name},{a},{b},{status}')
+          (root/'dex-comparison.csv').write_text('\n'.join(lines)+'\n')
+          (root/'dex-comparison-summary.txt').write_text(
+              f'public_dex_count={len(pub)}\ninternal_dex_count={len(internal)}\nidentical={same}\ndifferent={different}\nmissing={missing}\n'
+          )
+          print((root/'dex-comparison-summary.txt').read_text())
+          PY
+          echo 'status=completed' > audit/compare/status.txt
+
+      - name: Upload public/internal comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-public-internal-dex-compare-${{ github.sha }}
+          path: audit/compare/**
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 14

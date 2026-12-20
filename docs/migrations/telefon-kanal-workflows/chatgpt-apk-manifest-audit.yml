@@ -1,0 +1,97 @@
+name: ChatGPT APK manifest and signing audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-apk-manifest-audit.yml'
+      - 'fajly/*base.part*'
+      - 'fajly/*split_config*.apk'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/manifest
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/manifest/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/manifest/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/manifest/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/manifest/base.apk | tail -n 2
+          find fajly -maxdepth 1 -type f -name '*split_config*.apk' -print | sort > audit/manifest/split-files.txt
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install pinned Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+      - name: Verify APK signatures and decode manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner verify --verbose --print-certs audit/manifest/base.apk > audit/manifest/base-signature.txt
+          while IFS= read -r split; do
+            name="$(basename "$split")"
+            apksigner verify --verbose --print-certs "$split" > "audit/manifest/$name.signature.txt"
+          done < audit/manifest/split-files.txt
+          aapt2 dump badging audit/manifest/base.apk > audit/manifest/badging.txt
+          aapt2 dump xmltree audit/manifest/base.apk --file AndroidManifest.xml > audit/manifest/manifest-tree.txt
+          aapt2 dump resources audit/manifest/base.apk > audit/manifest/resources-dump.txt
+          grep -Ei 'client_id|redirect_uri|oauth|openai|chatgpt|integrity|sentinel|attestation' audit/manifest/resources-dump.txt > audit/manifest/resource-auth-markers.txt || true
+          grep -Ei 'scheme|host|path|auth|chatgpt|openai|logout|ext_callback|email_verification|MainActivity|MainApplication' audit/manifest/manifest-tree.txt > audit/manifest/manifest-auth-markers.txt || true
+
+      - name: Redact and validate manifest evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit/manifest")
+          for path in root.glob("*.txt"):
+              value = path.read_text(encoding="utf-8", errors="replace")
+              path.write_text(redact_text(value), encoding="utf-8")
+          print("MANIFEST_TEXT_REDACTION=PASS")
+          PY
+
+      - name: Upload read-only manifest and signing evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-manifest-audit-${{ github.sha }}
+          path: |
+            audit/manifest/base-verification.txt
+            audit/manifest/split-files.txt
+            audit/manifest/base-signature.txt
+            audit/manifest/*.apk.signature.txt
+            audit/manifest/badging.txt
+            audit/manifest/manifest-tree.txt
+            audit/manifest/manifest-auth-markers.txt
+            audit/manifest/resource-auth-markers.txt
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7

@@ -1,0 +1,172 @@
+name: ChatGPT public Android APK acquisition and signature audit (read-only)
+
+concurrency:
+  group: chatgpt-public-apk-acquisition-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-public-apk-acquisition.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Set up Android build tools
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          packages: 'build-tools;35.0.0'
+
+      - name: Download public ChatGPT XAPK and verify package/signatures
+        shell: bash
+        run: |
+          set -uo pipefail
+          ROOT=audit/public
+          EXTRACTED="$ROOT/extracted"
+          mkdir -p "$ROOT/certificates" "$EXTRACTED"
+          XAPK="$ROOT/chatgpt-public-1.2026.342.xapk"
+          EXPECTED_XAPK_SHA256=0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11
+          EXPECTED_PACKAGE=com.openai.chatgpt
+          EXPECTED_VERSION=1.2026.342
+          EXPECTED_VERSION_CODE=2634224
+          EXPECTED_CERT_SHA1=51a2f260766c9c1a83b7dd5b4572040ac23e4aea
+          EXPECTED_CERT_SHA256=b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c
+          SOURCE_PAGE=https://apkpure.net/chatgpt/com.openai.chatgpt/download
+          printf 'source_page=%s\nexpected_package=%s\nexpected_version=%s\nexpected_version_code=%s\nexpected_xapk_sha256=%s\nexpected_cert_sha1=%s\nexpected_cert_sha256=%s\n' \
+            "$SOURCE_PAGE" "$EXPECTED_PACKAGE" "$EXPECTED_VERSION" "$EXPECTED_VERSION_CODE" "$EXPECTED_XAPK_SHA256" "$EXPECTED_CERT_SHA1" "$EXPECTED_CERT_SHA256" > "$ROOT/source-info.txt"
+          : > "$ROOT/download.log"
+          downloaded=false
+          for url in \
+            'https://d.apkpure.com/b/XAPK/com.openai.chatgpt?versionCode=2634224' \
+            'https://d.apkpure.com/b/XAPK/com.openai.chatgpt?version=latest'; do
+            tmp="$ROOT/download.tmp"
+            rm -f "$tmp"
+            echo "attempt=$url" | tee -a "$ROOT/download.log"
+            if curl -fL --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 600 \
+              -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36' \
+              "$url" -o "$tmp" >> "$ROOT/download.log" 2>&1; then
+              actual="$(sha256sum "$tmp" | cut -d' ' -f1)"
+              echo "download_sha256=$actual" | tee -a "$ROOT/download.log"
+              if [[ "$actual" == "$EXPECTED_XAPK_SHA256" ]]; then
+                mv "$tmp" "$XAPK"
+                downloaded=true
+                echo 'expected_xapk_hash_match=true' >> "$ROOT/download.log"
+                break
+              fi
+              if [[ ! -s "$XAPK" ]]; then mv "$tmp" "$XAPK"; else rm -f "$tmp"; fi
+              downloaded=true
+              echo 'expected_xapk_hash_match=false; retain candidate and continue fallback' >> "$ROOT/download.log"
+            else
+              echo 'download_attempt_failed' >> "$ROOT/download.log"
+            fi
+          done
+          if [[ "$downloaded" != true || ! -s "$XAPK" ]]; then
+            echo 'status=download_failed' > "$ROOT/download-status.txt"
+            exit 1
+          fi
+          ACTUAL_XAPK_SHA256="$(sha256sum "$XAPK" | cut -d' ' -f1)"
+          echo "actual_xapk_sha256=$ACTUAL_XAPK_SHA256" >> "$ROOT/download-status.txt"
+          if [[ "$ACTUAL_XAPK_SHA256" == "$EXPECTED_XAPK_SHA256" ]]; then
+            echo 'xapk_hash_match=true' >> "$ROOT/download-status.txt"
+          else
+            echo 'xapk_hash_match=false (container hash differs; APK signatures remain the content trust check)' >> "$ROOT/download-status.txt"
+          fi
+          unzip -t "$XAPK" > "$ROOT/xapk-integrity.txt" 2>&1
+          unzip -q "$XAPK" -d "$EXTRACTED"
+          find "$EXTRACTED" -type f -iname '*.apk' | sort > "$ROOT/split-apks.txt"
+          mapfile -t apks < "$ROOT/split-apks.txt"
+          test "${#apks[@]}" -gt 0
+          echo "split_apk_count=${#apks[@]}" >> "$ROOT/download-status.txt"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
+          AAPT="$SDK_ROOT/build-tools/35.0.0/aapt"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          BASE=''
+          package_ok=false
+          version_ok=false
+          for apk in "${apks[@]}"; do
+            info="$ROOT/$(basename "$apk").badging.txt"
+            if "$AAPT" dump badging "$apk" > "$info" 2>/dev/null; then
+              if grep -q "name='${EXPECTED_PACKAGE}'" "$info"; then
+                BASE="$apk"
+                package_line="$(grep -m1 '^package:' "$info" || true)"
+                echo "base_package_line=$package_line" >> "$ROOT/download-status.txt"
+                [[ "$package_line" == *"versionName='${EXPECTED_VERSION}'"* ]] && version_ok=true
+                [[ "$package_line" == *"versionCode='${EXPECTED_VERSION_CODE}'"* ]] && package_ok=true
+                break
+              fi
+            fi
+          done
+          if [[ -z "$BASE" ]]; then
+            echo 'status=base_package_not_found' >> "$ROOT/download-status.txt"
+            exit 1
+          fi
+          echo "base_apk_relative_path=${BASE#"$EXTRACTED"/}" >> "$ROOT/download-status.txt"
+          echo 'apk_path,signature_valid,cert_sha1,cert_sha256,expected_fingerprint_match' > "$ROOT/certificate-fingerprints.csv"
+          all_signatures_valid=true
+          all_fingerprints_match=true
+          for apk in "${apks[@]}"; do
+            name="$(basename "$apk")"
+            certfile="$ROOT/certificates/${name}.txt"
+            if "$APKSIGNER" verify --verbose --print-certs "$apk" > "$certfile" 2>&1; then
+              valid=true
+            else
+              valid=false
+              all_signatures_valid=false
+            fi
+            sha1="$(grep -i 'certificate SHA-1 digest:' "$certfile" | head -n1 | sed 's/.*digest: *//' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]' || true)"
+            sha256="$(grep -i 'certificate SHA-256 digest:' "$certfile" | head -n1 | sed 's/.*digest: *//' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]' || true)"
+            match=false
+            if [[ "$sha1" == "$EXPECTED_CERT_SHA1" && "$sha256" == "$EXPECTED_CERT_SHA256" ]]; then match=true; else all_fingerprints_match=false; fi
+            printf '"%s",%s,%s,%s,%s\n' "${apk#"$EXTRACTED"/}" "$valid" "$sha1" "$sha256" "$match" >> "$ROOT/certificate-fingerprints.csv"
+          done
+          : > "$ROOT/dex-files.txt"
+          for apk in "${apks[@]}"; do
+            while IFS= read -r dex; do
+              [[ -n "$dex" ]] && printf '%s::%s\n' "${apk#"$EXTRACTED"/}" "$dex" >> "$ROOT/dex-files.txt"
+            done < <(unzip -Z1 "$apk" | grep -E '^classes([0-9]+)?\.dex$' | sort -V || true)
+          done
+          dex_count="$(wc -l < "$ROOT/dex-files.txt" | tr -d ' ')"
+          echo "dex_count=$dex_count" >> "$ROOT/download-status.txt"
+          echo "all_signatures_valid=$all_signatures_valid" >> "$ROOT/download-status.txt"
+          echo "all_fingerprints_match=$all_fingerprints_match" >> "$ROOT/download-status.txt"
+          echo "package_ok=$package_ok" >> "$ROOT/download-status.txt"
+          echo "version_ok=$version_ok" >> "$ROOT/download-status.txt"
+          if [[ "$all_signatures_valid" != true || "$all_fingerprints_match" != true || "$package_ok" != true || "$version_ok" != true ]]; then
+            echo 'status=verification_failed' >> "$ROOT/download-status.txt"
+            exit 1
+          fi
+          echo 'status=verified_public_release' >> "$ROOT/download-status.txt"
+          rm -rf "$EXTRACTED"
+
+      - name: Upload public APK and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-public-apk-1.2026.342-${{ github.sha }}
+          path: |
+            audit/public/chatgpt-public-1.2026.342.xapk
+            audit/public/source-info.txt
+            audit/public/download.log
+            audit/public/download-status.txt
+            audit/public/xapk-integrity.txt
+            audit/public/split-apks.txt
+            audit/public/certificate-fingerprints.csv
+            audit/public/certificates/**
+            audit/public/dex-files.txt
+            audit/public/*.badging.txt
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 14

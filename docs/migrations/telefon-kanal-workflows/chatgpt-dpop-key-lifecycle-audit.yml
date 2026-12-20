@@ -1,0 +1,180 @@
+name: ChatGPT DPoP serializer and key-lifecycle follow-up audit (read-only)
+
+concurrency:
+  group: chatgpt-dpop-key-lifecycle-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chatgpt-dpop-key-lifecycle-audit.yml'
+  workflow_dispatch:
+    inputs:
+      target_classes:
+        description: 'Space-separated class names for targeted decompilation'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout private APK evidence mailbox
+        uses: actions/checkout@v4
+
+      - name: Assemble and verify original base APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/dex audit/targeted audit/callgraph
+          mapfile -t parts < <(find fajly -maxdepth 1 -type f -name '*base.part*' | sort -V)
+          test "${#parts[@]}" -eq 6
+          cat "${parts[@]}" > audit/base.apk
+          expected=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0
+          actual="$(sha256sum audit/base.apk | cut -d' ' -f1)"
+          printf 'expected=%s\nactual=%s\n' "$expected" "$actual" | tee audit/base-verification.txt
+          test "$actual" = "$expected"
+          unzip -t audit/base.apk | tail -n 2
+          unzip -Z1 audit/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/dex-files.txt
+          test "$(wc -l < audit/dex-files.txt)" -eq 11
+          echo "Verified original base APK and 11 DEX files."
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download and verify pinned JADX 1.5.7
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --silent --show-error https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o "$RUNNER_TEMP/jadx.zip"
+          echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  $RUNNER_TEMP/jadx.zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          "$RUNNER_TEMP/jadx/bin/jadx" --version
+
+      - name: Target remaining auth and quota classes with single-class debug decompilation
+        shell: bash
+        env:
+          TARGET_CLASSES: ${{ github.event.inputs.target_classes || '' }}
+        run: |
+          set -uo pipefail
+          JADX="$RUNNER_TEMP/jadx/bin/jadx"
+          # Run-28: retry nonzero decompiles in fallback mode; trace main-send headers, model/quota services and remaining first-party serializers.
+          default_targets=(defpackage.np defpackage.dw defpackage.qoe1 defpackage.bne1 defpackage.lle1 defpackage.aqf0 defpackage.y3u defpackage.d2o0 defpackage.pf91 defpackage.o7j1 defpackage.tyu0 defpackage.cnf0 defpackage.z5j1 defpackage.l9c defpackage.wt11 defpackage.txq defpackage.whu defpackage.uhu defpackage.qdh defpackage.wft defpackage.vft defpackage.d3u defpackage.tbh defpackage.i3o0 defpackage.j1o0 defpackage.ss50 defpackage.xme1 defpackage.zoe1 defpackage.woe1 defpackage.zne1 defpackage.kqe1 defpackage.mte1 defpackage.td8 defpackage.ud8 defpackage.ywk0 defpackage.lg8 defpackage.tn8 defpackage.ug8)
+          if [[ -n "${TARGET_CLASSES:-}" ]]; then
+            if [[ ! "${TARGET_CLASSES}" =~ ^[A-Za-z0-9_.$[:space:]]+$ ]]; then
+              echo "Invalid TARGET_CLASSES input" >&2
+              exit 2
+            fi
+            read -r -a targets <<< "${TARGET_CLASSES}"
+          else
+            targets=("${default_targets[@]}")
+          fi
+          : > audit/targeted-summary.txt
+          for cls in "${targets[@]}"; do
+            safe="${cls//./_}"
+            out="audit/targeted/$safe"
+            mkdir -p "$out"
+            echo "=== $cls (auto) ===" | tee -a audit/targeted-summary.txt
+            set +e
+            JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$JADX" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "$out/auto" audit/base.apk > "audit/$safe-auto.log" 2>&1
+            status=$?
+            set -e
+            count="$(find "$out/auto" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf 'auto_exit=%s java_files=%s\n' "$status" "$count" | tee -a audit/targeted-summary.txt
+            if [[ "$status" -ne 0 || "$count" -eq 0 ]]; then
+              echo "=== $cls (fallback) ===" | tee -a audit/targeted-summary.txt
+              mkdir -p "$out/fallback"
+              set +e
+              JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$JADX" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/$safe-fallback.log" 2>&1
+              status=$?
+              set -e
+              count="$(find "$out/fallback" -type f -name '*.java' 2>/dev/null | wc -l)"
+              printf 'fallback_exit=%s java_files=%s\n' "$status" "$count" | tee -a audit/targeted-summary.txt
+            fi
+          done
+          find audit/targeted -type f -name '*.java' -print0 | sort -z | xargs -0 -r sha256sum > audit/targeted-source-index.txt
+
+      - name: Generate DEX call graph for constructor and helper references
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p audit/callgraph
+          set +e
+          JAVA_OPTS="-Xms256m -Xmx6g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --no-src --threads-count 1 --call-graph dot -d audit/callgraph audit/base.apk > audit/callgraph-jadx.log 2>&1
+          status=$?
+          set -e
+          echo "callgraph_exit=$status" | tee audit/callgraph-status.txt
+          find audit/callgraph -type f -print
+          grep -RniE 'yrp|u7y|hb0|tp|wrr|sn8|zvz0|aic1|yle1|oy2|tnw|vnw|j68|sje1|r3f1|xkc0|jnb0|mte1|ki8|gg8|roe1|jne1|nle1|bpe1|gy2|iy2|j6w0|qby0|tby0|gaz|cpu|vav|f1t|lmc|m1t|l2b|u4t|k1t|soe1|qoe1|gcp0|rcp0|rg8|ConversationStreamingService|eaz|fxk0|axk0|dw|p171|pby0|oby0|sby0|rby0|bne1|lle1|ape1|zme1|ine1|kte1|lte1|jte1|fg8|eg8|qgu|gyw|hos|td8|daz|baz|z9z|xme1|gne1|woe1|yoe1|cpm0|bc8|l9c|wt11|txq|whu|uhu|qdh|wft|vft|d3u|tbh|i3o0|j1o0|ss50|zoe1|zne1|kqe1|ywk0|lg8|tn8|ug8' audit/callgraph > audit/callgraph-target-edges.txt || true
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          graph = Path("audit/callgraph/callgraph.dot").read_text(encoding="utf-8", errors="replace")
+          nodes = len(re.findall(r"^N\d+\[shape=record,label=", graph, re.M))
+          edges = len(re.findall(r"^N\d+\s*->\s*N\d+", graph, re.M))
+          targets = "np dw qoe1 bne1 lle1 aqf0 y3u d2o0 pf91 o7j1 tyu0 cnf0 z5j1 l9c wt11 txq whu uhu qdh wft vft d3u tbh i3o0 j1o0 ss50 xme1 zoe1 woe1 zne1 kqe1 mte1 td8 ud8 ywk0 lg8 tn8 ug8".split()
+          lines = [f"nodes={nodes}", f"edges={edges}"]
+          for target in targets:
+              count = len(re.findall(r"\b" + re.escape(target) + r"\.", graph))
+              lines.append(f"{target}_references={count}")
+          lines.append("graph_status=" + ("usable" if nodes > 0 and edges > 0 else "empty_or_invalid"))
+          Path("audit/callgraph-validation.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("CALLGRAPH_VALIDATION", lines[0], lines[1], lines[-1])
+          PY
+
+      - name: Redact and validate targeted text evidence
+        id: redact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/chatgpt_apk_redaction.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path(".github/scripts").resolve()))
+          from chatgpt_apk_redaction import redact_text
+          root = Path("audit")
+          count = 0
+          if root.exists():
+              for path in root.rglob("*"):
+                  if path.is_file() and path.suffix.lower() in {".txt", ".log", ".java", ".dot", ".json"}:
+                      value = path.read_text(encoding="utf-8", errors="replace")
+                      path.write_text(redact_text(value), encoding="utf-8")
+                      count += 1
+          print("REDACTED_TEXT_FILES", count)
+          PY
+          echo "safe=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload targeted class and call-graph evidence
+        if: always() && steps.redact.outputs.safe == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-targeted-analysis-${{ github.sha }}
+          path: |
+            audit/base-verification.txt
+            audit/dex-files.txt
+            audit/targeted-summary.txt
+            audit/targeted-source-index.txt
+            audit/targeted/**
+            audit/callgraph/**
+            audit/callgraph-status.txt
+            audit/callgraph-target-edges.txt
+            audit/callgraph-validation.txt
+            audit/callgraph-jadx.log
+            audit/*-auto.log
+            audit/*-fallback.log
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 7
