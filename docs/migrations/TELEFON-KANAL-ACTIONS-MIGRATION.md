@@ -4,7 +4,7 @@ Date: 2026-12-20
 
 Source repository: webmany1985-a11y/telefon-kanal (private)
 Target repository: webmany1985-a11y/qwen (public)
-Target working branch: dsh-private-apk-source-bridge
+Target working branch: dsh-go-russian-integration; workflow_dispatch definition also installed on default branch main
 
 ## Preserved source inventory
 
@@ -32,8 +32,8 @@ Do not paste the token into chat or commit it. The workflow uses it only for the
 
 GitHub does not support transferring historical Actions run IDs, logs, artifacts or billing records between repositories. Existing runs remain in telefon-kanal. The latest source audit run 50673756148 completed successfully; there are no queued or in-progress runs in telefon-kanal at the time of this migration checkpoint.
 
-The old repository's workflows have not been disabled because the available GitHub connection does not expose a workflow-disable action. Do not delete the source repository or its workflows; keep it as a historical archive. Future DSH APK analysis is intended to run in qwen after the secret is configured and the workflow is enabled on the default branch.
+The old repository's workflows have not been disabled because the available GitHub connection does not expose a workflow-disable action. They remain intact as a rollback archive; no runs are queued or in progress. Do not delete the source repository or its workflows. Keep them available until the first qwen run passes, then disable the old workflows from GitHub settings/API.
 
 ## Activation
 
-The workflow is manual-only. It must be present on qwen's default branch for workflow_dispatch to be available. The working-branch changes are kept separate from main; after the required secret is configured, merge the small workflow integration into main and dispatch the desired profile.
+The manual-only workflow and five helper scripts are already merged into qwen's default branch main and the DSH working branch. Once the secret is configured, open Actions in qwen, select “DSH ChatGPT APK audit (migrated from telefon-kanal)”, choose the targeted profile for the first validation, and run it. The first successful run is the remaining verification gate before the old private workflows can be retired.
