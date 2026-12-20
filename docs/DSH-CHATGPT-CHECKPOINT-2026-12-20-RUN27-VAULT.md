@@ -1,0 +1,78 @@
+# DSH ChatGPT continuation checkpoint — 2026-12-20
+
+## Goal
+
+Implement a genuine ChatGPT consumer integration in the ordinary DSH chat for the user's ChatGPT Free account. Do not substitute Codex, SIWC or the anonymous bridge. Preserve the existing DSH Host tool registry/event contract. The provider must be grounded in official Android ChatGPT static evidence and tested before it is called working.
+
+## Repository and current state
+
+- Main working repository: `webmany1985-a11y/qwen`.
+- Branch: `dsh-go-russian-integration`.
+- Current branch HEAD at checkpoint creation: `cf6fc13a37cc3d24f19538dbb0590d5ff78c594c`.
+- Pinned DSH Go 1.4.1 upstream source: `ccch1mneyyy/dsh-Go`, commit `3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`.
+- Ordered patch series: 125 patches, `0001`–`0125`.
+- Current DSH source/CI validation commit: `28f3fe65c5b98319e392ec4301059f6bda5fbd13` (Run #1598). Documentation commits after that do not alter source patches.
+- Last known integrated source artifact before patch 0125: Run #1592 source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`, artifact `17363194801`, SHA-256 `d8d5bb1f07e4abb49cb928a53e21f97679bb0844849c87f0529e0d46848eecf4`. It is a source/runtime artifact, not an APK.
+
+## Latest CI and evidence
+
+### DSH runtime-only CI
+
+- Run #1598: `50670026885`, source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`.
+- Confirmed at last poll: all 125 patches applied SUCCESS; resource validation, Flutter setup/dependencies, Russian L10n, Gradle setup and Maven mirror setup SUCCESS.
+- Android Kotlin compile step 18 was IN_PROGRESS at last poll. DPoP tests, Node 22/24 tests, runtime build, upgrade contract and runtime smoke are pending.
+- This is runtime-only; APK packaging/signing/publishing is skipped. Do not claim APK validation from this run.
+- Previous Run #1592: `50618756904`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`, terminal SUCCESS. It passed 124 patches, Kotlin compile, DPoP tests, OAuth/SIWC tests, API contracts, focused retained-browser regression, diagnostics, localization, model switching, capability tests, ARM64 runtime build and Host auth smoke. Full UI diagnostic: 35 passed / 7 legacy inactive-route failures, continue-on-error. Runtime smoke covered Codex and Anthropic, not the consumer ChatGPT provider.
+
+### Official ChatGPT APK static evidence
+
+- Run #27: `webmany1985-a11y/telefon-kanal`, run `50662254071`, job `156327458871`, source SHA `d47ee7741e25aacbea8dc183a6bff07b5747c911`, terminal SUCCESS.
+- Artifact `17382053270`, size 7,897,446 bytes, ZIP SHA-256 `bab237abbb10b78d55514c4fa63be37f5d8b99aaf605f8223d32b9d66a95daf0`.
+- Original APK SHA-256 matched `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; ZIP integrity passed; 11 DEX files.
+- 42 unique requested classes produced source; 46 source-index entries verified 46/46. JADX auto exit 3 for `mg8`, `jnb0`, `mte1`, `ik11`; fallback exit 0 for all four.
+- Callgraph exit 0. Redaction self-test 6/6; workflow redacted 107 text files; independent scan of 100 text/log/Java/DOT/JSON files found zero JWT-shaped strings, bearer-token literals or quoted access/refresh/id-token assignments.
+- `jnb0` dispatches through `gcp0` using the current `rg8` stage and `gg8` auth method; `np`/`dw` are coroutine wrappers. `ik11` is a four-field conversation-integrity DTO. Do not infer field semantics from obfuscated classes without serializers/callsites.
+- Run #28: `50667613971`, 78 auth/quota targets, IN_PROGRESS at targeted decompilation step 7 at last poll. Steps 1–6 passed. No artifact yet. Target set includes `gcp0`, `np`, `dw`, `td8`, `rg8`, `gg8`, `ki8`, `axk0`, `g150`, `gaz` and challenge/serializer helpers. Poll it; do not duplicate its target set.
+
+## Patch 0125 — isolated consumer vault bridge
+
+- File: `dsh-go-russian/patches/0125-chatgpt-consumer-keystore-bridge.patch`.
+- Blob SHA-1: `6649031dba58fbc64b48f3712a7a1b15608ebaf7`.
+- Adds `ChatGptConsumerStoreBridge.kt`, `app/assets/engine/auth/chatgpt-consumer/store.mjs`, and `app/tool/engine_auth/chatgpt-consumer-store.test.mjs`; updates `pubspec.yaml`, `AppAuthGuest.kt`, and `RuntimeController.kt`.
+- Separate AndroidKeyStore AES-GCM alias/file, stable host ID, same-UID abstract local socket + HMAC, grant load/save/clear, DPoP public JWK/proof/key-delete operations. It does not share SIWC socket, key alias, file or environment variable.
+- The Node client removes the launch secret from `process.env`, validates endpoint/HMAC, bounds messages and zeroizes buffers where possible. If a SAVE acknowledgement is lost, it performs one read-back rather than replaying a potentially rotating refresh token.
+- Startup is gated on `chatgpt-consumer/provider.mjs`. That provider file does not exist yet, so the bridge is intentionally dormant. Patch 0125 alone does not provide ChatGPT login or a working consumer adapter.
+- Local checks: Node 22 protocol tests 6/6 PASS; Kotlin syntax compile with Android stubs PASS; patch apply-check against minimal exact-context fixtures PASS. These do not replace Android Gradle compile, real AndroidKeyStore tests, APK packaging or device testing.
+- Workflow and README were updated to 125 patches; workflow adds the Node test to Node 22 and 24 and checks the asset in release APK packaging.
+
+## Confirmed architecture distinctions
+
+- Default email/OTP path is separate from Google social-token exchange. `POST /api/accounts/authorize/native` is used only after `rg8.SocialTokenExchange`; do not treat it as default password/OTP.
+- `POST /api/first_party_authorize/next` advances the `rg8/gg8` first-party step machine.
+- `tn8` carries polymorphic `ug8` auth-step state and optional `eaz` challenge metadata. `DEVICE_KEY` challenge handling uses P-256/DPoP; no bypass or fabricated proof.
+- Patches 0122–0124 provide DPoP key/JWK/proof primitives; production callsite, exact htm/htu/iat/jti/ath rules and first-party request serializer remain open.
+- SIWC Free consent denial is not proof that the independent native consumer route is unavailable. Conversely, Free entitlement for this route is not yet verified.
+- Consumer model catalogue, quota/plan mapping, conversation send body, SSE/stream events, tool-call event map, cancellation and retry behavior remain open.
+- The reported general DSH chat freeze root cause remains UNKNOWN. Run #1592 did not exercise the consumer ChatGPT provider, and there is no physical-device reproduction yet.
+
+## Documentation updated
+
+- `DSH-SESSION-LEDGER.md` — append-only entry for Run #27, patch 0125 and Run #1598 pending state.
+- `DSH-CHATGPT-ACTIVE-TASK.md` — current task/status and immediate next steps.
+- `providers/chatgpt/PROGRESS.md` — evidence and implementation status.
+- `docs/DSH-CHATGPT-GAP-MATRIX-2026-12-16.md` — gap statuses.
+- `docs/DSH-CHATGPT-CONSUMER-IMPLEMENTATION-DESIGN-2026-12-17.md` — correction that DPoP proof builder and isolated vault bridge now exist, while provider remains absent.
+- Detailed patch review: `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
+
+## Next actions
+
+1. Poll Run #1598 to terminal completion. If Kotlin compile or new Node 22/24 tests fail, inspect exact logs, fix only the proven defect and rerun against the new HEAD.
+2. Poll Run #28 to completion; download and verify artifact digest, original APK hash, 11 DEX, source-index hashes, redaction and callgraph.
+3. Inspect Run #28 serializers/callsites to close `gcp0` request envelope, response step mapping, challenge handling and the distinction between email/OTP and social-token exchange.
+4. Update the gap matrix and implementation design with verified field-level evidence.
+5. Implement `chatgpt-consumer/provider.mjs` as a separate consumer adapter only after the request/response, token/refresh, challenge, entitlement, model catalogue and conversation transport contracts are sufficiently grounded. Then activate and test the gated native vault bridge.
+6. Do not install APK, change account/device/network/region/time/VPN settings, or perform live login without an explicit user instruction. No device/account changes were made in this stage.
+
+## First message for a new continuation chat
+
+“Продолжай DSH по checkpoint `DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN27-VAULT.md`. Сначала проверь текущий HEAD и статус Run #1598 в qwen, затем Run #28 в telefon-kanal. Не повторяй уже подтверждённые исследования. Продолжай с точных логов/артефактов и закрытия first-party auth serializers; после этого реализуй отдельный consumer provider, не Codex и не SIWC.”
