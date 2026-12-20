@@ -282,7 +282,7 @@ diff --git a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs b/app/tool/eng
    assert.deepEqual(server.state.operations, [IDENTIFY, DPOP_PROOF, DPOP_JWK, DPOP_DELETE])
  })
  
-+test('device-key challenge proof signs a raw canonical nonce separately from a DPoP JWT', async (t) => {
++test('device-key challenge proof uses a separate bridge operation and returns canonical JWK/signature', async (t) => {
 +  const server = await fakeBridge()
 +  t.after(server.close)
 +  const { openChatGptConsumerStore } = await importStore(server.endpoint)
