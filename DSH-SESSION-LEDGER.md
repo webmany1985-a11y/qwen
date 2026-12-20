@@ -5446,3 +5446,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Patch 0123 Android compile and DPoP Gradle tests PASS |
 |---|
 | Runtime-only CI run `50613034698` / run #1559 / job `156173470692` / source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`: step 18 Android Kotlin source compilation PASS; step 19 `ChatGptDpopKeyStoreTest` + `ChatGptDpopProofTest` PASS; Antigravity exact model metadata contract regression PASS; Node 22 OAuth bridge/SIWC tests PASS; Node 24 runtime parity OAuth bridge/SIWC tests PASS. No failures through step 25. Remaining API/UI/localization/runtime/host smoke steps still pending at this checkpoint. APK packaging/signing/upload/device checks remain skipped by runtime-only configuration. |
+
+
+| 2026-12-20 — DSH API and secret-prompt regressions PASS on 123-patch tree |
+|---|
+| Run `50613034698` / source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`: step 26 DSH subscription API contract tests PASS; step 27 full subscription UI diagnostic step completed SUCCESS (do not equate this with every legacy fixture passing; the suite is explicitly diagnostic and known fixture failures remain tracked); step 28 ChatGPT secret-prompt UI regression tests PASS. Step 29 unified provider diagnostics is IN_PROGRESS; remaining steps pending. |
