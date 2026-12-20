@@ -2474,3 +2474,8 @@ Self-contained checkpoint published at `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-R
 ## 2026-12-20T20:12:59.393Z — Corrected DSH run core gates passed
 
 Run #1602 on corrected workflow: Kotlin compile, DPoP JVM self-check/proof tests, exact model metadata, route-scope check, Node22/24 OAuth/SIWC suites and subscription API contract all PASS. Full subscription UI suite step27 is still running as diagnostic. No Anonymous steps; runtime-only, no APK. Run #29 official APK audit remains at step7 decompilation.
+
+
+## 2026-12-20T20:15:52.369Z — Native authorize call path verified
+
+Confirmed in the decompiled source: `a.d(String)` obtains `rg8.SocialTokenExchange`, creates `un8` (POST `api/accounts/authorize/native`), then enters the common request path. `a.a` acquires the login signing-key lease; `kcp0` invokes `gcp0.a`, which uses the `wn8` path. The default `gcp0` path remains `api/first_party_authorize/next`. Actual `ey` request builder and `osb0` interceptor are still missing and are in Run #29.
