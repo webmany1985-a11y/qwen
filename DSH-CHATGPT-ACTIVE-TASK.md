@@ -2139,3 +2139,8 @@ Run 50671598249: steps27–31 SUCCESS (subscription UI diagnostic, retained brow
 - Official APK evidence Run #28 `50667613971`, job `156344186624`, remains at targeted decompilation step 7 IN_PROGRESS. Do not start overlapping Run #29 until #28 terminates.
 - **Failed log retrieval recorded:** fetching Run #1602 job logs at 2026-12-20T19:58:12.5461872Z returned Azure `BlobNotFound` HTTP 404 (RequestId `bbd036bd-001e-0090-33bc-90947a000000`). Do not retry the same log endpoint unchanged while the job is active; use the job-steps endpoint.
 - No DSH provider implementation source, Android device, account, installed app, network, region, time, VPN or settings were changed. No live OpenAI request was made.
+
+
+### Run #1600 latest poll — 2026-12-20
+
+Run #1600 50671598249 / job 156356676315: Node 22 and Node 24 regression suites, DPoP tests, model metadata contract, subscription API contract, retained-browser, secret-prompt and unified diagnostics steps are SUCCESS. Full subscription UI step 27 is now completed with SUCCESS conclusion, but it is continue-on-error; the actual assertion summary has not been recovered, so keep its test-level status unverified. Step 31 anonymous session-header seam tests are IN_PROGRESS. Live anonymous probes remain gated off. Runtime build/smoke still pending; no APK/device test.
