@@ -4723,3 +4723,8 @@ The separate owner-directed final delivery track is to repackage the original Ch
 3. After Run #28, run the non-overlapping six-class Run #29 only if those targets remain absent/damaged.
 4. Close first-party request/response serializers and challenge mapping; then implement the separate chatgpt-consumer/provider.mjs and AuthBridge direct-adapter/UI path.
 5. Keep physical-device install, account login, network/region/time/VPN changes and APK repackaging out of scope unless the user explicitly directs them. No such changes have been performed.
+
+
+## 2026-12-20T20:12:12.396Z — Continuation checkpoint published
+
+Self-contained checkpoint: `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AUDIT.md`, created in commit `9f8f7a7633b96855ade33e290d5e6acecbbd9f5b`. It records the current repo refs, patch/source state, Anonymous workflow correction, Run #1600–1602 status, verified Run #28 artifact and native auth findings, Run #29 target list, remaining unknowns, failed log retrievals and the exact first message for a new continuation. Read this checkpoint before repeating any research.
