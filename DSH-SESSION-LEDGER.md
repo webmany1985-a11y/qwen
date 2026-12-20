@@ -5738,3 +5738,9 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1573 active log storage unavailable |
 |---|
 | One attempt to retrieve active job log for run #1573 `50617606607` / job `156187808190` returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:13:30.1035199Z`, RequestId `017d0a7c-301e-0014-2c73-900582000000`. Job-steps endpoint reports step 18 Android Kotlin compile IN_PROGRESS; steps 1–17 completed successfully. This is log storage availability, not a workflow failure. Do not retry the same log endpoint until the step/job advances or terminates; continue using job steps. |
+
+
+| 2026-12-20 — Patch 0125 initial hunk offset failed; corrected against integrated source line numbers |
+|---|
+| Run `50617635415` / #1574 / job `156187896861` failed at patch apply step 5: `patch failed: app/test/providers/subscriptions_test.dart:692`. The patch had been drafted against the pinned upstream file's pre-patch line 692, but the integrated test file had earlier insertions from patches 0119/0121 and the CI log locates the failing cancellation expectation at line 798. No Kotlin/Dart tests ran on that SHA. |
+| Rewrote patch 0125 as two minimal context-bearing hunks targeting the integrated test title at line 776 and expectation at line 797; exact hunk counts verified (3/3 and 3/4). Current patch blob `6bc6f6b397fbe613163d337d8f35a7fa626d8542`. Workflow trigger commit `17906243204bbfc8b8cbd35b9f6021255387e8ef`; new run `50618087376` / #1581 is IN_PROGRESS. Verify 125-patch application before further conclusions. |
