@@ -2061,3 +2061,8 @@ Current DSH runtime run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb
 ## Run #1598 progression — 2026-12-20 19:41Z
 
 Run `50670026885` / job `156351733661` / source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: step 18 Android Kotlin source compilation **SUCCESS**. Step 19 DPoP keystore self-check and proof-builder JVM tests **IN_PROGRESS**. No later test, runtime, APK or device status is inferred. See latest append-only ledger and `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
+
+
+## Run #1598 DPoP and metadata regression progression — 2026-12-20 19:42Z
+
+Run `50670026885` / job `156351733661` / source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: step 18 Kotlin compile SUCCESS; step 19 DPoP key/proof JVM unit tests SUCCESS; step 20 Antigravity metadata contract SUCCESS; step 21 Node 22 setup IN_PROGRESS. DPoP tests cover pure-JVM JCA/JOSE behavior, not hardware AndroidKeyStore or patch 0125 vault. See latest append-only session log for exact scope.
