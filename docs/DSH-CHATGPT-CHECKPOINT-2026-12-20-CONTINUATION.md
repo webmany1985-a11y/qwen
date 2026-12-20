@@ -201,3 +201,10 @@ A read-only attempt to fetch `/repos/webmany1985-a11y/telefon-kanal/actions/jobs
 - Exact UI failure classification from the complete log: one stale model-picker fixture omits ChatGPT Anonymous (DSH); four obsolete SIWC UI expectations search for the old `登录 ChatGPT` action/registration dialog; two detail fixtures expect old channel/catalog counts; one retry-cancel test expects `cancel:att-2` while the current patch 0099 contract deliberately keeps an attempt alive across browser handoff. Do not treat the latter as a source defect without checking the pinned source/test contract; do not restore obsolete SIWC UI to satisfy old tests.
 - Focused APK evidence Run #26 `50616690504`, job `156185034841`: steps 1–6 PASS, step 7 targeted single-class decompilation IN_PROGRESS, no artifact yet. Step 4 package manifest/signing metadata capture completed. Active-job log fetch returned Azure BlobNotFound 404 at 11:08:26Z; this is log availability, not workflow failure. Do not retry until step 7 advances/terminates; use the steps endpoint.
 - Next: finish Run #26, verify ZIP/base APK digest, inspect manifest/package/signature metadata and the 52 missing classes. Separately inspect the pinned upstream source at `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` and the login-attempt lifetime contract before touching the one cancellation test. No APK packaging/device test/live OpenAI request has occurred.
+
+
+## Patch 0099 contiguous-hunk correction and run #1573 — 2026-12-20
+
+- Run #1569 failed during patch application at patch 0099 line 276: `patch fragment without header`. The hunk-count parser had passed, but an unprefixed blank line between two hunks made the unified diff malformed.
+- Commit `c05e5bc8cacd524751340b0ff3cf3af838b1c097` removed the stray blank line and included `[runtime-only]` marker.
+- New run #1573 `50617606607` / job `156187808190`, source SHA `c05e5bc8cacd524751340b0ff3cf3af838b1c097`: all 124 patch applications SUCCESS, resource validation SUCCESS, Flutter setup IN_PROGRESS; Qwen-only steps skipped. Continue through compile, DPoP tests, diagnostic UI suite and runtime smoke. Not terminal yet.
