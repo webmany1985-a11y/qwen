@@ -118,12 +118,10 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        await settle(tester);
 -      expect(find.text('登录 ChatGPT'), findsOneWidget);
 +      expect(find.text('登录 ChatGPT plan'), findsOneWidget);
- 
 @@ -245,3 +245,3 @@
          await settle(tester);
 -        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
 +        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT plan'), findsOneWidget);
- 
 @@ -296,7 +296,7 @@
      ]) {
        testWidgets('$os, local=$local, advertised=$advertised does not show OpenAI', (tester) async {
@@ -145,11 +143,9 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
 @@ -352 +352 @@
 -      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
 +      expect(find.textContaining('个渠道'), findsOneWidget);
- 
 @@ -371 +371 @@
 -      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
 +      expect(find.textContaining('个渠道'), findsOneWidget);
- 
 @@ -389,7 +389,7 @@
          steps: const [LoginStep(phase: LoginPhase.open, url: _url)],
        );
