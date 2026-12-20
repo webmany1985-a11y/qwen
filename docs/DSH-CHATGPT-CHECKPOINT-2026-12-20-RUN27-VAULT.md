@@ -125,3 +125,8 @@ Run #1601 50671731285 / job 156357092556 passed all steps through Gradle mirror 
 ## Current repository pointer at this checkpoint update
 
 At the time of this update, qwen branch dsh-go-russian-integration HEAD was c2e13a1960e6b56e49be184a83723f87b9587228 (documentation-only ledger append after the source/CI commits). The source validation target for Run #1601 remains a576901c247d063faa34a83b1193931da19bf001. Latest known statuses: Run #1601 50671731285 Kotlin compile step 18 IN_PROGRESS; Run #28 50667613971 targeted decompilation step 7 IN_PROGRESS. No final artifacts for either run yet.
+
+
+## Historical Free-plan and SIWC screenshot evidence
+
+The three user-provided Chrome screenshots from 2026-12-11 were rechecked. They show ChatGPT web loaded with the account marked Free; a separate DSH Go → ChatGPT consent screen states the selected plan/workspace permission is unavailable and disables Continue; the web pricing page lists Free as available. This supports that the SIWC/consent route was blocked for that selected Free plan/workspace, but it does not prove the independent native Android consumer route is unavailable or that DSH consumer login works. The account email shown in the screenshot is intentionally not recorded.
