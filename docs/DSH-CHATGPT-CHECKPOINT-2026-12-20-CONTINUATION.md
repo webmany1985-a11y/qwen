@@ -279,3 +279,11 @@ Next: poll run #1584 steps; once compile advances, verify DPoP, OAuth, API, UI a
 ## Run #1573 ARM64 runtime build result — 2026-12-20
 
 Step 44 ARM64 Android runtime build: SUCCESS. Step 45 Android/runtime upgrade-path contract: IN_PROGRESS. This is the superseded c05e snapshot before the merged retry test-title update; #1591 remains the authoritative current patch validation. Runtime-only run, no APK packaging or device test.
+
+
+## Run #1573 terminal result — 2026-12-20
+
+- Run #1573 `50617606607` / job `156187808190`, source SHA `c05e5bc8cacd524751340b0ff3cf3af838b1c097`, terminal SUCCESS at 11:27:29Z. Steps 18–48 passed: Kotlin compile, DPoP JVM tests, OAuth/API/runtime regressions, targeted secret-prompt tests, localization/model-switch/capability contracts, ARM64 runtime build, upgrade contract, Antigravity exclusion, host DSH install and real-runtime auth bridge smoke.
+- Full UI diagnostic: **35 passed / 7 failed**. The retry-after-Host-failure cancellation test is now fixed by patch 0099; seven remaining failures are legacy/inactive route fixtures (Codex/Anonymous row, SIWC labels/dialogs, two catalog summary assertions). The step is continue-on-error and is not a full UI green result.
+- Source artifact ID 17362754242, size 672,725,750 bytes, SHA-256 `de7d18ff2e9fb62f4a8f954f29f80a80a2c05ffaa6c60cca7e51c9fc826f7756`. Not an APK.
+- Steps 49–61 were skipped: no NDK/release signing/APK packaging, APK publication or device test. #1591 remains authoritative for current branch after the merged test-title update.
