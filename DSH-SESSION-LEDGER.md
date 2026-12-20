@@ -5476,3 +5476,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Provider switching and capability contracts PASS |
 |---|
 | Run `50613034698`: step 39 cross-provider same-session model switching regression PASS; step 40 DSH client provider capability contract regression PASS. Step 41 Qwen subscription Flutter model test SKIPPED because Qwen provider integration is not enabled. Step 42 integrated source tree upload IN_PROGRESS; runtime build and host smoke pending. |
+
+
+| 2026-12-20 — Integrated source artifact uploaded successfully |
+|---|
+| Run `50613034698`: step 42 Upload integrated source tree PASS. Step 43 Cache verified runtime downloads IN_PROGRESS; arm64 runtime build and host auth smoke pending. This is still runtime-only; APK packaging/signing/upload/device checks remain skipped. |
