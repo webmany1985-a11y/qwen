@@ -245,3 +245,16 @@ Next: inspect run #1573 UI diagnostic and remaining provider/runtime tests; insp
 - Failed patch-only runs: #1574 duplicate 0125 cancellation hunk; #1575–#1576 duplicate diff section in 0118; #1577–#1578 blank line between 0118 hunks; #1579 wrong hunk counts; #1581–#1586 stale/no-context 0118 official UI hunks; #1587 0125 title hunk offset. All failed before app compilation.
 - Repairs: retry test-title rename merged into patch 0099; patch 0125 deleted; README and workflow restored to 124 active patches. Current patch directory has exactly 124; patch0099 and patch0118 hunk-count checks pass. Patch0118 is now Codex-label-only; the attempted Anonymous/SIWC fixture edits were reverted to respect the canonical route exclusions.
 - Current authoritative run #1591 `50618636278` / job `156190989388`, SHA `56825195373c54add1ddcaae555b9e9f27ba12bd`: step 5 all 124 patches SUCCESS; step 9 resources SUCCESS; step 10 Flutter stable setup IN_PROGRESS. #1588 `50618488990` is concurrently running an older 125-patch snapshot with patch0125; not authoritative. #1573 `50617606607` is an older 124-patch snapshot before test-title merge; superseded.
+
+
+## 2026-12-20 correction — current branch is 124 patches, focused retry test added
+
+Branch HEAD before this append: `c95e151f92dff36c743e9c9185a6a59c12cf4aca`.
+
+- Concurrent cleanup merged the retry test-title rename and cancellation expectation into patch 0099, deleted redundant patch 0125, and restored the active series/README/workflow to 124 patches. Patch 0118 remains the original Codex-label-only diff. Do not use the older 125-patch snapshot as current.
+- Run #1584 `50618756904` / job `156191358187`, SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`, is the newest runtime validation. Step 5 all 124 patches PASS; SIWC guard PASS; resource validation PASS; Flutter stable setup was IN_PROGRESS at last poll. It is four commits ahead of #1591's SHA and includes the new focused hard-fail test step.
+- The workflow now separately runs `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart` after the legacy full UI diagnostic. This is the definitive direct check of patch 0099's retained browser-owned attempt semantics.
+- Older #1588 is the superseded 125-patch snapshot; #1591 predates the focused test step; #1573 predates the merged test-title update. Keep their results tied to their own SHAs.
+- Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains step 7 targeted auth/quota/identity decompilation IN_PROGRESS; no artifact yet.
+
+Next: poll #1584 through compile, DPoP, OAuth, UI diagnostic and focused retry test; poll APK Run #26 to terminal and verify all evidence artifacts/hashes/callgraph before changing the auth/quota gap matrix.
