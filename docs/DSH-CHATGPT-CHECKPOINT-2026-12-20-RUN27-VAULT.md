@@ -76,3 +76,10 @@ Implement a genuine ChatGPT consumer integration in the ordinary DSH chat for th
 ## First message for a new continuation chat
 
 “Продолжай DSH по checkpoint `DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN27-VAULT.md`. Сначала проверь текущий HEAD и статус Run #1598 в qwen, затем Run #28 в telefon-kanal. Не повторяй уже подтверждённые исследования. Продолжай с точных логов/артефактов и закрытия first-party auth serializers; после этого реализуй отдельный consumer provider, не Codex и не SIWC.”
+
+
+## CI correction after checkpoint creation
+
+- Run #1598 `50670026885` failed only at Node 22 step 23 because the new test's relative import path was wrong. Kotlin compile and DPoP tests passed; 88 tests passed and the six new tests failed with module-not-found. Node 24 and later steps were skipped.
+- Corrected import: `../../assets/engine/auth/chatgpt-consumer/store.mjs`. Local Node 22 tests in mirrored app layout: 6/6 PASS. Corrected patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
+- Run #1599 `50671184652`, commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`: all 125 patches applied and resource validation passed; Flutter setup was IN_PROGRESS at last poll. Poll to terminal status before declaring patch 0125 CI-validated.
