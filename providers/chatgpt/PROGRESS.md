@@ -2424,3 +2424,8 @@ Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds co
 ## 2026-12-20 — Run #1601 current state
 
 Run #1601 50671731285 / job 156357092556 прошёл все шаги до mirror configuration; Kotlin compile step 18 всё ещё IN_PROGRESS. Попытка получить активный job log в 19:52:54Z вернула Azure BlobNotFound 404, RequestId 735aa31b-401e-001b-10bb-90cc6c000000. Не повторять тот же log-запрос, пока шаг не продвинется или job не завершится. Явное добавление Gradle Plugin Portal пока не подтверждено компиляцией.
+
+
+## 2026-12-20 — Run #1600 Node 22 consumer-store regression passed
+
+Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: Android Kotlin compile, DPoP JVM tests, exact model metadata regression, Node 22 setup, route-scope check and Node 22 OAuth/SIWC regression all passed. This confirms the patch 0125 test import correction and Plugin Portal-first repository order. Node 24 setup is in progress; Node 24 regression is pending. The tests use the fake loopback bridge; they do not exercise AndroidKeyStore hardware or a real device. Parallel run #1601 is still compiling; official APK Run #28 remains in targeted decompilation. Detailed evidence is in docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md.
