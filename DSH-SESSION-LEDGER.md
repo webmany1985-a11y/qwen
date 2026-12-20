@@ -5721,3 +5721,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Evidence job detail endpoint unavailable through GitHub connector |
 |---|
 | Attempted read-only GET `/repos/webmany1985-a11y/telefon-kanal/actions/jobs/156185034841` to obtain per-step start timestamps/runner details while Run #26 step 7 remains active. GitHub connector rejected this URL with HTTP 400 `INVALID_ARGUMENT`: endpoint not in its allowlist. No repository or workflow state changed. Do not retry this endpoint; continue with supported run/jobs/steps/artifact surfaces. |
+
+
+| 2026-12-20 — Patch 0125 aligns Host-retry test with browser-handoff contract |
+|---|
+| Inspected pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`, `app/test/providers/subscriptions_test.dart` lines 692–721. The test `[login-cancel] retry after Host failure cancels only the new attempt` expected `cancel:att-2`, but patch 0099 explicitly changed `LoginSession.close()` to stop polling and keep the engine-owned attempt alive across browser handoff; the matching `subscription_copy_retry_test.dart` expectation had already been changed to `isEmpty`, while this parallel test was missed. Added patch `0125-align-host-retry-cancel-test-with-browser-handoff.patch` to rename the test and assert no cancel call while still asserting polling stops. Read-back hunk count matches exactly: 30 old / 31 new lines.
+| First local patch draft accidentally duplicated the entire test block and had a 30-line new hunk; it was corrected before any CI run. Final patch content read back with a single title replacement, cancellation expectation replacement, and one explanatory comment. Workflow count/loop updated to 125 in commit `1dcaed135c7668502db2fcaabf04865ba72866f1`; README updated in `b9cd13c3c11768236944ec54e600046c6c539e94`.
+| Runtime-only CI run `50617635415` / #1574 is IN_PROGRESS on source SHA `1dcaed135c7668502db2fcaabf04865ba72866f1`; verify all 125 patches apply and targeted UI diagnostic changes from 34/8 to 34/7 or better. |
