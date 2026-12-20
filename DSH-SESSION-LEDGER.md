@@ -5525,3 +5525,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 |---|
 | Runtime-only run `50615028240` / run #1561 / job `156179770826` / source SHA `1ae4c5f957083ebadf717a1a37dbe82fba4ef1bb` failed at patch apply step 5. Exact errors: `patch failed: .../ChatGptDpopKeyStore.kt:62` and `.../ChatGptDpopKeyStoreTest.kt:1`. Root cause: initial 0124 patch used zero-context replacement hunks, which the strict patch application path does not accept. This is a patch-format/application failure; no Kotlin compile or DPoP tests ran on that SHA. |
 | Corrected patch 0124 by adding surrounding context to all three hunks and validating counts: store 13 old / 32 new; test imports 9/11; test tail 14/33. Patch file current blob `9def7a6d1a38a7e3df4052d1c95808c82cb61737`; exact counts read back and matched. Workflow commit `0ea909dc6c5c235c478b062072ab1790d918ee23` includes an explanatory comment and `[runtime-only]` marker to rerun CI. New run `50615248596` / run #1565 is IN_PROGRESS; verify patch application before proceeding. |
+
+
+| 2026-12-20 — Corrected patch 0124 applies successfully |
+|---|
+| New run `50615248596` / run #1565 / job `156180457525` / source SHA `0ea909dc6c5c235c478b062072ab1790d918ee23`: step 5 verified and applied all 124 active patches SUCCESS; SIWC guard, ARB/XML, Flutter deps/fonts/L10n, Gradle setup and Maven mirror configuration SUCCESS. Kotlin compilation step 18 IN_PROGRESS; new key self-check tests step 19 pending. This confirms the corrected context-bearing patch now applies; previous run #1561 remains recorded as a failed attempt. |
