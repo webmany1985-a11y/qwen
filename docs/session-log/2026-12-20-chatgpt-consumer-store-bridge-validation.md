@@ -420,3 +420,12 @@ Official APK Run #29 50673756148 / job 156363491176 remains at its 21-class targ
 - Run #1606 `50674813706`, job `156366811018`, source patch #0126: 126 patches applied; Kotlin compile, DPoP tests, metadata, route scope, Node22/24, API and provider regressions passed. ARM64 runtime step38 passed; step39 Android/runtime upgrade contract is IN_PROGRESS; host smoke and runtime-only APK-skip confirmation remain pending.
 - Official APK Run #29 `50673756148`, job `156363491176`: 21-class target decompilation step7 remains IN_PROGRESS; no artifact yet.
 - Planned next patch #0127 after Run #1606 terminates: pin provider test active host to local via `FixedActiveHost`, and add `ChatGptDeviceKeyProofTest` to workflow step19. Keep the UI suite diagnostic until a clean rerun confirms all tests pass.
+
+
+## 2026-12-20T20:33:43.899Z — Run #1606 terminal SUCCESS; patch0126 coverage clarified
+
+- Run #1606 `50674813706`, job `156366811018`, source includes patch0126 and 126 active patches: terminal SUCCESS. Step18 Kotlin compile passed; step19 DPoP keystore/proof tests passed; Node22/24, metadata, route-scope, API/provider regressions passed. ARM64 runtime completed at `r15-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-e9c64e99b09f`, 835 ELF objects, 0 wrong-arch, 0 warnings; runtime upgrade-path contract and host auth-bridge smoke passed. APK steps skipped by `[runtime-only]`.
+- Important precision: the test source list contains `ChatGptDeviceKeyProofTest.kt`, but workflow step19 command runs only `ChatGptDpopKeyStoreTest` and `ChatGptDpopProofTest`; the new Kotlin device-key test class was NOT executed. Step18 compiles main Kotlin source; Node22/24 bridge tests exercise the Node operation. Add `ChatGptDeviceKeyProofTest` explicitly to step19 in next workflow update.
+- Step27 full subscription UI diagnostic again reports 36 passed / 6 failed, same official OpenAI UI cases listed above. The step remains non-blocking; test fixture active-host hypothesis is still unproven.
+- Host auth-bridge smoke logs `[dsh-app auth] OpenAI channel initialization failed` but the host smoke tests themselves report zero failures. This is expected with no ChatGPT consumer provider module yet; it is not evidence of a working ChatGPT login/generation path.
+- Official APK Run #29 `50673756148` / job `156363491176`: target decompilation and callgraph passed; redaction/validation step9 is IN_PROGRESS. No final artifact yet.
