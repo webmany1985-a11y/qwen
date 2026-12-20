@@ -2015,3 +2015,26 @@ The append-only session ledger and dated continuation checkpoint contain the det
 In `webmany1985-a11y/telefon-kanal`, Run #26 `50616690504` / job `156185034841`, SHA `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`: step 7 successfully decompiled the remaining 52 targeted auth/quota/identity classes. Step 8 DEX call graph generation is now IN_PROGRESS. Steps 9–10 redaction validation and artifact upload are pending. Do not use the class dump as evidence until callgraph generation, file hashes, redaction self-test and independent scan pass.
 
 Current DSH runtime run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: focused retry test step 28 PASS; steps 29–44 PASS (including source artifact/cache); step 45 ARM64 runtime build IN_PROGRESS. Artifact ID 17363194801, SHA-256 `d8d5bb1f07e4abb49cb928a53e21f97679bb0844849c87f0529e0d46848eecf4`. No APK packaging.
+
+
+---
+
+## Актуальный checkpoint продолжения — 2026-12-20 19:36Z
+
+Это дополнение supersedes старые указания вверху файла о Run #23 и старый статус Run #26. Историю выше не переписывать.
+
+- Проверенный DSH branch HEAD до этого документационного обновления: `1dfad3c233c92f4fe9460a027dd1845e6d72a701`; branch `dsh-go-russian-integration`. Последний source/runtime marker commit: `28f3fe65c5b98319e392ec4301059f6bda5fbd13`.
+- Официальный APK Run #26 `50616690504` завершён; artifact `17363289874` SHA-256 `64e96bcdae06efb5d537ad51a9913ae10d90044473ad7deba6a881a5da8b26a3`. Независимо проверены ZIP, исходный APK hash, 11 DEX, 52 класса, source hashes, callgraph, redaction и secret scan. Полный протокол проверки в `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
+- Официальный APK Run #27 `50662254071` SUCCESS; artifact `17382053270`, SHA-256 `bab237abbb10b78d55514c4fa63be37f5d8b99aaf605f8223d32b9d66a95daf0`. Независимо проверены 46/46 source hashes, 11 DEX, callgraph 306,823 nodes / 1,075,859 edges, redaction self-test 6/6, 107 redacted files, zero independent secret-scan hits.
+- Официальный APK Run #28 `50667613971` / job `156344186624`, source SHA `ad8adabf7121c543d51060b43ed9171e8e71e3b0`: steps 1–6 PASS, step 7 targeted decompilation IN_PROGRESS; 78 target classes include `gcp0/np/dw/td8`, `wg8/tg8`, `rg8/gg8`, device-key proof dependencies and generated subtype serializers. No artifact yet.
+- DSH runtime-only Run #1598 `50670026885` / job `156351733661`, source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: all 125 patches applied; resources, Flutter/deps/fonts/L10n, Gradle and Maven mirror steps PASS; Kotlin compile step 18 IN_PROGRESS. Do not infer success until terminal. Active log endpoint returned Azure BlobNotFound at 19:35:14.969Z; do not retry until step advances or job terminates; poll job steps.
+- Patch 0125 is a native encrypted storage/DPoP bridge primitive only. It is not a consumer provider: no `provider.mjs`, no first-party login/token exchange, plan/model discovery, Sentinel/Conduit, conversation inference/SSE/cancel/history or quota. Store currently has one grant file and does not support multiple accounts. Node fake-bridge tests are in the workflow; Android LocalSocket/AndroidKeyStore/AtomicFile runtime behavior still needs dedicated Android tests.
+- Owner-approved route remains official Android consumer app architecture → separate ChatGPT consumer adapter in ordinary DSH chat. SIWC/DCR/browser OAuth, Anonymous/guest/WebView, Codex and API-key billing are not active routes. No live OpenAI requests, credentials, APK package/install or device/account/settings changes.
+
+### Next actions
+
+1. Poll Run #28 steps 7–10, then download and independently verify artifact digest, source-index hashes, redaction and callgraph before inspecting `gcp0/np/dw/td8/wg8/tg8`.
+2. Poll DSH Run #1598 via steps endpoint until Kotlin compile, DPoP tests, Node 22/24 consumer-store tests, UI diagnostics and runtime smoke reach terminal states. Keep the 7 known legacy UI diagnostic failures visible if unchanged.
+3. Close the exact native first-party request/response serializer map, challenge transitions, usage/quota serializer and conversation send/stream/cancel transport. Only then design provider code.
+4. Add Android-side tests for encrypted grant storage, keystore invalidation, AtomicFile recovery, socket UID/HMAC and lifecycle before using patch 0125 as production storage. Design multi-account grant indexing/rotation.
+5. Do not claim real ChatGPT Free login/inference until the ordinary-chat end-to-end criteria are actually exercised.
