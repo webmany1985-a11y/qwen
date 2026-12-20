@@ -227,3 +227,14 @@ Working branch HEAD at checkpoint update: `0eeafe39550ebb0a2c210f69462da416b4f94
 - Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains at step 7 targeted single-class decompilation; steps 1–6 PASS, no artifact yet, callgraph/redaction/upload pending. Do not retry active log endpoint while BlobNotFound persists; use steps/artifacts.
 
 Next: verify run #1583 through Kotlin compile, DPoP tests and the diagnostic UI step; verify run #1573's DPoP tests and later runtime checks; continue Run #26 to terminal artifact and independently verify ZIP/base APK hashes, source-index hashes, redaction and callgraph before closing remaining official auth/quota gaps.
+
+
+## 2026-12-20 follow-up — DPoP and runtime verification progressed
+
+Branch HEAD before this checkpoint append: `05b796fa842a64cb4a94756af86f356e2caa8596`.
+
+- Run #1573 `50617606607` / job `156187808190`: Kotlin compilation PASS; DPoP keystore self-check/proof-builder tests PASS; Antigravity metadata contract PASS; Node 22/24 OAuth/SIWC regressions PASS; subscription API contract PASS. Full UI diagnostic step 27 is IN_PROGRESS; it is `continue-on-error`, so read its internal test count and names separately.
+- Run #1583 `50618488990` / job `156190549094`: all 125 patches PASS, SIWC guard PASS, ARB/Android resources PASS, Flutter setup/dependency resolution and Russian L10n PASS; Android Kotlin compile step 18 IN_PROGRESS. This run includes the title-only context-anchored patch 0125; patch 0118 is restored to the original Codex-label-only diff.
+- Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains at step 7 (52 targeted auth/quota/identity classes), no artifact; callgraph/redaction/upload pending.
+
+Next: inspect run #1573 UI diagnostic and remaining provider/runtime tests; inspect run #1583 compile, DPoP tests, UI diagnostic and runtime smoke. Continue Run #26 to terminal, then verify artifact digest, original APK hash, 11 DEX, source-index hashes, redaction and callgraph before updating the official auth/quota gap matrix.
