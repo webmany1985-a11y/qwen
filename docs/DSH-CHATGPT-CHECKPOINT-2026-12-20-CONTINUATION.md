@@ -187,3 +187,8 @@
 ## Run #1566 UI diagnostic comparison against baseline #1559 — 2026-12-20
 
 Compared full logs from #1559 (source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`) and #1566 (source SHA `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`). Both report 34 passed / 8 failed and exactly the same eight failed test names in the same order. Therefore this failure set predates patch 0124 and is not a new DPoP or retry-workflow regression. The diagnostic remains `continue-on-error: true`; do not call it green. Do not revive the inactive SIWC/Anonymous/Codex flows to satisfy those old UI tests. The two catalog-summary assertions and one retry-cancel assertion remain unclassified at source level if ever returned to active scope.
+
+
+## Evidence Run-26 job detail lookup limitation — 2026-12-20
+
+A read-only attempt to fetch `/repos/webmany1985-a11y/telefon-kanal/actions/jobs/156185034841` for step start timestamps/runner details was rejected by the connected GitHub API surface with HTTP 400 `INVALID_ARGUMENT` (URL not in allowlist). No project state changed. Do not retry this endpoint; continue with supported run, job-steps and artifact queries.
