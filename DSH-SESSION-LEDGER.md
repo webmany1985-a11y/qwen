@@ -5670,3 +5670,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Runtime cache step PASS; ARM64 runtime build active |
 |---|
 | Step 43 `Cache verified runtime downloads` completed SUCCESS. Step 44 `Build arm64 Android runtime` is IN_PROGRESS. Source artifact step 42 is SUCCESS (artifact `17362376263`, 672,726,483 bytes, SHA-256 `1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`). Runtime build log endpoint remains at the earlier 10:57:21Z snapshot and does not yet expose build progress/output. Steps 45–61 pending. |
+
+
+| 2026-12-20 — Evidence workflow optimized; Run-22 cancelled after partial baseline repetition |
+|---|
+| Changed `telefon-kanal` workflow in commit `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`: default targets reduced from 109 to 52 classes by subtracting the already verified Run-31 57-class baseline; remaining classes are the onboarding/request/response serializers plus 8 package/Play Integrity identity classes. Set `cancel-in-progress: true` so obsolete same-branch queued runs do not block the focused audit. |
+| This intentionally cancelled Run-22 `50612485595` while step 6 was still processing the old 80-class list. Partial artifact `17362750025` (ZIP SHA-256 `746f2a9fef09397acba252bd44b36811632b85283072da4e28344eb4bef942b4`) is ZIP-valid and base APK hash matches the pinned SHA, but `targeted-summary.txt` contains only the first 47/80 targets and stops at `zbt`; none of the new onboarding targets after the 57-class baseline were reached. Treat this artifact as partial/diagnostic only, not as evidence for missing classes. |
+| New focused workflow run #26 `50616690504`, source SHA `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`, IN_PROGRESS. It should supersede queued full-list runs #24/#25 and process only the 52 missing classes plus package manifest/signing metadata. |
