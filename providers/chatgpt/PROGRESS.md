@@ -2486,3 +2486,8 @@ Confirmed in the decompiled source: `a.d(String)` obtains `rg8.SocialTokenExchan
 Corrected Run #1602 completed successfully: Kotlin compile, DPoP JVM tests, Node22/24 OAuth/SIWC, subscription API/UI diagnostic, localization, model switching, provider capability, ARM64 runtime and offline host smoke passed. Negative Anonymous-exclusion gate passed; no Anonymous path or live OpenAI/Anthropic request; runtime-only, no APK.
 
 Patch0126 adds the distinct raw device-key challenge proof bridge operation (DEVICE_KEY_PROOF=8) over the same AndroidKeyStore P-256 key, with canonical 32-byte base64url challenge and 64-byte JOSE signature validation. Node/Kotlin tests added. Run #1606 has applied all 126 patches and is compiling Kotlin; tests still pending. This is not provider/login completion. Run #29 APK source audit remains in progress at step7.
+
+
+## 2026-12-20T20:32:21.668Z — Run #1602 complete; patch0126 verification and UI test gaps
+
+Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 0 wrong-arch, 0 warnings), upgrade contract and host auth-bridge smoke passed; runtime-only APK steps skipped. The 502s were transient Gradle retries during Kotlin compile, which ultimately passed. UI diagnostic suite remains 36/42: six official OpenAI UI cases fail; likely stale host-selection fixture because providerOverrides does not pin activeHostProvider, not yet proven. Patch0126 is applied in Run #1606 and compiles; Node22/24 bridge tests pass, but workflow step19 does not yet include ChatGptDeviceKeyProofTest. Official axk0 has JWK+daz challenge+signature; zwk0/ywk0 serializer and provider composition remain open. Run1606 step39 upgrade contract in progress; Run29 step7 decompilation in progress.
