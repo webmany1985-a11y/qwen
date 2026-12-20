@@ -5898,3 +5898,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20T19:42Z — Run #1598 DPoP and metadata regressions PASS |
 |---|
 | Run 50670026885 / job 156351733661 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13: step 18 Android Kotlin compilation SUCCESS; step 19 ChatGptDpopKeyStoreTest + ChatGptDpopProofTest SUCCESS (Gradle BUILD SUCCESSFUL in 2m 2s); step 20 Antigravity exact model metadata contract SUCCESS; step 21 Node 22 setup IN_PROGRESS. Test-source inspection confirms DPoP tests are JVM pure-JOSE/proof-builder tests with ordinary JCA test keys, not a physical AndroidKeyStore/device test. No test yet for patch 0125 AES-GCM vault/LocalSocket; its Node fake-bridge tests await steps 23 and 25. Detailed qualification appended to docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md. |
+
+
+| 2026-12-20T19:44Z — Run #1598 failed on one proven test import defect; #1599 rerun started |
+|---|
+| Run #1598 50670026885 / job 156351733661 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13 terminal FAILURE at step 23. Steps 5, 18, 19 and 20 PASS. Node 22 suite: 95 tests, 88 pass, 6 fail, 1 skipped. All six new consumer-store tests failed only because test helper imported ./store.mjs beside app/tool/engine_auth, while actual asset is app/assets/engine/auth/chatgpt-consumer/store.mjs. Exact error ERR_MODULE_NOT_FOUND for /app/tool/engine_auth/store.mjs. Remaining existing tests passed; Node24 and later steps skipped. |
+| Fixed in commit 45da042b15d49109ce8cfbb1a322abd8d2e127ae; patch blob 4d54f9284aa6431962d3260a5b3763daf5dd0770. Test helper now imports ../../assets/engine/auth/chatgpt-consumer/store.mjs?test=...; readback confirmed. Assertions unchanged. |
+| Rerun #1599 50671184652 / job 156355362527 is IN_PROGRESS at initial job setup. Poll exact commit through patch apply and Node22/24 tests. Do not mark #1598 green; full failure/correction details in docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md. |
