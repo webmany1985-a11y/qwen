@@ -1,11 +1,6 @@
-name: DSH ChatGPT public APK audit (migrated from telefon-kanal)
+name: DSH ChatGPT APK audit (migrated from telefon-kanal)
 
 on:
-  push:
-    branches: [dsh-go-russian-integration]
-    paths:
-      - '.github/workflows/dsh-chatgpt-public-apk-audit.yml'
-      - '.github/scripts/chatgpt_apk_*.py'
   workflow_dispatch:
     inputs:
       profile:
@@ -37,53 +32,64 @@ jobs:
           cmdline-tools-version: 12266719
           packages: 'build-tools;35.0.0'
 
-      - name: Download pinned public ChatGPT XAPK
+      - name: Require read-only access to the private APK source
+        shell: bash
+        env:
+          TELEFON_KANAL_READ_TOKEN: ${{ secrets.TELEFON_KANAL_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TELEFON_KANAL_READ_TOKEN" ]]; then
+            echo "::error::Add a fine-grained read-only GitHub token as qwen secret TELEFON_KANAL_READ_TOKEN (Contents: read on webmany1985-a11y/telefon-kanal)."
+            exit 1
+          fi
+
+      - name: Checkout only the pinned official APK base parts
+        uses: actions/checkout@v4
+        with:
+          repository: webmany1985-a11y/telefon-kanal
+          ref: 256d341dbaf43b16b1418a28fd60f9b38afd9a3e
+          token: ${{ secrets.TELEFON_KANAL_READ_TOKEN }}
+          path: private-source
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /fajly/dsh-chatgpt-base-part00-export-20261215t224158-base.part00
+            /fajly/dsh-chatgpt-base-part01-export-20261215t224304-base.part01
+            /fajly/dsh-chatgpt-base-part02-export-20261215t224306-base.part02
+            /fajly/dsh-chatgpt-base-part03-export-20261215t224308-base.part03
+            /fajly/dsh-chatgpt-base-part04-export-20261215t224311-base.part04
+            /fajly/dsh-chatgpt-base-part05-export-20261215t224314-base.part05
+
+      - name: Assemble and verify pinned official ChatGPT base APK
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p audit/public/extracted
-          XAPK=audit/public/chatgpt-public-1.2026.342.xapk
-          curl -fL --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 600 \
-            -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36' \
-            -e 'https://apkfab.com/zh/chatgpt/com.openai.chatgpt/versions' \
-            'https://apkfab.com/zh/chatgpt/com.openai.chatgpt/download?sha1=a54364909d1bc6662094b5667e7ae519c18501d7' -o "$XAPK"
-          echo '0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11  '"$XAPK" | sha256sum -c -
-          unzip -t "$XAPK" > audit/public/xapk-integrity.txt
-          unzip -q "$XAPK" -d audit/public/extracted
+          mkdir -p audit/public
+          cat \
+            private-source/fajly/dsh-chatgpt-base-part00-export-20261215t224158-base.part00 \
+            private-source/fajly/dsh-chatgpt-base-part01-export-20261215t224304-base.part01 \
+            private-source/fajly/dsh-chatgpt-base-part02-export-20261215t224306-base.part02 \
+            private-source/fajly/dsh-chatgpt-base-part03-export-20261215t224308-base.part03 \
+            private-source/fajly/dsh-chatgpt-base-part04-export-20261215t224311-base.part04 \
+            private-source/fajly/dsh-chatgpt-base-part05-export-20261215t224314-base.part05 \
+            > audit/public/base.apk
+          echo '99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0  audit/public/base.apk' | sha256sum -c -
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
           AAPT="$SDK_ROOT/build-tools/35.0.0/aapt"
-          EXPECTED_PACKAGE=com.openai.chatgpt
-          EXPECTED_VERSION=1.2026.342
-          EXPECTED_VERSION_CODE=2634224
-          EXPECTED_CERT_SHA1=51a2f260766c9c1a83b7dd5b4572040ac23e4aea
-          EXPECTED_CERT_SHA256=b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c
-          BASE=''
-          mapfile -t apks < <(find audit/public/extracted -type f -iname '*.apk' | sort)
-          test "${#apks[@]}" -gt 0
-          : > audit/public/certificate-fingerprints.csv
-          for apk in "${apks[@]}"; do
-            info="$apk.badging.txt"
-            "$AAPT" dump badging "$apk" > "$info"
-            "$APKSIGNER" verify --verbose --print-certs "$apk" > "$apk.certificate.txt" 2>&1
-            sha1="$(grep -i 'certificate SHA-1 digest:' "$apk.certificate.txt" | head -n1 | sed 's/.*digest: *//' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
-            sha256="$(grep -i 'certificate SHA-256 digest:' "$apk.certificate.txt" | head -n1 | sed 's/.*digest: *//' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
-            test "$sha1" = "$EXPECTED_CERT_SHA1"
-            test "$sha256" = "$EXPECTED_CERT_SHA256"
-            printf '%s,%s,%s\n' "${apk#audit/public/extracted/}" "$sha1" "$sha256" >> audit/public/certificate-fingerprints.csv
-            if grep -q "name='$EXPECTED_PACKAGE'" "$info"; then
-              BASE="$apk"
-              package_line="$(grep -m1 '^package:' "$info")"
-              [[ "$package_line" == *"versionName='$EXPECTED_VERSION'"* ]]
-              [[ "$package_line" == *"versionCode='$EXPECTED_VERSION_CODE'"* ]]
-            fi
-          done
-          test -n "$BASE"
-          cp "$BASE" audit/public/base.apk
+          "$AAPT" dump badging audit/public/base.apk > audit/public/com.openai.chatgpt.apk.badging.txt
+          grep -q "name='com.openai.chatgpt'" audit/public/com.openai.chatgpt.apk.badging.txt
+          grep -q "versionName='1.2026.342'" audit/public/com.openai.chatgpt.apk.badging.txt
+          grep -q "versionCode='2634224'" audit/public/com.openai.chatgpt.apk.badging.txt
+          "$APKSIGNER" verify --verbose --print-certs audit/public/base.apk > audit/public/base.apk.certificate.txt 2>&1
+          grep -qi 'certificate SHA-1 digest: 51a2f260766c9c1a83b7dd5b4572040ac23e4aea' audit/public/base.apk.certificate.txt
+          grep -qi 'certificate SHA-256 digest: b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c' audit/public/base.apk.certificate.txt
           sha256sum audit/public/base.apk > audit/public/base-apk.sha256
-          unzip -Z1 audit/public/base.apk | grep -E '^classes([0-9]+)?\.dex$' | sort -V > audit/public/dex-files.txt
-          test -s audit/public/dex-files.txt
-          printf 'package=%s\nversion=%s\nversion_code=%s\nbase_apk=%s\n' "$EXPECTED_PACKAGE" "$EXPECTED_VERSION" "$EXPECTED_VERSION_CODE" "${BASE#audit/public/extracted/}" > audit/public/verified-release.txt
+          unzip -Z1 audit/public/base.apk | grep -E '^classes([0-9]+)?\\.dex$' | sort -V > audit/public/dex-files.txt
+          test "$(wc -l < audit/public/dex-files.txt)" -eq 11
+          printf 'package=com.openai.chatgpt\\nversion=1.2026.342\\nversion_code=2634224\\nsource_repo=webmany1985-a11y/telefon-kanal\\nsource_commit=256d341dbaf43b16b1418a28fd60f9b38afd9a3e\\nbase_apk_sha256=99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0\\n' > audit/public/verified-release.txt
+          printf 'base.apk,51a2f260766c9c1a83b7dd5b4572040ac23e4aea,b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c\\n' > audit/public/certificate-fingerprints.csv
+          printf 'pinned private source commit; only six APK part files were checked out\\n' > audit/public/source-info.txt
 
       - name: Upload verified public APK input
         uses: actions/upload-artifact@v4
@@ -95,7 +101,7 @@ jobs:
             audit/public/verified-release.txt
             audit/public/certificate-fingerprints.csv
             audit/public/dex-files.txt
-            audit/public/xapk-integrity.txt
+            audit/public/source-info.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
