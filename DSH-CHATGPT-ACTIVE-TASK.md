@@ -2153,3 +2153,12 @@ Run #1600 50671598249 / job 156356676315: Node 22 and Node 24 regression suites,
 - Pre-correction Run #1600 `50671598249` / job `156356676315`: Anonymous offline protocol/bridge tests steps 32–33 SUCCESS; live Anonymous probes 34–37 SKIPPED (no explicit markers). Job has progressed to step 43 Upload integrated source tree. It remains superseded for active-build proof because it includes the old Anonymous transform. No APK packaging.
 - Official APK evidence Run #28 `50667613971` / job `156344186624` remains IN_PROGRESS at step 7 targeted class decompilation; Run #29 must wait for its terminal result.
 - These CI results validate compilation/test seams only; no live ChatGPT account, plan, model catalog, prompt generation, streaming, cancellation, quota attribution, AndroidKeyStore hardware behavior, or physical-device behavior has been proven.
+
+
+## 2026-12-20T20:00:35.672Z — Latest CI and official APK audit poll
+
+- Corrected-build Run #1602 `50672694514` / job `156360159456`: steps 1–17 completed successfully, including all 125 patches, the negative Anonymous-exclusion gate, SIWC guard, resource validation, Flutter/L10n and Maven setup. Kotlin source compilation step 18 remains IN_PROGRESS. No Anonymous tests or live probes are present in this run; runtime-only, no APK.
+- Pre-correction Run #1601 `50671731285` / job `156357092556`: Android Kotlin compile step 18 SUCCESS; DPoP key/proof JVM unit tests step 19 SUCCESS; model metadata step 20 SUCCESS; Node 22 and 24 OAuth/SIWC regression suites steps 23 and 25 SUCCESS; subscription API step 26 is IN_PROGRESS. It still uses the old Anonymous-integrating workflow and cannot prove the corrected build. DPoP tests use JVM JCA keys, not a physical AndroidKeyStore.
+- Pre-correction Run #1600 `50671598249` / job `156356676315`: all offline tests through step 43 source-tree upload SUCCESS, including Anonymous research tests. Anonymous live probes 34–37 were SKIPPED. Runtime download cache step 44 is IN_PROGRESS. This is not active-route proof because the old workflow injected Anonymous; no APK packaging.
+- Official APK Run #28 `50667613971` / job `156344186624`: targeted single-class decompilation step 7 SUCCESS; DEX callgraph step 8 IN_PROGRESS; redaction and artifact upload pending. Run #29 remains blocked on this workflow's completion to avoid concurrency cancellation.
+- No live ChatGPT account login, model catalog, prompt generation, streaming, cancellation, quota attribution, AndroidKeyStore hardware, or physical-device behavior has been proven.
