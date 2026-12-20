@@ -570,10 +570,13 @@ jobs:
               settings.pluginManagement.repositories {
                   // Gradle Kotlin DSL marker and implementation are hosted on the Plugin Portal.
                   // Keep it before direct Maven Central: a Central 429 can abort resolution before fallback.
+                  maven { name = "DshPluginPortalDirect"; url = uri("https://plugins.gradle.org/m2") }
                   gradlePluginPortal()
                   maven { name = "DshPluginGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
                   maven { name = "DshPluginCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   maven { name = "DshPluginCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshPluginCentralAliyunPublic"; url = uri("https://maven.aliyun.com/repository/public") }
+                  maven { name = "DshPluginCentralRepo1"; url = uri("https://repo1.maven.org/maven2") }
                   maven { name = "DshPluginGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
                   maven { name = "DshPluginGoogleDirect"; url = uri("https://maven.google.com") }
                   maven { name = "DshPluginGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
@@ -582,6 +585,8 @@ jobs:
               settings.dependencyResolutionManagement.repositories {
                   maven { name = "DshRuntimeCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   maven { name = "DshRuntimeCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshRuntimeCentralAliyunPublic"; url = uri("https://maven.aliyun.com/repository/public") }
+                  maven { name = "DshRuntimeCentralRepo1"; url = uri("https://repo1.maven.org/maven2") }
                   maven { name = "DshRuntimeCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
                   maven { name = "DshRuntimeGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
                   maven { name = "DshRuntimeGoogleDirect"; url = uri("https://maven.google.com") }
@@ -595,8 +600,11 @@ jobs:
           // the first/only source for legacy plugin Kotlin Gradle dependencies.
           gradle.beforeProject { project ->
               project.buildscript.repositories {
+                  maven { name = "DshBuildPluginPortalDirect"; url = uri("https://plugins.gradle.org/m2") }
                   maven { name = "DshBuildCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   maven { name = "DshBuildCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
+                  maven { name = "DshBuildCentralAliyunPublic"; url = uri("https://maven.aliyun.com/repository/public") }
+                  maven { name = "DshBuildCentralRepo1"; url = uri("https://repo1.maven.org/maven2") }
                   maven { name = "DshBuildCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
                   maven { name = "DshBuildGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
                   maven { name = "DshBuildGoogleDirect"; url = uri("https://maven.google.com") }
@@ -635,8 +643,12 @@ jobs:
                   raise SystemExit('Flutter Gradle settings anchor changed; refusing repository injection')
               block = '''pluginManagement {
               repositories {
+                  maven { url = uri("https://plugins.gradle.org/m2") }
                   gradlePluginPortal()
                   google()
+                  maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
+                  maven { url = uri("https://maven.aliyun.com/repository/public") }
+                  maven { url = uri("https://repo1.maven.org/maven2") }
                   mavenCentral()
               }
           }
