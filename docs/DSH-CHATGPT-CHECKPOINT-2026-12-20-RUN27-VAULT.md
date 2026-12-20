@@ -83,3 +83,23 @@ Implement a genuine ChatGPT consumer integration in the ordinary DSH chat for th
 - Run #1598 `50670026885` failed only at Node 22 step 23 because the new test's relative import path was wrong. Kotlin compile and DPoP tests passed; 88 tests passed and the six new tests failed with module-not-found. Node 24 and later steps were skipped.
 - Corrected import: `../../assets/engine/auth/chatgpt-consumer/store.mjs`. Local Node 22 tests in mirrored app layout: 6/6 PASS. Corrected patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
 - Run #1599 `50671184652`, commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`: all 125 patches applied and resource validation passed; Flutter setup was IN_PROGRESS at last poll. Poll to terminal status before declaring patch 0125 CI-validated.
+
+
+## Additional canonical public-APK transport and product-delivery context
+
+The current canonical decision `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` records these previously verified public-app findings; retain them when implementing the provider:
+
+- Native ChatGPT API base: `https://android.chat.openai.com`; OAuth/token host: `https://auth.openai.com`. Do not substitute `chatgpt.com` Codex/web endpoints.
+- Native consumer routes include `GET /backend-api/models`, `POST /backend-api/sentinel/chat-requirements`, `POST /backend-api/f/conversation`, and parent resolution `GET /backend-api/conversation/{id}`.
+- Generation uses SSE with reconnect disabled; `stream_handoff` resumes at the supplied path plus `/resume` using conversation ID, model, offset, stream flag and conduit token, with at most three handoffs. The decoder applies JSON-patch-like deltas and filters tool-role/internal recipient-directed assistant messages; it does not expose generic external tool-call events. DSH-controlled orchestration through the shared Host tool registry is the owner-approved candidate, not native function calling. Validate tool names/schemas/permissions and preserve canonical history/provenance.
+- The public app sends its configured `User-Agent` and `OAI-Package-Name`; DSH must identify its own package truthfully. Never fabricate `X-Sentinel-Payload` or `oai-android-play-integrity-token-failed` markers.
+- The bundled native DeviceIntegrity implementation is internal-only (package `com.openai.chatgpt.internal`, official debug signature); it is not a DSH implementation target. Public-package runtime integrity availability remains unproven. Do not copy internal package identity, signing identity or attestation.
+- The separate owner-directed product-delivery track is to repackage the original ChatGPT APK with the DSH package ID as the final replacement, not ship a separate package as the final product. Signing/update/install/data migration are not established. This is distinct from the current consumer-provider implementation; no package/device action has been performed. Use the DSH package identity truthfully and do not assume server acceptance.
+
+## DSH Host integration seam discovered after initial checkpoint
+
+Pinned upstream supports `ctx.authorization.registerFlow({key,label,methods,run(session)})` and direct adapters via `ctx.llm.registerAdapter([providerId], adapter extends LlmAdapter)`. The generic DSH stream contract and event mapping are known from the existing SIWC adapter, inspected only as a Host interface reference. Current AuthBridge route management assumes `llm-pi-ai` settings and credentials records; a direct consumer adapter needs explicit direct-adapter handling and a distinct client Subscription enum/UI. A candidate wire ID is `openai-chatgpt-consumer`; not yet committed. Keep access/refresh tokens only in the native vault, not default YAML credentials.
+
+## Corrected CI status
+
+Run #1598 failed at Node 22 step 23 due the six new test imports pointing beside the test file. Kotlin compile and DPoP tests passed; 88 tests passed and 6 failed with module-not-found. Corrected import is `../../assets/engine/auth/chatgpt-consumer/store.mjs`; local Node 22 tests in mirrored app layout pass 6/6. Corrected patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`. Run #1599 `50671184652`, commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`, has applied all 125 patches and passed resource validation; Flutter setup was in progress at last poll. Poll it to terminal completion.
