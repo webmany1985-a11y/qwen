@@ -274,3 +274,8 @@ Next: poll run #1584 steps; once compile advances, verify DPoP, OAuth, API, UI a
 
 - Steps 18–26 SUCCESS (Kotlin compile, DPoP tests, metadata, OAuth/SIWC, runtime parity and subscription API). Step 27 full UI diagnostic wrapper completed SUCCESS but is `continue-on-error`; test-level output is not visible in the stale log snapshot. Steps 28–32 targeted prompt, diagnostics, bridge tests and source analysis SUCCESS. Conditional live probes/Qwen-specific tests skipped. Steps 38–40 localization/model-switch/capability contracts SUCCESS; step 41 Qwen Flutter test skipped. Steps 42–43 source artifact upload and cache verification SUCCESS. Step 44 ARM64 runtime build IN_PROGRESS.
 - Log endpoint returns a stale 33,034-line snapshot ending at 11:20:45Z during step19 Gradle output, so it cannot prove the diagnostic UI count or runtime build output. Run #1573 predates the merged retry test-title update and is superseded by #1591 for current patch validation.
+
+
+## Run #1573 ARM64 runtime build result — 2026-12-20
+
+Step 44 ARM64 Android runtime build: SUCCESS. Step 45 Android/runtime upgrade-path contract: IN_PROGRESS. This is the superseded c05e snapshot before the merged retry test-title update; #1591 remains the authoritative current patch validation. Runtime-only run, no APK packaging or device test.
