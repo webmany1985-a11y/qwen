@@ -360,3 +360,11 @@ Parallel Run #1601 / job 156357092556 / source SHA a576901... has now passed ste
 - Official APK Run #29 `50673756148`, source `256d341dbaf43b16b1418a28fd60f9b38afd9a3e`, job `156363491176`: checkout, base APK verification, package/signing metadata setup, Java 17 and pinned JADX 1.5.7 setup SUCCESS; 21-class single-class decompilation step 7 IN_PROGRESS.
 - Failed log retrieval: after #1602 advanced from step 6 to step 18, a second `fetch_workflow_job_logs` attempt still returned Azure `BlobNotFound` HTTP 404. The tool result did not expose a request ID for this second attempt. Do not retry the same log endpoint while step 18 remains unchanged; continue using job-step polling and retry only after progress/termination.
 - The 2026-12-20 root cause of the general chat freeze remains UNKNOWN. Run #1602 is build/test validation only; no physical-device reproduction, consumer-account login or real ChatGPT generation has occurred.
+
+
+## 2026-12-20T20:12:59.393Z — Corrected DSH run passes compile and core regression gates
+
+- Corrected Run #1602 `50672694514` / job `156360159456` / source `bf006fee9c43af819ef7a8299bf301f926885fbb` has now passed: step 18 Android Kotlin compilation; step 19 ChatGPT DPoP keystore self-check/proof-builder JVM tests; step 20 exact model metadata; step 22 route-scope verification; steps 23 and 25 Node 22/24 OAuth/SIWC regressions; step 26 subscription API contracts. Steps 1–17 (including the negative Anonymous-exclusion gate) also passed.
+- Step 27 full subscription UI suite is IN_PROGRESS and explicitly diagnostic with legacy fixture failures tracked separately. Steps 28–35 remain pending. The corrected run contains no Anonymous test or live-probe steps. Runtime-only; APK packaging excluded.
+- Official APK Run #29 `50673756148` / job `156363491176` remains at 21-class targeted decompilation step 7 IN_PROGRESS. No new artifact yet.
+- This confirms compilation and the current JVM/Node regression seams only. It does not prove real ChatGPT login, DSH app_hash acceptance, Free entitlement, model catalog, generation, streaming, cancellation, quota, AndroidKeyStore hardware behavior or physical-device behavior.
