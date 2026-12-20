@@ -1,0 +1,42 @@
+{
+  "source_repo": "webmany1985-a11y/telefon-kanal",
+  "source_commit": "256d341dbaf43b16b1418a28fd60f9b38afd9a3e",
+  "source_parts": [
+    {
+      "part": "part00",
+      "sha256_git": "c758ed48fbb6143f3aa72e04d8f767795ef991df",
+      "chunks": 9,
+      "decoded_path": "fajly/dsh-chatgpt-base-part00-export-20261215t224158-base.part00"
+    },
+    {
+      "part": "part01",
+      "sha256_git": "39017b8fe5ac255ba384255948ba23041a0160d1",
+      "chunks": 9,
+      "decoded_path": "fajly/dsh-chatgpt-base-part01-export-20261215t224304-base.part01"
+    },
+    {
+      "part": "part02",
+      "sha256_git": "0f3679a368e8172fff90f7a0ff49391b1416b8c1",
+      "chunks": 9,
+      "decoded_path": "fajly/dsh-chatgpt-base-part02-export-20261215t224306-base.part02"
+    },
+    {
+      "part": "part03",
+      "sha256_git": "3ce6611d26f21ce36d8cd9d7d0d00c432bf52f49",
+      "chunks": 9,
+      "decoded_path": "fajly/dsh-chatgpt-base-part03-export-20261215t224308-base.part03"
+    },
+    {
+      "part": "part04",
+      "sha256_git": "ed76e94042cf2dbd6fc2db724e59045f0d49caf5",
+      "chunks": 9,
+      "decoded_path": "fajly/dsh-chatgpt-base-part04-export-20261215t224311-base.part04"
+    },
+    {
+      "part": "part05",
+      "sha256_git": "c52b2d41b8e8388259e5512435d74ad0f4a562e0",
+      "chunks": 0,
+      "decoded_path": "fajly/dsh-chatgpt-base-part05-export-20261215t224314-base.part05"
+    }
+  ]
+}
