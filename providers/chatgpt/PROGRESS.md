@@ -2469,3 +2469,8 @@ Pre-correction Run #1601 and #1600 are now terminal SUCCESS: Kotlin/DPoP JVM, No
 ## 2026-12-20T20:12:12.396Z — Continuation checkpoint
 
 Self-contained checkpoint published at `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AUDIT.md` (commit `9f8f7a7633b96855ade33e290d5e6acecbbd9f5b`). It contains verified refs, run statuses, native auth findings, Run29 targets, remaining gaps and next actions.
+
+
+## 2026-12-20T20:12:59.393Z — Corrected DSH run core gates passed
+
+Run #1602 on corrected workflow: Kotlin compile, DPoP JVM self-check/proof tests, exact model metadata, route-scope check, Node22/24 OAuth/SIWC suites and subscription API contract all PASS. Full subscription UI suite step27 is still running as diagnostic. No Anonymous steps; runtime-only, no APK. Run #29 official APK audit remains at step7 decompilation.
