@@ -5810,3 +5810,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | One attempt to retrieve active logs for job `156191358187` returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:25:20.4977792Z`, RequestId `a1517a3b-a01e-0064-6f74-901de8000000`. This is log storage availability during execution, not a workflow failure. Do not retry the same log endpoint until the step/job advances or terminates; continue using job steps. |
 | Run #1584 includes the new focused hard-fail retry test after the legacy full UI diagnostic. It has not reached that step yet. Official APK evidence Run #26 `50616690504` / job `156185034841` remains step 7 targeted decompilation IN_PROGRESS, no artifact. |
 | Next: poll #1584 steps until Kotlin compile advances; then verify DPoP tests, OAuth/API regressions, full UI diagnostic and focused retry test. Continue APK Run #26 by steps/artifacts; do not retry active log endpoint. |
+
+
+| 2026-12-20 — Workflow poll argument typo corrected |
+|---|
+| One poll attempt used `repo_many` instead of required `repo_full_name` and was rejected by tool schema validation before any GitHub request. Reissued with the correct argument and received the run-1591 step status. No project state changed. |
