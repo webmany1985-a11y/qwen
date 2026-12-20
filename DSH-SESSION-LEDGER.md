@@ -5796,3 +5796,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | The concurrent cleanup removed patch 0125 and restored README/workflow count to 124. Older run #1588 `50618488990` used the now-superseded 125-patch snapshot; run #1591 `50618636278` predates the focused test step. Do not mix their outcomes with current branch state. |
 | APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains step 7 targeted decompilation IN_PROGRESS; steps 1–6 PASS, no artifact, steps 8–10 pending. |
 | Next: continue #1584 through compile, DPoP, OAuth, UI diagnostic and focused retry test; continue APK Run #26 until evidence artifact is uploaded and independently verified. |
+
+
+| 2026-12-20 — Active patch-series integrity check after consolidation |
+|---|
+| Re-read Git tree on `dsh-go-russian-integration`: exactly 124 active patch files under `dsh-go-russian/patches`, contiguous 0001–0124 with no missing numbers; first `0001-l10n-add-Russian-pilot-for-locale-area.patch`, last `0124-chatgpt-dpop-keystore-self-check.patch`; patch 0125 absent. Workflow loop confirms `seq ... 1 124`; README confirms 124 active ordered patches. PASS. |
