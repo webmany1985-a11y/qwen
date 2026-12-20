@@ -1815,3 +1815,14 @@ Run #1599 failed before source compilation because the effective plugin reposito
 
 
 Run #1601 status update: patch application and all setup steps passed; Kotlin compile step 18 remains IN_PROGRESS. Active job log retrieval returned Azure BlobNotFound 404 at 2026-12-20T19:52:54Z (RequestId 735aa31b-401e-001b-10bb-90cc6c000000). Continue via job-step status; do not retry unchanged log retrieval while active. Gradle Plugin Portal fix is still pending validation.
+
+
+## Run #16 Valdi index re-verification — 2026-12-20
+
+Re-downloaded artifact 17044819774 (run 49898494157, source SHA 134e892aaee475087cbefd6c588802ea4fc9181a), verified SHA-256 fb3615017c05c5fe8648a1178b296238bc0ea14a6995dfcf935b0c8fb40ab57d and ZIP integrity. The embedded module index contains 119 Valdi modules and 477,543 string rows; complete conservative secret scan returned zero token-like hits. Package metadata re-confirms com.openai.chatgpt 1.2026.342 / code 2634224 / minSdk32 / targetSdk37.
+
+New exact integrity details from the public Valdi string index: ChatGPTRequirementsIntegrityProvider calls getChatRequirements({}); if turnstile.required, proofofwork.required or so.required is true, it fails closed. Otherwise it emits OpenAI-Sentinel-Chat-Requirements-Token. If OAIDeviceIntegrity is available, the device-integrity provider receives accessToken, accountId, baseUrl and optional conversation/parent IDs. Its bodyPatchJson is accepted only as a one-key JSON object containing non-empty app_attest_challenge. DSH must not fabricate this challenge or reuse the internal-only integrity service.
+
+Error mapping is explicit: 401 expired session, 403 first-party integrity requirement, 429 rate limited. The direct client cancels preparation/upload/request handles and closes its local SSE stream; no separate remote cancellation endpoint was found in this index. Resume body is conversation_id + optional model + offset + stream:true and x-conduit-token is only on /resume. The model response consumes default_model_slug, models[].slug and versions[].intelligence_presets[].model_slug. These details refine, not replace, the existing Run #16 public protocol section.
+
+No /backend-api/wham/usage or /backend-api/usage string was found in the 119-module index; this is a bounded negative search, not proof of absence. DEX quota DTO/caller work remains open. OAIBearerAPIService conditionally adds x-openai-use-sheep:1 at runtime version >=117 when useSheepGateway is enabled; the enabling callsite remains open. Full extraction notes are in docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md.
