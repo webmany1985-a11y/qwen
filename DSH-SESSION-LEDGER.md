@@ -5733,3 +5733,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Retry-session fixture patch corrected; new run #1573 applied all 124 patches |
 |---|
 | Run #1569 `50617522629` / job `156187551077`, source SHA `11173e2ffae350232fcdc6b18509b0b0ae862970`, FAILED at patch application on patch 0099 line 276: `error: patch fragment without header`. Cause: an unprefixed empty line separated two hunks within the same `subscriptions_test.dart` diff; hunk line counts were not the issue. Corrected by commit `c05e5bc8cacd524751340b0ff3cf3af838b1c097` (`[runtime-only] fix: keep retained-session regression patch contiguous`), removing that stray blank line. The subsequent run #1573 `50617606607` / job `156187808190`, source SHA `c05e5bc8cacd524751340b0ff3cf3af838b1c097`, has step 5 `Verify and apply all 124 active patches` SUCCESS; resource validation step 9 SUCCESS; Flutter stable setup step 10 IN_PROGRESS. Qwen-specific steps 7–8 are SKIPPED. Continue through Kotlin compile, DPoP tests, full diagnostic suite and runtime smoke; run #1573 is not terminal yet. |
+
+
+| 2026-12-20 — Run #1573 active log storage unavailable |
+|---|
+| One attempt to retrieve active job log for run #1573 `50617606607` / job `156187808190` returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:13:30.1035199Z`, RequestId `017d0a7c-301e-0014-2c73-900582000000`. Job-steps endpoint reports step 18 Android Kotlin compile IN_PROGRESS; steps 1–17 completed successfully. This is log storage availability, not a workflow failure. Do not retry the same log endpoint until the step/job advances or terminates; continue using job steps. |
