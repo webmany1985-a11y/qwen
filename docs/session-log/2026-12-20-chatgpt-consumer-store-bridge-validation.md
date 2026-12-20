@@ -222,3 +222,10 @@ Conversation/integrity pass remains l9c, wt11, txq, whu, uhu and vdi1 (not expor
 ## Live-probe safety gate verified for Run #1600
 
 Read back the exact workflow step conditions in .github/workflows/dsh-go-russian-apply.yml at source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21. Anonymous catalogue, generation, Sentinel and MWeb live probes each require a distinct explicit commit-message marker: [chatgpt-anon-live-probe], [chatgpt-anon-generation-probe], [chatgpt-anon-sentinel-probe], [chatgpt-anon-mweb-probe]. Run #1600 commit message is [runtime-only] fix: prioritize Gradle plugin portal before Maven Central and contains none of those markers. Therefore those live probes are gated off for this run; only offline tests/static checks may execute. This preserves the 2026-12-16 decision and the no-live-OpenAI-request checkpoint.
+
+
+## Independent re-verification of Valdi asset artifact #16 — 2026-12-20
+
+Downloaded artifact 17044819774 from official APK asset audit run 49898494157. Local ZIP SHA-256 matched fb3615017c05c5fe8648a1178b296238bc0ea14a6995dfcf935b0c8fb40ab57d; unzip -t passed. base-verification.txt confirms original APK SHA expected=actual 99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0. manifest-summary.json SHA-256 f73dddc8c0a3ef827fcfcecb45561b854a150290804d26ed3b8f1e1066662d5e; package com.openai.chatgpt, version 1.2026.342/versionCode 2634224, minSdk 32, targetSdk 37, manifest SHA 018838fc7d5ef06d72e5c64585f57d5f380cab65cc7fdd713c3700c6d77d0bdf. Valdi module string index SHA-256 66f5c918420e4186ade513c9bb65b784e5a6efabf9888e079d18a1e288723d2a; module summary SHA-256 8aa0108b9400d5ec8f0b6508b2d6f05cefe2ec2b58165a8c4435794778270969.
+
+The ZIP contains embedded asset metadata, manifest summary, redacted Valdi module string index and module summary. It does not contain the raw assets/chatgpt_services.valdimodule binary or full source. Therefore no new source-level event decoder details can be claimed from this download; the transport/event findings remain grounded in the already verified DEX/Valdi audit and source records.
