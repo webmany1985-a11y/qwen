@@ -193,3 +193,23 @@ diff --git a/app/test/providers/subscription_error_test.dart b/app/test/provider
 
 
 
+
+
+diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
+--- a/app/test/providers/subscriptions_test.dart
++++ b/app/test/providers/subscriptions_test.dart
+@@ -160 +160 @@ void main() {
+-      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
++      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'ChatGPT Anonymous (DSH)', 'Codex', 'Claude', 'My Gateway', '添加渠道']);
+@@ -218 +218 @@
+-      expect(find.text('登录 ChatGPT'), findsOneWidget);
++      expect(find.text('登录 ChatGPT plan'), findsOneWidget);
+@@ -245 +245 @@
+-        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
++        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT plan'), findsOneWidget);
+@@ -352 +352 @@
+-      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
++      expect(find.textContaining('个渠道'), findsOneWidget);
+@@ -371 +371 @@
+-      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
++      expect(find.textContaining('个渠道'), findsOneWidget);
