@@ -1962,3 +1962,33 @@ Patch 0119 is a narrow secure-login-prompt UI prerequisite only; it is not the c
 Package substitution remains unresolved: DSH source uses `io.github.ccch1mneyyy.dsh_app` (side build `.test`), while official ChatGPT is `com.openai.chatgpt`. Android in-place updates require matching application ID and signing certificate/proof-of-rotation; otherwise uninstall is required and erases app data. Do not invent the owner-approved substitution mechanism or change package/signing/device state.
 
 Checkpoint: `DSH-CHATGPT-CHECKPOINT-2026-12-18.md`. Latest session log: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
+
+
+---
+
+## 2026-12-20 continuation checkpoint — authoritative current status
+
+### Current route and boundary
+
+The owner-approved primary route remains the official ChatGPT Android application as a technical reference, followed by a distinct DSH-owned `openai-chatgpt-consumer` adapter. SIWC/browser OAuth, Anonymous/guest/WebView, Codex and developer API billing remain excluded as active ChatGPT solutions. Do not implement the consumer adapter until the missing official auth/session, first-party onboarding, usage/quota, integrity and conversation send/stream contracts are grounded or explicitly classified as blockers. Do not spoof OpenAI app identity or integrity assertions. No live OpenAI requests or device/account/settings changes.
+
+### DSH runtime CI
+
+- Run #1566 `50615461886`, source SHA `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`, terminal SUCCESS. 124 patches applied; Kotlin compile, DPoP key/proof tests, OAuth regression, API contracts, targeted secret-prompt tests, localization, provider-switch/capability tests, ARM64 runtime build, runtime-upgrade contract and Host auth smoke passed.
+- Full subscription UI diagnostic is `continue-on-error`: 34 passed / 8 failed. Exact same eight test names failed in pre-0124 run #1559, so this is not a new patch-0124 regression. Seven failures relate to inactive legacy provider/UI expectations; one retry-cancel expectation was corrected in patch 0099 and awaits a new run. Do not revive inactive SIWC/Anonymous/Codex routes to satisfy the legacy tests.
+- Patch 0099's retained-browser-session production logic was already in #1566. A later test-only patch updates the stale retry-cancel assertion. Run #1569 failed at patch application because an unprefixed blank line separated two hunks; commit `c05e5bc8cacd524751340b0ff3cf3af838b1c097` removed it. A hunk-count parser confirms the current patch has no count mismatches.
+- New run #1573 `50617606607`, source SHA `c05e5bc8cacd524751340b0ff3cf3af838b1c097`, is IN_PROGRESS. Step 5 all 124 patches PASS; resources, Flutter setup/dependencies and Russian L10n PASS; Gradle 9.3.1 setup is IN_PROGRESS. This run must validate the corrected retry-cancel test and re-check the diagnostic count. It is runtime-only; APK packaging is excluded.
+
+### Official APK evidence
+
+- In `webmany1985-a11y/telefon-kanal`, focused Run #26 `50616690504`, source SHA `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`, remains IN_PROGRESS at step 7 (52 targeted auth/quota/identity classes). Steps 1–6 pass: private mailbox checkout, base APK hash/ZIP verification and 11-DEX inventory, manifest/signing metadata, Java 17 and pinned JADX 1.5.7. No artifact yet; callgraph, redaction and upload are pending. Active job log download returned Azure BlobNotFound; use step polling and retry logs only after step 7 advances or the job terminates.
+- Runs #22–#25 were cancelled after workflow optimization. Run #22 partial artifact is diagnostic only (47/80 targets) and does not replace Run #26.
+
+### Next actions
+
+1. Poll Run #1573 steps/logs; confirm Kotlin compile, DPoP tests and the updated retry-cancel test. Inspect the 34/8 diagnostic suite's new exact counts and names; do not treat wrapper SUCCESS as every UI test passing.
+2. Poll official APK Run #26 via steps/artifacts. Once complete, verify ZIP digest, base APK hash, 11 DEX, source-index hashes, redaction self-test/independent scan, per-class JADX auto/fallback exits and callgraph integrity. Inspect only the targeted missing auth/quota/identity classes; reconcile them against the existing gap matrix without repeating Run-31 coverage.
+3. Close the static official flow map (auth/session, DPoP, first-party DTO/body, secure credential storage, model catalog, usage/quota, Play Integrity requestHash/Sentinel, consumer conversation request/response/stream/cancel). Only then implement the independent consumer adapter in the normal DSH chat.
+4. Keep APK package/sign/publish, physical-device installation, account login, live OpenAI authorize/generation and phone settings out of scope until the owner explicitly directs those actions.
+
+The append-only session ledger and dated continuation checkpoint contain the detailed run IDs, commit SHAs, errors and verification evidence. Always verify branch HEAD and the latest ledger entry before continuing.
