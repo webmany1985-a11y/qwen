@@ -2038,3 +2038,21 @@ Current DSH runtime run #1592 `50618756904` / job `156191358187`, SHA `f8eecd2eb
 3. Close the exact native first-party request/response serializer map, challenge transitions, usage/quota serializer and conversation send/stream/cancel transport. Only then design provider code.
 4. Add Android-side tests for encrypted grant storage, keystore invalidation, AtomicFile recovery, socket UID/HMAC and lifecycle before using patch 0125 as production storage. Design multi-account grant indexing/rotation.
 5. Do not claim real ChatGPT Free login/inference until the ordinary-chat end-to-end criteria are actually exercised.
+
+
+## 2026-12-20 current status — Run #27 verified, consumer vault patch 0125 in CI
+
+- Official APK Run #27 `50662254071` / job `156327458871` / source `d47ee7741e25aacbea8dc183a6bff07b5747c911` completed SUCCESS. Artifact `17382053270`, SHA-256 `bab237abbb10b78d55514c4fa63be37f5d8b99aaf605f8223d32b9d66a95daf0`; local ZIP test and base APK hash passed, 11 DEX files, 46/46 source hashes, redaction self-test 6/6, independent secret scan 0. See the append-only ledger and `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md` for the detailed class findings.
+- Official APK Run #28 `50667613971` is still IN_PROGRESS at targeted decompilation step 7 (78 auth/quota classes). Do not repeat its target set; wait for callgraph, redaction, hashes and artifact upload.
+- Patch series is now 125 ordered patches. Patch 0125 adds a separate ChatGPT consumer AndroidKeyStore/AES-GCM vault and local-socket/HMAC bridge, public JWK/DPoP proof/key-delete operations, Node client and six protocol tests. It does not reuse SIWC storage. The bridge is intentionally dormant until `chatgpt-consumer/provider.mjs` is added; no consumer provider exists yet.
+- Local checks for patch 0125: Node protocol tests 6/6 PASS; Kotlin syntax compile with Android stubs PASS; patch apply-check against minimal exact-context fixtures PASS. These are not Android Gradle or device verification.
+- DSH runtime-only Run #1598 `50670026885`, source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: all 125 patches applied, resources/Flutter/L10n/Gradle setup passed; Android Kotlin compile step 18 IN_PROGRESS at last poll. DPoP tests, Node 22/24 consumer-store tests, runtime build and smoke remain pending. Runtime-only means no release APK.
+- Root cause of the reported general chat freeze remains UNKNOWN. Run #1592 smoke-tested Codex and Anthropic, not the consumer ChatGPT adapter; no physical-device reproduction has been performed.
+
+### Immediate next steps
+
+1. Poll Run #1598 through terminal completion. If Kotlin compile or new Node 22/24 tests fail, fix only the proven defect and rerun against the new HEAD.
+2. Poll official APK Run #28; verify artifact digest, original APK hash, 11 DEX, source-index hashes, redaction and callgraph before reading new source.
+3. Use Run #28 output to close the exact `gcp0` first-party request/response serializers and challenge mapping. Keep email/OTP separate from the Google `SocialTokenExchange` route; do not infer missing DTO fields.
+4. Add the actual `chatgpt-consumer/provider.mjs` only after request/response, token/refresh, challenge, entitlement, model catalogue and conversation transport contracts are sufficiently grounded. Then the existing gated native store bridge can be activated and tested.
+5. Keep APK package/sign/publish, device install, account login and device/network/region/time/VPN changes out of scope unless explicitly requested.
