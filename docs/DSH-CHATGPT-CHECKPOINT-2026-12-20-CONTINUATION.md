@@ -238,3 +238,10 @@ Branch HEAD before this checkpoint append: `05b796fa842a64cb4a94756af86f356e2caa
 - Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains at step 7 (52 targeted auth/quota/identity classes), no artifact; callgraph/redaction/upload pending.
 
 Next: inspect run #1573 UI diagnostic and remaining provider/runtime tests; inspect run #1583 compile, DPoP tests, UI diagnostic and runtime smoke. Continue Run #26 to terminal, then verify artifact digest, original APK hash, 11 DEX, source-index hashes, redaction and callgraph before updating the official auth/quota gap matrix.
+
+
+## Consolidated patch-series repair and current run #1591 — 2026-12-20
+
+- Failed patch-only runs: #1574 duplicate 0125 cancellation hunk; #1575–#1576 duplicate diff section in 0118; #1577–#1578 blank line between 0118 hunks; #1579 wrong hunk counts; #1581–#1586 stale/no-context 0118 official UI hunks; #1587 0125 title hunk offset. All failed before app compilation.
+- Repairs: retry test-title rename merged into patch 0099; patch 0125 deleted; README and workflow restored to 124 active patches. Current patch directory has exactly 124; patch0099 and patch0118 hunk-count checks pass. Patch0118 is now Codex-label-only; the attempted Anonymous/SIWC fixture edits were reverted to respect the canonical route exclusions.
+- Current authoritative run #1591 `50618636278` / job `156190989388`, SHA `56825195373c54add1ddcaae555b9e9f27ba12bd`: step 5 all 124 patches SUCCESS; step 9 resources SUCCESS; step 10 Flutter stable setup IN_PROGRESS. #1588 `50618488990` is concurrently running an older 125-patch snapshot with patch0125; not authoritative. #1573 `50617606607` is an older 124-patch snapshot before test-title merge; superseded.
