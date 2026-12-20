@@ -299,3 +299,8 @@ Step 44 ARM64 Android runtime build: SUCCESS. Step 45 Android/runtime upgrade-pa
 ## Run #1592 active DPoP-test log snapshot — 2026-12-20
 
 A log retrieval returned a stale 33,033-line snapshot ending at 11:33:22.7747129Z during Android manifest merge for the DPoP Gradle test build. Step API still reports step19 IN_PROGRESS; no test result/error is visible. This is stale output, not a test failure. Do not retry until step19 advances or the job terminates.
+
+
+## Run #1592 focused retained-browser regression PASS — 2026-12-20
+
+Step 28 `Verify retained browser attempt after Host failure` completed SUCCESS in run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`. Command uses `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart`. Steps 18–28 (Kotlin compile, DPoP tests, OAuth/API regressions, UI diagnostic wrapper and focused retry test) are SUCCESS. Step 29 secret-prompt UI regression is IN_PROGRESS. The full UI diagnostic's exact failure count is still pending terminal/refreshed logs.
