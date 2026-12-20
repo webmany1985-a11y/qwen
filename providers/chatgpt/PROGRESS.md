@@ -2403,3 +2403,11 @@ Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds co
 - **UI work identified:** the client `Subscription` enum currently recognizes Codex, Claude and SIWC. A separate consumer wire ID requires enum, labels, provider/subscription pages and tests to be updated; current profile UI assumes a `llm-pi-ai` route and needs a null/direct-adapter branch.
 - **Важно:** SIWC provider source was inspected only for the generic `LlmAdapter` contract and stream event mapping. Its OAuth, endpoint, credential and token path are not the ChatGPT consumer solution. The synthetic `app-auth-live.py` fixture proves only the Host authorization seam, not the actual OpenAI flow.
 - Detailed source references are in design section 24. Real consumer flow remains dependent on verified Run #28 first-party serializers/callsites.
+
+
+## 2026-12-20 — Run #1598 failure analysis and corrected test path
+
+- **Подтверждено:** Run #1598 завершился FAILURE только на Node 22 test step 23. Kotlin compile (step 18) и DPoP self-check/proof builder (step 19) прошли. Из 94 тестов 88 прошли, 6 новых consumer-store тестов упали по одной причине: неправильный относительный import `./store.mjs` искал файл в `app/tool/engine_auth`, а фактический модуль находится в `app/assets/engine/auth/chatgpt-consumer/store.mjs`.
+- **Исправлено, локально проверено:** import исправлен на `../../assets/engine/auth/chatgpt-consumer/store.mjs`; в зеркальной структуре app каталога Node 22 повторно прошёл 6/6. Новый patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
+- **Выполняется:** Run #1599 `50671184652`, commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`; patch apply и resource validation прошли, Flutter setup step 10 был IN_PROGRESS. Node 22/24, runtime build и smoke ещё не подтверждены.
+- Ошибка была в тестовом пути, не в Android Kotlin bridge. Никаких выводов о живом AndroidKeyStore или устройстве пока нет.
