@@ -1,4 +1,4 @@
-# DSH Go 1.4.1 ARM64 packaging workflow: provider diagnostics and SIWC checks. Antigravity ACP remains validation-only and is not shipped as a Gemini model backend.
+# DSH Go 1.4.1 ARM64 packaging workflow: provider diagnostics and SIWC checks. Antigravity ACP remains validation-only and is not shipped as a Gemini model backend. Patch 0125 consumer-store bridge validation.
 name: DSH Go — применение русской локализации
 
 on:
