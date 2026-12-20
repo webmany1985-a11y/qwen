@@ -2361,3 +2361,8 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 - Read-only APK evidence workflow run `50539035860` / job `155942446892` remains in target decompilation (57 classes); no artifact yet. Logs endpoint returned BlobNotFound while the job was in progress; this is a log-availability limitation, not an audit failure.
 - No APK build/install, device/account/settings changes or live OpenAI requests were performed by this stage. Anonymous probe steps remain gated by explicit commit-message markers; current runtime-only commits do not contain those markers.
 - Next: verify `50539381381` DPoP unit tests and corrected secret/Russian prompt tests; verify `50539035860` artifact digest/source hashes and inspect fallback output before implementing store bridge.
+
+
+## 2026-12-20 — DPoP primitive scope correction
+
+Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds compact DPoP signing input and a three-segment ES256 proof using the per-account AndroidKeyStore signer. Do not describe the proof builder itself as missing. The missing work is production callsite integration: source/normalize official-flow method and htu, obtain verified clock-adjusted iat and unique jti, decide optional ath from endpoint evidence, and attach proof to native authorize/refresh requests. The first-party auth state machine, secure token bridge/vault, catalog and conversation transport remain separate incomplete components. Read-only review found no confirmed source defect; run #1566 DPoP unit tests are still pending.
