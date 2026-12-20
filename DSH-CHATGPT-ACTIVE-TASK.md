@@ -2144,3 +2144,12 @@ Run 50671598249: steps27–31 SUCCESS (subscription UI diagnostic, retained brow
 ### Run #1600 latest poll — 2026-12-20
 
 Run #1600 50671598249 / job 156356676315: Node 22 and Node 24 regression suites, DPoP tests, model metadata contract, subscription API contract, retained-browser, secret-prompt and unified diagnostics steps are SUCCESS. Full subscription UI step 27 is now completed with SUCCESS conclusion, but it is continue-on-error; the actual assertion summary has not been recovered, so keep its test-level status unverified. Step 31 anonymous session-header seam tests are IN_PROGRESS. Live anonymous probes remain gated off. Runtime build/smoke still pending; no APK/device test.
+
+
+## 2026-12-20T20:00:01.208Z — CI advancement after Anonymous scope correction
+
+- Corrected-build Run #1602 `50672694514` / job `156360159456` / source `bf006fee9c43af819ef7a8299bf301f926885fbb`: patch application (125 patches plus the negative Anonymous-exclusion gate) SUCCESS; transformed SIWC guard SUCCESS; Qwen-only steps skipped. Kotlin source compilation step 18 is IN_PROGRESS. No Anonymous test/probe steps exist in this run. Runtime-only; APK packaging skipped.
+- Pre-correction Run #1601 `50671731285` / job `156357092556`: Android Kotlin compile step 18 SUCCESS; DPoP proof/key self-check JVM unit tests step 19 IN_PROGRESS. It still uses the old workflow that integrates Anonymous; its artifact is not clean active-build evidence. No APK packaging.
+- Pre-correction Run #1600 `50671598249` / job `156356676315`: Anonymous offline protocol/bridge tests steps 32–33 SUCCESS; live Anonymous probes 34–37 SKIPPED (no explicit markers). Job has progressed to step 43 Upload integrated source tree. It remains superseded for active-build proof because it includes the old Anonymous transform. No APK packaging.
+- Official APK evidence Run #28 `50667613971` / job `156344186624` remains IN_PROGRESS at step 7 targeted class decompilation; Run #29 must wait for its terminal result.
+- These CI results validate compilation/test seams only; no live ChatGPT account, plan, model catalog, prompt generation, streaming, cancellation, quota attribution, AndroidKeyStore hardware behavior, or physical-device behavior has been proven.
