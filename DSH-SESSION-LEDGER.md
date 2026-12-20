@@ -5546,3 +5546,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Local P-256 self-check positive/negative smoke PASS |
 |---|
 | Reproduced the new `ChatGptDpopKeyStore.selfCheck` algorithm with software P-256 keypairs: matching private/public pair passed SHA256withECDSA sign/verify; mismatched pair correctly threw `IllegalStateException`. Result PASS. This verifies the pure JCA self-check logic, not AndroidKeyStore provider behavior. Run #1566 Gradle compile/tests remain pending. |
+
+
+| 2026-12-20 — Run-1566 log retrieval unavailable during compile |
+|---|
+| First attempted job-log fetch with an unverified job ID `156182331905`; GitHub returned API 404. Correct job ID was then read from the run-jobs endpoint as `156181130364`; the log fetch returned Azure `BlobNotFound` HTTP 404, RequestId `aacc9e96-901e-0019-3b70-903765000000`, timestamp `2026-12-20T10:52:36.0988540Z`. This is log storage availability while step 18 is active, not a workflow conclusion. Do not retry until compile step is terminal; continue polling the steps endpoint. |
