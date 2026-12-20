@@ -182,3 +182,13 @@ Correction committed in 4e3e5bb7e4ad764b36b2674101655c5811e35b21: moved gradlePl
 ## Run #1600 — repository-order correction under validation
 
 Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21. Steps 1–10 PASS; step 11 Flutter dependency resolution PASS; steps 12–13 fonts PASS; step 15 localization generation PASS; steps 16–17 Gradle setup and mirror configuration PASS. Step 18 Android Kotlin compilation is IN_PROGRESS. Step 5 confirmed all 125 patches applied. The job log endpoint returned Azure BlobNotFound HTTP 404 at 19:48:12.962Z while step 18 was active; do not retry until the step advances or job terminates. The repository-order fix is not yet validated until compilation completes.
+
+## Run #1599 Gradle resolution failure and workflow correction — 2026-12-20
+
+Run #1599 (50671184652, job 156355362527, source 45da042b15d49109ce8cfbb1a322abd8d2e127ae) failed at Android Kotlin compile step 18 before source compilation. Gradle could not resolve org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2. The log shows Google Storage and Aliyun Central returned Resource missing for the marker POM, while repo.maven.apache.org returned HTTP 429 on all three attempts. The effective plugin repository list printed by Gradle did not include Gradle Plugin Portal, despite the prior init-script intent. This is dependency-resolution/network failure, not a Kotlin source diagnostic.
+
+Public repository metadata was checked: Gradle Kotlin DSL plugin 6.4.2 is published on Gradle Plugin Portal, and the implementation module org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.4.2 is listed in the Gradle Plugins repository. Flutter stable 3.47.7's gradle build applies the kotlin-dsl plugin. Sources: https://plugins.gradle.org/plugin/org.gradle.kotlin.kotlin-dsl/6.4.2 and https://mvnrepository.com/artifact/org.gradle.kotlin/gradle-kotlin-dsl-plugins/6.4.2.
+
+Workflow correction: commit a576901c247d063faa34a83b1193931da19bf001, workflow blob f44b210258317561efe8b82b20b7acd5d1fd2a26. It adds explicit https://plugins.gradle.org/m2, Aliyun public and repo1.maven.org mirrors to pluginManagement, buildscript and Flutter settings. Readback verified the new repositories. Existing transient-network retry remains.
+
+Run #1601 (50671731285, job 156357092556, source a576901c247d063faa34a83b1193931da19bf001) was IN_PROGRESS at checkout step 3 at last poll. It is the validation run for the repository correction. Do not mark the Gradle issue resolved until Kotlin compile and downstream Node 22/24/runtime tests pass.
