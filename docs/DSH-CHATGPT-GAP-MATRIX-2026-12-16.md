@@ -1749,3 +1749,22 @@ Follow-up 22-class source export is prepared but not executed because no workflo
 | App substitution | Unresolved product/technical mechanism | DSH package `io.github.ccch1mneyyy.dsh_app` differs from ChatGPT `com.openai.chatgpt`; do not infer package/signature/data migration. |
 
 Full record: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
+
+
+## 2026-12-20 — Run #27 evidence and consumer vault patch 0125
+
+| Area | Status | Evidence / remaining work |
+|---|---|---|
+| Official APK evidence | **Confirmed** | Run #27 `50662254071` / job `156327458871` / source `d47ee7741e25aacbea8dc183a6bff07b5747c911`; artifact `17382053270`, SHA-256 `bab237abbb10b78d55514c4fa63be37f5d8b99aaf605f8223d32b9d66a95daf0`. Base APK hash and 11 DEX match; 46/46 source hashes; redaction self-test 6/6; independent secret scan 0. |
+| First-party stage callsite | **Partially confirmed** | Run #27 `jnb0` dispatches through `gcp0` with `rg8` stage and `gg8` auth method; coroutine wrappers `np`/`dw` are targeted in Run #28. Exact request DTO, serializer field mapping and response transition map remain open. |
+| Auth-step hierarchy | **Partially confirmed** | `ug8` is polymorphic auth-step base annotated with `wg8`; nested challenge metadata `eaz/daz` and DEVICE_KEY/P-256 handling are already identified in prior static evidence. Run #28 must close concrete serializer registry/payload mappings; no challenge bypass. |
+| Google social-token exchange | **Confirmed separate route** | `POST /api/accounts/authorize/native` is entered only after `rg8.SocialTokenExchange`; it is not the default email/OTP path. Keep it separate from `GET /api/accounts/authorize` and the `/api/first_party_authorize/next` stage machine. |
+| DPoP AndroidKeyStore primitives | **Implemented and previously CI-tested** | P-256 per-account key/JWK/signing primitives and proof builder are patches 0122–0124; run #1592 includes passing DPoP self-check/proof-builder tests. Exact official htm/htu/iat/jti/ath values and production request callsite remain open. |
+| Consumer credential vault bridge | **Implemented in patch 0125; CI pending** | Separate AES-GCM AndroidKeyStore grant vault, host ID, same-UID local socket/HMAC, public JWK/proof/key-delete operations and Node client. No SIWC storage reuse. Runtime start is gated on `chatgpt-consumer/provider.mjs`, which is not yet present; bridge is dormant. Run #1598 applies all 125 patches and is at Kotlin compilation. |
+| Consumer store protocol tests | **Local pass; CI pending** | Node 22 local protocol suite 6/6; Kotlin syntax compile with Android stubs and minimal-fixture patch apply-check pass. Run #1598 Node 22/24 and Android Kotlin results still pending; no real AndroidKeyStore/device proof. |
+| Conversation integrity | **DTO shape confirmed; semantics incomplete** | `ik11` serializes a four-field `kk11` object; field names and server semantics require callsite/serializer context. Auth requestHash, Play Integrity binding, Sentinel and final header attachment remain separate open gaps. |
+| Usage, quota and model catalogue | **Open** | Run #28 targets quota/model/plan classes; no current verified consumer Free-plan entitlement or model catalogue mapping. SIWC Free consent denial does not prove the separate native consumer route is unavailable. |
+| Conversation send/stream/cancel | **Open** | No consumer request body, endpoint, SSE framing, tool-call event map, cancellation or retry contract has been proven for the DSH provider. |
+| Reported DSH chat freeze | **Root cause unknown** | Run #1592 runtime smoke exercised Codex and Anthropic, not the consumer ChatGPT provider. CI logs do not establish the reported hang's cause; no physical-device reproduction yet. |
+
+Run #28 `50667613971` was IN_PROGRESS at targeted decompilation step 7 (78 auth/quota classes) when this section was written. Do not duplicate its target set. Detailed artifact digests and command results are in `DSH-SESSION-LEDGER.md` and `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
