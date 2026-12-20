@@ -104,3 +104,9 @@ Run #29 is `50673756148`, job `156363491176`, source commit `256d341dbaf43b16b14
 ## First message for a new continuation
 
 Continue DSH from this checkpoint. First verify the current DSH branch HEAD, Run #1602 and official APK Run #29 statuses. Do not repeat Run #28/24/27 artifact downloads or already verified tests. Inspect newly completed artifacts, continue the native first-party auth and consumer provider work, keep the ledger append-only, and preserve the exclusion of Anonymous/guest routes. No live requests, package/signature spoofing, APK install, device/account/settings changes or APK packaging.
+
+
+## 2026-12-20T20:12:59.393Z — Status update after checkpoint creation
+
+- Corrected DSH Run #1602 `50672694514`: Kotlin compile, DPoP JVM tests, exact model metadata, route-scope check, Node22/24 OAuth/SIWC suites and subscription API contracts have passed. Full subscription UI diagnostic step27 remains IN_PROGRESS; later regression/runtime steps pending. The run is clean of Anonymous tests/probes and runtime-only (no APK).
+- Official APK Run #29 `50673756148` / job `156363491176` remains at 21-class decompilation step7; no artifact yet.
