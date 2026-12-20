@@ -2454,3 +2454,8 @@ Run #1602 `50672694514` on corrected workflow commit `bf006fee9c43af819ef7a8299b
 ## 2026-12-20T20:00:35.672Z — Latest validation poll
 
 Corrected Run #1602 `50672694514`: patches + negative Anonymous-exclusion gate + SIWC guard + setup all PASS; Kotlin compilation step18 IN_PROGRESS. Old Run #1601: Kotlin compile, DPoP JVM tests, metadata regression and Node22/24 suites PASS; API contract step26 IN_PROGRESS, but old workflow still integrates Anonymous. Old Run #1600: offline tests through source-tree upload PASS, Anonymous live probes SKIPPED, runtime download cache step44 IN_PROGRESS; not clean active-build proof. Official APK Run #28: targeted decompilation step7 PASS, callgraph step8 IN_PROGRESS. No live consumer inference or device proof.
+
+
+## 2026-12-20T20:09:32.059Z — Run #28 evidence verified; Run #29 started
+
+Run #28 `50667613971` SUCCESS. Artifact `17384379181`, SHA-256 `89220aaabd06406b7b5e6099a6425415adfee2afc81e573ebeb4c51b9a58e527`; original APK hash matches, 11 DEX, 78 targets, 106/106 source hashes, callgraph exit0, redaction 6/6, 227 files redacted, independent secret scan 0. Mapped native first-party endpoint `api/first_party_authorize/next`, DEVICE_KEY challenge validation, separate 32-byte lookup-key nonce proof and DPoP ES256 flow, AndroidKeyStore P-256 account-bound signing key. Remaining missing DTO/request/interceptor classes were added to Run #29; run `50673756148` on commit `256d341dbaf43b16b1418a28fd60f9b38afd9a3e` is at target decompilation step7. See active task and session log for detailed class facts and unresolved items.
