@@ -266,3 +266,13 @@ Additional static details confirmed from the string index (not live requests):
 Latest job-steps poll for run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: step 18 Android Kotlin compilation SUCCESS; step 19 ChatGPT DPoP keystore/proof-builder JVM tests SUCCESS; step 20 Antigravity exact model metadata regression SUCCESS; step 21 Node 22 setup SUCCESS; step 22 route-scope verification SUCCESS; step 23 OAuth/SIWC regression suite SUCCESS. This confirms both the corrected store.mjs test import path and the Gradle Plugin Portal-first ordering in this run. Step 24 Node 24.22.1 setup is IN_PROGRESS; step 25 Node 24 regression is pending. No APK/device/AndroidKeyStore hardware test is part of this run.
 
 Run #1601 / job 156357092556 / source SHA a576901... is a parallel follow-up using the additional repository mirror configuration committed by another project worker; step 18 Kotlin compile remains IN_PROGRESS. It is not a substitute for #1600's completed results and is not yet terminal. Run #28 official APK targeted decompilation remains IN_PROGRESS at step 7.
+
+
+## User-provided Chrome screenshots reviewed — 2026-12-20
+
+Reviewed the three mounted screenshots dated 2026-12-11:
+- 21:17:27 shows the ChatGPT web app loaded in Chrome, a blank new chat, and the account marked Free.
+- 21:16:41 shows the DSH Go → ChatGPT consent screen. The selected ChatGPT plan/workspace permission is reported unavailable; Continue is disabled and the UI offers Change plan. This is direct evidence of the SIWC/consent route failing for the selected Free plan/workspace.
+- 21:17:04 shows the ChatGPT pricing page with Free available (plus Go/Plus tiers) in the web experience.
+
+These screenshots confirm that ChatGPT web/Free was available at that historical moment and that the SIWC consent route was blocked. They do not prove that the separate official native consumer-app route is unavailable, nor do they prove that DSH consumer login works. The email/account identifier shown in the consent screenshot is intentionally not copied into project records.
