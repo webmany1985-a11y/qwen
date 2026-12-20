@@ -280,7 +280,7 @@ index 6d706c8..8170c28 100644
          expect(find.byType(SubscriptionLoginSheet), findsNothing);
          expect(find.text('result: false'), findsOneWidget);
 -        expect(bridge.calls.where((c) => c.startsWith('cancel:')).toList(), ['cancel:att-2']);
-+        // The retry is also retained by the engine while the browser owns it.
++        // The retried browser-owned attempt is retained too; closing only stops polling.
 +        expect(bridge.calls.where((c) => c.startsWith('cancel:')), isEmpty);
          final polls = bridge.polls;
          await tester.pump(const Duration(seconds: 3));
