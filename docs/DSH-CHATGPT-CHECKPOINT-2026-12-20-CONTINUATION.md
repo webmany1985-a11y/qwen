@@ -151,3 +151,9 @@
 - Step 40 DSH client provider capability contract regression: SUCCESS.
 - Step 41 Qwen subscription Flutter model test: SKIPPED because this is not a Qwen-subscription run.
 - Step 42 integrated source-tree artifact upload: IN_PROGRESS. Runtime cache/build and host auth smoke (steps 43–48) have not started yet; APK packaging steps remain excluded by runtime-only marker.
+
+
+## Run #1566 integrated source artifact — 2026-12-20
+
+- Step 42 upload SUCCESS. Artifact `dsh-go-russian-upstream-integrated`, ID `17362376263`, size 672,726,483 bytes, SHA-256 digest `1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`; not expired at read time. Not downloaded due to size; GitHub artifact metadata/digest recorded.
+- Step 43 cache verified runtime downloads: IN_PROGRESS. Step 44 arm64 Android runtime build pending; host install/auth smoke pending.
