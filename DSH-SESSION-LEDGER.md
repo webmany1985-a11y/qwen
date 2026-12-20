@@ -5491,3 +5491,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run-22 job log retrieval unavailable |
 |---|
 | Tried read-only job-log fetch for `telefon-kanal` Run-22 job `156171762403` while target decompilation step 6 was active. GitHub log endpoint returned Azure `BlobNotFound` HTTP 404, RequestId `3cbcbcb7-701e-0087-776e-900be1000000`, timestamp `2026-12-20T10:38:59.0604417Z`. This is log storage availability, not workflow failure. Do not retry unchanged until the job reaches terminal state; continue polling the steps endpoint. |
+
+
+| 2026-12-20 — Arm64 Android runtime build and upgrade contract PASS |
+|---|
+| Run `50613034698`: step 44 Build arm64 Android runtime PASS; step 45 Android/runtime upgrade-path contract PASS. Step 46 Antigravity runtime exclusion check IN_PROGRESS; host-architecture install and auth smoke steps 47–48 pending. This is the packaged runtime binary, not a release APK; APK build/signing/upload/device checks remain skipped. |
