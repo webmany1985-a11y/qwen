@@ -239,3 +239,8 @@ Read providers/chatgpt-anon/README.md and its module index. The README explicitl
 ## Run #1601 current poll and active-log limitation — 2026-12-20
 
 Run #1601 (50671731285, job 156357092556, source a576901c247d063faa34a83b1193931da19bf001) passed patch application, resource validation, Flutter setup/dependencies, Noto font preparation, Russian L10n, Gradle setup and mirror configuration. Android Kotlin compile step 18 remained IN_PROGRESS at last poll. A single active job-log retrieval attempt at 2026-12-20T19:52:54.0261310Z returned Azure BlobNotFound HTTP 404, RequestId 735aa31b-401e-001b-10bb-90cc6c000000. Do not retry the same log endpoint unchanged while the job remains active; poll the job-step endpoint until step 18 advances or the job terminates. The explicit Plugin Portal mirror correction is not yet validated.
+
+
+## Anonymous bridge workflow gating verified — 2026-12-20
+
+Read .github/workflows/dsh-go-russian-apply.yml around steps 796–844. The anonymous bridge protocol/unit tests and Dart analysis run as regression tests, but all four live anonymous probes are individually gated by explicit commit-message markers: [chatgpt-anon-live-probe], [chatgpt-anon-generation-probe], [chatgpt-anon-sentinel-probe], [chatgpt-anon-mweb-probe]. Current Run #1601 commit message contains none of these markers, so the live anonymous probes are skipped. This does not activate or select Anonymous as a provider; the active route remains official ChatGPT consumer integration.
