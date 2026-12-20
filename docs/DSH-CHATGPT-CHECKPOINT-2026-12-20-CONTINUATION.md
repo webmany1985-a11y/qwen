@@ -54,6 +54,7 @@
 
 ## Current implementation state
 - Patch 0122 supplies AndroidKeyStore P-256 per-account key primitives, public JWK, ES256 signing and DER-to-JOSE conversion, with JVM tests.
+- Patch 0124's pure JCA self-check logic was locally exercised with software P-256 pairs: matching pair passed and mismatched pair correctly threw `IllegalStateException`. The exact Gradle workflow retry regex was also locally replayed against the Maven `HTTP/1.1 429 Too Many Requests` log line and matched. These are local logic checks, not AndroidKeyStore or hosted CI proof.
 - Patch 0123 adds an evidence-shaped compact DPoP proof builder: protected header `typ=dpop+jwt`, `alg=ES256`, public JWK; required claims `htm/htu/iat/jti`; optional `ath` computed as Base64URL(SHA-256(access token)); signature is obtained only through the AndroidKeyStore key primitive. The caller supplies normalized HTTPS htu, timestamp and unique jti. Five JVM tests cover schema, ath, escaping/compact serialization, request validation, JWK and signature width. An isolated local kotlinc syntax/type compile with a stub keystore and a small codec smoke passed; these do not substitute for Android Gradle CI.
 - No ChatGPT consumer login/session provider, first-party authorize state machine, secure refresh-token vault bridge, DPoP JWT request builder, consumer model catalog, Sentinel/Conduit pipeline, consumer inference/SSE/cancellation, or verified usage/quota mapping is complete.
 - Do not use SIWC, Anonymous, Codex, API-key billing or generic browser/session-cookie transfer as substitutes.
