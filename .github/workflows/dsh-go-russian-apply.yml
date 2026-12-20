@@ -21,8 +21,6 @@ on:
       - 'dsh-go-russian/patches/**'
       - 'dsh-go-russian/inbox/**'
       - 'dsh-go-russian/scripts/**'
-      - 'dsh-go-russian/chatgpt-anon/**'
-      - 'dsh-go-russian/chatgpt-anon/**'
       - 'dsh-go-russian/qwen-subscription/**'
       - 'dsh-go-russian/tests/**'
       - '.github/workflows/dsh-go-russian-apply.yml'
@@ -39,7 +37,7 @@ jobs:
     # Explicit markers separate provider-only regression runs, Qwen subscription prototype tests, runtime-only checks, diagnostic APK releases, and final APK releases. The former Qwen WebView candidate marker is retired.
     # [qwen-subscription-tests] validates Qwen Account Plus/Pro source only; [qwen-subscription-apk] validates and builds an APK artifact only (no release/install); [diagnostic-apk] builds/uploads a side-by-side artifact; [final-apk] publishes a direct test release; [runtime-only] skips APK packaging.
     # 2026-12-13: verify the bounded SIWC fresh-authorization retry in packaged assets; artifact only, no device installation.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, 'anon-reference-transport-ci') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[final-apk]') || contains(github.event.head_commit.message, '[siwc-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-tests]') || contains(github.event.head_commit.message, '[qwen-subscription-apk]') || contains(github.event.head_commit.message, '[diagnostic-apk]') || contains(github.event.head_commit.message, '[runtime-only]'))) }}
     runs-on: ubuntu-24.04
     env:
       DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
@@ -263,41 +261,39 @@ jobs:
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-app-return.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-provider-auth-diagnostics.py"
           python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-siwc-region-error.py"
-          python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-chatgpt-anon.py"
-          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-chatgpt-anon.py" "$GITHUB_WORKSPACE/upstream"
-          python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-chatgpt-anon.py"
-          python "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-chatgpt-anon.py" "$GITHUB_WORKSPACE/upstream"
+          # The anonymous/guest route is superseded. Keep its research files outside the active DSH build.
           python3 - <<'PY'
           from pathlib import Path
-          app = Path("upstream/app")
-          forbidden_files = (
-              "lib/providers/chatgpt_anon_guest_webview.dart",
-              "lib/providers/chatgpt_anon_guest_transport.dart",
-              "assets/chatgpt_anon_guest_driver.js",
-              "android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/chatgpt/ChatGptGuestWebViewPlugin.kt",
+          root = Path("upstream")
+          forbidden = (
+              "app/lib/providers/chatgpt_anon_protocol.dart",
+              "app/lib/providers/chatgpt_anon_client.dart",
+              "app/lib/providers/chatgpt_anon_runtime.dart",
+              "app/lib/ui/providers/chatgpt_anon_page.dart",
+              "app/test/providers/chatgpt_anon_protocol_test.dart",
+              "app/test/providers/chatgpt_anon_runtime_test.dart",
+              "app/tool/chatgpt_anon_live_probe.dart",
+              "app/tool/chatgpt_anon_generation_probe.dart",
+              "runtime/lib/chatgpt_anon_compaction_policy.py",
+              "runtime/tests/smoke-chatgpt-anon-compaction.mjs",
+              "runtime/bridge/dsh-go-bridge/lib/chatgpt-anon-session-header.js",
           )
-          present = [name for name in forbidden_files if (app / name).exists()]
+          present = [relative for relative in forbidden if (root / relative).exists()]
           if present:
-              raise SystemExit(f"Unapproved ChatGPT WebView files remain in the DSH build tree: {present}")
+              raise SystemExit(f"Superseded ChatGPT Anonymous files entered the active build: {present}")
           checks = {
-              "lib/providers/chatgpt_anon_runtime.dart": ("import 'chatgpt_anon_client.dart';", "ChatGptAnonClient", "conversationId", "parentMessageId"),
-              "lib/ui/providers/chatgpt_anon_page.dart": ("ChatGPT Anonymous", "Обновить лимиты"),
-              "lib/app.dart": ("import 'providers/chatgpt_anon_runtime.dart';", "ref.read(chatGptAnonRuntimeProvider);"),
+              "app/lib/app.dart": ("chatgpt_anon", "chatGptAnonRuntimeProvider"),
+              "app/lib/ui/providers/providers_page.dart": ("ChatGPT Anonymous", "_ChatGptAnonCard"),
+              "app/pubspec.yaml": ("chatgpt_anon", "chatgpt-anon"),
+              "runtime/bridge/dsh-go-bridge/lib/index.js": ("contributeChatGptAnonSessionHeader", "chatgpt-anon-session-header"),
+              "runtime/build-runtime.sh": ("chatgpt_anon", "chatgpt-anon"),
           }
-          for relative, required in checks.items():
-              content = (app / relative).read_text(encoding="utf-8")
-              missing = [marker for marker in required if marker not in content]
-              if missing:
-                  raise SystemExit(f"Direct Anonymous integration markers missing from {relative}: {missing}")
-              if "GuestWebView" in content or "guest_web_driver" in content:
-                  raise SystemExit(f"Unapproved browser transport reference remains in {relative}")
-          engine = (app / "android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt").read_text(encoding="utf-8")
-          if "ChatGptGuestWebViewPlugin" in engine:
-              raise SystemExit("Unapproved ChatGPT WebView plugin remains registered in DshFlutterEngine")
-          pubspec = (app / "pubspec.yaml").read_text(encoding="utf-8")
-          if "assets/chatgpt_anon_guest_driver.js" in pubspec:
-              raise SystemExit("Unapproved ChatGPT browser driver remains in Flutter assets")
-          print("CHATGPT_ANONYMOUS_DIRECT_ONLY_SOURCE_GATE_OK")
+          for relative, markers in checks.items():
+              content = (root / relative).read_text(encoding="utf-8")
+              found = [marker for marker in markers if marker in content]
+              if found:
+                  raise SystemExit(f"Superseded Anonymous integration markers found in {relative}: {found}")
+          print("CHATGPT_ANONYMOUS_RESEARCH_EXCLUDED_FROM_DSH_BUILD_OK")
           PY
           if [[ "$DSH_SIWC_TESTS_ONLY" != "true" ]]; then
           python3 -m py_compile "$GITHUB_WORKSPACE/localization/dsh-go-russian/scripts/apply-claude-browser-diagnostics.py"
@@ -793,55 +789,6 @@ jobs:
         working-directory: upstream/app
         run: flutter test test/diagnostics/diagnostics_bundle_test.dart
 
-      - name: Run ChatGPT anonymous DSH session-header seam tests
-        working-directory: localization/dsh-go-russian/chatgpt-anon
-        run: node --test dsh_session_header_test.mjs
-
-      - name: Run ChatGPT anonymous bridge protocol and integration compile tests
-        timeout-minutes: 10
-        working-directory: upstream/app
-        run: flutter test test/providers/chatgpt_anon_protocol_test.dart test/providers/chatgpt_anon_runtime_test.dart
-
-      - name: Analyze ChatGPT anonymous bridge source and tests
-        timeout-minutes: 5
-        working-directory: upstream/app
-        run: |
-          dart analyze \
-            lib/providers/chatgpt_anon_protocol.dart \
-            lib/providers/chatgpt_anon_client.dart \
-            lib/providers/chatgpt_anon_runtime.dart \
-            lib/ui/providers/chatgpt_anon_page.dart \
-            test/providers/chatgpt_anon_protocol_test.dart \
-            test/providers/chatgpt_anon_runtime_test.dart
-
-      - name: Probe anonymous ChatGPT model catalogue with DSH identity only
-        if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-live-probe]') }}
-        timeout-minutes: 2
-        working-directory: upstream/app
-        run: dart run tool/chatgpt_anon_live_probe.dart
-
-      - name: Probe anonymous ChatGPT generation with DSH identity only
-        if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-generation-probe]') }}
-        timeout-minutes: 3
-        working-directory: upstream/app
-        run: dart run tool/chatgpt_anon_generation_probe.dart
-
-      - name: Probe anonymous ChatGPT sentinel requirements without browser identity
-        if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-sentinel-probe]') }}
-        timeout-minutes: 1
-        working-directory: localization/dsh-go-russian/chatgpt-anon
-        run: |
-          node --check chatgpt_anon_sentinel_probe.mjs
-          node chatgpt_anon_sentinel_probe.mjs
-
-      - name: Probe anonymous ChatGPT MWeb requirements without browser identity
-        if: ${{ contains(github.event.head_commit.message, '[chatgpt-anon-mweb-probe]') }}
-        timeout-minutes: 1
-        working-directory: localization/dsh-go-russian/chatgpt-anon
-        run: |
-          node --check chatgpt_anon_mweb_probe.mjs
-          node chatgpt_anon_mweb_probe.mjs
-
       - name: Run Qwen Account OAuth, proxy and AuthBridge tests
         if: ${{ env.DSH_QWEN_SUBSCRIPTION_ENABLED == 'true' }}
         run: |
@@ -974,7 +921,7 @@ jobs:
           DSH_TEST_PREFIX="$RUNNER_TEMP/dsh-host-prefix" node --test app/tool/engine_auth/siwc-provider.test.mjs app/tool/engine_auth/openai-subscription.test.mjs
 
       - name: Install pinned Android NDK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -983,7 +930,7 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
 
       - name: Configure persistent Android release signing key
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream/app/android
         shell: bash
         env:
@@ -1017,7 +964,7 @@ jobs:
           echo "PERSISTENT_ANDROID_SIGNING_KEY_CONFIGURED"
 
       - name: Configure resilient Maven repositories for release APK Gradle build
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1082,7 +1029,7 @@ jobs:
           cat "$init_dir/00-dsh-maven-mirrors.gradle"
 
       - name: Probe Android Gradle Plugin artifact mirrors
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1113,7 +1060,7 @@ jobs:
           done
 
       - name: Probe Maven Central dependency mirrors
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1150,7 +1097,7 @@ jobs:
           ARTIFACTS
 
       - name: Build release arm64 APK with transient-network retries
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1174,7 +1121,7 @@ jobs:
         timeout-minutes: 60
 
       - name: Run Android runtime engine-upgrade regression tests
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream/app/android
         shell: bash
         run: |
@@ -1194,7 +1141,7 @@ jobs:
           ./gradlew ":app:$TASK" --no-daemon
 
       - name: Verify APK and calculate SHA-256
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1205,7 +1152,7 @@ jobs:
           ls -lh "$apk"
 
       - name: Verify SIWC diagnostics inside release APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1268,7 +1215,7 @@ jobs:
 
       # Final APK gate: decode compiled Android binary XML with aapt; never grep raw AXML bytes.
       - name: Verify packaged ChatGPT bounded fresh-auth retry, app return, and token exchange
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') }}
         working-directory: upstream
         shell: bash
         run: |
@@ -1354,7 +1301,7 @@ jobs:
           PY
 
       - name: Upload Russian DSH Go APK
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ( (github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration') ) }}
         uses: actions/upload-artifact@v4
         with:
           name: dsh-go-1.4.1-russian-arm64-apk
@@ -1365,7 +1312,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
-        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && !contains(github.event.head_commit.message, 'anon-reference-transport-ci') && ((github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && contains(github.event.head_commit.message, '[final-apk]'))) }}
+        if: ${{ !inputs.tests_only && !contains(github.event.head_commit.message, '[siwc-tests]') && !contains(github.event.head_commit.message, '[qwen-subscription-tests]') && !contains(github.event.head_commit.message, '[runtime-only]') && ((github.event_name == 'workflow_dispatch' && inputs.publish_apk) || (github.event_name == 'push' && github.ref == 'refs/heads/dsh-go-russian-integration' && contains(github.event.head_commit.message, '[final-apk]'))) }}
         working-directory: upstream
         env:
           GH_TOKEN: ${{ github.token }}
