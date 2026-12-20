@@ -213,3 +213,17 @@ A read-only attempt to fetch `/repos/webmany1985-a11y/telefon-kanal/actions/jobs
 ## Run #1573 active log retrieval limitation — 2026-12-20
 
 One attempt to download active job `156187808190` logs returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:13:30.1035199Z`, RequestId `017d0a7c-301e-0014-2c73-900582000000`. The steps endpoint reports Kotlin compile step 18 IN_PROGRESS with steps 1–17 successful. This is log storage availability, not workflow failure. Do not retry unchanged until the step/job advances or terminates; poll job steps.
+
+
+## 2026-12-20 follow-up — 125-patch recovery and current CI
+
+Working branch HEAD at checkpoint update: `0eeafe39550ebb0a2c210f69462da416b4f94048`. Active patch series: 125 ordered patches (0001–0125).
+
+- Run #1583 `50618488990` / job `156190549094`: all 125 patches applied successfully; transformed SIWC guard PASS; Russian resource validation PASS; Flutter setup PASS; dependency resolution IN_PROGRESS at last poll. Runtime-only; APK packaging/device steps are not included.
+- Run #1573 `50617606607` / job `156187808190` is on the 124-patch snapshot before patch 0125: all 124 patches applied, resource validation and Flutter setup/dependencies/L10n PASS, Android Kotlin compile PASS; DPoP keystore/proof-builder tests IN_PROGRESS. It is not terminal yet.
+- Patch 0099 now updates the retry-cancel assertion to `isEmpty`, matching its engine-owned browser attempt lifecycle. Patch 0125 is title-only and context-anchored; it must not duplicate the assertion already changed by 0099.
+- Patch 0118 was restored to its original verified blob `4933bb0377cd4e46e8f95b8c25d502a35dfda4af`. The attempted extra legacy UI fixture edits were reverted; do not treat the seven remaining UI diagnostic failures as fixed. They are outside the approved consumer adapter route and must remain visible as known legacy diagnostic failures.
+- Latest full UI diagnostic evidence remains #1566 `50615461886`: 34 passed / 8 failed under `continue-on-error`. One retry-cancel expectation is now corrected in patch 0099 and awaits a new test result; seven legacy provider/catalog UI expectations remain unchanged.
+- Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains at step 7 targeted single-class decompilation; steps 1–6 PASS, no artifact yet, callgraph/redaction/upload pending. Do not retry active log endpoint while BlobNotFound persists; use steps/artifacts.
+
+Next: verify run #1583 through Kotlin compile, DPoP tests and the diagnostic UI step; verify run #1573's DPoP tests and later runtime checks; continue Run #26 to terminal artifact and independently verify ZIP/base APK hashes, source-index hashes, redaction and callgraph before closing remaining official auth/quota gaps.
