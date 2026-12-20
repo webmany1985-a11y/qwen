@@ -1768,3 +1768,15 @@ Full record: `docs/session-log/2026-12-18-chatgpt-continuation.md`.
 | Reported DSH chat freeze | **Root cause unknown** | Run #1592 runtime smoke exercised Codex and Anthropic, not the consumer ChatGPT provider. CI logs do not establish the reported hang's cause; no physical-device reproduction yet. |
 
 Run #28 `50667613971` was IN_PROGRESS at targeted decompilation step 7 (78 auth/quota classes) when this section was written. Do not duplicate its target set. Detailed artifact digests and command results are in `DSH-SESSION-LEDGER.md` and `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`.
+
+
+## 2026-12-20 — DSH Host/provider integration contract
+
+| Area | Status | Evidence / remaining work |
+|---|---|---|
+| Custom authorization-flow seam | **Confirmed** | Pinned upstream supports `ctx.authorization.registerFlow({key,label,methods,run(session)})`; synthetic Host/RPC test proves notify/prompt/commit and appAuth begin/poll/answer/cancel. This proves the extension seam only, not the real OpenAI flow. |
+| Direct LLM adapter seam | **Confirmed** | `ctx.llm.registerAdapter([providerId], adapter)` with a custom `LlmAdapter.stream(options)`; the DSH event contract includes text/reasoning/tool deltas, block-end, usage and finish. Use the SIWC adapter only as a generic DSH stream-interface reference, never its auth/token/endpoint path. |
+| AuthBridge direct-adapter support | **Open** | Current `AuthBridge` assumes `llm-pi-ai` settings routes and `credentials` grants. A direct consumer adapter needs explicit `directAdapter` handling: skip pi-ai route ensure/remove, read signed-in status from secure store, and clear the native vault on sign-out. Do not store tokens in default YAML credentials. |
+| App subscription UI | **Open** | Client enum currently recognizes `openai-codex`, `anthropic`, `openai-siwc`; add a distinct consumer wire ID and update exhaustive label/letter switches, provider/subscription pages and tests. The direct adapter has no `llm-pi-ai` route profile, so current subscription-page profile assumptions need adjustment. |
+
+Architecture sources and exact files are listed in section 24 of `docs/DSH-CHATGPT-CONSUMER-IMPLEMENTATION-DESIGN-2026-12-17.md`. Real auth UI/flow implementation remains blocked on Run #28's verified first-party serializer/callsite evidence.
