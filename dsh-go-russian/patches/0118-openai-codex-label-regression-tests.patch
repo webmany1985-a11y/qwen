@@ -114,12 +114,10 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
        expect(find.descendant(of: legacyCard, matching: find.text('Claude')), findsOneWidget);
  
        final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
-@@ -217,2 +217,2 @@
-       await settle(tester);
+@@ -218 +218 @@
 -      expect(find.text('登录 ChatGPT'), findsOneWidget);
 +      expect(find.text('登录 ChatGPT plan'), findsOneWidget);
-@@ -244,2 +244,2 @@
-         await settle(tester);
+@@ -245 +245 @@
 -        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
 +        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT plan'), findsOneWidget);
 @@ -296,7 +296,7 @@
