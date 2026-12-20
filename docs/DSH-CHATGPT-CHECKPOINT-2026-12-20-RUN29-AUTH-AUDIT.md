@@ -126,3 +126,11 @@ Run28 artifact 17384379181 SHA-256 89220aaabd06406b7b5e6099a6425415adfee2afc81e5
 Patch0126 (current patch blob SHA 75376d0ce54f244728c8a26eb6d1cff7dc3f6477) adds DEVICE_KEY_PROOF=8, canonical 32-byte base64url challenge decode, P-256 JOSE signature encoding and Node dpop.signDeviceChallenge. It reuses AndroidKeyStore and returns JWK+signature only. Run #1606 (50674813706, source 4f7c8680...) has applied all 126 patches and passed the SIWC guard; Kotlin compile step18 is in progress. Runs #1603–1605 were skipped because the marker was absent; the corrected [runtime-only] marker now triggers #1606.
 
 Run #29 official APK audit (50673756148 / job156363491176) remains at 21-class decompilation step7. Next: finish #1606; consume Run29 artifact; target axk0 serializer (ywk0/zwk0) if still absent; wire the provider only after exact request DTO mapping. No live login or physical-device action has occurred.
+
+
+## 2026-12-20T20:32:21.668Z — Run #1602 final result and patch0126 gaps
+
+- Corrected Run #1602 `50672694514` SUCCESS. ARM64 runtime `r15-dsh0.2.2-rc.1-node24.22.1-ubuntu24.04.5-e9c64e99b09f` built with 835 ELF objects, zero wrong-arch and zero warnings; upgrade contract and host auth-bridge smoke passed. APK packaging steps skipped by `[runtime-only]`. Transient Aliyun 502s were Gradle compile retries and recovered; final Kotlin compile passed.
+- UI diagnostic step27: 36 pass / 6 fail, all official OpenAI UI cases. Likely fixture issue is unpinned `activeHostProvider` in `providerOverrides`; `ActiveHostController` can restore a saved remote host, making `readListLiveConnectionProvider` null. This remains a hypothesis until a test helper patch/rerun.
+- Patch0126 operation8 compiles and Node22/24 tests pass in Run #1606. Workflow step19 still omits `ChatGptDeviceKeyProofTest`; add it. Official `axk0` contains JWK, `daz` challenge metadata and signature; missing `zwk0/ywk0` serializer means the future provider must compose the full challenge object and validate the metadata. Target those serializers in Run30 if absent after Run29.
+- Run #1606 `50674813706` step39 upgrade contract IN_PROGRESS; Run #29 `50673756148` step7 decompilation IN_PROGRESS. Planned patch0127 after Run1606 terminates: pin active host in provider test fixtures and add DeviceKeyProofTest to CI.
