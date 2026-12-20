@@ -5756,3 +5756,11 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | Run #1573 `50617606607`, source SHA `c05e5bc8cacd524751340b0ff3cf3af838b1c097`, has patch application 124/124 PASS, resource validation PASS, Flutter setup/dependency resolution/L10n PASS; Android Kotlin compile step 18 remains IN_PROGRESS. It predates patch 0125 and the latest patch 0118 fixture adjustments. |
 | Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains step 7 targeted decompilation IN_PROGRESS; steps 1–6 PASS, callgraph/redaction/upload pending, no artifact. |
 | Next: verify run #1579 step 5; if it passes, let Kotlin compile, DPoP tests and the full UI diagnostic run. Inspect exact 34/8 delta and individual failing names, keeping `continue-on-error` visible. Continue polling APK Run #26 via steps/artifacts; do not retry active log endpoint while BlobNotFound persists. |
+
+
+| 2026-12-20 — correction to the UI-fixture alignment attempt |
+|---|
+| Correction to the previous entry: the attempted additional UI fixture edits in patch 0118 were reverted to the original verified blob `4933bb0377cd4e46e8f95b8c25d502a35dfda4af`. They are outside the approved ChatGPT-consumer implementation scope and repeatedly failed patch-context validation; no such unverified changes remain in patch 0118. The seven legacy UI diagnostic failures therefore remain tracked, not masked or declared fixed. |
+| Patch 0125 currently contains only a context-anchored test-name change. Patch 0099 already changes the retry cancellation assertion to `isEmpty`; duplicating that assertion in 0125 caused a patch failure and was removed. Run #1582 `50618407074` failed because the title-only hunk's line offset was stale; the current context-based patch is in run #1583 `50618488990`, queued for validation. |
+| Run #1573 `50617606607`: patch 0099 applies, all 124 patches pass, Kotlin compilation PASS; DPoP keystore/proof-builder test step 19 is IN_PROGRESS. No final conclusion until the DPoP step and subsequent checks complete. |
+| Current branch HEAD at this append: `78c11a540d0f03d2a94a3935236328202a1d53b4`. |
