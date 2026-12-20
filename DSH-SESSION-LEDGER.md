@@ -5650,3 +5650,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Patch 0124 Russian localization regression PASS |
 |---|
 | Run `50615461886`: step 38 Russian localization regression PASS; step 39 cross-provider same-session switching IN_PROGRESS; provider capability and runtime build steps pending. |
+
+
+| 2026-12-20 — Run #1566 Russian localization suite PASS; model-switch regression running |
+|---|
+| Step 38 `Run Russian localization regression tests` is SUCCESS. Step 39 `Run cross-provider same-session model switching regression` is IN_PROGRESS. Steps 40–61 pending. Earlier steps 18–38 are confirmed SUCCESS except step 27 is a diagnostic suite with continue-on-error (test-level failures/counts still not visible); optional probes 33–36 and Qwen step 37 are SKIPPED. Run remains IN_PROGRESS. |
