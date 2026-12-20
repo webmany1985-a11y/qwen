@@ -1812,3 +1812,6 @@ See design section 26 and `docs/session-log/2026-12-16-chatgpt-public-apk-valdi-
 ## 2026-12-20 — build infrastructure: Gradle Plugin Portal resolution
 
 Run #1599 failed before source compilation because the effective plugin repository list omitted Gradle Plugin Portal. Google Storage/Aliyun Central returned Resource missing for org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2; Maven Central returned HTTP 429. Workflow commit a576901c247d063faa34a83b1193931da19bf001 adds an explicit https://plugins.gradle.org/m2 repository plus Aliyun public and repo1.maven.org mirrors. Run #1601 50671731285 is pending; do not mark this resolved until the corrected run passes Kotlin compile and downstream tests.
+
+
+Run #1601 status update: patch application and all setup steps passed; Kotlin compile step 18 remains IN_PROGRESS. Active job log retrieval returned Azure BlobNotFound 404 at 2026-12-20T19:52:54Z (RequestId 735aa31b-401e-001b-10bb-90cc6c000000). Continue via job-step status; do not retry unchanged log retrieval while active. Gradle Plugin Portal fix is still pending validation.
