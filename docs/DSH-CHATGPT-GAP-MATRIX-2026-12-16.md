@@ -1787,3 +1787,23 @@ Architecture sources and exact files are listed in section 24 of `docs/DSH-CHATG
 - Run #1598 confirmed **Android Kotlin compile PASS** and **DPoP self-check/proof-builder PASS**. Its Node 22 step failed only because six new tests imported `./store.mjs` from the test directory; the module is under `app/assets/engine/auth/chatgpt-consumer/store.mjs`. The other 88 tests passed; Node 24 and downstream steps were skipped.
 - Patch 0125 now imports `../../assets/engine/auth/chatgpt-consumer/store.mjs`. Local Node 22 test run in a mirrored app directory tree: 6/6 PASS. Corrected patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
 - Run #1599 `50671184652` validates the corrected patch; all 125 patches applied and resource validation passed. Final Node 22/24 and runtime results remain pending.
+
+
+## 2026-12-20 — correction: consumer conversation transport is partially mapped
+
+The earlier row “Conversation send/stream/cancel — Open” is too broad. Public-app static evidence now confirms the client request and stream shape:
+
+| Area | Status | Evidence / remaining work |
+|---|---|---|
+| Model discovery | **Confirmed static route/body** | `GET /backend-api/models?iim=false&supports_model_picker_upgrade_presets=true`; account-specific catalog/default-model validation still needs live/mock contract tests. |
+| Parent resolution | **Confirmed static route** | `GET /backend-api/conversation/{id}`, reading `current_node`; live continuity still untested. |
+| Requirements/sentinel | **Confirmed static route; challenge handling open** | `POST /backend-api/sentinel/chat-requirements`; sentinel-only fallback may proceed only if no turnstile/proof-of-work/device challenge is returned. No challenge bypass or fabricated attestation. |
+| Generation request | **Confirmed static route/body shape** | `POST /backend-api/f/conversation`, latest user turn plus server conversation/parent IDs, model, primary-assistant mode, stream and timezone offset. Exact runtime acceptance and account entitlement remain unverified. |
+| SSE and handoff | **Confirmed client algorithm** | POST SSE, reconnect disabled; JSON-patch-like deltas; `stream_handoff` resumes at supplied `/resume` path with conversation/model/offset/conduit token, max three handoffs. Need mock tests and server/runtime validation. |
+| Event decoding | **Confirmed static behavior** | Extracts assistant text/reasoning/conversation IDs/DIL/entity refs; filters tool-role and internal recipient-directed assistant messages. No generic external tool-call event is surfaced. |
+| Cancellation | **Partially confirmed** | Local request cancellation/close confirmed; remote server cancellation and WebSocket/conduit relation to the main SSE stream remain open. |
+| Attachments/history | **Partially confirmed** | File create/upload/process routes and strict signed-host allowlist identified; optional history/library routes known. Initial DSH adapter may defer full history UI while preserving DSH canonical sessions. |
+| Tool orchestration | **Candidate, not implemented** | Owner-approved bounded DSH orchestration via shared Host tool registry; strict allowlist, schema/permission checks, canonical history and tool-result provenance required. Do not call it native function calling. |
+| Integrity boundary | **Confirmed limitation** | Sentinel-only path is safe only when no challenge is required. Bundled native DeviceIntegrity is internal-only and not reusable by DSH. If a challenge is required without supported first-party provider, fail explicitly; do not forge package identity or attestation. |
+
+See design section 26 and `docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md`. These are static public-client findings, not proof of Free-plan entitlement or live DSH server acceptance.
