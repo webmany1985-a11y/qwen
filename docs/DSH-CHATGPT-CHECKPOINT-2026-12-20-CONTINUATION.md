@@ -164,3 +164,10 @@
 - Step 43 cache verified runtime downloads: SUCCESS.
 - Step 44 arm64 Android runtime build: IN_PROGRESS. Step 42 source artifact is uploaded (ID 17362376263, 672,726,483 bytes, SHA-256 `1ff2f84b57453024e7215c01f22261136dd8164c1589bdab2c9c3aa1f7d9fb44`).
 - Current log download is stale at 10:57:21Z, so no runtime build output/result is yet visible. Steps 45–61 pending. APK packaging remains excluded.
+
+
+## Separate original-APK evidence pipeline — 2026-12-20
+
+- In `webmany1985-a11y/telefon-kanal`, runs #22–#25 (`50612485595`, `50612789190`, `50613279497`, `50614765384`) are terminal CANCELLED. Latest Run #26 `50616690504` / job `156185034841`, source SHA `fd6e6380745761dbbdf43f16e57fc6c47da47a0a`, is IN_PROGRESS at targeted single-class decompilation (step 7).
+- Run-26 workflow sets concurrency `cancel-in-progress: true` and limits targets to classes not already covered by verified Run-31 plus package/signing/Play Integrity identity classes, avoiding redundant export.
+- Steps 1–6 pass: private mailbox checkout, original APK integrity/hash and 11 DEX, package/signing metadata extraction, Java 17 and pinned JADX 1.5.7. Active log download returned Azure BlobNotFound HTTP 404; poll steps and retry logs only after job terminal.
