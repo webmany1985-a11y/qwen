@@ -5416,3 +5416,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Owner-directed original ChatGPT APK substitution requirement carried forward |
 |---|
 | Reconfirmed earlier project history: owner explicitly requested repackaging the original OpenAI ChatGPT Android APK and assigning the DSH package ID; a separate DSH app with its own package identity was rejected as final product. Official package `com.openai.chatgpt`; DSH package `io.github.ccch1mneyyy.dsh_app`. No signing/update/install/data-migration mechanism is confirmed. This is separate from the DSH Go consumer-provider implementation track and must not be silently substituted. Native `app_hash` is package/signing derived and server acceptance of DSH identity is unknown. No package/signing/device/app-data/account/settings changes were made. Checkpoint updated in commit `bde17b6ea01082b9d4f62ad324d3338a9f3c192d`. |
+
+
+| 2026-12-20 — First-party authorize callgraph confirms DPoP signer handoff |
+|---|
+| Directly inspected `gcp0.a` from the verified Run-31 source. It passes `oy2` (account DPoP signer) into the request coroutine `ey` together with the route builder and PKCE state, confirming the native first-party authorize pipeline is DPoP-aware. Exact per-request method/URL/header values remain in `ey` and are included in Run-32 targets. This supports a generic DPoP proof builder but does not yet prove exact claims/headers at each endpoint. Checkpoint updated in commit `6463af9776c264d72c02bf32bd707b00da9d260c`. |
