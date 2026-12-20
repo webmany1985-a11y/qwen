@@ -668,6 +668,7 @@ jobs:
           exit "$status"
         timeout-minutes: 25
       - name: Run ChatGPT DPoP keystore self-check and proof builder unit tests
+        # Patch 0124 validates a newly generated non-exportable P-256 keypair before JWK publication.
         working-directory: upstream/app/android
         shell: bash
         run: |
