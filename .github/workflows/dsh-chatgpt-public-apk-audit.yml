@@ -43,9 +43,79 @@ jobs:
           set -euo pipefail
           mkdir -p audit/public/extracted
           XAPK=audit/public/chatgpt-public-1.2026.342.xapk
+          PAGE_URL=https://apkcombo.com/genericApp/com.openai.chatgpt/download/apk
+          DOWNLOAD_URL="$(python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlparse, parse_qs
+          from urllib.request import Request, urlopen
+
+          page_url = "https://apkcombo.com/genericApp/com.openai.chatgpt/download/apk"
+          headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"}
+          with urlopen(Request(page_url, headers=headers), timeout=30) as response:
+              html = response.read().decode("utf-8", "replace")
+              page_url = response.geturl()
+
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.stack = []
+                  self.in_file_list = 0
+                  self.current = None
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  marker = "file-list" in attrs.get("class", "").split()
+                  self.stack.append((tag, marker))
+                  if marker:
+                      self.in_file_list += 1
+                  if tag == "a" and self.in_file_list and attrs.get("href"):
+                      self.current = [attrs["href"], ""]
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current[1] += data
+              def handle_endtag(self, tag):
+                  if tag == "a" and self.current is not None:
+                      self.items.append(tuple(self.current))
+                      self.current = None
+                  for i in range(len(self.stack) - 1, -1, -1):
+                      old_tag, marker = self.stack.pop()
+                      if marker:
+                          self.in_file_list -= 1
+                      if old_tag == tag:
+                          break
+
+          parser = Links()
+          parser.feed(html)
+          candidates = [(href, label.strip()) for href, label in parser.items if "1.2026.342" in label]
+          if not candidates:
+              raise SystemExit("APKCombo did not list pinned version 1.2026.342")
+          href, label = candidates[0]
+          link = urljoin(page_url, href)
+          parsed = urlparse(link)
+          query = parse_qs(parsed.query)
+          if parsed.path == "/r2" and query.get("u"):
+              link = query["u"][0]
+              target = urlparse(link)
+              if target.scheme != "https" or target.hostname != "r2.cloudflarestorage.com":
+                  raise SystemExit("APKCombo R2 link host did not match expected storage host")
+          else:
+              token_req = Request("https://apkcombo.com/checkin", data=b"", headers={
+                  **headers, "Referer": page_url, "Origin": "https://apkcombo.com"
+              }, method="POST")
+              with urlopen(token_req, timeout=30) as response:
+                  token = response.read().decode("utf-8", "replace").strip().lstrip("&")
+              if not token or len(token) > 999:
+                  raise SystemExit("APKCombo check-in token was unavailable")
+              separator = "&" if urlparse(link).query else "?"
+              link = link + separator + token
+              if urlparse(link).hostname != "apkcombo.com":
+                  raise SystemExit("APKCombo download host did not match expected host")
+          print(link)
+          PY
+          )"
           curl -fL --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 600 \
             -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36' \
-            'https://d.apkpure.com/b/XAPK/com.openai.chatgpt?versionCode=2634224' -o "$XAPK"
+            -e "$PAGE_URL" "$DOWNLOAD_URL" -o "$XAPK"
           echo '0454e50e254c666bfb2b4f64b926f5ac0154aba60f36cf692abb5f1b86188f11  '"$XAPK" | sha256sum -c -
           unzip -t "$XAPK" > audit/public/xapk-integrity.txt
           unzip -q "$XAPK" -d audit/public/extracted
