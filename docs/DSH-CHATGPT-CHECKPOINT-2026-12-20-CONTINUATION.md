@@ -268,3 +268,9 @@ Next: poll #1584 through compile, DPoP, OAuth, UI diagnostic and focused retry t
 - Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains at step 7 targeted class decompilation; no artifact yet.
 
 Next: poll run #1584 steps; once compile advances, verify DPoP, OAuth, API, UI and focused retry results. Continue Run #26 to terminal evidence artifact and verify it independently.
+
+
+## Run #1573 runtime stage — 2026-12-20
+
+- Steps 18–26 SUCCESS (Kotlin compile, DPoP tests, metadata, OAuth/SIWC, runtime parity and subscription API). Step 27 full UI diagnostic wrapper completed SUCCESS but is `continue-on-error`; test-level output is not visible in the stale log snapshot. Steps 28–32 targeted prompt, diagnostics, bridge tests and source analysis SUCCESS. Conditional live probes/Qwen-specific tests skipped. Steps 38–40 localization/model-switch/capability contracts SUCCESS; step 41 Qwen Flutter test skipped. Steps 42–43 source artifact upload and cache verification SUCCESS. Step 44 ARM64 runtime build IN_PROGRESS.
+- Log endpoint returns a stale 33,034-line snapshot ending at 11:20:45Z during step19 Gradle output, so it cannot prove the diagnostic UI count or runtime build output. Run #1573 predates the merged retry test-title update and is superseded by #1591 for current patch validation.
