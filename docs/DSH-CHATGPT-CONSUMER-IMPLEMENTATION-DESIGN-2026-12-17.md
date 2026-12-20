@@ -288,3 +288,10 @@ This section records the DSH integration contract discovered from the pinned ups
 - **Open protocol dependency:** the custom flow's actual steps, browser/callback/prompt behavior, device-key challenge, integrity/Sentinel requirements and request serializers remain dependent on the verified Run #28 APK artifact. Do not implement the real flow from the synthetic fixture; the fixture proves only the Host extension seam.
 
 Sources inspected: `app/assets/engine/auth/bridge.mjs`, `app/assets/engine/auth/index.mjs`, `app/assets/engine/auth/siwc/provider.mjs`, `packages/dsh_client/lib/src/subscriptions_api.dart`, `app/lib/state/subscriptions_state.dart`, `app/lib/ui/providers/providers_page.dart`, `subscription_page.dart`, `subscription_sheet.dart`, and `runtime/tests/app-auth-live.py`.
+
+
+## 25. 2026-12-20 — patch 0125 CI failure and correction
+
+Run #1598 confirmed the new Android Kotlin source compiles and the existing DPoP key/proof tests pass. Its Node 22 test step then failed only because the new test file's relative import pointed to `./store.mjs` beside the test, while the implementation is deliberately under `app/assets/engine/auth/chatgpt-consumer/store.mjs`. The six consumer-store tests all failed with module-not-found; 88 other tests passed. This is a test harness path defect, not evidence of a bridge logic or Kotlin failure.
+
+Patch 0125 now imports `../../assets/engine/auth/chatgpt-consumer/store.mjs`. The six tests pass locally under Node 22 in a mirrored app directory tree. Corrected patch blob SHA is `4d54f9284aa6431962d3260a5b3763daf5dd0770`. Run #1599 (`50671184652`, source commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`) is validating the correction; patch application passed, but downstream Node 22/24, runtime and smoke results are still pending.
