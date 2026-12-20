@@ -304,3 +304,8 @@ A log retrieval returned a stale 33,033-line snapshot ending at 11:33:22.7747129
 ## Run #1592 focused retained-browser regression PASS — 2026-12-20
 
 Step 28 `Verify retained browser attempt after Host failure` completed SUCCESS in run #1592 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`. Command uses `flutter test --reporter expanded --plain-name 'retry after Host failure keeps the new attempt' test/providers/subscriptions_test.dart`. Steps 18–28 (Kotlin compile, DPoP tests, OAuth/API regressions, UI diagnostic wrapper and focused retry test) are SUCCESS. Step 29 secret-prompt UI regression is IN_PROGRESS. The full UI diagnostic's exact failure count is still pending terminal/refreshed logs.
+
+
+## Run #1591 current source artifact — 2026-12-20
+
+Artifact upload SUCCESS: ID `17363309129`, name `dsh-go-russian-upstream-integrated`, size 672,726,507 bytes, SHA-256 `62957314a3d682a25ed3ffd8b2269c02bf8be6b45ae423f0622cc4d16bc18e3a`. Step43 cache verification SUCCESS; step44 ARM64 runtime build IN_PROGRESS. Source SHA `56825195373c54add1ddcaae555b9e9f27ba12bd` is the current 124-patch series with patch0099 title update. Not an APK; run #1591 predates the focused test step, which is in #1592.
