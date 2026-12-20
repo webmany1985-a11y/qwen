@@ -5600,3 +5600,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Patch 0124 DPoP key self-check and proof builder Gradle tests PASS |
 |---|
 | Run `50615461886` / #1566 / source SHA `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`: step 18 Android Kotlin compile PASS; step 19 `ChatGptDpopKeyStoreTest` (including new matching/mismatched keypair self-check cases) and `ChatGptDpopProofTest` PASS; step 20 Antigravity metadata contract PASS; Node 22 OAuth bridge/SIWC tests PASS; Node 24 runtime parity OAuth bridge/SIWC tests PASS. Step 26 DSH subscription API contract tests IN_PROGRESS. No failures through step 25. This confirms patch 0124 compiles and both DPoP test classes pass on hosted Gradle CI. |
+
+
+| 2026-12-20 — Run #1566 advanced through DSH subscription API tests |
+|---|
+| Later poll of run `50615461886` / #1566 / job `156181130364` shows steps 18–26 SUCCESS: Kotlin compile; DPoP keystore/proof-builder unit tests; Antigravity metadata contract; Node 22 OAuth/SIWC tests; Node 24 runtime parity; DSH subscription API contract. Step 27 full subscription UI diagnostic is now IN_PROGRESS (it was not yet complete in the preceding entry). Steps 28–40 pending at this poll; run still IN_PROGRESS, no terminal conclusion. No APK packaging/device verification under runtime-only marker. |
