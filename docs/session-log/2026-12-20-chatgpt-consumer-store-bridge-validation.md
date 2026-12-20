@@ -260,3 +260,9 @@ Additional static details confirmed from the string index (not live requests):
 - Cancellation in the direct client cancels outstanding preparation/upload/request handles and closes the local SSE stream. No separate remote cancellation endpoint is identified by this Valdi index; remote cancellation remains unproven. The ChatGPTConversationEventDecoder implementation is referenced but not included as source in this artifact.
 - No /backend-api/wham/usage or /backend-api/usage endpoint string was found in the 119-module index. This does not prove no usage endpoint exists elsewhere; the DEX quota DTO/caller audit remains authoritative and open.
 - OAIBearerAPIService conditionally adds x-openai-use-sheep: 1 when runtime version >=117 and useSheepGateway is enabled; the enabling callsite remains unresolved.
+
+## Run #1600 Kotlin, DPoP, metadata and Node 22 PASS — 2026-12-20
+
+Latest job-steps poll for run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: step 18 Android Kotlin compilation SUCCESS; step 19 ChatGPT DPoP keystore/proof-builder JVM tests SUCCESS; step 20 Antigravity exact model metadata regression SUCCESS; step 21 Node 22 setup SUCCESS; step 22 route-scope verification SUCCESS; step 23 OAuth/SIWC regression suite SUCCESS. This confirms both the corrected store.mjs test import path and the Gradle Plugin Portal-first ordering in this run. Step 24 Node 24.22.1 setup is IN_PROGRESS; step 25 Node 24 regression is pending. No APK/device/AndroidKeyStore hardware test is part of this run.
+
+Run #1601 / job 156357092556 / source SHA a576901... is a parallel follow-up using the additional repository mirror configuration committed by another project worker; step 18 Kotlin compile remains IN_PROGRESS. It is not a substitute for #1600's completed results and is not yet terminal. Run #28 official APK targeted decompilation remains IN_PROGRESS at step 7.
