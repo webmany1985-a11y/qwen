@@ -129,3 +129,16 @@ Latest job-steps poll for run `50670026885`, job `156351733661`, source SHA `28f
 Latest job-steps poll: step 19 `Run ChatGPT DPoP keystore self-check and proof builder unit tests` SUCCESS; step 20 Antigravity exact model metadata contract regression SUCCESS; step 21 Node 22 setup IN_PROGRESS. The refreshed job log confirms `:app:testArm64DebugUnitTest --tests ChatGptDpopKeyStoreTest --tests ChatGptDpopProofTest` ended with `BUILD SUCCESSFUL in 2m 2s`. Step 18 Kotlin compile had already completed with `BUILD SUCCESSFUL in 7m 2s`.
 
 Test-scope qualification: read the actual patch test sources. `ChatGptDpopKeyStoreTest` exercises pure JOSE helpers (DER→JOSE conversion, stable opaque aliases, unsigned coordinate formatting and malformed DER rejection); `ChatGptDpopProofTest` exercises proof serialization using test signers. The self-check tests generate ordinary JVM EC keypairs. These are JVM unit tests, not an Android device/AndroidKeyStore hardware test. They do not validate patch 0125's AES-GCM grant vault or LocalSocket bridge. The latter remains compile-only in this run until its Node 22/24 fake-bridge tests execute.
+
+
+## Run #1598 terminal failure — exact cause isolated and patch corrected
+
+Run 50670026885 / job 156351733661 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13 is terminal FAILURE at step 23 (Node 22 regression). Steps 5, 18, 19 and 20 passed; Node 22 setup and route-scope verification passed. Step 23 executed 95 tests: 88 passed, 6 failed, 1 skipped. All six failures are the six new consumer-store tests, each with the same exact error:
+
+ERR_MODULE_NOT_FOUND: Cannot find module '/home/runner/work/qwen/qwen/upstream/app/tool/engine_auth/store.mjs' imported from .../app/tool/engine_auth/chatgpt-consumer-store.test.mjs.
+
+Cause: the test helper used import('./store.mjs?test=...'), but the production asset is located at app/assets/engine/auth/chatgpt-consumer/store.mjs, not beside the test under app/tool/engine_auth/. The rest of the 88 passing tests are unchanged existing regressions. Node 24, subscription/UI/runtime tests were skipped due to step 23 failure; no later result is inferred.
+
+Correction committed in 45da042b15d49109ce8cfbb1a322abd8d2e127ae (patch blob 4d54f9284aa6431962d3260a5b3763daf5dd0770): changed the test import to ../../assets/engine/auth/chatgpt-consumer/store.mjs?test=.... Read back the patch and verified the corrected relative path is present exactly once. No test assertions were weakened or skipped.
+
+Rerun #1599 50671184652 was triggered on that corrected source SHA. It is IN_PROGRESS at initial job setup (job 156355362527); poll it through patch application, Node 22/24 consumer-store tests and remaining runtime checks. Run #1598 remains a recorded failed attempt and must not be represented as passing.
