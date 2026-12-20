@@ -167,3 +167,14 @@ SSE is POST-based with reconnect disabled. Decoder recognizes delta_encoding, de
 ## Owner-directed separate APK delivery track
 
 The latest checkpoint records the owner's direction to repackage the original ChatGPT APK with the DSH package ID as the final replacement, rather than shipping a separate package as the final product. This is separate from the current consumer-provider implementation. Signing/update/install/data migration and backend acceptance remain unestablished. Use truthful DSH package identity; do not assume same-package update or server acceptance; no package/device action was performed.
+
+
+## Run #1599 terminal failure — Maven Central 429; repository order corrected
+
+Run 50671184652 / job 156355362527 / source SHA 45da042b15d49109ce8cfbb1a322abd8d2e127ae is terminal FAILURE at step 18 (Android Kotlin compilation). Patch application step 5 passed; resource, Flutter, dependency, fonts, L10n, Gradle and mirror-configuration steps passed. DPoP tests and Node 22/24 did not run because compilation failed.
+
+Exact failure: Gradle could not resolve plugin marker org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2. The Google Storage and Aliyun Central mirrors returned Resource missing for that marker; direct Maven Central returned HTTP 429 Too Many Requests on all three compile attempts (first BUILD FAILED in 24s, then 6s, then 6s). This is a dependency-resolution/network-order failure, not a Kotlin source error. The same source compiled successfully in Run #1598 before its later Node test import failure.
+
+External repository verification: Gradle Plugin Portal lists org.gradle.kotlin.kotlin-dsl version 6.4.2 and gives the marker coordinate; MvnRepository identifies the marker as hosted in the Gradle Plugins repository; Gradle documentation explains that plugin DSL resolution uses marker artifacts. References: https://plugins.gradle.org/plugin/org.gradle.kotlin.kotlin-dsl/6.4.2 ; https://mvnrepository.com/artifact/org.gradle.kotlin.kotlin-dsl/org.gradle.kotlin.kotlin-dsl.gradle.plugin/6.4.2 ; https://docs.gradle.org/current/userguide/plugins_intermediate.html .
+
+Correction committed in 4e3e5bb7e4ad764b36b2674101655c5811e35b21: moved gradlePluginPortal() ahead of direct Maven Central in the injected pluginManagement repository order, and moved it first in the fallback Flutter settings pluginManagement block. Central/Google mirrors remain available for normal dependencies. This targets the observed failure: direct Central 429 must not short-circuit lookup of the plugin marker on the Plugin Portal. The workflow path filter includes this workflow file and commit marker [runtime-only]; awaiting run association/queue confirmation.
