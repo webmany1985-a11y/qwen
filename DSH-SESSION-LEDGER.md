@@ -6078,3 +6078,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | Run #1602 `50672694514` / job `156360159456` / source `bf006fee9c43af819ef7a8299bf301f926885fbb`: steps1–17 PASS incl. 125 patches, negative Anonymous-exclusion gate and SIWC guard; step18 Kotlin compile PASS; step19 DPoP JVM self-check/proof tests PASS; step20 model metadata PASS; step22 route-scope PASS; steps23/25 Node22/24 OAuth/SIWC PASS; step26 subscription API contracts PASS. Step27 subscription UI diagnostic IN_PROGRESS; steps28+ pending. No Anonymous tests/probes in corrected run; runtime-only, no APK. |
 | Run #29 `50673756148` / job `156363491176` remains at 21-class decompilation step7; no artifact yet. |
 | These results are build/JVM/Node checks, not real consumer login, Free entitlement, generation, streaming, quota or device validation. |
+
+| 2026-12-20T20:15:52.369Z — Native authorize caller verified from decompiled source |
+|---|
+| `com.openai.feature.onboarding.impl.next.repository.a.d(String)` calls `i(rg8.SocialTokenExchange)`, constructs `un8`, then calls the common request path. `un8` is POST `api/accounts/authorize/native`. `a.a` acquires the login signing-key lease for `un8`; `kcp0` calls `gcp0.a`, which constructs the URL from `wn8.i()`. `gcp0` default path remains `api/first_party_authorize/next`. The actual request lambda `ey`, interceptor `osb0` and client registration `n10` are in Run #29. `rj60` is a distinct SocialTokenExchange → `oauth/token` flow; do not conflate. |
+| Failed lookup attempts: guessed patch path `0123-chatgpt-dpop-keystore.patch` returned 404; fetching directory via `fetch_file` returned UNKNOWN. No file content inferred; exact-path/artifact workflow retained. |
