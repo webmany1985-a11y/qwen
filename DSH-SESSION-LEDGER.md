@@ -5578,3 +5578,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 Android Kotlin compilation PASS; DPoP tests started |
 |---|
 | Re-polled supported job steps for run `50615461886` / #1566 / job `156181130364`: step 18 `Compile Android Kotlin sources (no APK packaging)` changed from IN_PROGRESS to SUCCESS. Step 19 `Run ChatGPT DPoP keystore self-check and proof builder unit tests` is now IN_PROGRESS; steps 20 onward remain pending. Run itself remains IN_PROGRESS with no terminal conclusion. The log endpoint still returns the earlier 16,895-line snapshot ending at `2026-12-20T10:53:37.1933332Z`, so it does not yet expose the compile completion output or DPoP test result. This is now confirmed Kotlin compile PASS by the step endpoint, not by a visible BUILD SUCCESSFUL log line. Current branch HEAD before this journal update: `d60ba09eb657e17e709d0e9b45d0e4e2b7d19b86`; no source changes. |
+
+
+| 2026-12-20 — Ledger append conflict resolved by reread |
+|---|
+| First attempt to append the patch 0124 Kotlin compile PASS entry returned GitHub HTTP 409 because the ledger blob had changed since it was read (`expected 967d64ef...`). Re-fetched the current ledger and successfully appended in commit `d60ba09eb657e17e709d0e9b45d0e4e2b7d19b86`. No data was overwritten; append-only history preserved. |
