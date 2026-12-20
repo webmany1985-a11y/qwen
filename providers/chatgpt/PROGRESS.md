@@ -2366,3 +2366,10 @@ The Standard Integrity requestHash is passed unchanged through tyu0/csa0; upstre
 ## 2026-12-20 — DPoP primitive scope correction
 
 Patch review clarification: `ChatGptDpopProof` from patch 0123 already builds compact DPoP signing input and a three-segment ES256 proof using the per-account AndroidKeyStore signer. Do not describe the proof builder itself as missing. The missing work is production callsite integration: source/normalize official-flow method and htu, obtain verified clock-adjusted iat and unique jti, decide optional ath from endpoint evidence, and attach proof to native authorize/refresh requests. The first-party auth state machine, secure token bridge/vault, catalog and conversation transport remain separate incomplete components. Read-only review found no confirmed source defect; run #1566 DPoP unit tests are still pending.
+
+
+## 2026-12-20 — patch 0099 retry-cancel fixture correction; verification required
+
+- The retained-browser-session implementation in patch 0099 was already present in the source snapshot tested by run #1566. The eight-test diagnostic still showed one old expectation that closing a retried sheet should call `cancel:att-2`; this contradicts patch 0099's retained-attempt contract.
+- Updated only the regression expectation in `subscriptions_test.dart` to assert that the engine retains the attempt, and corrected the added patch hunk header from `@@ -709,10 +709,11 @@` to `@@ -709,9 +709,10 @@`. No production code changed in these two follow-up commits. Current patch blob `1b7be62bc4546d408a339ceea4c4a3617129a372`; a local hunk-count parser confirms all 11 hunks' old/new line counts match their headers.
+- Run #1566 tested source SHA `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00` and therefore did **not** test this updated assertion. A new runtime-only CI run is triggered by this documentation update; expected validation is patch application plus the updated Flutter diagnostic suite. The diagnostic remains `continue-on-error`, so inspect exact test counts even if workflow succeeds.
