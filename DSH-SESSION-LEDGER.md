@@ -5556,3 +5556,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Maven 429 retry regex locally validated |
 |---|
 | Replayed the exact Gradle log pattern `HTTP HTTP/1.1 429 Too Many Requests` against the updated workflow `grep -Eqi` expression in a local shell; it matched and returned PASS. This verifies classification logic only; run #1566 remains the authoritative CI test of actual retry and compilation. |
+
+
+| 2026-12-20 — Direct job metadata endpoint unavailable for evidence workflow |
+|---|
+| Tried read-only GitHub fetch of `telefon-kanal` job detail endpoint `/actions/jobs/156171762403` to inspect start/update timestamps; connector rejected it with `INVALID_ARGUMENT` because that URL is not in the allowed GitHub fetch endpoint set. Continue using the supported `fetch_workflow_run_jobs` steps endpoint; do not retry the unsupported URL. |
