@@ -6024,3 +6024,7 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20T19:57Z — Run #1600 UI and offline seam regressions PASS |
 |---|
 | Run 50671598249: steps27–31 all SUCCESS (subscription UI diagnostic, retained browser attempt after Host failure, ChatGPT secret-prompt UI, unified provider diagnostics, anonymous DSH session-header seam). Step32 anonymous bridge protocol/integration compile IN_PROGRESS; step33 analysis pending. Steps34–37 are live probes gated off by absent commit markers; no live OpenAI requests. Anonymous adapter remains unregistered and inactive. Steps38–49 pending. See session log. |
+
+| 2026-12-20T19:58Z — Run #1600 host DSH smoke confirmed offline |
+|---|
+| Inspected pinned upstream smoke-real-dsh.mjs at ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442. It starts throwaway real DSH web with isolated HOME/DSH_HOME; all API calls are local 127.0.0.1. It inspects authorize URLs without opening/fetching them, starts and cancels localhost callback listeners, seeds a fake unsigned JWT with example.invalid email, checks existing openai-codex route/model catalog, then signs out and verifies grant deletion. Script explicitly says no login completed and nothing sent to OpenAI/Anthropic. This is an offline regression for existing Codex/SIWC, not the ChatGPT consumer route. No user device touched. Full source review in session log. |
