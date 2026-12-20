@@ -2439,3 +2439,8 @@ Run 50671598249 / job 156356676315: Node 24.22.1 setup, Node 24 OAuth/SIWC regre
 ## 2026-12-20T19:59:10.123Z — Anonymous route removed from active build
 
 Workflow `bf006fee9c43af819ef7a8299bf301f926885fbb` no longer invokes the historical Anonymous installer, runs its tests/probes, or triggers on changes to that research folder. A negative source gate checks that Anonymous app files, provider UI, session-header hooks and runtime compaction changes are absent from the active build. The README marks the folder historical-only. Run #1602 `50672694514` passed patch application (including the negative gate); step 6 SIWC guard was still running. Earlier #1600/#1601 runs are superseded for clean-build proof because they started on the old workflow. No live probes or APK packaging in #1602.
+
+
+## 2026-12-20 — Run #1600 latest step status
+
+Run 50671598249 / job 156356676315: Node 22/24 regressions, DPoP, exact model metadata, subscription API contract, retained-browser, secret-prompt and unified diagnostics — SUCCESS. Step 27 full subscription UI now has SUCCESS conclusion, but is continue-on-error; test-level summary remains unverified. Step 31 anonymous session-header seam tests IN_PROGRESS; live anonymous probes are gated off. Runtime build/smoke pending, no APK/device test.
