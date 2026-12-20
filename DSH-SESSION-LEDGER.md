@@ -6015,3 +6015,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 |---|
 | Reviewed the three exact mounted Chrome screenshots from 2026-12-11. Screenshot 21:17:27 shows ChatGPT web loaded and account marked Free. Screenshot 21:16:41 shows DSH Go → ChatGPT consent with selected plan/workspace permission unavailable and Continue disabled. Screenshot 21:17:04 shows the web pricing page with Free available alongside Go/Plus. |
 | Confirmed interpretation: web Free was available historically; the SIWC/consent route was blocked for the selected Free plan/workspace. This does not prove the independent native Android consumer route is unavailable, and does not prove DSH consumer login works. Account email shown in screenshot intentionally not recorded. Detailed note in session log commit a074f8012f0d4702c96dc7e10d1f98354bce9f3e. |
+
+
+| 2026-12-20T19:56Z — Run #1600 Node 24 and subscription API PASS |
+|---|
+| Run 50671598249 / job 156356676315: step24 Node24.22.1 setup SUCCESS; step25 OAuth/SIWC regression suite on Node24 SUCCESS; step26 DSH subscription API contract tests SUCCESS. Step27 full subscription UI suite IN_PROGRESS (diagnostic; legacy fixture failures tracked separately). Steps28–35 pending. Anonymous live probes remain gated off by absent commit markers. Both Node22 and Node24 consumer-store tests have passed in #1600. No hardware AndroidKeyStore/device result. See session log. |
