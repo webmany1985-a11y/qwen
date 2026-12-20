@@ -32,16 +32,19 @@
 ## New evidence findings
 - Official native first-party authorization client `gcp0` constructs `api/first_party_authorize/next` and uses a separate request pipeline from the default authorize GET.
 - Default email/OTP authorize request is `GET api/accounts/authorize` (`vn8`); the `POST api/accounts/authorize/native` request (`un8` + `mte1`) is a distinct request shape, associated with social token exchange and not interchangeable with default login.
-- The response contains a polymorphic `ug8` onboarding-step value, with serializer registry `wg8`; the registry includes lookup-key authentication, password, email OTP, contact verification, MFA, passkey, token exchange and token response variants.
-- Official auth signing uses AndroidKeyStore EC P-256 keys. The DPoP header serializer requires `typ`, `alg=ES256`, and `jwk`; payload serializer requires `htm`, `htu`, `iat`, `jti`, with optional `ath`.
-- The official lookup-key nonce handler validates canonical Base64URL decoding to exactly 32 bytes, creates the public JWK, signs the nonce using the account key, and returns the JWK plus the signature.
-- Official OAuth token endpoint observed in `p68`: `https://auth.openai.com/oauth/token`. Its refresh path contains bounded server-Date timestamp correction for classified DPoP/token errors.
-- Existing evidence does not yet fully reveal the first-party authorize query/body serializer, the full polymorphic response serializer map, token exchange DTO details, DPoP JWT builder, exact `ath` inclusion rules, or all conversation transport/stream/cancellation DTOs. Do not invent these.
+- Native flow transitions use `POST api/first_party_authorize/next` with `td8(step=rg8,data=gg8)`. `tn8` carries polymorphic `ug8` flow state, code-verifier-like and nonce-like values, plus optional `eaz` challenge. `wg8` is the polymorphic serializer registry. Its step family includes lookup-key auth, password, email OTP, contact verification, MFA, passkey, token exchange and token response.
+- Default email/OTP starts with `GET api/accounts/authorize` (`vn8`). The `POST api/accounts/authorize/native` (`un8` + `mte1`) request is used only after `rg8.SocialTokenExchange` for Google subject-token exchange; it is not the default email/OTP request.
+- `gcp0` uses the `ysq0` authorize-parameter builder, implemented by `zsq0`. Known query fields include PKCE verifier/state/nonce, S256 challenge, client_id, redirect_uri, scopes, audience, app version/locale, android_device_id and conditional `app_hash`. `app_hash` is derived from actual package/signing identity; the enabling state is associated with unresolved `thk0`. DSH must use its own identity, and server acceptance is unknown.
+- Official DPoP uses AndroidKeyStore EC P-256 keys. `qby0` defaults protected header to `typ=dpop+jwt`, `alg=ES256`, plus JWK; `rby0` payload fields are `htm`, `htu`, `iat`, `jti`, optional `ath`. Exact JSON serializer property names and `ath` inclusion remain open.
+- `iy2` is the DPoP signing coroutine; `jan1.n` signs and converts DER to raw 64-byte ES256 R||S; `l171` creates compact signed value as UTF-8 signing input plus Base64URL signature, retaining timestamp in `tnw`. These classes were already inspected in earlier verified artifacts and do not need re-export.
+- Lookup-key nonce handler `oy2.c` validates canonical Base64URL decoding to exactly 32 bytes, creates public JWK, signs the nonce through the DPoP signer, and returns JWK plus signature. Remaining callsite wrappers include `fxk0`, `ly2`, `u81`, `c171`, `o171`, `j6w0`, `vjn0`.
+- OAuth refresh endpoint observed in `p68`: `https://auth.openai.com/oauth/token`; refresh request uses `clientId`, `refreshToken`, optional/default `grantType=refresh_token`. The bounded server-Date correction is already mapped (30s server-ahead / 300s client-ahead for recognized error paths). This refresh branch is separate from the native first-party onboarding flow.
+- Existing evidence does not yet reveal all native first-party DTO serializers/state transitions, the full `ug8` subtype map, DPoP JWT builder/callsite claim values, or every conversation transport/stream/cancellation DTO. Do not invent these.
 
 ## Additional evidence workflow change
 - Updated `.github/workflows/chatgpt-apk-targeted-analysis.yml` in `webmany1985-a11y/telefon-kanal`.
-- Commit: `6c3e16c42619c7a291aefbf0478857cad27bcd6b`.
-- Adds targeted exports for missing first-party serializers/orchestration and OAuth/DPoP helper classes (including `lte1`, `xwk0`, `ysq0`, `ro8`, `qo8`, `tn8`, `eaz`, `daz`, token serializer classes, onboarding repository/action and DPoP helper callsites).
+- Initial target expansion commit `6c3e16c42619c7a291aefbf0478857cad27bcd6b` was refined in `dcbc33ff807f12bde040c8d6d95fd3596fb19b04`.
+- Current Run-32 target list focuses on unresolved first-party serializers/orchestration and lookup-key DPoP callsites: `lte1`, `xwk0`, `tn8`, `eaz`, `daz`, `ysq0`, `ro8`, `qo8`, `yq81`, `xhc1`, `nhc1`, `thc1`, `mhc1`, `rcp0`, `thk0`, `fxk0`, `ly2`, `u81`, `c171`, `o171`, `j6w0`, `vjn0`, onboarding repository/action. It excludes `sn8/hg81` WebLogin token-exchange DTOs and `tp/ltq0/zvz0` refresh branch classes already classified separately.
 - Branch main read-back confirms the commit is present.
 - No workflow run is associated with that commit yet (`fetch_commit_workflow_runs` returned an empty list). The available GitHub connector exposes workflow-run reads and job reruns but no workflow_dispatch action. This is a tooling limitation, not a workflow execution failure. Do not claim the new export ran.
 
@@ -53,7 +56,7 @@
 
 ## Next actions
 1. Trigger the updated read-only JADX workflow manually (workflow_dispatch) when a dispatch-capable GitHub action is available; verify the new artifact digest and all source-index hashes.
-2. Inspect `lte1/xwk0/ysq0/ro8/qo8/tn8/eaz/daz`, token exchange serializers and onboarding repository/action callsites; map exact DTO fields and transitions.
-3. Export `l171`, `fxk0`, `ly2`, `u81`, `c171`, `o171`, `j6w0`, `vjn0` and related callsites to close DPoP JWT/nonce semantics.
+2. Trigger the refined Run-32 evidence workflow and inspect only the missing native first-party serializer/state and DPoP lookup-key callsite classes. `l171`, `iy2`, `jan1`, and the refresh token DTO path were already inspected; do not repeat them.
+3. Map `ug8` concrete serializer subtype registry and `tn8/td8/axk0` exact field names, including the unresolved `thk0` state and DSH app_hash behavior. Keep the WebLogin token exchange branch separate.
 4. Only after DTO/callsite evidence, implement DSH-owned native auth and provider-scoped encrypted credential storage. Keep app identity distinct from official ChatGPT; do not forge package/app-hash/Play Integrity identity or bypass challenges.
 5. Add contract/unit/integration tests; run runtime-only CI. Then test real user-authorized login and generation only through a supported legitimate route. Do not claim success until plan/account, models, generation, streaming, cancellation, continuity, refresh/logout and quota are verified.
