@@ -79,7 +79,7 @@ jobs:
               else:
                   source = root / item["decoded_path"]
                   data = source.read_bytes()
-              git_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()
+              git_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + bytes([0]) + data).hexdigest()
               if git_sha != item["sha256_git"]:
                   raise SystemExit(f"{name}: Git blob SHA mismatch: {git_sha}")
               target = out / f"{name}.part"
