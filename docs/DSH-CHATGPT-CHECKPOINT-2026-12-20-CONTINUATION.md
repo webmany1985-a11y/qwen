@@ -76,3 +76,11 @@
 - Run #1565 `50615248596` is terminal FAILURE at step 18 before project Kotlin source compilation because Maven Central returned HTTP 429 for Flutter's Kotlin DSL plugin marker and mirrors reported missing resources. No DPoP or later tests ran. This is dependency-resolution/network failure, not a confirmed Kotlin source defect.
 - Patch 0124 read-back: blob `9def7a6d1a38a7e3df4052d1c95808c82cb61737`; P-256 key generation requests SIGN|VERIFY, performs immediate SHA256withECDSA sign/verify, deletes alias if self-check throws, and adds matching/mismatched software P-256 JVM tests. Local software-provider smoke is not AndroidKeyStore hardware/provider validation.
 - Do not claim compilation, DPoP Gradle tests, APK build, or phone verification. Next: poll #1566 steps/logs until terminal; then inspect exact compile result and execute the downstream tests if CI proceeds. No APK installation or device/account/settings changes.
+
+
+## Correction — run #1566 compile result advanced
+
+- A later poll of the official job-steps endpoint changed step 18 (Android Kotlin source compilation) to **SUCCESS**. This supersedes the earlier checkpoint statement that compilation was still in progress.
+- Step 19, `Run ChatGPT DPoP keystore self-check and proof builder unit tests`, is now **IN_PROGRESS**. Steps 20 onward remain pending; run #1566 has no terminal conclusion yet.
+- The log-download endpoint still returns the earlier 16,895-line snapshot ending at `2026-12-20T10:53:37.1933332Z`, so the compile completion output and DPoP test result are not yet visible in the log. Step 18 SUCCESS is confirmed by the job-steps endpoint; do not infer DPoP tests passed.
+- No source changes were made. Continue polling step 19 and then downstream regressions. Runtime-only workflow still skips APK packaging and device verification.
