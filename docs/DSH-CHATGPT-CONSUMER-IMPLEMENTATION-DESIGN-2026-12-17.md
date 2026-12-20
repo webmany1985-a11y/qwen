@@ -258,3 +258,19 @@ First implementation milestone: active patch 0122 adds DSH-owned per-account And
 The evidence workflow in `telefon-kanal` was corrected in commit `a5bef5bca3848451a100fadd987aea06abd87619` so JADX fallback runs after any nonzero auto-decompile exit, even when partial Java exists. Its 57-class Run-31 audit is queued as `50539035860`. It targets missing DPoP signer/proof helpers, native auth serializers and conversation header callsites. Do not rely on partial auto output where fallback is pending.
 
 No native store socket bridge, encrypted grant vault, Node client, DPoP proof builder, native login provider, token/refresh DTOs, conversation/SSE transport, quota mapping or model catalog is complete. No APK was packaged or installed; no device/account/settings changes or live OpenAI requests occurred.
+
+
+## 23. 2026-12-20 correction — DPoP proof builder and isolated consumer vault
+
+The earlier section 22 statement that no DPoP proof builder or native store bridge existed is historical and is superseded by patches 0122–0125:
+
+- Patches 0122–0124 provide DSH-owned per-account AndroidKeyStore P-256 DPoP key creation, public JWK export, ES256 proof generation and key-pair self-check. Run #1592 passed the targeted DPoP key/proof tests. Production request integration is still open: official method/URL normalization, iat/jti generation, optional ath rules and the first-party request serializer/callsite must be grounded before use.
+- Patch 0125 adds a separate ChatGPT consumer vault. It uses its own AndroidKeyStore AES-GCM key alias and encrypted grant file, a stable host ID, a same-UID abstract local socket with HMAC server proof, and narrow operations for grant load/save/clear plus per-account public JWK, DPoP proof and key deletion. It does not reuse SIWC socket, key alias, file or environment variable. The Node client removes the launch secret from `process.env`, validates the endpoint/HMAC, zeroizes buffers where possible and confirms an ambiguous refresh-token SAVE with a single read-back rather than replaying a potentially rotating token.
+- The bridge is wired into `AppAuthGuest` and `RuntimeController`, but startup is intentionally gated on `app/assets/engine/auth/chatgpt-consumer/provider.mjs`. That provider module does not yet exist, so the bridge is dormant and no consumer login is available from this patch alone.
+- Local Node 22 protocol tests pass 6/6; Kotlin syntax compiles with Android API stubs; patch hunks apply against minimal exact-context fixtures. These checks do not prove Android Gradle compilation, AndroidKeyStore operation on a device, APK packaging, or live authentication.
+- DSH runtime-only Run #1598 (`50670026885`, source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`) applied all 125 patches and passed resources/Flutter/L10n/Gradle setup; Kotlin compilation is in progress. Node 22/24 tests and runtime checks are pending.
+- Official APK Run #27 (`50662254071`) produced a verified static artifact: 42 requested classes, 46/46 source-index hashes, 11 DEX, original APK SHA match, redaction self-test 6/6 and independent secret scan 0. Run #28 (`50667613971`) is extracting 78 auth/quota classes; exact first-party request/response serializers remain open until that artifact is verified.
+
+Do not treat the SIWC Free consent screen as proof that the independent native consumer route is denied. Conversely, do not claim Free entitlement, a successful login, or a working DSH ChatGPT provider until the native route and consumer behavior are actually verified. The reported general chat freeze remains a separate unresolved issue; run #1592 did not exercise this consumer adapter.
+
+Detailed records: `DSH-SESSION-LEDGER.md`, `docs/session-log/2026-12-20-chatgpt-consumer-store-bridge-validation.md`, and the 2026-12-20 active-task checkpoint.
