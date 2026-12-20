@@ -2112,3 +2112,8 @@ Reopened official APK Run #15 artifact 17039468587 (source SHA 134e892aaee475087
 ### Run #1601 latest poll — 2026-12-20
 
 Run #1601 50671731285 / job 156357092556 has passed patch application, resource validation, Flutter setup/dependencies, L10n, Gradle setup and mirror configuration. Android Kotlin compile step 18 is still IN_PROGRESS. A job-log retrieval attempt at 19:52:54Z returned Azure BlobNotFound HTTP 404 (RequestId 735aa31b-401e-001b-10bb-90cc6c000000). Do not retry the active log endpoint unchanged; poll job steps until step 18 advances or the job terminates. The explicit Plugin Portal mirror correction remains unverified until compile and downstream tests finish.
+
+
+## Run #1600 consumer-store validation progression — 2026-12-20 19:55Z
+
+Run 50671598249 / job 156356676315 / source SHA 4e3e5bb7e4ad764b36b2674101655c5811e35b21: Kotlin compile, DPoP JVM tests, metadata regression, Node 22 setup, route-scope check and Node 22 OAuth/SIWC regression suite all SUCCESS. The Node 22 suite validates the corrected consumer-store import path. Node 24 setup is IN_PROGRESS; Node 24 tests pending. This does not test AndroidKeyStore hardware or real device behavior. Parallel run #1601 and APK Run #28 remain active; see session log.
