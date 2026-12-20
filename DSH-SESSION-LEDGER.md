@@ -5645,3 +5645,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Run #1566 anonymous bridge analysis PASS; conditional probes skipped |
 |---|
 | Step 32 Dart analysis of anonymous bridge source/tests is SUCCESS. Steps 33–36 (anonymous catalogue, generation, Sentinel and MWeb live probes) are SKIPPED; step 37 Qwen Account OAuth/proxy/AuthBridge suite is also SKIPPED because this run is not a Qwen-subscription test. Step 38 Russian localization regression tests is IN_PROGRESS; steps 39–61 pending. This run has not sent the optional live anonymous probes. |
+
+
+| 2026-12-20 — Patch 0124 Russian localization regression PASS |
+|---|
+| Run `50615461886`: step 38 Russian localization regression PASS; step 39 cross-provider same-session switching IN_PROGRESS; provider capability and runtime build steps pending. |
