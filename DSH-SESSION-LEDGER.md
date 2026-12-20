@@ -5573,3 +5573,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Patch 0124 Android Kotlin compile PASS after retry-classifier fix |
 |---|
 | Run `50615461886` / #1566 / source SHA `5549e9d5b2f51e85ee3cd245c5bf3785fcb9be00`: step 18 Android Kotlin source compilation PASS. This verifies patch 0124 compiles with all 124 patches applied and the workflow can now complete the compile step after the prior Maven 429 failure. Step 19 DPoP keystore self-check + proof-builder Gradle tests IN_PROGRESS; remaining steps pending. |
+
+
+| 2026-12-20 — Run #1566 Android Kotlin compilation PASS; DPoP tests started |
+|---|
+| Re-polled supported job steps for run `50615461886` / #1566 / job `156181130364`: step 18 `Compile Android Kotlin sources (no APK packaging)` changed from IN_PROGRESS to SUCCESS. Step 19 `Run ChatGPT DPoP keystore self-check and proof builder unit tests` is now IN_PROGRESS; steps 20 onward remain pending. Run itself remains IN_PROGRESS with no terminal conclusion. The log endpoint still returns the earlier 16,895-line snapshot ending at `2026-12-20T10:53:37.1933332Z`, so it does not yet expose the compile completion output or DPoP test result. This is now confirmed Kotlin compile PASS by the step endpoint, not by a visible BUILD SUCCESSFUL log line. Current branch HEAD before this journal update: `d60ba09eb657e17e709d0e9b45d0e4e2b7d19b86`; no source changes. |
