@@ -5451,3 +5451,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — DSH API and secret-prompt regressions PASS on 123-patch tree |
 |---|
 | Run `50613034698` / source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`: step 26 DSH subscription API contract tests PASS; step 27 full subscription UI diagnostic step completed SUCCESS (do not equate this with every legacy fixture passing; the suite is explicitly diagnostic and known fixture failures remain tracked); step 28 ChatGPT secret-prompt UI regression tests PASS. Step 29 unified provider diagnostics is IN_PROGRESS; remaining steps pending. |
+
+
+| 2026-12-20 — Provider diagnostics and anonymous bridge seam tests PASS |
+|---|
+| On run `50613034698` / source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`: step 29 unified provider diagnostics regression PASS; step 30 ChatGPT anonymous DSH session-header seam tests PASS. Step 31 anonymous bridge protocol/integration compile is IN_PROGRESS. These are source/test seam checks; no anonymous live catalogue/generation/Sentinel/MWeb probe is enabled by the runtime-only commit marker, and no live OpenAI requests were made. |
