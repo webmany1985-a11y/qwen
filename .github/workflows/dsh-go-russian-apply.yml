@@ -757,6 +757,7 @@ jobs:
           dart test test/subscriptions_api_test.dart
 
       - name: Run full subscription UI suite (diagnostic; legacy fixture failures tracked separately)
+        # Patch 0125 aligns the remaining Host-retry fixture with the browser-owned attempt lifetime.
         continue-on-error: true
         timeout-minutes: 12
         working-directory: upstream/app
