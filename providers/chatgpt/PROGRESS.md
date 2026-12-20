@@ -2479,3 +2479,10 @@ Run #1602 on corrected workflow: Kotlin compile, DPoP JVM self-check/proof tests
 ## 2026-12-20T20:15:52.369Z — Native authorize call path verified
 
 Confirmed in the decompiled source: `a.d(String)` obtains `rg8.SocialTokenExchange`, creates `un8` (POST `api/accounts/authorize/native`), then enters the common request path. `a.a` acquires the login signing-key lease; `kcp0` invokes `gcp0.a`, which uses the `wn8` path. The default `gcp0` path remains `api/first_party_authorize/next`. Actual `ey` request builder and `osb0` interceptor are still missing and are in Run #29.
+
+
+## 2026-12-20T19:28:00Z — Run #1602 terminal SUCCESS; device-key challenge bridge added
+
+Corrected Run #1602 completed successfully: Kotlin compile, DPoP JVM tests, Node22/24 OAuth/SIWC, subscription API/UI diagnostic, localization, model switching, provider capability, ARM64 runtime and offline host smoke passed. Negative Anonymous-exclusion gate passed; no Anonymous path or live OpenAI/Anthropic request; runtime-only, no APK.
+
+Patch0126 adds the distinct raw device-key challenge proof bridge operation (DEVICE_KEY_PROOF=8) over the same AndroidKeyStore P-256 key, with canonical 32-byte base64url challenge and 64-byte JOSE signature validation. Node/Kotlin tests added. Run #1606 has applied all 126 patches and is compiling Kotlin; tests still pending. This is not provider/login completion. Run #29 APK source audit remains in progress at step7.
