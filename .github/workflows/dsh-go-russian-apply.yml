@@ -568,15 +568,16 @@ jobs:
           cat > "$init_dir/00-dsh-maven-mirrors.gradle" <<'GRADLE'
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
-                  // Central first: a transient Google-mirror 502 must not block Central-only artifacts.
+                  // Gradle Kotlin DSL marker and implementation are hosted on the Plugin Portal.
+                  // Keep it before direct Maven Central: a Central 429 can abort resolution before fallback.
+                  gradlePluginPortal()
+                  maven { name = "DshPluginGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
                   maven { name = "DshPluginCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
                   maven { name = "DshPluginCentralAliyun"; url = uri("https://maven.aliyun.com/repository/central") }
-                  maven { name = "DshPluginCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
                   maven { name = "DshPluginGoogleAliyun"; url = uri("https://maven.aliyun.com/repository/google") }
                   maven { name = "DshPluginGoogleDirect"; url = uri("https://maven.google.com") }
                   maven { name = "DshPluginGoogleDl"; url = uri("https://dl.google.com/dl/android/maven2") }
-                  maven { name = "DshPluginGradleAliyun"; url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-                  gradlePluginPortal()
+                  maven { name = "DshPluginCentralDirect"; url = uri("https://repo.maven.apache.org/maven2") }
               }
               settings.dependencyResolutionManagement.repositories {
                   maven { name = "DshRuntimeCentralGoogleStorage"; url = uri("https://maven-central.storage-download.googleapis.com/maven2") }
@@ -634,9 +635,9 @@ jobs:
                   raise SystemExit('Flutter Gradle settings anchor changed; refusing repository injection')
               block = '''pluginManagement {
               repositories {
+                  gradlePluginPortal()
                   google()
                   mavenCentral()
-                  gradlePluginPortal()
               }
           }
 
