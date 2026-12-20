@@ -258,3 +258,13 @@ Branch HEAD before this append: `c95e151f92dff36c743e9c9185a6a59c12cf4aca`.
 - Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains step 7 targeted auth/quota/identity decompilation IN_PROGRESS; no artifact yet.
 
 Next: poll #1584 through compile, DPoP, OAuth, UI diagnostic and focused retry test; poll APK Run #26 to terminal and verify all evidence artifacts/hashes/callgraph before changing the auth/quota gap matrix.
+
+
+## 2026-12-20 — current compile wait
+
+- Run #1584 `50618756904` / job `156191358187`, SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: step 18 Android Kotlin compile remains IN_PROGRESS; steps 1–17 completed successfully (124 patches, SIWC guard, resources, Flutter/dependencies/fonts/L10n, Gradle and Maven mirrors). DPoP tests and later provider/UI/runtime steps are pending.
+- One active-log retrieval returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:25:20.4977792Z`, RequestId `a1517a3b-a01e-0064-6f74-901de8000000`. Do not retry the same log endpoint until the step/job advances or terminates; use job-steps polling.
+- The workflow's focused hard-fail step for `[login-cancel] retry after Host failure keeps the new attempt` is step 28 and has not run yet. Full subscription UI diagnostic remains `continue-on-error` and must not be used as the sole proof.
+- Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains at step 7 targeted class decompilation; no artifact yet.
+
+Next: poll run #1584 steps; once compile advances, verify DPoP, OAuth, API, UI and focused retry results. Continue Run #26 to terminal evidence artifact and verify it independently.
