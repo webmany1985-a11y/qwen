@@ -5496,3 +5496,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Arm64 Android runtime build and upgrade contract PASS |
 |---|
 | Run `50613034698`: step 44 Build arm64 Android runtime PASS; step 45 Android/runtime upgrade-path contract PASS. Step 46 Antigravity runtime exclusion check IN_PROGRESS; host-architecture install and auth smoke steps 47–48 pending. This is the packaged runtime binary, not a release APK; APK build/signing/upload/device checks remain skipped. |
+
+
+| 2026-12-20 — Runtime-only CI reached host auth smoke PASS |
+|---|
+| Run `50613034698` / source SHA `6d179e2316dfd562cb13d585ccbffd9274fb26a1`: step 44 arm64 Android runtime build PASS; step 45 runtime upgrade-path contract PASS; step 46 Antigravity provider exclusion PASS; step 47 host-architecture DSH install PASS; step 48 auth bridge smoke against real DSH runtime PASS. All release packaging/signing/mirror probes/APK verification/upload/publish steps 49–61 were SKIPPED by runtime-only configuration. Job post steps and Complete job step completed SUCCESS; job/run status still IN_PROGRESS at last poll, no failed steps. This verifies runtime integration and host auth bridge, not a release APK or Android device install. |
