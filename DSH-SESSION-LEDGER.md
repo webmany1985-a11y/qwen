@@ -5770,3 +5770,12 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 |---|
 | Run `50618087376` / #1581 failed before applying patch 0125 because patch 0118 was reported corrupt at line 121. The current patch 0118 blob has since changed to `4933bb0377cd4e46e8f95b8c25d502a35dfda4af`; a concurrent commit `78c11a540d0f03d2a94a3935236328202a1d53b4` also rewrote patch 0125 to a minimal contextual test-title hunk. New run `50618488990` / #1588 has step 5 all 125 patches applied SUCCESS; Flutter setup IN_PROGRESS. |
 | Coordination note: current patch 0125 blob `893069603ece63468d76fbc36e7af1853136c325` changes only the test title from “cancels only the new attempt” to “keeps the new attempt”; it does not yet change the stale `cancel:att-2` expectation to `isEmpty`. The diagnostic failure will remain until the assertion is also reconciled with patch 0099's keep-attempt browser-handoff contract. Avoid overwriting concurrent edits; inspect next run and coordinate through this ledger. |
+
+
+| 2026-12-20 — latest CI progress after patch-series recovery |
+|---|
+| Branch HEAD before this append: `56825195373c54add1ddcaae555b9e9f27ba12bd`. |
+| Run #1583 `50618488990` / job `156190549094`: all 125 patches PASS; SIWC transformed-error guard PASS; ARB/Android resource validation PASS; Flutter setup/dependency resolution and Russian L10n generation PASS; Android Kotlin compile step 18 IN_PROGRESS at last poll. This run validates the current context-anchored patch 0125 and the restored original patch 0118. |
+| Run #1573 `50617606607` / job `156187808190`: 124-patch snapshot; Kotlin compile PASS; DPoP keystore self-check + proof-builder tests PASS; Antigravity metadata contract PASS; Node 22/24 OAuth/SIWC regression PASS; subscription API contract PASS. Full subscription UI diagnostic step 27 is IN_PROGRESS; inspect its internal test count and names because the wrapper uses `continue-on-error`. |
+| Official APK evidence Run #26 `telefon-kanal` `50616690504` / job `156185034841` remains step 7 targeted single-class decompilation IN_PROGRESS; no artifact, steps 8–10 pending. |
+| Next: inspect run #1573's UI diagnostic result and remaining runtime steps; inspect run #1583's compile/DPoP/UI/runtime checks; keep all conclusions tied to their exact source SHAs. Continue APK Run #26 via steps/artifacts. |
