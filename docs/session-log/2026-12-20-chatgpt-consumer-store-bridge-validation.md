@@ -117,3 +117,8 @@ These are historical instructions and are superseded for the current ChatGPT tas
 Read the three user-supplied screenshots: they show a ChatGPT Free account view, a historical DSH Go ↔ ChatGPT subscription-consent screen with the plan/permission unavailable message and disabled Continue button, and the public Free/Go/Plus pricing page. These screenshots support only the historical SIWC consent denial and the account's Free-plan view at that time. They do not prove that the separate native first-party consumer route is unavailable, nor do they prove a successful DSH consumer login or generation. No account identifiers from the screenshots are reproduced here.
 
 The 2026-12-20 RUN27-VAULT checkpoint additionally records the owner's explicit product-delivery direction: repackage the original ChatGPT APK with the DSH package ID, not ship a separate package as the final replacement. The exact signing/update/install/data-migration mechanism remains unestablished. This delivery track is separate from the current consumer-provider implementation track; do not infer package/signature/server acceptance or perform device changes.
+
+
+## Run #1598 compile progression — 2026-12-20
+
+Latest job-steps poll for run `50670026885`, job `156351733661`, source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: step 18 Android Kotlin source compilation advanced from IN_PROGRESS to **SUCCESS**. Step 19, ChatGPT DPoP keystore self-check and proof-builder JVM tests, is now IN_PROGRESS. Steps 20 onward remain pending. This supersedes the earlier checkpoint's step-18 pending state. No test result for step 19 is inferred; no APK packaging or device test is part of this run.
