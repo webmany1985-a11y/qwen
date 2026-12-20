@@ -5583,3 +5583,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Ledger append conflict resolved by reread |
 |---|
 | First attempt to append the patch 0124 Kotlin compile PASS entry returned GitHub HTTP 409 because the ledger blob had changed since it was read (`expected 967d64ef...`). Re-fetched the current ledger and successfully appended in commit `d60ba09eb657e17e709d0e9b45d0e4e2b7d19b86`. No data was overwritten; append-only history preserved. |
+
+
+| 2026-12-20 — Run #1566 Kotlin compile log confirms BUILD SUCCESSFUL; DPoP unit task running |
+|---|
+| Newer job log snapshot for `156181130364` now contains `BUILD SUCCESSFUL in 6m 7s` at `2026-12-20T10:56:43.9679361Z`. The compile step 18 is SUCCESS in the job-steps endpoint. Step 19 command has started: `gradle :app:testArm64DebugUnitTest --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ChatGptDpopKeyStoreTest' --tests 'io.github.ccch1mneyyy.dsh_app.runtime.ChatGptDpopProofTest' --no-daemon`; step 19 remains IN_PROGRESS. No test result lines or downstream test results are present yet. Log currently has 33,018 lines and ends at `10:57:21.5881422Z` during Android manifest merger output. Run remains IN_PROGRESS. Current branch HEAD before this journal update: `4c6b987cfbbbf353407ef9bfade10428288826fd`; only documentation commits since run source SHA. |
