@@ -43,10 +43,9 @@
 
 ## Additional evidence workflow change
 - Updated `.github/workflows/chatgpt-apk-targeted-analysis.yml` in `webmany1985-a11y/telefon-kanal`.
-- Initial target expansion commit `6c3e16c42619c7a291aefbf0478857cad27bcd6b` was refined in `dcbc33ff807f12bde040c8d6d95fd3596fb19b04`.
-- Current Run-32 target list focuses on unresolved first-party serializers/orchestration and lookup-key DPoP callsites: `lte1`, `xwk0`, `tn8`, `eaz`, `daz`, `ysq0`, `ro8`, `qo8`, `yq81`, `xhc1`, `nhc1`, `thc1`, `mhc1`, `rcp0`, `thk0`, `fxk0`, `ly2`, `u81`, `c171`, `o171`, `j6w0`, `vjn0`, onboarding repository/action. It excludes `sn8/hg81` WebLogin token-exchange DTOs and `tp/ltq0/zvz0` refresh branch classes already classified separately.
-- Branch main read-back confirms the commit is present.
-- No workflow run is associated with that commit yet (`fetch_commit_workflow_runs` returned an empty list). The available GitHub connector exposes workflow-run reads and job reruns but no workflow_dispatch action. This is a tooling limitation, not a workflow execution failure. Do not claim the new export ran.
+- Initial target expansion commit `6c3e16c42619c7a291aefbf0478857cad27bcd6b` was refined in `dcbc33ff807f12bde040c8d6d95fd3596fb19b04` and expanded from callgraph/registry inspection in `8859e6e62266626990f51a048c894b5f1ae42a8a`.
+- Current Run-32 target list includes unresolved native first-party serializers/orchestration, all `wg8` polymorphic onboarding payload classes, response envelopes/callers and lookup-key DPoP callsites: `lte1`, `xwk0`, `tn8`, `eaz`, `daz`, `ysq0`, `ro8`, `qo8`, `yq81`, `xhc1`, `nhc1`, `thc1`, `mhc1`, `rcp0`, `thk0`, `fxk0`, `ly2`, `u81`, `c171`, `o171`, `j6w0`, `vjn0`, `xsq0`, `ey`, `fcp0`, `wn8`, `wwk0`, `s6k1`, `c5`, `tj50`, `neu0`, `c570`, `wms`, `unv`, `eqk0`, `b5k1`, `xoy0`, `ohn0`, `cin0`, `vpk0`, `da60`, `jdx`, onboarding repository/action. It excludes `sn8/hg81` WebLogin token-exchange DTOs and `tp/ltq0/zvz0` refresh branch classes already classified separately.
+- Branch main read-back confirms the refined workflow commit. Push triggered read-only workflow run `50613279497` (run #24) on source SHA `8859e6e62266626990f51a048c894b5f1ae42a8a`; status PENDING at last poll, no job assigned yet. This corrects the earlier assumption that manual dispatch is required; continue polling the push-triggered run.
 
 ## Current implementation state
 - Patch 0122 supplies AndroidKeyStore P-256 per-account key primitives, public JWK, ES256 signing and DER-to-JOSE conversion, with JVM tests. It is not a complete native authentication implementation.
