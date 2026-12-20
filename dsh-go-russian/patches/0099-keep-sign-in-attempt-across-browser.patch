@@ -273,7 +273,7 @@ index 6d706c8..8170c28 100644
        testWidgets('[login-cancel] Host ${phase.name} remains terminal when closing', (tester) async {
          final bridge = _CancellationBridge(steps: [LoginStep(phase: phase)]);
 
-@@ -709,10 +709,11 @@ void main() {
+@@ -709,9 +709,10 @@ void main() {
          await tester.tap(find.byTooltip('关闭'));
          await settle(tester);
          await Future.wait(bridge.cancellations);
