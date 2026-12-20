@@ -1780,3 +1780,10 @@ Run #28 `50667613971` was IN_PROGRESS at targeted decompilation step 7 (78 auth/
 | App subscription UI | **Open** | Client enum currently recognizes `openai-codex`, `anthropic`, `openai-siwc`; add a distinct consumer wire ID and update exhaustive label/letter switches, provider/subscription pages and tests. The direct adapter has no `llm-pi-ai` route profile, so current subscription-page profile assumptions need adjustment. |
 
 Architecture sources and exact files are listed in section 24 of `docs/DSH-CHATGPT-CONSUMER-IMPLEMENTATION-DESIGN-2026-12-17.md`. Real auth UI/flow implementation remains blocked on Run #28's verified first-party serializer/callsite evidence.
+
+
+## 2026-12-20 — patch 0125 CI failure and correction
+
+- Run #1598 confirmed **Android Kotlin compile PASS** and **DPoP self-check/proof-builder PASS**. Its Node 22 step failed only because six new tests imported `./store.mjs` from the test directory; the module is under `app/assets/engine/auth/chatgpt-consumer/store.mjs`. The other 88 tests passed; Node 24 and downstream steps were skipped.
+- Patch 0125 now imports `../../assets/engine/auth/chatgpt-consumer/store.mjs`. Local Node 22 test run in a mirrored app directory tree: 6/6 PASS. Corrected patch blob SHA `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
+- Run #1599 `50671184652` validates the corrected patch; all 125 patches applied and resource validation passed. Final Node 22/24 and runtime results remain pending.
