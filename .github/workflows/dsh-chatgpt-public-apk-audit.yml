@@ -1,6 +1,15 @@
 name: DSH ChatGPT APK audit (migrated from telefon-kanal)
 
 on:
+  schedule:
+    - cron: "17 4 * * 1"
+  push:
+    branches:
+      - main
+      - dsh-go-russian-integration
+    paths:
+      - ".github/workflows/dsh-chatgpt-public-apk-audit.yml"
+      - ".github/scripts/chatgpt_apk_*.py"
   workflow_dispatch:
     inputs:
       profile:
@@ -16,6 +25,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  AUDIT_PROFILE: ${{ inputs.profile || 'targeted' }}
 
 concurrency:
   group: dsh-chatgpt-public-apk-audit
@@ -123,7 +135,7 @@ jobs:
           path: audit/public
 
       - name: Set up Java 17
-        if: ${{ inputs.profile == 'targeted' || inputs.profile == 'full' }}
+        if: ${{ env.AUDIT_PROFILE == 'targeted' || env.AUDIT_PROFILE == 'full' }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -141,13 +153,13 @@ jobs:
           python3 .github/scripts/chatgpt_apk_redaction.py --self-test
           python3 .github/scripts/chatgpt_apk_manifest_extract.py --self-test
           python3 .github/scripts/chatgpt_apk_manifest_extract.py --apk audit/base.apk --out audit/manifest-summary.json
-          if [[ "${{ inputs.profile }}" == "assets" || "${{ inputs.profile }}" == "full" ]]; then
+          if [[ "${{ env.AUDIT_PROFILE }}" == "assets" || "${{ env.AUDIT_PROFILE }}" == "full" ]]; then
             python3 .github/scripts/chatgpt_apk_assets_export.py
             python3 .github/scripts/chatgpt_apk_valdimodule_scan.py
           fi
 
       - name: Download and verify pinned JADX 1.5.7
-        if: ${{ inputs.profile == 'targeted' || inputs.profile == 'full' }}
+        if: ${{ env.AUDIT_PROFILE == 'targeted' || env.AUDIT_PROFILE == 'full' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -159,7 +171,7 @@ jobs:
           "$RUNNER_TEMP/jadx/bin/jadx" --version
 
       - name: Target auth, quota, model and transport classes
-        if: ${{ inputs.profile == 'targeted' }}
+        if: ${{ env.AUDIT_PROFILE == 'targeted' }}
         shell: bash
         run: |
           set -uo pipefail
@@ -192,7 +204,7 @@ jobs:
           find audit/targeted -type f -name '*.java' -print0 | sort -z | xargs -0 -r sha256sum > audit/targeted-source-index.txt
 
       - name: Decompile every DEX and export priority auth sources
-        if: ${{ inputs.profile == 'full' }}
+        if: ${{ env.AUDIT_PROFILE == 'full' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -227,7 +239,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dsh-chatgpt-apk-audit-${{ inputs.profile }}-${{ github.run_id }}
+          name: dsh-chatgpt-apk-audit-${{ env.AUDIT_PROFILE }}-${{ github.run_id }}
           path: |
             audit/public/**
             audit/manifest-summary.json
