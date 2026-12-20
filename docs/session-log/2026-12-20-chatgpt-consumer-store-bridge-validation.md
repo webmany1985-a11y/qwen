@@ -276,3 +276,8 @@ Reviewed the three mounted screenshots dated 2026-12-11:
 - 21:17:04 shows the ChatGPT pricing page with Free available (plus Go/Plus tiers) in the web experience.
 
 These screenshots confirm that ChatGPT web/Free was available at that historical moment and that the SIWC consent route was blocked. They do not prove that the separate official native consumer-app route is unavailable, nor do they prove that DSH consumer login works. The email/account identifier shown in the consent screenshot is intentionally not copied into project records.
+
+
+## Run #1600 Node 24 and subscription API contract PASS — 2026-12-20
+
+Latest job-steps poll: step 24 Node 24.22.1 setup SUCCESS; step 25 OAuth/SIWC regression suite on runtime Node 24 SUCCESS; step 26 DSH subscription API contract tests SUCCESS. Step 27 full subscription UI suite is IN_PROGRESS (explicitly diagnostic; legacy fixture failures are tracked separately). Steps 28–35 pending. Anonymous live probes remain gated off by the absent commit markers verified earlier. This completes both Node runtime checks for the consumer-store client in Run #1600; no AndroidKeyStore hardware/device test is implied.
