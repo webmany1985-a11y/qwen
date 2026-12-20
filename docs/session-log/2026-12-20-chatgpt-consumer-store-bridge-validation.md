@@ -368,3 +368,13 @@ Parallel Run #1601 / job 156357092556 / source SHA a576901... has now passed ste
 - Step 27 full subscription UI suite is IN_PROGRESS and explicitly diagnostic with legacy fixture failures tracked separately. Steps 28–35 remain pending. The corrected run contains no Anonymous test or live-probe steps. Runtime-only; APK packaging excluded.
 - Official APK Run #29 `50673756148` / job `156363491176` remains at 21-class targeted decompilation step 7 IN_PROGRESS. No new artifact yet.
 - This confirms compilation and the current JVM/Node regression seams only. It does not prove real ChatGPT login, DSH app_hash acceptance, Free entitlement, model catalog, generation, streaming, cancellation, quota, AndroidKeyStore hardware behavior or physical-device behavior.
+
+
+## 2026-12-20T20:15:52.369Z — Exact caller confirmed for POST /api/accounts/authorize/native
+
+- The earlier checkpoint statement that this endpoint follows `rg8.SocialTokenExchange` is now directly verified in the decompiled caller, not merely inferred from the endpoint allowlist.
+- In `com.openai.feature.onboarding.impl.next.repository.a.d(String)`, the code first obtains `rg8.SocialTokenExchange` via `i(...)`, then constructs `new un8(str, (mte1) objI)`. `un8.getMethod()` returns POST and `un8.i()` returns `api/accounts/authorize/native`; the method then passes this request into the common `a.c(...)` path.
+- In `a.a(...)`, the `un8` branch acquires the login signing-key lease through `whk0`, builds the request coroutine `kcp0`, and passes it through the common API client. `kcp0` calls `gcp0.a(..., this.p, ...)`; `gcp0` builds the URL from `wn8Var.i()`, so it sends the `un8` path rather than always using only its default `api/first_party_authorize/next` path. Its default path remains `api/first_party_authorize/next` for other next-step states.
+- The actual request lambda `ey`, HTTP interceptor `osb0`, and named native-login client registration `n10` remain missing and are included in Run #29. This is why exact headers/body and server acceptance are still open.
+- Separate flow warning: `rj60` also triggers `SocialTokenExchange`, but then `vdp0` proceeds through `oauth/token` with `rg8.TokenExchange`. Do not conflate that path with the `un8` native-authorize path.
+- A guessed patch path `dsh-go-russian/patches/0123-chatgpt-dpop-keystore.patch` returned GitHub 404; fetching a directory path via `fetch_file` returned UNKNOWN. No source was assumed from either failed lookup; continue with exact known patch paths/artifacts.
