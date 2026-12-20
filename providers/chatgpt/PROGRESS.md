@@ -2464,3 +2464,8 @@ Run #28 `50667613971` SUCCESS. Artifact `17384379181`, SHA-256 `89220aaabd06406b
 ## 2026-12-20T20:10:57.565Z — CI progression
 
 Pre-correction Run #1601 and #1600 are now terminal SUCCESS: Kotlin/DPoP JVM, Node22/24, provider regressions, runtime build and host auth-bridge smoke passed; old workflow still injected Anonymous, while its live probes were skipped. Corrected Run #1602 has 125 patches + Anonymous-exclusion gate + SIWC guard PASS; Kotlin compile step18 remains IN_PROGRESS, no Anonymous steps in this run. Official APK Run #29 has passed base APK/package/JADX setup and is at 21-class decompilation step7. No physical-device or real ChatGPT consumer inference proof.
+
+
+## 2026-12-20T20:12:12.396Z — Continuation checkpoint
+
+Self-contained checkpoint published at `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AUDIT.md` (commit `9f8f7a7633b96855ade33e290d5e6acecbbd9f5b`). It contains verified refs, run statuses, native auth findings, Run29 targets, remaining gaps and next actions.
