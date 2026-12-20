@@ -84,7 +84,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 124 active patches in order
+      - name: Verify and apply all 125 active patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 124); do
+          for number in $(seq -f "%04g" 1 125); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -732,6 +732,7 @@ jobs:
           tool/engine_auth/bridge.test.mjs
           tool/engine_auth/openai-subscription.test.mjs
           tool/engine_auth/siwc-oauth.test.mjs
+          tool/engine_auth/chatgpt-consumer-store.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Set up Node 24.22.1 for Android runtime parity
@@ -746,6 +747,7 @@ jobs:
           tool/engine_auth/bridge.test.mjs
           tool/engine_auth/openai-subscription.test.mjs
           tool/engine_auth/siwc-oauth.test.mjs
+          tool/engine_auth/chatgpt-consumer-store.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Run DSH subscription API contract tests
@@ -1222,6 +1224,12 @@ jobs:
                   b"identity_verification_failed_",
                   b"identity_verified",
                   b"grant_saved",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/store.mjs": (
+                  b"DSH_APP_CHATGPT_CONSUMER_SOCKET_SECRET",
+                  b"createDpopProof",
+                  b"saveSent",
+                  b"Android ChatGPT consumer secure storage failed",
               ),
               "assets/flutter_assets/assets/engine/auth/bridge.mjs": (
                   b"diagnostic: (event) => this.#log",
