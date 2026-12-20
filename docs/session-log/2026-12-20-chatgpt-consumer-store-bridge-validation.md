@@ -281,3 +281,8 @@ These screenshots confirm that ChatGPT web/Free was available at that historical
 ## Run #1600 Node 24 and subscription API contract PASS — 2026-12-20
 
 Latest job-steps poll: step 24 Node 24.22.1 setup SUCCESS; step 25 OAuth/SIWC regression suite on runtime Node 24 SUCCESS; step 26 DSH subscription API contract tests SUCCESS. Step 27 full subscription UI suite is IN_PROGRESS (explicitly diagnostic; legacy fixture failures are tracked separately). Steps 28–35 pending. Anonymous live probes remain gated off by the absent commit markers verified earlier. This completes both Node runtime checks for the consumer-store client in Run #1600; no AndroidKeyStore hardware/device test is implied.
+
+
+## Run #1600 UI and offline anonymous seam regressions progressed — 2026-12-20
+
+Latest job-steps poll: step 27 full subscription UI diagnostic SUCCESS; step 28 retained-browser-attempt-after-Host-failure SUCCESS; step 29 ChatGPT secret-prompt UI regression SUCCESS; step 30 unified provider diagnostics regression SUCCESS; step 31 anonymous DSH session-header seam tests SUCCESS. Step 32 anonymous bridge protocol/integration compile tests IN_PROGRESS; step 33 source analysis pending. Steps 34–37 are live probes and remain gated off by missing commit markers; no live OpenAI requests. Steps 38–49 are pending. This run continues to test legacy/offline code paths only; anonymous provider remains unregistered and excluded from the active route.
