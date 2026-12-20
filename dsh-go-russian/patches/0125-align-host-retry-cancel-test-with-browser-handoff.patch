@@ -1,6 +1,14 @@
 diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
 --- a/app/test/providers/subscriptions_test.dart
 +++ b/app/test/providers/subscriptions_test.dart
-@@ -692 +692 @@
+@@ -776,3 +776,3 @@
 -    testWidgets('[login-cancel] retry after Host failure cancels only the new attempt', (tester) async {
 +    testWidgets('[login-cancel] retry after Host failure keeps the new attempt', (tester) async {
+       final bridge = _CancellationBridge(
+         steps: const [LoginStep(phase: LoginPhase.failed, error: '授权已过期')],
+@@ -797,3 +797,4 @@
+         expect(find.text('result: false'), findsOneWidget);
+-        expect(bridge.calls.where((c) => c.startsWith('cancel:')).toList(), ['cancel:att-2']);
++        // Closing the sheet stops polling but leaves the browser-owned attempt alive.
++        expect(bridge.calls.where((c) => c.startsWith('cancel:')), isEmpty);
+         final polls = bridge.polls;
