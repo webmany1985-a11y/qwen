@@ -2078,3 +2078,10 @@ Pinned upstream confirms two separate extension points: custom authorization flo
 - Run #1598 `50670026885` ended FAILURE only at step 23, “Run OAuth bridge and SIWC regression tests”. Android Kotlin compile step 18 and DPoP self-check/proof-builder step 19 both PASSED. The Node 22 suite reported 88 passed / 6 failed; all six new consumer-store tests failed because their relative import looked for `app/tool/engine_auth/store.mjs`, while the module is correctly located under `app/assets/engine/auth/chatgpt-consumer/store.mjs`. Node 24 and downstream steps were skipped as a consequence. This was a test-path defect, not a Kotlin/DPoP failure.
 - Corrected the patch 0125 test import to `../../assets/engine/auth/chatgpt-consumer/store.mjs`. Re-ran the tests in a mirrored `app/tool/engine_auth` + `app/assets/engine/auth/chatgpt-consumer` tree: 6/6 PASS. Updated patch blob SHA: `4d54f9284aa6431962d3260a5b3763daf5dd0770`.
 - Run #1599 `50671184652`, source commit `45da042b15d49109ce8cfbb1a322abd8d2e127ae`, was triggered by the patch correction. At last poll all 125 patches applied SUCCESS and resource validation passed; Flutter setup step 10 was IN_PROGRESS. Wait for this run to finish; do not treat the earlier #1598 failure as unresolved.
+
+
+## Run #1598 failure and #1599 correction — 2026-12-20 19:44Z
+
+Run #1598 50670026885 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13 terminal FAILURE at Node 22 step 23: 95 tests, 88 pass, 6 fail, 1 skipped. All six new consumer-store tests shared one ERR_MODULE_NOT_FOUND: the test imported ./store.mjs beside the test, but the asset lives under app/assets/engine/auth/chatgpt-consumer/store.mjs. Steps 5, 18, 19 and 20 passed; Node24 and later steps skipped.
+
+Fixed without weakening tests in commit 45da042b15d49109ce8cfbb1a322abd8d2e127ae; relative import now points to ../../assets/engine/auth/chatgpt-consumer/store.mjs. Rerun #1599 50671184652 / job 156355362527 is in progress. See session log for exact failure and correction.
