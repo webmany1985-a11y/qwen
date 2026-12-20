@@ -105,3 +105,10 @@
 - Later poll confirms steps 18–26 SUCCESS: Android Kotlin compile, DPoP keystore and proof-builder unit tests, Antigravity metadata contract, Node 22 OAuth/SIWC tests, Node 24 runtime parity tests, and DSH subscription API contract.
 - Step 27 full subscription UI diagnostic is now IN_PROGRESS. Steps 28–40 are pending at this poll; run #1566 remains IN_PROGRESS with no terminal conclusion.
 - No APK build/signing/publication or device tests occur under this `[runtime-only]` run.
+
+
+## UI regression stage nuance — 2026-12-20
+
+- Run #1566 step 27 (full subscription UI diagnostic suite) has completed, and step 28 (targeted ChatGPT secret-prompt UI regression tests) is IN_PROGRESS.
+- Important: workflow source sets `continue-on-error: true` on step 27. Therefore the step's GitHub conclusion SUCCESS does not prove the entire Flutter UI suite passed. The test log/summary must be inspected for actual passed/failed counts and preserved legacy fixture failures.
+- Steps 18–26 remain SUCCESS. Step 28 onward is not yet confirmed.
