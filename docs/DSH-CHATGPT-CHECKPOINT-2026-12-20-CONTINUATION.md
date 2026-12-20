@@ -192,3 +192,12 @@ Compared full logs from #1559 (source SHA `6d179e2316dfd562cb13d585ccbffd9274fb2
 ## Evidence Run-26 job detail lookup limitation — 2026-12-20
 
 A read-only attempt to fetch `/repos/webmany1985-a11y/telefon-kanal/actions/jobs/156185034841` for step start timestamps/runner details was rejected by the connected GitHub API surface with HTTP 400 `INVALID_ARGUMENT` (URL not in allowlist). No project state changed. Do not retry this endpoint; continue with supported run, job-steps and artifact queries.
+
+
+## Follow-up verification — 2026-12-20T11:10Z
+
+- Branch HEAD before this checkpoint append: `6e2e3c29fbc4224bfa465791990d7dad06b514e6`.
+- Run #1566 (`50615461886`) is terminal SUCCESS at workflow level (47 successful steps, 22 skipped, 0 failed), but the diagnostic subscription UI step uses `continue-on-error` and internally has 34 passed / 8 failed. The same eight failures appeared in pre-0124 run #1559, so they were not introduced by patch 0124.
+- Exact UI failure classification from the complete log: one stale model-picker fixture omits ChatGPT Anonymous (DSH); four obsolete SIWC UI expectations search for the old `登录 ChatGPT` action/registration dialog; two detail fixtures expect old channel/catalog counts; one retry-cancel test expects `cancel:att-2` while the current patch 0099 contract deliberately keeps an attempt alive across browser handoff. Do not treat the latter as a source defect without checking the pinned source/test contract; do not restore obsolete SIWC UI to satisfy old tests.
+- Focused APK evidence Run #26 `50616690504`, job `156185034841`: steps 1–6 PASS, step 7 targeted single-class decompilation IN_PROGRESS, no artifact yet. Step 4 package manifest/signing metadata capture completed. Active-job log fetch returned Azure BlobNotFound 404 at 11:08:26Z; this is log availability, not workflow failure. Do not retry until step 7 advances/terminates; use the steps endpoint.
+- Next: finish Run #26, verify ZIP/base APK digest, inspect manifest/package/signature metadata and the 52 missing classes. Separately inspect the pinned upstream source at `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442` and the login-attempt lifetime contract before touching the one cancellation test. No APK packaging/device test/live OpenAI request has occurred.
