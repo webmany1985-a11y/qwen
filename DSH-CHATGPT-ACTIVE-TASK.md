@@ -2085,3 +2085,10 @@ Pinned upstream confirms two separate extension points: custom authorization flo
 Run #1598 50670026885 / source SHA 28f3fe65c5b98319e392ec4301059f6bda5fbd13 terminal FAILURE at Node 22 step 23: 95 tests, 88 pass, 6 fail, 1 skipped. All six new consumer-store tests shared one ERR_MODULE_NOT_FOUND: the test imported ./store.mjs beside the test, but the asset lives under app/assets/engine/auth/chatgpt-consumer/store.mjs. Steps 5, 18, 19 and 20 passed; Node24 and later steps skipped.
 
 Fixed without weakening tests in commit 45da042b15d49109ce8cfbb1a322abd8d2e127ae; relative import now points to ../../assets/engine/auth/chatgpt-consumer/store.mjs. Rerun #1599 50671184652 / job 156355362527 is in progress. See session log for exact failure and correction.
+
+
+## Run #1599 network failure and plugin repository correction — 2026-12-20 19:47Z
+
+Run #1599 50671184652 / source SHA 45da042b15d49109ce8cfbb1a322abd8d2e127ae failed at Kotlin compile step 18 before source compilation could proceed. The Gradle plugin marker org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.4.2 was not resolved: Central mirrors returned Resource missing; direct Maven Central returned HTTP 429 on all three attempts. Patch application and setup passed. This is a network/repository resolution failure, not a Kotlin compile diagnostic.
+
+Corrected repository order in workflow commit 4e3e5bb7e4ad764b36b2674101655c5811e35b21: Gradle Plugin Portal now precedes direct Maven Central for plugin markers in injected pluginManagement and the Flutter fallback settings. Awaiting new run. Details and public repository evidence are in the append-only session log.
