@@ -84,7 +84,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 123 active patches in order
+      - name: Verify and apply all 124 active patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 123); do
+          for number in $(seq -f "%04g" 1 124); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -667,7 +667,7 @@ jobs:
           done
           exit "$status"
         timeout-minutes: 25
-      - name: Run ChatGPT DPoP keystore and proof builder unit tests
+      - name: Run ChatGPT DPoP keystore self-check and proof builder unit tests
         working-directory: upstream/app/android
         shell: bash
         run: |
