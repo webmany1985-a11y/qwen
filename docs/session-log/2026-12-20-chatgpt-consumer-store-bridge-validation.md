@@ -122,3 +122,10 @@ The 2026-12-20 RUN27-VAULT checkpoint additionally records the owner's explicit 
 ## Run #1598 compile progression — 2026-12-20
 
 Latest job-steps poll for run `50670026885`, job `156351733661`, source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`: step 18 Android Kotlin source compilation advanced from IN_PROGRESS to **SUCCESS**. Step 19, ChatGPT DPoP keystore self-check and proof-builder JVM tests, is now IN_PROGRESS. Steps 20 onward remain pending. This supersedes the earlier checkpoint's step-18 pending state. No test result for step 19 is inferred; no APK packaging or device test is part of this run.
+
+
+## Run #1598 DPoP tests and metadata contract PASS — 2026-12-20
+
+Latest job-steps poll: step 19 `Run ChatGPT DPoP keystore self-check and proof builder unit tests` SUCCESS; step 20 Antigravity exact model metadata contract regression SUCCESS; step 21 Node 22 setup IN_PROGRESS. The refreshed job log confirms `:app:testArm64DebugUnitTest --tests ChatGptDpopKeyStoreTest --tests ChatGptDpopProofTest` ended with `BUILD SUCCESSFUL in 2m 2s`. Step 18 Kotlin compile had already completed with `BUILD SUCCESSFUL in 7m 2s`.
+
+Test-scope qualification: read the actual patch test sources. `ChatGptDpopKeyStoreTest` exercises pure JOSE helpers (DER→JOSE conversion, stable opaque aliases, unsigned coordinate formatting and malformed DER rejection); `ChatGptDpopProofTest` exercises proof serialization using test signers. The self-check tests generate ordinary JVM EC keypairs. These are JVM unit tests, not an Android device/AndroidKeyStore hardware test. They do not validate patch 0125's AES-GCM grant vault or LocalSocket bridge. The latter remains compile-only in this run until its Node 22/24 fake-bridge tests execute.
