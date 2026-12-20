@@ -104,3 +104,16 @@ Read pinned upstream `RuntimeController.kt` at `ccch1mneyyy/dsh-go@3b9fbbbb5953a
 Commit `28f3fe65c5b98319e392ec4301059f6bda5fbd13` (#1598, run `50670026885`), source SHA `28f3fe65c5b98319e392ec4301059f6bda5fbd13`. Step 5 confirmed all 125 patches apply; resource validation, Flutter setup/dependency resolution, font preparation, Russian L10n, Gradle setup and Maven mirror setup PASS. Android Kotlin source compilation step 18 remains IN_PROGRESS; DPoP tests and Node 22/24 consumer-store tests have not started yet.
 - One active-job log retrieval returned Azure BlobNotFound HTTP 404 at `2026-12-20T19:35:14.9690699Z`, RequestId `4fbbed66-e01e-005a-34b9-908106000000`. This is log storage unavailability while compilation is active, not a workflow failure. Do not retry the same log endpoint until the step advances or the job terminates; continue using the job-steps endpoint.
 - Earlier docs-only commit `51782fc44c7328143daa275f42327c57b17f467a` did not trigger CI because `docs/**` is absent from workflow push paths. This was corrected by the workflow-comment commit above; run #1597 SKIPPED is not evidence for patch 0125.
+
+
+## Uploaded project-source precedence check
+
+Read both user-supplied project documents from the current conversation:
+- `DSH-APPROVED-PROVIDER-ROADMAP-2026-12-10.md` (2026-12-10): says five-provider sequence and, in its ChatGPT section, SIWC as active path.
+- `DSH-CHATGPT-EXECUTION-PLAN-2026-12-11.md` (2026-12-11): says SIWC/browser OAuth is the active ChatGPT path.
+
+These are historical instructions and are superseded for the current ChatGPT task by the later owner-approved `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` and `DSH-CHATGPT-ACTIVE-TASK.md`. The 2026-12-16 decision explicitly excludes SIWC/DCR/browser OAuth, Anonymous/guest/WebView, Codex and API-key billing as active ChatGPT solutions, and selects read-only official Android app research followed by a distinct consumer provider in ordinary DSH chat. The multi-provider product architecture and provider ordering remain intact; ChatGPT is still the only active provider. No old files were rewritten.
+
+Read the three user-supplied screenshots: they show a ChatGPT Free account view, a historical DSH Go ↔ ChatGPT subscription-consent screen with the plan/permission unavailable message and disabled Continue button, and the public Free/Go/Plus pricing page. These screenshots support only the historical SIWC consent denial and the account's Free-plan view at that time. They do not prove that the separate native first-party consumer route is unavailable, nor do they prove a successful DSH consumer login or generation. No account identifiers from the screenshots are reproduced here.
+
+The 2026-12-20 RUN27-VAULT checkpoint additionally records the owner's explicit product-delivery direction: repackage the original ChatGPT APK with the DSH package ID, not ship a separate package as the final replacement. The exact signing/update/install/data-migration mechanism remains unestablished. This delivery track is separate from the current consumer-provider implementation track; do not infer package/signature/server acceptance or perform device changes.
