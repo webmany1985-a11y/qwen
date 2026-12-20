@@ -5801,3 +5801,12 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 | 2026-12-20 — Active patch-series integrity check after consolidation |
 |---|
 | Re-read Git tree on `dsh-go-russian-integration`: exactly 124 active patch files under `dsh-go-russian/patches`, contiguous 0001–0124 with no missing numbers; first `0001-l10n-add-Russian-pilot-for-locale-area.patch`, last `0124-chatgpt-dpop-keystore-self-check.patch`; patch 0125 absent. Workflow loop confirms `seq ... 1 124`; README confirms 124 active ordered patches. PASS. |
+
+
+| 2026-12-20 — active compile log endpoint unavailable |
+|---|
+| Branch HEAD before this append: `e4c60ff910b182e6c8fb4fa1f4c91190a52b4f54`. |
+| Run #1584 `50618756904` / job `156191358187`, source SHA `f8eecd2eb3cf1c4f8e38d6c6aae171c7521cec18`: step 5 all 124 patches PASS; step 6 SIWC guard PASS; step 9 resource validation PASS; steps 10–17 Flutter setup, dependency resolution, font preparation, L10n, Gradle setup and Maven mirror setup PASS; Android Kotlin compile step 18 remains IN_PROGRESS. |
+| One attempt to retrieve active logs for job `156191358187` returned Azure BlobNotFound HTTP 404 at `2026-12-20T11:25:20.4977792Z`, RequestId `a1517a3b-a01e-0064-6f74-901de8000000`. This is log storage availability during execution, not a workflow failure. Do not retry the same log endpoint until the step/job advances or terminates; continue using job steps. |
+| Run #1584 includes the new focused hard-fail retry test after the legacy full UI diagnostic. It has not reached that step yet. Official APK evidence Run #26 `50616690504` / job `156185034841` remains step 7 targeted decompilation IN_PROGRESS, no artifact. |
+| Next: poll #1584 steps until Kotlin compile advances; then verify DPoP tests, OAuth/API regressions, full UI diagnostic and focused retry test. Continue APK Run #26 by steps/artifacts; do not retry active log endpoint. |
