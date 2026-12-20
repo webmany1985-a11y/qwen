@@ -120,3 +120,11 @@
 - Step 31 anonymous bridge protocol/integration Flutter tests is IN_PROGRESS; steps 32 onward pending.
 - Step 27 full subscription UI suite is configured `continue-on-error: true`; its step conclusion SUCCESS does not prove all tests passed. Its detailed test counts are not yet visible because the current job-log snapshot stops before these steps.
 - No live anonymous catalogue/generation/sentinel/MWeb probes are enabled in run #1566. Anonymous tests are regression checks only, not the approved ChatGPT consumer integration.
+
+
+## Run #1566 anonymous bridge checks — 2026-12-20
+
+- Step 31 anonymous bridge protocol/integration Flutter tests: SUCCESS.
+- Step 32 Dart source/test analysis: IN_PROGRESS.
+- Steps 33–36 are optional live probes and are not enabled in this run; they are not being executed. Existing anonymous route remains a separate diagnostic path, not the approved ChatGPT consumer integration.
+- Steps 28–31 are SUCCESS; step 27 is diagnostic with continue-on-error and test-level results still need log inspection.
