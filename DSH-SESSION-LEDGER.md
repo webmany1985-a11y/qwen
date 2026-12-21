@@ -6774,3 +6774,17 @@ Qwen-only tests (steps 31 and 35) were skipped by the workflow's disabled featur
 - Integrated source tree uploaded successfully as artifact `dsh-go-russian-upstream-integrated`, artifact ID `17482972962` (655,725,652 bytes).
 - Verified runtime-download cache step completed successfully.
 - ARM64 Android runtime build is now active (step 38). Remaining gates: runtime-upgrade contract, Antigravity exclusion check, host DSH install and real DSH AuthBridge smoke. APK/NDK/signing/package/release steps are excluded by the `[runtime-only]` commit marker.
+
+## Corrective Run #1639 — SUCCESS (133-patch revision)
+
+Run `50902183294`, job `157125193481`, source commit `bc1af345035d7f127a6dfab56b103fb039170680` completed successfully:
+- All 133 ordered patches applied, including patch 0133 restoring the public-Valdi-confirmed Consumer routes.
+- Android Kotlin source compilation and ChatGPT DPoP keystore/proof/Device Key unit tests passed.
+- OAuth/AuthBridge/SIWC plus Consumer store and transport regression suites passed under Node 22 and Node 24.22.1.
+- DSH subscription API, full subscription UI diagnostic, browser retry, ChatGPT secret-prompt UI, provider diagnostics, Russian localization, same-session model switching and provider capability tests passed.
+- ARM64 Android runtime build passed.
+- Runtime-upgrade contract passed; unsupported Antigravity provider assets were confirmed excluded.
+- Host DSH installed in the runner and AuthBridge smoke test against the real DSH runtime passed.
+- APK-specific steps (NDK, signing, release APK build, APK verification, upload/release) were all skipped by design because this was `[runtime-only]`. No APK was created or published.
+
+Scope: this is a green runtime and integration-foundation validation, not proof of a completed ChatGPT Consumer production provider, live OAuth login, or live inference. The new adapter-core unit test was not included in this run's Node lists; a follow-up workflow correction commit `2eece8764fd31823b3daa05cf8421b38aad831e8` adds it to both Node 22 and Node 24 and triggers Run #1640.
