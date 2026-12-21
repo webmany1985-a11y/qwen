@@ -14,7 +14,7 @@
 
 ### Step enum and request object
 
-- `rg8` enumerates first-party onboarding step names, including `login_or_signup_start`, `login_start`, `create_account_start`, `email_otp_send`, `email_otp_verification`, `login_password`, `create_account_password`, `contact_verification`, `identity_verification`, `about_you`, `workspace`, `reset_password_start`, `reset_password_new_password`, `reset_password_success`, `push_auth_verification`, `mfa_challenge`, `mfa_enroll`, `external_url`, `continue_to_social`, `social_token_exchange`, `token_exchange`, `token_response`, `start_web_flow`, `end`, `error`, and `login_passkey`.
+- `rg8` serializes exact wire step strings: `lookup_key_authentication`, `login_or_signup_start`, `login_start`, `create_account_start`, `create_account_password`, `email_otp_verification`, `contact_verification`, `identity_verification`, `about_you`, `login_password`, `workspace`, `reset_password_start`, `reset_password_new_password`, `reset_password_success`, `push_auth_verification`, `mfa_challenge`, `mfa_enroll`, `external_url`, `continue_to_social`, `social_token_exchange`, `token_exchange`, `token_response`, `start_web_flow`, `end`, `error`, `login_passkey`, `legacy_finish_onboarding`, `add_email`, `apple_intelligence_start`, `create_account_later`, `create_account_later_queued`, `email_otp_send`, `phone_otp_send`, `sign_in_with_chatgpt_consent`, `sign_in_with_chatgpt_org`, `sso`, and `unknown`.
 - `td8` is the step request DTO: required `rg8` step plus optional `gg8` AuthStepData payload.
 - `ki8` enumerates authentication methods: Email, Google, Phone, Apple and Microsoft.
 
