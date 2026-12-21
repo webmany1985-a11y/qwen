@@ -18,6 +18,7 @@ export async function* readSseEvents(body, { signal, maxFrameBytes = 1024 * 1024
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
+  let streamFinished = false
   let eventName = ''
   let dataLines = []
   let dataBytes = 0
@@ -61,7 +62,7 @@ export async function* readSseEvents(body, { signal, maxFrameBytes = 1024 * 1024
       signal?.throwIfAborted()
       const { value, done } = await reader.read()
       signal?.throwIfAborted()
-      if (done) break
+      if (done) { streamFinished = true; break }
       buffer += decoder.decode(value, { stream: true })
       let newline
       while ((newline = buffer.indexOf('\n')) !== -1) {
@@ -87,6 +88,9 @@ export async function* readSseEvents(body, { signal, maxFrameBytes = 1024 * 1024
     throw error
   } finally {
     signal?.removeEventListener('abort', onAbort)
+    if (!streamFinished) {
+      try { await reader.cancel() } catch { /* cancellation is best-effort */ }
+    }
     try { reader.releaseLock() } catch { /* the stream may already be cancelled */ }
   }
 }
