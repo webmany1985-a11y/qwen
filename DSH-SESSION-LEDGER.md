@@ -6721,3 +6721,9 @@ The public app launches browser/Custom Tabs through `m5j1` and `WebAuthenticatio
 ID-token claim checks recovered: issuer `https://auth.openai.com`, nonempty subject, audience contains client ID, matching `azp` for multiple audiences, exp/iat present, 60-second expiry skew; separate nonce equality check. This does not yet prove JWT signature verification.
 
 Still unresolved: exact configured client ID and redirect URI; generated serializer `qn8` and exact JSON property names for `sn8`; exact token-response JSON keys/serializer; complete JWT signature/JWKS verification chain; durable pending-auth state across process death. No production auth coordinator or provider registration should be implemented until these remaining contracts are verified. Full source-level record: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
+
+### Corrective Run #1639 compile log is now available
+
+- Job `157125193481` logs became retrievable after the initial Azure BlobNotFound response. Run #1639 is still `in_progress`, active at “Compile Android Kotlin sources (no APK packaging)”.
+- Gradle/Kotlin compile attempt 1 started. Logs show Gradle plugin compilation and Android dependency transforms progressing through the Android plugin graph; only deprecation warnings are visible in the retrieved log tail through `2026-12-21T21:28:50Z`. No Kotlin compiler error or build conclusion is present in the available log excerpt. Keep the job pending; do not report compile success until its step completes.
+- The corrected 133-patch apply step remains green. Node 22/24 Consumer tests, DPoP unit tests, ARM64 runtime build and DSH AuthBridge smoke have not yet been reported as completed.
