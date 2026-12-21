@@ -6674,3 +6674,10 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Workflow audit found Consumer transport tests were missing from the Node 24 command. Added them in commit 2b44022a82744e04dc7e67dc1e6171d9010dc38d.
 - Follow-up Run #1637 (50899053925, job 157114501580): all 132 patches applied; Flutter setup was in progress at the last poll. Kotlin compile and Node 22/24 test results remain pending. Do not mark green until the entire job completes.
 - Detailed evidence: docs/session-log/2026-12-21-runtime-run-1636-and-node24-coverage.md.
+
+
+## 2026-12-21 — Run #1637 Node 24 coverage correction in validation
+
+- Commit `2b44022a82744e04dc7e67dc1e6171d9010dc38d` adds the Consumer transport test file to the Node 24.22.1 regression command, matching Node 22 coverage.
+- Runtime-only Run `50899053925` / job `157114501580` has successfully applied all 132 patches. At the latest poll it was compiling Android Kotlin sources; Node 22/24 regression steps had not yet executed. Logs endpoint currently returns 404 while the job is running; do not infer a failure from unavailable live logs.
+- Run #1636 is confirmed green, but #1637 remains pending. Neither run packages an APK.
