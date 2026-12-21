@@ -6368,3 +6368,11 @@ Run #50 (50867776553) is queued from evidence-workflow commit f49da5fca0dda65688
 ## 2026-12-21T18:41Z — Run #50 poll update
 
 - Run #50 poll correction (2026-12-21T18:41Z): targeted decompilation step 7 completed; DEX callgraph step 8 is now in progress. Redaction/validation and artifact upload are pending; no artifact exists yet. Run remains active. Earlier 18:44Z statement that step 7 was still running is superseded. No duplicate workflow launched.
+
+## 2026-12-21T18:45Z — Run #50 artifact inspected
+
+- Run #50 50867776553 completed SUCCESS; artifact 17467043951, 8,345,079 bytes. Local SHA-256 matches GitHub digest 85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c; ZIP integrity passed.
+- Confirmed serializers: nhc1 = type, payload, optional errors; mhc1 payload field is exactly code. xhc1 = same envelope fields; thc1 payload wrapper field is tokenResponse, containing whc1.
+- whc1 DTO has two required Strings plus optional String, Integer, String, String, Long. Its serializer companion uhc1 was omitted from target set, so wire field names and semantic mapping remain unresolved. Do not infer access/refresh/expiry.
+- ro8 carries required polymorphic next-step and optional JSON qo8; gcp0 returns tn8 with state/context and optional eaz. xep0 is analytics logger, not auth manager.
+- Callgraph generated but broad; no focused token lifecycle chain established. Next: targeted decompile uhc1 and call sites consuming whc1, then search refresh/revoke models. No implementation/live auth.
