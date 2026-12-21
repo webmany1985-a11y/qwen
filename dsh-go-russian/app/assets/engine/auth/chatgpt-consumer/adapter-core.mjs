@@ -28,6 +28,8 @@ function mapFailure(LlmError, error) {
     CHATGPT_CONSUMER_MALFORMED_RESPONSE: 'MALFORMED_RESPONSE',
     CHATGPT_CONSUMER_STREAM_MALFORMED: 'MALFORMED_RESPONSE',
     CHATGPT_CONSUMER_STREAM_INCOMPLETE: 'STREAM_CLOSED',
+    CHATGPT_CONSUMER_STREAM_HANDOFF_LIMIT: 'STREAM_CLOSED',
+    CHATGPT_CONSUMER_INVALID_REPLAY_STATE: 'INVALID_REPLAY_STATE',
     CHATGPT_CONSUMER_TRANSPORT: 'TRANSPORT',
     CHATGPT_CONSUMER_MODEL_UNAVAILABLE: 'MODEL_UNSUPPORTED',
     CHATGPT_CONSUMER_INVALID_REQUEST: 'INVALID_REQUEST',
@@ -64,8 +66,8 @@ function textBlocks(content, role) {
 }
 
 function systemPromptFrom(options) {
+  if (typeof options.system === 'string' && options.system.length) return options.system
   const prompts = []
-  if (typeof options.system === 'string' && options.system.length) prompts.push(options.system)
   for (const message of options.messages) {
     if (message?.role === 'system') prompts.push(textBlocks(message.content, 'system'))
   }
@@ -84,7 +86,7 @@ function unsupportedOptions(options) {
   if (options.reasoningEffort !== undefined) return 'ChatGPT Consumer reasoning-effort selection is not implemented.'
   if (options.temperature !== undefined) return 'ChatGPT Consumer temperature overrides are not implemented.'
   if (options.maxTokens !== undefined) return 'ChatGPT Consumer output-token overrides are not implemented.'
-  if (Array.isArray(options.stop) && options.stop.length) return 'ChatGPT Consumer stop sequences are not implemented.'
+  if ((Array.isArray(options.stop) && options.stop.length) || (typeof options.stop === 'string' && options.stop.length)) return 'ChatGPT Consumer stop sequences are not implemented.'
   if (options.purpose !== undefined) return 'ChatGPT Consumer auxiliary request purposes are not implemented.'
   return undefined
 }
