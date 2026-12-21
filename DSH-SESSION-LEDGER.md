@@ -6758,3 +6758,13 @@ In Run `50902183294` / job `157125193481`, the following completed successfully:
 - ChatGPT secret-prompt UI regressions (step 29).
 
 The Consumer transport test file is explicitly present in both Node commands; this closes the prior Node 24 omission. Unified provider diagnostics (step 30) is currently active. Runtime build and DSH AuthBridge smoke remain pending.
+
+### Corrective Run #1639 — application regression suite completed
+
+Additional gates in run `50902183294` / job `157125193481` completed successfully:
+- Russian localization regression tests (step 32).
+- Cross-provider same-session model switching (step 33).
+- DSH client provider-capability contract (step 34).
+- Unified provider diagnostics (step 30), ChatGPT secret-prompt UI (29), browser retry lifecycle (28), full subscription UI diagnostic suite (27), subscription API contract (26).
+
+Qwen-only tests (steps 31 and 35) were skipped by the workflow's disabled feature flag and are outside the active ChatGPT task. The integrated source-tree artifact upload (step 36) is currently active; after it, the workflow must still build the ARM64 runtime, verify runtime-upgrade contract and smoke-test the auth bridge. No APK packaging is enabled.
