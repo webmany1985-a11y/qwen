@@ -113,7 +113,7 @@ DSH workflow run `50783763673` / job `156716500521`, source SHA `7d4df643e578130
 
 - All 126 patches applied and Android Kotlin source compilation passed.
 - DPoP keystore self-check and proof-builder JVM tests passed, including the newly selected `ChatGptDeviceKeyProofTest`.
-- Node 22/24 OAuth/SIWC regressions and provider/runtime regression gates passed. The ChatGPT consumer/provider regression suite reported 48 tests, 48 passed, 0 failed.
+- Node 22/24 OAuth/SIWC regressions and provider/runtime regression gates passed. The 48 passing Node tests are from the existing `openai-subscription.test.mjs` suite invoked after the host auth smoke; workflow step 22 explicitly scopes the active OpenAI route as Codex/SIWC, and the smoke itself only exercised `openai-codex` and Anthropic with a seeded fake grant. Do not count these tests as implementation or validation of the separate ChatGPT consumer-account adapter.
 - ARM64 runtime build, upgrade contract and host auth-bridge smoke passed.
 - Scope correction: the host smoke used a seeded fake grant and exercised Codex/Anthropic authorization lifecycle and route wiring. Its logs explicitly report `OpenAI channel initialization failed`. It did not validate the ChatGPT consumer authorization path, a real user grant, model entitlement from OpenAI, or live inference. No OpenAI inference request was sent.
 - The full subscription UI diagnostic is continue-on-error; retain the known 36/42 result with six official OpenAI UI cases failing.
