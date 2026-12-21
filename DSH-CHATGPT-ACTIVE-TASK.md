@@ -2476,3 +2476,7 @@ Next: targeted APK audit for uhc1, all constructors/consumers of whc1, and refre
 ## 2026-12-21T21:xxZ — Run #51 queued
 
 Run #50's `whc1.java` establishes `Companion = new vhc1()` and its constructor's required/optional field masks, but not serialized names. `uhc1` is the actual serializer class, as shown by its deserialize/serialize methods and descriptor reference. Expanded `telefon-kanal` audit targets to `uhc1` and `vhc1`; workflow commit `01db6b29756bee7b9ff816af1144ea8dd1a2bb2f`; Run #51 (`50872608642`) queued. Continue waiting for artifact and inspect serializer descriptor plus surrounding call sites. No implementation/live auth.
+
+## Run #51 failure and Run #50 graph follow-up
+
+Run #51 (`50872608642`) failed on attempts 1–3 without accessible job steps, logs or artifacts. Cause remains unknown; no more blind retries. Local Run #50 DOT graph independently confirms serializer decode chain: `uhc1.deserialize` -> `whc1` constructor; `rhc1` -> `thc1`; `phc1` -> `xhc1`; `ihc1` -> `nhc1`; `khc1` -> `mhc1`. It does not contain serializer descriptor names. `whc1` property types/order/optionality are known, but wire keys and meanings are not. Next evidence gate is the actual `uhc1` descriptor/serialize implementation and repository consumers, plus separate refresh/revoke DTO tracing. No implementation/live auth.
