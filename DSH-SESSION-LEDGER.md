@@ -6306,3 +6306,13 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Confirmed current patch 0131 contains only `app/assets/engine/auth/chatgpt-consumer/adapter-core.mjs` and its test; it contains neither `provider.mjs` nor `registerAdapter`. The `providers/chatgpt` directory on the active branch contains documentation only. No provider registration or first-party auth coordinator has been implemented.
 - Detailed findings and the superseding active-task checkpoint are recorded in `providers/chatgpt/PROGRESS.md` and `DSH-CHATGPT-ACTIVE-TASK.md`.
 - A follow-up read-only workflow target update was committed in the separate `telefon-kanal` repository as `e118baf2d8ccd8eb0bea62417de4d246d5d283ea`, targeting generated serializers and `rcp0`/repository handling. No corresponding Actions run was observed from that API-created commit; the next evidence run still needs an actual workflow dispatch/push trigger. No live login, challenge bypass, token exchange, device operation, APK installation or inference occurred.
+
+
+## 2026-12-21T20:12+03:00 — APK Run #46 token-step discriminator and DEVICE_KEY serializer findings
+
+- Run #46 (telefon-kanal 50852584315, commit e118baf2d8ccd8eb0bea62417de4d246d5d283ea) SUCCESS; artifact 17459204689 SHA-256 independently verified: 0c66bbd58fb1ad3310f44bd9ab4bca3378c5483805a82bfd45cfd1867679860e.
+- Serializer wg8 maps token_exchange to nhc1 and token_response to xhc1. Callgraph constructor signatures establish payload classes mhc1 and thc1 plus mg8 validation data. Actual payload serializer fields and refresh lifecycle remain unknown.
+- DEVICE_KEY daz challenge fields: challengeId, challenge, purpose, issuedAt, expiresAt, signature. DEVICE_KEY proof axk0 fields: publicKey, challenge, deviceSignature; publicKey is g150 JWK. This is challenge proof, not access/refresh token evidence.
+- Exported onboarding repository class a shows first-party authorize/next state-machine orchestration, but not a proven full token-response schema. Auto JADX failed for three large classes and fallback source was generated; overall artifact redaction/upload succeeded.
+- Run #47 50855427550 is in progress targeting nhc1/xhc1/mhc1/thc1 and associated step models. Detailed technical update is in providers/chatgpt/PROGRESS.md; active task checkpoint updated.
+- No live auth/token exchange, challenge solving, device action, APK install or inference occurred. Provider registration remains blocked pending payload/refresh evidence.
