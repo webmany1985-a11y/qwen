@@ -191,18 +191,29 @@ index 871bcd4..f04824f 100644
 +    check(['open', 'prompt'].includes(step.phase) && step.url?.startsWith(authorize), `phase ${step.phase}, authorize page ${step.url ? new URL(step.url).origin + new URL(step.url).pathname : '-'}`)
 +    const redirect = step.url ? new URL(step.url).searchParams.get('redirect_uri') : undefined
 +    const callbackPath = provider === 'anthropic' ? '/callback' : '/auth/callback'
-+    check(redirect === `http://localhost:${port}${callbackPath}`, `redirect_uri ${redirect}`)
-+    check(await listening(port), `pi-ai's callback server listens on 127.0.0.1:${port}`)
++    let callbackPort
++    try {
++      const callback = new URL(redirect)
++      callbackPort = Number(callback.port)
++      check(callback.protocol === 'http:' && callback.hostname === 'localhost' && callback.pathname === callbackPath
++        && Number.isInteger(callbackPort) && callbackPort > 0 && callbackPort <= 65535, `redirect_uri ${redirect}`)
++    } catch {
++      check(false, `redirect_uri ${redirect}`)
++    }
++    // Claude prefers 53692 but pi-ai may bind a different free port. Validate
++    // the actual port advertised in redirect_uri, not the preferred port.
++    if (provider !== 'anthropic') check(callbackPort === port, `redirect_uri port ${callbackPort}, expected ${port}`)
++    if (Number.isInteger(callbackPort) && callbackPort > 0 && callbackPort <= 65535) {
++      check(await listening(callbackPort), `pi-ai's callback server listens on 127.0.0.1:${callbackPort}`)
++    }
 +    check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
      await value('appAuth/cancel', { attemptId })
      const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
      check(end.phase === 'cancelled' && end.error === 'Вход отменён', `after cancel: ${JSON.stringify(end)}`)
--    if (!claudeCopyCode) {
--      await sleep(200)
--      check(!(await listening(port)), `port ${port} released`)
--    }
 +    await sleep(200)
-+    check(!(await listening(port)), `port ${port} released`)
++    if (Number.isInteger(callbackPort) && callbackPort > 0 && callbackPort <= 65535) {
++      check(!(await listening(callbackPort)), `port ${callbackPort} released`)
++    }
    }
  
    console.log('== seeded fake grant → route → models → signOut')
