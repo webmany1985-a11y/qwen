@@ -6810,3 +6810,7 @@ Inspected the pinned upstream DSH Go manifest/build config (`ccch1mneyyy/dsh-go@
 - The full 133-patch chain, including 0133, applied successfully.
 - This run fixes a CI coverage gap discovered after Run #1639: `chatgpt-consumer-adapter-core.test.mjs` existed in patch 0131 but was absent from both main Node test commands. It is now explicitly included under Node 22 and Node 24.22.1.
 - At the latest poll, Android Kotlin source compilation (step 18) is active. The workflow is marked `[siwc-tests]`, so ARM64 runtime rebuild/APK packaging are intentionally skipped; Node regressions and real DSH AuthBridge smoke remain the validation targets.
+
+### Consumer host-registration seam recovered from pinned DSH source
+
+Audited `app/assets/engine/auth/index.mjs` and `siwc/provider.mjs` in the pinned DSH source. The supported host seam is `ctx.inject(['llm'], owner => ...)`, with registration via `owner.llm.registerAdapter([providerId], adapter)` and deterministic dispose/invalidate lifecycle. Existing SIWC is separately registered as `openai-siwc`; Codex remains `openai-codex`. The Consumer adapter must register as `openai-chatgpt-consumer`, with its own account-scoped vault and auth lifecycle. Do not reuse SIWC's dynamic client, `/api/accounts/oauth/token`, plan-sharing scope, or Responses API flow, and do not conflate Consumer with Codex. Full integration boundary: `docs/session-log/2026-12-22-chatgpt-consumer-host-registration-seam.md`.
