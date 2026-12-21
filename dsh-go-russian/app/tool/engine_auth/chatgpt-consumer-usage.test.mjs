@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseChatGptConsumerUsageWindows } from '../../assets/engine/auth/chatgpt-consumer/usage.mjs'
+import { parseChatGptConsumerUsage, parseChatGptConsumerUsageWindows } from '../../assets/engine/auth/chatgpt-consumer/usage.mjs'
 
 test('decodes the confirmed primary and secondary rate-limit window fields', () => {
   const result = parseChatGptConsumerUsageWindows({
@@ -40,4 +40,35 @@ test('rejects malformed or incomplete rate-limit windows', () => {
   assert.throws(() => parseChatGptConsumerUsageWindows({
     rateLimit: { primaryWindow: { usedPercent: 42, limitWindowSeconds: 60 } },
   }), { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
+})
+
+test('decodes credits and preserves opaque usage metadata without inventing a plan', () => {
+  const result = parseChatGptConsumerUsage({
+    rateLimit: null,
+    credits: { unlimited: false, balance: '2.5' },
+    additionalRateLimits: [{ scope: 'unknown-scope' }],
+    rateLimitUpsell: { bannerType: 'example' },
+    premiumExhaustedAt: 123456,
+    premiumExhaustionStateKnown: true,
+    showUnifiedUsageInSettings: false,
+  })
+  assert.deepEqual(result, {
+    rateLimit: null,
+    credits: { unlimited: false, balance: '2.5' },
+    additionalRateLimits: [{ scope: 'unknown-scope' }],
+    rateLimitUpsell: { bannerType: 'example' },
+    premiumExhaustedAt: 123456,
+    premiumExhaustionStateKnown: true,
+    showUnifiedUsageInSettings: false,
+  })
+  assert.equal(Object.hasOwn(result, 'plan'), false)
+})
+
+test('rejects malformed credits and optional usage flags', () => {
+  assert.throws(() => parseChatGptConsumerUsage({ credits: { unlimited: 'false' } }),
+    { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
+  assert.throws(() => parseChatGptConsumerUsage({ credits: { unlimited: false, balance: 2 } }),
+    { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
+  assert.throws(() => parseChatGptConsumerUsage({ showUnifiedUsageInSettings: 'yes' }),
+    { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
 })
