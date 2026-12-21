@@ -2539,3 +2539,12 @@ Next required evidence: decompile kh8, ci8, di8, bg8, yt91, ob8, dyv, wgf0, zp a
 The Run #50 callgraph traces the local store to bg8: it receives Android Context, obtains SharedPreferences through bg8.g(), and exposes the stored Map through bg8.d(). di8.i(bg8,String) decodes an entry into yt91; yt91.b() reconstructs the ob8 credential model. di8.j(String,Map) constructs yt91 from map data. ci8 is the repository layer that reads/writes these records; ci8.J/v reach bg8/di8 update operations and SaveCredentialsFailed, while ci8.H/s reconstruct records. ci8.v also invokes nh8 validation. The com.openai.auth.b.b(ob8) -> pb8 conversion is a separate projection and is not established as the persisted credential format.
 
 Known: SharedPreferences-backed local persistence and a Map -> yt91 -> ob8 decoding chain. Unknown: exact serialized field names, whether sensitive values are encrypted before preference storage, token refresh payload/rotation, and revoke/logout lifecycle. A graph edge to gax.f(String):KeyPair alone is not enough to claim encryption. Keep provider implementation blocked pending method-body and serializer evidence.
+
+
+## 2026-12-21T19:32Z — Refined storage security investigation
+
+Correction: ob8's full data constructor contains 15 members; persisted yt91 contains 20. yt91.b() converts yt91 to ob8, while di8.j(String,Map) and di8.i(bg8,String) build yt91 from stored representations. Field meanings and wire names remain unknown.
+
+bg8 is the SharedPreferences wrapper, but don't describe the stored values as plaintext: Run #50 graph shows a separate cipher helper path, i8k0.c() -> gax.b(String,byte[]) -> Cipher and i8k0.e(Cipher) -> p1a1.t(byte[]) -> String; i8k0.d() -> gax.c(String) -> Cipher. ci8.J(...) also calls gax.f(account-key) for KeyPair. However, KeyPair operations may serve DEVICE_KEY signing, and the graph does not yet prove the Cipher output is the credential Map value. Follow i8k0's coroutine callers and the exact dataflow before stating whether credentials are encrypted at rest.
+
+The next decisive audit is i8k0/c8k0/d8k0/e8k0 and serializer companions for yt91/ob8/rt91. No access/refresh token field mapping, refresh payload, rotation order or revoke path is established. Keep provider implementation gated.
