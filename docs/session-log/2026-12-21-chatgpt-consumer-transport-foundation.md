@@ -12,32 +12,21 @@ Run #31 confirmed the nested DEVICE_KEY challenge fields, response shape, rate-l
 
 ## Implemented in the qwen research branch
 
-Added `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/transport.mjs`:
-
-- Fixed Android consumer origin and the statically verified model catalog route.
-- Account-scoped Bearer and `ChatGPT-Account-Id` headers; DPoP is attached only for a DPoP-bound grant.
-- DPoP proof fields use the confirmed `htm/htu/iat/jti` shape. `ath` is intentionally omitted until endpoint-specific policy is proven.
-- Redirects are rejected, ambient credentials are omitted, and upstream error bodies are not forwarded.
-- Conversation lookup returns only the verified `current_node`.
-- Requirements request uses an empty JSON object and fails closed if login, Turnstile, proof-of-work or `so` is required. No challenge is solved or bypassed.
-
-Added `sse.mjs`, a bounded SSE frame reader. It handles chunk boundaries, multiple data lines, comments, final frames and AbortSignal cancellation. It deliberately does not pretend to decode message deltas or implement WebSocket handoff.
-
-Added mock-only tests:
-- `chatgpt-consumer-transport.test.mjs`
-- `chatgpt-consumer-sse.test.mjs`
-
-Expanded `.github/workflows/chatgpt-consumer-store-tests.yml` to run the store, transport and SSE suites.
+- `store.mjs` remains the isolated client for the AndroidKeyStore-backed encrypted-grant bridge and account-keyed DPoP/DEVICE_KEY signing operations. Native bridge patches 0125/0126 are still distinct from a working login/provider.
+- `sse.mjs` is a bounded SSE frame reader. It handles chunk boundaries, multiple data lines, comments, final frames and AbortSignal cancellation. It does not decode message deltas or implement WebSocket handoff.
+- `transport.mjs` now exposes only the source-confirmed Android usage route `GET /backend-api/wham/usage` on `https://android.chat.openai.com`, with `OAI-App-Brand: chatgpt`. It returns the raw usage DTO; the nested window schema does not yet justify a Free-quota interpretation.
+- The transport rejects redirects, omits ambient credentials, validates the grant and does not forward upstream error bodies. DPoP-bound grants use the native signer with the confirmed `htm/htu/iat/jti` claim shape; `ath` remains omitted because endpoint-specific policy is not proven.
+- The earlier draft's `/backend-api/models` route, `/backend-api/sentinel/chat-requirements` call, generic account header and conversation lookup were removed: the model route was not source-confirmed, and the internal sentinel route is not the public consumer conversation path. Tests now assert only the verified usage route.
 
 ## CI result
 
-Run `50812546174` (run #9), source commit `f72f4d94b3ec500029804f4d9622b68718560201`, job `156814078074`: terminal SUCCESS. Node 22 reported **23 tests passed, 0 failed** across the existing secure-store tests plus the new transport and SSE tests.
+Consumer mock CI Run #11: `50813438464`, job `156817202570`, terminal SUCCESS. Node 22 reported **17 tests passed, 0 failed** across the secure-store, usage-transport and SSE suites.
 
-Earlier test-only failure retained in history: run `50812033228` had 17 pass / 1 fail because a test incorrectly expected a hostile-looking conversation ID to be rejected, although the implementation safely percent-encodes it as a path segment under the fixed Android origin. The test was corrected; the current run proves the corrected behavior. A separate whitespace-token validation defect was fixed and is covered by the passing suite.
+Patch `0127-chatgpt-consumer-transport-foundation.patch` adds the transport and its mock test to the ordered DSH patch series. The patch workflow count was advanced from 126 to 127. Main DSH integration workflow Run #1609 (`50813581450`) was started by the `[runtime-only]` commit and is being used for patch application, source tests and ARM64 runtime validation; it is not an APK packaging/install run.
 
 ## Exact limits
 
-This is a tested transport foundation in the qwen mirror, not a registered provider and not a production DSH integration. There is still no `provider.mjs`, native first-party login coordinator, verified token exchange/refresh serializer, complete conversation request builder, Conduit/Sentinel header pipeline, message-delta decoder or remote cancellation implementation. No live OpenAI request was sent. No APK was built, installed or modified; no phone, account, settings, package identity or signing state was changed.
+This is a tested transport foundation in the qwen mirror and ordered patch series, not a registered provider and not a production DSH integration. There is still no `provider.mjs`, native first-party login coordinator, verified token exchange/refresh serializer, complete conversation request builder, Conduit/Sentinel header pipeline, message-delta decoder or remote cancellation implementation. No live OpenAI request was sent. No APK was built, installed or modified; no phone, account, settings, package identity or signing state was changed.
 
 ## Next implementation gate
 
