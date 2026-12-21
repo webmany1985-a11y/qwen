@@ -6392,3 +6392,12 @@ Run #51 (`50872608642`) failed on three attempts; all attempts lack exposed step
 ## 2026-12-21T18:52Z — Run #50 next-step handling clarified
 
 `gcp0.a` sends `/api/first_party_authorize/next`, parses `ro8` (required `ug8` plus optional `qo8`), decodes optional `qo8.a` as `eaz`, and returns `tn8(ug8, two String contexts, eaz?)`. The onboarding repository updates UI/session state and routes the polymorphic next step. `rg8`/`wg8` map `token_exchange` -> `nhc1` and `token_response` -> `xhc1`, but the inspected source does not show token fields being persisted or consumed by a credential manager. Add `cmp0` state router to the next static audit along with `uhc1`/`vhc1`. No implementation/live auth.
+
+
+## 2026-12-21T18:55Z — Current branch and failed follow-up audits
+
+Verified qwen branch dsh-go-russian-integration HEAD 1f0b1c5862adcfea85d83631dcb233e58a51b632. Tree confirms Consumer foundation modules/tests and patches 0125–0131; no provider.mjs and no auth coordinator. telefon-kanal main HEAD is d994d62350d568ebc834e183257d3e5ed56f7fde, workflow defaults to uhc1, vhc1, cmp0.
+
+Run #52 50873488035 and Run #53 50873696019 both failed rapidly. Each has one failed job but steps=null, logs_url=null, no artifact. Cause unknown. No further blind retry.
+
+Local Run #50 DOT callgraph inspection: cmp0.c(Lnod1,String,Continuation) calls step constructors including bin0, cin0, eqk0, neu0, ohn0, unv, tj50; this suggests a polymorphic onboarding next-step router/factory, but no cmp0 source is available to prove exact handling. xhc1/whc1 appear only as DTO construction/equality/hash nodes in the graph; no direct field consumer appears. uhc1 serializer descriptor names remain missing. Therefore wire keys, token field semantics, persistence, refresh and revoke remain unproven. No provider implementation/live auth/inference.
