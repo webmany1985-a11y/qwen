@@ -6401,3 +6401,12 @@ Verified qwen branch dsh-go-russian-integration HEAD 1f0b1c5862adcfea85d83631dcb
 Run #52 50873488035 and Run #53 50873696019 both failed rapidly. Each has one failed job but steps=null, logs_url=null, no artifact. Cause unknown. No further blind retry.
 
 Local Run #50 DOT callgraph inspection: cmp0.c(Lnod1,String,Continuation) calls step constructors including bin0, cin0, eqk0, neu0, ohn0, unv, tj50; this suggests a polymorphic onboarding next-step router/factory, but no cmp0 source is available to prove exact handling. xhc1/whc1 appear only as DTO construction/equality/hash nodes in the graph; no direct field consumer appears. uhc1 serializer descriptor names remain missing. Therefore wire keys, token field semantics, persistence, refresh and revoke remain unproven. No provider implementation/live auth/inference.
+
+
+## 2026-12-21T19:05Z — Major new lead: first-party auth repository is present in Run #50 DEX
+
+Run #50 callgraph search uncovered `com.openai.feature.auth.impl.a` and `.b`, plus `WorkspaceTokenExchanger$WorkspaceTokenAccountMismatchException`, `CredentialPersistenceException`, `CredentialsRepositoryImpl$WorkspaceSelectionFailure`, and `AuthSigningKeyUnavailableException`.
+
+Methods `a.w`, `a.x`, and `a.l` have outgoing edges to `TokenRefreshInBackgroundException` and/or `InvalidRefreshTokenException`; this is strong evidence of a dedicated refresh/error path, but endpoint, DTO fields, rotation and storage ordering require method-body decompilation. Methods `a.F`/`a.E` reach `AuthError.SaveCredentialsFailed` and `dyv.b(...)`; `a.z` reaches `CredentialPersistenceException` and `WorkspaceSelectionFailure`, making `dyv` a priority persistence target. `com.openai.feature.auth.impl.b.b(ob8,zp,e5k1,Continuation)` is a workspace-token exchange path and constructs `WorkspaceTokenAccountMismatchException`.
+
+This changes the best next audit target: prioritize auth implementation, credential model/storage and refresh paths over the onboarding `cmp0` router. The earlier `cmp0` observation remains onboarding next-step handling, not proof of token lifecycle. Updated `telefon-kanal` workflow defaults in commit `81325966063431141e165e63c81810f54ff031c8` for a targeted read-only decompilation. Await actual run/artifact; no run or success assumed. No implementation/live auth/inference.
