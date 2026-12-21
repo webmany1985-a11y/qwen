@@ -2255,3 +2255,26 @@ Self-contained checkpoint: `docs/DSH-CHATGPT-CHECKPOINT-2026-12-20-RUN29-AUTH-AU
 - Step27 full subscription UI diagnostic again reports 36 passed / 6 failed, same official OpenAI UI cases listed above. The step remains non-blocking; test fixture active-host hypothesis is still unproven.
 - Host auth-bridge smoke logs `[dsh-app auth] OpenAI channel initialization failed` but the host smoke tests themselves report zero failures. This is expected with no ChatGPT consumer provider module yet; it is not evidence of a working ChatGPT login/generation path.
 - Official APK Run #29 `50673756148` / job `156363491176`: target decompilation and callgraph passed; redaction/validation step9 is IN_PROGRESS. No final artifact yet.
+
+
+## Current continuation checkpoint — 2026-12-21 (supersedes older parallel-run/UI status below)
+
+### Official APK evidence
+- Runs #23, #29 and #30 are terminal and independently verified. Run #30 `50783685320` / job `156716223050` / source `9e16989ab2c0265b7984792e87942ac788022196`; artifact `17430828988`, 8,390,610 bytes, SHA-256 `4009f65ed76610178ca43f8da5f592b28fcd53a43a6013eeadf475910095071d`. Original APK SHA-256 matched; 11 DEX; 43 source hashes matched 43/43; callgraph exit0; redaction self-test 6/6; 101 text files redacted; independent conservative scan found zero JWT/Bearer/token-assignment pattern hits.
+- Run #30 adds: DEVICE_KEY response fields `publicKey`, `challenge`, `deviceSignature`; DPoP header `typ/alg/jwk` and claims `htm/htu/iat/jti/ath`; credits fields `unlimited/balance`; SSE handoff markers `resume_sse_endpoint` and `subscribe_ws_topic`. It also confirms that generic Ktor HttpClient/request-builder classes are not the concrete OpenAI executor.
+- Remaining exact targets: `baz/caz/z9z`, `xme1/yme1`, `zoe1`, `gne1/hne1`, and conversation request/event classes `j5n0`, `kvu`, `pdd0`, `b0x0`, `mwu`, `jwu`, `ciu`. Official APK Run #31 `50787922911` / job `156730572385` is active at targeted decompilation; do not start an overlapping audit.
+
+### DSH CI and exact test scope
+- DSH CI #1607 `50783763673` / job `156716500521` / source `7d4df643e57813098091fecfcbd5a2ca7c5379dd` completed SUCCESS. All 126 patches applied; Kotlin compile, DPoP keystore/proof JVM tests including `ChatGptDeviceKeyProofTest`, Node22/24 regressions, API contract, ARM64 runtime build and runtime upgrade contract passed. APK/release steps skipped; no APK artifact, signing, install or device operation.
+- The 48 passing Node tests are the existing OpenAI subscription/SIWC Responses-adapter suite; it is the legacy `openai-siwc` route and is not the selected Free-account solution. It does not validate the Android consumer endpoint or a separate consumer adapter.
+- Host smoke used a seeded fake grant and exercised `openai-codex` and Anthropic only. The log `OpenAI channel initialization failed` comes from the legacy SIWC initializer in `auth/index.mjs` (`openSiwcStore` → `createSiwcOAuth` → `registerSiwcProvider`), not from a ChatGPT consumer adapter. No live consumer login, grant or inference was performed.
+- Patch 0125's native AndroidKeyStore consumer grant/DPoP bridge and patch 0126's DEVICE_KEY proof primitive compile and their selected tests pass, but the bridge is activated only when `chatgpt-consumer/provider.mjs` exists. That file is still absent. The finished consumer adapter does not exist yet.
+
+### Correction to the six UI diagnostic failures
+The 36/42 subscription UI diagnostic result is not six regressions in the active ChatGPT consumer UI. The six failing tests in `app/test/providers/subscriptions_test.dart` use `_officialProfile.route = 'openai-siwc'` and an `_officialCatalog` containing the same legacy route. They cover the SIWC sign-in sheet, previous-registration dialog, catalog/override behavior and disabled-plan/revocation state. This route is inactive under the current owner-approved decision. This supersedes the older unverified hypothesis that the failures were caused by an asynchronously restored active host; do not implement an active-host pin as a presumed fix for these legacy SIWC tests. The active consumer UI still has no end-to-end implementation test.
+
+### Immediate next work
+1. Finish and independently verify Run #31; map the nested DEVICE_KEY challenge, rate-limit and credits serializers and conversation request/event callsites.
+2. Update the gap matrix from source evidence, separating known field shapes from unknown server acceptance, Free quota semantics, challenge completion and WebSocket/cancel behavior.
+3. Implement `chatgpt-consumer/provider.mjs` as a separate direct `LlmAdapter` plus provider-scoped auth flow using the native secure store bridge; do not reuse SIWC/Codex credentials or routes. Begin with injected fetch/store mocks and contract tests.
+4. Keep real login, live OpenAI requests, device operations, APK package/signing/install and account/settings changes gated. Do not claim completion until real Free entitlement, model list, prompt, streaming, cancellation, continuity, refresh/logout and quota attribution are separately proven.
