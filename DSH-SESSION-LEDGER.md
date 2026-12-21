@@ -6616,3 +6616,13 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - После commit `04731a2ecd26ff00b0164e212e696f4693540f7e` GitHub создал check-run `157079640350`, run `50888882396`, job `fallback`. Состояние: completed/failure через 7 секунд; `steps=null`, `logs_url=null`. Значит JADX fallback не стартовал и его результат отсутствует. Check-run metadata confirms this pre-step failure; root cause остаётся недоступен из-за отсутствия logs/annotations payload в доступном connector.
 - Не делал повторный запуск. Три отдельных workflow пути (Run #55, per-DEX source-export, DTO fallback) уже дали одинаковый pre-step/runner failure pattern. Дальше надо восстановить runner/check annotation details либо использовать иной источник выполнения, а не плодить retries.
 - Response semantics остаются доказанными через `nml1.D`/ `nml1.z`; точные JSON names остаются неизвестными без `mtq0`.
+
+
+## 2026-12-21T20:44:00Z — OAuth token revocation endpoint and request DTO confirmed
+
+- Найдено отдельное revoke API method `p68.h(String token, String clientId)` (argument order from method signature/call into `o68`).
+- `o68.invokeSuspend` constructs Ktor `POST` request to exact URL `https://auth.openai.com/oauth/revoke`.
+- Body class `aic1` is serialized by `yhc1`; descriptor has exactly two required String fields, in order: `clientId`, `token`. No guessed `token_type_hint`, no refresh_token field name: request key is literally `token`.
+- Revoke request builder uses standard headers `wrr.h`, `wrr.a`, `wrr.i`, `wrr.d`; no explicit DPoP header is added in this request builder. Do not infer that it is a DPoP-signed call. The general request middleware may still add other configured headers.
+- `nf8.l`/ `ci8.e` deferred revocation queue remains the logout lifecycle. `p68.h` is the concrete revoke transport method; direct DI callback binding from the queue into this method is not yet fully reconstructed, so retain that distinction in implementation notes.
+- Response DTO `otq0` semantic mapping remains as documented; exact response JSON property names are still blocked on generated serializer `mtq0`.
