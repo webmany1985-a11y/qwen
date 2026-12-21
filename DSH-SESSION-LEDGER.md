@@ -6316,3 +6316,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Exported onboarding repository class a shows first-party authorize/next state-machine orchestration, but not a proven full token-response schema. Auto JADX failed for three large classes and fallback source was generated; overall artifact redaction/upload succeeded.
 - Run #47 50855427550 is in progress targeting nhc1/xhc1/mhc1/thc1 and associated step models. Detailed technical update is in providers/chatgpt/PROGRESS.md; active task checkpoint updated.
 - No live auth/token exchange, challenge solving, device action, APK install or inference occurred. Provider registration remains blocked pending payload/refresh evidence.
+
+
+## 2026-12-21T20:18+03:00 — Run #47 Bash target-list failure and Run #48 retry
+
+- Run #47 (telefon-kanal 50855427550, commit e71d944d8c5cf872213003f91aaf5fd2945f5608) failed at the target step before decompilation because the Bash array contained speculative nested-class names with invalid syntax. The callgraph step was skipped; uploaded artifact 17460393140 is 394 bytes and contains no evidence. GitHub overall job conclusion SUCCESS is misleading here; the target step conclusion is FAILURE.
+- Corrected workflow target list in commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118 to use only observed top-level class names. Run #48 (50855725842) was QUEUED at checkpoint. No token DTO or refresh conclusions from Run #47.
+- Run #46 remains the last successful evidence: exact discriminator mapping token_exchange -> nhc1 and token_response -> xhc1; payload types mhc1/thc1 remain to be decoded. Detailed record is in providers/chatgpt/PROGRESS.md.
