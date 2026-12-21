@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
-// Evidence-bounded transport primitives for the ChatGPT consumer adapter.
-// This module deliberately does not implement login, challenge solving, or
-// conversation generation until their remaining request contracts are proven.
+// Android ChatGPT consumer HTTP routes verified from the public Valdi bundle.
+// Integrity challenges are surfaced, never solved or bypassed here.
 
 export const CHATGPT_CONSUMER_ORIGIN = 'https://android.chat.openai.com'
+const MODEL_PATH = '/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true'
+const REQUIREMENTS_PATH = '/backend-api/sentinel/chat-requirements'
 const USAGE_PATH = '/backend-api/wham/usage'
 
 function fail(message, code, details = {}) {
@@ -54,12 +55,35 @@ function responseError(response) {
   )
 }
 
-export function createChatGptConsumerTransport({
-  fetchImpl = globalThis.fetch,
-  store,
-  clock = () => Date.now(),
-  createId = () => globalThis.crypto.randomUUID(),
-} = {}) {
+function normalizeModels(payload) {
+  if (!record(payload) || !Array.isArray(payload.models)) {
+    throw fail('The ChatGPT consumer model catalog has an unsupported shape.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+  }
+  const seen = new Set()
+  const models = []
+  for (const model of payload.models) {
+    if (!record(model) || typeof model.slug !== 'string' ||
+        !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(model.slug) ||
+        seen.has(model.slug)) continue
+    seen.add(model.slug)
+    models.push(model)
+  }
+  if (!models.length) {
+    throw fail('The ChatGPT consumer model catalog contains no usable models.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+  }
+  const defaultModelSlug = typeof payload.default_model_slug === 'string'
+    ? payload.default_model_slug : undefined
+  if (defaultModelSlug && !seen.has(defaultModelSlug)) {
+    throw fail('The ChatGPT consumer default model is not in the active account catalog.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+  }
+  return { models, ...(defaultModelSlug ? { defaultModelSlug } : {}) }
+}
+
+function hasFirstPartyChallenge(payload) {
+  return payload.turnstile != null || payload.proofofwork != null || payload.so != null
+}
+
+export function createChatGptConsumerTransport({ fetchImpl = globalThis.fetch } = {}) {
   if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function')
 
   async function requestJson(path, { grant: rawGrant, method = 'GET', body, signal, headers: extraHeaders = {} } = {}) {
@@ -72,6 +96,7 @@ export function createChatGptConsumerTransport({
     const headers = {
       Accept: 'application/json',
       Authorization: 'Bearer ' + grant.accessToken,
+      'ChatGPT-Account-Id': grant.accountId,
       ...extraHeaders,
     }
     const init = {
@@ -87,32 +112,18 @@ export function createChatGptConsumerTransport({
       init.body = JSON.stringify(body)
     }
 
-    // The APK uses DPoP only for DPoP-bound grants. Exact endpoint-specific
-    // ath policy is still unproven, so this builder intentionally omits ath.
-    if (typeof grant.tokenType === 'string' && grant.tokenType.toLowerCase() === 'dpop') {
-      const accountId = grant.userId ?? grant.accountId
-      if (!store?.dpop || typeof store.dpop.createProof !== 'function') {
-        throw fail('The DPoP signing key is unavailable.', 'CHATGPT_CONSUMER_DPOP_UNAVAILABLE')
-      }
-      const proof = await store.dpop.createProof({
-        accountId,
-        htm: verb,
-        htu: url.origin + url.pathname,
-        iat: Math.floor(clock() / 1000),
-        jti: createId(),
-      })
-      if (typeof proof !== 'string' || !proof) {
-        throw fail('The DPoP signer returned an invalid proof.', 'CHATGPT_CONSUMER_DPOP_UNAVAILABLE')
-      }
-      headers.DPoP = proof
-    }
-
     let response
     try {
       response = await fetchImpl(url.href, init)
     } catch (error) {
       if (signal?.aborted) throw signal.reason ?? error
       throw fail('The ChatGPT consumer service could not be reached.', 'CHATGPT_CONSUMER_TRANSPORT')
+    }
+    if (response?.headers?.get?.('cf-mitigated')?.toLowerCase() === 'challenge') {
+      throw fail(
+        'ChatGPT requires an interactive first-party integrity challenge; DSH will not bypass it.',
+        'CHATGPT_CONSUMER_CHALLENGE_REQUIRED',
+      )
     }
     if (!response?.ok) throw responseError(response)
     try {
@@ -123,9 +134,38 @@ export function createChatGptConsumerTransport({
   }
 
   return Object.freeze({
-    // The Android consumer usage route and OAI-App-Brand header are source-
-    // confirmed. Return the raw DTO: nested window semantics and Free limits
-    // are not yet exported, so callers must not infer them here.
+    async listModels(grant, { signal } = {}) {
+      return normalizeModels(await requestJson(MODEL_PATH, { grant, signal }))
+    },
+
+    async getConversation(grant, conversationId, { signal } = {}) {
+      if (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 256) {
+        throw fail('Invalid ChatGPT conversation identifier.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+      }
+      const payload = await requestJson('/backend-api/conversation/' + encodeURIComponent(conversationId), {
+        grant, signal,
+      })
+      if (!record(payload) || typeof payload.current_node !== 'string' || !payload.current_node) {
+        throw fail('The ChatGPT conversation response has no current node.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+      }
+      return { currentNode: payload.current_node }
+    },
+
+    async checkRequirements(grant, { signal } = {}) {
+      const payload = await requestJson(REQUIREMENTS_PATH, { grant, method: 'POST', body: {}, signal })
+      if (!record(payload) || typeof payload.token !== 'string' || !payload.token) {
+        throw fail('The ChatGPT requirements response has no usable token.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+      }
+      if (hasFirstPartyChallenge(payload)) {
+        throw fail(
+          'ChatGPT requires a first-party integrity challenge that DSH cannot complete.',
+          'CHATGPT_CONSUMER_CHALLENGE_REQUIRED',
+          { challengeKinds: ['turnstile', 'proofofwork', 'so'].filter((key) => payload[key] != null) },
+        )
+      }
+      return { token: payload.token }
+    },
+
     async getUsage(grant, { signal } = {}) {
       const payload = await requestJson(USAGE_PATH, {
         grant,
