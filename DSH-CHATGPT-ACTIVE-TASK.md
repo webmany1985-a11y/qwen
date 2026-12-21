@@ -2287,3 +2287,14 @@ The 36/42 subscription UI diagnostic result is not six regressions in the active
 - Added mock-only transport/SSE tests and expanded the consumer Node workflow. Run `50812546174` / job `156814078074`, source `f72f4d94b3ec500029804f4d9622b68718560201`, terminal SUCCESS: 23/23 tests passed, 0 failed.
 - Full scope and test history: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
 - These are qwen research-branch modules only. `provider.mjs`, first-party login/refresh, generation request construction, Conduit/Sentinel header pipeline, message-event decoding and production auth lifecycle remain unimplemented. No live OpenAI request, APK, device or account operation.
+
+
+## 2026-12-21 correction — verified consumer usage transport / patch 0127
+
+- The first transport draft's `/backend-api/models`, `/backend-api/sentinel/chat-requirements`, generic `ChatGPT-Account-Id` header and conversation lookup were unverified and have been removed. Do not rely on the earlier draft/report text describing them.
+- Current transport exposes only the source-confirmed Android consumer usage route `GET https://android.chat.openai.com/backend-api/wham/usage` with `OAI-App-Brand: chatgpt`; it returns raw DTO data and does not infer Free limits or reset semantics. The confirmed nested window serializer is insufficient to map full `soe1` entitlement semantics.
+- SSE framing remains bounded and tested but is not a message-delta decoder or WebSocket implementation.
+- Consumer mock CI Run #11 `50813438464`, job `156817202570`: SUCCESS, 17 passed, 0 failed.
+- Ordered patch 0127 adds the confirmed usage transport/test; the apply workflow now expects 127 patches. Main workflow Run #1609 `50813581450` was started with `[runtime-only]` for patch/runtime validation, without APK packaging/install intent.
+- Still no `provider.mjs`, first-party auth coordinator, proven token exchange/refresh sequence, complete conversation body/Conduit/Sentinel pipeline, delta decoder or remote cancellation. No live OpenAI requests or device/account changes.
+- Full corrected checkpoint: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
