@@ -6634,3 +6634,11 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - `nf8.l(osk0)` walks `ci8.r()` pending sessions, gets per-session revocation payloads through `ci8.e(sessionId)`, invokes the supplied `Function3` callback per payload, and advances completed work via `ci8.f(sessionId)`. Failures are logged as `Failed to persist refresh token revocation`.
 - The callback is a parameter to `nf8.l`; the decompiled body does not establish a direct `this.b.h(...)` call. `p68` is injected into the coordinator, but the exact callback/method-reference binding remains unproven. Do not overstate the edge or hardwire a guessed callback in DSH.
 - No production code or live auth behavior changed. `mtq0` is still missing, so refresh response JSON descriptor names remain unresolved. Full evidence: `docs/session-log/2026-12-21-revoke-callback-boundary.md`.
+
+
+## 2026-12-21 — Consumer transport contract mismatch found
+
+- Audited committed `transport.mjs` and its tests against the implementation design. Model discovery currently calls `/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true`, but the source-audit checkpoint says no model-catalog endpoint was confirmed and explicitly says not to invent `/backend-api/models`; current evidence does not justify calling it verified.
+- Conversation startup calls `POST /backend-api/sentinel/chat-requirements`. The design explicitly labels `/backend-api/sentinel/chat-requirements` internal-only and says not to use it. Challenge detection does not make that route acceptable.
+- Current tests positively assert both questionable paths, so this is a real implementation/test contract mismatch. Before provider wiring, prepare corrective patch 0132: fail closed with `CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED`, assert zero network calls for model discovery/conversation startup, and retain only independently verified routes. Full record: `docs/session-log/2026-12-21-consumer-transport-contract-mismatch.md`.
+- No production files or tests were changed in this audit pass; no live requests or device actions were performed.
