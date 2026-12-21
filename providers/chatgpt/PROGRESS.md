@@ -3282,3 +3282,14 @@ Run #1640's only fatal step was a smoke-test assumption, not an observed Consume
 Updated active patch `0096-claude-browser-callback-login.patch`: validate the advertised callback URI's HTTP/localhost/path/valid-port, probe and verify release of the actual advertised port; keep Codex's fixed 1455-port assertion. This retains a real callback-listener check and does not mask a broken redirect.
 
 Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-followup.md`. Generic `OpenAI channel initialization failed` remains a separate unresolved host-runtime diagnostic and appeared in the passing Run #1639 too. Consumer production host registration/auth coordinator remain unimplemented. Tests-only rerun is pending.
+
+
+### Run #1642 follow-up — malformed patch 0096 repaired (2026-12-22)
+
+- Audited active branch HEAD before changes: `14db38c4421fa3e313e38a0da868d5afd595727c` on `dsh-go-russian-integration`; repository remains `webmany1985-a11y/qwen`.
+- Run #1642 (`50909324191`) failed before compilation or tests. Job `157149648111`, step 5, reported: `error: corrupt patch .../0096-claude-browser-callback-login.patch:220`.
+- Parsed every unified-diff hunk in patch 0096. Its final smoke-test hunk declared `@@ -121,25 +121,21 @@ try {` but actually contained 21 old-side and 36 new-side lines. Corrected only the hunk counts to `@@ -121,21 +121,36 @@ try {`.
+- Change committed directly to this branch as `24c4c4fd5b76a169602e1d6b224215189c8e8bd8` (`fix(ci): correct Claude callback smoke patch hunk counts`). File update succeeded; read-back and CI rerun still pending at checkpoint creation.
+- Separate audit observation: patches 0132 and 0133 are inverse full-file transport changes (same 35,690-character size, opposite directions). 0132 removes unverified model/requirements routes; 0133 restores the previous public-Valdi route implementation. Do not assume both are simultaneously safe or treat their filenames as proof. Resolve the active patch ordering and intended fail-closed contract before modifying either.
+- Latest confirmed failure is patch parsing only; no evidence from Run #1642 about Kotlin, Node, runtime, APK, or real-host smoke because those steps were skipped.
+- Next: read back 0096 and this entry, verify branch HEAD, inspect active patch manifest/order and 0132/0133 regression tests, then rerun the validation workflow. Production ChatGPT provider registration/auth coordinator and real Consumer generation remain unimplemented; no APK is produced by this tests-only correction.
