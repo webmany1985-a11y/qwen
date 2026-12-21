@@ -6738,3 +6738,9 @@ Followed the PKCE config provider `z68.invoke()` to `t9h`:
 - DSH must use truthful DSH identity and cannot impersonate the official package or copy its package-specific callback/User-Agent. Whether the official OpenAI OAuth client accepts a DSH-owned package callback is still unverified and is a hard blocker before implementing or testing login.
 
 Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
+
+### Corrective Run #1639 — Kotlin source compilation passed
+
+- In Run `50902183294` / job `157125193481`, step 18 “Compile Android Kotlin sources (no APK packaging)” completed with **success** after the full 133-patch chain was applied.
+- Step 19 “Run ChatGPT DPoP keystore self-check and proof builder unit tests” is now active. Node 22/24 Consumer transport tests, ARM64 runtime build and DSH AuthBridge smoke remain pending.
+- Scope remains runtime-only; APK packaging/signing/release/install are not part of this run.
