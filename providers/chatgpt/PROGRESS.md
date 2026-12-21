@@ -2770,3 +2770,15 @@ Run #48 (telefon-kanal 50855725842, workflow commit 8ec0a2b3a22876042efe1ba85086
 ## Run #49 live checkpoint — 2026-12-21
 
 Run #49 in `webmany1985-a11y/telefon-kanal` (50866053478; workflow commit `98d60305097cc237d0a195d3e6441cf918a43f63`) is IN_PROGRESS. Original base APK assembly and SHA-256/11-DEX validation passed; package/signing metadata extraction passed; Java 17 setup and pinned JADX 1.5.7 checksum/version verification passed. The corrected targeted decompilation step is now running against the ten observed top-level targets. DEX callgraph, redaction and artifact upload are pending. Job logs are not yet downloadable from GitHub (BlobNotFound response); this is a log-fetch limitation, not a run failure. No new application findings are claimed until the artifact is downloaded, digest-verified and inspected.
+
+
+## 2026-12-21 — Run #49 successful: token-step DTO structure recovered; serializer field audit continues
+
+- Run #49 in `webmany1985-a11y/telefon-kanal` (50866053478; workflow commit `98d60305097cc237d0a195d3e6441cf918a43f63`) completed SUCCESS. Artifact `17465698730`, 8,325,560 bytes; independently verified SHA-256 `196598ce23034610b6c255af1fcfa386db98a680b400f7f07dad417c79d1d142`; ZIP integrity test passed.
+- Targeted decompilation succeeded for all ten requested classes. Auto JADX succeeded for nhc1, xhc1, mhc1, thc1, ug8, rg8, wg8; mg8, gcp0 and onboarding repository a required fallback, which succeeded. DEX callgraph generation, redaction validation and artifact upload all passed.
+- Confirmed polymorphic step mapping: `token_exchange` -> `nhc1`; `token_response` -> `xhc1`. Both extend `ug8` and carry shared optional `mg8` validation metadata.
+- Structural DTO facts only (wire names not yet established): `nhc1` wraps `mhc1`, whose only observed property is one required String; `xhc1` wraps `thc1`, whose only observed property is one required `whc1` object. `mg8` has four optional fields typed Boolean, Map, List, List. Do NOT infer that the String is an authorization code or that `whc1` contains access/refresh tokens until serializers and payload classes are inspected.
+- `wg8` confirms explicit polymorphic first-party authorize/next step variants. `gcp0` consumes successful `ro8` responses, reads required polymorphic `ug8` next-step state and optional `qo8` JSON, decodes the latter as `eaz`, then returns `tn8`. This is the DEVICE_KEY additional-data path, not proof of token persistence or refresh.
+- Onboarding repository source confirms state-machine orchestration through the first-party authorize/next endpoint and UI/login-state transitions. No credential lifecycle was established.
+- Run #50 (`50867776553`) was queued by evidence-workflow commit `f49da5fca0dda6568864d41877e15befc4fc57fa`. It expands targets to `whc1`, serializer companions/descriptors, `ro8/qo8`, `tn8`, and `xep0`. Inspect artifact before assigning wire-field meaning.
+- No `provider.mjs`, consumer auth coordinator, refresh manager, secure persistence, revoke/logout or provider registration has been implemented. No live login, token exchange, challenge action, APK installation or inference occurred.
