@@ -2576,3 +2576,13 @@ A deeper incoming/outgoing callgraph check materially changes the previous inter
 - The actual credential persistence graph remains `SharedPreferences -> bg8 -> Map -> di8 -> yt91 -> ob8`, with `kh8` coordinating updates and `dyv` delegating. The encryption status of those credential records remains unestablished; inspect the serializer and storage implementation directly instead of inferring a relationship from unrelated crypto code.
 
 This corrects the prior note that treated i8k0 as a possible credential-encryption path. No provider/auth implementation or APK build was performed. The qwen branch HEAD at time of this correction was `eab904aabcf165eed3eef32b4b2a6c411c03df0d`.
+
+
+## 2026-12-21T21:xxZ — Run #50 serializer/storage callgraph follow-up
+
+- Rechecked live branch refs: qwen `dsh-go-russian-integration` HEAD is `6251485c96c6a73f7d2f94423831700a87392f02`; telefon-kanal `main` HEAD is `81325966063431141e165e63c81810f54ff031c8`.
+- Rechecked Run #54 (`50875755402`): failed; latest job payload still has `steps=null` and `logs_url=null`; artifact list is empty. Cause remains unknown. No retry.
+- Reopened the locally verified Run #50 DOT graph and identified the exact serializer methods for the credential record: `mb8.serialize/deserialize/childSerializers/getDescriptor` are the serializer for `ob8`; `mb8.deserialize` constructs the 13-argument ob8 constructor variant. `pt91.serialize/deserialize/getDescriptor` is the serializer for `rt91`; `pt91.deserialize` constructs `rt91(int,String,wgf0,String,Set)`. Serializer descriptor element names are not represented in this DOT graph, so no wire keys can be recovered from it.
+- The callgraph further confirms `bg8.d()` reads through `bg8.g()` (Android SharedPreferences), and `di8.i(bg8,String)` reads a stored entry and constructs the 20-member `yt91`; `ci8.s/v` and `kh8.h` consume that decoder. `ci8.z(String,Map)` calls `di8.j(String,Map)`, `di8.a/f/g/o` to construct/update stored records. This narrows the concrete mapping methods but does not expose their string keys or prove at-rest encryption.
+- Workflow inspection confirms the targeted audit workflow is a separate read-only JADX workflow with push trigger on workflow/script/APK-part changes and manual `target_classes` input. The assets workflow is unrelated and must not be mistaken for a class-decompilation run.
+- No source implementation, provider registration, auth coordinator, live login, device/account mutation, inference, or APK build was performed. Next step: recover actual method bodies/serializer descriptors for `mb8`, `pt91`, `di8`, `bg8`, `ci8`, `kh8`, and the refresh repository without repeating the opaque failed run blindly.
