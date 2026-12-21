@@ -2466,3 +2466,9 @@ APK evidence Run #50 (`50867776553`) remains IN_PROGRESS: targeted 23-class deco
 ## 2026-12-21T18:41Z — Run #50 poll update
 
 - Run #50 latest poll: step 7 (23-class targeted decompilation) completed successfully. Step 8 (DEX callgraph generation) is in progress; steps 9–10 and artifact upload are pending. No artifact is available yet. Do not start a duplicate run. When uploaded, independently verify archive SHA-256 and ZIP integrity before inspecting the whc1/token-response serializer evidence.
+
+## Run #50 result — next evidence gate
+
+Run #50 succeeded and its artifact was independently hash- and ZIP-verified. Token-exchange DTO serializer confirms outer fields type, payload, optional errors, with payload field code. Token-response DTO serializer confirms the same outer envelope and payload field tokenResponse. That object is whc1, with two required Strings and five optional values (String/Integer/String/String/Long). The critical whc1 serializer companion uhc1 was not targeted, so JSON wire names and credential meanings remain unknown. No access/refresh/expiry mapping is approved yet.
+
+Next: targeted APK audit for uhc1, all constructors/consumers of whc1, and refresh/revoke request/response models. Then document exact token lifecycle. Only after that implement auth coordinator and host registration wrapper with tests. No live login, challenge action, device/account mutation or inference.
