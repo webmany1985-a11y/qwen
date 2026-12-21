@@ -200,7 +200,7 @@ index 871bcd4..f04824f 100644
 +    } catch {
 +      check(false, `redirect_uri ${redirect}`)
 +    }
-+    // Claude prefers 53692 but pi-ai may bind a different free port. Validate
++    // Claude prefers 53692 but pi-ai may bind a different free port. Validate the active callback.
 +    // the actual port advertised in redirect_uri, not the preferred port.
 +    if (provider !== 'anthropic') check(callbackPort === port, `redirect_uri port ${callbackPort}, expected ${port}`)
 +    if (Number.isInteger(callbackPort) && callbackPort > 0 && callbackPort <= 65535) {
