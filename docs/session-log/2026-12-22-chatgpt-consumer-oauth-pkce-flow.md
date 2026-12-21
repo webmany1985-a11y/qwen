@@ -44,3 +44,16 @@ The previous statement that no first-party initial-login flow had been recovered
 5. Keep refresh and revoke separate: refresh is POST `/oauth/token` with DTO `zvz0` and default `refresh_token`; revoke is POST `/oauth/revoke` with DTO `aic1` (`clientId`, `token`). Their generated serializers and lifecycle wiring are separate contracts.
 
 No source implementation, live login, live HTTP request, challenge interaction, account/device mutation, or APK packaging was performed during this audit.
+
+## Addendum — OAuth client ID and redirect URI configuration resolved
+
+A second pass followed the `ib8` dependency to its generated provider `z68.invoke()` and configuration object `t9h`:
+
+- OAuth client ID (`t9h.e` → `ib8.a`): `app_xwBKzt04752TTSfXnki17hmB`.
+- Authorization endpoint (`ib8.d.h`, where `ib8.d = ib8.i)): `https://auth.openai.com/api/accounts/authorize`.
+- Redirect URI construction is exact: `{application.packageName}://auth.openai.com/android/{application.packageName}/callback`. For the audited public package `com.openai.chatgpt`, that is `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`.
+- This is a package-derived redirect. DSH must not impersonate `com.openai.chatgpt` or copy its package-specific callback. Its own package-derived URI would be different, and acceptance of that URI by this OAuth client/server has not been verified. Treat redirect registration/acceptance as a hard blocker until independently confirmed.
+- The static source also has a separate Google OAuth client ID in `t9h.f`; it is not the OpenAI OAuth client ID and must not be substituted.
+- The official app's configured User-Agent is version/package-specific. DSH must use truthful DSH identity and must not copy the official package/version User-Agent.
+
+This resolves the previously unknown official client ID and callback construction, but it does not prove that the official OAuth client accepts a third-party DSH redirect URI.
