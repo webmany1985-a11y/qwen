@@ -216,7 +216,7 @@ export async function openChatGptConsumerStore() {
           try {
             const jwk = JSON.parse(bytes.toString('utf8'))
             if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' ||
-                !/^[A-Za-z0-9_-]{43}$/.test(jwk?.x ?? '') || !/^[A-Za-z0-9_-]{43}$/.test(jwk?.y ?? '')) throw storeError()
+                !isCanonicalBase64Url(jwk?.x, 32) || !isCanonicalBase64Url(jwk?.y, 32)) throw storeError()
             return jwk
           } catch {
             throw storeError()
