@@ -121,9 +121,11 @@ test('does not forward upstream error text or accept a foreign origin', async ()
     return true
   })
 
-  const transport = createChatGptConsumerTransport({ fetchImpl: async () => jsonResponse({}) })
-  await assert.rejects(
-    transport.getConversation(grant, 'https://evil.example/x'),
-    (error) => error.code === 'CHATGPT_CONSUMER_INVALID_REQUEST',
-  )
+  let requested
+  const transport = createChatGptConsumerTransport({
+    fetchImpl: async (url) => { requested = url; return jsonResponse({ current_node: 'safe-node' }) },
+  })
+  await transport.getConversation(grant, 'https://evil.example/x')
+  assert.equal(new URL(requested).origin, CHATGPT_CONSUMER_ORIGIN)
+  assert.equal(new URL(requested).pathname, '/backend-api/conversation/https%3A%2F%2Fevil.example%2Fx')
 })
