@@ -2278,3 +2278,12 @@ The 36/42 subscription UI diagnostic result is not six regressions in the active
 2. Update the gap matrix from source evidence, separating known field shapes from unknown server acceptance, Free quota semantics, challenge completion and WebSocket/cancel behavior.
 3. Implement `chatgpt-consumer/provider.mjs` as a separate direct `LlmAdapter` plus provider-scoped auth flow using the native secure store bridge; do not reuse SIWC/Codex credentials or routes. Begin with injected fetch/store mocks and contract tests.
 4. Keep real login, live OpenAI requests, device operations, APK package/signing/install and account/settings changes gated. Do not claim completion until real Free entitlement, model list, prompt, streaming, cancellation, continuity, refresh/logout and quota attribution are separately proven.
+
+
+## 2026-12-21 — consumer transport foundation (mock-only)
+
+- Added `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/transport.mjs` with the verified Android model catalog route, account headers, conditional DPoP proof, conversation `current_node` lookup, and a fail-closed requirements/challenge gate. No login, generation or live request is performed by this module.
+- Added `sse.mjs` as a bounded SSE frame reader with chunk handling and AbortSignal support. It does not decode message deltas or claim WebSocket/remote-cancel support.
+- Added mock-only transport/SSE tests and expanded the consumer Node workflow. Run `50812546174` / job `156814078074`, source `f72f4d94b3ec500029804f4d9622b68718560201`, terminal SUCCESS: 23/23 tests passed, 0 failed.
+- Full scope and test history: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
+- These are qwen research-branch modules only. `provider.mjs`, first-party login/refresh, generation request construction, Conduit/Sentinel header pipeline, message-event decoding and production auth lifecycle remain unimplemented. No live OpenAI request, APK, device or account operation.
