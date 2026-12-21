@@ -21,7 +21,7 @@ The goal remains a genuine ChatGPT consumer account and its actual entitlement/q
 - Strict usage-window DTO decoder: nullable `usedPercent`, required `limitWindowSeconds` and `resetAfterSeconds`; no plan/Free-limit inference.
 - Consumer mock CI Run #33 `50825448362`: **50 passed, 0 failed**.
 
-**Ordered patch chain:** 130 patches (`0125`–`0130` include consumer store, public transport, usage windows and conversation streaming). Main runtime-only pipeline Runs #1616 (128 patches), #1618 (129) and #1620 (129) completed SUCCESS. Run #1627 applied the 130-patch chain and passed patch/resource validation, but Android Kotlin compilation stopped on Maven Central HTTP 429; this is a dependency-download failure, not a Kotlin diagnostic. Retry runtime-only compile after rate limiting clears. No APK packaging.
+**Ordered patch chain:** 131 patches (`0125`–`0131` include consumer store, public transport, usage windows, text conversation streaming and direct LlmAdapter core). Main runtime-only Run #1628 applied all 130 patches and completed SUCCESS: Kotlin compilation, native DPoP tests, OAuth regression tests, UI/contract suites, integrated source upload and ARM64 runtime. Run #1632 is validating the 131-patch chain including the new adapter core. No APK packaging.
 
 **APK research:** Run #38 `50815672049` succeeded (artifact `17445772105`, SHA-256 `61aa2d0e16fdf0b835ab97d2d01d4f5ab3696e0450ee247d06f6a21b7c680f60`). It reconfirmed DEVICE_KEY/DPoP DTO shapes and the usage root. Run #40 `50821633606` is targeting the exact onboarding repository `com.openai.feature.onboarding.impl.next.repository.a` plus AuthStep state/data dependencies identified from the Run #38 call graph.
 
