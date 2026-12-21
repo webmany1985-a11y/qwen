@@ -2389,3 +2389,20 @@ The 36/42 subscription UI diagnostic result is not six regressions in the active
 - The observed ChatGPT conversation endpoint has no native system-role slot in the public Valdi request builder; the adapter includes the leading DSH system prompt as an explicit text prefix on the first user turn and verifies it has not changed on later turns.
 - `attributionHeaders()` is injected into the transport and invoked for every HTTP request, including resume requests. Mock CI Run #33 `50825448362`, job `156858701902`: **50 passed, 0 failed**.
 - Patch 0131 adds the adapter core and its tests; the ordered chain now has 131 patches. Runtime-only Run #1632 `50825707620` is validating patch application and Android/Kotlin/runtime integration. No `provider.mjs` registration, first-party login, token exchange or live account request is claimed yet.
+
+
+## Superseding checkpoint — 2026-12-21T15:27Z — Run #44 inspected, Run #45 queued
+
+This checkpoint supersedes the older Run #40 / Run #31 status text above where it conflicts. Canonical route and product decisions remain those in `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` and `docs/DSH-UNIFIED-MULTI-MODEL-DECISION-2026-12-16.md`.
+
+- Current qwen branch: `dsh-go-russian-integration`. The latest append-only technical record is `providers/chatgpt/PROGRESS.md`; the matching session record is at the end of `DSH-SESSION-LEDGER.md`.
+- Runtime-only Run #1634 `50828636493` passed on source SHA `7a1b89f863112ae05bc0289a0488e11a521e884e`; all 131 patches and runtime/Kotlin/DPoP/OAuth/UI/provider/ARM64/host-smoke gates passed. It is not APK packaging, Consumer login, token exchange or live inference.
+- Consumer mock Runs #35 `50828557817`, #36 `50828618404`, #37 `50828626345` passed. Run #37 tests the Consumer adapter core/transport mocks only; it does not prove first-party authentication or server acceptance.
+- APK Run #44 `telefon-kanal` `50831207509` is SUCCESS; artifact `17451007831`, digest `f7a006ca08f3623255c64abfc3bd49df249612cda1b4e36ee9d80b0fa4803775`, downloaded and independently verified. It confirms OTP serializers (`code`, `intent`, optional `usernameKind`), profile DTO serializer (`loginHint`, `providerConnection` plus optional fields), and serialized auth-step values. It also corrects the interpretation of `oy2`: it is the lookup-key/DPoP signing helper, not the transition response.
+- Successful token-response/refresh schemas and the complete server-accepted transition graph remain unknown. `gcp0` is the `/api/first_party_authorize/next` client; the inspected parser path is an error DTO, not proof of a success token DTO. No Consumer auth coordinator/provider registration exists.
+- APK Run #45 `telefon-kanal` `50833714186`, source `872bc93c7fad0edb221aa9f789d1ec29be8f854d`, was QUEUED at launch. It targets `tn8`, `ug8`, `mg8`, `eaz`, `daz`, `gaz`, `axk0`, `ro8`, `qo8`, `dng`, `xep0`, `hvm1` to close transition-state, DEVICE_KEY challenge/proof, HTTP response and network-executor gaps. Inspect its artifact before implementing auth.
+- No live authorization/token exchange/inference, challenge bypass, device action, APK packaging/install, app identity substitution, or phone/account/settings change has occurred.
+
+### Immediate next step
+
+Poll APK Run #45 to terminal completion. Verify artifact digest, original APK hash, 11 DEX, source outputs, per-class exit/fallback status, callgraph and redaction. Then update the gap matrix and decide whether remaining auth/token DTO gaps are closed or concrete blockers. Do not start provider activation before that evidence gate.
