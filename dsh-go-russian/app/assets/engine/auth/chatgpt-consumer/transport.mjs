@@ -92,14 +92,22 @@ function hasFirstPartyChallenge(payload) {
     .some((challenge) => record(challenge) && challenge.required === true)
 }
 
-export function createChatGptConsumerTransport({ fetchImpl = globalThis.fetch, createId = () => globalThis.crypto.randomUUID() } = {}) {
+export function createChatGptConsumerTransport({
+  fetchImpl = globalThis.fetch,
+  createId = () => globalThis.crypto.randomUUID(),
+  attributionHeaders = () => ({}),
+} = {}) {
   if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function')
   if (typeof createId !== 'function') throw new TypeError('createId must be a function')
+  if (typeof attributionHeaders !== 'function') throw new TypeError('attributionHeaders must be a function')
   const modelCatalogByAccount = new Map()
 
   function requestHeaders(grant, extraHeaders = {}) {
+    const attribution = attributionHeaders()
+    if (!record(attribution)) throw fail('The DSH attribution header provider returned an invalid value.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
     return {
       Accept: 'application/json',
+      ...attribution,
       Authorization: 'Bearer ' + grant.accessToken,
       'ChatGPT-Account-Id': grant.accountId,
       ...extraHeaders,
