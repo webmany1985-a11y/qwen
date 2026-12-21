@@ -2532,3 +2532,10 @@ ob8 is the first-party credential model. Its constructor/update factory carries 
 The auth repository routes a.i(yxv) to credential lookup, a.F/a.E to credential save, a.w to background refresh handling, a.x/a.l to invalid-refresh-token paths, and a.o/b.b to workspace exchange. a.G(ob8) constructs zp, which is passed to the workspace exchanger. The workspace mismatch exception is explicit evidence of account consistency checking.
 
 Next required evidence: decompile kh8, ci8, di8, bg8, yt91, ob8, dyv, wgf0, zp and relevant serializers; identify actual token fields, refresh endpoint/request/response, rotation ordering, and logout/revoke path. Keep implementation blocked until those contracts are established. No live auth/inference/provider code.
+
+
+## 2026-12-21T19:24Z — Local credential persistence backend established
+
+The Run #50 callgraph traces the local store to bg8: it receives Android Context, obtains SharedPreferences through bg8.g(), and exposes the stored Map through bg8.d(). di8.i(bg8,String) decodes an entry into yt91; yt91.b() reconstructs the ob8 credential model. di8.j(String,Map) constructs yt91 from map data. ci8 is the repository layer that reads/writes these records; ci8.J/v reach bg8/di8 update operations and SaveCredentialsFailed, while ci8.H/s reconstruct records. ci8.v also invokes nh8 validation. The com.openai.auth.b.b(ob8) -> pb8 conversion is a separate projection and is not established as the persisted credential format.
+
+Known: SharedPreferences-backed local persistence and a Map -> yt91 -> ob8 decoding chain. Unknown: exact serialized field names, whether sensitive values are encrypted before preference storage, token refresh payload/rotation, and revoke/logout lifecycle. A graph edge to gax.f(String):KeyPair alone is not enough to claim encryption. Keep provider implementation blocked pending method-body and serializer evidence.
