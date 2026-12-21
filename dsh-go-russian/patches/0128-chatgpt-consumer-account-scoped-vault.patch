@@ -1,7 +1,7 @@
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ChatGptConsumerStoreBridge.kt
-@@ -1,348 +1,392 @@
+@@ -1,423 +1,423 @@
 -package io.github.ccch1mneyyy.dsh_app.runtime
 -
 -import android.content.Context
@@ -19,6 +19,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -import java.io.FileNotFoundException
 -import java.io.IOException
 -import java.security.KeyStore
+-import java.security.MessageDigest
 -import java.security.SecureRandom
 -import java.util.UUID
 -import javax.crypto.Cipher
@@ -35,8 +36,8 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 - * This deliberately does not share the SIWC socket, key alias, grant file or
 - * environment variable. The local socket is same-UID only; the HMAC proves the
 - * native endpoint to the Node client. Tokens remain encrypted with an
-- * AndroidKeyStore AES-GCM key. DPoP signing stays in AndroidKeyStore through
-- * ChatGptDpopProof; private EC key material never crosses the socket.
+- * AndroidKeyStore AES-GCM key. DPoP and device-key challenge signing stay in
+- * AndroidKeyStore; private EC key material never crosses the socket.
 - */
 -internal class ChatGptConsumerStoreBridge private constructor(
 -    private val context: Context,
@@ -88,15 +89,27 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -
 -            val result = when (input.readUnsignedByte()) {
 -                OP_IDENTIFY -> withVault { hostId(context.noBackupFilesDir) }
--                OP_LOAD -> withVault { loadGrant(context.noBackupFilesDir) ?: ByteArray(0) }
+-                OP_LOAD -> {
+-                    val selector = readPayload(input)
+-                    try {
+-                        val accountId = grantAccountId(selector)
+-                        withVault { loadGrant(context.noBackupFilesDir, accountId) ?: ByteArray(0) }
+-                    } finally { selector.fill(0) }
+-                }
 -                OP_SAVE -> {
 -                    val payload = readPayload(input)
--                    try { withVault { saveGrant(context.noBackupFilesDir, payload) } }
--                    finally { payload.fill(0) }
+-                    try {
+-                        val accountId = grantAccountId(payload)
+-                        withVault { saveGrant(context.noBackupFilesDir, accountId, payload) }
+-                    } finally { payload.fill(0) }
 -                    ByteArray(0)
 -                }
 -                OP_CLEAR -> {
--                    withVault { clearGrant(context.noBackupFilesDir) }
+-                    val selector = readPayload(input)
+-                    try {
+-                        val accountId = grantAccountId(selector)
+-                        withVault { clearGrant(context.noBackupFilesDir, accountId) }
+-                    } finally { selector.fill(0) }
 -                    ByteArray(0)
 -                }
 -                OP_DPOP_PROOF -> {
@@ -124,6 +137,11 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -                            JSONObject(ChatGptDpopKeyStore.publicJwk(accountId)).toString().toByteArray(Charsets.UTF_8)
 -                        }
 -                    } finally { payload.fill(0) }
+-                }
+-                OP_DEVICE_KEY_PROOF -> {
+-                    val payload = readPayload(input)
+-                    try { withVault { createDeviceKeyProof(payload) } }
+-                    finally { payload.fill(0) }
 -                }
 -                else -> throw IOException("unsupported operation")
 -            }
@@ -162,6 +180,28 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -        return ChatGptDpopProof.create(accountId, htm, htu, iat, jti, ath).toByteArray(Charsets.US_ASCII)
 -    }
 -
+-    private fun createDeviceKeyProof(payload: ByteArray): ByteArray {
+-        val json = JSONObject(payload.toString(Charsets.UTF_8))
+-        val accountId = json.getString("accountId")
+-        require(accountId.isNotBlank() && accountId.length <= MAX_ACCOUNT_ID_CHARS)
+-        val challenge = ChatGptDeviceKeyProof.decodeLookupKeyChallenge(json.getString("challenge"))
+-        try {
+-            val jwk = JSONObject(ChatGptDpopKeyStore.publicJwk(accountId))
+-            val signature = ChatGptDpopKeyStore.sign(accountId, challenge)
+-            try {
+-                return JSONObject()
+-                    .put("jwk", jwk)
+-                    .put("signature", ChatGptDeviceKeyProof.encodeSignature(signature))
+-                    .toString()
+-                    .toByteArray(Charsets.UTF_8)
+-            } finally {
+-                signature.fill(0)
+-            }
+-        } finally {
+-            challenge.fill(0)
+-        }
+-    }
+-
 -    override fun close() {
 -        if (closed) return
 -        closed = true
@@ -184,7 +224,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -        private const val IV_BYTES = 12
 -        private const val TAG_BITS = 128
 -        private const val OVERHEAD = 1 + IV_BYTES + TAG_BITS / 8
--        private const val KEY_ALIAS = "dsh-app.openai-chatgpt-consumer.v1"
+-        private const val KEY_ALIAS_PREFIX = "dsh-app.openai-chatgpt-consumer.v1."
 -
 -        private const val OP_IDENTIFY = 1
 -        private const val OP_LOAD = 2
@@ -193,6 +233,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -        private const val OP_DPOP_PROOF = 5
 -        private const val OP_DPOP_DELETE = 6
 -        private const val OP_DPOP_JWK = 7
+-        private const val OP_DEVICE_KEY_PROOF = 8
 -        private const val STATUS_OK = 0
 -        private const val STATUS_ERROR = 1
 -
@@ -233,15 +274,30 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -            return value
 -        }
 -
--        private fun grantFile(directory: File) = AtomicFile(File(directory, "openai-chatgpt-consumer.grant"))
+-        private fun grantAccountId(payload: ByteArray): String {
+-            val accountId = JSONObject(payload.toString(Charsets.UTF_8)).getString("accountId")
+-            require(accountId.isNotBlank() && accountId.length <= MAX_ACCOUNT_ID_CHARS)
+-            return accountId
+-        }
 -
--        private fun encryptionKey(): SecretKey {
+-        private fun accountStorageKey(accountId: String): String {
+-            require(accountId.isNotBlank() && accountId.length <= MAX_ACCOUNT_ID_CHARS)
+-            val bytes = MessageDigest.getInstance("SHA-256").digest(accountId.toByteArray(Charsets.UTF_8))
+-            return try { bytes.joinToString("") { "%02x".format(it.toInt() and 0xff) } }
+-            finally { bytes.fill(0) }
+-        }
+-
+-        private fun grantFile(directory: File, accountId: String): AtomicFile =
+-            AtomicFile(File(directory, "openai-chatgpt-consumer.${accountStorageKey(accountId)}.grant"))
+-
+-        private fun encryptionKey(accountId: String): SecretKey {
+-            val alias = KEY_ALIAS_PREFIX + accountStorageKey(accountId)
 -            val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
--            (store.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+-            (store.getKey(alias, null) as? SecretKey)?.let { return it }
 -            val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
 -            generator.init(
 -                KeyGenParameterSpec.Builder(
--                    KEY_ALIAS,
+-                    alias,
 -                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
 -                )
 -                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
@@ -252,8 +308,9 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -            return generator.generateKey()
 -        }
 -
--        private fun loadGrant(directory: File): ByteArray? {
--            val envelope = readAtomic(grantFile(directory), MAX_GRANT_BYTES + OVERHEAD) ?: return null
+-        private fun loadGrant(directory: File, accountId: String): ByteArray? {
+-            val envelope = readAtomic(grantFile(directory, accountId), MAX_GRANT_BYTES + OVERHEAD) ?: return null
+-            val aad = accountId.toByteArray(Charsets.UTF_8)
 -            try {
 -                if (envelope.size !in OVERHEAD..(MAX_GRANT_BYTES + OVERHEAD) || envelope[0] != VERSION) {
 -                    throw IOException("invalid grant envelope")
@@ -262,11 +319,20 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -                val ciphertext = envelope.copyOfRange(1 + IV_BYTES, envelope.size)
 -                try {
 -                    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
--                    cipher.init(Cipher.DECRYPT_MODE, encryptionKey(), GCMParameterSpec(TAG_BITS, iv))
+-                    cipher.init(Cipher.DECRYPT_MODE, encryptionKey(accountId), GCMParameterSpec(TAG_BITS, iv))
+-                    cipher.updateAAD(aad)
 -                    val clear = cipher.doFinal(ciphertext)
 -                    if (clear.size > MAX_GRANT_BYTES) {
 -                        clear.fill(0)
 -                        throw IOException("grant too large")
+-                    }
+-                    val storedAccount = try { grantAccountId(clear) } catch (error: Exception) {
+-                        clear.fill(0)
+-                        throw error
+-                    }
+-                    if (storedAccount != accountId) {
+-                        clear.fill(0)
+-                        throw IOException("grant account mismatch")
 -                    }
 -                    return clear
 -                } finally {
@@ -274,28 +340,35 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -                    ciphertext.fill(0)
 -                }
 -            } finally {
+-                aad.fill(0)
 -                envelope.fill(0)
 -            }
 -        }
 -
--        private fun saveGrant(directory: File, clear: ByteArray) {
--            if (clear.isEmpty() || clear.size > MAX_GRANT_BYTES) throw IOException("invalid grant size")
+-        private fun saveGrant(directory: File, accountId: String, clear: ByteArray) {
+-            if (clear.isEmpty() || clear.size > MAX_GRANT_BYTES || grantAccountId(clear) != accountId) {
+-                throw IOException("invalid account grant")
+-            }
 -            val iv = ByteArray(IV_BYTES).also(random::nextBytes)
+-            val aad = accountId.toByteArray(Charsets.UTF_8)
 -            val ciphertext = try {
 -                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
--                cipher.init(Cipher.ENCRYPT_MODE, encryptionKey(), GCMParameterSpec(TAG_BITS, iv))
+-                cipher.init(Cipher.ENCRYPT_MODE, encryptionKey(accountId), GCMParameterSpec(TAG_BITS, iv))
+-                cipher.updateAAD(aad)
 -                cipher.doFinal(clear)
 -            } catch (error: Exception) {
 -                iv.fill(0)
 -                throw error
+-            } finally {
+-                aad.fill(0)
 -            }
 -            val envelope = ByteArray(1 + iv.size + ciphertext.size)
 -            envelope[0] = VERSION
 -            iv.copyInto(envelope, 1)
 -            ciphertext.copyInto(envelope, 1 + iv.size)
 -            try {
--                writeAtomic(grantFile(directory), envelope)
--                val readback = loadGrant(directory) ?: throw IOException("grant readback missing")
+-                writeAtomic(grantFile(directory, accountId), envelope)
+-                val readback = loadGrant(directory, accountId) ?: throw IOException("grant readback missing")
 -                try {
 -                    if (!readback.contentEquals(clear)) throw IOException("grant readback mismatch")
 -                } finally {
@@ -308,14 +381,16 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 -            }
 -        }
 -
--        private fun clearGrant(directory: File) {
--            val base = File(directory, "openai-chatgpt-consumer.grant")
--            grantFile(directory).delete()
+-        private fun clearGrant(directory: File, accountId: String) {
+-            val base = File(directory, "openai-chatgpt-consumer.${accountStorageKey(accountId)}.grant")
+-            val file = AtomicFile(base)
+-            file.delete()
 -            if (base.exists() || File(base.path + ".bak").exists() || File(base.path + ".new").exists()) {
 -                throw IOException("grant deletion incomplete")
 -            }
 -            val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
--            if (store.containsAlias(KEY_ALIAS)) store.deleteEntry(KEY_ALIAS)
+-            val alias = KEY_ALIAS_PREFIX + accountStorageKey(accountId)
+-            if (store.containsAlias(alias)) store.deleteEntry(alias)
 -        }
 -
 -        private fun readAtomic(file: AtomicFile, maxBytes: Int): ByteArray? = try {
@@ -384,8 +459,8 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 + * This deliberately does not share the SIWC socket, key alias, grant file or
 + * environment variable. The local socket is same-UID only; the HMAC proves the
 + * native endpoint to the Node client. Tokens remain encrypted with an
-+ * AndroidKeyStore AES-GCM key. DPoP signing stays in AndroidKeyStore through
-+ * ChatGptDpopProof; private EC key material never crosses the socket.
++ * AndroidKeyStore AES-GCM key. DPoP and device-key challenge signing stay in
++ * AndroidKeyStore; private EC key material never crosses the socket.
 + */
 +internal class ChatGptConsumerStoreBridge private constructor(
 +    private val context: Context,
@@ -486,6 +561,11 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 +                        }
 +                    } finally { payload.fill(0) }
 +                }
++                OP_DEVICE_KEY_PROOF -> {
++                    val payload = readPayload(input)
++                    try { withVault { createDeviceKeyProof(payload) } }
++                    finally { payload.fill(0) }
++                }
 +                else -> throw IOException("unsupported operation")
 +            }
 +            try {
@@ -523,6 +603,28 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 +        return ChatGptDpopProof.create(accountId, htm, htu, iat, jti, ath).toByteArray(Charsets.US_ASCII)
 +    }
 +
++    private fun createDeviceKeyProof(payload: ByteArray): ByteArray {
++        val json = JSONObject(payload.toString(Charsets.UTF_8))
++        val accountId = json.getString("accountId")
++        require(accountId.isNotBlank() && accountId.length <= MAX_ACCOUNT_ID_CHARS)
++        val challenge = ChatGptDeviceKeyProof.decodeLookupKeyChallenge(json.getString("challenge"))
++        try {
++            val jwk = JSONObject(ChatGptDpopKeyStore.publicJwk(accountId))
++            val signature = ChatGptDpopKeyStore.sign(accountId, challenge)
++            try {
++                return JSONObject()
++                    .put("jwk", jwk)
++                    .put("signature", ChatGptDeviceKeyProof.encodeSignature(signature))
++                    .toString()
++                    .toByteArray(Charsets.UTF_8)
++            } finally {
++                signature.fill(0)
++            }
++        } finally {
++            challenge.fill(0)
++        }
++    }
++
 +    override fun close() {
 +        if (closed) return
 +        closed = true
@@ -554,6 +656,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 +        private const val OP_DPOP_PROOF = 5
 +        private const val OP_DPOP_DELETE = 6
 +        private const val OP_DPOP_JWK = 7
++        private const val OP_DEVICE_KEY_PROOF = 8
 +        private const val STATUS_OK = 0
 +        private const val STATUS_ERROR = 1
 +
@@ -629,8 +732,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 +        }
 +
 +        private fun loadGrant(directory: File, accountId: String): ByteArray? {
-+            val file = grantFile(directory, accountId)
-+            val envelope = readAtomic(file, MAX_GRANT_BYTES + OVERHEAD) ?: return null
++            val envelope = readAtomic(grantFile(directory, accountId), MAX_GRANT_BYTES + OVERHEAD) ?: return null
 +            val aad = accountId.toByteArray(Charsets.UTF_8)
 +            try {
 +                if (envelope.size !in OVERHEAD..(MAX_GRANT_BYTES + OVERHEAD) || envelope[0] != VERSION) {
@@ -750,7 +852,7 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engine/auth/chatgpt-consumer/store.mjs
 --- a/app/assets/engine/auth/chatgpt-consumer/store.mjs
 +++ b/app/assets/engine/auth/chatgpt-consumer/store.mjs
-@@ -1,200 +1,244 @@
+@@ -1,235 +1,244 @@
 -// SPDX-License-Identifier: MIT
 -// Android-backed ChatGPT consumer credential and DPoP bridge. This namespace is
 -// deliberately separate from the legacy SIWC vault and its key/file names.
@@ -762,7 +864,7 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engi
 -const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}'
 -const ENDPOINT = new RegExp('^(dsh-app\\.chatgpt-consumer\\.' + UUID + '):([0-9a-f]{64})$')
 -const HOST_ID = new RegExp('^' + UUID + '$')
--const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK] = [1, 2, 3, 4, 5, 6, 7]
+-const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF] = [1, 2, 3, 4, 5, 6, 7, 8]
 -const SAVE_UNCONFIRMED = Symbol('save confirmation lost')
 -
 -// Retain the launch descriptor only in this module, not in the environment of
@@ -850,6 +952,17 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engi
 -
 -const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 -
+-function isCanonicalBase64Url(value, expectedBytes) {
+-  if (typeof value !== 'string' || value.length !== Math.ceil(expectedBytes * 4 / 3) ||
+-      !/^[A-Za-z0-9_-]+$/.test(value)) return false
+-  const bytes = Buffer.from(value, 'base64url')
+-  try {
+-    return bytes.length === expectedBytes && bytes.toString('base64url') === value
+-  } finally {
+-    bytes.fill(0)
+-  }
+-}
+-
 -export async function openChatGptConsumerStore() {
 -  if (process.platform !== 'linux' && process.platform !== 'android') return null
 -  if (!launchEndpoint) return null
@@ -926,6 +1039,30 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engi
 -          payload.fill(0)
 -        }
 -      },
+-      async signDeviceChallenge(accountId, challenge) {
+-        if (typeof accountId !== 'string' || !accountId.trim() || accountId.length > 1024 ||
+-            !isCanonicalBase64Url(challenge, 32)) throw storeError()
+-        const payload = Buffer.from(JSON.stringify({ accountId, challenge }), 'utf8')
+-        try {
+-          const bytes = await call(DEVICE_KEY_PROOF, payload)
+-          try {
+-            const result = JSON.parse(bytes.toString('utf8'))
+-            const jwk = result?.jwk
+-            const signature = result?.signature
+-            if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' ||
+-                !isCanonicalBase64Url(jwk?.x, 32) ||
+-                !isCanonicalBase64Url(jwk?.y, 32) ||
+-                !isCanonicalBase64Url(signature, 64)) throw storeError()
+-            return { jwk, signature }
+-          } catch {
+-            throw storeError()
+-          } finally {
+-            bytes.fill(0)
+-          }
+-        } finally {
+-          payload.fill(0)
+-        }
+-      },
 -      async publicJwk(accountId) {
 -        if (typeof accountId !== 'string' || !accountId.trim() || accountId.length > 1024) throw storeError()
 -        const payload = Buffer.from(JSON.stringify({ accountId }), 'utf8')
@@ -934,7 +1071,7 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engi
 -          try {
 -            const jwk = JSON.parse(bytes.toString('utf8'))
 -            if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' ||
--                !/^[A-Za-z0-9_-]{43}$/.test(jwk?.x ?? '') || !/^[A-Za-z0-9_-]{43}$/.test(jwk?.y ?? '')) throw storeError()
+-                !isCanonicalBase64Url(jwk?.x, 32) || !isCanonicalBase64Url(jwk?.y, 32)) throw storeError()
 -            return jwk
 -          } catch {
 -            throw storeError()
@@ -1199,20 +1336,25 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/store.mjs b/app/assets/engi
 diff --git a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs b/app/tool/engine_auth/chatgpt-consumer-store.test.mjs
 --- a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs
 +++ b/app/tool/engine_auth/chatgpt-consumer-store.test.mjs
-@@ -1,155 +1,203 @@
+@@ -1,191 +1,203 @@
 -import assert from 'node:assert/strict'
 -import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 -import { createServer } from 'node:net'
 -import test from 'node:test'
 -
--const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK] = [1, 2, 3, 4, 5, 6, 7]
+-const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF] = [1, 2, 3, 4, 5, 6, 7, 8]
+-const FAKE_JWK = {
+-  kty: 'EC', crv: 'P-256',
+-  x: Buffer.alloc(32, 0x01).toString('base64url'),
+-  y: Buffer.alloc(32, 0x02).toString('base64url'),
+-}
 -
 -async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
 -  const address = 'dsh-app.chatgpt-consumer.' + randomUUID()
 -  const secret = randomBytes(32)
 -  const signingSecret = wrongMac ? randomBytes(32) : secret
 -  const state = {
--    hostId: randomUUID(), grant: null, operations: [], proofs: [], deleted: [], jwks: [],
+-    hostId: randomUUID(), grant: null, operations: [], proofs: [], deleted: [], jwks: [], deviceProofs: [],
 -    loseSaveAck,
 -  }
 -  const server = createServer((socket) => {
@@ -1230,7 +1372,7 @@ diff --git a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs b/app/tool/eng
 -      }
 -      if (stage !== 'operation' || buffer.length < 1) return
 -      const op = buffer[0]
--      const hasPayload = [SAVE, DPOP_PROOF, DPOP_DELETE, DPOP_JWK].includes(op)
+-      const hasPayload = [SAVE, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF].includes(op)
 -      let payload = Buffer.alloc(0)
 -      if (hasPayload) {
 -        if (buffer.length < 5) return
@@ -1263,7 +1405,14 @@ diff --git a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs b/app/tool/eng
 -        } else if (op === CLEAR) state.grant = null
 -        else if (op === DPOP_PROOF) state.proofs.push(JSON.parse(payload.toString('utf8'))), response = Buffer.from('header.payload.signature')
 -        else if (op === DPOP_DELETE) state.deleted.push(JSON.parse(payload.toString('utf8')).accountId)
--        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify({ kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })) }
+-        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify(FAKE_JWK)) }
+-        else if (op === DEVICE_KEY_PROOF) {
+-          state.deviceProofs.push(JSON.parse(payload.toString('utf8')))
+-          response = Buffer.from(JSON.stringify({
+-            jwk: FAKE_JWK,
+-            signature: Buffer.alloc(64, 0x02).toString('base64url'),
+-          }))
+-        }
 -        else throw new Error('unknown op')
 -        socket.end(Buffer.concat([Buffer.from([0]), response]))
 -      } catch {
@@ -1335,12 +1484,36 @@ diff --git a/app/tool/engine_auth/chatgpt-consumer-store.test.mjs b/app/tool/eng
 -    iat: 1800000000, jti: 'unique-jti',
 -  }
 -  assert.equal(await api.dpop.createProof(input), 'header.payload.signature')
--  assert.deepEqual(await api.dpop.publicJwk('account-3'), { kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })
+-  assert.deepEqual(await api.dpop.publicJwk('account-3'), FAKE_JWK)
 -  await api.dpop.deleteKey('account-3')
 -  assert.deepEqual(server.state.proofs, [input])
 -  assert.deepEqual(server.state.jwks, ['account-3'])
 -  assert.deepEqual(server.state.deleted, ['account-3'])
 -  assert.deepEqual(server.state.operations, [IDENTIFY, DPOP_PROOF, DPOP_JWK, DPOP_DELETE])
+-})
+-
+-test('device-key challenge proof uses a separate bridge operation and returns canonical JWK/signature', async (t) => {
+-  const server = await fakeBridge()
+-  t.after(server.close)
+-  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+-  const api = await openChatGptConsumerStore()
+-  const challenge = Buffer.alloc(32, 0x07).toString('base64url')
+-  const signature = Buffer.alloc(64, 0x02).toString('base64url')
+-
+-  assert.deepEqual(await api.dpop.signDeviceChallenge('account-4', challenge), { jwk: FAKE_JWK, signature })
+-  assert.deepEqual(server.state.deviceProofs, [{ accountId: 'account-4', challenge }])
+-  assert.deepEqual(server.state.operations, [IDENTIFY, DEVICE_KEY_PROOF])
+-})
+-
+-test('device-key challenge rejects malformed and noncanonical nonce before bridge call', async (t) => {
+-  const server = await fakeBridge()
+-  t.after(server.close)
+-  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+-  const api = await openChatGptConsumerStore()
+-
+-  await assert.rejects(api.dpop.signDeviceChallenge('account-5', 'short'), /Android ChatGPT consumer secure storage failed/)
+-  await assert.rejects(api.dpop.signDeviceChallenge('account-5', 'A'.repeat(42) + 'B'), /Android ChatGPT consumer secure storage failed/)
+-  assert.deepEqual(server.state.operations, [IDENTIFY])
 -})
 -
 -test('a wrong HMAC peer is rejected and never exposes a store handle', async (t) => {
