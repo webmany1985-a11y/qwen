@@ -31,3 +31,11 @@ This is a tested transport foundation in the qwen mirror and ordered patch serie
 ## Next implementation gate
 
 Continue the separate consumer auth coordinator and direct `LlmAdapter` only from confirmed first-party request/response DTOs. Keep unverified request bodies, app identity/attestation, challenge handling and WebSocket/cancellation semantics explicit rather than filling gaps by imitation.
+
+
+## 2026-12-21 — strict usage-window decoder (patch 0129)
+
+- Added `usage.mjs` to decode only the APK-confirmed `rateLimit` / `codeReviewRateLimit` window structures: nullable `primaryWindow`/`secondaryWindow`, nullable finite `usedPercent`, required integer `limitWindowSeconds` and `resetAfterSeconds`.
+- It deliberately does not infer a Free plan, remaining messages, which window gates requests, or reset policy. The raw `/backend-api/wham/usage` DTO remains available unchanged from transport.
+- Consumer mock CI Run #15 `50816234659`, job `156826829098`: SUCCESS, 22 passed, 0 failed. This includes secure-store/account isolation, confirmed usage endpoint, strict window decoder and bounded SSE framing.
+- Patch 0129 adds `usage.mjs` and its test to the ordered patch series; count is now 129. Main runtime-only workflow Run #1618 `50816342940` is validating the 129-patch application and native/runtime checks. APK packaging/install remains skipped.
