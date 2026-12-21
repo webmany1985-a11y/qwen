@@ -1,0 +1,11 @@
+# 2026-12-21 19:45Z — Run 55 attempt 2 failure and serializer graph cross-check
+
+
+## 2026-12-21T19:45:00Z — Run 55 attempt 2 also fails before logs; serializer callgraph cross-check
+
+- Повторно проверен Run 55 через официальный rerun failed job: GitHub connector вернул success=true; создан attempt 2, job 157061600862.
+- Attempt 2: run 50881299824, job 157061600862. Через ~32 секунды job завершился failure; wrapper вернул steps=null и logs_url=null; fetch_workflow_job_logs снова ответил 404 BlobNotFound. До этого job был queued без runner_id/runner_name. Значит повтор не предоставил диагностических логов и не прошёл в нормальный workflow. Причина всё ещё неизвестна; не делать выводов о квотах или конфигурации без runner logs. Не выполнять третью попытку подряд.
+- Run 50 callgraph дополнительно разобран локально: mb8.serialize/deserialize/getDescriptor — serializer для ob8; mb8.deserialize вызывает ob8.<init>(13 args). pt91.serialize/deserialize/getDescriptor — serializer для rt91; pt91.deserialize вызывает rt91.<init>(5 args). Это связывает persistence DTO с сериализаторами, но callgraph не раскрывает descriptor element names/indices/nullable flags, поэтому wire keys и семантика полей остаются неизвестными.
+- Подтверждены методы SharedPreferences storage bg8: g() -> SharedPreferences, d() -> Map, h(String) -> String, f(String) -> Long, i(Editor,Map) и a(Editor,Map). di8.i(bg8,String) и di8.h(bg8,String) создают yt91; di8.j/k(String,Map) также строят yt91. Это показывает SharedPreferences-backed mapping, но само по себе не доказывает, хранятся ли credential values в plaintext или encrypted blobs.
+- APK mailbox содержит шесть base APK parts, split APKs и прежние DEX evidence. Но бинарные parts не присутствуют в локальном runtime; Run 50 ZIP содержит только targeted source + callgraph, не полный APK/DEX. Для точного descriptor mapping необходим полноценный DEX extraction/decompilation.
+- Не менять workflow в третий раз вслепую. Следующий безопасный путь — использовать уже существующий per-DEX workflow с ограниченным extraction, если удастся запустить его штатно, либо получить его ранее созданный artifact. До получения descriptor/source evidence не писать guessed serializer field names и не реализовывать refresh coordinator.
