@@ -6200,3 +6200,14 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Documentation commits: active task 2ca0a7feb003121cf9476341e4981b9e956e0399; provider progress 7edd908fce926812e9e3ba0f732b6fee2527dae4; gap matrix e303ae9072cbca89e9c0e4ea378f4093f9ba7a59; session report 5ef398fb1bc7867bc046947cbb2e9543d4ad97cc.
 - Still missing: provider.mjs, native first-party auth coordinator/token exchange/refresh, full conversation request construction, Conduit/Sentinel header pipeline, message-delta decoding, WebSocket handoff and remote cancellation. No live OpenAI request, APK build/install, device/account/settings change or package/signing operation.
 - Next: continue the direct consumer adapter only from confirmed first-party request/response contracts; keep unresolved fields and challenge/attestation requirements fail-closed. No SIWC/Codex/Anonymous substitution.
+
+
+## 2026-12-21 correction — verified consumer usage transport / patch 0127
+
+- The first transport draft's `/backend-api/models`, `/backend-api/sentinel/chat-requirements`, generic `ChatGPT-Account-Id` header and conversation lookup were unverified and have been removed. Do not rely on the earlier draft/report text describing them.
+- Current transport exposes only the source-confirmed Android consumer usage route `GET https://android.chat.openai.com/backend-api/wham/usage` with `OAI-App-Brand: chatgpt`; it returns raw DTO data and does not infer Free limits or reset semantics. The confirmed nested window serializer is insufficient to map full `soe1` entitlement semantics.
+- SSE framing remains bounded and tested but is not a message-delta decoder or WebSocket implementation.
+- Consumer mock CI Run #11 `50813438464`, job `156817202570`: SUCCESS, 17 passed, 0 failed.
+- Ordered patch 0127 adds the confirmed usage transport/test; the apply workflow now expects 127 patches. Main workflow Run #1609 `50813581450` was started with `[runtime-only]` for patch/runtime validation, without APK packaging/install intent.
+- Still no `provider.mjs`, first-party auth coordinator, proven token exchange/refresh sequence, complete conversation body/Conduit/Sentinel pipeline, delta decoder or remote cancellation. No live OpenAI requests or device/account changes.
+- Full corrected checkpoint: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
