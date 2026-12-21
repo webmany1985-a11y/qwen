@@ -57,3 +57,16 @@ A second pass followed the `ib8` dependency to its generated provider `z68.invok
 - The official app's configured User-Agent is version/package-specific. DSH must use truthful DSH identity and must not copy the official package/version User-Agent.
 
 This resolves the previously unknown official client ID and callback construction, but it does not prove that the official OAuth client accepts a third-party DSH redirect URI.
+
+## Addendum — DSH package identity and callback manifest check
+
+Inspected the exact upstream DSH Go source commit pinned by the integration workflow, `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`:
+- Release `applicationId`: `io.github.ccch1mneyyy.dsh_app`.
+- Side-by-side test build suffix: `.test`, therefore test `applicationId`: `io.github.ccch1mneyyy.dsh_app.test`.
+- The official ChatGPT callback template, if independently accepted for a third-party package, would produce candidate DSH URIs:
+  - release: `io.github.ccch1mneyyy.dsh_app://auth.openai.com/android/io.github.ccch1mneyyy.dsh_app/callback`
+  - side-by-side test: `io.github.ccch1mneyyy.dsh_app.test://auth.openai.com/android/io.github.ccch1mneyyy.dsh_app.test/callback`
+- These are calculated candidates only. No evidence establishes that the official OAuth client accepts either URI.
+- The pinned DSH AndroidManifest currently has no ChatGPT/OpenAI OAuth callback intent filter. Its existing exported VIEW/BROWSABLE custom-scheme filter is only `dshgo` on `LinkTrampolineActivity`; it is not an OAuth callback handler. No manifest or application source was changed.
+
+Therefore, before a DSH auth implementation can be enabled, the product must have a supported callback registration/acceptance path for the truthful DSH package. Do not use the official `com.openai.chatgpt` package URI, spoof package identity, or assume that adding an Android intent filter makes an unregistered redirect valid.
