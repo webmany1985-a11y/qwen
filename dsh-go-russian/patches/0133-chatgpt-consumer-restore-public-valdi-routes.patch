@@ -1,0 +1,867 @@
+diff --git a/app/assets/engine/auth/chatgpt-consumer/transport.mjs b/app/assets/engine/auth/chatgpt-consumer/transport.mjs
+--- a/app/assets/engine/auth/chatgpt-consumer/transport.mjs
++++ b/app/assets/engine/auth/chatgpt-consumer/transport.mjs
+@@ -1,174 +1,318 @@
++// SPDX-License-Identifier: MIT
++// Android ChatGPT consumer HTTP routes verified from the public Valdi bundle.
++// Integrity challenges are surfaced, never solved or bypassed here.
++
++import { readSseEvents } from './sse.mjs'
++import { buildChatGptConversationBody, ChatGptConversationEventDecoder } from './conversation.mjs'
++
++export const CHATGPT_CONSUMER_ORIGIN = 'https://android.chat.openai.com'
++const MODEL_PATH = '/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true'
++const REQUIREMENTS_PATH = '/backend-api/sentinel/chat-requirements'
++const USAGE_PATH = '/backend-api/wham/usage'
++
++function fail(message, code, details = {}) {
++  return Object.assign(new Error(message), { code, ...details })
++}
++
++function record(value) {
++  return value !== null && typeof value === 'object' && !Array.isArray(value)
++}
++
++function accountGrant(grant) {
++  if (!record(grant) ||
++      typeof grant.accessToken !== 'string' || !grant.accessToken ||
++      /\s/.test(grant.accessToken) || grant.accessToken.startsWith('sk-') ||
++      typeof grant.accountId !== 'string' || !grant.accountId.trim() ||
++      grant.accountId.length > 1024) {
++    throw fail('A ChatGPT consumer account is not signed in.', 'CHATGPT_CONSUMER_AUTH_REQUIRED')
++  }
++  return grant
++}
++
++function safeUrl(path) {
++  let url
++  try {
++    url = new URL(path, CHATGPT_CONSUMER_ORIGIN)
++  } catch {
++    throw fail('Invalid ChatGPT consumer request path.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
++  }
++  if (url.origin !== CHATGPT_CONSUMER_ORIGIN ||
++      !url.pathname.startsWith('/backend-api/') ||
++      url.username || url.password || url.hash) {
++    throw fail('ChatGPT consumer request escaped the Android API origin.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
++  }
++  return url
++}
++
++function responseError(response) {
++  const status = response.status
++  const code = status === 401 ? 'CHATGPT_CONSUMER_AUTH_REQUIRED'
++    : status === 403 ? 'CHATGPT_CONSUMER_INTEGRITY_REQUIRED'
++    : status === 429 ? 'CHATGPT_CONSUMER_RATE_LIMITED'
++    : 'CHATGPT_CONSUMER_UPSTREAM_ERROR'
++  return fail(
++    status === 401 ? 'The ChatGPT consumer session is no longer authorized.'
++      : status === 403 ? 'This ChatGPT account or device cannot complete the required integrity check.'
++      : status === 429 ? 'The ChatGPT consumer account is rate limited.'
++      : 'The ChatGPT consumer request failed.',
++    code,
++    { status },
++  )
++}
++
++function normalizeModels(payload) {
++  if (!record(payload) || typeof payload.default_model_slug !== 'string' ||
++      !payload.default_model_slug.trim()) {
++    throw fail('ChatGPT did not return an available default model.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
++  }
++  const modelSlugs = new Set([payload.default_model_slug])
++  const models = Array.isArray(payload.models) ? payload.models.filter((model) => record(model)) : []
++  for (const model of models) {
++    if (typeof model.slug === 'string' && model.slug.trim()) modelSlugs.add(model.slug)
++  }
++  const versions = Array.isArray(payload.versions) ? payload.versions : []
++  for (const version of versions) {
++    if (!record(version) || !Array.isArray(version.intelligence_presets)) continue
++    for (const preset of version.intelligence_presets) {
++      if (record(preset) && typeof preset.model_slug === 'string' && preset.model_slug.trim()) {
++        modelSlugs.add(preset.model_slug)
++      }
++    }
++  }
++  return {
++    models,
++    versions,
++    defaultModelSlug: payload.default_model_slug,
++    modelSlugs: [...modelSlugs],
++  }
++}
++
++function hasFirstPartyChallenge(payload) {
++  return [payload.turnstile, payload.proofofwork, payload.so]
++    .some((challenge) => record(challenge) && challenge.required === true)
++}
++
++export function createChatGptConsumerTransport({
++  fetchImpl = globalThis.fetch,
++  createId = () => globalThis.crypto.randomUUID(),
++  attributionHeaders = () => ({}),
++} = {}) {
++  if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function')
++  if (typeof createId !== 'function') throw new TypeError('createId must be a function')
++  if (typeof attributionHeaders !== 'function') throw new TypeError('attributionHeaders must be a function')
++  const modelCatalogByAccount = new Map()
++
++  function requestHeaders(grant, extraHeaders = {}) {
++    const attribution = attributionHeaders()
++    if (!record(attribution)) throw fail('The DSH attribution header provider returned an invalid value.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
++    return {
++      Accept: 'application/json',
++      ...attribution,
++      Authorization: 'Bearer ' + grant.accessToken,
++      'ChatGPT-Account-Id': grant.accountId,
++      ...extraHeaders,
++    }
++  }
++
++  async function requestJson(path, { grant: rawGrant, method = 'GET', body, signal, headers: extraHeaders = {} } = {}) {
++    const grant = accountGrant(rawGrant)
++    const url = safeUrl(path)
++    const verb = method.toUpperCase()
++    if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(verb)) {
++      throw fail('Unsupported ChatGPT consumer HTTP method.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
++    }
++    const headers = requestHeaders(grant, extraHeaders)
++    const init = {
++      method: verb,
++      headers,
++      redirect: 'error',
++      credentials: 'omit',
++      cache: 'no-store',
++      ...(signal ? { signal } : {}),
++    }
++    if (body !== undefined) {
++      headers['Content-Type'] = 'application/json'
++      init.body = JSON.stringify(body)
++    }
++
++    let response
++    try {
++      response = await fetchImpl(url.href, init)
++    } catch (error) {
++      if (signal?.aborted) throw signal.reason ?? error
++      throw fail('The ChatGPT consumer service could not be reached.', 'CHATGPT_CONSUMER_TRANSPORT')
++    }
++    if (response?.headers?.get?.('cf-mitigated')?.toLowerCase() === 'challenge') {
++      throw fail(
++        'ChatGPT requires an interactive first-party integrity challenge; DSH will not bypass it.',
++        'CHATGPT_CONSUMER_CHALLENGE_REQUIRED',
++      )
++    }
++    if (!response?.ok) throw responseError(response)
++    try {
++      return await response.json()
++    } catch {
++      throw fail('The ChatGPT consumer service returned invalid JSON.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
++    }
++  }
++
++  return Object.freeze({
++    async listModels(grant, { signal, refresh = false } = {}) {
++      const account = accountGrant(grant)
++      if (!refresh && modelCatalogByAccount.has(account.accountId)) return modelCatalogByAccount.get(account.accountId)
++      const catalog = normalizeModels(await requestJson(MODEL_PATH, { grant: account, signal }))
++      modelCatalogByAccount.set(account.accountId, catalog)
++      return catalog
++    },
++
++    async resolveModel(grant, requestedModel, { signal } = {}) {
++      const catalog = await this.listModels(grant, { signal })
++      const model = typeof requestedModel === 'string' && requestedModel.trim()
++        ? requestedModel : catalog.defaultModelSlug
++      if (!catalog.modelSlugs.includes(model)) {
++        throw fail('The selected ChatGPT model is not available to this account.', 'CHATGPT_CONSUMER_MODEL_UNAVAILABLE')
++      }
++      return model
++    },
++
++    async getConversation(grant, conversationId, { signal } = {}) {
++      if (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 256) {
++        throw fail('Invalid ChatGPT conversation identifier.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
++      }
++      const payload = await requestJson('/backend-api/conversation/' + encodeURIComponent(conversationId), {
++        grant, signal,
++      })
++      if (!record(payload) || typeof payload.current_node !== 'string' || !payload.current_node) {
++        throw fail('The ChatGPT conversation response has no current node.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
++      }
++      return { currentNode: payload.current_node }
++    },
++
++    async checkRequirements(grant, { signal } = {}) {
++      const payload = await requestJson(REQUIREMENTS_PATH, { grant, method: 'POST', body: {}, signal })
++      if (!record(payload) || typeof payload.token !== 'string' || !payload.token) {
++        throw fail('The ChatGPT requirements response has no usable token.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
++      }
++      if (hasFirstPartyChallenge(payload)) {
++        throw fail(
++          'ChatGPT requires a first-party integrity challenge that DSH cannot complete.',
++          'CHATGPT_CONSUMER_CHALLENGE_REQUIRED',
++          { challengeKinds: ['turnstile', 'proofofwork', 'so'].filter((key) => payload[key] != null) },
++        )
++      }
++      return { token: payload.token, headerName: 'OpenAI-Sentinel-Chat-Requirements-Token' }
++    },
++
++    async *streamConversation(grant, request, { signal } = {}) {
++      const account = accountGrant(grant)
++      if (!record(request)) throw fail('Invalid ChatGPT conversation request.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
++      if (Array.isArray(request.attachments) && request.attachments.length > 0) {
++        throw fail('ChatGPT attachments are not supported by this transport slice yet.', 'CHATGPT_CONSUMER_ATTACHMENTS_UNSUPPORTED')
++      }
++      const model = await this.resolveModel(account, request.model, { signal })
++      const parentMessageId = request.parentMessageId ??
++        (request.conversationId
++          ? (await this.getConversation(account, request.conversationId, { signal })).currentNode
++          : createId())
++      const body = buildChatGptConversationBody({
++        conversationId: request.conversationId,
++        parentMessageId,
++        model,
++        text: request.text,
++        messageId: createId(),
++      })
++      const requirements = await this.checkRequirements(account, { signal })
++      let headers = requestHeaders(account, {
++        'Content-Type': 'application/json',
++        [requirements.headerName]: requirements.token,
++      })
++      let path = '/backend-api/f/conversation'
++      let currentBody = body
++      const decoder = new ChatGptConversationEventDecoder()
++      let handoffs = 0
++      let emittedText = false
++
++      while (true) {
++        const url = safeUrl(path)
++        let response
++        try {
++          response = await fetchImpl(url.href, {
++            method: 'POST',
++            headers,
++            body: JSON.stringify(currentBody),
++            redirect: 'error',
++            credentials: 'omit',
++            cache: 'no-store',
++            ...(signal ? { signal } : {}),
++          })
++        } catch (error) {
++          if (signal?.aborted) throw signal.reason ?? error
++          throw fail('The ChatGPT conversation stream could not be reached.', 'CHATGPT_CONSUMER_TRANSPORT')
++        }
++        if (response?.headers?.get?.('cf-mitigated')?.toLowerCase() === 'challenge') {
++          throw fail('ChatGPT requires a first-party integrity challenge; DSH will not bypass it.', 'CHATGPT_CONSUMER_CHALLENGE_REQUIRED')
++        }
++        if (!response?.ok) throw responseError(response)
++        if (!response.body || typeof response.body.getReader !== 'function') {
++          throw fail('The ChatGPT response did not contain a readable event stream.', 'CHATGPT_CONSUMER_STREAM_MALFORMED')
++        }
++
++        let continuation
++        for await (const event of readSseEvents(response.body, { signal })) {
++          const decoded = decoder.consume(event)
++          if (decoded.conversationState) {
++            yield { type: 'conversation-state', ...decoded.conversationState }
++          }
++          if (decoded.delta) {
++            emittedText = true
++            yield { type: 'text-delta', delta: decoded.delta }
++          }
++          if (decoded.continuation) {
++            continuation = decoded.continuation
++            break
++          }
++          if (decoded.complete) {
++            yield { type: 'complete' }
++            return
++          }
++        }
++
++        if (continuation) {
++          handoffs += 1
++          if (handoffs > 3) {
++            throw fail('ChatGPT exceeded the supported number of stream handoffs.', 'CHATGPT_CONSUMER_STREAM_HANDOFF_LIMIT')
++          }
++          path = path.replace(/\/+$/, '') + '/resume'
++          currentBody = {
++            conversation_id: continuation.conversationId,
++            model,
++            offset: continuation.eventOffset,
++            stream: true,
++          }
++          headers = requestHeaders(account, {
++            'Content-Type': 'application/json',
++            [requirements.headerName]: requirements.token,
++            'x-conduit-token': continuation.token,
++          })
++          continue
++        }
++        if (emittedText) {
++          yield { type: 'complete' }
++          return
++        }
++        throw fail('The ChatGPT conversation stream ended before returning a response.', 'CHATGPT_CONSUMER_STREAM_INCOMPLETE')
++      }
++    },
++    async getUsage(grant, { signal } = {}) {
++      const payload = await requestJson(USAGE_PATH, {
++        grant,
++        signal,
++        headers: { 'OAI-App-Brand': 'chatgpt' },
++      })
++      if (!record(payload)) {
++        throw fail('The ChatGPT consumer usage response has an unsupported shape.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
++      }
++      return payload
++    },
++  })
++}
+-// SPDX-License-Identifier: MIT
+-// Android ChatGPT consumer HTTP routes verified from the public Valdi bundle.
+-// Integrity challenges are surfaced, never solved or bypassed here.
+-
+-export const CHATGPT_CONSUMER_ORIGIN = 'https://android.chat.openai.com'
+-const USAGE_PATH = '/backend-api/wham/usage'
+-
+-function fail(message, code, details = {}) {
+-  return Object.assign(new Error(message), { code, ...details })
+-}
+-
+-function record(value) {
+-  return value !== null && typeof value === 'object' && !Array.isArray(value)
+-}
+-
+-function accountGrant(grant) {
+-  if (!record(grant) ||
+-      typeof grant.accessToken !== 'string' || !grant.accessToken ||
+-      /\s/.test(grant.accessToken) || grant.accessToken.startsWith('sk-') ||
+-      typeof grant.accountId !== 'string' || !grant.accountId.trim() ||
+-      grant.accountId.length > 1024) {
+-    throw fail('A ChatGPT consumer account is not signed in.', 'CHATGPT_CONSUMER_AUTH_REQUIRED')
+-  }
+-  return grant
+-}
+-
+-function safeUrl(path) {
+-  let url
+-  try {
+-    url = new URL(path, CHATGPT_CONSUMER_ORIGIN)
+-  } catch {
+-    throw fail('Invalid ChatGPT consumer request path.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+-  }
+-  if (url.origin !== CHATGPT_CONSUMER_ORIGIN ||
+-      !url.pathname.startsWith('/backend-api/') ||
+-      url.username || url.password || url.hash) {
+-    throw fail('ChatGPT consumer request escaped the Android API origin.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+-  }
+-  return url
+-}
+-
+-function protocolUnverified(capability) {
+-  return fail(
+-    'The official Android ChatGPT request contract for this capability is not yet verified; no request was sent.',
+-    'CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED',
+-    { capability },
+-  )
+-}
+-
+-function responseError(response) {
+-  const status = response.status
+-  const code = status === 401 ? 'CHATGPT_CONSUMER_AUTH_REQUIRED'
+-    : status === 403 ? 'CHATGPT_CONSUMER_INTEGRITY_REQUIRED'
+-    : status === 429 ? 'CHATGPT_CONSUMER_RATE_LIMITED'
+-    : 'CHATGPT_CONSUMER_UPSTREAM_ERROR'
+-  return fail(
+-    status === 401 ? 'The ChatGPT consumer session is no longer authorized.'
+-      : status === 403 ? 'This ChatGPT account or device cannot complete the required integrity check.'
+-      : status === 429 ? 'The ChatGPT consumer account is rate limited.'
+-      : 'The ChatGPT consumer request failed.',
+-    code,
+-    { status },
+-  )
+-}
+-
+-export function createChatGptConsumerTransport({
+-  fetchImpl = globalThis.fetch,
+-  createId = () => globalThis.crypto.randomUUID(),
+-  attributionHeaders = () => ({}),
+-} = {}) {
+-  if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function')
+-  if (typeof createId !== 'function') throw new TypeError('createId must be a function')
+-  if (typeof attributionHeaders !== 'function') throw new TypeError('attributionHeaders must be a function')
+-  function requestHeaders(grant, extraHeaders = {}) {
+-    const attribution = attributionHeaders()
+-    if (!record(attribution)) throw fail('The DSH attribution header provider returned an invalid value.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+-    return {
+-      Accept: 'application/json',
+-      ...attribution,
+-      Authorization: 'Bearer ' + grant.accessToken,
+-      'ChatGPT-Account-Id': grant.accountId,
+-      ...extraHeaders,
+-    }
+-  }
+-
+-  async function requestJson(path, { grant: rawGrant, method = 'GET', body, signal, headers: extraHeaders = {} } = {}) {
+-    const grant = accountGrant(rawGrant)
+-    const url = safeUrl(path)
+-    const verb = method.toUpperCase()
+-    if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(verb)) {
+-      throw fail('Unsupported ChatGPT consumer HTTP method.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+-    }
+-    const headers = requestHeaders(grant, extraHeaders)
+-    const init = {
+-      method: verb,
+-      headers,
+-      redirect: 'error',
+-      credentials: 'omit',
+-      cache: 'no-store',
+-      ...(signal ? { signal } : {}),
+-    }
+-    if (body !== undefined) {
+-      headers['Content-Type'] = 'application/json'
+-      init.body = JSON.stringify(body)
+-    }
+-
+-    let response
+-    try {
+-      response = await fetchImpl(url.href, init)
+-    } catch (error) {
+-      if (signal?.aborted) throw signal.reason ?? error
+-      throw fail('The ChatGPT consumer service could not be reached.', 'CHATGPT_CONSUMER_TRANSPORT')
+-    }
+-    if (response?.headers?.get?.('cf-mitigated')?.toLowerCase() === 'challenge') {
+-      throw fail(
+-        'ChatGPT requires an interactive first-party integrity challenge; DSH will not bypass it.',
+-        'CHATGPT_CONSUMER_CHALLENGE_REQUIRED',
+-      )
+-    }
+-    if (!response?.ok) throw responseError(response)
+-    try {
+-      return await response.json()
+-    } catch {
+-      throw fail('The ChatGPT consumer service returned invalid JSON.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+-    }
+-  }
+-
+-  return Object.freeze({
+-    async listModels(grant) {
+-      accountGrant(grant)
+-      throw protocolUnverified('model-catalog')
+-    },
+-
+-    async resolveModel(grant) {
+-      accountGrant(grant)
+-      throw protocolUnverified('model-catalog')
+-    },
+-
+-    async getConversation(grant, conversationId, { signal } = {}) {
+-      if (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 256) {
+-        throw fail('Invalid ChatGPT conversation identifier.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+-      }
+-      const payload = await requestJson('/backend-api/conversation/' + encodeURIComponent(conversationId), {
+-        grant, signal,
+-      })
+-      if (!record(payload) || typeof payload.current_node !== 'string' || !payload.current_node) {
+-        throw fail('The ChatGPT conversation response has no current node.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+-      }
+-      return { currentNode: payload.current_node }
+-    },
+-
+-    async checkRequirements(grant) {
+-      accountGrant(grant)
+-      throw protocolUnverified('conversation-integrity-prerequisite')
+-    },
+-
+-    async *streamConversation(grant, request) {
+-      accountGrant(grant)
+-      if (!record(request)) throw fail('Invalid ChatGPT conversation request.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
+-      throw protocolUnverified('conversation-integrity-and-model-contract')
+-    },
+-    async getUsage(grant, { signal } = {}) {
+-      const payload = await requestJson(USAGE_PATH, {
+-        grant,
+-        signal,
+-        headers: { 'OAI-App-Brand': 'chatgpt' },
+-      })
+-      if (!record(payload)) {
+-        throw fail('The ChatGPT consumer usage response has an unsupported shape.', 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
+-      }
+-      return payload
+-    },
+-  })
+-}
+
+diff --git a/app/tool/engine_auth/chatgpt-consumer-transport.test.mjs b/app/tool/engine_auth/chatgpt-consumer-transport.test.mjs
+--- a/app/tool/engine_auth/chatgpt-consumer-transport.test.mjs
++++ b/app/tool/engine_auth/chatgpt-consumer-transport.test.mjs
+@@ -1,120 +1,246 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import { createChatGptConsumerTransport, CHATGPT_CONSUMER_ORIGIN } from '../../assets/engine/auth/chatgpt-consumer/transport.mjs'
++
++const grant = {
++  accessToken: 'consumer-access-token',
++  accountId: 'account-123',
++  tokenType: 'Bearer',
++}
++
++function jsonResponse(value, status = 200, headers = {}) {
++  return {
++    ok: status >= 200 && status < 300,
++    status,
++    headers: { get: (name) => headers[name.toLowerCase()] ?? null },
++    json: async () => value,
++  }
++}
++
++function assertAccountHeaders(init) {
++  assert.equal(init.headers.Authorization, 'Bearer consumer-access-token')
++  assert.equal(init.headers['ChatGPT-Account-Id'], 'account-123')
++}
++
++test('model discovery uses the Valdi-confirmed Android route and validates the default slug', async () => {
++  let observed
++  const catalog = {
++    default_model_slug: 'gpt-6',
++    models: [
++      { slug: 'gpt-6', title: 'GPT-6', intelligence_presets: [] },
++      { slug: 'gpt-6-mini', title: 'GPT-6 mini' },
++      { slug: 'gpt-6', title: 'duplicate' },
++      { title: 'missing slug' },
++    ],
++    versions: [{ intelligence_presets: [{ model_slug: 'gpt-6-reasoning' }] }],
++  }
++  const transport = createChatGptConsumerTransport({
++    fetchImpl: async (url, init) => { observed = { url, init }; return jsonResponse(catalog) },
++  })
++
++  assert.deepEqual(await transport.listModels(grant), {
++    models: catalog.models,
++    versions: catalog.versions,
++    defaultModelSlug: 'gpt-6',
++    modelSlugs: ['gpt-6', 'gpt-6-mini', 'gpt-6-reasoning'],
++  })
++  assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true')
++  assert.equal(observed.init.method, 'GET')
++  assert.equal(observed.init.redirect, 'error')
++  assert.equal(observed.init.credentials, 'omit')
++  assertAccountHeaders(observed.init)
++})
++
++test('conversation parent lookup encodes the ID and returns current_node only', async () => {
++  let observed
++  const transport = createChatGptConsumerTransport({
++    fetchImpl: async (url, init) => {
++      observed = { url, init }
++      return jsonResponse({ current_node: 'parent-node', messages: [{ content: 'not copied' }] })
++    },
++  })
++  assert.deepEqual(await transport.getConversation(grant, 'conversation/id'), { currentNode: 'parent-node' })
++  assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/conversation/conversation%2Fid')
++  assertAccountHeaders(observed.init)
++})
++
++test('requirements request proceeds only when the server returns a token without a challenge', async () => {
++  let observed
++  const transport = createChatGptConsumerTransport({
++    fetchImpl: async (url, init) => {
++      observed = { url, init }
++      return jsonResponse({ token: 'sentinel-token' })
++    },
++  })
++  assert.deepEqual(await transport.checkRequirements(grant), {
++    token: 'sentinel-token',
++    headerName: 'OpenAI-Sentinel-Chat-Requirements-Token',
++  })
++  assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/sentinel/chat-requirements')
++  assert.equal(observed.init.method, 'POST')
++  assert.equal(observed.init.body, '{}')
++  assert.equal(observed.init.headers['Content-Type'], 'application/json')
++  assertAccountHeaders(observed.init)
++})
++
++test('requirements challenges fail closed without attempting to solve them', async (t) => {
++  for (const challenge of [
++    { turnstile: { required: true } },
++    { proofofwork: { required: true } },
++    { so: { required: true } },
++  ]) {
++    await t.test(JSON.stringify(challenge), async () => {
++      let requested = false
++      const transport = createChatGptConsumerTransport({
++        fetchImpl: async () => {
++          requested = true
++          return jsonResponse({ token: 'sentinel-token', ...challenge })
++        },
++      })
++      await assert.rejects(
++        transport.checkRequirements(grant),
++        (error) => error.code === 'CHATGPT_CONSUMER_CHALLENGE_REQUIRED',
++      )
++      assert.equal(requested, true)
++    })
++  }
++})
++
++test('requirements challenge descriptors with required=false do not block the public fallback', async () => {
++  const transport = createChatGptConsumerTransport({
++    fetchImpl: async () => jsonResponse({
++      token: 'sentinel-token',
++      turnstile: { required: false },
++      proofofwork: { required: false },
++      so: { required: false },
++    }),
++  })
++  assert.equal((await transport.checkRequirements(grant)).token, 'sentinel-token')
++})
++
++test('usage request uses the confirmed Android route and app-brand header without interpreting the DTO', async () => {
++  let observed
++  const rawUsage = {
++    rateLimit: {
++      primaryWindow: { usedPercent: 37, limitWindowSeconds: 18000, resetAfterSeconds: 1200 },
++      secondaryWindow: null,
++    },
++    credits: { unlimited: false, balance: '12' },
++  }
++  const transport = createChatGptConsumerTransport({
++    fetchImpl: async (url, init) => { observed = { url, init }; return jsonResponse(rawUsage) },
++  })
++  assert.deepEqual(await transport.getUsage(grant), rawUsage)
++  assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/wham/usage')
++  assert.equal(observed.init.headers['OAI-App-Brand'], 'chatgpt')
++  assertAccountHeaders(observed.init)
++})
++
++test('rejects missing grants, whitespace tokens and malformed responses', async () => {
++  const transport = createChatGptConsumerTransport({ fetchImpl: async () => jsonResponse([]) })
++  await assert.rejects(transport.listModels(null), (error) => error.code === 'CHATGPT_CONSUMER_AUTH_REQUIRED')
++  await assert.rejects(transport.listModels({ ...grant, accessToken: 'token with spaces' }),
++    (error) => error.code === 'CHATGPT_CONSUMER_AUTH_REQUIRED')
++  await assert.rejects(transport.listModels(grant), (error) => error.code === 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
++})
++
++test('does not forward upstream error text and fails on Cloudflare challenge headers', async () => {
++  const failing = createChatGptConsumerTransport({
++    fetchImpl: async () => jsonResponse({ error: 'secret-bearing upstream detail' }, 401),
++  })
++  await assert.rejects(failing.listModels(grant), (error) => {
++    assert.equal(error.code, 'CHATGPT_CONSUMER_AUTH_REQUIRED')
++    assert.equal(error.message.includes('secret-bearing'), false)
++    return true
++  })
++
++  const challenged = createChatGptConsumerTransport({
++    fetchImpl: async () => jsonResponse({}, 200, { 'cf-mitigated': 'challenge' }),
++  })
++  await assert.rejects(challenged.listModels(grant),
++    (error) => error.code === 'CHATGPT_CONSUMER_CHALLENGE_REQUIRED')
++})
++
++test('streams a text turn and resumes a Valdi stream_handoff with its Conduit token', async () => {
++  const calls = []
++  let attributionCalls = 0
++  const ids = ['parent-message-id', 'user-message-id']
++  const encoder = new TextEncoder()
++  const firstStream = new ReadableStream({
++    start(controller) {
++      controller.enqueue(encoder.encode(
++        'event: message\ndata: {"type":"resume_conversation_token","token":"resume-secret","conversation_id":"conversation-1"}\n\n' +
++        'event: message\ndata: {"type":"stream_handoff","conversation_id":"conversation-1","options":[{"type":"resume_sse_endpoint"}]}\n\n',
++      ))
++      controller.close()
++    },
++  })
++  const resumedStream = new ReadableStream({
++    start(controller) {
++      controller.enqueue(encoder.encode(
++        'event: message\ndata: {"conversation_id":"conversation-1","message":{"author":{"role":"assistant"},"id":"assistant-message-id","content":{"content_type":"text","text":"Hello from ChatGPT"}}}\n\n' +
++        'event: message_stream_complete\ndata: {}\n\n',
++      ))
++      controller.close()
++    },
++  })
++  const catalog = {
++    default_model_slug: 'gpt-6',
++    models: [{ slug: 'gpt-6' }],
++    versions: [],
++  }
++  const transport = createChatGptConsumerTransport({
++    createId: () => ids.shift(),
++    attributionHeaders: () => { attributionCalls += 1; return { 'X-DSH-Attribution': 'dsh-test' } },
++    fetchImpl: async (url, init) => {
++      calls.push({ url, init })
++      if (calls.length === 1) return jsonResponse(catalog)
++      if (calls.length === 2) return jsonResponse({ token: 'requirements-token' })
++      if (calls.length === 3) return {
++        ok: true, status: 200, headers: { get: () => null }, body: firstStream,
++      }
++      if (calls.length === 4) return {
++        ok: true, status: 200, headers: { get: () => null }, body: resumedStream,
++      }
++      throw new Error('unexpected request')
++    },
++  })
++
++  const events = []
++  for await (const event of transport.streamConversation(grant, { model: 'gpt-6', text: 'Hello' })) {
++    events.push(event)
++  }
++  assert.deepEqual(events, [
++    { type: 'conversation-state', conversationId: 'conversation-1', parentMessageId: 'assistant-message-id' },
++    { type: 'text-delta', delta: 'Hello from ChatGPT' },
++    { type: 'complete' },
++  ])
++  assert.equal(calls.length, 4)
++  assert.equal(attributionCalls, 4)
++  for (const call of calls) assert.equal(call.init.headers['X-DSH-Attribution'], 'dsh-test')
++  assert.equal(calls[3].url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/f/conversation/resume')
++  assert.deepEqual(JSON.parse(calls[2].init.body), {
++    action: 'next',
++    conversation_mode: { kind: 'primary_assistant', history_and_training_disabled: false },
++    messages: [{
++      author: { role: 'user' },
++      content: { content_type: 'text', parts: ['Hello'] },
++      id: 'user-message-id',
++      metadata: {},
++    }],
++    model: 'gpt-6',
++    parent_message_id: 'parent-message-id',
++    stream: true,
++    timezone_offset_min: new Date().getTimezoneOffset(),
++  })
++  assert.deepEqual(JSON.parse(calls[3].init.body), {
++    conversation_id: 'conversation-1',
++    model: 'gpt-6',
++    offset: 2,
++    stream: true,
++  })
++  assert.equal(calls[2].init.headers['OpenAI-Sentinel-Chat-Requirements-Token'], 'requirements-token')
++  assert.equal(calls[2].init.headers['X-Sentinel-Payload'], undefined)
++  assert.equal(calls[2].init.headers['x-conduit-token'], undefined)
++  assert.equal(calls[3].init.headers['x-conduit-token'], 'resume-secret')
++})
+-import test from 'node:test'
+-import assert from 'node:assert/strict'
+-import { createChatGptConsumerTransport, CHATGPT_CONSUMER_ORIGIN } from '../../assets/engine/auth/chatgpt-consumer/transport.mjs'
+-
+-const grant = {
+-  accessToken: 'consumer-access-token',
+-  accountId: 'account-123',
+-  tokenType: 'Bearer',
+-}
+-
+-function jsonResponse(value, status = 200, headers = {}) {
+-  return {
+-    ok: status >= 200 && status < 300,
+-    status,
+-    headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+-    json: async () => value,
+-  }
+-}
+-
+-function assertAccountHeaders(init) {
+-  assert.equal(init.headers.Authorization, 'Bearer consumer-access-token')
+-  assert.equal(init.headers['ChatGPT-Account-Id'], 'account-123')
+-}
+-
+-test('model discovery fails closed without making an HTTP request', async () => {
+-  let calls = 0
+-  const transport = createChatGptConsumerTransport({
+-    fetchImpl: async () => { calls += 1; throw new Error('unexpected network request') },
+-  })
+-  await assert.rejects(transport.listModels(grant), (error) =>
+-    error.code === 'CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED' && error.capability === 'model-catalog')
+-  await assert.rejects(transport.resolveModel(grant, 'any-model'), (error) =>
+-    error.code === 'CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED' && error.capability === 'model-catalog')
+-  assert.equal(calls, 0)
+-})
+-
+-test('internal sentinel requirements route is never called', async () => {
+-  let calls = 0
+-  const transport = createChatGptConsumerTransport({
+-    fetchImpl: async () => { calls += 1; throw new Error('unexpected network request') },
+-  })
+-  await assert.rejects(transport.checkRequirements(grant), (error) =>
+-    error.code === 'CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED' &&
+-    error.capability === 'conversation-integrity-prerequisite')
+-  assert.equal(calls, 0)
+-})
+-
+-test('conversation startup fails closed before any model, sentinel or generation request', async () => {
+-  let calls = 0
+-  const transport = createChatGptConsumerTransport({
+-    fetchImpl: async () => { calls += 1; throw new Error('unexpected network request') },
+-  })
+-  const events = []
+-  await assert.rejects(async () => {
+-    for await (const event of transport.streamConversation(grant, { model: 'gpt-6', text: 'Hello' })) {
+-      events.push(event)
+-    }
+-  }, (error) => error.code === 'CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED' &&
+-    error.capability === 'conversation-integrity-and-model-contract')
+-  assert.deepEqual(events, [])
+-  assert.equal(calls, 0)
+-})
+-
+-test('conversation parent lookup uses the independently confirmed Android route', async () => {
+-  let observed
+-  const transport = createChatGptConsumerTransport({
+-    fetchImpl: async (url, init) => {
+-      observed = { url, init }
+-      return jsonResponse({ current_node: 'parent-node', messages: [{ content: 'not copied' }] })
+-    },
+-  })
+-  assert.deepEqual(await transport.getConversation(grant, 'conversation/id'), { currentNode: 'parent-node' })
+-  assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/conversation/conversation%2Fid')
+-  assertAccountHeaders(observed.init)
+-})
+-
+-test('usage request uses the confirmed Android route and app-brand header without interpreting the DTO', async () => {
+-  let observed
+-  const rawUsage = {
+-    rateLimit: {
+-      primaryWindow: { usedPercent: 37, limitWindowSeconds: 18000, resetAfterSeconds: 1200 },
+-      secondaryWindow: null,
+-    },
+-    credits: { unlimited: false, balance: '12' },
+-  }
+-  const transport = createChatGptConsumerTransport({
+-    fetchImpl: async (url, init) => { observed = { url, init }; return jsonResponse(rawUsage) },
+-  })
+-  assert.deepEqual(await transport.getUsage(grant), rawUsage)
+-  assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/wham/usage')
+-  assert.equal(observed.init.headers['OAI-App-Brand'], 'chatgpt')
+-  assertAccountHeaders(observed.init)
+-})
+-
+-test('rejects missing grants before any HTTP request', async () => {
+-  let calls = 0
+-  const transport = createChatGptConsumerTransport({
+-    fetchImpl: async () => { calls += 1; return jsonResponse({}) },
+-  })
+-  await assert.rejects(transport.listModels(null),
+-    (error) => error.code === 'CHATGPT_CONSUMER_AUTH_REQUIRED')
+-  assert.equal(calls, 0)
+-})
+-
+-test('does not forward upstream error text and fails on Cloudflare challenge headers', async () => {
+-  const failing = createChatGptConsumerTransport({
+-    fetchImpl: async () => jsonResponse({ error: 'secret-bearing upstream detail' }, 401),
+-  })
+-  await assert.rejects(failing.getUsage(grant), (error) => {
+-    assert.equal(error.code, 'CHATGPT_CONSUMER_AUTH_REQUIRED')
+-    assert.equal(error.message.includes('secret-bearing'), false)
+-    return true
+-  })
+-
+-  const challenged = createChatGptConsumerTransport({
+-    fetchImpl: async () => jsonResponse({}, 200, { 'cf-mitigated': 'challenge' }),
+-  })
+-  await assert.rejects(challenged.getUsage(grant),
+-    (error) => error.code === 'CHATGPT_CONSUMER_CHALLENGE_REQUIRED')
+-})
