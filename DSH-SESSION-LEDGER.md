@@ -6657,3 +6657,11 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Rechecked local original-APK JADX export. `aqf0` is `IntelligenceModelPickerViewModel`, takes `y3u`, and derives picker state from `y3u.h`/`e3u`. The exported `y3u`, `e3u`, `d2o0`, and `n3u` source files are absent; only `aqf0` and `x2u` were present among the relevant model-picker/coordinator classes.
 - `dex-auth-strings.txt` contains no `/backend-api/models`, `default_model_slug`, `intelligence_presets`, or `model_slug` markers. The catalog route/schema cannot be inferred from `x2u` (ConversationModelCoordinator) or adjacent known conversation routes.
 - Patch 0132's model-catalog fail-closed behavior is therefore supported by this source gap. Next static export targets are `y3u`, `e3u`, `d2o0`, `n3u` plus proven dependencies; do not retry the repeatedly pre-runner-failing Actions workflow blindly. Detail: `docs/session-log/2026-12-21-model-picker-source-export-gap.md`.
+
+
+### Runtime-only Run #1636 — patch-application gate passed
+
+- Run ID `50894284955`, job `157098189512`, source commit `b697c0a8685ba44decf61d8756629f3d5d5a02a6`.
+- GitHub Actions confirms restore of patches 0001–0009 and **“Verify and apply all 132 active patches in order” succeeded**. The 0132 patch therefore applies cleanly to the pinned DSH source tree.
+- At the latest poll, workflow was still in progress at “Compile Android Kotlin sources (no APK packaging)”. Node 22/24 regression tests, including the newly wired Consumer transport tests, had not yet run. Do not call Run #1636 green until the full job finishes.
+- Run is runtime-only; APK packaging and device installation are not part of this validation.
