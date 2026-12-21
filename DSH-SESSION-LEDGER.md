@@ -6388,3 +6388,7 @@ Run #51 (`50872608642`) failed on three attempts; all attempts lack exposed step
 ## 2026-12-21T18:50Z — Narrow follow-up audit target
 
 `telefon-kanal` workflow defaults narrowed to `uhc1` and `vhc1` only (commit `ff7b5a872201871f43ce4c5c3207e27b87209837`); earlier classes remain selectable via manual `target_classes`. No run is associated with this commit yet, and no dispatch action is available in the current connector. Run #50 onboarding repository source confirms `tn8` next-step/context/eaz are routed into onboarding UI/state handling; it also has a separate 403 `/api/accounts/authorize` + `cf-mitigated: challenge` branch that maps to `AuthorizeChallengeException`. Neither path proves token persistence/refresh/revoke. Keep implementation gated.
+
+## 2026-12-21T18:52Z — Run #50 next-step handling clarified
+
+`gcp0.a` sends `/api/first_party_authorize/next`, parses `ro8` (required `ug8` plus optional `qo8`), decodes optional `qo8.a` as `eaz`, and returns `tn8(ug8, two String contexts, eaz?)`. The onboarding repository updates UI/session state and routes the polymorphic next step. `rg8`/`wg8` map `token_exchange` -> `nhc1` and `token_response` -> `xhc1`, but the inspected source does not show token fields being persisted or consumed by a credential manager. Add `cmp0` state router to the next static audit along with `uhc1`/`vhc1`. No implementation/live auth.
