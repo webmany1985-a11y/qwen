@@ -61,7 +61,7 @@ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
         } else if (op === CLEAR) state.grant = null
         else if (op === DPOP_PROOF) state.proofs.push(JSON.parse(payload.toString('utf8'))), response = Buffer.from('header.payload.signature')
         else if (op === DPOP_DELETE) state.deleted.push(JSON.parse(payload.toString('utf8')).accountId)
-        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify({ kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })) }
+        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify({ kty: 'EC', crv: 'P-256', x: Buffer.alloc(32, 1).toString('base64url'), y: Buffer.alloc(32, 2).toString('base64url') })) }
         else if (op === DEVICE_KEY_PROOF) { state.deviceProofs.push(JSON.parse(payload.toString('utf8'))); response = Buffer.from(JSON.stringify({ jwk: { kty: 'EC', crv: 'P-256', x: Buffer.alloc(32, 1).toString('base64url'), y: Buffer.alloc(32, 2).toString('base64url') }, signature: Buffer.alloc(64, 3).toString('base64url') })) }
         else throw new Error('unknown op')
         socket.end(Buffer.concat([Buffer.from([0]), response]))
@@ -134,7 +134,7 @@ test('DPoP proof and account-key deletion are narrow native operations', async (
     iat: 1800000000, jti: 'unique-jti',
   }
   assert.equal(await api.dpop.createProof(input), 'header.payload.signature')
-  assert.deepEqual(await api.dpop.publicJwk('account-3'), { kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })
+  assert.deepEqual(await api.dpop.publicJwk('account-3'), { kty: 'EC', crv: 'P-256', x: Buffer.alloc(32, 1).toString('base64url'), y: Buffer.alloc(32, 2).toString('base64url') })
   await api.dpop.deleteKey('account-3')
   assert.deepEqual(server.state.proofs, [input])
   assert.deepEqual(server.state.jwks, ['account-3'])
