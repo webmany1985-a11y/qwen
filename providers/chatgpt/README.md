@@ -194,3 +194,6 @@ Next: inspect run 15 caller-source artifact and run 18 DPoP helper output; compl
 - No live OpenAI request, real consumer login, device operation, APK packaging/signing/install, or package identity change has been performed.
 
 **Immediate next step:** complete and verify Run #31, then close the auth/quota/stream gap matrix before implementing a mock-tested `chatgpt-consumer/provider.mjs` against the native secure store bridge and existing DSH `LlmAdapter` contract.
+
+
+- CI scope clarification: the 48 Node tests from CI #1607 are the existing OpenAI subscription/SIWC Responses-adapter suite, not the Android ChatGPT consumer adapter. The `OpenAI channel initialization failed` log is emitted by the legacy SIWC initializer in `auth/index.mjs` (`openSiwcStore` / `createSiwcOAuth` / `registerSiwcProvider`); it is not evidence that a consumer adapter was initialized or failed.
