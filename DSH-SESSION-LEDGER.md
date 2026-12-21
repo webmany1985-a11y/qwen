@@ -6423,3 +6423,17 @@ Run #50 callgraph establishes concrete auth paths: `com.openai.feature.auth.impl
 
 - Added a temporary push trigger to the existing qwen `runner-smoke.yml` solely to check whether this repository would start a minimal ubuntu-latest job, then checked the commit's workflow-run list. No run was created for that commit. Restored the workflow to its original `workflow_dispatch`-only configuration in commit `a6fde1d257a764026067cdfee16dfa806fea6a53`; no persistent runner-smoke behavior change remains.
 - This does not prove GitHub Actions are disabled or that billing/limits are the cause. It only confirms the connector observed no push-triggered smoke run for that commit. Combined with Run #52–#54's missing job steps/log blobs in telefon-kanal, the Actions execution gap remains unexplained. Do not attribute it to user limits without account-side evidence.
+
+
+## 2026-12-21T19:20Z — Run #50 graph follow-through: kh8 is the credential-store coordinator
+
+Re-scanned /mnt/data/run50/callgraph/callgraph.dot (46,262,012 bytes) and followed incoming/outgoing edges for dyv, kh8, ob8, zp, and the auth repository methods.
+
+- kh8.h(String) -> ob8 reads a credential record through yt91.b(). kh8.n(String) -> ob8 reads/filters records via bg8.d() and di8.o(...).
+- kh8.j(ob8,Set,String,callback) is the save/update path: it reaches ci8.h(...), kh8.e(old,new,account) and AuthError.SaveCredentialsFailed. kh8.l(ob8,ob8) validates/comparers credential state and has Cancelled/NoCredentialsAvailable/SaveCredentialsFailed branches. kh8.m(String,Function2) wraps a read-plus-callback operation under a serialized/locked path.
+- dyv.b(...) delegates to kh8.j(...); dyv.a(yxv) returns ob8. Therefore kh8 is the deeper persistence coordinator, while dyv is an adapter boundary.
+- ob8 is the central credential record, with a mixed-type constructor/update factory and b(wgf0,long,String) validity predicate. Exact field semantics are unknown; do not infer access/refresh token names or expiry from types.
+- a.i(yxv) -> dyv.a; a.F/a.E -> dyv.b; a.w is background refresh/error handling; a.x/a.l reach invalid-refresh-token handling. a.o/b.b reach workspace exchange and account mismatch validation. a.G(ob8) constructs zp, passed to b.a(zp,e5k1).
+- kh8.e compares account identity using com.openai.auth.b.a(ob8) and helper methods. This is evidence of account consistency checks, not yet proof of account isolation policy or on-disk encryption.
+- Current branch HEAD before this note: c2441910cf67518eb387f3163f5a135d8bcb00aa. telefon-kanal main HEAD verified as 81325966063431141e165e63c81810f54ff031c8; no new workflow artifact is available. The previous Run #54 failure remains unexplained.
+- Next decompilation target should focus on kh8, ci8, di8, bg8, yt91, ob8, dyv, wgf0, and zp plus their serializers; do not spend another blind retry on the same failed Actions workflow. No provider code/live auth/inference.
