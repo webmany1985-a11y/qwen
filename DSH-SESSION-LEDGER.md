@@ -6803,3 +6803,10 @@ Inspected the pinned upstream DSH Go manifest/build config (`ccch1mneyyy/dsh-go@
 - Node 22 regression output: `# tests 110`, `# pass 109`, `# fail 0`, `# skipped 1`; the command included Consumer store and transport tests. Node 24.22.1 equivalent step completed successfully.
 - Real DSH AuthBridge smoke output confirms the existing bridge and Codex/Anthropic paths: fresh `appAuth/list` exposed only `openai-codex` and `anthropic`; cancellation, seeded fake grants, model listing and sign-out passed. **This smoke did not expose or exercise `openai-chatgpt-consumer`**, because production Consumer provider registration/auth coordinator are not implemented.
 - This distinction is important: real DSH Host bridge smoke is green; Consumer provider end-to-end smoke remains pending implementation.
+
+### Run #1640 — adapter-core test coverage correction in validation
+
+- Run ID `50905715611`, source commit `2eece8764fd31823b3daa05cf8421b38aad831e8`, commit message `[siwc-tests] Include Consumer adapter-core regression on Node 22 and 24`.
+- The full 133-patch chain, including 0133, applied successfully.
+- This run fixes a CI coverage gap discovered after Run #1639: `chatgpt-consumer-adapter-core.test.mjs` existed in patch 0131 but was absent from both main Node test commands. It is now explicitly included under Node 22 and Node 24.22.1.
+- At the latest poll, Android Kotlin source compilation (step 18) is active. The workflow is marked `[siwc-tests]`, so ARM64 runtime rebuild/APK packaging are intentionally skipped; Node regressions and real DSH AuthBridge smoke remain the validation targets.
