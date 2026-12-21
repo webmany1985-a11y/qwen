@@ -6453,3 +6453,19 @@ Correction to earlier note: ob8's full constructor has 15 data members, not 14. 
 SharedPreferences is only the outer store: bg8 wraps Android SharedPreferences and exposes a Map. Run #50 graph also shows i8k0.c() -> gax.b(String,byte[]) -> Cipher, i8k0.e(Cipher) -> p1a1.t(byte[]) -> String, and i8k0.d() -> gax.c(String) -> Cipher. This proves the APK has a cipher-based byte/string storage helper, but its exact relationship to the credential payload must be followed before claiming encryption at rest. ci8.J(...) also calls gax.f(account-scoped String) for KeyPair, but gax KeyPair may be signing/device-key material rather than credential encryption. py2.b/c build oy2 account-key wrappers; oy2.c(...) produces DEVICE_KEY proof.
 
 rt91 has serializer pt91 and constructor fields String, wgf0, String, Set. Descriptor element names are not in graph evidence. Next follow i8k0's callers and coroutine lambdas into SharedPreferences/credential store, and obtain serializer bodies/descriptors for yt91/ob8/rt91. No provider code/live auth.
+
+
+## 2026-12-21T21:xxZ — Followed the i8k0 Cipher callsites; credential-encryption link remains unproven
+
+Re-opened the local Run #50 callgraph and enumerated incoming/outgoing edges for i8k0, cbk0, ybk0 and coroutine wrappers. This narrows the crypto question but does not close it:
+
+- i8k0.c(Continuation) is reached by coroutine wrappers d8k0 and k490; it calls gax.b(String, byte[]) -> Cipher and then returns through i8k0.a(...).
+- i8k0.e(Cipher, Continuation) is reached by e8k0 and ubk0 coroutine wrappers; it calls p1a1.t(byte[]) -> String and then returns through i8k0.a(...).
+- i8k0.d() -> gax.c(String) -> Cipher is called by ybk0.Q(). i8k0.f(Cipher, Continuation) is another Cipher/byte-array path. The constructor dependency is i8k0(g73,j8k0,gbk0,c30).
+- The i8k0 methods are also invoked from cbk0.t(String,Continuation) and cbk0.w(lbk0,boolean,Continuation), while ybk0 is constructed with i8k0 and cbk0. This identifies a distinct application/service call chain, but obfuscated class/method names and graph edges alone do not establish that its input/output is the credential Map entry.
+- The wider graph separately shows ci8.J(...) -> gax.f(account-key) -> KeyPair and py2/oy2 DEVICE_KEY signing. That path may be signing-key management; it must not be conflated with i8k0 Cipher use.
+- Correct conclusion: the APK contains Cipher-based byte/string operations and account-key/DEVICE_KEY operations, while credential persistence is SharedPreferences-backed through bg8/di8/yt91/ob8. No direct dataflow edge yet joins the i8k0 Cipher result to bg8 SharedPreferences writes or yt91 serialization. Therefore at-rest encryption of the ChatGPT credentials remains UNKNOWN; neither plaintext nor encrypted should be claimed.
+
+The latest remote state was rechecked before this note: qwen branch `dsh-go-russian-integration` HEAD remains `0d82f0b0fa073335bb52fe281c42ba034c884675`; telefon-kanal main remains `81325966063431141e165e63c81810f54ff031c8`. Run #54 remains failed with no job steps/logs/artifact; its cause is unknown. No blind retry was started and no workflow was changed.
+
+Next decisive work: inspect the actual serializer implementations for yt91/ob8/rt91 and the concrete i8k0 caller coroutine bodies (d8k0/e8k0/ubk0 plus cbk0.t/w and ybk0.Q); trace values across the call boundary into SharedPreferences. In parallel, recover the auth repository and refresh method bodies without repeating the failed Actions run blindly. No provider implementation, live login, device operation or inference.
