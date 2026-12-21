@@ -6364,3 +6364,7 @@ Run #50 (50867776553) is queued from evidence-workflow commit f49da5fca0dda65688
 - Read the complete Kotlin diff in dsh-go-russian/patches/0128-chatgpt-consumer-account-scoped-vault.patch. Native storage derives a per-account SHA-256 storage key, uses it for a separate encrypted grant filename and AndroidKeyStore AES-GCM alias, binds the account ID as GCM AAD, and validates the account ID inside decrypted grant JSON. Clear removes only that account's AtomicFile artifacts and keystore alias. The patch therefore does provide per-account vault isolation; the earlier single-grant limitation applies to patch 0125 before 0128 and is superseded.
 - JS fake-bridge tests establish Node protocol behavior only. They do not exercise Android LocalServerSocket peer UID, AtomicFile crash recovery, AndroidKeyStore cryptography or instrumentation lifecycle. Prior Kotlin compile/runtime CI is not a substitute for device instrumentation.
 - Run #50 (50867776553) still IN_PROGRESS at step 7, no artifact. No duplicate run or source implementation made. Auth/token lifecycle remains blocked on APK DTO evidence.
+
+## 2026-12-21T18:41Z — Run #50 poll update
+
+- Run #50 poll correction (2026-12-21T18:41Z): targeted decompilation step 7 completed; DEX callgraph step 8 is now in progress. Redaction/validation and artifact upload are pending; no artifact exists yet. Run remains active. Earlier 18:44Z statement that step 7 was still running is superseded. No duplicate workflow launched.
