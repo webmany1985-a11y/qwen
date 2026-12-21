@@ -2802,3 +2802,7 @@ Run #49 in `webmany1985-a11y/telefon-kanal` (50866053478; workflow commit `98d60
 - The JavaScript tests use a fake local-socket peer, so they validate protocol behavior and account isolation at the Node boundary, not Android LocalServerSocket UID enforcement, AtomicFile recovery, AES-GCM/AndroidKeyStore behavior or real process lifecycle. Those native properties are source-reviewed and Kotlin-compiled in prior runtime CI, but not yet demonstrated by device/instrumentation tests.
 - This closes one previously open storage design concern; it does not close token response semantics, expiry, refresh rotation, revoke, first-party auth state transitions or provider registration. Do not start auth implementation from these storage facts alone.
 - Run #50 remains active at targeted decompilation step 7, with no artifact; no duplicate was launched. No source implementation or device/account changes were made.
+
+## 2026-12-21T18:41Z — Run #50 poll update
+
+- Run #50 progress: step 7 has now completed successfully; step 8 (DEX call-graph generation) is in progress. Steps 9–10 (redaction/validation and artifact upload) remain pending. Run status is still in_progress; no artifact is published yet. This supersedes the earlier 18:44Z note that step 7 was still running. The next evidence review must wait for artifact upload, then independently verify ZIP integrity and SHA-256 before inspecting whc1 and serializer output.
