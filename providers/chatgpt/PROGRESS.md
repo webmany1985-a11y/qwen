@@ -2929,3 +2929,15 @@ Re-opened the local Run #50 callgraph and enumerated incoming/outgoing edges for
 The latest remote state was rechecked before this note: qwen branch `dsh-go-russian-integration` HEAD remains `0d82f0b0fa073335bb52fe281c42ba034c884675`; telefon-kanal main remains `81325966063431141e165e63c81810f54ff031c8`. Run #54 remains failed with no job steps/logs/artifact; its cause is unknown. No blind retry was started and no workflow was changed.
 
 Next decisive work: inspect the actual serializer implementations for yt91/ob8/rt91 and the concrete i8k0 caller coroutine bodies (d8k0/e8k0/ubk0 plus cbk0.t/w and ybk0.Q); trace values across the call boundary into SharedPreferences. In parallel, recover the auth repository and refresh method bodies without repeating the failed Actions run blindly. No provider implementation, live login, device operation or inference.
+
+
+## 2026-12-21 — Corrected attribution of the i8k0 Cipher path
+
+A deeper incoming/outgoing callgraph check materially changes the previous interpretation. The i8k0 Cipher chain is associated with ChatGPT Locked Chats, not demonstrated credential storage:
+
+- `ybk0.Q()` calls `i8k0.d() -> gax.c() -> javax.crypto.Cipher`, then constructs `p8k0(Cipher, boolean)` and emits/updates `protobuf_analytics_events.v1.ChatgptLockedChatsAction`.
+- `ybk0` is constructed with both `cbk0` and `i8k0`; `cbk0.t/w` are in the same feature call graph and emit locked-chat analytics. The coroutine wrappers `d8k0/e8k0/f8k0/ubk0` invoke the corresponding Cipher methods.
+- This is strong evidence that the observed Cipher operations belong to the Locked Chats feature. They must not be used as evidence that credential values in SharedPreferences are encrypted.
+- The actual credential persistence graph remains `SharedPreferences -> bg8 -> Map -> di8 -> yt91 -> ob8`, with `kh8` coordinating updates and `dyv` delegating. The encryption status of those credential records remains unestablished; inspect the serializer and storage implementation directly instead of inferring a relationship from unrelated crypto code.
+
+This corrects the prior note that treated i8k0 as a possible credential-encryption path. No provider/auth implementation or APK build was performed. The qwen branch HEAD at time of this correction was `eab904aabcf165eed3eef32b4b2a6c411c03df0d`.
