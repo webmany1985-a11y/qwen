@@ -3102,3 +3102,11 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Conversation startup calls `POST /backend-api/sentinel/chat-requirements`. The design explicitly labels `/backend-api/sentinel/chat-requirements` internal-only and says not to use it. Challenge detection does not make that route acceptable.
 - Current tests positively assert both questionable paths, so this is a real implementation/test contract mismatch. Before provider wiring, prepare corrective patch 0132: fail closed with `CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED`, assert zero network calls for model discovery/conversation startup, and retain only independently verified routes. Full record: `docs/session-log/2026-12-21-consumer-transport-contract-mismatch.md`.
 - No production files or tests were changed in this audit pass; no live requests or device actions were performed.
+
+
+## 2026-12-21 — Patch 0132 added; runtime validation pending
+
+- Added `dsh-go-russian/patches/0132-chatgpt-consumer-fail-closed-unverified-routes.patch`. It removes use of unverified `/backend-api/models?...` and internal-only `/backend-api/sentinel/chat-requirements`; model discovery, model resolution, integrity preflight and conversation startup now fail with `CHATGPT_CONSUMER_PROTOCOL_UNVERIFIED` before any HTTP request.
+- Replaced tests that had incorrectly asserted those routes as successful. New tests assert zero network calls for unsupported operations; retained tests for confirmed usage and conversation-parent lookup, missing grants, sanitized errors and Cloudflare challenge handling.
+- Updated `.github/workflows/dsh-go-russian-apply.yml` to apply patches 0001–0132 and execute `chatgpt-consumer-transport.test.mjs` on Node 22 and Node 24. Workflow change commit `b697c0a8685ba44decf61d8756629f3d5d5a02a6` includes `[runtime-only]` and should trigger the runtime-only validation path; result not yet checked.
+- No provider.mjs, auth coordinator, Host registration, APK build, live network request or device operation. Full detail: `docs/session-log/2026-12-21-chatgpt-consumer-patch-0132.md`.
