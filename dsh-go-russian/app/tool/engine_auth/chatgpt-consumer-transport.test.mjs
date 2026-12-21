@@ -103,11 +103,13 @@ test('conversation lookup returns only the verified current_node field', async (
   assert.equal(requested, CHATGPT_CONSUMER_ORIGIN + '/backend-api/conversation/conversation%2Fid')
 })
 
-test('rejects missing grants and malformed model responses', async () => {
+test('rejects missing grants, whitespace tokens and malformed model responses', async () => {
   const transport = createChatGptConsumerTransport({
     fetchImpl: async () => jsonResponse({ models: [] }),
   })
   await assert.rejects(transport.listModels(null), (error) => error.code === 'CHATGPT_CONSUMER_AUTH_REQUIRED')
+  await assert.rejects(transport.listModels({ ...grant, accessToken: 'token with spaces' }),
+    (error) => error.code === 'CHATGPT_CONSUMER_AUTH_REQUIRED')
   await assert.rejects(transport.listModels(grant), (error) => error.code === 'CHATGPT_CONSUMER_MALFORMED_RESPONSE')
 })
 
