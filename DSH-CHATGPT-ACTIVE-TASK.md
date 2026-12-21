@@ -2586,3 +2586,9 @@ This corrects the prior note that treated i8k0 as a possible credential-encrypti
 - The callgraph further confirms `bg8.d()` reads through `bg8.g()` (Android SharedPreferences), and `di8.i(bg8,String)` reads a stored entry and constructs the 20-member `yt91`; `ci8.s/v` and `kh8.h` consume that decoder. `ci8.z(String,Map)` calls `di8.j(String,Map)`, `di8.a/f/g/o` to construct/update stored records. This narrows the concrete mapping methods but does not expose their string keys or prove at-rest encryption.
 - Workflow inspection confirms the targeted audit workflow is a separate read-only JADX workflow with push trigger on workflow/script/APK-part changes and manual `target_classes` input. The assets workflow is unrelated and must not be mistaken for a class-decompilation run.
 - No source implementation, provider registration, auth coordinator, live login, device/account mutation, inference, or APK build was performed. Next step: recover actual method bodies/serializer descriptors for `mb8`, `pt91`, `di8`, `bg8`, `ci8`, `kh8`, and the refresh repository without repeating the opaque failed run blindly.
+
+
+## 2026-12-21T21:xxZ — Consumer source-tree inventory rechecked
+
+- Re-read the recursive Git tree at exact branch commit `01d89f093be8fb3b9c20592e4cdb78307d887919` (585 paths; response not truncated). Consumer directory contains only `adapter-core.mjs`, `conversation.mjs`, `sse.mjs`, `store.mjs`, `transport.mjs`, `usage.mjs`, plus their focused tests and patches 0125/0127–0131. No `provider.mjs`, no auth coordinator, and no Consumer registration module exists in this branch tree. `providers/chatgpt` contains plan/README/progress docs; `providers/chatgpt-anon` is the separate legacy Anonymous provider and is not the Consumer implementation.
+- This independently confirms the integration remains foundation-only; no implementation claim is made. No source files changed in this inventory action.
