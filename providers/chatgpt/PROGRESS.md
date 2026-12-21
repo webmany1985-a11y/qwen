@@ -2508,3 +2508,9 @@ Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 
 - Product delivery and provider implementation remain separate: the final replacement direction is repackaging the original ChatGPT APK with DSH package ID; the provider track is a distinct consumer adapter in ordinary DSH chat. Signing/update/install/data migration and backend acceptance of DSH identity remain unproven.
 - No DSH provider source changes, live OpenAI requests, real consumer login/generation, Free entitlement/quota attribution or device validation. Full evidence checkpoint: `docs/DSH-CHATGPT-CHECKPOINT-2026-12-21-RUN23-RUN29-REVIEW.md`.
 - Next evidence targets: missing `eaz/fxk0/axk0/dw/fg8/eg8/ywk0/zwk0`; quota nested serializers `zme1/ine1/ape1/lle1/bne1`; DPoP serializer wrappers `pby0/oby0/sby0/rby0/p171`; concrete conversation request/event/remote-cancel callsites. Avoid repeating verified classes.
+
+## 2026-12-21 — Focused Run #30 and device-key proof CI coverage
+
+- Started evidence Run #30 in `telefon-kanal`: run 50783685320 / job 156716223050 / source 9e16989ab2c0265b7984792e87942ac788022196. The 31 targets are only the remaining first-party challenge DTOs/serializers, quota nested serializers, DPoP serializer wrappers, concrete HTTP executor/client classes and conversation request/stream callsites. Base APK hash, package metadata, Java 17 and JADX verification passed; targeted decompilation is IN_PROGRESS; callgraph/redaction/artifact pending. Do not start another overlapping run.
+- Fixed the DSH runtime workflow test selection so `ChatGptDeviceKeyProofTest` is executed with the existing DPoP tests. Workflow commit 7d4df643e57813098091fecfcbd5a2ca7c5379dd ([runtime-only]); no associated CI run was visible at last poll, so the test is not yet validated. This is a workflow-only correction.
+- No DSH provider implementation source, APK packaging, device operation or live OpenAI request was performed.
