@@ -2480,3 +2480,7 @@ Run #50's `whc1.java` establishes `Companion = new vhc1()` and its constructor's
 ## Run #51 failure and Run #50 graph follow-up
 
 Run #51 (`50872608642`) failed on attempts 1–3 without accessible job steps, logs or artifacts. Cause remains unknown; no more blind retries. Local Run #50 DOT graph independently confirms serializer decode chain: `uhc1.deserialize` -> `whc1` constructor; `rhc1` -> `thc1`; `phc1` -> `xhc1`; `ihc1` -> `nhc1`; `khc1` -> `mhc1`. It does not contain serializer descriptor names. `whc1` property types/order/optionality are known, but wire keys and meanings are not. Next evidence gate is the actual `uhc1` descriptor/serialize implementation and repository consumers, plus separate refresh/revoke DTO tracing. No implementation/live auth.
+
+## Follow-up audit scope and protocol boundary
+
+Workflow default in `telefon-kanal` narrowed to `uhc1`/`vhc1` only, commit `ff7b5a872201871f43ce4c5c3207e27b87209837`; prior targets remain available via manual input. No run is currently associated with this commit; connector has no dispatch action. Run #50 onboarding source shows `tn8` next-step/context/eaz feed onboarding state/UI; a separate authorize 403 challenge detector maps to `AuthorizeChallengeException`. This is not token lifecycle evidence. Continue obtaining serializer descriptor and actual credential lifecycle call sites before implementation.
