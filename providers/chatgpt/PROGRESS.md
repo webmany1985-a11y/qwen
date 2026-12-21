@@ -2753,3 +2753,8 @@ Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 
 - Run #47 in telefon-kanal (50855427550; commit e71d944d8c5cf872213003f91aaf5fd2945f5608) did NOT produce evidence. The target-class step failed at Bash parse time on the speculative nested-class names; the 394-byte artifact 17460393140 contains no usable source. Although GitHub's job conclusion was SUCCESS due to the workflow's non-fatal shell structure, the targeted step conclusion was FAILURE and callgraph was SKIPPED. Do not treat Run #47 as a successful audit.
 - Root cause was the escaped dollar signs / nested-class target syntax in the generated Bash array, not APK/JADX or application code. Corrected the workflow by removing all speculative nested-class targets and keeping only observed top-level classes.
 - Run #48 (50855725842) was triggered by workflow commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118 and is QUEUED. It targets only observed classes nhc1, xhc1, mhc1, thc1, ug8, mg8, rg8, wg8, gcp0 and the onboarding repository class. Await terminal status and verify artifact before interpreting token payload fields.
+
+
+## Run #48 live status update — 2026-12-21T20:20+03:00
+
+Run #48 (telefon-kanal 50855725842, workflow commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118) has moved from QUEUED to IN_PROGRESS. APK reconstruction/hash and 11-DEX verification passed; package metadata extraction is still running. JADX and targeted DTO decompilation have not started yet. No artifact is available. The Run #47 script failure remains corrected but Run #48 is not yet evidence-complete.
