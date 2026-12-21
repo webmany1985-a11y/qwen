@@ -1,4 +1,4 @@
-name: ChatGPT consumer secure-store tests
+name: ChatGPT consumer secure-store and transport tests
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - dsh-go-russian-integration
     paths:
       - 'dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/**'
-      - 'dsh-go-russian/app/tool/engine_auth/chatgpt-consumer-store.test.mjs'
+      - 'dsh-go-russian/app/tool/engine_auth/chatgpt-consumer-*.test.mjs'
       - '.github/workflows/chatgpt-consumer-store-tests.yml'
   workflow_dispatch:
 
@@ -21,6 +21,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run secure-store protocol tests
+      - name: Run ChatGPT consumer store and transport protocol tests
         working-directory: dsh-go-russian/app
-        run: node --test tool/engine_auth/chatgpt-consumer-store.test.mjs
+        run: node --test tool/engine_auth/chatgpt-consumer-*.test.mjs
