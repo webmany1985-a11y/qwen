@@ -105,3 +105,25 @@ Read this checkpoint, then `DSH-CHATGPT-ACTIVE-TASK.md`, the canonical integrati
 - Evidence Run #30 has been started in `webmany1985-a11y/telefon-kanal`: run `50783685320`, job `156716223050`, workflow commit `9e16989ab2c0265b7984792e87942ac788022196`. At last poll, base APK reconstruction/hash, package manifest/signing metadata extraction, Java 17 and pinned JADX verification all passed; targeted single-class decompilation is IN_PROGRESS; callgraph, redaction and artifact upload are pending. It targets 31 previously unexported/missing classes across first-party challenge DTOs, quota nested serializers, DPoP serializer wrappers, concrete first-party HTTP executor/client types and conversation request/stream callsites. Do not start an overlapping audit.
 - DSH CI coverage correction: workflow `.github/workflows/dsh-go-russian-apply.yml` now includes `ChatGptDeviceKeyProofTest` alongside the DPoP key/proof tests. Commit `7d4df643e57813098091fecfcbd5a2ca7c5379dd` has the `[runtime-only]` marker. No associated workflow run was visible at the last poll; therefore the test has not yet been executed by CI. This changes test selection only, not provider implementation.
 - No APK package/build/install or device operation was started. No live OpenAI requests or account changes.
+
+
+## CI #1607 terminal result — 2026-12-21
+
+DSH workflow run `50783763673` / job `156716500521`, source SHA `7d4df643e57813098091fecfcbd5a2ca7c5379dd`, completed SUCCESS.
+
+- All 126 patches applied and Android Kotlin source compilation passed.
+- DPoP keystore self-check and proof-builder JVM tests passed, including the newly selected `ChatGptDeviceKeyProofTest`.
+- Node 22/24 OAuth/SIWC regressions and provider/runtime regression gates passed. The ChatGPT consumer/provider regression suite reported 48 tests, 48 passed, 0 failed.
+- ARM64 runtime build, upgrade contract and host auth-bridge smoke passed.
+- Scope correction: the host smoke used a seeded fake grant and exercised Codex/Anthropic authorization lifecycle and route wiring. Its logs explicitly report `OpenAI channel initialization failed`. It did not validate the ChatGPT consumer authorization path, a real user grant, model entitlement from OpenAI, or live inference. No OpenAI inference request was sent.
+- The full subscription UI diagnostic is continue-on-error; retain the known 36/42 result with six official OpenAI UI cases failing.
+- APK/release steps 43–55 were skipped. This was runtime-only: no APK artifact/build, signing, install, device operation or account change.
+- CI tested source SHA `7d4df...`; current branch HEAD is `ad4bd30cf7a1e3965a46e29e2a2d176222f8aec1`, with later documentation-only commits. No provider implementation source changed.
+- Official APK Run #30 `50783685320` remains IN_PROGRESS at targeted decompilation step 7; callgraph, redaction and artifact upload are pending. Do not start an overlapping audit.
+
+### Updated immediate priorities
+
+1. Complete Run #30 and independently verify its artifact, source-index hashes, callgraph and redaction before relying on its findings.
+2. Investigate why the runtime smoke logs `OpenAI channel initialization failed`; current Codex smoke success is not evidence that the separate consumer provider is initialized.
+3. Resolve the six known OpenAI subscription UI diagnostic failures (36/42) with a pinned host/provider fixture before treating UI integration as complete.
+4. Only after first-party protocol details are mapped, complete the independent consumer adapter and mock-only tests. Keep live account/inference, package identity, signing, APK replacement and device actions gated.
