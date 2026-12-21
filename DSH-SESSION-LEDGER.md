@@ -6727,3 +6727,14 @@ Still unresolved: exact configured client ID and redirect URI; generated seriali
 - Job `157125193481` logs became retrievable after the initial Azure BlobNotFound response. Run #1639 is still `in_progress`, active at “Compile Android Kotlin sources (no APK packaging)”.
 - Gradle/Kotlin compile attempt 1 started. Logs show Gradle plugin compilation and Android dependency transforms progressing through the Android plugin graph; only deprecation warnings are visible in the retrieved log tail through `2026-12-21T21:28:50Z`. No Kotlin compiler error or build conclusion is present in the available log excerpt. Keep the job pending; do not report compile success until its step completes.
 - The corrected 133-patch apply step remains green. Node 22/24 Consumer tests, DPoP unit tests, ARM64 runtime build and DSH AuthBridge smoke have not yet been reported as completed.
+
+### OAuth client/redirect constants recovered — third-party callback still unverified
+
+Followed the PKCE config provider `z68.invoke()` to `t9h`:
+- Official OpenAI OAuth client ID: `app_xwBKzt04752TTSfXnki17hmB`.
+- Authorization endpoint: `https://auth.openai.com/api/accounts/authorize`.
+- Official redirect template: `{packageName}://auth.openai.com/android/{packageName}/callback`; for the audited public package `com.openai.chatgpt`, the concrete URI is `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`.
+- The second configured ID in `t9h.f` is a Google OAuth client ID, not the OpenAI client ID.
+- DSH must use truthful DSH identity and cannot impersonate the official package or copy its package-specific callback/User-Agent. Whether the official OpenAI OAuth client accepts a DSH-owned package callback is still unverified and is a hard blocker before implementing or testing login.
+
+Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
