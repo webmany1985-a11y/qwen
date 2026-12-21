@@ -2,7 +2,7 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/transport.mjs b/app/assets/
 new file mode 100644
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/transport.mjs
-@@ -0,0 +1,309 @@
+@@ -0,0 +1,318 @@
 +// SPDX-License-Identifier: MIT
 +// Android ChatGPT consumer HTTP routes verified from the public Valdi bundle.
 +// Integrity challenges are surfaced, never solved or bypassed here.
@@ -97,14 +97,22 @@ new file mode 100644
 +    .some((challenge) => record(challenge) && challenge.required === true)
 +}
 +
-+export function createChatGptConsumerTransport({ fetchImpl = globalThis.fetch, createId = () => globalThis.crypto.randomUUID() } = {}) {
++export function createChatGptConsumerTransport({
++  fetchImpl = globalThis.fetch,
++  createId = () => globalThis.crypto.randomUUID(),
++  attributionHeaders = () => ({}),
++} = {}) {
 +  if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function')
 +  if (typeof createId !== 'function') throw new TypeError('createId must be a function')
++  if (typeof attributionHeaders !== 'function') throw new TypeError('attributionHeaders must be a function')
 +  const modelCatalogByAccount = new Map()
 +
 +  function requestHeaders(grant, extraHeaders = {}) {
++    const attribution = attributionHeaders()
++    if (!record(attribution)) throw fail('The DSH attribution header provider returned an invalid value.', 'CHATGPT_CONSUMER_INVALID_REQUEST')
 +    return {
 +      Accept: 'application/json',
++      ...attribution,
 +      Authorization: 'Bearer ' + grant.accessToken,
 +      'ChatGPT-Account-Id': grant.accountId,
 +      ...extraHeaders,
@@ -286,10 +294,11 @@ new file mode 100644
 +            offset: continuation.eventOffset,
 +            stream: true,
 +          }
-+          headers = {
-+            ...headers,
++          headers = requestHeaders(account, {
++            'Content-Type': 'application/json',
++            [requirements.headerName]: requirements.token,
 +            'x-conduit-token': continuation.token,
-+          }
++          })
 +          continue
 +        }
 +        if (emittedText) {
@@ -419,7 +428,7 @@ diff --git a/app/tool/engine_auth/chatgpt-consumer-transport.test.mjs b/app/tool
 new file mode 100644
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-transport.test.mjs
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,246 @@
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
 +import { createChatGptConsumerTransport, CHATGPT_CONSUMER_ORIGIN } from '../../assets/engine/auth/chatgpt-consumer/transport.mjs'
@@ -585,6 +594,7 @@ new file mode 100644
 +
 +test('streams a text turn and resumes a Valdi stream_handoff with its Conduit token', async () => {
 +  const calls = []
++  let attributionCalls = 0
 +  const ids = ['parent-message-id', 'user-message-id']
 +  const encoder = new TextEncoder()
 +  const firstStream = new ReadableStream({
@@ -612,6 +622,7 @@ new file mode 100644
 +  }
 +  const transport = createChatGptConsumerTransport({
 +    createId: () => ids.shift(),
++    attributionHeaders: () => { attributionCalls += 1; return { 'X-DSH-Attribution': 'dsh-test' } },
 +    fetchImpl: async (url, init) => {
 +      calls.push({ url, init })
 +      if (calls.length === 1) return jsonResponse(catalog)
@@ -636,6 +647,8 @@ new file mode 100644
 +    { type: 'complete' },
 +  ])
 +  assert.equal(calls.length, 4)
++  assert.equal(attributionCalls, 4)
++  for (const call of calls) assert.equal(call.init.headers['X-DSH-Attribution'], 'dsh-test')
 +  assert.equal(calls[3].url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/f/conversation/resume')
 +  assert.deepEqual(JSON.parse(calls[2].init.body), {
 +    action: 'next',
