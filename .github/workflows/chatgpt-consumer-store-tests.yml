@@ -1,0 +1,26 @@
+name: ChatGPT consumer secure-store tests
+
+on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - 'dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/**'
+      - 'dsh-go-russian/app/tool/engine_auth/chatgpt-consumer-store.test.mjs'
+      - '.github/workflows/chatgpt-consumer-store-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run secure-store protocol tests
+        working-directory: dsh-go-russian/app
+        run: node --test tool/engine_auth/chatgpt-consumer-store.test.mjs
