@@ -647,7 +647,11 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 +                        clear.fill(0)
 +                        throw IOException("grant too large")
 +                    }
-+                    if (grantAccountId(clear) != accountId) {
++                    val storedAccount = try { grantAccountId(clear) } catch (error: Exception) {
++                        clear.fill(0)
++                        throw error
++                    }
++                    if (storedAccount != accountId) {
 +                        clear.fill(0)
 +                        throw IOException("grant account mismatch")
 +                    }
@@ -699,8 +703,8 @@ diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runti
 +        }
 +
 +        private fun clearGrant(directory: File, accountId: String) {
-+            val file = grantFile(directory, accountId)
-+            val base = file.baseFile
++            val base = File(directory, "openai-chatgpt-consumer.${accountStorageKey(accountId)}.grant")
++            val file = AtomicFile(base)
 +            file.delete()
 +            if (base.exists() || File(base.path + ".bak").exists() || File(base.path + ".new").exists()) {
 +                throw IOException("grant deletion incomplete")
