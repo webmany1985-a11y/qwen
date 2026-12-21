@@ -6211,3 +6211,12 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Ordered patch 0127 adds the confirmed usage transport/test; the apply workflow now expects 127 patches. Main workflow Run #1609 `50813581450` was started with `[runtime-only]` for patch/runtime validation, without APK packaging/install intent.
 - Still no `provider.mjs`, first-party auth coordinator, proven token exchange/refresh sequence, complete conversation body/Conduit/Sentinel pipeline, delta decoder or remote cancellation. No live OpenAI requests or device/account changes.
 - Full corrected checkpoint: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
+
+
+## 2026-12-21 — per-account encrypted consumer vault (patch 0128)
+
+- The original patch 0125 had one encrypted grant file and one AES-GCM key, which would let one account overwrite another. Patch 0128 corrects this before provider activation: each stable account ID maps to a SHA-256-derived opaque filename and its own AndroidKeyStore AES-GCM key alias; the account ID is also AES-GCM AAD and is checked against the decrypted grant.
+- Native LOAD and CLEAR now require an account selector; SAVE derives and validates accountId from the complete grant. The JS store API is `load(accountId)`, `save(grant)`, `clear(accountId)`. Lost SAVE acknowledgement still performs one account-scoped read-back and never replays the rotating-token write.
+- Mock CI Run #13 `50814024713`, job `156819224743`: SUCCESS, 18 passed, 0 failed, including two-account coexistence/isolation and account-scoped clear.
+- Ordered patch 0128 updates the Kotlin native bridge, JS client and store tests. The earlier attempt Run #1612 `50814302030` failed at patch application because the diff was generated against the pre-DEVICE_KEY (0125) files rather than the post-0126 state. That patch was regenerated against the exact post-0126 source; Run #1613 is the required strict-apply/Kotlin/runtime verification.
+- No provider/login/live API/phone/APK work is claimed. Native vault remains dormant until the separate consumer provider is implemented.
