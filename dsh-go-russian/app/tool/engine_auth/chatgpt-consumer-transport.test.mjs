@@ -163,6 +163,7 @@ test('does not forward upstream error text and fails on Cloudflare challenge hea
 
 test('streams a text turn and resumes a Valdi stream_handoff with its Conduit token', async () => {
   const calls = []
+  let attributionCalls = 0
   const ids = ['parent-message-id', 'user-message-id']
   const encoder = new TextEncoder()
   const firstStream = new ReadableStream({
@@ -190,6 +191,7 @@ test('streams a text turn and resumes a Valdi stream_handoff with its Conduit to
   }
   const transport = createChatGptConsumerTransport({
     createId: () => ids.shift(),
+    attributionHeaders: () => { attributionCalls += 1; return { 'X-DSH-Attribution': 'dsh-test' } },
     fetchImpl: async (url, init) => {
       calls.push({ url, init })
       if (calls.length === 1) return jsonResponse(catalog)
@@ -214,6 +216,8 @@ test('streams a text turn and resumes a Valdi stream_handoff with its Conduit to
     { type: 'complete' },
   ])
   assert.equal(calls.length, 4)
+  assert.equal(attributionCalls, 4)
+  for (const call of calls) assert.equal(call.init.headers['X-DSH-Attribution'], 'dsh-test')
   assert.equal(calls[3].url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/f/conversation/resume')
   assert.deepEqual(JSON.parse(calls[2].init.body), {
     action: 'next',
