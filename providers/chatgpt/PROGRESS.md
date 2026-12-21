@@ -2806,3 +2806,14 @@ Run #49 in `webmany1985-a11y/telefon-kanal` (50866053478; workflow commit `98d60
 ## 2026-12-21T18:41Z — Run #50 poll update
 
 - Run #50 progress: step 7 has now completed successfully; step 8 (DEX call-graph generation) is in progress. Steps 9–10 (redaction/validation and artifact upload) remain pending. Run status is still in_progress; no artifact is published yet. This supersedes the earlier 18:44Z note that step 7 was still running. The next evidence review must wait for artifact upload, then independently verify ZIP integrity and SHA-256 before inspecting whc1 and serializer output.
+
+## 2026-12-21T18:45Z — Run #50 completed; token-response DTO structure narrowed
+
+- Run #50 (50867776553) completed SUCCESS. Artifact 17467043951, 8,345,079 bytes; GitHub artifact digest sha256:85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c. Downloaded locally and independently verified the same SHA-256; unzip -t passed with no errors.
+- Targeted decompilation, DEX callgraph generation, redaction/validation and artifact upload all succeeded. JADX auto decompilation succeeded for most classes; fallback succeeded for ihc1, phc1, mg8, gcp0, and onboarding repository a.
+- New serializer evidence: token-response step xhc1 serializes fields type, payload, optional errors; its payload wrapper thc1 serializes required tokenResponse containing whc1. Token-exchange step nhc1 serializes the same outer field names and wraps mhc1, whose required field is code. This establishes the authorization-code wire field name, but not its provenance/semantics beyond its use as token_exchange payload.
+- whc1 has seven members: two required Strings and five nullable optional values (String, Integer, String, String, Long). Its serializer companion uhc1 was not included in Run #50, so exact JSON wire names/types/meaning of these seven members remain unknown. Do not map them to access_token/refresh_token/expiry without the missing serializer descriptor and surrounding call sites.
+- ro8 envelope contains required polymorphic ug8 next-step state and optional qo8; qo8 wraps optional arbitrary JSON. gcp0 consumes successful response into tn8, preserving next-step state, two String context values and optional eaz decoded from additional JSON. This remains onboarding orchestration/DEVICE_KEY context, not proof of credential persistence or refresh lifecycle.
+- xep0 is an onboarding event/analytics logger (navigation, validation, access-flow telemetry), not a token manager.
+- Run #50 callgraph was generated, but its DOT is a broad whole-DEX graph; the provided targeted-edge summary did not expose a focused token DTO call chain. More targeted references are required.
+- Next audit should target missing serializer companion uhc1 (for whc1), companion/serializer references around whc1, and direct call sites consuming thc1.tokenResponse; identify refresh/revoke DTOs separately. No auth implementation or live login was performed.
