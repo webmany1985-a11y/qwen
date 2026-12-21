@@ -758,6 +758,7 @@ jobs:
           tool/engine_auth/openai-subscription.test.mjs
           tool/engine_auth/siwc-oauth.test.mjs
           tool/engine_auth/chatgpt-consumer-store.test.mjs
+          tool/engine_auth/chatgpt-consumer-transport.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Run DSH subscription API contract tests
