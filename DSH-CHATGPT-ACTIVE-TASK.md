@@ -2634,3 +2634,13 @@ Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`
 - Android Kotlin source compilation: **success**.
 - Current active step: ChatGPT DPoP keystore/proof-builder Android unit tests.
 - Node 22/24 Consumer transport regression, ARM64 runtime build and DSH AuthBridge smoke are still pending. The workflow is runtime-only; no APK packaging or device install.
+
+### Corrective Run #1639 — application regression suite completed
+
+Additional gates in run `50902183294` / job `157125193481` completed successfully:
+- Russian localization regression tests (step 32).
+- Cross-provider same-session model switching (step 33).
+- DSH client provider-capability contract (step 34).
+- Unified provider diagnostics (step 30), ChatGPT secret-prompt UI (29), browser retry lifecycle (28), full subscription UI diagnostic suite (27), subscription API contract (26).
+
+Qwen-only tests (steps 31 and 35) were skipped by the workflow's disabled feature flag and are outside the active ChatGPT task. The integrated source-tree artifact upload (step 36) is currently active; after it, the workflow must still build the ARM64 runtime, verify runtime-upgrade contract and smoke-test the auth bridge. No APK packaging is enabled.
