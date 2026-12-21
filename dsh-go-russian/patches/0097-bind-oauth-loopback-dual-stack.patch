@@ -5,9 +5,8 @@ diff --git a/app/assets/engine/auth/bridge.mjs b/app/assets/engine/auth/bridge.m
 +// Claude redirects to http://localhost, which Android browsers may resolve to
 +// ::1. pi-ai defaults its callback listener to IPv4-only 127.0.0.1; bind the
 +// dual-stack wildcard so localhost callbacks reach the engine over either
-+// loopback family. Respect an explicit host override from the runtime.
++// loopback family. Respect any explicit host override supplied by the runtime.
 +process.env.PI_OAUTH_CALLBACK_HOST ||= '::'
-// [siwc-tests] Keep this loopback behavior covered by the ordered auth suite.
 +
  /** The subscriptions this bridge signs in to, keyed by pi-ai provider id (= llm-pi-ai route id). */
 diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smoke-real-dsh.mjs
