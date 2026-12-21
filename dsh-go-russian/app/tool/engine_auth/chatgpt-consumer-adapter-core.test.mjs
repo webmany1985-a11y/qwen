@@ -230,6 +230,7 @@ test('maps first-party integrity challenge to a stable provider-specific error',
   }, (error) => error.code === 'CHATGPT_INTEGRITY_REQUIRED' && error.status === 403)
 })
 
+// A missing model must resolve once and that exact slug must be used for both request and replay.
 test('uses the resolved default model for generation and replay state', async () => {
   const { adapter, calls } = makeAdapter()
   const chunks = []
