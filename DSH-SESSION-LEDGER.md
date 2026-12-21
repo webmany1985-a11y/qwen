@@ -6323,3 +6323,8 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Run #47 (telefon-kanal 50855427550, commit e71d944d8c5cf872213003f91aaf5fd2945f5608) failed at the target step before decompilation because the Bash array contained speculative nested-class names with invalid syntax. The callgraph step was skipped; uploaded artifact 17460393140 is 394 bytes and contains no evidence. GitHub overall job conclusion SUCCESS is misleading here; the target step conclusion is FAILURE.
 - Corrected workflow target list in commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118 to use only observed top-level class names. Run #48 (50855725842) was QUEUED at checkpoint. No token DTO or refresh conclusions from Run #47.
 - Run #46 remains the last successful evidence: exact discriminator mapping token_exchange -> nhc1 and token_response -> xhc1; payload types mhc1/thc1 remain to be decoded. Detailed record is in providers/chatgpt/PROGRESS.md.
+
+
+## 2026-12-21T20:20+03:00 — Run #48 execution status
+
+Run #48 (telefon-kanal 50855725842, workflow commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118) advanced from QUEUED to IN_PROGRESS. Original APK reconstruction/hash and 11-DEX verification passed; package metadata extraction remains in progress; JADX/target decompilation have not started and no artifact exists yet. The Run #47 Bash syntax failure has been corrected in the Run #48 target list. See providers/chatgpt/PROGRESS.md.
