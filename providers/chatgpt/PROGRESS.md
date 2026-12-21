@@ -3261,3 +3261,16 @@ Inspected the pinned upstream DSH Go manifest/build config (`ccch1mneyyy/dsh-go@
 ### Consumer host-registration seam recovered from pinned DSH source
 
 Audited `app/assets/engine/auth/index.mjs` and `siwc/provider.mjs` in the pinned DSH source. The supported host seam is `ctx.inject(['llm'], owner => ...)`, with registration via `owner.llm.registerAdapter([providerId], adapter)` and deterministic dispose/invalidate lifecycle. Existing SIWC is separately registered as `openai-siwc`; Codex remains `openai-codex`. The Consumer adapter must register as `openai-chatgpt-consumer`, with its own account-scoped vault and auth lifecycle. Do not reuse SIWC's dynamic client, `/api/accounts/oauth/token`, plan-sharing scope, or Responses API flow, and do not conflate Consumer with Codex. Full integration boundary: `docs/session-log/2026-12-22-chatgpt-consumer-host-registration-seam.md`.
+
+### Run #1640 — Node/Kotlin gates green; real-host smoke blocked by existing Claude loopback mismatch
+
+Run `50905715611` / job `157137272440` completed with overall **failure**. Exact status:
+- All 133 patches applied successfully.
+- Kotlin source compilation and DPoP/Keystore/Device Key proof tests passed.
+- Node 22 and Node 24.22.1 regression command passed with `122 tests`, `121 pass`, `0 fail`, `1 skipped`. This run explicitly included `chatgpt-consumer-adapter-core.test.mjs`; its adapter catalog, stream/replay, and fail-closed tests all passed.
+- The full legacy subscription UI diagnostic suite still reports 6 pre-existing fixture/UI failures under its continue-on-error diagnostic step; unrelated to Consumer adapter-core.
+- The only fatal workflow step was real DSH host auth smoke. On Anthropic/Claude browser callback, the authorization URL advertised `http://localhost:40407/callback`, while the callback listener was actually bound on port `53692` (both IPv6 and IPv4 probes to 53692 failed). The same smoke path passed on Run #1639 where the advertised and bound ports both equaled 53692. This is a reproducible evidence of a nondeterministic Claude callback-port mismatch in the existing host smoke path, not a Consumer transport or adapter-core regression. The command aborts before the following host-provider Node tests run.
+- The smoke log also contains the generic `[dsh-app auth] OpenAI channel initialization failed` line, which was present in Run #1639 as well even though that run's smoke step concluded success. Its catch intentionally suppresses the underlying exception; exact cause remains unresolved and must not be presented as a Consumer registration failure.
+- No Consumer provider registration/auth coordinator, live OAuth, or APK build was exercised by this run.
+
+Next validation work: isolate the Claude callback port allocation/URL source and make the smoke assert the actual URL/listener pair without hiding a real mismatch; separately expose a safe error code/name for the suppressed OpenAI-channel initialization exception. Do not disable either check or mislabel this run green.
