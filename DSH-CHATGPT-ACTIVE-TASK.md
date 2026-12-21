@@ -2506,3 +2506,10 @@ Run #50 DEX callgraph now exposes the first-party auth repository (`com.openai.f
 These graph edges establish a concrete refresh/persistence/exchange investigation path, but not the wire schema or token semantics. Next decompile the auth repository, workspace exchanger, credential model `ob8`, storage/repository `dyv`, key helper `kh8`, and supporting DTOs. Read method bodies before mapping access/refresh/expiry fields or implementing rotation.
 
 The evidence workflow defaults were updated in `telefon-kanal` commit `81325966063431141e165e63c81810f54ff031c8`. Wait for a real run/artifact; do not assume dispatch or success. No provider implementation/live auth/inference until token lifecycle is proven.
+
+
+## 2026-12-21T19:08Z — Run #54 failure recorded; auth refresh/persistence paths confirmed in callgraph
+
+Run #54 (`50875755402`) failed before job steps/logs/artifacts were exposed; its logs endpoint returns BlobNotFound. Root cause is unknown; do not blame targets or shell syntax.
+
+Run #50 graph confirms: `a.w` in `com.openai.feature.auth.impl.a` reaches `TokenRefreshInBackgroundException`; `a.x` and `a.l` reach `InvalidRefreshTokenException`; `a.F`/`a.E` reach `SaveCredentialsFailed` and `dyv.b`; `a.z` reaches `CredentialPersistenceException` and `WorkspaceSelectionFailure`; `com.openai.feature.auth.impl.b.b` can raise `WorkspaceTokenAccountMismatchException`. This gives a concrete first-party refresh, credential persistence and workspace-token exchange trail. Exact fields/endpoints/rotation/storage ordering remain unknown until source is decompiled. Current evidence workflow targets these auth/storage classes but produced no artifact. No provider code or live auth.
