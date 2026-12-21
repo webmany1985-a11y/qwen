@@ -6560,3 +6560,16 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Still not proven: exact access-token refresh endpoint, HTTP method/body/headers, refresh response DTO and rotation semantics, revoke/logout remote behavior, full DPoP key lifecycle. The auth repository source has refresh-state logic and exception mapping, but the transport service behind it must be traced before implementation. No Consumer provider/auth coordinator was added.
 - Files recovered locally: `/mnt/data/chatgpt-per-dex-audit-134e892aaee475087cbefd6c588802ea4fc9181a.zip`, extracted under `/mnt/data/perdex_latest`. No credentials or live account data were accessed.
 - Next: trace `ji8` / `p68` and auth repository call sites to identify refresh network method and request/response types; inspect logout/revoke path separately. Then update DSH design and tests only when protocol contracts are evidence-backed.
+
+
+## 2026-12-21T20:12:00Z — Primary refresh endpoint and request DTO traced (response still open)
+
+- Продолжен разбор per-DEX source для `p68`, `ji8`, `zvz0`, `xvz0`, `otq0`.
+- Подтверждён primary OAuth refresh URL в `p68.f`: `https://auth.openai.com/oauth/token`. Это отдельный endpoint от ранее исследованного `/api/first_party_authorize/next` onboarding/DEVICE_KEY path.
+- `p68.g(clientId, refreshToken, thirdArg, DPoP signer, flag)` создаёт `zvz0(clientId, refreshToken)` и передаёт его в общий auth API request pipeline `p68.d(...)`.
+- `zvz0` — refresh request DTO. `xvz0` serializer descriptor точно задаёт JSON fields: `clientId` required String, `refreshToken` required String, `grantType` optional String; default `grantType = "refresh_token"`, и сериализатор опускает его при стандартном значении, если encoder не требует defaults. Не подменять эти поля предположительными snake_case names.
+- `ji8.a` — orchestration path для refresh сохранённых credentials: берёт `ob8.d` (refresh token), поднимает DPoP signing key, вызывает `p68.g`, затем передаёт полученный `otq0` через credential normalization/persistence. При успешном refresh сохраняет новые credentials и timestamp. Вызов также передаёт client/session metadata.
+- В `p68.d` есть отдельная коррекция DPoP proof timestamp: при распознанном отклонении времени обновляет offset и повторяет запрос; логируется `Retrying refresh token request after correcting the DPoP proof timestamp`. `p68.i` ограничивает retry условиями по HTTP status/error codes; код отдельно упоминает `invalid_grant`, `invalid_dpop_proof`, `refresh_token_reused`, `token_expired`.
+- DPoP signer использует `oy2.a(url, nowEpochSeconds)` для построения proof; это подтверждает DPoP в refresh transport. Однако из имеющегося JADX export пока нельзя надёжно назвать точный HTTP verb, все headers, точный response JSON field names или refresh-token rotation semantics.
+- `otq0` response model имеет 7 полей (required String + optional Strings/Integer/Long), но его generated serializer `mtq0` не попал в auth-source export. Поля response нельзя пока называть access_token/refresh_token и т.п. по одному типу/позиции.
+- Следующий шаг: извлечь `mtq0` и точную request construction/HTTP verb из DEX (serializer export script или targeted per-DEX source route); затем пройти `ji8` success/failure branches и `ci8` logout/revoke paths. Production provider/auth coordinator всё ещё не реализовывать до закрытия этих контрактов.
