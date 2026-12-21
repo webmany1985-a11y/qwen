@@ -2441,3 +2441,8 @@ Run #47 (telefon-kanal 50855427550) is a failed audit attempt, not a SUCCESSFUL 
 ## Correction — 2026-12-21 — Run #48 parse failure and Run #49 retry
 
 Run #48 (50855725842) failed before decompilation because the `default_targets=(...)` Bash array declaration omitted its closing `)`. APK verification and JADX setup passed, but no target classes were decompiled; callgraph was skipped and artifact 17461152520 (394 bytes) is unusable. This supersedes the prior Run #48 in-progress checkpoint and the earlier mistaken diagnosis about escaped dollar signs. The workflow was corrected in `telefon-kanal` commit `98d60305097cc237d0a195d3e6441cf918a43f63`, with only observed top-level targets retained. Run #49 (`50866053478`) is queued. Token payload/refresh contracts remain unproven; do not implement or register the provider yet.
+
+
+## Run #49 execution checkpoint — 2026-12-21
+
+Run #49 (telefon-kanal 50866053478; commit 98d60305097cc237d0a195d3e6441cf918a43f63) is IN_PROGRESS. APK hash/11-DEX verification, package/signing metadata extraction, Java 17 and pinned JADX 1.5.7 verification passed. Targeted decompilation of ten observed top-level auth DTO/state/repository classes is running; callgraph, redaction and artifact verification remain pending. Run #48 was a pre-JADX Bash syntax failure and contributes no new evidence. Do not implement provider/auth coordinator until token payload and refresh lifecycle are directly established.
