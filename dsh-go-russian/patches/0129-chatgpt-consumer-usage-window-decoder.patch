@@ -2,7 +2,7 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/usage.mjs b/app/assets/engi
 new file mode 100644
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/usage.mjs
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,81 @@
 +// SPDX-License-Identifier: MIT
 +// Strictly decode only the Android usage-window DTO fields confirmed by the
 +// public APK serializers. This does not infer plan, entitlement, or reset policy.
@@ -56,15 +56,43 @@ new file mode 100644
 +  }
 +  return result
 +}
++
++function parseCredits(value) {
++  if (value == null) return null
++  if (!record(value) || typeof value.unlimited !== 'boolean') {
++    throw usageError('credits must contain a boolean unlimited field')
++  }
++  const balance = value.balance === undefined ? null : value.balance
++  if (balance !== null && typeof balance !== 'string') {
++    throw usageError('credits.balance must be a string or null')
++  }
++  return { unlimited: value.unlimited, balance }
++}
++
++export function parseChatGptConsumerUsage(payload) {
++  if (!record(payload)) throw usageError('usage response must be an object')
++  const result = parseChatGptConsumerUsageWindows(payload)
++  if (Object.hasOwn(payload, 'credits')) result.credits = parseCredits(payload.credits)
++  if (Object.hasOwn(payload, 'additionalRateLimits')) result.additionalRateLimits = payload.additionalRateLimits
++  if (Object.hasOwn(payload, 'rateLimitUpsell')) result.rateLimitUpsell = payload.rateLimitUpsell
++  if (Object.hasOwn(payload, 'premiumExhaustedAt')) result.premiumExhaustedAt = payload.premiumExhaustedAt
++  for (const key of ['premiumExhaustionStateKnown', 'showUnifiedUsageInSettings']) {
++    if (Object.hasOwn(payload, key)) {
++      if (typeof payload[key] !== 'boolean') throw usageError(key + ' must be a boolean')
++      result[key] = payload[key]
++    }
++  }
++  return result
++}
 
 diff --git a/app/tool/engine_auth/chatgpt-consumer-usage.test.mjs b/app/tool/engine_auth/chatgpt-consumer-usage.test.mjs
 new file mode 100644
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-usage.test.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,74 @@
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
-+import { parseChatGptConsumerUsageWindows } from '../../assets/engine/auth/chatgpt-consumer/usage.mjs'
++import { parseChatGptConsumerUsage, parseChatGptConsumerUsageWindows } from '../../assets/engine/auth/chatgpt-consumer/usage.mjs'
 +
 +test('decodes the confirmed primary and secondary rate-limit window fields', () => {
 +  const result = parseChatGptConsumerUsageWindows({
@@ -104,4 +132,35 @@ new file mode 100644
 +  assert.throws(() => parseChatGptConsumerUsageWindows({
 +    rateLimit: { primaryWindow: { usedPercent: 42, limitWindowSeconds: 60 } },
 +  }), { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
++})
++
++test('decodes credits and preserves opaque usage metadata without inventing a plan', () => {
++  const result = parseChatGptConsumerUsage({
++    rateLimit: null,
++    credits: { unlimited: false, balance: '2.5' },
++    additionalRateLimits: [{ scope: 'unknown-scope' }],
++    rateLimitUpsell: { bannerType: 'example' },
++    premiumExhaustedAt: 123456,
++    premiumExhaustionStateKnown: true,
++    showUnifiedUsageInSettings: false,
++  })
++  assert.deepEqual(result, {
++    rateLimit: null,
++    credits: { unlimited: false, balance: '2.5' },
++    additionalRateLimits: [{ scope: 'unknown-scope' }],
++    rateLimitUpsell: { bannerType: 'example' },
++    premiumExhaustedAt: 123456,
++    premiumExhaustionStateKnown: true,
++    showUnifiedUsageInSettings: false,
++  })
++  assert.equal(Object.hasOwn(result, 'plan'), false)
++})
++
++test('rejects malformed credits and optional usage flags', () => {
++  assert.throws(() => parseChatGptConsumerUsage({ credits: { unlimited: 'false' } }),
++    { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
++  assert.throws(() => parseChatGptConsumerUsage({ credits: { unlimited: false, balance: 2 } }),
++    { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
++  assert.throws(() => parseChatGptConsumerUsage({ showUnifiedUsageInSettings: 'yes' }),
++    { code: 'CHATGPT_CONSUMER_USAGE_MALFORMED' })
 +})
