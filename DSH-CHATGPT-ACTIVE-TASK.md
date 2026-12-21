@@ -2667,3 +2667,9 @@ Inspected the pinned upstream DSH Go manifest/build config (`ccch1mneyyy/dsh-go@
 - If the official app's package-derived callback template were accepted for DSH, candidate URIs would be `io.github.ccch1mneyyy.dsh_app://auth.openai.com/android/io.github.ccch1mneyyy.dsh_app/callback` and `io.github.ccch1mneyyy.dsh_app.test://auth.openai.com/android/io.github.ccch1mneyyy.dsh_app.test/callback`. Server acceptance remains unverified.
 - The current DSH manifest has no ChatGPT OAuth callback intent filter; its existing `dshgo` VIEW/BROWSABLE filter is only for the share-code LinkTrampoline. No source or manifest change made.
 - Full record: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
+
+### Run #1639 log-level detail and smoke-test scope
+
+- Node 22 regression output: `# tests 110`, `# pass 109`, `# fail 0`, `# skipped 1`; the command included Consumer store and transport tests. Node 24.22.1 equivalent step completed successfully.
+- Real DSH AuthBridge smoke output confirms the existing bridge and Codex/Anthropic paths: fresh `appAuth/list` exposed only `openai-codex` and `anthropic`; cancellation, seeded fake grants, model listing and sign-out passed. **This smoke did not expose or exercise `openai-chatgpt-consumer`**, because production Consumer provider registration/auth coordinator are not implemented.
+- This distinction is important: real DSH Host bridge smoke is green; Consumer provider end-to-end smoke remains pending implementation.
