@@ -37,3 +37,9 @@ The old repository's workflows have not been disabled because the available GitH
 ## Activation
 
 The manual-only workflow and five helper scripts are already merged into qwen's default branch main and the DSH working branch. Once the secret is configured, open Actions in qwen, select “DSH ChatGPT APK audit (migrated from telefon-kanal)”, choose the targeted profile for the first validation, and run it. The first successful run is the remaining verification gate before the old private workflows can be retired.
+
+## 2026-12-22 — First migrated audit run: private-source checkout denied
+
+The first automatic targeted run after migration, run `50679454446`, failed in the `acquire` job at step “Checkout only the pinned official APK base parts”. The preceding secret-presence check passed and the log masks a non-empty `TELEFON_KANAL_READ_TOKEN`; this does **not** prove the token has repository access. GitHub rejected all three fetch attempts for private repository `webmany1985-a11y/telefon-kanal` at pinned commit `256d341dbaf43b16b1418a28fd60f9b38afd9a3e` with HTTP 403 and message “Write access to repository not granted.” The audit job was skipped; no APK was assembled or artifact produced.
+
+This is an authorization/configuration failure at private-source checkout, not a JADX or APK validation failure. The secret value was not read or exposed. Required operator action: replace/update qwen Actions secret `TELEFON_KANAL_READ_TOKEN` with a valid fine-grained token explicitly scoped to `webmany1985-a11y/telefon-kanal` and Contents: Read, and ensure the token is active/not expired. Then rerun the targeted profile. Do not broaden it to write access; do not copy private mailbox/device artifacts into qwen. The old private repo remains intact as rollback source.
