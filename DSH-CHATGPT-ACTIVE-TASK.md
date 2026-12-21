@@ -2472,3 +2472,7 @@ APK evidence Run #50 (`50867776553`) remains IN_PROGRESS: targeted 23-class deco
 Run #50 succeeded and its artifact was independently hash- and ZIP-verified. Token-exchange DTO serializer confirms outer fields type, payload, optional errors, with payload field code. Token-response DTO serializer confirms the same outer envelope and payload field tokenResponse. That object is whc1, with two required Strings and five optional values (String/Integer/String/String/Long). The critical whc1 serializer companion uhc1 was not targeted, so JSON wire names and credential meanings remain unknown. No access/refresh/expiry mapping is approved yet.
 
 Next: targeted APK audit for uhc1, all constructors/consumers of whc1, and refresh/revoke request/response models. Then document exact token lifecycle. Only after that implement auth coordinator and host registration wrapper with tests. No live login, challenge action, device/account mutation or inference.
+
+## 2026-12-21T21:xxZ — Run #51 queued
+
+Run #50's `whc1.java` establishes `Companion = new vhc1()` and its constructor's required/optional field masks, but not serialized names. `uhc1` is the actual serializer class, as shown by its deserialize/serialize methods and descriptor reference. Expanded `telefon-kanal` audit targets to `uhc1` and `vhc1`; workflow commit `01db6b29756bee7b9ff816af1144ea8dd1a2bb2f`; Run #51 (`50872608642`) queued. Continue waiting for artifact and inspect serializer descriptor plus surrounding call sites. No implementation/live auth.
