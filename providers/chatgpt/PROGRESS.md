@@ -2536,3 +2536,12 @@ Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 
 - Streaming: `com.openai.feature.conversations.impl.conversation.stream.a` recognizes event metadata `resume_sse_endpoint` and `subscribe_ws_topic`; it captures resume/websocket handoff values and throws `StreamHandoffException` when handoff conditions are met. This proves an SSE-to-resume/WebSocket handoff signal exists, not the complete transport protocol, remote cancellation endpoint or terminal-event semantics. `rgc0` is a generic Ktor HttpClient and `rjc0` a generic Ktor request builder; neither alone identifies the concrete OpenAI request executor. Synthetic coroutine/lambda targets must not be mistaken for dedicated endpoint builders.
 - Remaining next targets: challenge serializers `baz/caz/z9z`; usage-rate-limit serializer `xme1` and companion `yme1`; credits serializer companion `zoe1`; dismissal-policy serializer `gne1/hne1`; concrete conversation callsite/request/event classes `j5n0`, `kvu`, `pdd0`, `b0x0`, `mwu`, `jwu`, `ciu`. Some names may be reclassified after callsite inspection. Do not repeat Run #30 targets.
 - No DSH provider source implementation, live OpenAI request, consumer login, real grant, device operation or APK package/install occurred. The CI and APK audit are static/offline evidence only.
+
+
+## 2026-12-21 — consumer transport foundation (mock-only)
+
+- Added `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/transport.mjs` with the verified Android model catalog route, account headers, conditional DPoP proof, conversation `current_node` lookup, and a fail-closed requirements/challenge gate. No login, generation or live request is performed by this module.
+- Added `sse.mjs` as a bounded SSE frame reader with chunk handling and AbortSignal support. It does not decode message deltas or claim WebSocket/remote-cancel support.
+- Added mock-only transport/SSE tests and expanded the consumer Node workflow. Run `50812546174` / job `156814078074`, source `f72f4d94b3ec500029804f4d9622b68718560201`, terminal SUCCESS: 23/23 tests passed, 0 failed.
+- Full scope and test history: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
+- These are qwen research-branch modules only. `provider.mjs`, first-party login/refresh, generation request construction, Conduit/Sentinel header pipeline, message-event decoding and production auth lifecycle remain unimplemented. No live OpenAI request, APK, device or account operation.
