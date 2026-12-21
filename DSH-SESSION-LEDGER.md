@@ -6592,3 +6592,11 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Явные headers из request builder: optional `ChatGPT-Account-ID` (если передан), `DPoP` (если signer выдал proof), `oai-uit: True`; дополнительно ставятся стандартные значения из `wrr.h`, `wrr.d`, `wrr.i` и `xwd1.b(...)`. Полные имена стандартных заголовков пока не перечисляю без их descriptor/source.
 - DPoP proof привязан к exact URL и времени через signer; в auth API есть повтор запроса после коррекции proof timestamp при ограниченных server error cases.
 - Для response serializer `mtq0`/companion `ntq0` обновлён read-only source-export allowlist в `telefon-kanal/.github/scripts/chatgpt_apk_source_export.py`. Commit `5fb65346c671ef6e648988aab5ec8571401b241b`; автоматически создан workflow run `50887126250`, job `157073566210`, статус **queued** при последней проверке. Это per-DEX export workflow, не неудачный Run #55 targeted workflow. Ожидаем только source artifact; никакие live endpoints не вызываются.
+
+
+## 2026-12-21T20:27:00Z — Response serializer export runner failed; active DSH tree revalidated
+
+- Per-DEX export run `50887126250` after allowlist change `5fb65346c671ef6e648988aab5ec8571401b241b`: first job `157073566210` failed with `steps=null`, `logs_url=null`; Azure logs endpoint returned 404 `BlobNotFound`.
+- One official rerun created job `157074702751`; it also failed with no steps/log URL. No third retry. This mirrors the pre-runner failure pattern from Run #55, but exact GitHub Actions root cause is still unknown. Do not blame code, quota or class names without logs.
+- Three older successful per-DEX artifacts were checked; none included `mtq0`/`ntq0` source. The new allowlist change is committed, but the response serializer remains unextracted.
+- Revalidated current active qwen branch HEAD: `4aa36fde68b3501dec98df3e09c4ef47894ad00b`. Active `auth/chatgpt-consumer` still contains only `adapter-core.mjs`, `conversation.mjs`, `sse.mjs`, `store.mjs`, `transport.mjs`, `usage.mjs`; no `provider.mjs`, no auth coordinator and no registration in the auth root. No production implementation was started.
