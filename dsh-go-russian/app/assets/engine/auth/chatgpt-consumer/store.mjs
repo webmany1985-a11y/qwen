@@ -124,12 +124,15 @@ export async function openChatGptConsumerStore() {
   return {
     getHostId: async () => 'urn:uuid:' + hostId,
     store: {
-      async load() {
-        const bytes = await call(LOAD)
+      async load(accountId) {
+        if (typeof accountId !== 'string' || !accountId.trim() || accountId.length > 1024) throw storeError()
+        const selector = Buffer.from(JSON.stringify({ accountId }), 'utf8')
+        let bytes
+        try { bytes = await call(LOAD, selector) } finally { selector.fill(0) }
         if (!bytes.length) return null
         try {
           const grant = JSON.parse(bytes.toString('utf8'))
-          if (!isRecord(grant)) throw storeError()
+          if (!isRecord(grant) || grant.accountId !== accountId) throw storeError()
           return grant
         } catch {
           throw storeError()
@@ -138,7 +141,8 @@ export async function openChatGptConsumerStore() {
         }
       },
       async save(grant) {
-        if (!isRecord(grant)) throw storeError()
+        if (!isRecord(grant) || typeof grant.accountId !== 'string' ||
+            !grant.accountId.trim() || grant.accountId.length > 1024) throw storeError()
         let bytes
         try {
           bytes = Buffer.from(JSON.stringify(grant), 'utf8')
@@ -150,10 +154,11 @@ export async function openChatGptConsumerStore() {
           await call(SAVE, bytes)
         } catch (error) {
           if (!error?.[SAVE_UNCONFIRMED]) throw error
-          // The native vault serializes writes. Read back once after a lost ACK;
-          // never replay SAVE because a rotating refresh token is single-use.
+          // Read back this account once after a lost ACK; never replay SAVE
+          // because a rotating refresh token is single-use.
+          const selector = Buffer.from(JSON.stringify({ accountId: grant.accountId }), 'utf8')
           let saved
-          try { saved = await call(LOAD) } catch { throw error }
+          try { saved = await call(LOAD, selector) } catch { throw error } finally { selector.fill(0) }
           try {
             if (!saved.equals(bytes)) throw error
           } finally {
@@ -163,7 +168,11 @@ export async function openChatGptConsumerStore() {
           bytes.fill(0)
         }
       },
-      async clear() { await call(CLEAR) },
+      async clear(accountId) {
+        if (typeof accountId !== 'string' || !accountId.trim() || accountId.length > 1024) throw storeError()
+        const selector = Buffer.from(JSON.stringify({ accountId }), 'utf8')
+        try { await call(CLEAR, selector) } finally { selector.fill(0) }
+      },
     },
     dpop: {
       async createProof(input) {
