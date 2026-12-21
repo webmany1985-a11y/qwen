@@ -6444,3 +6444,12 @@ Re-scanned /mnt/data/run50/callgraph/callgraph.dot (46,262,012 bytes) and follow
 Run #50 graph now identifies bg8 as an Android Context-backed SharedPreferences wrapper: its constructor takes Context, bg8.g() obtains SharedPreferences, and bg8.d() returns a Map derived from it. di8.i(bg8,String) maps a stored entry to yt91; yt91.b() reconstructs ob8. di8.j(String,Map) also constructs yt91. ci8 is the credential repository above this layer: ci8.J/v update stored entries through bg8/di8 and can emit SaveCredentialsFailed; ci8.H/s read and reconstruct ob8. ci8.v also reaches nh8 record/account validation. com.openai.auth.b.b(ob8) builds pb8 as a projection/summary; do not confuse it with persisted token DTO.
 
 This proves local SharedPreferences-backed persistence, but not whether credential fields are encrypted before storage. A gax.f(String):KeyPair edge exists in the wider graph, but no proven payload-encryption chain has been traced. Avoid both claims (encrypted/plaintext) until bg8/di8/ci8 method bodies and serializer paths are available. No live auth/inference.
+
+
+## 2026-12-21T19:32Z — Refined credential schema and crypto evidence
+
+Correction to earlier note: ob8's full constructor has 15 data members, not 14. Persisted yt91 has 20 constructor members. yt91.b() reconstructs ob8; di8.j(String,Map) builds yt91; di8.i(bg8,String) is a second decode path. Exact serialized field names and token semantics are still unknown.
+
+SharedPreferences is only the outer store: bg8 wraps Android SharedPreferences and exposes a Map. Run #50 graph also shows i8k0.c() -> gax.b(String,byte[]) -> Cipher, i8k0.e(Cipher) -> p1a1.t(byte[]) -> String, and i8k0.d() -> gax.c(String) -> Cipher. This proves the APK has a cipher-based byte/string storage helper, but its exact relationship to the credential payload must be followed before claiming encryption at rest. ci8.J(...) also calls gax.f(account-scoped String) for KeyPair, but gax KeyPair may be signing/device-key material rather than credential encryption. py2.b/c build oy2 account-key wrappers; oy2.c(...) produces DEVICE_KEY proof.
+
+rt91 has serializer pt91 and constructor fields String, wgf0, String, Set. Descriptor element names are not in graph evidence. Next follow i8k0's callers and coroutine lambdas into SharedPreferences/credential store, and obtain serializer bodies/descriptors for yt91/ob8/rt91. No provider code/live auth.
