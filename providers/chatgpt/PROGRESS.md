@@ -3150,3 +3150,10 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Run ID `50902183294`, job `157125193481`, triggered by workflow correction commit `bc1af345035d7f127a6dfab56b103fb039170680`.
 - Checkout and restore of patches 0001–0009 succeeded; **“Verify and apply all 133 active patches in order” completed successfully**. This proves patch 0133 applies cleanly after 0132 and restores the public Valdi-confirmed route implementation in the integrated source tree.
 - At the latest poll, Flutter stable setup was in progress. Kotlin compile, Node 22/24 regression (including Consumer transport tests), ARM64 runtime build and DSH auth-bridge smoke remain pending. No APK packaging or install is intended.
+
+### Runtime-only Run #1637 — completed successfully (132-patch revision)
+
+- Run `50899053925`, job `157114501580`, source commit `2b44022a82744e04dc7e67dc1e6171d9010dc38d`: **success**.
+- All 132 patches applied; Kotlin source compilation; DPoP keystore/proof tests; Antigravity model metadata; Node 22 and Node 24 OAuth/bridge regressions (both include `chatgpt-consumer-transport.test.mjs`); subscription API/UI; retained browser attempt; secret-prompt UI; provider diagnostics; localization; same-session provider switching; provider capability contract; ARM64 runtime build; runtime-upgrade contract; Antigravity exclusion; and real DSH auth-bridge smoke all passed.
+- All APK-specific steps (NDK/signing, APK build, verification, upload and release) were skipped as designed. No APK was created.
+- Important scope: Run #1637 validates the 132-patch revision containing the subsequently superseded, over-restrictive patch 0132. It is a green infrastructure/regression result, **not** validation of the corrected 0133 Consumer route behavior. Run #1639 is the required 133-patch corrective validation and remains in progress.
