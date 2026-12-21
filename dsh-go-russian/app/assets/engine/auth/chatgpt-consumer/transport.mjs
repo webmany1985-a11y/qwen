@@ -289,10 +289,11 @@ export function createChatGptConsumerTransport({
             offset: continuation.eventOffset,
             stream: true,
           }
-          headers = {
-            ...headers,
+          headers = requestHeaders(account, {
+            'Content-Type': 'application/json',
+            [requirements.headerName]: requirements.token,
             'x-conduit-token': continuation.token,
-          }
+          })
           continue
         }
         if (emittedText) {
