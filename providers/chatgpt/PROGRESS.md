@@ -3235,3 +3235,12 @@ Run `50902183294`, job `157125193481`, source commit `bc1af345035d7f127a6dfab56b
 - APK-specific steps (NDK, signing, release APK build, APK verification, upload/release) were all skipped by design because this was `[runtime-only]`. No APK was created or published.
 
 Scope: this is a green runtime and integration-foundation validation, not proof of a completed ChatGPT Consumer production provider, live OAuth login, or live inference. The new adapter-core unit test was not included in this run's Node lists; a follow-up workflow correction commit `2eece8764fd31823b3daa05cf8421b38aad831e8` adds it to both Node 22 and Node 24 and triggers Run #1640.
+
+### DSH package callback identity check completed
+
+Inspected the pinned upstream DSH Go manifest/build config (`ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`):
+- Release package: `io.github.ccch1mneyyy.dsh_app`.
+- Side-by-side test package: `io.github.ccch1mneyyy.dsh_app.test`.
+- If the official app's package-derived callback template were accepted for DSH, candidate URIs would be `io.github.ccch1mneyyy.dsh_app://auth.openai.com/android/io.github.ccch1mneyyy.dsh_app/callback` and `io.github.ccch1mneyyy.dsh_app.test://auth.openai.com/android/io.github.ccch1mneyyy.dsh_app.test/callback`. Server acceptance remains unverified.
+- The current DSH manifest has no ChatGPT OAuth callback intent filter; its existing `dshgo` VIEW/BROWSABLE filter is only for the share-code LinkTrampoline. No source or manifest change made.
+- Full record: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
