@@ -6437,3 +6437,10 @@ Re-scanned /mnt/data/run50/callgraph/callgraph.dot (46,262,012 bytes) and follow
 - kh8.e compares account identity using com.openai.auth.b.a(ob8) and helper methods. This is evidence of account consistency checks, not yet proof of account isolation policy or on-disk encryption.
 - Current branch HEAD before this note: c2441910cf67518eb387f3163f5a135d8bcb00aa. telefon-kanal main HEAD verified as 81325966063431141e165e63c81810f54ff031c8; no new workflow artifact is available. The previous Run #54 failure remains unexplained.
 - Next decompilation target should focus on kh8, ci8, di8, bg8, yt91, ob8, dyv, wgf0, and zp plus their serializers; do not spend another blind retry on the same failed Actions workflow. No provider code/live auth/inference.
+
+
+## 2026-12-21T19:24Z — SharedPreferences storage path found
+
+Run #50 graph now identifies bg8 as an Android Context-backed SharedPreferences wrapper: its constructor takes Context, bg8.g() obtains SharedPreferences, and bg8.d() returns a Map derived from it. di8.i(bg8,String) maps a stored entry to yt91; yt91.b() reconstructs ob8. di8.j(String,Map) also constructs yt91. ci8 is the credential repository above this layer: ci8.J/v update stored entries through bg8/di8 and can emit SaveCredentialsFailed; ci8.H/s read and reconstruct ob8. ci8.v also reaches nh8 record/account validation. com.openai.auth.b.b(ob8) builds pb8 as a projection/summary; do not confuse it with persisted token DTO.
+
+This proves local SharedPreferences-backed persistence, but not whether credential fields are encrypted before storage. A gax.f(String):KeyPair edge exists in the wider graph, but no proven payload-encryption chain has been traced. Avoid both claims (encrypted/plaintext) until bg8/di8/ci8 method bodies and serializer paths are available. No live auth/inference.
