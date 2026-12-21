@@ -69,3 +69,10 @@ Continue the separate consumer auth coordinator and direct `LlmAdapter` only fro
 - Consumer mock CI Run #25 `50820196685`, job `156840452338`: SUCCESS, 37 passed, 0 failed. It covers the store, model catalog, conversation lookup, requirements gate, usage windows, text generation body, delta decoding, SSE framing and resume handoff.
 - Patch 0130 adds the conversation body/decoder tests; patch 0127 carries the final direct transport and SSE implementation. Main runtime-only Run #1627 `50820583758` is validating the final 130-patch chain, Kotlin compilation, native tests and ARM64 runtime. No APK packaging/install or live OpenAI request.
 - Remaining: first-party login/token exchange/refresh, approved app/device integrity enrollment, attachments, reasoning/tool/DIL event handling, complete cancellation semantics and real account/server acceptance.
+
+
+## 2026-12-21 — usage DTO decoder extended; mock CI Run #27 PASS
+
+- `parseChatGptConsumerUsage()` now decodes the confirmed `credits.unlimited` boolean and optional string `credits.balance`, while preserving `additionalRateLimits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown` and `showUnifiedUsageInSettings` as source values. It still makes no Free-plan or remaining-message inference.
+- Consumer mock CI Run #27 `50823635775`, job `156852384255`: **39 passed, 0 failed**.
+- Patch 0129 has been refreshed to include the expanded credits/metadata decoder. The ordered patch count remains 130; the next runtime-only pass will validate this exact patch content.
