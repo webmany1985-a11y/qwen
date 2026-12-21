@@ -60,7 +60,7 @@ Evidence repo: `webmany1985-a11y/telefon-kanal`; run `50673756148`; job `1563634
 - ZIP integrity passed; original APK hash remains `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
 - 31 indexed Java source entries: 31/31 hashes independently verified.
 - 21 target classes emitted Java; 10 JADX auto exits were nonzero but each produced a source file and a fallback output with exit 0.
-- Callgraph exit 0; redaction self-test 6/6; 145 text files redacted (as recorded by the run log); independent scan of the 31 Java files found zero conservative JWT/Bearer/token-assignment pattern hits.
+- Callgraph exit 0; redaction self-test 6/6; 77 text files redacted (as recorded by the run log); independent scan of the 31 Java files found zero conservative JWT/Bearer/token-assignment pattern hits.
 
 ### Important correction to earlier class labels
 
