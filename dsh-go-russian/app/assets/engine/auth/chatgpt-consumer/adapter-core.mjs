@@ -260,6 +260,7 @@ export function createChatGptConsumerAdapter({
         if (unsupported) throw failure(LlmError, unsupported, 'UNSUPPORTED_OPTION')
         const context = requestContext(options, providerId)
         const grant = await activeGrant()
+        const model = await http.resolveModel(grant, options.model, { signal: options.signal })
         let conversationState = context.conversationId ? {
           conversationId: context.conversationId,
           parentMessageId: context.parentMessageId,
@@ -268,7 +269,7 @@ export function createChatGptConsumerAdapter({
         let blockStarted = false
 
         for await (const event of http.streamConversation(grant, {
-          model: options.model,
+          model,
           text: context.text,
           ...(context.conversationId ? { conversationId: context.conversationId } : {}),
           ...(context.parentMessageId ? { parentMessageId: context.parentMessageId } : {}),
@@ -302,7 +303,7 @@ export function createChatGptConsumerAdapter({
             response: {
               ...conversationState,
               systemPromptHash: context.systemPromptHash,
-              model: options.model,
+              model,
             },
           },
         }
