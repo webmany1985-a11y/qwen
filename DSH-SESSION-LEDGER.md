@@ -6238,3 +6238,12 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - DPoP proof generation remains separate from consumer API transport until per-endpoint attachment and `ath` policy are source-confirmed. DSH sends truthful package/User-Agent identity only.
 - The updated transport and tests are included in patch 0127; main runtime-only Run #1620 `50817829600` validates the refreshed 129-patch chain. The dedicated consumer mock suite for this exact revision is running separately.
 - Generation body, Conduit/Sentinel header provenance, full SSE delta decoder, resume handoff and remote cancellation still require implementation/verification; no live ChatGPT request or APK/device operation is claimed.
+
+
+## 2026-12-21 latest transport checkpoint — public Valdi routes restored
+
+- Current `transport.mjs` now covers the Valdi-confirmed Android API surface needed for the first adapter slice: model catalog GET `/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true`, existing-conversation GET `/backend-api/conversation/{id}` returning `current_node`, requirements POST `/backend-api/sentinel/chat-requirements`, and usage GET `/backend-api/wham/usage`.
+- Requests use Bearer plus `ChatGPT-Account-Id`; usage adds `OAI-App-Brand: chatgpt`. The model response validates unique slugs and the default slug. The requirements response returns a token only when no `turnstile`, `proofofwork`, or `so` challenge is present; Cloudflare challenge headers also fail closed. No integrity challenge is solved, no OpenAI identity is spoofed, and the internal-only `DeviceIntegrityService` is not copied.
+- Current transport tests CI Run #17 `50817731015`, job `156831999049`: SUCCESS, 28 passed, 0 failed. It covers model catalog, conversation parent lookup, requirements gate, usage DTO, error handling, store/account isolation and SSE framing.
+- The 129-patch runtime-only Run #1616 `50815999971` has passed ordered patch application, Android Kotlin compilation and DPoP keystore/proof JVM tests; later regression/runtime steps are still running. Run #1618 `50816342940` and refreshed Run #1620 `50817829600` are also validating the latest 129-patch series. No APK packaging or device install.
+- Public consumer conversation generation body, Conduit/Sentinel header provenance, full SSE delta decoding/resume and remote cancellation remain to implement. First-party auth/token exchange still needs exact DTOs and identity acceptance; no live ChatGPT login or inference is claimed.
