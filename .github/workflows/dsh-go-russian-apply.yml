@@ -1,4 +1,4 @@
-# DSH Go 1.4.1 ARM64 packaging workflow. Patch 0128 validates account-scoped encrypted ChatGPT consumer grants; runtime-only. No APK packaging or device install.
+# DSH Go 1.4.1 ARM64 packaging workflow. Patch 0128 validates account-scoped encrypted ChatGPT consumer grants after the DEVICE_KEY bridge; runtime-only, no APK packaging or device install.
 name: DSH Go — применение русской локализации
 
 on:
