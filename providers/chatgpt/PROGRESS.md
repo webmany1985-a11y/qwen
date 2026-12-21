@@ -2817,3 +2817,9 @@ Run #49 in `webmany1985-a11y/telefon-kanal` (50866053478; workflow commit `98d60
 - xep0 is an onboarding event/analytics logger (navigation, validation, access-flow telemetry), not a token manager.
 - Run #50 callgraph was generated, but its DOT is a broad whole-DEX graph; the provided targeted-edge summary did not expose a focused token DTO call chain. More targeted references are required.
 - Next audit should target missing serializer companion uhc1 (for whc1), companion/serializer references around whc1, and direct call sites consuming thc1.tokenResponse; identify refresh/revoke DTOs separately. No auth implementation or live login was performed.
+
+## 2026-12-21T21:xxZ — Run #51 queued; serializer companion identified
+
+- Further inspection of Run #50's decompiled `whc1.java` shows `public static final vhc1 Companion = new vhc1()`. The synthetic constructor validates required bitmask `3`, and optional bitmask positions `4, 8, 16, 32, 64`; it does not reveal JSON field names. This establishes that `vhc1` is the Kotlin companion wrapper while `uhc1` is the serializer class referenced by `uhc1.a.getDescriptor()` and serializer methods in the DEX callgraph.
+- Expanded the read-only targeted audit workflow default class list to include `defpackage.uhc1` and `defpackage.vhc1`. Change committed to `webmany1985-a11y/telefon-kanal` main as `01db6b29756bee7b9ff816af1144ea8dd1a2bb2f` ("Audit ChatGPT token response serializer and companion").
+- Run #51 was observed queued: `50872608642`. It will target the missing serializer and companion. No source provider implementation or live auth was performed.
