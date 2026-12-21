@@ -168,8 +168,8 @@ test('streams a text turn and resumes a Valdi stream_handoff with its Conduit to
   const firstStream = new ReadableStream({
     start(controller) {
       controller.enqueue(encoder.encode(
-        'event: message\\ndata: {"type":"resume_conversation_token","token":"resume-secret","conversation_id":"conversation-1"}\\n\\n' +
-        'event: message\\ndata: {"type":"stream_handoff","conversation_id":"conversation-1","options":[{"type":"resume_sse_endpoint"}]}\\n\\n',
+        'event: message\ndata: {"type":"resume_conversation_token","token":"resume-secret","conversation_id":"conversation-1"}\n\n' +
+        'event: message\ndata: {"type":"stream_handoff","conversation_id":"conversation-1","options":[{"type":"resume_sse_endpoint"}]}\n\n',
       ))
       controller.close()
     },
@@ -177,8 +177,8 @@ test('streams a text turn and resumes a Valdi stream_handoff with its Conduit to
   const resumedStream = new ReadableStream({
     start(controller) {
       controller.enqueue(encoder.encode(
-        'event: message\\ndata: {"conversation_id":"conversation-1","message":{"author":{"role":"assistant"},"id":"assistant-message-id","content":{"content_type":"text","text":"Hello from ChatGPT"}}}\\n\\n' +
-        'event: message_stream_complete\\ndata: {}\\n\\n',
+        'event: message\ndata: {"conversation_id":"conversation-1","message":{"author":{"role":"assistant"},"id":"assistant-message-id","content":{"content_type":"text","text":"Hello from ChatGPT"}}}\n\n' +
+        'event: message_stream_complete\ndata: {}\n\n',
       ))
       controller.close()
     },
