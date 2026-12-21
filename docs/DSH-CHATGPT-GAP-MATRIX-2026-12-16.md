@@ -1947,3 +1947,11 @@ No provider implementation source, live OpenAI request, real consumer login/gran
 - Mock CI Run #13 `50814024713`, job `156819224743`: SUCCESS, 18 passed, 0 failed, including two-account coexistence/isolation and account-scoped clear.
 - Ordered patch 0128 updates the Kotlin native bridge, JS client and store tests. The earlier attempt Run #1612 `50814302030` failed at patch application because the diff was generated against the pre-DEVICE_KEY (0125) files rather than the post-0126 state. That patch was regenerated against the exact post-0126 source; Run #1613 is the required strict-apply/Kotlin/runtime verification.
 - No provider/login/live API/phone/APK work is claimed. Native vault remains dormant until the separate consumer provider is implemented.
+
+
+## 2026-12-21 — strict usage-window decoder (patch 0129)
+
+- Added `usage.mjs` to decode only the APK-confirmed `rateLimit` / `codeReviewRateLimit` window structures: nullable `primaryWindow`/`secondaryWindow`, nullable finite `usedPercent`, required integer `limitWindowSeconds` and `resetAfterSeconds`.
+- It deliberately does not infer a Free plan, remaining messages, which window gates requests, or reset policy. The raw `/backend-api/wham/usage` DTO remains available unchanged from transport.
+- Consumer mock CI Run #15 `50816234659`, job `156826829098`: SUCCESS, 22 passed, 0 failed. This includes secure-store/account isolation, confirmed usage endpoint, strict window decoder and bounded SSE framing.
+- Patch 0129 adds `usage.mjs` and its test to the ordered patch series; count is now 129. Main runtime-only workflow Run #1618 `50816342940` is validating the 129-patch application and native/runtime checks. APK packaging/install remains skipped.
