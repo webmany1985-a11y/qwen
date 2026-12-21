@@ -229,3 +229,15 @@ test('maps first-party integrity challenge to a stable provider-specific error',
     })) {}
   }, (error) => error.code === 'CHATGPT_INTEGRITY_REQUIRED' && error.status === 403)
 })
+
+test('uses the resolved default model for generation and replay state', async () => {
+  const { adapter, calls } = makeAdapter()
+  const chunks = []
+  for await (const chunk of adapter.stream({
+    provider: CHATGPT_CONSUMER_PROVIDER_ID,
+    messages: [{ role: 'user', content: [{ type: 'text', text: 'Use the default model' }] }],
+  })) chunks.push(chunk)
+
+  assert.equal(calls[0].model, 'gpt-6')
+  assert.equal(chunks.at(-1).replayState.response.model, 'gpt-6')
+})
