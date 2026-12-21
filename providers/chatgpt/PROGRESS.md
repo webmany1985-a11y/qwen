@@ -3110,3 +3110,10 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Replaced tests that had incorrectly asserted those routes as successful. New tests assert zero network calls for unsupported operations; retained tests for confirmed usage and conversation-parent lookup, missing grants, sanitized errors and Cloudflare challenge handling.
 - Updated `.github/workflows/dsh-go-russian-apply.yml` to apply patches 0001–0132 and execute `chatgpt-consumer-transport.test.mjs` on Node 22 and Node 24. Workflow change commit `b697c0a8685ba44decf61d8756629f3d5d5a02a6` includes `[runtime-only]` and should trigger the runtime-only validation path; result not yet checked.
 - No provider.mjs, auth coordinator, Host registration, APK build, live network request or device operation. Full detail: `docs/session-log/2026-12-21-chatgpt-consumer-patch-0132.md`.
+
+
+## 2026-12-21 — Model-picker source export gap confirmed
+
+- Rechecked local original-APK JADX export. `aqf0` is `IntelligenceModelPickerViewModel`, takes `y3u`, and derives picker state from `y3u.h`/`e3u`. The exported `y3u`, `e3u`, `d2o0`, and `n3u` source files are absent; only `aqf0` and `x2u` were present among the relevant model-picker/coordinator classes.
+- `dex-auth-strings.txt` contains no `/backend-api/models`, `default_model_slug`, `intelligence_presets`, or `model_slug` markers. The catalog route/schema cannot be inferred from `x2u` (ConversationModelCoordinator) or adjacent known conversation routes.
+- Patch 0132's model-catalog fail-closed behavior is therefore supported by this source gap. Next static export targets are `y3u`, `e3u`, `d2o0`, `n3u` plus proven dependencies; do not retry the repeatedly pre-runner-failing Actions workflow blindly. Detail: `docs/session-log/2026-12-21-model-picker-source-export-gap.md`.
