@@ -6338,3 +6338,12 @@ Run #48 (50855725842) failed in the targeted decompilation step due to a missing
 ## 2026-12-21 — Run #49 decompilation in progress
 
 Run #49 (telefon-kanal 50866053478; workflow commit 98d60305097cc237d0a195d3e6441cf918a43f63) has passed APK reconstruction/hash/11-DEX verification, package/signing metadata extraction, Java 17 setup and pinned JADX 1.5.7 verification. Targeted decompilation of the ten observed top-level classes is IN_PROGRESS; callgraph, redaction and artifact upload are pending. GitHub job-log endpoint currently returns BlobNotFound while the job is running, so no intermediate source evidence is available. Run #48 failed at Bash parse time before JADX and artifact 17461152520 (394 bytes) is unusable. No new token schema claims.
+
+
+## 2026-12-21 — Run #49 successful DTO structure and Run #50 follow-up
+
+Run #49 (telefon-kanal 50866053478; commit 98d60305097cc237d0a195d3e6441cf918a43f63) completed SUCCESS. Artifact 17465698730 (8,325,560 bytes) passed independent SHA-256 verification: 196598ce23034610b6c255af1fcfa386db98a680b400f7f07dad417c79d1d142; ZIP integrity passed. All ten target classes were decompiled, including fallback output for mg8, gcp0 and repository a; callgraph, redaction and upload succeeded.
+
+Verified step mapping: token_exchange -> nhc1(mhc1), token_response -> xhc1(thc1), both polymorphic ug8 variants with optional mg8 metadata. mhc1 has one required String property; thc1 wraps one required whc1 object. Wire names and semantic meaning remain unknown. gcp0 parses successful ro8 responses into tn8 using required ug8 next-step state and optional eaz additional data. No token expiry/refresh/persistence/revoke lifecycle was proven.
+
+Run #50 (50867776553) is queued from evidence-workflow commit f49da5fca0dda6568864d41877e15befc4fc57fa. Expanded targets cover whc1, serializer companions/descriptors, ro8/qo8, tn8 and xep0. Main DSH branch still has no provider.mjs or consumer auth coordinator; provider implementation remains gated on exact serialized credential and lifecycle evidence.
