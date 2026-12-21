@@ -182,3 +182,15 @@ The historical HTTP 400 invalid_grant events in the DSH ledger belong to the ear
 - No DSH provider runtime, device, account or settings were changed; no live ChatGPT account request or generation was performed.
 
 Next: inspect run 15 caller-source artifact and run 18 DPoP helper output; complete DPoP signature/nonce and quota response/caller maps; then implement a mock-tested ChatGPT adapter against the existing DSH LlmAdapter and tool gateway.
+
+
+## Current checkpoint — 2026-12-21
+
+- Official APK audit Runs #23, #29 and #30 are terminal and their targeted artifacts have been independently verified. Run #30 adds concrete DEVICE_KEY response fields, DPoP JWS header/claim fields, credits serializer fields and SSE/WebSocket handoff metadata. The remaining exact serializer and conversation callsite gaps are tracked in [PROGRESS.md](PROGRESS.md) and the 2026-12-21 checkpoint.
+- Official APK audit Run #31 is now running against only the remaining challenge/usage serializers and conversation request/event callsites; it does not repeat Run #30 targets.
+- DSH CI #1607 completed successfully for runtime-only validation: all 126 patches applied, Kotlin compilation, DPoP/DEVICE_KEY JVM tests and ARM64 runtime build passed. Its 48 Node tests belong to the existing OpenAI subscription path (the current route scope is Codex/SIWC), not the separate Android ChatGPT consumer adapter. The host smoke used a synthetic grant, exercised Codex/Anthropic and logged that OpenAI channel initialization failed. No live consumer login or inference was performed.
+- Patch 0125 provides a native AndroidKeyStore-backed consumer grant/DPoP bridge, and patch 0126 adds DEVICE_KEY proof primitives. These are storage/crypto primitives only. The runtime starts the consumer bridge only when `chatgpt-consumer/provider.mjs` exists; that provider file is still absent. No finished ChatGPT consumer adapter exists.
+- The subscription UI diagnostic is continue-on-error. Its six failures are legacy `chatgptOfficial`/`openai-siwc` fixtures, not active consumer-adapter regressions. The current consumer UI has no end-to-end implementation test.
+- No live OpenAI request, real consumer login, device operation, APK packaging/signing/install, or package identity change has been performed.
+
+**Immediate next step:** complete and verify Run #31, then close the auth/quota/stream gap matrix before implementing a mock-tested `chatgpt-consumer/provider.mjs` against the native secure store bridge and existing DSH `LlmAdapter` contract.
