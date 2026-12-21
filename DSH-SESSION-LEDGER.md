@@ -6333,3 +6333,8 @@ Run #48 (telefon-kanal 50855725842, workflow commit 8ec0a2b3a22876042efe1ba85086
 ## 2026-12-21 — Run #48 failed; Run #49 queued
 
 Run #48 (50855725842) failed in the targeted decompilation step due to a missing closing `)` in the Bash `default_targets` array. APK integrity/DEX checks and JADX setup passed; JADX was never invoked for target classes, callgraph was skipped, and artifact 17461152520 is only 394 bytes. The prior diagnosis blaming escaped dollar signs was incorrect. Workflow fix committed to `telefon-kanal` as `98d60305097cc237d0a195d3e6441cf918a43f63`; speculative nested class targets removed. Run #49 (`50866053478`) is queued. No new token schema evidence; provider implementation remains blocked.
+
+
+## 2026-12-21 — Run #49 decompilation in progress
+
+Run #49 (telefon-kanal 50866053478; workflow commit 98d60305097cc237d0a195d3e6441cf918a43f63) has passed APK reconstruction/hash/11-DEX verification, package/signing metadata extraction, Java 17 setup and pinned JADX 1.5.7 verification. Targeted decompilation of the ten observed top-level classes is IN_PROGRESS; callgraph, redaction and artifact upload are pending. GitHub job-log endpoint currently returns BlobNotFound while the job is running, so no intermediate source evidence is available. Run #48 failed at Bash parse time before JADX and artifact 17461152520 (394 bytes) is unusable. No new token schema claims.
