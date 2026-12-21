@@ -6768,3 +6768,9 @@ Additional gates in run `50902183294` / job `157125193481` completed successfull
 - Unified provider diagnostics (step 30), ChatGPT secret-prompt UI (29), browser retry lifecycle (28), full subscription UI diagnostic suite (27), subscription API contract (26).
 
 Qwen-only tests (steps 31 and 35) were skipped by the workflow's disabled feature flag and are outside the active ChatGPT task. The integrated source-tree artifact upload (step 36) is currently active; after it, the workflow must still build the ARM64 runtime, verify runtime-upgrade contract and smoke-test the auth bridge. No APK packaging is enabled.
+
+### Corrective Run #1639 — integrated source artifact uploaded; ARM64 runtime build active
+
+- Integrated source tree uploaded successfully as artifact `dsh-go-russian-upstream-integrated`, artifact ID `17482972962` (655,725,652 bytes).
+- Verified runtime-download cache step completed successfully.
+- ARM64 Android runtime build is now active (step 38). Remaining gates: runtime-upgrade contract, Antigravity exclusion check, host DSH install and real DSH AuthBridge smoke. APK/NDK/signing/package/release steps are excluded by the `[runtime-only]` commit marker.
