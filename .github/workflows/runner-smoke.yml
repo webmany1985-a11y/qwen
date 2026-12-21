@@ -1,6 +1,11 @@
 name: Проверка GitHub Actions runner
 
 on:
+  push:
+    branches:
+      - dsh-go-russian-integration
+    paths:
+      - '.github/workflows/runner-smoke.yml'
   workflow_dispatch:
 
 permissions:
