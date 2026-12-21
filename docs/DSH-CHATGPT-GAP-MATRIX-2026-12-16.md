@@ -2010,3 +2010,24 @@ No provider implementation source, live OpenAI request, real consumer login/gran
 - The observed ChatGPT conversation endpoint has no native system-role slot in the public Valdi request builder; the adapter includes the leading DSH system prompt as an explicit text prefix on the first user turn and verifies it has not changed on later turns.
 - `attributionHeaders()` is injected into the transport and invoked for every HTTP request, including resume requests. Mock CI Run #33 `50825448362`, job `156858701902`: **50 passed, 0 failed**.
 - Patch 0131 adds the adapter core and its tests; the ordered chain now has 131 patches. Runtime-only Run #1632 `50825707620` is validating patch application and Android/Kotlin/runtime integration. No `provider.mjs` registration, first-party login, token exchange or live account request is claimed yet.
+
+
+## 2026-12-21 — Run #44 evidence update; Run #45 in progress
+
+### Newly source-confirmed
+- Email OTP request serializer: `rm50` via generated serializer `pm50`; required JSON properties `code` and `intent`.
+- Phone/contact OTP request serializer: `qeu0` via `oeu0`; required `code` and `intent`, optional `usernameKind`, with default `phone_number` omitted in compact serialization.
+- Profile/onboarding DTO `mte1` via `kte1`; required `loginHint` and `providerConnection`; optional `providerConnectionType`, `pictureUrl`, `givenName`, `isIncompleteSignup`, `userId`, `name`, `lookupKeyAlias`.
+- Auth-step enum `rg8` includes `token_exchange` and `token_response` among the serialized step strings.
+- `oy2` is the login lookup-key/DPoP signing helper; its nonce path validates a canonical Base64URL 32-byte value and signs through the EC keypair. It is not the next-step response DTO. `bik0` manages the login signing-key lease/retry.
+- `gcp0` builds requests to `/api/first_party_authorize/next` and parses a typed error payload on the error path. This does not reveal the success response or token DTO.
+
+### Still open / not established
+- Complete `tn8` transition DTO and `ug8` polymorphic state/subtype serializers, nested `mg8` state/error payload fields, DEVICE_KEY challenge/result serializers and request-state placement.
+- Successful `token_exchange` / `token_response` request and response schemas, refresh-token lifecycle/rotation and exact credential acceptance.
+- Exact HTTP success/error response wrappers, session headers/cookies, full transition graph and server-accepted ordering.
+- No live authorization, token exchange, account identity/entitlement or consumer inference has been verified.
+
+### Next evidence
+- APK audit Run #45 `telefon-kanal` workflow `50833714186`, source `872bc93c7fad0edb221aa9f789d1ec29be8f854d`, targets `tn8`, `ug8`, `mg8`, `eaz`, `daz`, `gaz`, `axk0`, `ro8`, `qo8`, `dng`, `xep0`, `hvm1`. Inspect the terminal artifact before changing protocol implementation.
+- Provider registration and first-party auth coordinator remain gated. Keep challenge handling fail-closed and do not fabricate app identity, integrity or proof data.
