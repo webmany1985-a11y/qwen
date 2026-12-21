@@ -2758,3 +2758,10 @@ Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 
 ## Run #48 live status update — 2026-12-21T20:20+03:00
 
 Run #48 (telefon-kanal 50855725842, workflow commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118) has moved from QUEUED to IN_PROGRESS. APK reconstruction/hash and 11-DEX verification passed; package metadata extraction is still running. JADX and targeted DTO decompilation have not started yet. No artifact is available. The Run #47 script failure remains corrected but Run #48 is not yet evidence-complete.
+
+
+## 2026-12-21 — Run #48 failed at Bash parse; Run #49 queued
+
+- Run #48 (telefon-kanal 50855725842; workflow commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118) is FAILURE. APK reconstruction, hash/11-DEX verification, Java 17 setup and pinned JADX 1.5.7 verification passed. Target decompilation failed before invoking JADX: the `default_targets=(...)` Bash array declaration was missing its closing `)`, producing `syntax error near unexpected token ';'` at script line 7. Callgraph was skipped. The 394-byte artifact 17461152520 is not evidence. This supersedes the earlier Run #48 in-progress checkpoint and the prior incorrect diagnosis that escaped dollar signs were the root cause.
+- Corrected the workflow in `telefon-kanal` commit `98d60305097cc237d0a195d3e6441cf918a43f63`: closed the array and removed all speculative nested-class names. Current targets are only the observed top-level classes `nhc1`, `xhc1`, `mhc1`, `thc1`, `ug8`, `mg8`, `rg8`, `wg8`, `gcp0`, and onboarding repository `a`.
+- Run #49 is queued as run `50866053478` against commit `98d60305097cc237d0a195d3e6441cf918a43f63`. Await target-step result and verify the artifact contents/digest. No new token schema findings; provider implementation remains blocked.
