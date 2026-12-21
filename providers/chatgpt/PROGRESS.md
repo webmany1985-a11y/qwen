@@ -2603,3 +2603,12 @@ Corrected Run #1602 terminal SUCCESS: ARM64 runtime r15 built (835 ELF objects, 
 - Consumer mock CI Run #25 `50820196685`, job `156840452338`: SUCCESS, 37 passed, 0 failed. It covers the store, model catalog, conversation lookup, requirements gate, usage windows, text generation body, delta decoding, SSE framing and resume handoff.
 - Patch 0130 adds the conversation body/decoder tests; patch 0127 carries the final direct transport and SSE implementation. Main runtime-only Run #1627 `50820583758` is validating the final 130-patch chain, Kotlin compilation, native tests and ARM64 runtime. No APK packaging/install or live OpenAI request.
 - Remaining: first-party login/token exchange/refresh, approved app/device integrity enrollment, attachments, reasoning/tool/DIL event handling, complete cancellation semantics and real account/server acceptance.
+
+
+## 2026-12-21 — Run #38 serializer audit closed; onboarding repository audit running
+
+- Run #38 (`telefon-kanal`, `50815672049`) succeeded; artifact `17445772105`, SHA-256 `61aa2d0e16fdf0b835ab97d2d01d4f5ab3696e0450ee247d06f6a21b7c680f60`. Base APK hash matched; all 11 DEX files and call graph validated; 31 targets, 14 fallback decompilations.
+- It reconfirmed DEVICE_KEY wrapper `eaz` and proof subtype `axk0` (JWK + challenge + device signature), and that `fg8`'s AuthStepData serializer cannot deserialize. DPoP header/claims DTOs are `oby0` (`typ`,`alg`,`jwk`) and `rby0` (`htm`,`htu`,`iat`,`jti`, optional `ath`).
+- Usage root `qoe1` includes rateLimit, codeReviewRateLimit, additionalRateLimits, credits, rateLimitUpsell and premium state fields. `zme1` confirms window fields; `lle1` credits `unlimited`/`balance`; `bne1` is upsell UI metadata. `ine1` exposes only `scope`, semantics unknown.
+- Model picker `y3u` is UI/analytics and `d2o0` internal ModelsRepository; neither replaces the public Valdi `/backend-api/models` evidence. No new OAuth authorize/OTP/token-exchange sequence was established.
+- Full report: `docs/session-log/2026-12-21-chatgpt-apk-run38-targeted-results.md`. Run #40 (`50821633606`) is targeting the actual onboarding repository `com.openai.feature.onboarding.impl.next.repository.a` and AuthStep state/data classes after Run #38's call graph identified those exact dependencies.
