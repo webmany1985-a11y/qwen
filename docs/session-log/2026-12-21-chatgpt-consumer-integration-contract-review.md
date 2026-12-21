@@ -69,3 +69,11 @@ Re-read the live branch ref and recursive Git tree rather than relying on the ol
 - Inspected the targeted APK workflow on `telefon-kanal/main`: it is active, read-only and accepts manual `target_classes`; current default targets include auth repository/refresh and credential classes. Its workflow definition is present, but no new run/artifact was launched or claimed in this audit. Run #54 remains unexplained and was not retried.
 
 No live request, credentials, device, phone settings, upstream source or APK were touched. Next: obtain class bodies for `com.openai.feature.auth.impl.a/b`, `ob8/mb8`, `bg8/di8/ci8/kh8`, `yt91/pt91`, then map exact refresh and revoke lifecycle; only then implement auth coordinator and Host registration.
+
+
+## 2026-12-21 — APK credential/storage audit Run #55 queued
+
+- Updated only the read-only audit workflow in `webmany1985-a11y/telefon-kanal` to include serializer/storage targets `mb8`, `yt91`, `rt91`, `pt91`, plus `bg8`, `di8`, `ci8`, alongside auth repository/refresh classes. Workflow commit: `ea67c098d91061308018c5f921bf52d256edaf4c`.
+- Push triggered Run #55, ID `50881299824`, job `157053308710`. GitHub currently reports job status **queued**, with no steps/logs/artifact yet. Do not interpret as success or failure; no manual rerun was issued.
+- The workflow remains static/read-only: original APK hash and 11 DEX validation, JADX decompilation, callgraph, redaction, artifact upload. No live authentication or device/account actions.
+- This run is intended to resolve exact serializer descriptors and SharedPreferences key/value mapping. Until the artifact is available and inspected, token field names, refresh endpoint/schema, expiry/rotation and revoke semantics remain unknown.
