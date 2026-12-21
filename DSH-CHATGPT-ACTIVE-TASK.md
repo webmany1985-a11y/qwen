@@ -10,6 +10,25 @@ The goal remains a genuine ChatGPT consumer account and its actual entitlement/q
 
 ---
 
+## Current implementation status — 2026-12-21
+
+**Рабочая область:** только репозитории владельца `webmany1985-a11y`; основная ветка изменений — `webmany1985-a11y/qwen:dsh-go-russian-integration`, телефонный аудит — `webmany1985-a11y/telefon-kanal`. Не писать в `ccch1mneyyy/dsh-Go`. SIWC/DCR, Anonymous, WebView и Codex исключены.
+
+**Уже реализовано в qwen research branch:**
+- Per-account encrypted grant vault: отдельный SHA-256-derived filename и AndroidKeyStore AES-GCM key alias на каждый account ID; account ID входит в AAD и сверяется с grant. LOAD/SAVE/CLEAR account-scoped; потерянный SAVE acknowledgement — один read-back, без replay.
+- Consumer transport: public Valdi-confirmed model catalog, current-node conversation lookup, requirements-token gate, raw usage endpoint and account headers.
+- Text-only conversation POST body and SSE decoder: delta patch operations, assistant text accumulation, terminal events, resume token and `stream_handoff` continuation through `/backend-api/f/conversation/resume` with `x-conduit-token`; maximum three handoffs. Attachments, reasoning/tool/DIL and remote cancellation are not implemented.
+- Strict usage-window DTO decoder: nullable `usedPercent`, required `limitWindowSeconds` and `resetAfterSeconds`; no plan/Free-limit inference.
+- Consumer mock CI Run #25 `50820196685`: **37 passed, 0 failed**.
+
+**Ordered patch chain:** 130 patches (`0125`–`0130` include consumer store, public transport, usage windows and conversation streaming). Main runtime-only pipeline Runs #1616 (128 patches), #1618 (129) and #1620 (129) completed SUCCESS. Run #1627 applied the 130-patch chain and passed patch/resource validation, but Android Kotlin compilation stopped on Maven Central HTTP 429; this is a dependency-download failure, not a Kotlin diagnostic. Retry runtime-only compile after rate limiting clears. No APK packaging.
+
+**APK research:** Run #38 `50815672049` succeeded (artifact `17445772105`, SHA-256 `61aa2d0e16fdf0b835ab97d2d01d4f5ab3696e0450ee247d06f6a21b7c680f60`). It reconfirmed DEVICE_KEY/DPoP DTO shapes and the usage root. Run #40 `50821633606` is targeting the exact onboarding repository `com.openai.feature.onboarding.impl.next.repository.a` plus AuthStep state/data dependencies identified from the Run #38 call graph.
+
+**Still missing:** first-party ChatGPT login/OTP and token exchange/refresh, provider registration and lifecycle wiring, approved app/device-integrity enrollment (if required), attachments, reasoning/tool/DIL events, complete cancellation, and proof of real account/server acceptance. No live OpenAI login/inference request has been sent; no APK built/installed; no phone/account/settings changes.
+
+---
+
 # DSH — АКТИВНАЯ ЗАДАЧА: ОФИЦИАЛЬНЫЙ CHATGPT ANDROID → FREE-АККАУНТ В ОБЫЧНОМ ЧАТЕ
 
 **Главная точка восстановления.** В новом чате открыть этот файл первым, затем DSH-PROJECT-CONTEXT.md, DSH-SESSION-LEDGER.md и последний APK audit checkpoint. Не начинать со старых SIWC/Anonymous handoff и не просить владельца повторять задачу.
