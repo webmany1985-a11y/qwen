@@ -2436,3 +2436,8 @@ This does NOT yet establish token payload wire fields, access/refresh token name
 ## Correction — 2026-12-21T20:18+03:00 — Run #47 failed before decompilation; Run #48 queued
 
 Run #47 (telefon-kanal 50855427550) is a failed audit attempt, not a SUCCESSFUL evidence run: its target Bash step had a syntax error caused by speculative nested-class names, callgraph was skipped, and artifact 17460393140 is only 394 bytes. No conclusions may be drawn from it. The workflow was corrected in commit 8ec0a2b3a22876042efe1ba85086d61a2b12d118; Run #48 (50855725842) is QUEUED against only observed top-level class names. Keep the token DTO/refresh evidence gate open. See providers/chatgpt/PROGRESS.md for details.
+
+
+## Correction — 2026-12-21 — Run #48 parse failure and Run #49 retry
+
+Run #48 (50855725842) failed before decompilation because the `default_targets=(...)` Bash array declaration omitted its closing `)`. APK verification and JADX setup passed, but no target classes were decompiled; callgraph was skipped and artifact 17461152520 (394 bytes) is unusable. This supersedes the prior Run #48 in-progress checkpoint and the earlier mistaken diagnosis about escaped dollar signs. The workflow was corrected in `telefon-kanal` commit `98d60305097cc237d0a195d3e6441cf918a43f63`, with only observed top-level targets retained. Run #49 (`50866053478`) is queued. Token payload/refresh contracts remain unproven; do not implement or register the provider yet.
