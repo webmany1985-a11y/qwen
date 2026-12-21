@@ -6228,3 +6228,13 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - It deliberately does not infer a Free plan, remaining messages, which window gates requests, or reset policy. The raw `/backend-api/wham/usage` DTO remains available unchanged from transport.
 - Consumer mock CI Run #15 `50816234659`, job `156826829098`: SUCCESS, 22 passed, 0 failed. This includes secure-store/account isolation, confirmed usage endpoint, strict window decoder and bounded SSE framing.
 - Patch 0129 adds `usage.mjs` and its test to the ordered patch series; count is now 129. Main runtime-only workflow Run #1618 `50816342940` is validating the 129-patch application and native/runtime checks. APK packaging/install remains skipped.
+
+
+## 2026-12-21 correction — public Valdi route contract restored
+
+- The public Valdi bundle audit (docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md; later consolidated in design checkpoint section 26) confirms GET `/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true`, GET `/backend-api/conversation/{id}`, POST `/backend-api/sentinel/chat-requirements`, POST `/backend-api/f/conversation`, and GET `/backend-api/wham/usage` on `https://android.chat.openai.com`.
+- The earlier transport-only-usage revision was over-restrictive and has been superseded. Current transport restores model discovery, current-node lookup and requirements-token retrieval. It sends `Authorization: Bearer` and `ChatGPT-Account-Id`; usage also sends `OAI-App-Brand: chatgpt`.
+- Requirements flow is safe/fail-closed: return the sentinel token only when no `turnstile`, `proofofwork`, or `so` challenge is present; if a challenge or `cf-mitigated: challenge` appears, surface an explicit blocker. No challenge is solved, spoofed or bypassed. The internal-only `DeviceIntegrityService` for `com.openai.chatgpt.internal` is not copied.
+- DPoP proof generation remains separate from consumer API transport until per-endpoint attachment and `ath` policy are source-confirmed. DSH sends truthful package/User-Agent identity only.
+- The updated transport and tests are included in patch 0127; main runtime-only Run #1620 `50817829600` validates the refreshed 129-patch chain. The dedicated consumer mock suite for this exact revision is running separately.
+- Generation body, Conduit/Sentinel header provenance, full SSE delta decoder, resume handoff and remote cancellation still require implementation/verification; no live ChatGPT request or APK/device operation is claimed.
