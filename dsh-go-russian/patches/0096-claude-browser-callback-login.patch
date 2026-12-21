@@ -168,7 +168,7 @@ diff --git a/app/tool/engine_auth/smoke-real-dsh.mjs b/app/tool/engine_auth/smok
 index 871bcd4..f04824f 100644
 --- a/app/tool/engine_auth/smoke-real-dsh.mjs
 +++ b/app/tool/engine_auth/smoke-real-dsh.mjs
-@@ -121,25 +121,21 @@ try {
+@@ -121,21 +121,36 @@ try {
    ]) {
      console.log(`== ${provider}: begin → open → cancel`)
      const { attemptId } = await value('appAuth/begin', { provider })
