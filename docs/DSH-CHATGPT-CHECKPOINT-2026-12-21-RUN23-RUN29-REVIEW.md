@@ -98,3 +98,10 @@ No real consumer login/token exchange, Free entitlement attribution, model catal
 ## Recovery
 
 Read this checkpoint, then `DSH-CHATGPT-ACTIVE-TASK.md`, the canonical integration and multi-model decisions, and the latest append-only ledger entry. Verify current branch HEAD before any further source edit.
+
+
+## Subsequent work — 2026-12-21
+
+- Evidence Run #30 has been started in `webmany1985-a11y/telefon-kanal`: run `50783685320`, job `156716223050`, workflow commit `9e16989ab2c0265b7984792e87942ac788022196`. At last poll, base APK reconstruction/hash, package manifest/signing metadata extraction, Java 17 and pinned JADX verification all passed; targeted single-class decompilation is IN_PROGRESS; callgraph, redaction and artifact upload are pending. It targets 31 previously unexported/missing classes across first-party challenge DTOs, quota nested serializers, DPoP serializer wrappers, concrete first-party HTTP executor/client types and conversation request/stream callsites. Do not start an overlapping audit.
+- DSH CI coverage correction: workflow `.github/workflows/dsh-go-russian-apply.yml` now includes `ChatGptDeviceKeyProofTest` alongside the DPoP key/proof tests. Commit `7d4df643e57813098091fecfcbd5a2ca7c5379dd` has the `[runtime-only]` marker. No associated workflow run was visible at the last poll; therefore the test has not yet been executed by CI. This changes test selection only, not provider implementation.
+- No APK package/build/install or device operation was started. No live OpenAI requests or account changes.
