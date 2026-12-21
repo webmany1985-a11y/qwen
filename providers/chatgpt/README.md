@@ -197,3 +197,10 @@ Next: inspect run 15 caller-source artifact and run 18 DPoP helper output; compl
 
 
 - CI scope clarification: the 48 Node tests from CI #1607 are the existing OpenAI subscription/SIWC Responses-adapter suite, not the Android ChatGPT consumer adapter. The `OpenAI channel initialization failed` log is emitted by the legacy SIWC initializer in `auth/index.mjs` (`openSiwcStore` / `createSiwcOAuth` / `registerSiwcProvider`); it is not evidence that a consumer adapter was initialized or failed.
+
+
+## Latest audit status — 2026-12-21 (supersedes older run checkpoints above)
+
+The current official-APK investigation is recorded in `PROGRESS.md`. Run #49 (telefon-kanal 50866053478) completed successfully; its targeted artifact was digest-verified and recovered the polymorphic step mapping `token_exchange -> nhc1(mhc1)` and `token_response -> xhc1(thc1)`. The payload classes' serialized wire field names and token semantics are still unknown. The successful-response path parses a required `ug8` next-step state plus optional `eaz` additional data into `tn8`; this does not establish access/refresh token lifecycle.
+
+Run #50 (telefon-kanal 50867776553) is currently IN_PROGRESS, expanding the static audit to `whc1`, serializer companions/descriptors, response-envelope types and `xep0`. No official consumer `provider.mjs` or auth coordinator is present in `providers/chatgpt`; `providers/chatgpt-anon` is a separate historical anonymous-protocol implementation and is not the active consumer-account route. No live login, token exchange, inference, APK install or device/account change has been performed.
