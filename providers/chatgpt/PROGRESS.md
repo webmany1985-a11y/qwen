@@ -2793,3 +2793,12 @@ Run #49 in `webmany1985-a11y/telefon-kanal` (50866053478; workflow commit `98d60
 - Main branch HEAD remained `7764f43d8cbb8de87f8d267dba3a1324f26e9792`; no source implementation changes were made. No `provider.mjs`, Consumer registration module, or auth coordinator tests were found in the current Consumer tree.
 - APK evidence Run #50 (`50867776553`, job `157006311019`) remains `in_progress`: steps 1–6 passed, step 7 (23-class targeted decompilation) still running, steps 8–10 pending, no artifact. Do not launch a duplicate run. The run metadata's updated_at remains stale; step state is the current evidence.
 - Next: obtain Run #50 completion and inspect `whc1`/serializer/envelope/callgraph evidence. Then implement the smallest host registration/lifecycle wrapper and a separate auth coordinator only after exact token response, expiry, refresh rotation and revoke contracts are established. No live login, challenge solving, account/device action, APK install or inference occurred.
+
+
+## 2026-12-21T18:44Z — Native vault patch 0128 account-isolation audit
+
+- Read the full current patch 0128 Kotlin diff, not only the JS fake-bridge tests. Confirmed that the Android vault is genuinely account-scoped: each account ID is SHA-256-derived into a distinct grant filename and AndroidKeyStore AES-GCM alias; account ID is also AES-GCM AAD and is checked against the decrypted grant on load/save.
+- clearGrant(accountId) deletes only that account's AtomicFile (including .bak/.new checks) and deletes only its corresponding keystore alias. This supports multi-account coexistence and avoids cross-account grant/key reuse.
+- The JavaScript tests use a fake local-socket peer, so they validate protocol behavior and account isolation at the Node boundary, not Android LocalServerSocket UID enforcement, AtomicFile recovery, AES-GCM/AndroidKeyStore behavior or real process lifecycle. Those native properties are source-reviewed and Kotlin-compiled in prior runtime CI, but not yet demonstrated by device/instrumentation tests.
+- This closes one previously open storage design concern; it does not close token response semantics, expiry, refresh rotation, revoke, first-party auth state transitions or provider registration. Do not start auth implementation from these storage facts alone.
+- Run #50 remains active at targeted decompilation step 7, with no artifact; no duplicate was launched. No source implementation or device/account changes were made.
