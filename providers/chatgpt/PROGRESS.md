@@ -3144,3 +3144,9 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - New runtime-only validation should verify all 133 patches apply cleanly and re-run Consumer transport tests under Node 22 and Node 24. It must also compile Kotlin/build the ARM64 runtime and smoke-test the DSH auth bridge. APK packaging/signing/release/device install remain excluded.
 - Run #1637 (`50899053925`) is still in progress at the latest poll, currently building the ARM64 runtime after all preceding source/Kotlin/Node/provider tests passed. It validates the earlier 132-patch chain, including the now-superseded 0132 behavior; do not treat it as validation of patch 0133 or as a production-ready Consumer result.
 - No live ChatGPT login, network inference, challenge interaction, device action or APK packaging occurred. Production `provider.mjs` and auth coordinator remain unimplemented; exact first-party auth/token lifecycle is still a separate gate.
+
+### Corrective runtime Run #1639 — patch chain application passed
+
+- Run ID `50902183294`, job `157125193481`, triggered by workflow correction commit `bc1af345035d7f127a6dfab56b103fb039170680`.
+- Checkout and restore of patches 0001–0009 succeeded; **“Verify and apply all 133 active patches in order” completed successfully**. This proves patch 0133 applies cleanly after 0132 and restores the public Valdi-confirmed route implementation in the integrated source tree.
+- At the latest poll, Flutter stable setup was in progress. Kotlin compile, Node 22/24 regression (including Consumer transport tests), ARM64 runtime build and DSH auth-bridge smoke remain pending. No APK packaging or install is intended.
