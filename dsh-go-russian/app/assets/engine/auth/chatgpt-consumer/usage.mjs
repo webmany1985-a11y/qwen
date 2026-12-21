@@ -51,3 +51,31 @@ export function parseChatGptConsumerUsageWindows(payload) {
   }
   return result
 }
+
+function parseCredits(value) {
+  if (value == null) return null
+  if (!record(value) || typeof value.unlimited !== 'boolean') {
+    throw usageError('credits must contain a boolean unlimited field')
+  }
+  const balance = value.balance === undefined ? null : value.balance
+  if (balance !== null && typeof balance !== 'string') {
+    throw usageError('credits.balance must be a string or null')
+  }
+  return { unlimited: value.unlimited, balance }
+}
+
+export function parseChatGptConsumerUsage(payload) {
+  if (!record(payload)) throw usageError('usage response must be an object')
+  const result = parseChatGptConsumerUsageWindows(payload)
+  if (Object.hasOwn(payload, 'credits')) result.credits = parseCredits(payload.credits)
+  if (Object.hasOwn(payload, 'additionalRateLimits')) result.additionalRateLimits = payload.additionalRateLimits
+  if (Object.hasOwn(payload, 'rateLimitUpsell')) result.rateLimitUpsell = payload.rateLimitUpsell
+  if (Object.hasOwn(payload, 'premiumExhaustedAt')) result.premiumExhaustedAt = payload.premiumExhaustedAt
+  for (const key of ['premiumExhaustionStateKnown', 'showUnifiedUsageInSettings']) {
+    if (Object.hasOwn(payload, key)) {
+      if (typeof payload[key] !== 'boolean') throw usageError(key + ' must be a boolean')
+      result[key] = payload[key]
+    }
+  }
+  return result
+}
