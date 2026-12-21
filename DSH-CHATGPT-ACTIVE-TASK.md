@@ -2446,3 +2446,12 @@ Run #48 (50855725842) failed before decompilation because the `default_targets=(
 ## Run #49 execution checkpoint — 2026-12-21
 
 Run #49 (telefon-kanal 50866053478; commit 98d60305097cc237d0a195d3e6441cf918a43f63) is IN_PROGRESS. APK hash/11-DEX verification, package/signing metadata extraction, Java 17 and pinned JADX 1.5.7 verification passed. Targeted decompilation of ten observed top-level auth DTO/state/repository classes is running; callgraph, redaction and artifact verification remain pending. Run #48 was a pre-JADX Bash syntax failure and contributes no new evidence. Do not implement provider/auth coordinator until token payload and refresh lifecycle are directly established.
+
+
+## Run #49 evidence checkpoint — 2026-12-21
+
+Run #49 (telefon-kanal 50866053478; commit 98d60305097cc237d0a195d3e6441cf918a43f63) completed SUCCESS. Artifact 17465698730 (8,325,560 bytes) passed independent SHA-256 verification: 196598ce23034610b6c255af1fcfa386db98a680b400f7f07dad417c79d1d142; ZIP integrity passed. All ten targeted classes were decompiled (three via fallback); callgraph, redaction and upload passed.
+
+The evidence confirms `token_exchange` -> `nhc1(mhc1)` and `token_response` -> `xhc1(thc1)`, both as polymorphic `ug8` steps with optional `mg8` metadata. The observed payload structure is one required String in `mhc1` and one required `whc1` object in `thc1`; serialized wire names and token semantics remain unverified. `gcp0` parses successful `ro8` envelopes into `tn8` with required next-step state and optional `eaz` additional data. This does not establish access/refresh token fields, expiry, rotation, secure storage, revoke/logout or live inference.
+
+Run #50 (50867776553) is queued against evidence workflow commit f49da5fca0dda6568864d41877e15befc4fc57fa. Its targets include the missing payload class `whc1`, serializer companions/descriptors, response envelope types and `xep0`. Provider implementation/registration remains blocked pending exact serialized token and lifecycle contracts.
