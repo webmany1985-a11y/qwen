@@ -2513,3 +2513,9 @@ The evidence workflow defaults were updated in `telefon-kanal` commit `813259660
 Run #54 (`50875755402`) failed before job steps/logs/artifacts were exposed; its logs endpoint returns BlobNotFound. Root cause is unknown; do not blame targets or shell syntax.
 
 Run #50 graph confirms: `a.w` in `com.openai.feature.auth.impl.a` reaches `TokenRefreshInBackgroundException`; `a.x` and `a.l` reach `InvalidRefreshTokenException`; `a.F`/`a.E` reach `SaveCredentialsFailed` and `dyv.b`; `a.z` reaches `CredentialPersistenceException` and `WorkspaceSelectionFailure`; `com.openai.feature.auth.impl.b.b` can raise `WorkspaceTokenAccountMismatchException`. This gives a concrete first-party refresh, credential persistence and workspace-token exchange trail. Exact fields/endpoints/rotation/storage ordering remain unknown until source is decompiled. Current evidence workflow targets these auth/storage classes but produced no artifact. No provider code or live auth.
+
+
+## 2026-12-21T19:12Z — Isolated Actions runner uncertainty without changing the project workflow permanently
+
+- Added a temporary push trigger to the existing qwen `runner-smoke.yml` solely to check whether this repository would start a minimal ubuntu-latest job, then checked the commit's workflow-run list. No run was created for that commit. Restored the workflow to its original `workflow_dispatch`-only configuration in commit `a6fde1d257a764026067cdfee16dfa806fea6a53`; no persistent runner-smoke behavior change remains.
+- This does not prove GitHub Actions are disabled or that billing/limits are the cause. It only confirms the connector observed no push-triggered smoke run for that commit. Combined with Run #52–#54's missing job steps/log blobs in telefon-kanal, the Actions execution gap remains unexplained. Do not attribute it to user limits without account-side evidence.
