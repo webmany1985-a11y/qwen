@@ -2484,3 +2484,7 @@ Run #51 (`50872608642`) failed on attempts 1–3 without accessible job steps, l
 ## Follow-up audit scope and protocol boundary
 
 Workflow default in `telefon-kanal` narrowed to `uhc1`/`vhc1` only, commit `ff7b5a872201871f43ce4c5c3207e27b87209837`; prior targets remain available via manual input. No run is currently associated with this commit; connector has no dispatch action. Run #50 onboarding source shows `tn8` next-step/context/eaz feed onboarding state/UI; a separate authorize 403 challenge detector maps to `AuthorizeChallengeException`. This is not token lifecycle evidence. Continue obtaining serializer descriptor and actual credential lifecycle call sites before implementation.
+
+## Run #50 onboarding-state-machine evidence
+
+`gcp0.a` calls `/api/first_party_authorize/next`, decodes `ro8` required polymorphic `ug8` plus optional JSON wrapper `qo8`, optionally maps its JSON to `eaz`, and returns `tn8` with next state and two String context values. The onboarding repository updates UI state and routes the next state. Polymorphic dispatch maps `token_exchange` to `nhc1` and `token_response` to `xhc1`; however, no direct credential persistence/refresh consumer was established. Include `cmp0` next-state router in next static targets; continue to avoid guessing token semantics.
