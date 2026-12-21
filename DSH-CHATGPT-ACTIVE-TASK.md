@@ -2406,3 +2406,21 @@ This checkpoint supersedes the older Run #40 / Run #31 status text above where i
 ### Immediate next step
 
 Poll APK Run #45 to terminal completion. Verify artifact digest, original APK hash, 11 DEX, source outputs, per-class exit/fallback status, callgraph and redaction. Then update the gap matrix and decide whether remaining auth/token DTO gaps are closed or concrete blockers. Do not start provider activation before that evidence gate.
+
+
+## Superseding checkpoint — 2026-12-21T19:58+03:00 — APK Run #45 inspected
+
+This checkpoint supersedes the Run #45 queued status and corrects the earlier tentative classification of `eaz` in the Run #44 checkpoint. The latest detailed technical record is `providers/chatgpt/PROGRESS.md`.
+
+- Active qwen branch: `dsh-go-russian-integration`; repo `webmany1985-a11y/qwen`. GitHub access to this repository and branch has been revalidated.
+- Runtime-only Run #1634 `50828636493` remains SUCCESS on its recorded source SHA; it validates the 131-patch runtime integration, not APK packaging, Consumer login, token exchange or live inference.
+- Consumer mock Runs #35/#36/#37 remain SUCCESS; these are mock adapter/transport tests, not first-party auth/server acceptance.
+- APK Run #44 `50831207509` remains SUCCESS; artifact `17451007831` digest verified. OTP serializers `pm50`/`oeu0` and profile serializer `kte1` are known; `oy2` is the lookup-key/DPoP signer, not a transition response.
+- APK Run #45 `50833714186` is now SUCCESS and inspected. Artifact `17451214115` digest `04f445cec3c627ecb16d0f84c346c328e9a1946eb8d4ffd6d35fb89d65756f06` independently verified; original APK hash matches; all 11 DEX and call graph verified; all 12 target sources present, with four fallback decompilations succeeding.
+- Correct response interpretation: `gcp0` parses the successful `ro8` envelope, including required polymorphic `ug8` next-step state and optional `qo8` JSON additional data. That JSON is decoded as `eaz`; it can carry a `DEVICE_KEY` challenge. `eaz` is not established as an error-body DTO. The result is packaged as `tn8(ug8, contextA, contextC, eaz?)`.
+- DEVICE_KEY proof creation is now mapped: challenge validation in `eaz.a()`, proof signing through `oy2.c()`, and output `axk0(g150, daz, String)`. The 43-character Base64URL-like challenge constraint is observed. No challenge bypass or live server acceptance is claimed.
+- `dng` and `xep0` are telemetry/validation-event helpers, not the HTTP executor. `mg8` carries optional validation/error structures. Concrete token/refresh response schemas, complete transition graph, and provider/auth coordinator remain unknown and unimplemented.
+
+### Immediate next step
+
+Inspect generated serializers for the DEVICE_KEY and next-step envelope classes, then trace `rcp0` and repository handling of `tn8` through the `token_exchange` and `token_response` steps. Do not register/activate `provider.mjs` until successful token and refresh schemas are evidenced and isolated coordinator tests pass. No live login, token exchange, inference, APK installation or device/account change has occurred.
