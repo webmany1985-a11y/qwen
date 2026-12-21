@@ -14,9 +14,9 @@ Run #31 confirmed the nested DEVICE_KEY challenge fields, response shape, rate-l
 
 - `store.mjs` remains the isolated client for the AndroidKeyStore-backed encrypted-grant bridge and account-keyed DPoP/DEVICE_KEY signing operations. Native bridge patches 0125/0126 are still distinct from a working login/provider.
 - `sse.mjs` is a bounded SSE frame reader. It handles chunk boundaries, multiple data lines, comments, final frames and AbortSignal cancellation. It does not decode message deltas or implement WebSocket handoff.
-- `transport.mjs` now exposes only the source-confirmed Android usage route `GET /backend-api/wham/usage` on `https://android.chat.openai.com`, with `OAI-App-Brand: chatgpt`. It returns the raw usage DTO; the nested window schema does not yet justify a Free-quota interpretation.
+- `transport.mjs` exposes the public Valdi-confirmed Android routes: model discovery, current-node conversation lookup, requirements-token retrieval, and raw usage retrieval. It uses Bearer plus `ChatGPT-Account-Id`; usage adds `OAI-App-Brand: chatgpt`. Requirements challenges fail closed; no attestation/challenge is solved.
 - The transport rejects redirects, omits ambient credentials, validates the grant and does not forward upstream error bodies. DPoP-bound grants use the native signer with the confirmed `htm/htu/iat/jti` claim shape; `ath` remains omitted because endpoint-specific policy is not proven.
-- The earlier draft's `/backend-api/models` route, `/backend-api/sentinel/chat-requirements` call, generic account header and conversation lookup were removed: the model route was not source-confirmed, and the internal sentinel route is not the public consumer conversation path. Tests now assert only the verified usage route.
+- The earlier usage-only revision was too restrictive. The public Valdi bundle confirms `/backend-api/models`, `/backend-api/conversation/{id}` and `/backend-api/sentinel/chat-requirements`; these routes have been restored with strict catalog/current-node validation and a fail-closed challenge gate. The internal-only Play Integrity service remains excluded.
 
 ## CI result
 
@@ -39,3 +39,13 @@ Continue the separate consumer auth coordinator and direct `LlmAdapter` only fro
 - It deliberately does not infer a Free plan, remaining messages, which window gates requests, or reset policy. The raw `/backend-api/wham/usage` DTO remains available unchanged from transport.
 - Consumer mock CI Run #15 `50816234659`, job `156826829098`: SUCCESS, 22 passed, 0 failed. This includes secure-store/account isolation, confirmed usage endpoint, strict window decoder and bounded SSE framing.
 - Patch 0129 adds `usage.mjs` and its test to the ordered patch series; count is now 129. Main runtime-only workflow Run #1618 `50816342940` is validating the 129-patch application and native/runtime checks. APK packaging/install remains skipped.
+
+
+## 2026-12-21 correction — public Valdi route contract restored
+
+- The public Valdi bundle audit (docs/session-log/2026-12-16-chatgpt-public-apk-valdi-stream-integrity-audit.md; later consolidated in design checkpoint section 26) confirms GET `/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true`, GET `/backend-api/conversation/{id}`, POST `/backend-api/sentinel/chat-requirements`, POST `/backend-api/f/conversation`, and GET `/backend-api/wham/usage` on `https://android.chat.openai.com`.
+- The earlier transport-only-usage revision was over-restrictive and has been superseded. Current transport restores model discovery, current-node lookup and requirements-token retrieval. It sends `Authorization: Bearer` and `ChatGPT-Account-Id`; usage also sends `OAI-App-Brand: chatgpt`.
+- Requirements flow is safe/fail-closed: return the sentinel token only when no `turnstile`, `proofofwork`, or `so` challenge is present; if a challenge or `cf-mitigated: challenge` appears, surface an explicit blocker. No challenge is solved, spoofed or bypassed. The internal-only `DeviceIntegrityService` for `com.openai.chatgpt.internal` is not copied.
+- DPoP proof generation remains separate from consumer API transport until per-endpoint attachment and `ath` policy are source-confirmed. DSH sends truthful package/User-Agent identity only.
+- The updated transport and tests are included in patch 0127; main runtime-only Run #1620 `50817829600` validates the refreshed 129-patch chain. The dedicated consumer mock suite for this exact revision is running separately.
+- Generation body, Conduit/Sentinel header provenance, full SSE delta decoder, resume handoff and remote cancellation still require implementation/verification; no live ChatGPT request or APK/device operation is claimed.
