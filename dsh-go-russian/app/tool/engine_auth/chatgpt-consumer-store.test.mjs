@@ -10,7 +10,7 @@ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
   const secret = randomBytes(32)
   const signingSecret = wrongMac ? randomBytes(32) : secret
   const state = {
-    hostId: randomUUID(), grant: null, operations: [], proofs: [], deleted: [], jwks: [], deviceProofs: [],
+    hostId: randomUUID(), grants: new Map(), operations: [], proofs: [], deleted: [], jwks: [], deviceProofs: [],
     loseSaveAck,
   }
   const server = createServer((socket) => {
@@ -28,7 +28,7 @@ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
       }
       if (stage !== 'operation' || buffer.length < 1) return
       const op = buffer[0]
-      const hasPayload = [SAVE, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF].includes(op)
+      const hasPayload = [LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF].includes(op)
       let payload = Buffer.alloc(0)
       if (hasPayload) {
         if (buffer.length < 5) return
@@ -48,9 +48,12 @@ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
       let response = Buffer.alloc(0)
       try {
         if (op === IDENTIFY) response = Buffer.from(state.hostId, 'ascii')
-        else if (op === LOAD) response = state.grant ? Buffer.from(state.grant) : Buffer.alloc(0)
-        else if (op === SAVE) {
-          state.grant = Buffer.from(payload)
+        else if (op === LOAD) {
+          const accountId = JSON.parse(payload.toString('utf8')).accountId
+          response = state.grants.has(accountId) ? Buffer.from(state.grants.get(accountId)) : Buffer.alloc(0)
+        } else if (op === SAVE) {
+          const accountId = JSON.parse(payload.toString('utf8')).accountId
+          state.grants.set(accountId, Buffer.from(payload))
           if (state.loseSaveAck) {
             state.loseSaveAck = false
             payload.fill(0)
@@ -58,7 +61,10 @@ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
             stage = 'done'
             return
           }
-        } else if (op === CLEAR) state.grant = null
+        } else if (op === CLEAR) {
+          const accountId = JSON.parse(payload.toString('utf8')).accountId
+          state.grants.delete(accountId)
+        }
         else if (op === DPOP_PROOF) state.proofs.push(JSON.parse(payload.toString('utf8'))), response = Buffer.from('header.payload.signature')
         else if (op === DPOP_DELETE) state.deleted.push(JSON.parse(payload.toString('utf8')).accountId)
         else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify({ kty: 'EC', crv: 'P-256', x: Buffer.alloc(32, 1).toString('base64url'), y: Buffer.alloc(32, 2).toString('base64url') })) }
@@ -106,10 +112,26 @@ test('encrypted-store protocol client saves, loads and clears a grant', async (t
   const api = await openChatGptConsumerStore()
   const grant = { accountId: 'account-1', accessToken: 'synthetic-access', refreshToken: 'synthetic-refresh', expiresAt: 123 }
   await api.store.save(grant)
-  assert.deepEqual(await api.store.load(), grant)
-  await api.store.clear()
-  assert.equal(await api.store.load(), null)
+  assert.deepEqual(await api.store.load('account-1'), grant)
+  await api.store.clear('account-1')
+  assert.equal(await api.store.load('account-1'), null)
   assert.deepEqual(server.state.operations, [IDENTIFY, SAVE, LOAD, CLEAR, LOAD])
+})
+
+test('account grants are isolated and can coexist without overwriting each other', async (t) => {
+  const server = await fakeBridge()
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  const first = { accountId: 'account-alpha', refreshToken: 'alpha-refresh' }
+  const second = { accountId: 'account-beta', refreshToken: 'beta-refresh' }
+  await api.store.save(first)
+  await api.store.save(second)
+  assert.deepEqual(await api.store.load('account-alpha'), first)
+  assert.deepEqual(await api.store.load('account-beta'), second)
+  await api.store.clear('account-alpha')
+  assert.equal(await api.store.load('account-alpha'), null)
+  assert.deepEqual(await api.store.load('account-beta'), second)
 })
 
 test('lost SAVE acknowledgement is confirmed by one read-back, never replayed', async (t) => {
@@ -119,7 +141,7 @@ test('lost SAVE acknowledgement is confirmed by one read-back, never replayed', 
   const api = await openChatGptConsumerStore()
   const grant = { accountId: 'account-2', refreshToken: 'rotated-once' }
   await api.store.save(grant)
-  assert.deepEqual(await api.store.load(), grant)
+  assert.deepEqual(await api.store.load('account-2'), grant)
   assert.equal(server.state.operations.filter((op) => op === SAVE).length, 1)
   assert.deepEqual(server.state.operations, [IDENTIFY, SAVE, LOAD, LOAD])
 })
