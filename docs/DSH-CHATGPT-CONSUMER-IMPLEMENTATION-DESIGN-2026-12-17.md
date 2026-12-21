@@ -313,3 +313,27 @@ The public-app Valdi audit in `docs/session-log/2026-12-16-chatgpt-public-apk-va
 - Safe integrity baseline: obtain sentinel requirements and proceed only if no first-party challenge is required. If `turnstile`, proof-of-work or device-integrity is required and DSH has no supported first-party provider, fail explicitly and record the response. The bundled native DeviceIntegrity service is internal-only (`com.openai.chatgpt.internal`, official debug signature); it is not a DSH implementation target. Do not forge attestation or impersonate the official package.
 
 This closes the request/stream shape at a static client level, but not live Free entitlement, challenge success, server acceptance, remote cancellation, WebSocket handoff, quota attribution or native tool calling. Those remain explicit test/gap items.
+
+
+## 27. 2026-12-21 — Run #30 protocol evidence and runtime CI scope
+
+This section supersedes the earlier Run #28-only dependency wording in section 24/26. Runs #23, #29 and #30 are terminal; Run #30 has been independently verified.
+
+### New static evidence from public APK
+- DEVICE_KEY response subtype `axk0` is serialized with required `publicKey`, `challenge`, `deviceSignature`; `eaz` validates the nested DEVICE_KEY challenge before exposing the lookup-key string. `fg8` is a polymorphic/write-only AuthStepData serializer. The referenced nested challenge serializer `baz` and subtype serializer `z9z` remain to be exported.
+- DPoP JWS protected-header serializer: optional `typ` (default `dpop+jwt`), optional `alg` (default `ES256`), required `jwk`. Claims serializer: required `htm`, `htu`, `iat`, `jti`, optional `ath`. This grounds the JSON field shape, not per-endpoint attachment or server acceptance.
+- Usage credits serializer: required `unlimited` boolean, optional `balance` string. The upsell object is separate from the rate-limit object; it carries banner type/title/description/CTAs and optional presentation/reset/model/dismissal/request-url fields. The rate-limit nested model has nullable Double plus two integers, but its serializer is not yet exported; Free remaining/reset semantics remain unknown.
+- Conversation stream handoff metadata recognizes `resume_sse_endpoint` and `subscribe_ws_topic`. It records resume/WS handoff state and throws a handoff exception under the observed conditions. This does not close remote cancellation, exact WebSocket transport, terminal semantics or the relationship to the main SSE response.
+- Run #30 artifact: `17430828988`, 8,390,610 bytes, SHA-256 `4009f65ed76610178ca43f8da5f592b28fcd53a43a6013eeadf475910095071d`; APK base hash matched, 11 DEX, 43 source hashes matched, callgraph exit0, redaction self-test 6/6, 101 text files redacted. Independent conservative source scan found zero JWT/Bearer/token-assignment pattern hits.
+
+### Runtime CI evidence is not consumer-provider evidence
+- DSH CI #1607 completed SUCCESS: all 126 patches applied, Kotlin compilation, DPoP keystore/proof JVM tests including DEVICE_KEY test, Node22/24 regressions, API contract, ARM64 runtime build and runtime upgrade contract passed. APK/release steps were skipped.
+- The 48 Node tests belong to the existing OpenAI subscription/SIWC Responses adapter, not the Android consumer adapter. The host smoke used a seeded fake grant and exercised Codex/Anthropic. The log `OpenAI channel initialization failed` is emitted by the legacy SIWC initializer (`openSiwcStore` → `createSiwcOAuth` → `registerSiwcProvider`), not by the consumer provider.
+- The six failing subscription UI diagnostics are legacy `chatgptOfficial`/`openai-siwc` fixtures (36/42 overall); their test fixture explicitly uses route `openai-siwc`. This is not a failure of a current consumer UI. The older active-host fixture hypothesis is superseded.
+
+### Remaining static targets and implementation boundary
+Run #31 `50787922911` / job `156730572385` is active against the missing serializers `baz/caz/z9z`, `xme1/yme1`, `zoe1`, `gne1/hne1`, and conversation request/event classes `j5n0`, `kvu`, `pdd0`, `b0x0`, `mwu`, `jwu`, `ciu`. Do not launch an overlapping audit.
+
+Patch 0125's native AndroidKeyStore-backed consumer grant/DPoP bridge and patch 0126's DEVICE_KEY proof primitive compile and their selected tests pass. They remain dormant until `chatgpt-consumer/provider.mjs` exists; that file is still absent. The next implementation step, after Run #31 is verified, is a separate direct `LlmAdapter` plus consumer auth flow using the native secure store bridge, initially tested with injected fetch/store mocks. Do not reuse SIWC/Codex credentials, endpoints or entitlements.
+
+No real consumer login, real grant, live OpenAI inference, device operation, APK package/signing/install or account/settings change has occurred.
