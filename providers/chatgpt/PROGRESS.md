@@ -2979,3 +2979,8 @@ No live request, credentials, device, phone settings, upstream source or APK wer
 - Push triggered Run #55, ID `50881299824`, job `157053308710`. GitHub currently reports job status **queued**, with no steps/logs/artifact yet. Do not interpret as success or failure; no manual rerun was issued.
 - The workflow remains static/read-only: original APK hash and 11 DEX validation, JADX decompilation, callgraph, redaction, artifact upload. No live authentication or device/account actions.
 - This run is intended to resolve exact serializer descriptors and SharedPreferences key/value mapping. Until the artifact is available and inspected, token field names, refresh endpoint/schema, expiry/rotation and revoke semantics remain unknown.
+
+
+### Run #55 final status correction
+
+A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`), job `157053308710`, completed with conclusion **failure** after approximately 10 seconds. The job endpoint returned no steps, logs_url was null, the job-log download returned Azure `BlobNotFound`, and the run has zero artifacts. Therefore this run yielded no decompiled evidence. The cause is still unknown; do not attribute it to the newly added class names, billing, runner availability, or permissions without logs. No retry was issued.
