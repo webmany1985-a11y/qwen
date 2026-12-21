@@ -2488,3 +2488,12 @@ Workflow default in `telefon-kanal` narrowed to `uhc1`/`vhc1` only, commit `ff7b
 ## Run #50 onboarding-state-machine evidence
 
 `gcp0.a` calls `/api/first_party_authorize/next`, decodes `ro8` required polymorphic `ug8` plus optional JSON wrapper `qo8`, optionally maps its JSON to `eaz`, and returns `tn8` with next state and two String context values. The onboarding repository updates UI state and routes the next state. Polymorphic dispatch maps `token_exchange` to `nhc1` and `token_response` to `xhc1`; however, no direct credential persistence/refresh consumer was established. Include `cmp0` next-state router in next static targets; continue to avoid guessing token semantics.
+
+
+## 2026-12-21T18:55Z — Evidence gate reaffirmed after Runs #52/#53
+
+Current qwen branch HEAD verified as 1f0b1c5862adcfea85d83631dcb233e58a51b632. Consumer foundation is present, but no provider.mjs or auth coordinator exists.
+
+Runs #52 (50873488035) and #53 (50873696019) of the read-only APK audit both failed without job steps, logs URLs or artifacts. Root cause is unknown; do not blame the targets or make more blind retries. The workflow's current default target set is uhc1, vhc1, cmp0.
+
+Run #50 callgraph scan confirms cmp0.c references onboarding step-handler constructors, while xhc1 and whc1 have only DTO constructor/equality/hash references in the available graph. No actual consumer of token-response fields, serializer wire names, token storage, refresh rotation or revoke path is proven. Keep the implementation blocked until those contracts are recovered from source/evidence. Do not invent token field mappings or build an incomplete provider.
