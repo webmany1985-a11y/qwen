@@ -1,0 +1,14 @@
+# 2026-12-21 19:39Z — Run 55 runner allocation failure and Run 50 evidence recovery
+
+
+## 2026-12-21T19:39:00Z — Run 55 runner allocation failure; Run 50 evidence restored and revalidated
+
+- Цель: продолжить read-only аудит ChatGPT Consumer credential persistence, разобраться с повторными ранними отказами APK audit workflow и восстановить локальное evidence для дальнейшего статического анализа.
+- Репозитории: основной webmany1985-a11y/qwen, ветка dsh-go-russian-integration; evidence mailbox webmany1985-a11y/telefon-kanal, ветка main.
+- Проверка HEAD: GitHub branch API подтвердил qwen HEAD 22a59017bd44a64c6ceb437b6d576d27c49e892d; телефонный репозиторий Run 55 использовал commit ea67c098d91061308018c5f921bf52d256edaf4c.
+- Run 55: ID 50881299824, job 157053308710, завершён failure 2026-12-21T19:31:40Z. Прямой job payload показывает started_at=19:31:31Z, completed_at=19:31:39Z, steps=[], runner_id=0, пустые runner name/group. Fetch jobs wrapper также вернул steps=null, logs_url=null. Fetch job logs ответил HTTP 404 BlobNotFound. Это подтверждает отказ до выделения runner/начала steps; конкретная первопричина GitHub Actions не раскрыта. Не делать вывод о billing, YAML или конкретном target class без логов.
+- Сравнение: успешные Run 49 50866053478 / job 157000290566 и Run 50 50867776553 / job 157006311019 имеют 10 штатных steps, включая checkout, assemble/verify APK, JADX, decompile, callgraph, redaction и artifact upload. Run 55 не дошёл до первого шага.
+- Run 50 artifact 17467043951 повторно скачан через GitHub Actions artifact endpoint. ZIP: 8,345,079 bytes; SHA-256 85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c; unzip -t passed; извлечено 64 файла в /mnt/data/run50. Это восстановленная локальная копия ранее проверенного evidence, не новый APK.
+- Проверка содержимого: callgraph audit/callgraph/callgraph.dot содержит 1,382,683 строк; Run 50 targeted-summary подтверждает только 23 класса onboarding/token-step, а не storage serializer set. В graph найдены символы bg8, ci8, di8, kh8, ob8, yt91 и методы, например bg8.<init>(Context), ci8.J(...), ci8.x(String), di8.i(bg8,String), kh8.h(String). Но Run 50 не содержит targeted decompiled source этих классов; одни сигнатуры callgraph не дают wire-field mapping. Выводы о точном refresh protocol и encryption at rest остаются неподтверждёнными.
+- Ограничение: Run 55 workflow не имеет runner logs. Не запускать повторный push-triggered run вслепую; сначала найти доступный способ получить APK source evidence без повторения неинформативной попытки.
+- Следующий шаг: получить точный storage/serializer source evidence через альтернативный decompile route или исправленный dispatch path; затем доказать refresh request/response, token rotation, logout/revoke и persistent field mapping до реализации Consumer auth coordinator/provider.
