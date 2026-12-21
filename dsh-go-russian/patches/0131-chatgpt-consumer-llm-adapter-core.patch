@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..0000000
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/adapter-core.mjs
-@@ -0,0 +1,318 @@
+@@ -0,0 +1,319 @@
 +// SPDX-License-Identifier: MIT
 +// Provider-neutral LlmAdapter core. The host-specific registration module
 +// injects LlmAdapter/LlmError and the active-account selector.
@@ -266,6 +266,7 @@ index 0000000..0000000
 +        if (unsupported) throw failure(LlmError, unsupported, 'UNSUPPORTED_OPTION')
 +        const context = requestContext(options, providerId)
 +        const grant = await activeGrant()
++// Resolve aliases and defaults before sending or persisting replay state.
 +        const model = await http.resolveModel(grant, options.model, { signal: options.signal })
 +        let conversationState = context.conversationId ? {
 +          conversationId: context.conversationId,
@@ -327,7 +328,7 @@ new file mode 100644
 index 0000000..0000000
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-adapter-core.test.mjs
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,244 @@
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
 +import {
@@ -560,6 +561,7 @@ index 0000000..0000000
 +  }, (error) => error.code === 'CHATGPT_INTEGRITY_REQUIRED' && error.status === 403)
 +})
 +
++// A missing model must resolve once and that exact slug must be used for both request and replay.
 +test('uses the resolved default model for generation and replay state', async () => {
 +  const { adapter, calls } = makeAdapter()
 +  const chunks = []
