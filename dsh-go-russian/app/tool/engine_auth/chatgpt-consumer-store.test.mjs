@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict'
+import { createHmac, randomBytes, randomUUID } from 'node:crypto'
+import { createServer } from 'node:net'
+import test from 'node:test'
+
+const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF] = [1, 2, 3, 4, 5, 6, 7, 8]
+
+async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
+  const address = 'dsh-app.chatgpt-consumer.' + randomUUID()
+  const secret = randomBytes(32)
+  const signingSecret = wrongMac ? randomBytes(32) : secret
+  const state = {
+    hostId: randomUUID(), grant: null, operations: [], proofs: [], deleted: [], jwks: [], deviceProofs: [],
+    loseSaveAck,
+  }
+  const server = createServer((socket) => {
+    let buffer = Buffer.alloc(0)
+    let stage = 'challenge'
+    socket.on('data', (chunk) => {
+      buffer = Buffer.concat([buffer, chunk])
+      if (stage === 'challenge') {
+        if (buffer.length < 32) return
+        const challenge = Buffer.from(buffer.subarray(0, 32))
+        buffer = buffer.subarray(32)
+        socket.write(createHmac('sha256', signingSecret).update(challenge).digest())
+        challenge.fill(0)
+        stage = 'operation'
+      }
+      if (stage !== 'operation' || buffer.length < 1) return
+      const op = buffer[0]
+      const hasPayload = [SAVE, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF].includes(op)
+      let payload = Buffer.alloc(0)
+      if (hasPayload) {
+        if (buffer.length < 5) return
+        const length = buffer.readUInt32BE(1)
+        if (length < 1 || length > 64 * 1024) {
+          socket.end(Buffer.from([1]))
+          stage = 'done'
+          return
+        }
+        if (buffer.length < 5 + length) return
+        payload = Buffer.from(buffer.subarray(5, 5 + length))
+        buffer = buffer.subarray(5 + length)
+      } else {
+        buffer = buffer.subarray(1)
+      }
+      state.operations.push(op)
+      let response = Buffer.alloc(0)
+      try {
+        if (op === IDENTIFY) response = Buffer.from(state.hostId, 'ascii')
+        else if (op === LOAD) response = state.grant ? Buffer.from(state.grant) : Buffer.alloc(0)
+        else if (op === SAVE) {
+          state.grant = Buffer.from(payload)
+          if (state.loseSaveAck) {
+            state.loseSaveAck = false
+            payload.fill(0)
+            socket.destroy()
+            stage = 'done'
+            return
+          }
+        } else if (op === CLEAR) state.grant = null
+        else if (op === DPOP_PROOF) state.proofs.push(JSON.parse(payload.toString('utf8'))), response = Buffer.from('header.payload.signature')
+        else if (op === DPOP_DELETE) state.deleted.push(JSON.parse(payload.toString('utf8')).accountId)
+        else if (op === DPOP_JWK) { state.jwks.push(JSON.parse(payload.toString('utf8')).accountId); response = Buffer.from(JSON.stringify({ kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })) }
+        else if (op === DEVICE_KEY_PROOF) { state.deviceProofs.push(JSON.parse(payload.toString('utf8'))); response = Buffer.from(JSON.stringify({ jwk: { kty: 'EC', crv: 'P-256', x: Buffer.alloc(32, 1).toString('base64url'), y: Buffer.alloc(32, 2).toString('base64url') }, signature: Buffer.alloc(64, 3).toString('base64url') })) }
+        else throw new Error('unknown op')
+        socket.end(Buffer.concat([Buffer.from([0]), response]))
+      } catch {
+        socket.end(Buffer.from([1]))
+      } finally {
+        payload.fill(0)
+        response.fill(0)
+      }
+      stage = 'done'
+    })
+  })
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen({ path: '\0' + address }, resolve)
+  })
+  return {
+    endpoint: address + ':' + secret.toString('hex'), state,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  }
+}
+
+async function importStore(endpoint) {
+  process.env.DSH_APP_CHATGPT_CONSUMER_SOCKET_SECRET = endpoint
+  return import('../../assets/engine/auth/chatgpt-consumer/store.mjs?test=' + randomUUID())
+}
+
+test('isolated endpoint, host identity and environment secret removal', async (t) => {
+  const server = await fakeBridge()
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  assert.equal(process.env.DSH_APP_CHATGPT_CONSUMER_SOCKET_SECRET, undefined)
+  const api = await openChatGptConsumerStore()
+  assert.equal(await api.getHostId(), 'urn:uuid:' + server.state.hostId)
+  assert.deepEqual(server.state.operations, [IDENTIFY])
+})
+
+test('encrypted-store protocol client saves, loads and clears a grant', async (t) => {
+  const server = await fakeBridge()
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  const grant = { accountId: 'account-1', accessToken: 'synthetic-access', refreshToken: 'synthetic-refresh', expiresAt: 123 }
+  await api.store.save(grant)
+  assert.deepEqual(await api.store.load(), grant)
+  await api.store.clear()
+  assert.equal(await api.store.load(), null)
+  assert.deepEqual(server.state.operations, [IDENTIFY, SAVE, LOAD, CLEAR, LOAD])
+})
+
+test('lost SAVE acknowledgement is confirmed by one read-back, never replayed', async (t) => {
+  const server = await fakeBridge({ loseSaveAck: true })
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  const grant = { accountId: 'account-2', refreshToken: 'rotated-once' }
+  await api.store.save(grant)
+  assert.deepEqual(await api.store.load(), grant)
+  assert.equal(server.state.operations.filter((op) => op === SAVE).length, 1)
+  assert.deepEqual(server.state.operations, [IDENTIFY, SAVE, LOAD, LOAD])
+})
+
+test('DPoP proof and account-key deletion are narrow native operations', async (t) => {
+  const server = await fakeBridge()
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  const input = {
+    accountId: 'account-3', htm: 'POST', htu: 'https://auth.openai.com/api/first_party_authorize/next',
+    iat: 1800000000, jti: 'unique-jti',
+  }
+  assert.equal(await api.dpop.createProof(input), 'header.payload.signature')
+  assert.deepEqual(await api.dpop.publicJwk('account-3'), { kty: 'EC', crv: 'P-256', x: 'A'.repeat(43), y: 'B'.repeat(43) })
+  await api.dpop.deleteKey('account-3')
+  assert.deepEqual(server.state.proofs, [input])
+  assert.deepEqual(server.state.jwks, ['account-3'])
+  assert.deepEqual(server.state.deleted, ['account-3'])
+  assert.deepEqual(server.state.operations, [IDENTIFY, DPOP_PROOF, DPOP_JWK, DPOP_DELETE])
+})
+
+test('a wrong HMAC peer is rejected and never exposes a store handle', async (t) => {
+  const server = await fakeBridge({ wrongMac: true })
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  assert.equal(await openChatGptConsumerStore(), null)
+  assert.deepEqual(server.state.operations, [])
+})
+
+test('malformed endpoint is ignored without exposing the secret', async () => {
+  const { openChatGptConsumerStore } = await importStore('not-an-endpoint')
+  assert.equal(await openChatGptConsumerStore(), null)
+})
