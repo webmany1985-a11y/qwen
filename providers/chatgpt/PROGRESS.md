@@ -3191,3 +3191,17 @@ Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`
 - Android Kotlin source compilation: **success**.
 - Current active step: ChatGPT DPoP keystore/proof-builder Android unit tests.
 - Node 22/24 Consumer transport regression, ARM64 runtime build and DSH AuthBridge smoke are still pending. The workflow is runtime-only; no APK packaging or device install.
+
+### Corrective Run #1639 — Consumer transport and auth regression gates passed
+
+In Run `50902183294` / job `157125193481`, the following completed successfully:
+- Android Kotlin source compilation (step 18).
+- ChatGPT DPoP Keystore, DPoP proof builder and Device Key proof unit tests (step 19).
+- OAuth/AuthBridge/SIWC and Consumer store/transport Node regression under **Node 22** (step 23).
+- The same regression set under **Node 24.22.1** (step 25).
+- DSH subscription API static analysis and contract tests (step 26).
+- Full subscription UI suite (step 27; workflow step marked success despite being diagnostic/continue-on-error).
+- Retained browser-attempt regression (step 28).
+- ChatGPT secret-prompt UI regressions (step 29).
+
+The Consumer transport test file is explicitly present in both Node commands; this closes the prior Node 24 omission. Unified provider diagnostics (step 30) is currently active. Runtime build and DSH AuthBridge smoke remain pending.
