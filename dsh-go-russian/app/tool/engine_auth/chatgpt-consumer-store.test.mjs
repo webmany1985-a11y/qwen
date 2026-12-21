@@ -142,6 +142,31 @@ test('DPoP proof and account-key deletion are narrow native operations', async (
   assert.deepEqual(server.state.operations, [IDENTIFY, DPOP_PROOF, DPOP_JWK, DPOP_DELETE])
 })
 
+
+test('DEVICE_KEY challenge proof is signed in the native keystore and returns public JWK', async (t) => {
+  const server = await fakeBridge()
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  const challenge = Buffer.alloc(32, 7).toString('base64url')
+  const result = await api.dpop.signDeviceChallenge('account-4', challenge)
+  assert.equal(result.jwk.kty, 'EC')
+  assert.equal(result.jwk.crv, 'P-256')
+  assert.equal(Buffer.from(result.signature, 'base64url').length, 64)
+  assert.deepEqual(server.state.deviceProofs, [{ accountId: 'account-4', challenge }])
+  assert.deepEqual(server.state.operations, [IDENTIFY, DEVICE_KEY_PROOF])
+})
+
+test('DEVICE_KEY rejects malformed or noncanonical challenges before socket operation', async (t) => {
+  const server = await fakeBridge()
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  await assert.rejects(api.dpop.signDeviceChallenge('account-5', 'short'))
+  await assert.rejects(api.dpop.signDeviceChallenge('account-5', 'A'.repeat(42) + 'B'))
+  assert.deepEqual(server.state.operations, [IDENTIFY])
+})
+
 test('a wrong HMAC peer is rejected and never exposes a store handle', async (t) => {
   const server = await fakeBridge({ wrongMac: true })
   t.after(server.close)
