@@ -2424,3 +2424,10 @@ This checkpoint supersedes the Run #45 queued status and corrects the earlier te
 ### Immediate next step
 
 Inspect generated serializers for the DEVICE_KEY and next-step envelope classes, then trace `rcp0` and repository handling of `tn8` through the `token_exchange` and `token_response` steps. Do not register/activate `provider.mjs` until successful token and refresh schemas are evidenced and isolated coordinator tests pass. No live login, token exchange, inference, APK installation or device/account change has occurred.
+
+
+## Superseding checkpoint — 2026-12-21T20:12+03:00 — APK Run #46 token-step types recovered
+
+Run #46 in evidence repo webmany1985-a11y/telefon-kanal (50852584315) completed SUCCESS; artifact 17459204689 independently hash-verified against 0c66bbd58fb1ad3310f44bd9ab4bca3378c5483805a82bfd45cfd1867679860e. It directly maps the serialized first-party auth step discriminators: token_exchange -> nhc1, token_response -> xhc1; their constructor payload types are mhc1 and thc1 respectively, with shared mg8 validation data. Run #46 also recovered exact DEVICE_KEY challenge/proof serializer fields and exported the onboarding repository flow. Detailed evidence is appended to providers/chatgpt/PROGRESS.md.
+
+This does NOT yet establish token payload wire fields, access/refresh token names, expiry/rotation, secure persistence or logout/revoke semantics. Run #47 (50855427550) is in progress targeting nhc1/xhc1/mhc1/thc1 and related classes. Do not implement/activate first-party auth or provider registration until these payload and refresh contracts are directly evidenced and isolated tests exist. No live login, challenge bypass, token exchange, device operation, APK installation or inference has occurred.
