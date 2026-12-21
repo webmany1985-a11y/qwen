@@ -6665,3 +6665,12 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - GitHub Actions confirms restore of patches 0001–0009 and **“Verify and apply all 132 active patches in order” succeeded**. The 0132 patch therefore applies cleanly to the pinned DSH source tree.
 - At the latest poll, workflow was still in progress at “Compile Android Kotlin sources (no APK packaging)”. Node 22/24 regression tests, including the newly wired Consumer transport tests, had not yet run. Do not call Run #1636 green until the full job finishes.
 - Run is runtime-only; APK packaging and device installation are not part of this validation.
+
+
+## 2026-12-21 — Runtime-only Run #1636 completed; Node 24 test coverage corrected
+
+- Run #1636 (50894284955, job 157098189512, source commit b697c0a8685ba44decf61d8756629f3d5d5a02a6) completed successfully. The 132-patch application, Kotlin source compilation, Node 22 OAuth/bridge regression including Consumer transport tests, subscription/API/UI, localization, provider switching, ARM64 runtime build/upgrade checks and real DSH auth-bridge smoke all passed.
+- APK packaging, signing, release and install were skipped by the runtime-only gate; no APK was produced.
+- Workflow audit found Consumer transport tests were missing from the Node 24 command. Added them in commit 2b44022a82744e04dc7e67dc1e6171d9010dc38d.
+- Follow-up Run #1637 (50899053925, job 157114501580): all 132 patches applied; Flutter setup was in progress at the last poll. Kotlin compile and Node 22/24 test results remain pending. Do not mark green until the entire job completes.
+- Detailed evidence: docs/session-log/2026-12-21-runtime-run-1636-and-node24-coverage.md.
