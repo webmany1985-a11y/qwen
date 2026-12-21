@@ -3302,3 +3302,13 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Workflow source confirms patches 0127–0133 are the Consumer foundation sequence and explicitly describes 0133 as restoring public-Valdi-confirmed Android routes after the temporary over-restrictive fail-closed patch 0132. Thus 0132 → 0133 is intentional historical evolution, not an unexplained duplicate; assess the final 0133 implementation and its tests against the recovered Valdi evidence. The workflow's path filter includes the patch directory, and its job condition requires a marker such as `[siwc-tests]`.
 - GitHub's commit-scoped workflow lookup has not yet returned a run for the new commit. Do not claim a rerun started or passed; query the branch's latest Actions runs before proceeding. No APK build should be started for this test-only repair.
 - Confirmed current architectural gap remains: `providers/chatgpt` contains README, execution plan and progress log only; no production `provider.mjs` or auth coordinator is present. `providers/chatgpt-anon` remains research-only and must not be substituted.
+
+
+### Run #1644 failure — 0096 smoke hunk rebased; Run #1645 started (2026-12-22)
+
+- Run #1644 (`50910008652`) did not fail on malformed hunk syntax. All patches through 0095 applied; patch 0096's final smoke-test diff failed to apply to `app/tool/engine_auth/smoke-real-dsh.mjs:121` because patches 0092 and 0093 had already transformed that block. This is a patch-order/context mismatch, distinct from the previous hunk-count corruption.
+- Read patches 0092, 0093 and 0096 plus the pinned upstream smoke file. Rebased only patch 0096's smoke-file old-side context onto the exact post-0093 browser/copy-code state, retaining the intended dynamic advertised-callback-port validation, fixed Codex port check, actual listener probe and listener-release assertion. Kept the earlier bridge and bridge-test diffs unchanged.
+- Validated every unified diff hunk's declared old/new counts against actual body lines before committing. All six hunks now match exactly: 13/14, 6/30, 7/7, 8/9, 80/14, and 22/31.
+- Commit: `592736571cc606ecce959eb4d69968288104aa06`, message `[siwc-tests] fix(auth): rebase Claude callback smoke patch after prior login changes`. File read-back SHA `55ba770503fa693ef48815637ba09b02872d715f`.
+- Run #1645 (`50910442346`) was confirmed created for this exact commit and is currently in progress. Tests-only mode remains enabled; APK build/packaging is not requested by this commit marker.
+- Next: inspect Run #1645's patch-application step; if it passes, continue through Node 22/24 and real DSH AuthBridge smoke. Do not infer success from the workflow starting.
