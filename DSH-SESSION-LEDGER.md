@@ -6267,3 +6267,10 @@ Full source and artifact verification: `docs/session-log/2026-12-17-chatgpt-cond
 - Usage root `qoe1` includes rateLimit, codeReviewRateLimit, additionalRateLimits, credits, rateLimitUpsell and premium state fields. `zme1` confirms window fields; `lle1` credits `unlimited`/`balance`; `bne1` is upsell UI metadata. `ine1` exposes only `scope`, semantics unknown.
 - Model picker `y3u` is UI/analytics and `d2o0` internal ModelsRepository; neither replaces the public Valdi `/backend-api/models` evidence. No new OAuth authorize/OTP/token-exchange sequence was established.
 - Full report: `docs/session-log/2026-12-21-chatgpt-apk-run38-targeted-results.md`. Run #40 (`50821633606`) is targeting the actual onboarding repository `com.openai.feature.onboarding.impl.next.repository.a` and AuthStep state/data classes after Run #38's call graph identified those exact dependencies.
+
+
+## 2026-12-21 — usage DTO decoder extended; mock CI Run #27 PASS
+
+- `parseChatGptConsumerUsage()` now decodes the confirmed `credits.unlimited` boolean and optional string `credits.balance`, while preserving `additionalRateLimits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown` and `showUnifiedUsageInSettings` as source values. It still makes no Free-plan or remaining-message inference.
+- Consumer mock CI Run #27 `50823635775`, job `156852384255`: **39 passed, 0 failed**.
+- Patch 0129 has been refreshed to include the expanded credits/metadata decoder. The ordered patch count remains 130; the next runtime-only pass will validate this exact patch content.
