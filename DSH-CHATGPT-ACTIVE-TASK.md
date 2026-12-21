@@ -2616,3 +2616,14 @@ The public app launches browser/Custom Tabs through `m5j1` and `WebAuthenticatio
 ID-token claim checks recovered: issuer `https://auth.openai.com`, nonempty subject, audience contains client ID, matching `azp` for multiple audiences, exp/iat present, 60-second expiry skew; separate nonce equality check. This does not yet prove JWT signature verification.
 
 Still unresolved: exact configured client ID and redirect URI; generated serializer `qn8` and exact JSON property names for `sn8`; exact token-response JSON keys/serializer; complete JWT signature/JWKS verification chain; durable pending-auth state across process death. No production auth coordinator or provider registration should be implemented until these remaining contracts are verified. Full source-level record: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
+
+### OAuth client/redirect constants recovered — third-party callback still unverified
+
+Followed the PKCE config provider `z68.invoke()` to `t9h`:
+- Official OpenAI OAuth client ID: `app_xwBKzt04752TTSfXnki17hmB`.
+- Authorization endpoint: `https://auth.openai.com/api/accounts/authorize`.
+- Official redirect template: `{packageName}://auth.openai.com/android/{packageName}/callback`; for the audited public package `com.openai.chatgpt`, the concrete URI is `com.openai.chatgpt://auth.openai.com/android/com.openai.chatgpt/callback`.
+- The second configured ID in `t9h.f` is a Google OAuth client ID, not the OpenAI client ID.
+- DSH must use truthful DSH identity and cannot impersonate the official package or copy its package-specific callback/User-Agent. Whether the official OpenAI OAuth client accepts a DSH-owned package callback is still unverified and is a hard blocker before implementing or testing login.
+
+Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-oauth-pkce-flow.md`.
