@@ -2519,3 +2519,16 @@ Run #50 graph confirms: `a.w` in `com.openai.feature.auth.impl.a` reaches `Token
 
 - Added a temporary push trigger to the existing qwen `runner-smoke.yml` solely to check whether this repository would start a minimal ubuntu-latest job, then checked the commit's workflow-run list. No run was created for that commit. Restored the workflow to its original `workflow_dispatch`-only configuration in commit `a6fde1d257a764026067cdfee16dfa806fea6a53`; no persistent runner-smoke behavior change remains.
 - This does not prove GitHub Actions are disabled or that billing/limits are the cause. It only confirms the connector observed no push-triggered smoke run for that commit. Combined with Run #52–#54's missing job steps/log blobs in telefon-kanal, the Actions execution gap remains unexplained. Do not attribute it to user limits without account-side evidence.
+
+
+## 2026-12-21T19:20Z — Credential persistence graph narrowed to kh8
+
+A deeper scan of the Run #50 DOT graph changes the storage investigation target. kh8 is the concrete credential-store coordinator; dyv delegates to it.
+
+kh8.h(String) reads one ob8 record via yt91.b(). kh8.n(String) reads a collection/filter through bg8.d() and di8.o(...). kh8.j(ob8,Set,String,callback) is the save/update route: it invokes ci8.h(...), checks old/new/account consistency through kh8.e(...), and can produce AuthError.SaveCredentialsFailed. kh8.l(ob8,ob8) is a credential validation/comparison path. kh8.m(String,Function2) wraps a serialized/locked read-and-callback operation. dyv.b(...) delegates to kh8.j(...); dyv.a(yxv) returns the ob8 record.
+
+ob8 is the first-party credential model. Its constructor/update factory carries mixed String, time-wrapper, Set and Integer members; ob8.b(wgf0,long,String) is a validity predicate used by auth paths. No member has been mapped to access token, refresh token, expiry or account ID: the graph alone does not establish that.
+
+The auth repository routes a.i(yxv) to credential lookup, a.F/a.E to credential save, a.w to background refresh handling, a.x/a.l to invalid-refresh-token paths, and a.o/b.b to workspace exchange. a.G(ob8) constructs zp, which is passed to the workspace exchanger. The workspace mismatch exception is explicit evidence of account consistency checking.
+
+Next required evidence: decompile kh8, ci8, di8, bg8, yt91, ob8, dyv, wgf0, zp and relevant serializers; identify actual token fields, refresh endpoint/request/response, rotation ordering, and logout/revoke path. Keep implementation blocked until those contracts are established. No live auth/inference/provider code.
