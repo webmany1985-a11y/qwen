@@ -3033,3 +3033,13 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - DPoP signer использует `oy2.a(url, nowEpochSeconds)` для построения proof; это подтверждает DPoP в refresh transport. Однако из имеющегося JADX export пока нельзя надёжно назвать точный HTTP verb, все headers, точный response JSON field names или refresh-token rotation semantics.
 - `otq0` response model имеет 7 полей (required String + optional Strings/Integer/Long), но его generated serializer `mtq0` не попал в auth-source export. Поля response нельзя пока называть access_token/refresh_token и т.п. по одному типу/позиции.
 - Следующий шаг: извлечь `mtq0` и точную request construction/HTTP verb из DEX (serializer export script или targeted per-DEX source route); затем пройти `ji8` success/failure branches и `ci8` logout/revoke paths. Production provider/auth coordinator всё ещё не реализовывать до закрытия этих контрактов.
+
+
+## 2026-12-21T20:18:00Z — Logout and refresh-token revocation queue traced
+
+- Найден отдельный lifecycle coordinator `nf8` (AuthRepository logout/revocation work), пропущенный в предыдущем срезе.
+- `ci8` maintains a durable in-memory pending logout/revocation map keyed by session ID; `ci8.r()` returns entries not yet marked completed. Each `lh8` record retains user ID, revocation reason/context, completion flags and optional credential snapshot.
+- Logout persistence path `nf8.c(te8, ...)` calls into `ci8` to persist the deletion state. On persistence failure/cancellation it invokes a fallback cleanup path; log messages distinguish failed persisted logout from cleanup retry.
+- `nf8.l(osk0)` iterates pending `lh8` records, asks `ci8.e(sessionId)` for the revocation payload list, invokes an injected `Function3` callback for each item, logs `Failed to persist refresh token revocation` on failure, and marks/clears completed session work through `ci8.f(sessionId)`. The callback is injected; this class does not itself reveal the remote revoke URL or HTTP schema.
+- `ci8.z(sessionId, map)` extracts refresh-token values from session/workspace credential records for the revocation worklist. `xh8` verifies session/user ownership and pending deletion state before removing credentials and scheduling follow-up cleanup.
+- Therefore the original APK has a persisted/deferred refresh-token revocation workflow with retry/cleanup handling, not merely local credential deletion. Exact remote revocation endpoint, request method/body, response handling and conditions for retaining/retrying tokens remain unproven. Do not emulate it from guesses.
