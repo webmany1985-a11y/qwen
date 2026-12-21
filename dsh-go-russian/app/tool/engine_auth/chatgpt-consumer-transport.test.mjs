@@ -32,14 +32,17 @@ test('model discovery uses the Valdi-confirmed Android route and validates the d
       { slug: 'gpt-6', title: 'duplicate' },
       { title: 'missing slug' },
     ],
+    versions: [{ intelligence_presets: [{ model_slug: 'gpt-6-reasoning' }] }],
   }
   const transport = createChatGptConsumerTransport({
     fetchImpl: async (url, init) => { observed = { url, init }; return jsonResponse(catalog) },
   })
 
   assert.deepEqual(await transport.listModels(grant), {
-    models: [catalog.models[0], catalog.models[1]],
+    models: catalog.models,
+    versions: catalog.versions,
     defaultModelSlug: 'gpt-6',
+    modelSlugs: ['gpt-6', 'gpt-6-mini', 'gpt-6-reasoning'],
   })
   assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/models?iim=false&supports_model_picker_upgrade_presets=true')
   assert.equal(observed.init.method, 'GET')
@@ -69,7 +72,10 @@ test('requirements request proceeds only when the server returns a token without
       return jsonResponse({ token: 'sentinel-token' })
     },
   })
-  assert.deepEqual(await transport.checkRequirements(grant), { token: 'sentinel-token' })
+  assert.deepEqual(await transport.checkRequirements(grant), {
+    token: 'sentinel-token',
+    headerName: 'OpenAI-Sentinel-Chat-Requirements-Token',
+  })
   assert.equal(observed.url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/sentinel/chat-requirements')
   assert.equal(observed.init.method, 'POST')
   assert.equal(observed.init.body, '{}')
@@ -98,6 +104,18 @@ test('requirements challenges fail closed without attempting to solve them', asy
       assert.equal(requested, true)
     })
   }
+})
+
+test('requirements challenge descriptors with required=false do not block the public fallback', async () => {
+  const transport = createChatGptConsumerTransport({
+    fetchImpl: async () => jsonResponse({
+      token: 'sentinel-token',
+      turnstile: { required: false },
+      proofofwork: { required: false },
+      so: { required: false },
+    }),
+  })
+  assert.equal((await transport.checkRequirements(grant)).token, 'sentinel-token')
 })
 
 test('usage request uses the confirmed Android route and app-brand header without interpreting the DTO', async () => {
@@ -141,4 +159,84 @@ test('does not forward upstream error text and fails on Cloudflare challenge hea
   })
   await assert.rejects(challenged.listModels(grant),
     (error) => error.code === 'CHATGPT_CONSUMER_CHALLENGE_REQUIRED')
+})
+
+test('streams a text turn and resumes a Valdi stream_handoff with its Conduit token', async () => {
+  const calls = []
+  const ids = ['parent-message-id', 'user-message-id']
+  const encoder = new TextEncoder()
+  const firstStream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(
+        'event: message\\ndata: {"type":"resume_conversation_token","token":"resume-secret","conversation_id":"conversation-1"}\\n\\n' +
+        'event: message\\ndata: {"type":"stream_handoff","conversation_id":"conversation-1","options":[{"type":"resume_sse_endpoint"}]}\\n\\n',
+      ))
+      controller.close()
+    },
+  })
+  const resumedStream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(
+        'event: message\\ndata: {"conversation_id":"conversation-1","message":{"author":{"role":"assistant"},"id":"assistant-message-id","content":{"content_type":"text","text":"Hello from ChatGPT"}}}\\n\\n' +
+        'event: message_stream_complete\\ndata: {}\\n\\n',
+      ))
+      controller.close()
+    },
+  })
+  const catalog = {
+    default_model_slug: 'gpt-6',
+    models: [{ slug: 'gpt-6' }],
+    versions: [],
+  }
+  const transport = createChatGptConsumerTransport({
+    createId: () => ids.shift(),
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init })
+      if (calls.length === 1) return jsonResponse(catalog)
+      if (calls.length === 2) return jsonResponse({ token: 'requirements-token' })
+      if (calls.length === 3) return {
+        ok: true, status: 200, headers: { get: () => null }, body: firstStream,
+      }
+      if (calls.length === 4) return {
+        ok: true, status: 200, headers: { get: () => null }, body: resumedStream,
+      }
+      throw new Error('unexpected request')
+    },
+  })
+
+  const events = []
+  for await (const event of transport.streamConversation(grant, { model: 'gpt-6', text: 'Hello' })) {
+    events.push(event)
+  }
+  assert.deepEqual(events, [
+    { type: 'conversation-state', conversationId: 'conversation-1', parentMessageId: 'assistant-message-id' },
+    { type: 'text-delta', delta: 'Hello from ChatGPT' },
+    { type: 'complete' },
+  ])
+  assert.equal(calls.length, 4)
+  assert.equal(calls[3].url, CHATGPT_CONSUMER_ORIGIN + '/backend-api/f/conversation/resume')
+  assert.deepEqual(JSON.parse(calls[2].init.body), {
+    action: 'next',
+    conversation_mode: { kind: 'primary_assistant', history_and_training_disabled: false },
+    messages: [{
+      author: { role: 'user' },
+      content: { content_type: 'text', parts: ['Hello'] },
+      id: 'user-message-id',
+      metadata: {},
+    }],
+    model: 'gpt-6',
+    parent_message_id: 'parent-message-id',
+    stream: true,
+    timezone_offset_min: new Date().getTimezoneOffset(),
+  })
+  assert.deepEqual(JSON.parse(calls[3].init.body), {
+    conversation_id: 'conversation-1',
+    model: 'gpt-6',
+    offset: 2,
+    stream: true,
+  })
+  assert.equal(calls[2].init.headers['OpenAI-Sentinel-Chat-Requirements-Token'], 'requirements-token')
+  assert.equal(calls[2].init.headers['X-Sentinel-Payload'], undefined)
+  assert.equal(calls[2].init.headers['x-conduit-token'], undefined)
+  assert.equal(calls[3].init.headers['x-conduit-token'], 'resume-secret')
 })
