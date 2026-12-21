@@ -6376,3 +6376,7 @@ Run #50 (50867776553) is queued from evidence-workflow commit f49da5fca0dda65688
 - whc1 DTO has two required Strings plus optional String, Integer, String, String, Long. Its serializer companion uhc1 was omitted from target set, so wire field names and semantic mapping remain unresolved. Do not infer access/refresh/expiry.
 - ro8 carries required polymorphic next-step and optional JSON qo8; gcp0 returns tn8 with state/context and optional eaz. xep0 is analytics logger, not auth manager.
 - Callgraph generated but broad; no focused token lifecycle chain established. Next: targeted decompile uhc1 and call sites consuming whc1, then search refresh/revoke models. No implementation/live auth.
+
+## 2026-12-21T21:xxZ — Follow-up evidence audit queued
+
+Run #50 source inspection confirms `whc1.Companion` is `vhc1`; `uhc1` is the serializer class (the whc1 constructor's required-field validation references `uhc1.a.getDescriptor()`, and the DEX graph contains `uhc1.deserialize/serialize`). Updated the evidence workflow target set in `telefon-kanal` commit `01db6b29756bee7b9ff816af1144ea8dd1a2bb2f` to include both classes. Run #51 (`50872608642`) is queued. Still no wire-name/semantic mapping for the seven token-response fields and no proof of refresh/revoke lifecycle.
