@@ -192,7 +192,7 @@ export function createChatGptConsumerTransport({ fetchImpl = globalThis.fetch, c
           { challengeKinds: ['turnstile', 'proofofwork', 'so'].filter((key) => payload[key] != null) },
         )
       }
-      return { token: payload.token }
+      return { token: payload.token, headerName: 'OpenAI-Sentinel-Chat-Requirements-Token' }
     },
 
     async *streamConversation(grant, request, { signal } = {}) {
