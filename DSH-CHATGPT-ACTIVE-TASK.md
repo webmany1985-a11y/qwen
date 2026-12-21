@@ -2497,3 +2497,12 @@ Current qwen branch HEAD verified as 1f0b1c5862adcfea85d83631dcb233e58a51b632. C
 Runs #52 (50873488035) and #53 (50873696019) of the read-only APK audit both failed without job steps, logs URLs or artifacts. Root cause is unknown; do not blame the targets or make more blind retries. The workflow's current default target set is uhc1, vhc1, cmp0.
 
 Run #50 callgraph scan confirms cmp0.c references onboarding step-handler constructors, while xhc1 and whc1 have only DTO constructor/equality/hash references in the available graph. No actual consumer of token-response fields, serializer wire names, token storage, refresh rotation or revoke path is proven. Keep the implementation blocked until those contracts are recovered from source/evidence. Do not invent token field mappings or build an incomplete provider.
+
+
+## 2026-12-21T19:05Z — Reprioritized APK evidence target: actual credential repository found
+
+Run #50 DEX callgraph now exposes the first-party auth repository (`com.openai.feature.auth.impl.a`) and workspace exchanger (`com.openai.feature.auth.impl.b`). The auth repository's methods `w`, `x`, and `l` connect to `TokenRefreshInBackgroundException` and `InvalidRefreshTokenException`; methods `F`/`E` connect to `AuthError.SaveCredentialsFailed` and `dyv.b(...)`; method `z` connects to `CredentialPersistenceException` and `WorkspaceSelectionFailure`. The workspace exchanger method `b.b(ob8,zp,e5k1,Continuation)` can raise `WorkspaceTokenAccountMismatchException`.
+
+These graph edges establish a concrete refresh/persistence/exchange investigation path, but not the wire schema or token semantics. Next decompile the auth repository, workspace exchanger, credential model `ob8`, storage/repository `dyv`, key helper `kh8`, and supporting DTOs. Read method bodies before mapping access/refresh/expiry fields or implementing rotation.
+
+The evidence workflow defaults were updated in `telefon-kanal` commit `81325966063431141e165e63c81810f54ff031c8`. Wait for a real run/artifact; do not assume dispatch or success. No provider implementation/live auth/inference until token lifecycle is proven.
