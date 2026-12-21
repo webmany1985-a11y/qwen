@@ -19,7 +19,7 @@ The goal remains a genuine ChatGPT consumer account and its actual entitlement/q
 - Consumer transport: public Valdi-confirmed model catalog, current-node conversation lookup, requirements-token gate, raw usage endpoint and account headers.
 - Text-only conversation POST body and SSE decoder: delta patch operations, assistant text accumulation, terminal events, resume token and `stream_handoff` continuation through `/backend-api/f/conversation/resume` with `x-conduit-token`; maximum three handoffs. Attachments, reasoning/tool/DIL and remote cancellation are not implemented.
 - Strict usage-window DTO decoder: nullable `usedPercent`, required `limitWindowSeconds` and `resetAfterSeconds`; no plan/Free-limit inference.
-- Consumer mock CI Run #27 `50823635775`: **39 passed, 0 failed**.
+- Consumer mock CI Run #33 `50825448362`: **50 passed, 0 failed**.
 
 **Ordered patch chain:** 130 patches (`0125`–`0130` include consumer store, public transport, usage windows and conversation streaming). Main runtime-only pipeline Runs #1616 (128 patches), #1618 (129) and #1620 (129) completed SUCCESS. Run #1627 applied the 130-patch chain and passed patch/resource validation, but Android Kotlin compilation stopped on Maven Central HTTP 429; this is a dependency-download failure, not a Kotlin diagnostic. Retry runtime-only compile after rate limiting clears. No APK packaging.
 
@@ -2380,3 +2380,12 @@ The 36/42 subscription UI diagnostic result is not six regressions in the active
 - `parseChatGptConsumerUsage()` now decodes the confirmed `credits.unlimited` boolean and optional string `credits.balance`, while preserving `additionalRateLimits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown` and `showUnifiedUsageInSettings` as source values. It still makes no Free-plan or remaining-message inference.
 - Consumer mock CI Run #27 `50823635775`, job `156852384255`: **39 passed, 0 failed**.
 - Patch 0129 has been refreshed to include the expanded credits/metadata decoder. The ordered patch count remains 130; the next runtime-only pass will validate this exact patch content.
+
+
+## 2026-12-21 — direct LlmAdapter core added; CI Run #33 PASS
+
+- Added `adapter-core.mjs`, a host-injected `LlmAdapter` implementation core. It reads the active account's grant from the Android-backed store, exposes text-only model metadata, and maps transport events to `block-start`, `text-delta`, `block-end` and `finish` chunks.
+- Conversation continuity is durable: `finish.replayState.response` stores ChatGPT `conversationId`, `parentMessageId`, system-prompt hash and model; the next DSH turn recovers this from the prior assistant message's `source.replayState`. It refuses cross-provider transcripts, changed system prompts, tools, images/attachments and unsupported generation options rather than silently dropping them.
+- The observed ChatGPT conversation endpoint has no native system-role slot in the public Valdi request builder; the adapter includes the leading DSH system prompt as an explicit text prefix on the first user turn and verifies it has not changed on later turns.
+- `attributionHeaders()` is injected into the transport and invoked for every HTTP request, including resume requests. Mock CI Run #33 `50825448362`, job `156858701902`: **50 passed, 0 failed**.
+- Patch 0131 adds the adapter core and its tests; the ordered chain now has 131 patches. Runtime-only Run #1632 `50825707620` is validating patch application and Android/Kotlin/runtime integration. No `provider.mjs` registration, first-party login, token exchange or live account request is claimed yet.
