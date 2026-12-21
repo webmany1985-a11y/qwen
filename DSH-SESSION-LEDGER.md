@@ -6626,3 +6626,11 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - Revoke request builder uses standard headers `wrr.h`, `wrr.a`, `wrr.i`, `wrr.d`; no explicit DPoP header is added in this request builder. Do not infer that it is a DPoP-signed call. The general request middleware may still add other configured headers.
 - `nf8.l`/ `ci8.e` deferred revocation queue remains the logout lifecycle. `p68.h` is the concrete revoke transport method; direct DI callback binding from the queue into this method is not yet fully reconstructed, so retain that distinction in implementation notes.
 - Response DTO `otq0` semantic mapping remains as documented; exact response JSON property names are still blocked on generated serializer `mtq0`.
+
+
+## 2026-12-21 — Revoke callback boundary rechecked
+
+- Re-read original APK JADX source. `nf8` constructor explicitly receives `ci8` and `p68`; `p68.h(token, clientId)` is the concrete POST `/oauth/revoke` transport with serialized `{clientId, token}`.
+- `nf8.l(osk0)` walks `ci8.r()` pending sessions, gets per-session revocation payloads through `ci8.e(sessionId)`, invokes the supplied `Function3` callback per payload, and advances completed work via `ci8.f(sessionId)`. Failures are logged as `Failed to persist refresh token revocation`.
+- The callback is a parameter to `nf8.l`; the decompiled body does not establish a direct `this.b.h(...)` call. `p68` is injected into the coordinator, but the exact callback/method-reference binding remains unproven. Do not overstate the edge or hardwire a guessed callback in DSH.
+- No production code or live auth behavior changed. `mtq0` is still missing, so refresh response JSON descriptor names remain unresolved. Full evidence: `docs/session-log/2026-12-21-revoke-callback-boundary.md`.
