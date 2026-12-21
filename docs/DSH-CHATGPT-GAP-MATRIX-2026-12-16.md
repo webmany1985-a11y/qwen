@@ -1918,3 +1918,12 @@ The 36/42 diagnostic result is not six regressions in the active ChatGPT consume
 
 ### Current boundary
 No provider implementation source, live OpenAI request, real consumer login/grant, APK package/signing/install, device operation or account/settings change was performed. Next: finish Run #31, close the serializer/callsite map, then implement a mock-tested direct consumer adapter using the existing native secure store bridge and DSH LlmAdapter contract. Keep live account and device actions gated.
+
+
+## 2026-12-21 — consumer transport foundation (mock-only)
+
+- Added `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/transport.mjs` with the verified Android model catalog route, account headers, conditional DPoP proof, conversation `current_node` lookup, and a fail-closed requirements/challenge gate. No login, generation or live request is performed by this module.
+- Added `sse.mjs` as a bounded SSE frame reader with chunk handling and AbortSignal support. It does not decode message deltas or claim WebSocket/remote-cancel support.
+- Added mock-only transport/SSE tests and expanded the consumer Node workflow. Run `50812546174` / job `156814078074`, source `f72f4d94b3ec500029804f4d9622b68718560201`, terminal SUCCESS: 23/23 tests passed, 0 failed.
+- Full scope and test history: `docs/session-log/2026-12-21-chatgpt-consumer-transport-foundation.md`.
+- These are qwen research-branch modules only. `provider.mjs`, first-party login/refresh, generation request construction, Conduit/Sentinel header pipeline, message-event decoding and production auth lifecycle remain unimplemented. No live OpenAI request, APK, device or account operation.
