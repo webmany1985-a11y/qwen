@@ -3125,3 +3125,11 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - GitHub Actions confirms restore of patches 0001–0009 and **“Verify and apply all 132 active patches in order” succeeded**. The 0132 patch therefore applies cleanly to the pinned DSH source tree.
 - At the latest poll, workflow was still in progress at “Compile Android Kotlin sources (no APK packaging)”. Node 22/24 regression tests, including the newly wired Consumer transport tests, had not yet run. Do not call Run #1636 green until the full job finishes.
 - Run is runtime-only; APK packaging and device installation are not part of this validation.
+
+
+## 2026-12-21 — Runtime-only Run #1636 completed; Node 24 test coverage corrected
+
+- Run #1636 (50894284955, job 157098189512, commit b697c0a8685ba44decf61d8756629f3d5d5a02a6) completed with **success**. All 132 patches applied; Kotlin source compilation, Node 22 OAuth/bridge regression (including Consumer transport tests), subscription/API/UI, localization, provider switching, ARM64 runtime build/upgrade and real DSH auth-bridge smoke passed.
+- APK packaging/signing/release/install steps were skipped by design ([runtime-only]); this run produced no APK.
+- Audit caught that Node 24 regression command omitted chatgpt-consumer-transport.test.mjs. Corrected .github/workflows/dsh-go-russian-apply.yml in commit 2b44022a82744e04dc7e67dc1e6171d9010dc38d.
+- Follow-up Run #1637 (50899053925, job 157114501580) is underway. Its 132-patch application passed; compile and Node 22/24 test results remain pending. Full record: docs/session-log/2026-12-21-runtime-run-1636-and-node24-coverage.md.
