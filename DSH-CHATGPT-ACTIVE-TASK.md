@@ -2690,3 +2690,11 @@ Run `50905715611` / job `157137272440` completed with overall **failure**. Exact
 - No Consumer provider registration/auth coordinator, live OAuth, or APK build was exercised by this run.
 
 Next validation work: isolate the Claude callback port allocation/URL source and make the smoke assert the actual URL/listener pair without hiding a real mismatch; separately expose a safe error code/name for the suppressed OpenAI-channel initialization exception. Do not disable either check or mislabel this run green.
+
+### Run #1640 follow-up — Claude callback smoke corrected
+
+Run #1640's only fatal step was a smoke-test assumption, not an observed Consumer transport failure: Claude's pi-ai callback prefers port 53692 but may bind a different free port; the URL correctly advertised fallback port 40407 while the smoke test incorrectly required 53692 and probed only that preferred port. The bridge's documented fallback behavior confirms the URL's port is authoritative.
+
+Updated active patch `0096-claude-browser-callback-login.patch`: validate the advertised callback URI's HTTP/localhost/path/valid-port, probe and verify release of the actual advertised port; keep Codex's fixed 1455-port assertion. This retains a real callback-listener check and does not mask a broken redirect.
+
+Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-followup.md`. Generic `OpenAI channel initialization failed` remains a separate unresolved host-runtime diagnostic and appeared in the passing Run #1639 too. Consumer production host registration/auth coordinator remain unimplemented. Tests-only rerun is pending.
