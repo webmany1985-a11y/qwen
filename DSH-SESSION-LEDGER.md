@@ -6609,3 +6609,10 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - `ji8` после успешного `p68.g` дополняет отсутствующие ID token/refresh token/scope из предыдущей записи и затем передаёт нормализованную модель в credential persistence. Таким образом, поведение сохранения fallback подтверждено непосредственно по коду.
 - Новый fallback workflow в `telefon-kanal` изменён commit `04731a2ecd26ff00b0164e212e696f4693540f7e`: теперь он пытается изолированно decompile `defpackage.mtq0`, `defpackage.ntq0`, `defpackage.otq0` через JADX `--single-class`. Это отдельный workflow, не затрагивающий основную DSH ветку. На момент этой записи run ID ещё не обнаружен через commit-run lookup; результат не объявляю.
 - Ранее подтверждённые request details остаются: POST `https://auth.openai.com/oauth/token`, body DTO `clientId`, `refreshToken`, optional default `grantType=refresh_token`, DPoP, optional `ChatGPT-Account-ID`, `oai-uit: True`.
+
+
+## 2026-12-21T20:39:00Z — Fallback DTO workflow also failed before runner steps; check-run evidence captured
+
+- После commit `04731a2ecd26ff00b0164e212e696f4693540f7e` GitHub создал check-run `157079640350`, run `50888882396`, job `fallback`. Состояние: completed/failure через 7 секунд; `steps=null`, `logs_url=null`. Значит JADX fallback не стартовал и его результат отсутствует. Check-run metadata confirms this pre-step failure; root cause остаётся недоступен из-за отсутствия logs/annotations payload в доступном connector.
+- Не делал повторный запуск. Три отдельных workflow пути (Run #55, per-DEX source-export, DTO fallback) уже дали одинаковый pre-step/runner failure pattern. Дальше надо восстановить runner/check annotation details либо использовать иной источник выполнения, а не плодить retries.
+- Response semantics остаются доказанными через `nml1.D`/ `nml1.z`; точные JSON names остаются неизвестными без `mtq0`.
