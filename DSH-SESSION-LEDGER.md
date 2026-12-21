@@ -6347,3 +6347,13 @@ Run #49 (telefon-kanal 50866053478; commit 98d60305097cc237d0a195d3e6441cf918a43
 Verified step mapping: token_exchange -> nhc1(mhc1), token_response -> xhc1(thc1), both polymorphic ug8 variants with optional mg8 metadata. mhc1 has one required String property; thc1 wraps one required whc1 object. Wire names and semantic meaning remain unknown. gcp0 parses successful ro8 responses into tn8 using required ug8 next-step state and optional eaz additional data. No token expiry/refresh/persistence/revoke lifecycle was proven.
 
 Run #50 (50867776553) is queued from evidence-workflow commit f49da5fca0dda6568864d41877e15befc4fc57fa. Expanded targets cover whc1, serializer companions/descriptors, ro8/qo8, tn8 and xep0. Main DSH branch still has no provider.mjs or consumer auth coordinator; provider implementation remains gated on exact serialized credential and lifecycle evidence.
+
+
+## 2026-12-21T18:40Z — Read-only Consumer registration/lifecycle audit and Run #50 poll
+
+- Main repo `webmany1985-a11y/qwen`, branch `dsh-go-russian-integration`, HEAD `7764f43d8cbb8de87f8d267dba3a1324f26e9792`.
+- Compared current Consumer adapter/store against pinned upstream `ccch1mneyyy/dsh-go@3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`. Upstream SIWC host seam is explicit: `ctx.inject(['llm'])`, host package imports, `llm.registerAdapter([PROVIDER], adapter)`, and owner-scoped dispose/invalidate. Consumer core currently only creates an adapter from injected dependencies; it has no host registration wrapper or owner lifecycle. Do not copy SIWC auth semantics; reuse only the proven DSH integration seam with a distinct Consumer provider ID.
+- Consumer store supports account-scoped load/save/clear and DPoP/DEVICE_KEY operations. SAVE lost-ACK recovery performs one read-back and does not replay SAVE, protecting potential rotating credentials. This does not establish credential schema, expiry, refresh, rotation, or revoke.
+- Run #50 (`50867776553`, job `157006311019`) still IN_PROGRESS at step 7 (23-class targeted decompilation); steps 8–10 pending; no artifact. No duplicate run.
+- No source implementation, live login, token exchange, challenge solving, device/account change, APK install or inference was performed.
+- Next: poll Run #50, independently validate artifact/hash/ZIP, inspect `whc1`, serializers, response envelope and callgraph; only then decide auth coordinator contract and implement host registration/lifecycle with tests.
