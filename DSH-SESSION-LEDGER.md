@@ -6583,3 +6583,12 @@ A follow-up poll after the prior queued checkpoint shows Run #55 (`50881299824`)
 - `nf8.l(osk0)` iterates pending `lh8` records, asks `ci8.e(sessionId)` for the revocation payload list, invokes an injected `Function3` callback for each item, logs `Failed to persist refresh token revocation` on failure, and marks/clears completed session work through `ci8.f(sessionId)`. The callback is injected; this class does not itself reveal the remote revoke URL or HTTP schema.
 - `ci8.z(sessionId, map)` extracts refresh-token values from session/workspace credential records for the revocation worklist. `xh8` verifies session/user ownership and pending deletion state before removing credentials and scheduling follow-up cleanup.
 - Therefore the original APK has a persisted/deferred refresh-token revocation workflow with retry/cleanup handling, not merely local credential deletion. Exact remote revocation endpoint, request method/body, response handling and conditions for retaining/retrying tokens remain unproven. Do not emulate it from guesses.
+
+
+## 2026-12-21T20:23:00Z — Refresh HTTP method and DPoP request headers confirmed; response serializer export queued
+
+- Дополнительно разобран `k68.invokeSuspend`, который реально строит Ktor request для `p68.f`. `rjc0Var.b = zic0.c`; `zic0.c` конструируется как HTTP method `POST`. Значит refresh endpoint использует POST, это больше не предположение.
+- Request body: `rjc0Var.d = ltq0Var`, затем `nrt0.w(... ltq0.class ...)` подключает kotlinx.serialization serializer. Для refresh `ltq0Var` — `zvz0`, то есть тело с `clientId`, `refreshToken`, optional `grantType=refresh_token`.
+- Явные headers из request builder: optional `ChatGPT-Account-ID` (если передан), `DPoP` (если signer выдал proof), `oai-uit: True`; дополнительно ставятся стандартные значения из `wrr.h`, `wrr.d`, `wrr.i` и `xwd1.b(...)`. Полные имена стандартных заголовков пока не перечисляю без их descriptor/source.
+- DPoP proof привязан к exact URL и времени через signer; в auth API есть повтор запроса после коррекции proof timestamp при ограниченных server error cases.
+- Для response serializer `mtq0`/companion `ntq0` обновлён read-only source-export allowlist в `telefon-kanal/.github/scripts/chatgpt_apk_source_export.py`. Commit `5fb65346c671ef6e648988aab5ec8571401b241b`; автоматически создан workflow run `50887126250`, job `157073566210`, статус **queued** при последней проверке. Это per-DEX export workflow, не неудачный Run #55 targeted workflow. Ожидаем только source artifact; никакие live endpoints не вызываются.
