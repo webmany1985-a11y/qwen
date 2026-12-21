@@ -18,7 +18,7 @@ function record(value) {
 function accountGrant(grant) {
   if (!record(grant) ||
       typeof grant.accessToken !== 'string' || !grant.accessToken ||
-      /\\s/.test(grant.accessToken) || grant.accessToken.startsWith('sk-') ||
+      /\s/.test(grant.accessToken) || grant.accessToken.startsWith('sk-') ||
       typeof grant.accountId !== 'string' || !grant.accountId.trim() ||
       grant.accountId.length > 1024) {
     throw fail('A ChatGPT consumer account is not signed in.', 'CHATGPT_CONSUMER_AUTH_REQUIRED')
