@@ -45,3 +45,13 @@ The usage serializers establish nested rate-window fields, not actual Free-accou
 ## Next implementation gate
 
 Do not write a speculative provider or send live requests yet. First complete a focused evidence pass on the remaining APK auth/request callsites and DTO serializers, then encode only verified request/response shapes as fixtures. Once the login progression and inference transport have a defensible contract, implement the separate auth module and direct adapter with mocked dependencies. Keep phone operations read-only until code and offline tests are reviewed.
+
+## Implementation progress — 2026-12-21
+
+- Added a mirror of the isolated consumer store client at `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/store.mjs`.
+- Added store protocol tests at `dsh-go-russian/app/tool/engine_auth/chatgpt-consumer-store.test.mjs`.
+- The client covers isolated host identity, authenticated local-socket handshake, encrypted grant load/save/clear operations, safe handling of a lost SAVE acknowledgement (read-back, never replay a rotating refresh-token write), account-scoped DPoP proof/key operations, and DEVICE_KEY challenge signing through the native keystore bridge.
+- Tightened public P-256 JWK coordinate validation to canonical base64url encodings; test fixtures now use canonical 32-byte coordinates.
+- Added `.github/workflows/chatgpt-consumer-store-tests.yml`. Run 50810421770 completed successfully: 8 tests passed, 0 failed.
+- These files are currently committed to this research/integration branch only. The connected GitHub integration cannot create a branch in `ccch1mneyyy/dsh-Go` (403, resource not accessible), so the production source tree and phone installation remain unchanged.
+- This is not a completed ChatGPT login/provider. The next code unit is the consumer auth coordinator and direct LlmAdapter, but it must be driven by verified request/response contracts; no endpoint or OAuth exchange schema is to be guessed.
