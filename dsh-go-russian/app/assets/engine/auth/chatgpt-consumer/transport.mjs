@@ -274,7 +274,7 @@ export function createChatGptConsumerTransport({ fetchImpl = globalThis.fetch, c
           if (handoffs > 3) {
             throw fail('ChatGPT exceeded the supported number of stream handoffs.', 'CHATGPT_CONSUMER_STREAM_HANDOFF_LIMIT')
           }
-          path = path.replace(/\\/+$/, '') + '/resume'
+          path = path.replace(/\/+$/, '') + '/resume'
           currentBody = {
             conversation_id: continuation.conversationId,
             model,
