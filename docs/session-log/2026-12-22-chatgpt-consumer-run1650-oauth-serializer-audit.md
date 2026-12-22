@@ -281,3 +281,14 @@ This supersedes the earlier uncertainty: no separate DEVICE_KEY keystore is need
 Run #1661 (`51012380948`) failed at the ordered patch-application step before compilation or tests. The log identified a corrupt patch at line 155. Recounting the two new-file hunks showed the implementation hunk was 61 added lines and the test hunk was 81; the test header had incorrectly declared 82. Corrected the test hunk header to 81 and programmatically verified both declared and actual added-line counts (61/61 and 81/81). No source logic was changed in this correction.
 
 Run #1662 (`51012682295`) was started against corrected commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9` with the tests-only marker. Its result is pending. Do not treat Run #1659 or #1661 as validation of the corrected patch.
+
+
+## Addendum — official OAuth redirect is package/signing-certificate bound (2026-12-22T08:41:47.000Z)
+
+The full public-perdex source artifact also resolves the official Android callback construction:
+
+- `z68` constructs the redirect URI as `{application.packageName}://auth.openai.com/android/{application.packageName}/callback`. The client ID and redirect are read from the official app configuration object `ib8`; the default scopes include `openid`, `email`, `profile`, `offline_access`, `model.request`, `model.read`, `organization.read`, and `organization.write`.
+- `zsq0.b` constructs the PKCE authorization request: `response_type=code`, `code_challenge_method=S256`, client ID, redirect URI, state, nonce, audience `https://api.openai.com/v1`, issuer `https://auth.openai.com`, app version, locale, Android device ID, and optional workspace/capability values.
+- For the native first-party flow, `zsq0` computes `app_hash` from the Android package name plus the signing-certificate material and includes it in the request. `gcp0` submits the resulting authorization state to `api/first_party_authorize/next`.
+
+This confirms the official callback and first-party request are app-identity-bound. DSH must not copy the official client ID, impersonate the package/signing certificate, or claim the official redirect URI. The native flow is not a transferable third-party OAuth contract. DSH needs a separately supported OAuth/OSS registration and callback route; DSH's current public partner eligibility remains unconfirmed. This also reinforces the earlier decision not to bypass integrity or package-binding checks.
