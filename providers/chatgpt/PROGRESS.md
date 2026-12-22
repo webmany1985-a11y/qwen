@@ -3470,3 +3470,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - `wh8` reads `yt91.r`; if absent, generates UUIDv4, persists it with `vh8`, and loads `oy2` via `py2`. `bi8` reads the same `yt91.r` and warms that same key for DPoP.
 - `p68.f` uses the same `oy2` for the code exchange to `https://auth.openai.com/oauth/token`; `p68.g` uses it for refresh; `p68.b` for token exchange. DPoP-aware request builder attaches `DPoP` plus `ChatGPT-Account-ID`. `gaz.a` uses same `oy2` for DEVICE_KEY.
 - The key is stable per account credential; UUID is the local handle. DSH's stable account-scoped alias is cryptographically/key-sharing aligned; no separate device-key store needed. Only credential replacement/rotation semantics remain.
+
+
+### 2026-12-22 — patch hunk-count correction after Run #1661
+
+- Run #1661 (`51012380948`) checked out the new patch but failed at patch application with `corrupt patch ... line 155`: the second new-file hunk declared 82 added lines while containing 81. This was a patch-format issue, not a Kotlin/Node test failure.
+- Recounted both new-file hunks programmatically: implementation 61/61, test 81/81. Corrected the test hunk header to 81 and verified both counts match exactly.
+- Run #1662 (`51012682295`) is the fresh tests-only validation against corrected commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9`; result pending.
