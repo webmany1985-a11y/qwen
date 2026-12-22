@@ -106,3 +106,15 @@ Evidence repository `webmany1985-a11y/telefon-kanal`, targeted serializer run `5
 ### Serializer workflow attempt 3 result (2026-12-22T07:49:43.999Z)
 
 Run `50969220447`, attempt 3, completed failure in seven seconds. New job `157463260998` has `runner_id=0`, no executed steps and no log blob (the log endpoint returns BlobNotFound). Check-run output is empty. This confirms a GitHub Actions runner allocation/service failure before the workflow script starts; it is not a class-export, JADX, Kotlin or serializer test failure. Do not retry repeatedly without a change in runner availability. Exact request serializer JSON names remain unconfirmed.
+
+
+## Addendum — DPoP is not yet wired into the Consumer HTTP transport (2026-12-22T07:51:21.421Z)
+
+A further code-to-source comparison found a material integration gap:
+
+- In the verified public APK source, `com.openai.feature.auth.impl.a.G(ob8)` constructs the official `AccessToken` object `zp` with an `nve1` DPoP signer when the token type is `DPoP`. `zp.toString()` explicitly reports whether it has a DPoP signer. The signer `nve1` constructs proofs using the DPoP key/proof path. This establishes that the official credential/session model is DPoP-aware; exact per-endpoint proof attachment still needs callsite tracing.
+- DSH patch `0125`/ `0126` expose native Keystore-backed DPoP proof and DEVICE_KEY challenge operations through `store.mjs`; patch `0128` adds per-account keys.
+- However, current `chatgpt-consumer/transport.mjs` `requestHeaders()` only adds `Authorization: Bearer <accessToken>` and `ChatGPT-Account-Id`; `createChatGptConsumerTransport()` accepts no DPoP signer/store parameter and does not emit a `DPoP` header. `adapter-core.mjs` loads the grant but does not pass `store.dpop` into transport. There are no transport tests asserting DPoP header creation.
+- Therefore the current code is only an adapter/transport foundation and cannot yet be described as implementing the official authenticated request path. Do not patch in guessed DPoP behavior: first trace the public app's request builder/interceptor and determine which endpoints require a proof, the exact htm/htu/iat/jti/ath inputs, nonce/challenge handling, and refresh-vs-resource token behavior. Then wire the native signer and add mock tests before any live request.
+
+This is a newly identified implementation blocker and supersedes any broad implication that DPoP primitives alone complete authenticated transport.
