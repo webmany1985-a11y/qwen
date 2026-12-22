@@ -2,7 +2,7 @@ diff --git a/app/assets/engine/auth/chatgpt-consumer/device-key.mjs b/app/assets
 new file mode 100644
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/device-key.mjs
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,54 @@
 +// SPDX-License-Identifier: MIT
 +// Exact first-party DEVICE_KEY response DTO, kept separate from native signing.
 +
@@ -61,7 +61,7 @@ diff --git a/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs b/app/too
 new file mode 100644
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,74 @@
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
 +import { buildDeviceKeyChallengeResponse } from '../../assets/engine/auth/chatgpt-consumer/device-key.mjs'
