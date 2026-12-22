@@ -3518,3 +3518,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 
 - The full public-perdex source artifact #50 confirms `wh8` loads the persisted per-account credential's `yt91.r` key handle, creates UUIDv4 only when absent, persists it via `vh8`, and warms the same `oy2` signer through `py2`. `bi8` and `p68` use that same signer for DPoP; `gaz` uses it for DEVICE_KEY. UUID is a local keystore alias, not a per-login ephemeral key.
 - DSH's stable account-scoped key design is aligned at the cryptographic scope level; do not split DPoP and DEVICE_KEY stores. Remaining key question is replacement/rotation when account credential identity changes, not whether the UUID alias is per-login.
+
+
+### 2026-12-22 — DPoP token transport details recovered from full source
+
+- `p68.f` sends token DTOs to `POST https://auth.openai.com/oauth/token`. Its request builder `k68` adds `oai-uit: True` on token requests; adds `DPoP` when a proof is supplied; and adds `ChatGPT-Account-ID` only when the account ID is available. These headers are separate from the JSON body DTOs in patch 0135.
+- `p68.d/i` implements a refresh-only bounded DPoP clock correction: only the refresh DTO (`zvz0`) is eligible; HTTP statuses are constrained to 400/401/403; it reads the response `Date` and retries once when server time is >30 seconds ahead or local time is >300 seconds ahead, and only for the recognized DPoP/refresh error set (with the explicit HTTP 400 `invalid_grant` branch). It updates the DPoP clock offset and retries the refresh request once. A bare `invalid_grant` without the Date skew condition is not sufficient evidence to retry.
+- DSH currently has the P-256 signer/proof primitives and pure token body builders, but not the production token request coordinator/header assembly or this refresh-specific Date-offset retry. Keep it separate from ordinary resource request DPoP assumptions; the source establishes this behavior for the OAuth token request path.
