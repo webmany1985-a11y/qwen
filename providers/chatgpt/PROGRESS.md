@@ -3373,3 +3373,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 
 - Public source proves the access-token object can carry a DPoP signer and the workspace-token exchange path receives it. It does not yet prove every `android.chat.openai.com/backend-api/*` resource request requires DPoP. Do not label the current Bearer resource header wrong without endpoint evidence.
 - Definite gap: no Consumer OAuth/session coordinator yet invokes native DPoP for token exchange/refresh; signer-vs-resource request boundary still needs callsite trace. Keep token endpoint, workspace exchange and ordinary resource requests distinct.
+
+
+### 2026-12-22T07:56:50.724Z — First-party login state machine and usage schema confirmed from Run #23
+
+- Existing successful evidence artifact #23 / `17046997135`, ZIP SHA-256 `e95243996548aab87005d1a47efb6b63ae81d940d1c7581d5d44cd7ba9dc71c8`; base APK expected/actual both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; callgraph succeeded.
+- `gcp0` constructs auth-origin `api/first_party_authorize/next`. `rg8` enumerates native first-party states: lookup key, login/signup start, password, email OTP, phone/contact verification, identity verification, about-you, workspace, push auth, MFA challenge/enroll, external URL, social token exchange, token exchange/response, passkey, reset-password, terminal/error. `rcp0` orchestrates repeated next-step calls. Official Android login is stateful, not merely callback + one token POST.
+- This does not establish that DSH may or must reproduce every native step; first distinguish supported third-party OAuth/OSS flow from official Android protocol. Do not build an unauthorized package impersonation or assume token serializers define the entire flow.
+- Root usage serializer `qoe1` fields: `rateLimit`, `codeReviewRateLimit`, `additionalRateLimits`, `credits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown`, `showUnifiedUsageInSettings`; nested rateLimit windows are `bpe1` containing two `zme1` values, but exact `zme1` children remain unverified. Transport returns raw usage JSON for now.
+- Detailed source references and limits recorded in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
