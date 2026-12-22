@@ -7088,3 +7088,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Patch 0125's native Consumer socket is intentionally mounted only when `chatgpt-consumer/provider.mjs` exists. Patch 0131's `adapter-core.mjs` already provides the LlmAdapter behavior but explicitly expects a host-specific registration module to inject `LlmAdapter`, `LlmError`, account selection and the native store. The missing integration point is therefore a distinct Consumer auth/registration path, not another Codex route.
 - A valid implementation needs a separately authorized DSH OAuth client and redirect URI, a confirmed authorization URL/parameter contract, token response serializer field names/semantics, and an account selection/sign-out lifecycle. Official Android package-bound client identity and callbacks must not be copied. Without those inputs, wiring a guessed OAuth flow would be unsafe and likely fail at `invalid_grant`.
 - Current source evidence is sufficient to specify the host registration seam, but not to implement or claim live Consumer login. Keep provider disabled/absent until the OAuth client registration and response contract are grounded.
+
+
+### 2026-12-22 — source-level verification of DSH provider/auth lifecycle
+
+- Read pinned DSH source commit `77e63ba86aace810860b0326ae175c14d09f6029` in `ccch1mneyyy/dsh-Go`: `app/assets/engine/auth/index.mjs`, `auth/bridge.mjs`, `auth/siwc/provider.mjs`, `auth/siwc/store.mjs`, `auth/siwc/oauth.mjs`.
+- Confirmed adapter registration is owner-scoped under `ctx.inject(['llm'], owner => ...)`, uses `owner.effect` for disposal, and calls `owner.llm.registerAdapter([PROVIDER], adapter)`. Host runtime dependencies are resolved from the active DSH installation.
+- Confirmed current AuthBridge allowlist is exactly Codex and Anthropic; Codex uses the `llm-pi-ai` authorization flow/credential scope. Consumer is a separate adapter and must not be routed through this allowlist.
+- Confirmed SIWC has its own native authenticated-socket store API (`load/save/clear`) and OAuth lifecycle. This is not evidence that Consumer's AndroidKeyStore bridge shares that contract or that SIWC flow authorizes first-party Consumer OAuth.
+- Result: host lifecycle is grounded; Consumer store contract and authorized DSH OAuth client/callback remain open. No source code, device, credentials, or network state changed. No APK was built.
