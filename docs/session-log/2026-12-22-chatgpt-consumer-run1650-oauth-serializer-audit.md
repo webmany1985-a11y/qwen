@@ -226,3 +226,10 @@ The callgraph from Run #46 names the two direct coroutine callers of `gaz.a(eaz,
 ### Follow-up key-scope evidence run could not start (2026-12-22T08:25:13.643Z)
 
 A targeted read-only export was prepared for `dik0`, `bi8`, `wh8`, `g73`, `py2`, `kcp0`, `xwk0`, `uhc1`, `e150`, `fbd`, `nve1`, `k68`, `ix61`, and related serializer companions. Evidence repository run #59 (`51010130772`) failed before runner allocation: job `157484047170`, `runner_id=0`, zero steps, no log/artifact. Runs #56–#59 now show repeated pre-runner failures. Stop retrying until Actions runner availability changes; no decompilation ran and no conclusions can be drawn from those failures.
+
+
+### Final DEVICE_KEY builder regression result (2026-12-22T08:28:56.515Z)
+
+Run #1658 (`51009170396`), job `157480822465`, applied all 134 patches and completed Android Kotlin source compilation successfully. The Android DPoP/device-key self-check passed. The new DEVICE_KEY DTO regression file was included in both Node 22 and Node 24 OAuth regression command lists; both steps concluded SUCCESS. The full subscription UI diagnostic is still running at this timestamp and is separate from the new helper test.
+
+The preceding Run #1657 failed only because the negative test fixture `'A'.repeat(43)` is actually a canonical encoding of 32 zero bytes. The implementation correctly accepted it; the test was wrong. The fixture was corrected to `'A'.repeat(42) + 'B'`, which decodes but is noncanonical; Run #1658 passed the updated tests. No production code change was required for that failure.
