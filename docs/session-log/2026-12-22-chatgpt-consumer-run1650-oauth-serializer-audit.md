@@ -292,3 +292,14 @@ The full public-perdex source artifact also resolves the official Android callba
 - For the native first-party flow, `zsq0` computes `app_hash` from the Android package name plus the signing-certificate material and includes it in the request. `gcp0` submits the resulting authorization state to `api/first_party_authorize/next`.
 
 This confirms the official callback and first-party request are app-identity-bound. DSH must not copy the official client ID, impersonate the package/signing certificate, or claim the official redirect URI. The native flow is not a transferable third-party OAuth contract. DSH needs a separately supported OAuth/OSS registration and callback route; DSH's current public partner eligibility remains unconfirmed. This also reinforces the earlier decision not to bypass integrity or package-binding checks.
+
+
+## Addendum — OAuth token request DTO builders added (2026-12-22T08:49:32.066Z)
+
+Run #22's generated serializers `qn8`, `xvz0`, `yhc1` confirm the wire property names and defaults:
+
+- Authorization code: `clientId`, `code`, `codeVerifier`, `redirectUri`, optional nullable `authSessionLoggingId`, optional-default `grantType=authorization_code`.
+- Refresh: `clientId`, `refreshToken`, optional-default `grantType=refresh_token`.
+- Revoke: `clientId`, `token`.
+
+New patch `0135-chatgpt-consumer-token-request-contract.patch` adds pure builders for these DTOs and Node tests for exact property sets, optional logging ID, explicit standard grantType values, PKCE verifier shape and fail-closed missing fields. The redirect URI is supplied by the separately authorized DSH registration; no official app client ID or package-bound callback is hardcoded. The workflow now includes the new test file on Node 22 and Node 24. Run #1664 (`51014341781`) is currently validating all 135 patches; no pass is claimed until its Node steps finish.
