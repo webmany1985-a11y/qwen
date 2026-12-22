@@ -231,3 +231,10 @@ The full subscription UI diagnostic remains explicitly non-blocking and reported
 - Full public-perdex source resolves the key-scope question: UUIDv4 is persisted in the account credential as a local AndroidKeyStore alias; the same P-256 signer is used for DPoP and DEVICE_KEY. DSH's account-scoped shared-key design is aligned. Credential replacement/rotation cleanup remains open.
 - Patch 0136 repairs the legacy official-OpenAI UI test fixture by explicitly providing the live read-list connection required by `officialChatGptStatusProvider`. Run [#1667](https://github.com/webmany1985-a11y/qwen/actions/runs/51018094693) failed before tests because the first patch version targeted the wrong helper file; the corrected patch now applies successfully in Run [#1668](https://github.com/webmany1985-a11y/qwen/actions/runs/51018910181), which is still running. Do not mark the six UI diagnostic cases fixed until its test step is green.
 - No production Consumer provider registration/auth coordinator, approved DSH OAuth client/callback, live ChatGPT login or inference is confirmed. No APK was built by these tests-only runs.
+
+
+### Run #1668 — 2026-12-22 final validation
+
+[Run #1668](https://github.com/webmany1985-a11y/qwen/actions/runs/51018910181) completed SUCCESS with all 136 ordered patches. Kotlin source compilation, DPoP key/proof tests, Node 22 and Node 24 OAuth/SIWC suites, subscription API contract, full subscription UI suite, retry/secret-prompt/provider diagnostics, Russian localization, same-session provider switching and capability contract all passed. Patch 0136 fixed the legacy UI test fixture by providing the live read-list connection required by official ChatGPT status resolution; the six prior UI diagnostic failures are resolved without changing runtime authorization.
+
+This was a `[siwc-tests]` run: APK build, packaging, verification and release steps were skipped. No APK was produced. Production Consumer auth/session coordinator, approved DSH OAuth registration/callback, live ChatGPT login and inference remain unverified.
