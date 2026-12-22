@@ -7097,3 +7097,8 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Confirmed current AuthBridge allowlist is exactly Codex and Anthropic; Codex uses the `llm-pi-ai` authorization flow/credential scope. Consumer is a separate adapter and must not be routed through this allowlist.
 - Confirmed SIWC has its own native authenticated-socket store API (`load/save/clear`) and OAuth lifecycle. This is not evidence that Consumer's AndroidKeyStore bridge shares that contract or that SIWC flow authorizes first-party Consumer OAuth.
 - Result: host lifecycle is grounded; Consumer store contract and authorized DSH OAuth client/callback remain open. No source code, device, credentials, or network state changed. No APK was built.
+
+
+### Route-decision precedence correction — do not revive DCR/browser OAuth
+
+The host-registration audit above identifies the missing DSH seam; it does **not** authorize a new Dynamic Client Registration or generic browser-OAuth solution. The owner-approved decision in `docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md` explicitly excludes SIWC/DCR/browser OAuth as the active solution. The next research task is to finish the official public-app auth/client-identity and callback analysis, then establish whether there is a legitimate non-impersonating route for DSH. Do not reuse the official Android client ID, package-derived callback, signing identity or app-hash. If no supported route exists, record the exact blocker and proceed only with the reserved client/protocol compatibility investigation; do not silently substitute DCR. Token DTO builders remain isolated, tested building blocks and are not permission to send requests with an unapproved client identity.
