@@ -6890,3 +6890,9 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Revoke serializer `yhc1` hash `4f362cea6f5336a985b3f4d985db3aa672ff308a02c808683d6fb85ad2332f95`: required `clientId`, `token`.
 - The DTO constructor/defaults were independently present in artifact `17038290516`. Serializer question is closed; Run #56 export attempt is redundant for these classes and should not be retried. This does not close auth coordinator, DPoP resource-header, callback/identity or live account gates.
 - Full evidence: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T07:54:02.145Z — DPoP scope qualification
+
+- Public source proves the access-token object can carry a DPoP signer and the workspace-token exchange path receives it. It does not yet prove every `android.chat.openai.com/backend-api/*` resource request requires DPoP. Do not label the current Bearer resource header wrong without endpoint evidence.
+- Definite gap: no Consumer OAuth/session coordinator yet invokes native DPoP for token exchange/refresh; signer-vs-resource request boundary still needs callsite trace. Keep token endpoint, workspace exchange and ordinary resource requests distinct.
