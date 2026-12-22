@@ -3344,3 +3344,8 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Re-audited account-scoped vault: patch 0125's single-file/global-clear design is superseded by patch 0128. Current bridge hashes account IDs for separate grant files and Keystore aliases, uses account ID as AES-GCM AAD, validates decrypted grant identity, and scopes clear to one account. Node tests cover coexistence and clearing only one account.
 - Evidence repo serializer workflow run `50969220447` rerun attempt 3 is queued; job `157463260998`. Previous attempts 1 and 2 failed before runner allocation, not during decompilation. No serializer output yet.
 - Detailed note: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T07:49:43.999Z — Serializer evidence attempt 3 failed before runner allocation
+
+- Run `telefon-kanal` #56 / ID `50969220447`, attempt 3, completed failure in ~7 seconds; job `157463260998` reports `runner_id=0`, zero steps, empty check output and no log blob. This is runner provisioning/service failure before script execution, not a serializer/decompilation/test failure. No serializer evidence was produced. Pause repeated reruns until runner availability changes.
