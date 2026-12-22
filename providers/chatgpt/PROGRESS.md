@@ -3454,3 +3454,11 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 ### 2026-12-22 — corrected DEVICE_KEY patch rerun requested
 
 - The corrected patch head now includes the purpose guard and updated test hunk count. A fresh tests-only workflow is requested; the earlier Run #1659 started before the hunk-count correction and is not accepted as validation.
+
+
+### 2026-12-22T08:36:33.992Z — Shared DEVICE_KEY/DPoP signing key lifecycle confirmed
+
+- Full public-perdex source artifact `17038290516` (SHA-256 `ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06`) closes the key-scope question.
+- `wh8` loads account credential `yt91`; if `yt91.r` signing-key handle is absent, it generates UUIDv4 via `ix61.g()`, persists through `vh8`, and loads/creates `oy2` through `py2`. `bi8` reads the same `yt91.r` and warms the same key via `py2.b` for DPoP.
+- `p68.d/f` uses the same `oy2` signer for DPoP token requests to `https://auth.openai.com/oauth/token`; `k68` attaches DPoP and separate ChatGPT-Account-ID headers. `gaz.a` uses `oy2` for DEVICE_KEY. Same P-256 keypair backs both.
+- Previous per-login uncertainty is superseded: key is stable per persisted account credential; UUID is only the local keystore handle. DSH patch 0126 uses one stable account-scoped key for DPoP and DEVICE_KEY, conceptually aligned; only local alias format and rotation semantics differ. Do not split the stores.
