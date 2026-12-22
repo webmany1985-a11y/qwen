@@ -221,3 +221,8 @@ A second targeted run #58 was queued with additional targets `gaz`, `eaz`, `oy2`
 Run #58 (`51009861813`, commit `df27ac87aa7e2860712f46f9b76ba0fd1bab9c1c`) completed failure in seven seconds. Job `157483128376` has `runner_id=0`, `steps=[]`, and no log blob. This is again a GitHub runner allocation/service failure before checkout/JADX. No new source was produced. Pause additional evidence workflow commits/reruns until the runner service recovers; repeated runs with the same runner-allocation signature are not useful.
 
 The callgraph from Run #46 names the two direct coroutine callers of `gaz.a(eaz, oy2, oms)`: `faz.invokeSuspend` and `xod0.invokeSuspend`. It also shows `eaz.a()` and `oy2.c(String, Continuation)` as dependencies. This narrows the source reconstruction target but does not establish exact request/signature semantics. Keep the current DSH bridge unchanged until these classes can be inspected.
+
+
+### Follow-up key-scope evidence run could not start (2026-12-22T08:25:13.643Z)
+
+A targeted read-only export was prepared for `dik0`, `bi8`, `wh8`, `g73`, `py2`, `kcp0`, `xwk0`, `uhc1`, `e150`, `fbd`, `nve1`, `k68`, `ix61`, and related serializer companions. Evidence repository run #59 (`51010130772`) failed before runner allocation: job `157484047170`, `runner_id=0`, zero steps, no log/artifact. Runs #56–#59 now show repeated pre-runner failures. Stop retrying until Actions runner availability changes; no decompilation ran and no conclusions can be drawn from those failures.
