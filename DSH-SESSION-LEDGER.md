@@ -6849,3 +6849,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - No live OpenAI login, token exchange, challenge, or inference request was sent. No DSH provider source implementation, device, account, settings, or APK was changed/built/installed.
 - Next: obtain the missing generated request serializers via the existing read-only evidence workflow when a runner is available; then close the remaining OAuth/JWT verification and legitimate DSH callback-acceptance questions before implementing the Consumer auth coordinator. Keep the existing Consumer adapter-core tests; do not mark production Consumer login/inference ready.
 - Full details: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T04:10:09.732Z — ID-token call-path audit: claims decoded, signature verification not observed
+
+- Re-reviewed the verified public APK source artifact `17038290516` (SHA-256 `ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06`; ZIP integrity passed).
+- `pc91.p(String)` requires a three-segment JWT and Base64URL-decodes/parses header and payload into `jbg0`; it does not verify the signature. Normal browser login `k5j1` calls `v6j1.a` for issuer, subject, audience, azp, exp and iat checks, then separately compares nonce. Session/account restore path `y22` checks expiry, subject, issuer, audience, onboarding claim and `at_hash` when present.
+- No JWKS fetch or ID-token signature verifier was found in these audited callsites or the exported source set. The generic `Signature.getInstance` in `b9m1` is APK signing-certificate verification; `jan1` signs DPoP proofs. Neither proves ID-token signature validation.
+- Scope: bounded negative finding only; omitted/non-exported classes or native/server verification could exist. Do not treat decoded ID-token claims as cryptographically verified identity in DSH. Trust model remains an open blocker.
+- Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
