@@ -75,3 +75,29 @@ The qwen branch has a 133-patch Consumer foundation and adapter-core regression 
 The downloaded source artifact also contains `pc91.p(String)`, which requires a three-segment JWT and Base64URL-decodes/parses the header and payload into `jbg0`; it does not verify the JWT signature. The normal browser-login path in `k5j1` then calls `v6j1.a(...)` to check issuer, subject, audience, authorized party, expiry and issued-at, and separately compares the nonce. The account/session restoration path in `y22` checks expiry, subject, issuer, audience, the onboarding claim and `at_hash` when present. No JWKS retrieval or ID-token signature verification was found in these audited callsites or the exported source set. The `Signature.getInstance` code found in `b9m1` is Android APK signing-certificate verification; `jan1` is DPoP proof signing, neither is ID-token signature verification.
 
 This is a bounded negative finding: it does not prove that no verifier exists in a non-exported class or a native/server layer. For DSH, do not treat decoded ID-token claims as cryptographically verified identity. The exact official-app trust model remains unresolved and requires a complete verifier/callgraph audit or authoritative protocol evidence before production credential acceptance.
+
+
+## Addendum — Run #1650 legacy SIWC diagnostics and evidence retry (2026-12-22T07:49:01.726Z)
+
+### Correct attribution of the DSH runtime log
+
+The line `[dsh-app auth] OpenAI channel initialization failed` is emitted by the pinned DSH source's legacy `app/assets/engine/auth/index.mjs` catch around `openSiwcStore()`, `createSiwcOAuth()` and `registerSiwcProvider()`. It is therefore a legacy **SIWC** initialization diagnostic, not a ChatGPT Consumer provider initialization message. The smoke script exercises `openai-codex` and Anthropic AuthBridge routes; it does not register or authenticate the new `openai-chatgpt-consumer` adapter. The exact SIWC exception remains hidden by the upstream catch, and its cause was not established. Do not use this log as evidence that Consumer registration failed or succeeded.
+
+### Exact six diagnostic Flutter failures
+
+The `subscriptions_test.dart` diagnostic step emitted six failures, all in the old `group('official OpenAI')` fixtures:
+
+1. Android SIWC sheet expected text `登录 ChatGPT`; current provider label/route contract no longer presents that as a direct ChatGPT route.
+2–4. Three `previous official registration` dialog cases likewise expected an AlertDialog under `登录 ChatGPT`.
+5. The old SIWC detail fixture expected `2 个渠道 · 2 个可用`.
+6. The disabled-plan/revocation fixture expected `2 个渠道 · 1 个可用`.
+
+The current CI route-scope guard explicitly requires `openai-codex` to be labelled Codex, keeps SIWC as non-inference/unsupported, and rejects a direct `openai` ChatGPT route. These six old SIWC/official-OpenAI UI fixtures are therefore stale against the current intentional route contract; they do not represent six failing ChatGPT Consumer adapter tests. The diagnostic remains non-blocking/continue-on-error. Do not simply suppress or rewrite them to claim Consumer UI readiness; they should be replaced by explicit Codex-vs-SIWC-vs-Consumer UI contract tests when the Consumer auth coordinator and registration are implemented.
+
+### Exact account-vault implementation review
+
+Re-read patches `0125` and `0128` plus `store.mjs`. Patch `0125` initially used one grant file/key and an account-agnostic CLEAR. Patch `0128` supersedes it: LOAD/SAVE/CLEAR all carry an accountId selector; native storage derives a SHA-256 filename and distinct AndroidKeyStore AES-GCM alias per account; accountId is GCM AAD and is also checked inside the decrypted grant; clear deletes only the selected account's grant and key. Node store tests explicitly cover two coexisting account grants and clearing one without affecting the other. The code review confirms the apparent account-agnostic implementation in patch 0125 is superseded by patch 0128; do not report it as a current defect.
+
+### Serializer workflow retry
+
+Evidence repository `webmany1985-a11y/telefon-kanal`, targeted serializer run `50969220447`, was retried a third time. Attempt 3 is now **queued** (new job `157463260998`, runner not yet allocated at the time of this note). Attempts 1 and 2 failed before any step/runner; no serializer result has yet been produced.
