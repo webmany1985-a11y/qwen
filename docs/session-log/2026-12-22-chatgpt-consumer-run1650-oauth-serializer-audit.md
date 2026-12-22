@@ -68,3 +68,10 @@ The qwen branch has a 133-patch Consumer foundation and adapter-core regression 
 2. Close JWT signature/JWKS validation and the supported DSH redirect/callback acceptance path with evidence.
 3. Only then implement the independent `openai-chatgpt-consumer` auth coordinator/provider registration and account lifecycle. Preserve the existing account-scoped vault and adapter-core tests.
 4. Do not build/install an APK or send live account requests until the static contract and explicit test gate are ready.
+
+
+## Addendum — ID-token verification call-path review (2026-12-22T04:10:09.732Z)
+
+The downloaded source artifact also contains `pc91.p(String)`, which requires a three-segment JWT and Base64URL-decodes/parses the header and payload into `jbg0`; it does not verify the JWT signature. The normal browser-login path in `k5j1` then calls `v6j1.a(...)` to check issuer, subject, audience, authorized party, expiry and issued-at, and separately compares the nonce. The account/session restoration path in `y22` checks expiry, subject, issuer, audience, the onboarding claim and `at_hash` when present. No JWKS retrieval or ID-token signature verification was found in these audited callsites or the exported source set. The `Signature.getInstance` code found in `b9m1` is Android APK signing-certificate verification; `jan1` is DPoP proof signing, neither is ID-token signature verification.
+
+This is a bounded negative finding: it does not prove that no verifier exists in a non-exported class or a native/server layer. For DSH, do not treat decoded ID-token claims as cryptographically verified identity. The exact official-app trust model remains unresolved and requires a complete verifier/callgraph audit or authoritative protocol evidence before production credential acceptance.
