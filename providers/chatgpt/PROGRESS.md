@@ -3462,3 +3462,11 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - `wh8` loads account credential `yt91`; if `yt91.r` signing-key handle is absent, it generates UUIDv4 via `ix61.g()`, persists through `vh8`, and loads/creates `oy2` through `py2`. `bi8` reads the same `yt91.r` and warms the same key via `py2.b` for DPoP.
 - `p68.d/f` uses the same `oy2` signer for DPoP token requests to `https://auth.openai.com/oauth/token`; `k68` attaches DPoP and separate ChatGPT-Account-ID headers. `gaz.a` uses `oy2` for DEVICE_KEY. Same P-256 keypair backs both.
 - Previous per-login uncertainty is superseded: key is stable per persisted account credential; UUID is only the local keystore handle. DSH patch 0126 uses one stable account-scoped key for DPoP and DEVICE_KEY, conceptually aligned; only local alias format and rotation semantics differ. Do not split the stores.
+
+
+### 2026-12-22T08:38:13.590Z — DPoP and DEVICE_KEY same persisted account key confirmed
+
+- Full public-perdex source `17038290516` (`ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06`) closes the key lifecycle question.
+- `wh8` reads `yt91.r`; if absent, generates UUIDv4, persists it with `vh8`, and loads `oy2` via `py2`. `bi8` reads the same `yt91.r` and warms that same key for DPoP.
+- `p68.f` uses the same `oy2` for the code exchange to `https://auth.openai.com/oauth/token`; `p68.g` uses it for refresh; `p68.b` for token exchange. DPoP-aware request builder attaches `DPoP` plus `ChatGPT-Account-ID`. `gaz.a` uses same `oy2` for DEVICE_KEY.
+- The key is stable per account credential; UUID is the local handle. DSH's stable account-scoped alias is cryptographically/key-sharing aligned; no separate device-key store needed. Only credential replacement/rotation semantics remain.
