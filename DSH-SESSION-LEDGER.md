@@ -6880,3 +6880,13 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - DSH already has native Keystore DPoP proof/DEVICE_KEY operations in patches 0125/0126 and account-scoped keys in 0128. But current `transport.mjs` emits only Bearer + ChatGPT-Account-Id headers, takes no DPoP signer, and `adapter-core.mjs` does not pass `store.dpop` to transport. No transport DPoP-header test exists.
 - This means authenticated Consumer transport is not yet complete. Do not invent DPoP attachment behavior; trace exact official request interceptors, per-endpoint requirements, htm/htu/iat/jti/ath and nonce behavior, then wire native signer + tests.
 - Details in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T07:53:15.801Z — OAuth request serializer question closed from existing verified Run #22 artifact
+
+- Downloaded and inspected existing evidence artifact `telefon-kanal` #22 / artifact `17042277095`. ZIP SHA-256 `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; base verification expected/actual public APK SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; callgraph exit 0. Targeted source hashes match index.
+- Authorization-code serializer `qn8` hash `57a307ad10a84b1054eabe1e6a1f28b2b3ad7fb8843f8db5348f5e19a5d14e66`: required `clientId`, `code`, `codeVerifier`, `redirectUri`; optional `authSessionLoggingId`; optional `grantType` default `authorization_code`.
+- Refresh serializer `xvz0` hash `a415ca4f37a03d99662b457e49e43d31b62dc6e8e0432cc46063a3a2378b6d62`: required `clientId`, `refreshToken`; optional `grantType` default `refresh_token`.
+- Revoke serializer `yhc1` hash `4f362cea6f5336a985b3f4d985db3aa672ff308a02c808683d6fb85ad2332f95`: required `clientId`, `token`.
+- The DTO constructor/defaults were independently present in artifact `17038290516`. Serializer question is closed; Run #56 export attempt is redundant for these classes and should not be retried. This does not close auth coordinator, DPoP resource-header, callback/identity or live account gates.
+- Full evidence: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
