@@ -3562,3 +3562,11 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Patch 0136's test-only injection of `readListLiveConnectionProvider` fixed the full subscription UI suite. The six legacy official-OpenAI UI fixture failures seen in Run #1662 are no longer present in the suite result. No production authorization gate was weakened.
 - Skipped by the `[siwc-tests]` tests-only marker: Android runtime packaging, APK build/hash/verification, packaged checks and all APK upload/release steps. No APK was created.
 - Remaining production blockers are unchanged: no DSH-owned Consumer auth/session coordinator wired to the verified token DTO and shared DPoP/DEVICE_KEY signer; no confirmed authorized DSH OAuth client registration/callback; no live ChatGPT account login or inference. Do not equate this successful CI with a working provider.
+
+
+### 2026-12-22 continuation — final Run #1668 reconciliation
+
+- Independently re-fetched the workflow job: Run #1668 `51018910181` is terminal `success`. This supersedes interim entries above that describe its UI diagnostic as pending.
+- All 136 patches applied. Kotlin compile, DPoP/Keystore, route guard, Node 22/24 OAuth/SIWC, subscription API, full subscription UI, retry/secret-prompt/provider diagnostics, localization, same-session model switching and provider capability contract passed.
+- Tests-only run; no APK, production Consumer coordinator, approved DSH OAuth registration/callback, live login, token exchange or inference.
+- Next work is constrained to the DSH provider/adapter and secure credential-vault contracts. Implement a mock-backed coordinator only after those interfaces and an authorized client/callback model are verified; do not copy package-bound official identity or issue live requests.
