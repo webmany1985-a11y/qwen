@@ -113,7 +113,7 @@ index 0000000..0000000
 +  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, type: 'OTHER' }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
-+  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, challenge: 'A'.repeat(43) } }, proof), {
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, challenge: 'A'.repeat(42) + 'B' } }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
 +  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, challenge: 'short' } }, proof), {
