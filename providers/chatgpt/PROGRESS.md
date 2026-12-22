@@ -3570,3 +3570,13 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - All 136 patches applied. Kotlin compile, DPoP/Keystore, route guard, Node 22/24 OAuth/SIWC, subscription API, full subscription UI, retry/secret-prompt/provider diagnostics, localization, same-session model switching and provider capability contract passed.
 - Tests-only run; no APK, production Consumer coordinator, approved DSH OAuth registration/callback, live login, token exchange or inference.
 - Next work is constrained to the DSH provider/adapter and secure credential-vault contracts. Implement a mock-backed coordinator only after those interfaces and an authorized client/callback model are verified; do not copy package-bound official identity or issue live requests.
+
+
+### 2026-12-22 — Run #50 token-response serializer audit and Run #60 runner outage
+
+- Downloaded and inspected `telefon-kanal` Run #50 artifact `17467043951` (8.3 MB; artifact digest `sha256:85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c`). Original base APK hash remains verified as `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Recovered additional native onboarding wire structure: polymorphic step envelope serializer has `type`, `payload`, optional `errors`. `token_exchange` maps to `nhc1` whose required payload object `mhc1` contains one required string `code`. `token_response` maps to `xhc1` whose required payload wrapper `thc1` contains nested `whc1` token-response data.
+- The nested `whc1` DTO has seven serialized properties: two required strings, then optional string, optional integer, two optional strings, and optional long. The serializer companion `uhc1` (which defines their exact wire names and field-to-type mapping) was not included in the Run #50 artifact, so token/expiry field semantics and names remain unknown. Do not interpret these fields as access/refresh tokens or implement a guessed response parser.
+- This confirms the Android app's internal first-party onboarding state machine, not a supported DSH third-party OAuth contract. DSH must not copy official package-bound client identity or assume that replaying these first-party steps is authorized.
+- Targeted evidence Run #60 (`51025623283`) was triggered with the serializer/handler target list but failed before runner allocation; no steps/log blob were produced. This is the same infrastructure failure pattern as Runs #57–#59, not a source/decompilation failure. Stop automatic retries until runner allocation recovers.
+- Run #1669 (`51018967950`) also completed SUCCESS with all 136 patches and the same tests-only gates as #1668; it is a repeat validation, not an APK build or a new production integration milestone.
