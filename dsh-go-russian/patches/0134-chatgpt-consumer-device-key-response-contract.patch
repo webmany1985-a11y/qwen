@@ -70,7 +70,7 @@ new file mode 100644
 index 0000000..0000000
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,81 @@
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
 +import { buildDeviceKeyChallengeResponse } from '../../assets/engine/auth/chatgpt-consumer/device-key.mjs'
