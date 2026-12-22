@@ -6858,3 +6858,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - No JWKS fetch or ID-token signature verifier was found in these audited callsites or the exported source set. The generic `Signature.getInstance` in `b9m1` is APK signing-certificate verification; `jan1` signs DPoP proofs. Neither proves ID-token signature validation.
 - Scope: bounded negative finding only; omitted/non-exported classes or native/server verification could exist. Do not treat decoded ID-token claims as cryptographically verified identity in DSH. Trust model remains an open blocker.
 - Full addendum: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T07:49:01.726Z — Run #1650 diagnostic attribution corrected; serializer retry queued
+
+- The generic `OpenAI channel initialization failed` line comes from the pinned DSH source's legacy `index.mjs` SIWC registration catch (`openSiwcStore/createSiwcOAuth/registerSiwcProvider`), not the new `openai-chatgpt-consumer` adapter. Its underlying exception remains hidden/unresolved. Real DSH smoke tests Codex and Anthropic AuthBridge only; no Consumer auth provider registration exists yet.
+- The six Flutter diagnostics are all stale cases in `group('official OpenAI')`: four expected the old `登录 ChatGPT` SIWC login sheet/dialog; two expected old SIWC catalog counts. Current route guard explicitly labels `openai-codex` as Codex, treats SIWC as non-inference/unsupported, and forbids a direct `openai` route. These are legacy fixture mismatches, not Consumer adapter test failures. Replace with explicit Codex/SIWC/Consumer UI contract tests when Consumer auth is implemented; do not suppress them or claim UI readiness.
+- Re-audited account-scoped vault: patch 0125's single-file/global-clear design is superseded by patch 0128. Current bridge hashes account IDs for separate grant files and Keystore aliases, uses account ID as AES-GCM AAD, validates decrypted grant identity, and scopes clear to one account. Node tests cover coexistence and clearing only one account.
+- Evidence repo serializer workflow run `50969220447` rerun attempt 3 is queued; job `157463260998`. Previous attempts 1 and 2 failed before runner allocation, not during decompilation. No serializer output yet.
+- Detailed note: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
