@@ -6872,3 +6872,11 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 ### 2026-12-22T07:49:43.999Z — Serializer evidence attempt 3 failed before runner allocation
 
 - Run `telefon-kanal` #56 / ID `50969220447`, attempt 3, completed failure in ~7 seconds; job `157463260998` reports `runner_id=0`, zero steps, empty check output and no log blob. This is runner provisioning/service failure before script execution, not a serializer/decompilation/test failure. No serializer evidence was produced. Pause repeated reruns until runner availability changes.
+
+
+### 2026-12-22T07:51:21.421Z — New DPoP transport integration blocker
+
+- Public APK source `com.openai.feature.auth.impl.a.G(ob8)` creates an official `AccessToken` object `zp` carrying an `nve1` DPoP signer when token type is `DPoP`; `zp.toString()` explicitly exposes whether a DPoP signer is present. Exact per-endpoint proof attachment still needs callsite tracing.
+- DSH already has native Keystore DPoP proof/DEVICE_KEY operations in patches 0125/0126 and account-scoped keys in 0128. But current `transport.mjs` emits only Bearer + ChatGPT-Account-Id headers, takes no DPoP signer, and `adapter-core.mjs` does not pass `store.dpop` to transport. No transport DPoP-header test exists.
+- This means authenticated Consumer transport is not yet complete. Do not invent DPoP attachment behavior; trace exact official request interceptors, per-endpoint requirements, htm/htu/iat/jti/ath and nonce behavior, then wire native signer + tests.
+- Details in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
