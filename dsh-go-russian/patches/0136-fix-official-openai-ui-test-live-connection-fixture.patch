@@ -39,3 +39,15 @@ diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/sub
 +        _readListConnectionOverride(),
          operatingSystemProvider.overrideWithValue('android'),
          modelCatalogProvider.overrideWith((ref) async => _officialCatalog),
+@@ -329,4 +329,5 @@
+       await _pump(tester, const ProvidersPage(), [
+         ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
++        _readListConnectionOverride(),
+         operatingSystemProvider.overrideWithValue('android'),
+         modelCatalogProvider.overrideWith((ref) async => _officialCatalog),
+@@ -352,4 +353,5 @@
+       await _pump(tester, const ProvidersPage(), [
+         ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
++        _readListConnectionOverride(),
+         operatingSystemProvider.overrideWithValue('android'),
+         modelCatalogProvider.overrideWith((ref) async => _officialCatalog),
