@@ -3525,3 +3525,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - `p68.f` sends token DTOs to `POST https://auth.openai.com/oauth/token`. Its request builder `k68` adds `oai-uit: True` on token requests; adds `DPoP` when a proof is supplied; and adds `ChatGPT-Account-ID` only when the account ID is available. These headers are separate from the JSON body DTOs in patch 0135.
 - `p68.d/i` implements a refresh-only bounded DPoP clock correction: only the refresh DTO (`zvz0`) is eligible; HTTP statuses are constrained to 400/401/403; it reads the response `Date` and retries once when server time is >30 seconds ahead or local time is >300 seconds ahead, and only for the recognized DPoP/refresh error set (with the explicit HTTP 400 `invalid_grant` branch). It updates the DPoP clock offset and retries the refresh request once. A bare `invalid_grant` without the Date skew condition is not sufficient evidence to retry.
 - DSH currently has the P-256 signer/proof primitives and pure token body builders, but not the production token request coordinator/header assembly or this refresh-specific Date-offset retry. Keep it separate from ordinary resource request DPoP assumptions; the source establishes this behavior for the OAuth token request path.
+
+
+### 2026-12-22 — UI fixture patch retry status
+
+- Run #1667 `51018094693` failed at patch 0136 application because the first version targeted `app/test/providers/support.dart`; its expected helper context did not match the transformed checkout. No compilation or tests ran.
+- Reworked patch 0136 to target `app/test/providers/subscriptions_test.dart` directly: added the explicit `readListLiveConnectionProvider` override helper and applied it to all five official OpenAI fixture setups (the reconnect test loop covers three dialog variants). The shared support helper remains unchanged.
+- Run #1668 `51018910181` successfully applied all 136 patches, validated resources, resolved Flutter dependencies and reached Android Kotlin compilation. It has not yet reached the Node/UI test steps; six UI cases remain unconfirmed until the full subscription UI diagnostic completes.
