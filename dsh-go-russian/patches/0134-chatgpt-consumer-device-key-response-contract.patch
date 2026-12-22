@@ -3,9 +3,10 @@ new file mode 100644
 index 0000000..0000000
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/device-key.mjs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,61 @@
 +// SPDX-License-Identifier: MIT
 +// Exact first-party DEVICE_KEY response DTO, kept separate from native signing.
++// Mirror the native handler's nonblank inner-purpose check before serialization.
 +
 +function record(value) {
 +  return value !== null && typeof value === 'object' && !Array.isArray(value)
