@@ -2698,3 +2698,12 @@ Run #1640's only fatal step was a smoke-test assumption, not an observed Consume
 Updated active patch `0096-claude-browser-callback-login.patch`: validate the advertised callback URI's HTTP/localhost/path/valid-port, probe and verify release of the actual advertised port; keep Codex's fixed 1455-port assertion. This retains a real callback-listener check and does not mask a broken redirect.
 
 Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-followup.md`. Generic `OpenAI channel initialization failed` remains a separate unresolved host-runtime diagnostic and appeared in the passing Run #1639 too. Consumer production host registration/auth coordinator remain unimplemented. Tests-only rerun is pending.
+
+
+## New evidence checkpoint — 2026-12-22 Run #46 / targeted Run #57
+
+- Run #46 artifact `telefon-kanal` `17459204689` was downloaded and inspected. ZIP SHA-256 `0c66bbd58fb1ad3310f44bd9ab4bca3378c5483805a82bfd45cfd1867679860e`; public APK base expected/actual SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Newly source-confirmed lookup-key DEVICE_KEY DTO: `axk0` serializer `ywk0` has required `publicKey`, `challenge`, `deviceSignature`. Public JWK `g150`: EC/P-256, x/y. Signed challenge envelope `daz`: challengeId, challenge, purpose, issuedAt, expiresAt, signature. Polymorphic `AuthStepData` maps `lookup_key_authentication` to `xwk0`; outer response is `page` + `data`; first-party state is posted to `api/first_party_authorize/next`.
+- Current DSH bridge operation 8 only accepts a bare challenge string and returns JWK/signature. It does not preserve the full challenge envelope or construct the exact three-field `axk0` object. The exact signing preimage and handler/callsite remain to be verified; no speculative implementation.
+- Started targeted static-only Run #57 to decompile `xwk0`, `axk0`, `daz`, `g150`, `e150`. Run ID `51009679740`, job `157482516385`, currently queued. It uses the same hash-verified public APK base; no live auth/network request.
+- Full artifact and code comparison: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
