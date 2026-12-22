@@ -1,4 +1,4 @@
-# DSH Go 1.4.1 ARM64 packaging workflow. Patches 0127–0134 validate the Consumer foundation and restore the public-Valdi-confirmed Android routes after a temporary over-restrictive fail-closed patch; runtime-only checks, no APK packaging or device install.
+# DSH Go 1.4.1 ARM64 packaging workflow. Patches 0127–0135 validate the Consumer foundation and restore the public-Valdi-confirmed Android routes after a temporary over-restrictive fail-closed patch; runtime-only checks, no APK packaging or device install.
 name: DSH Go — применение русской локализации
 
 on:
@@ -82,7 +82,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru"
           cp "$ru_dir"/*.xml "$GITHUB_WORKSPACE/upstream/app/android/app/src/main/res/values-ru/"
 
-      - name: Verify and apply all 134 active patches in order
+      - name: Verify and apply all 135 active patches in order
         shell: bash
         run: |
           set -euo pipefail
@@ -101,7 +101,7 @@ jobs:
               blob = subprocess.check_output(["git","-C",str(root),"hash-object",str(root/rel)],text=True).strip()
               print(f"WORKTREE_BLOB {rel}: {blob}")
           PY
-          for number in $(seq -f "%04g" 1 134); do
+          for number in $(seq -f "%04g" 1 135); do
             matches=( "$patch_dir/${number}"-*.patch )
             if [ ! -f "${matches[0]}" ] || [ "${#matches[@]}" -ne 1 ]; then
               echo "::error::Expected exactly one patch ${number}-*.patch; found ${#matches[@]}"
@@ -745,6 +745,7 @@ jobs:
           tool/engine_auth/chatgpt-consumer-transport.test.mjs
           tool/engine_auth/chatgpt-consumer-adapter-core.test.mjs
           tool/engine_auth/chatgpt-consumer-device-key.test.mjs
+          tool/engine_auth/chatgpt-consumer-token-request.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Set up Node 24.22.1 for Android runtime parity
@@ -763,6 +764,7 @@ jobs:
           tool/engine_auth/chatgpt-consumer-transport.test.mjs
           tool/engine_auth/chatgpt-consumer-adapter-core.test.mjs
           tool/engine_auth/chatgpt-consumer-device-key.test.mjs
+          tool/engine_auth/chatgpt-consumer-token-request.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Run DSH subscription API contract tests
