@@ -3398,3 +3398,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 
 - Callgraph edge `dik0.a() -> py2.b(String)` resolves the string to `ix61.g()`, which generates a random UUID v4. `py2.b(uuid)` calls `g73.f(uuid)` or creates/persists with `g73.d(uuid)`, then wraps it as `oy2(uuid, KeyPair, jy2)`. Thus the official DEVICE_KEY key identifier is not directly the account ID; it likely represents a generated login/device signing key handle.
 - DPoP signer `nve1` also depends on `py2`; whether DPoP and DEVICE_KEY share the same UUID/keypair in a given flow is not yet proven. DSH patch 0126 currently uses an account-scoped DPoP key alias for DEVICE_KEY, a potential lifecycle mismatch. Keep the 0134 DTO builder, but do not claim key lifecycle equivalence or change store until `dik0/bi8/wh8/g73/nve1` caller/cache lifecycle is exported.
+
+
+### 2026-12-22T08:21:11.895Z — Run #46 recovered exact lookup-key DEVICE_KEY DTO
+
+- Successful evidence artifact #46 / `17459204689`; ZIP SHA-256 `0c66bbd58fb1ad3310f44bd9ab4bca3378c5483805a82bfd45cfd1867679860e`; public APK base expected/actual both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- `axk0` lookup-key authentication DTO via serializer `ywk0`: required top-level `publicKey`, `challenge`, `deviceSignature`. Public JWK DTO `g150`: `kty=EC` default, `crv=P-256` default, required `x`, `y`. Challenge envelope `daz`: required `challengeId`, `challenge`, `purpose`, `issuedAt`, `expiresAt`, `signature`.
+- Polymorphic `AuthStepData` serializer `fg8/wg8` maps `lookup_key_authentication` to `xwk0/ywk0`; outer response `mo8` contains `page` and `data`. Repository sends `api/first_party_authorize/next` and iterates states.
+- Gap: current bridge returns `{jwk, signature}` from a bare challenge string; it does not preserve the full signed challenge envelope or construct/validate exact `axk0` fields. Exact signing preimage/callsite remains to be verified; do not assume it is simply the inner challenge string without tracing handler.
+- Next source target: recover `xwk0` state handler and `axk0` construction callsite, then implement full mapping + DTO tests. Full details in session audit.
