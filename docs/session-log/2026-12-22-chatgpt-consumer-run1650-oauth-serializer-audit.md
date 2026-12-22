@@ -129,3 +129,8 @@ The earlier note that exact request JSON keys remained unknown is superseded. I 
 - `yhc1.java`: `4f362cea6f5336a985b3f4d985db3aa672ff308a02c808683d6fb85ad2332f95`; serializer for `aic1`; fields `clientId` and `token`, both required.
 
 The matching DTO constructors/defaults were independently inspected in Run #14 artifact `17038290516`: `sn8(String clientId, String code, String codeVerifier, String redirectUri, String authSessionLoggingId)`, `zvz0(String clientId, String refreshToken)`, and `aic1(String clientId, String token)`. This closes the serializer-key question; Run #56's extra serializer export is redundant for these three classes and need not be retried. The DSH production auth coordinator and DPoP request integration remain separate unfinished work.
+
+
+### DPoP scope qualification (2026-12-22T07:54:02.145Z)
+
+The DPoP gap above must be scoped carefully: the public source proves the official access-token object can carry a DPoP signer and the workspace-token exchange path receives that signer. It does **not yet prove** that every `android.chat.openai.com/backend-api/*` resource request requires a DPoP header. The current DSH `transport.mjs` Bearer header is therefore not independently proven wrong for resource calls. The definite missing piece is the Consumer OAuth/session coordinator: it does not yet invoke the native DPoP signer for the official token-exchange/refresh path, nor has the signer-vs-resource request boundary been fully traced. Next audit must distinguish token endpoint, workspace-token exchange and ordinary resource requests before changing transport headers.
