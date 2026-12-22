@@ -3646,3 +3646,18 @@ The host-registration audit above identifies the missing DSH seam; it does **not
 - Rechecked `webmany1985-a11y/telefon-kanal` Actions history through Run #60 (run ID `51025623283`, commit `366f847cc7778fa397a0a526228cf21e63dd24cb`): failed before producing evidence; Runs #56–#60 all failed in the same runner-allocation/infrastructure phase (no usable audit artifact). Latest successful detailed token-response audit remains Run #50 (run ID `50867776553`): outer `token_response` envelope and seven-property nested DTO shape recovered, but serializer companion with exact field names/types and token semantics is still missing. Do not retry the same workflow while runner provisioning remains broken.
 - Active evidence gap remains specific: recover the missing token-response serializer descriptor and the caller/handler that consumes it, then map only source-confirmed token fields/lifecycle to DSH. Existing DTO builders remain offline/test-only; no request to OpenAI was made.
 - No production code, provider wiring, external auth, APK build, or release changed in this checkpoint.
+
+
+### 2026-12-22 — Run-50 token_response schema narrowed from envelope to nested DTO
+
+Re-opened and locally inspected the successful read-only Run-50 artifact (`telefon-kanal`, run ID `50867776553`, artifact ID `17467043951`; SHA-256 digest reported by GitHub: `85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c`). This corrects an ambiguity in earlier summaries:
+
+- The polymorphic discriminator `token_response` maps to `xhc1` (the `ug8` AuthStepData subtype), not directly to a flat token DTO.
+- `xhc1` serializes `type`, required `payload`, and optional `errors`. Its payload is `thc1`.
+- `thc1` contains one required property named `tokenResponse`, whose value is `whc1`.
+- `whc1` is exactly a seven-property DTO: two required String properties; five optional properties with Java types String, Integer, String, String, and Long. The decompiled model shows the required-bit mask `3` and optional-bit handling for bits `4, 8, 16, 32, 64`.
+- The exact seven JSON property names are declared by generated serializer `uhc1` (and its companion `vhc1`), which were not included in the Run-50 artifact. Therefore names, meanings, and whether any field is an access/refresh/ID token remain unverified. Do not infer them from Java field order or generic OAuth conventions.
+- The workflow's later target list already includes `uhc1` and `vhc1`, but Run #60 (ID `51025623283`) failed before checkout/steps and yielded no new artifact; its job log retrieval currently returns BlobNotFound. This is infrastructure evidence only, not a decompilation failure.
+- No production code, live authentication, endpoint call, APK build, or release changed.
+
+Next evidence step when runner provisioning is healthy: retrieve `uhc1` and `vhc1` serializer sources, then target the actual consumer of `xhc1.b.a` / `thc1.a` to establish how the tokenResponse fields are persisted or exchanged. Until then keep all seven field names and token semantics explicitly unknown.
