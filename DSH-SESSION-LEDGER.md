@@ -7018,3 +7018,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - DSH subscription API contract passed. The dedicated retry-after-Host-failure UI regression passed. ChatGPT secret-prompt UI tests passed. Unified provider diagnostics, Russian localization, same-session provider switching and DSH client provider-capability tests passed. The real DSH runtime auth-bridge smoke passed.
 - The full subscription UI diagnostic is explicitly non-blocking/continue-on-error and reported 36 passed / 6 failed. All six failures are stale legacy official-OpenAI UI fixtures: OpenAI under DeepSeek/shared sheet; three old official-registration dialog variants; old catalog count; old disabled-plan/revocation count. They assert the superseded official OpenAI route/UI and do not indicate failures in the targeted DEVICE_KEY/OAuth tests. The dedicated current retry and secret-prompt tests passed separately.
 - Build/runtime packaging and release steps were skipped by the `[siwc-tests]` marker: no APK was built, hashed, uploaded or published. This run validates source/tests only, not a release artifact.
+
+
+### 2026-12-22 — Token DTO and UI fixture follow-up
+
+- Run #1664 `51014341781` succeeded with 135 patches; token request DTO tests passed on Node 22 and Node 24 (combined: 134 tests, 133 passed, 0 failed, 1 skipped). This is builder-level coverage only; no live token exchange.
+- Full public-perdex source confirms one persistent account-scoped P-256 key handle shared by DPoP and DEVICE_KEY. UUIDv4 is generated only when absent and persisted in account credential `yt91.r`; same `oy2` signer used by `p68` and `gaz`. DSH's account-scoped shared-key design is aligned. Remaining key question is replacement/rotation semantics.
+- UI diagnostic six-failure root cause: tests overrode active connection but not `readListLiveConnectionProvider`, which official status provider requires. Patch 0136 updates only test fixture and workflow patch count to 136. Run #1667 is pending.
