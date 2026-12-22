@@ -134,3 +134,19 @@ The matching DTO constructors/defaults were independently inspected in Run #14 a
 ### DPoP scope qualification (2026-12-22T07:54:02.145Z)
 
 The DPoP gap above must be scoped carefully: the public source proves the official access-token object can carry a DPoP signer and the workspace-token exchange path receives that signer. It does **not yet prove** that every `android.chat.openai.com/backend-api/*` resource request requires a DPoP header. The current DSH `transport.mjs` Bearer header is therefore not independently proven wrong for resource calls. The definite missing piece is the Consumer OAuth/session coordinator: it does not yet invoke the native DPoP signer for the official token-exchange/refresh path, nor has the signer-vs-resource request boundary been fully traced. Next audit must distinguish token endpoint, workspace-token exchange and ordinary resource requests before changing transport headers.
+
+
+## Addendum — official Android first-party login is a multi-step state machine (2026-12-22T07:56:50.724Z)
+
+Inspected existing successful evidence artifact `telefon-kanal` Run #23, artifact `17046997135`. ZIP SHA-256 `e95243996548aab87005d1a47efb6b63ae81d940d1c7581d5d44cd7ba9dc71c8`; base verification expected/actual both match public APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; callgraph generation succeeded.
+
+- `gcp0` builds the configured auth-origin URL for `api/first_party_authorize/next` and uses it as the native login HTTP client route.
+- `rg8` enumerates first-party login states, including `lookup_key_authentication`, `login_or_signup_start`, `login_start`, `create_account_start`, `create_account_password`, `email_otp_verification`, `contact_verification`, `identity_verification`, `about_you`, `login_password`, `workspace`, `push_auth_verification`, `mfa_challenge`, `mfa_enroll`, `external_url`, `continue_to_social`, `social_token_exchange`, `token_exchange`, `token_response`, `login_passkey`, reset-password and terminal/error states.
+- `rcp0` is a coroutine coordinator that obtains login context and repeatedly submits the next state through `xep0.d.g("api/first_party_authorize/next", ...)`, then processes the result and continues onboarding/session progression. `gcp0.a` parses a structured `eaz` response object from the returned payload when present.
+- This confirms the official Android login path is a stateful first-party auth protocol, not merely an OAuth callback followed by a single code-to-token POST. The DSH Consumer implementation currently has no coordinator for these steps.
+
+This does not prove that a third-party DSH integration is authorized or required to reproduce every native onboarding state; a supported public OAuth/OSS flow may differ. It does mean we must not infer the complete DSH login contract from token serializers alone. Before implementing, distinguish the documented third-party OAuth route from the official Android first-party state machine and establish which one DSH is legitimately permitted to use.
+
+### Usage response schema evidence
+
+The same Run #23 artifact contains the generated `qoe1` serializer for the root usage response. Its fields are `rateLimit`, `codeReviewRateLimit`, `additionalRateLimits`, `credits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown`, and `showUnifiedUsageInSettings` (all optional in the descriptor). `soe1` is the corresponding DTO. `bpe1` nests two optional `zme1` values for rate-limit windows; the nested `zme1` descriptor itself was not included in this artifact, so exact window child keys remain open. The DSH transport currently returns raw usage JSON rather than normalizing it, which is safe at this foundation stage.
