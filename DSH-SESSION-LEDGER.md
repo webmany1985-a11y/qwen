@@ -6955,3 +6955,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #1658 `51009170396`, job `157480822465`: all 134 patches applied, Android Kotlin source compilation success, Android DPoP/device-key self-check success, new `chatgpt-consumer-device-key.test.mjs` included and Node 22 + Node 24 OAuth regression steps both SUCCESS.
 - Run #1657 failed only because its negative fixture `'A'.repeat(43)` is a valid canonical 32-byte Base64URL value. Corrected to `'A'.repeat(42) + 'B'`; Run #1658 passed. No implementation change needed for that test failure.
 - Run #1658 full subscription UI diagnostic remains in progress; this does not change the new helper test result. No APK packaging occurs under the `[siwc-tests]` marker.
+
+
+### 2026-12-22T08:31:11.151Z — Run #1658 completed SUCCESS (134 patches, DEVICE_KEY tests green)
+
+- Run #1658 `51009170396`, job `157480822465`: **SUCCESS**. All 134 ordered patches applied; Android Kotlin compile and Android DPoP/device-key self-check passed; Node 22 and Node 24 OAuth/SIWC regressions passed; subscription API, retained browser attempt, secret-prompt UI, provider diagnostics, Russian localization, same-session provider switching, capability contract and real DSH AuthBridge smoke passed.
+- New DEVICE_KEY builder's six Node subtests passed: exact response DTO; strict field allowlist; wrong type/noncanonical nonce; missing/expired metadata; non-P256/wrong signature width; malformed proof. The first failing run was only a bad negative fixture (A repeated 43 times is canonical); changed to A×42 + B, then Run #1658 passed.
+- Legacy subscription UI diagnostic still reports six old SIWC/official-OpenAI fixture failures (four old `登录 ChatGPT` expectations, two old channel counts); the diagnostic is continue-on-error. The smoke log still contains the legacy SIWC initialization message, not Consumer provider status.
+- `[siwc-tests]` intentionally skipped ARM64 runtime/APK build, APK hash, upload and release. No APK was built; no live ChatGPT account login or inference was performed.
+- Full details in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
