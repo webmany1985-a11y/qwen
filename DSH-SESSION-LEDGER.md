@@ -6948,3 +6948,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 ### 2026-12-22T08:25:13.643Z — Targeted key-scope export blocked before runner
 
 - Prepared evidence export for `dik0/bi8/wh8/g73/py2/kcp0/xwk0/uhc1/e150/fbd/nve1/k68/ix61` and serializer companions. Evidence Run #59 `51010130772` failed before execution: job `157484047170`, `runner_id=0`, zero steps and no log/artifact. Runs #56–#59 have repeated pre-runner failures. Pause retries until runner availability changes; this is not a decompilation failure.
+
+
+### 2026-12-22T08:28:56.515Z — DEVICE_KEY response builder tests pass on Node 22 and Node 24
+
+- Run #1658 `51009170396`, job `157480822465`: all 134 patches applied, Android Kotlin source compilation success, Android DPoP/device-key self-check success, new `chatgpt-consumer-device-key.test.mjs` included and Node 22 + Node 24 OAuth regression steps both SUCCESS.
+- Run #1657 failed only because its negative fixture `'A'.repeat(43)` is a valid canonical 32-byte Base64URL value. Corrected to `'A'.repeat(42) + 'B'`; Run #1658 passed. No implementation change needed for that test failure.
+- Run #1658 full subscription UI diagnostic remains in progress; this does not change the new helper test result. No APK packaging occurs under the `[siwc-tests]` marker.
