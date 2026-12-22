@@ -6964,3 +6964,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Legacy subscription UI diagnostic still reports six old SIWC/official-OpenAI fixture failures (four old `登录 ChatGPT` expectations, two old channel counts); the diagnostic is continue-on-error. The smoke log still contains the legacy SIWC initialization message, not Consumer provider status.
 - `[siwc-tests]` intentionally skipped ARM64 runtime/APK build, APK hash, upload and release. No APK was built; no live ChatGPT account login or inference was performed.
 - Full details in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22 — DEVICE_KEY inner-purpose guard
+
+- Rechecked Run #45 `eaz.a()` and `gaz.a()` source: inner challenge purpose is required/nonblank; the nonce is passed raw to `oy2.c` and the resulting proof is combined with the original inner `daz` envelope in `axk0`.
+- Patch `0134` now rejects blank inner purpose and tests it. New test hunk count corrected to 82.
+- Run #1659 was triggered before the hunk-count correction and is not validation of the corrected patch. Fresh tests-only validation still required. Official UUID key-handle vs DSH account-derived alias remains an unresolved lifecycle difference; no claim of equivalence.
