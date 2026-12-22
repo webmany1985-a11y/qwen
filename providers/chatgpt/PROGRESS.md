@@ -3485,3 +3485,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - `zsq0.b` builds PKCE request with code challenge S256, state, nonce, audience `https://api.openai.com/v1`, issuer, app version, locale, Android device ID and workspace/capability params. Default scopes include openid/email/profile/offline_access/model.request/model.read/organization.read/organization.write.
 - Native first-party request computes `app_hash` from package name + signing certificate and submits auth state to `api/first_party_authorize/next`. The official callback is package/signing-certificate bound.
 - DSH must not reuse official client ID/redirect or impersonate package/signature. Need separately supported third-party OAuth/OSS registration; DSH partner eligibility remains unconfirmed. Full details in session log.
+
+
+### 2026-12-22T08:49:32.066Z — OAuth token request DTO builders added (patch 0135)
+
+- Run #22 serializers confirm code-exchange fields `clientId/code/codeVerifier/redirectUri/authSessionLoggingId?/grantType=authorization_code`; refresh `clientId/refreshToken/grantType=refresh_token`; revoke `clientId/token`.
+- Patch 0135 adds pure builders and fail-closed Node tests; explicitly supplies standard grantType defaults and accepts only a DSH-owned redirect URI/client ID at callsite. No official app identity is copied.
+- Workflow now includes `chatgpt-consumer-token-request.test.mjs` on Node 22 and 24. Run #1664 `51014341781` is validating 135 patches; test result pending.
