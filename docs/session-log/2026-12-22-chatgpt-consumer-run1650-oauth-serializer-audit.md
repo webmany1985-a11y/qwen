@@ -118,3 +118,14 @@ A further code-to-source comparison found a material integration gap:
 - Therefore the current code is only an adapter/transport foundation and cannot yet be described as implementing the official authenticated request path. Do not patch in guessed DPoP behavior: first trace the public app's request builder/interceptor and determine which endpoints require a proof, the exact htm/htu/iat/jti/ath inputs, nonce/challenge handling, and refresh-vs-resource token behavior. Then wire the native signer and add mock tests before any live request.
 
 This is a newly identified implementation blocker and supersedes any broad implication that DPoP primitives alone complete authenticated transport.
+
+
+## Correction — all three generated request serializers were already recovered in verified Run #22 (2026-12-22T07:53:15.801Z)
+
+The earlier note that exact request JSON keys remained unknown is superseded. I downloaded and inspected existing evidence artifact `telefon-kanal` artifact `17042277095` (Run #22). Its ZIP SHA-256 is `d6a7f848722fe3910d6c6fcdba0d7336b6066990e29d19ea2fe2ba0c5ab6ff2a`; `base-verification.txt` records expected and actual public APK base SHA-256 both `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`; callgraph exit is 0. Targeted source file hashes match `targeted-source-index.txt` exactly:
+
+- `qn8.java`: `57a307ad10a84b1054eabe1e6a1f28b2b3ad7fb8843f8db5348f5e19a5d14e66`; descriptor is the serializer for `sn8`; fields `clientId` (required), `code` (required), `codeVerifier` (required), `redirectUri` (required), `authSessionLoggingId` (optional), `grantType` (optional; DTO default `authorization_code`). Serializer emits default `grantType` when encoder requests default encoding, otherwise omits it; emits `authSessionLoggingId` when non-null or defaults are enabled.
+- `xvz0.java`: `a415ca4f37a03d99662b457e49e43d31b62dc6e8e0432cc46063a3a2378b6d62`; serializer for `zvz0`; fields `clientId` (required), `refreshToken` (required), `grantType` (optional; DTO default `refresh_token`). Default emission follows the same encoder setting.
+- `yhc1.java`: `4f362cea6f5336a985b3f4d985db3aa672ff308a02c808683d6fb85ad2332f95`; serializer for `aic1`; fields `clientId` and `token`, both required.
+
+The matching DTO constructors/defaults were independently inspected in Run #14 artifact `17038290516`: `sn8(String clientId, String code, String codeVerifier, String redirectUri, String authSessionLoggingId)`, `zvz0(String clientId, String refreshToken)`, and `aic1(String clientId, String token)`. This closes the serializer-key question; Run #56's extra serializer export is redundant for these three classes and need not be retried. The DSH production auth coordinator and DPoP request integration remain separate unfinished work.
