@@ -3420,3 +3420,8 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 
 - Run #58 (`51009861813`, commit `df27ac87aa7e2860712f46f9b76ba0fd1bab9c1c`), job `157483128376`, failed in 7 seconds with `runner_id=0`, zero steps and no log blob. This is pre-checkout runner provisioning failure, not a source/JADX error. Pause repeated evidence reruns until runner availability changes.
 - Run #46 callgraph narrows `gaz.a(eaz, oy2, oms)` callers to `faz.invokeSuspend` and `xod0.invokeSuspend`; dependencies include `eaz.a()` and `oy2.c(String, Continuation)`. Exact signing preimage and payload assembly remain unverified. Keep bridge implementation unchanged until these sources are available.
+
+
+### 2026-12-22T08:25:13.643Z — Targeted key-scope export blocked before runner
+
+- Prepared evidence export for `dik0/bi8/wh8/g73/py2/kcp0/xwk0/uhc1/e150/fbd/nve1/k68/ix61` and serializer companions. Evidence Run #59 `51010130772` failed before execution: job `157484047170`, `runner_id=0`, zero steps and no log/artifact. Runs #56–#59 have repeated pre-runner failures. Pause retries until runner availability changes; this is not a decompilation failure.
