@@ -323,3 +323,10 @@ Corrected a prior stale uncertainty about key scope. Full public-perdex artifact
 ### Patch 0136 — official UI fixture live-connection authority
 
 The six full subscription UI diagnostic failures were investigated against the pinned source. `officialChatGptStatusProvider` intentionally returns null unless `readListLiveConnectionProvider` proves a live host connection. The test helper `providerOverrides` only overrode `activeConnectionProvider`; the fake DSH mux was not a live read-list source. This caused the official OpenAI row/dialog tests to resolve a different row or no official status. Patch 0136 updates the fixture to inject the same fake HostConnection into both providers. This is test-only and does not loosen runtime checks. Workflow patch count is now 136. Run #1667 (`51018094693`) is pending; only its actual test output can confirm the repair.
+
+
+### 2026-12-22 — DPoP token transport details recovered from full source
+
+- `p68.f` sends token DTOs to `POST https://auth.openai.com/oauth/token`. Its request builder `k68` adds `oai-uit: True` on token requests; adds `DPoP` when a proof is supplied; and adds `ChatGPT-Account-ID` only when the account ID is available. These headers are separate from the JSON body DTOs in patch 0135.
+- `p68.d/i` implements a refresh-only bounded DPoP clock correction: only the refresh DTO (`zvz0`) is eligible; HTTP statuses are constrained to 400/401/403; it reads the response `Date` and retries once when server time is >30 seconds ahead or local time is >300 seconds ahead, and only for the recognized DPoP/refresh error set (with the explicit HTTP 400 `invalid_grant` branch). It updates the DPoP clock offset and retries the refresh request once. A bare `invalid_grant` without the Date skew condition is not sufficient evidence to retry.
+- DSH currently has the P-256 signer/proof primitives and pure token body builders, but not the production token request coordinator/header assembly or this refresh-specific Date-offset retry. Keep it separate from ordinary resource request DPoP assumptions; the source establishes this behavior for the OAuth token request path.
