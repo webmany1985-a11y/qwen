@@ -2707,3 +2707,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Current DSH bridge operation 8 only accepts a bare challenge string and returns JWK/signature. It does not preserve the full challenge envelope or construct the exact three-field `axk0` object. The exact signing preimage and handler/callsite remain to be verified; no speculative implementation.
 - Started targeted static-only Run #57 to decompile `xwk0`, `axk0`, `daz`, `g150`, `e150`. Run ID `51009679740`, job `157482516385`, currently queued. It uses the same hash-verified public APK base; no live auth/network request.
 - Full artifact and code comparison: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### Latest narrow DEVICE_KEY correction
+
+- The public `eaz.a()` source requires a nonblank inner challenge purpose. Patch `0134` and its regression test now enforce this, and the added test hunk count has been corrected.
+- Run #1659 was launched from the initial patch commit before that hunk correction; it must not be used as evidence for the final patch. Await a fresh tests-only validation from the corrected branch head.
+- Keep the official generated UUID key-handle vs DSH account-scoped key alias lifecycle question open. Do not change key storage until the official manager/cache caller chain is recovered.
