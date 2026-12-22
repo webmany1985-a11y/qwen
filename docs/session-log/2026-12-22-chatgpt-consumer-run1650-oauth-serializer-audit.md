@@ -214,3 +214,10 @@ Run #57 (`51009679740`, job `157482516385`) failed in seven seconds before any s
 The existing Run #46 callgraph nevertheless provides a useful new pointer: `gaz.a(eaz, oy2, oms)` is a concrete caller of the `axk0(g150, daz, String)` constructor. The graph shows callers `N166597` and `N3488` invoking `gaz.a`; the method reaches the `axk0` constructor, while `jan1.r(ECPublicKey)` returns a `g150` JWK. This identifies `gaz` as a high-value target for exact request construction and `jan1` for JWK derivation. It does not by itself prove the signed byte preimage or exact HTTP body placement.
 
 A second targeted run #58 was queued with additional targets `gaz`, `eaz`, `oy2`, and `jan1`, along with the prior DTO classes. Run ID `51009861813`, commit `df27ac87aa7e2860712f46f9b76ba0fd1bab9c1c`. Await this result before implementing the lookup-key handler.
+
+
+### Run #58 result — evidence runner still unavailable (2026-12-22T08:23:54.332Z)
+
+Run #58 (`51009861813`, commit `df27ac87aa7e2860712f46f9b76ba0fd1bab9c1c`) completed failure in seven seconds. Job `157483128376` has `runner_id=0`, `steps=[]`, and no log blob. This is again a GitHub runner allocation/service failure before checkout/JADX. No new source was produced. Pause additional evidence workflow commits/reruns until the runner service recovers; repeated runs with the same runner-allocation signature are not useful.
+
+The callgraph from Run #46 names the two direct coroutine callers of `gaz.a(eaz, oy2, oms)`: `faz.invokeSuspend` and `xod0.invokeSuspend`. It also shows `eaz.a()` and `oy2.c(String, Continuation)` as dependencies. This narrows the source reconstruction target but does not establish exact request/signature semantics. Keep the current DSH bridge unchanged until these classes can be inspected.
