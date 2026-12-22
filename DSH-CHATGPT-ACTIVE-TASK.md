@@ -2766,3 +2766,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Patch 0125's native Consumer socket is intentionally mounted only when `chatgpt-consumer/provider.mjs` exists. Patch 0131's `adapter-core.mjs` already provides the LlmAdapter behavior but explicitly expects a host-specific registration module to inject `LlmAdapter`, `LlmError`, account selection and the native store. The missing integration point is therefore a distinct Consumer auth/registration path, not another Codex route.
 - A valid implementation needs a separately authorized DSH OAuth client and redirect URI, a confirmed authorization URL/parameter contract, token response serializer field names/semantics, and an account selection/sign-out lifecycle. Official Android package-bound client identity and callbacks must not be copied. Without those inputs, wiring a guessed OAuth flow would be unsafe and likely fail at `invalid_grant`.
 - Current source evidence is sufficient to specify the host registration seam, but not to implement or claim live Consumer login. Keep provider disabled/absent until the OAuth client registration and response contract are grounded.
+
+
+### 2026-12-22 — DSH host lifecycle independently verified
+
+- Pinned source checkout reviewed: `ccch1mneyyy/dsh-Go@77e63ba86aace810860b0326ae175c14d09f6029`.
+- `app/assets/engine/auth/index.mjs` injects `credentials` and `authorization`, then registers SIWC only under `ctx.inject(['llm'], owner => ...)`; owner disposal withdraws the registration. The adapter registers through `llm.registerAdapter([PROVIDER], adapter)`. Host module resolution uses the running DSH install, not arbitrary package imports.
+- `AuthBridge.PROVIDERS` currently contains only `openai-codex` and `anthropic`. Codex routes through `ctx.authorization.begin` and `llm-pi-ai` grant storage. Do not add Consumer there: it would select the wrong auth flow and credential namespace.
+- SIWC native storage uses a distinct authenticated socket protocol and a `load/save/clear` interface; this does not prove Consumer store API compatibility. SIWC's dynamic OAuth client, loopback callback and token lifecycle are documented SIWC mechanics, not permission to replay first-party Consumer endpoints.
+- No code or live request changed. Next: recover exact Consumer patch/transform source and native store API; implement mock-only registration/session coordination only after those interfaces are grounded. OAuth client registration and callback authorization remain a hard gate.
