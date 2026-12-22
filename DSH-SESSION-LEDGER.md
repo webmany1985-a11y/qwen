@@ -6987,3 +6987,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - `wh8` reads `yt91.r`; if absent, generates UUIDv4, persists it with `vh8`, and loads `oy2` via `py2`. `bi8` reads the same `yt91.r` and warms that same key for DPoP.
 - `p68.f` uses the same `oy2` for the code exchange to `https://auth.openai.com/oauth/token`; `p68.g` uses it for refresh; `p68.b` for token exchange. DPoP-aware request builder attaches `DPoP` plus `ChatGPT-Account-ID`. `gaz.a` uses same `oy2` for DEVICE_KEY.
 - The key is stable per account credential; UUID is the local handle. DSH's stable account-scoped alias is cryptographically/key-sharing aligned; no separate device-key store needed. Only credential replacement/rotation semantics remain.
+
+
+### 2026-12-22 — Run #1661 patch-format failure and correction
+
+- Run #1661 (`51012380948`) failed before compile/tests: patch 0134's test-file hunk declared 82 lines but contained 81 (corrupt patch at line 155).
+- Corrected the hunk count to 81; independently recounted implementation/test hunks as 61/61 and 81/81.
+- Run #1662 (`51012682295`) is the fresh tests-only run on corrected commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9`; pending result.
