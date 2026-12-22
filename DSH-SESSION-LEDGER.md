@@ -7039,3 +7039,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #1667 `51018094693` failed at patch 0136 application because the first version targeted `app/test/providers/support.dart`; its expected helper context did not match the transformed checkout. No compilation or tests ran.
 - Reworked patch 0136 to target `app/test/providers/subscriptions_test.dart` directly: added the explicit `readListLiveConnectionProvider` override helper and applied it to all five official OpenAI fixture setups (the reconnect test loop covers three dialog variants). The shared support helper remains unchanged.
 - Run #1668 `51018910181` successfully applied all 136 patches, validated resources, resolved Flutter dependencies and reached Android Kotlin compilation. It has not yet reached the Node/UI test steps; six UI cases remain unconfirmed until the full subscription UI diagnostic completes.
+
+
+### 2026-12-22 — Run #1668 interim checkpoint
+
+- Run #1668 `51018910181`, job `157513613736`, commit under test includes patch 0136. All 136 patches applied in order; ARB/XML validation, Flutter dependency resolution and localization generation passed; Android Kotlin source compilation completed SUCCESS.
+- DPoP keystore/proof-builder self-check is currently running. Node OAuth/SIWC and full subscription UI diagnostics have not yet executed in this checkpoint. The patch-0136 fixture repair therefore remains unconfirmed until the UI diagnostic step finishes.
+- This is still a tests-only `[siwc-tests]` run: no APK build/package/release step is expected.
