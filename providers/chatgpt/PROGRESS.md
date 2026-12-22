@@ -3501,3 +3501,20 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - DSH subscription API contract passed. The dedicated retry-after-Host-failure UI regression passed. ChatGPT secret-prompt UI tests passed. Unified provider diagnostics, Russian localization, same-session provider switching and DSH client provider-capability tests passed. The real DSH runtime auth-bridge smoke passed.
 - The full subscription UI diagnostic is explicitly non-blocking/continue-on-error and reported 36 passed / 6 failed. All six failures are stale legacy official-OpenAI UI fixtures: OpenAI under DeepSeek/shared sheet; three old official-registration dialog variants; old catalog count; old disabled-plan/revocation count. They assert the superseded official OpenAI route/UI and do not indicate failures in the targeted DEVICE_KEY/OAuth tests. The dedicated current retry and secret-prompt tests passed separately.
 - Build/runtime packaging and release steps were skipped by the `[siwc-tests]` marker: no APK was built, hashed, uploaded or published. This run validates source/tests only, not a release artifact.
+
+
+### 2026-12-22 — Run #1664: token request DTO contract passed
+
+- Run #1664 `51014341781`, commit `92a1ee0623177f6106e369be81315ef4b3ef027a`: SUCCESS with 135 patches applied. Kotlin source compile and DPoP keystore self-check passed. Node 22 and Node 24 OAuth/SIWC regression suites passed; token-request builder tests executed on both versions. Combined Node output: 134 tests, 133 passed, 0 failed, 1 skipped. Exact authorization-code, refresh-token and revoke DTO tests are green.
+- Patch 0135 is DTO-only: it does not yet execute token exchange or refresh. Production Consumer auth/session coordinator, DPoP-bound token request invocation, callback acceptance and live account validation remain unimplemented.
+
+### 2026-12-22 — UI diagnostic root-cause investigation and fixture repair
+
+- The six legacy official-OpenAI UI failures were traced to the test harness: `officialChatGptStatusProvider` deliberately gates on `readListLiveConnectionProvider`, but `providerOverrides` only injected `activeConnectionProvider`. The fake DSH mux was not a live read-list authority, so official account rows were absent and tests tapped a custom profile row instead.
+- Added patch 0136 to construct one fake `HostConnection` and inject it consistently into both active and read-list live connection providers. This changes test setup only, not product authorization or runtime behavior.
+- Updated the workflow's ordered patch count to 136. Run #1667 `51018094693` is validating the fixture repair; do not call the six UI tests fixed until its result is confirmed.
+
+### Key-scope correction (supersedes earlier uncertainty)
+
+- The full public-perdex source artifact #50 confirms `wh8` loads the persisted per-account credential's `yt91.r` key handle, creates UUIDv4 only when absent, persists it via `vh8`, and warms the same `oy2` signer through `py2`. `bi8` and `p68` use that same signer for DPoP; `gaz` uses it for DEVICE_KEY. UUID is a local keystore alias, not a per-login ephemeral key.
+- DSH's stable account-scoped key design is aligned at the cryptographic scope level; do not split DPoP and DEVICE_KEY stores. Remaining key question is replacement/rotation when account credential identity changes, not whether the UUID alias is per-login.
