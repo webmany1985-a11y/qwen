@@ -744,6 +744,7 @@ jobs:
           tool/engine_auth/chatgpt-consumer-store.test.mjs
           tool/engine_auth/chatgpt-consumer-transport.test.mjs
           tool/engine_auth/chatgpt-consumer-adapter-core.test.mjs
+          tool/engine_auth/chatgpt-consumer-device-key.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Set up Node 24.22.1 for Android runtime parity
@@ -761,6 +762,7 @@ jobs:
           tool/engine_auth/chatgpt-consumer-store.test.mjs
           tool/engine_auth/chatgpt-consumer-transport.test.mjs
           tool/engine_auth/chatgpt-consumer-adapter-core.test.mjs
+          tool/engine_auth/chatgpt-consumer-device-key.test.mjs
           tool/engine_auth/usage.test.mjs
 
       - name: Run DSH subscription API contract tests
