@@ -242,3 +242,12 @@ Run #1658 (`51009170396`), job `157480822465`, completed **SUCCESS** on the fina
 The full legacy subscription UI diagnostic again emitted six old `official OpenAI`/SIWC fixture failures: four expected the retired `登录 ChatGPT` dialog and two expected old channel-count strings. The step is diagnostic/continue-on-error and concluded success; it is not a clean UI suite. The real runtime smoke also logged the legacy `[dsh-app auth] OpenAI channel initialization failed` line from the SIWC registration catch; it remains unrelated to Consumer registration and its underlying exception is not exposed.
 
 Because the trigger contains `[siwc-tests]`, all runtime/APK packaging, APK SHA-256 verification, upload and release steps were **skipped**. Run #1658 is a successful 134-patch regression validation, not an APK build or Consumer end-to-end login/inference proof.
+
+
+### Follow-up source check — inner purpose validation (2026-12-22)
+
+Re-opened the retained Run #45 source for `eaz` and `gaz`. `eaz.a()` returns the challenge nonce only when the outer type is `DEVICE_KEY`, the inner `daz.challengeId` and `daz.signature` are non-empty, `issuedAt < expiresAt`, and the nonce matches the 43-character base64url pattern. `gaz.a()` then calls `oy2.c(nonce)` and constructs `axk0(fxk0.publicJwk, originalDaz, fxk0.deviceSignature)`. This confirms the inner challenge purpose is part of the signed challenge envelope and must not be blank; the outer envelope purpose is not used by this handler after deserialization.
+
+Updated patch `0134-chatgpt-consumer-device-key-response-contract.patch` so `buildDeviceKeyChallengeResponse` rejects an empty/whitespace inner purpose, and added a negative test. Corrected the new test-file hunk count from 78 to 82 after adding the assertion. No Android key alias or lifecycle change was made: DSH's account-derived alias still differs from the official callgraph's generated UUID handle, and source for the official key-manager caller/cache lifecycle remains unavailable.
+
+Run #1659 (`51012062042`) was triggered by the first patch commit before the final hunk-count correction. Its result cannot validate the corrected patch. A new tests-only run is required against the corrected commit; no APK packaging is intended.
