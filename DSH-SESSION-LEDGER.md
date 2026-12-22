@@ -7060,3 +7060,12 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #1668 step 27 `Run full subscription UI suite` completed with SUCCESS after applying patch 0136. This is the first green full subscription UI suite after the six legacy official-OpenAI fixture failures observed in Run #1662. The previously missing `readListLiveConnectionProvider` fixture override is therefore confirmed as the root cause and the test-only repair is validated.
 - The dedicated retained-browser retry regression (step 28), ChatGPT secret-prompt UI regression (step 29), and unified provider diagnostics regression (step 30) also completed SUCCESS.
 - Russian localization (step 32) is currently running; same-session model switching and provider capability contract steps remain pending. Final workflow conclusion is not yet available.
+
+
+### 2026-12-22 — Run #1668 final result: SUCCESS
+
+- Run #1668 `51018910181`, job `157513613736`, final conclusion SUCCESS. All 136 ordered patches applied successfully.
+- Passed: Android Kotlin source compilation; DPoP keystore self-check and proof-builder unit tests; OpenAI route-scope guard; OAuth/SIWC regression suites on Node 22 and Node 24.22.1; DSH subscription API contract; full subscription UI suite; retained browser retry after Host failure; ChatGPT secret-prompt UI; unified provider diagnostics; Russian localization; same-session cross-provider model switching; DSH client provider capability contract.
+- Patch 0136's test-only injection of `readListLiveConnectionProvider` fixed the full subscription UI suite. The six legacy official-OpenAI UI fixture failures seen in Run #1662 are no longer present in the suite result. No production authorization gate was weakened.
+- Skipped by the `[siwc-tests]` tests-only marker: Android runtime packaging, APK build/hash/verification, packaged checks and all APK upload/release steps. No APK was created.
+- Remaining production blockers are unchanged: no DSH-owned Consumer auth/session coordinator wired to the verified token DTO and shared DPoP/DEVICE_KEY signer; no confirmed authorized DSH OAuth client registration/callback; no live ChatGPT account login or inference. Do not equate this successful CI with a working provider.
