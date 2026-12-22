@@ -248,7 +248,7 @@ Because the trigger contains `[siwc-tests]`, all runtime/APK packaging, APK SHA-
 
 Re-opened the retained Run #45 source for `eaz` and `gaz`. `eaz.a()` returns the challenge nonce only when the outer type is `DEVICE_KEY`, the inner `daz.challengeId` and `daz.signature` are non-empty, `issuedAt < expiresAt`, and the nonce matches the 43-character base64url pattern. `gaz.a()` then calls `oy2.c(nonce)` and constructs `axk0(fxk0.publicJwk, originalDaz, fxk0.deviceSignature)`. This confirms the inner challenge purpose is part of the signed challenge envelope and must not be blank; the outer envelope purpose is not used by this handler after deserialization.
 
-Updated patch `0134-chatgpt-consumer-device-key-response-contract.patch` so `buildDeviceKeyChallengeResponse` rejects an empty/whitespace inner purpose, and added a negative test. Corrected the new test-file hunk count from 78 to 82 after adding the assertion. No Android key alias or lifecycle change was made: DSH's account-derived alias still differs from the official callgraph's generated UUID handle, and source for the official key-manager caller/cache lifecycle remains unavailable.
+Updated patch `0134-chatgpt-consumer-device-key-response-contract.patch` so `buildDeviceKeyChallengeResponse` rejects an empty/whitespace inner purpose, and added a negative test. Corrected the new test-file hunk count after the assertion was added; a subsequent CI check exposed the count as 82 vs 81, and it is now corrected to 81. No Android key alias or lifecycle change was made: DSH's account-derived alias still differs from the official callgraph's generated UUID handle, and source for the official key-manager caller/cache lifecycle remains unavailable.
 
 Run #1659 (`51012062042`) was triggered by the first patch commit before the final hunk-count correction. Its result cannot validate the corrected patch. A new tests-only run is required against the corrected commit; no APK packaging is intended.
 
@@ -274,3 +274,10 @@ The full `chatgpt-public-perdex-source.zip` (`17038290516`, SHA-256 `ecac14bcbab
 - `gaz.a` uses that `oy2` signer for the DEVICE_KEY challenge. Therefore the same persisted account signing key is used for DEVICE_KEY and DPoP. The key handle is a random UUID stored in the credential record; DSH's deterministic per-account alias is an internal naming difference, not a separate-key requirement.
 
 This supersedes the earlier uncertainty: no separate DEVICE_KEY keystore is needed. DSH patch 0126's shared account-scoped key design is aligned at the cryptographic/key-sharing level. Remaining parity item is only rotation/replacement when a stored credential is replaced or cleared.
+
+
+### Patch-format correction and clean rerun (2026-12-22)
+
+Run #1661 (`51012380948`) failed at the ordered patch-application step before compilation or tests. The log identified a corrupt patch at line 155. Recounting the two new-file hunks showed the implementation hunk was 61 added lines and the test hunk was 81; the test header had incorrectly declared 82. Corrected the test hunk header to 81 and programmatically verified both declared and actual added-line counts (61/61 and 81/81). No source logic was changed in this correction.
+
+Run #1662 (`51012682295`) was started against corrected commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9` with the tests-only marker. Its result is pending. Do not treat Run #1659 or #1661 as validation of the corrected patch.
