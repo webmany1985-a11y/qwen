@@ -3477,3 +3477,11 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #1661 (`51012380948`) checked out the new patch but failed at patch application with `corrupt patch ... line 155`: the second new-file hunk declared 82 added lines while containing 81. This was a patch-format issue, not a Kotlin/Node test failure.
 - Recounted both new-file hunks programmatically: implementation 61/61, test 81/81. Corrected the test hunk header to 81 and verified both counts match exactly.
 - Run #1662 (`51012682295`) is the fresh tests-only validation against corrected commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9`; result pending.
+
+
+### 2026-12-22T08:41:47.000Z — Official Android OAuth callback/package binding confirmed
+
+- `z68` constructs redirect URI pattern `{packageName}://auth.openai.com/android/{packageName}/callback`; official client ID/redirect are read from `ib8` app config.
+- `zsq0.b` builds PKCE request with code challenge S256, state, nonce, audience `https://api.openai.com/v1`, issuer, app version, locale, Android device ID and workspace/capability params. Default scopes include openid/email/profile/offline_access/model.request/model.read/organization.read/organization.write.
+- Native first-party request computes `app_hash` from package name + signing certificate and submits auth state to `api/first_party_authorize/next`. The official callback is package/signing-certificate bound.
+- DSH must not reuse official client ID/redirect or impersonate package/signature. Need separately supported third-party OAuth/OSS registration; DSH partner eligibility remains unconfirmed. Full details in session log.
