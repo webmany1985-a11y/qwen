@@ -262,3 +262,15 @@ The full public-perdex source artifact (`17038290516`, SHA-256 `ecac14bcbab88909
 - `p68.d/f` accepts the same `oy2` signer and creates DPoP proofs for `https://auth.openai.com/oauth/token`; `k68` attaches the resulting `DPoP` header and the separate `ChatGPT-Account-ID` header. `gaz.a` uses that `oy2` signer for the DEVICE_KEY challenge.
 
 Therefore the official key is stable per persisted auth credential/account, with a random UUID as its local keystore handle, and the same P-256 keypair is used for DEVICE_KEY and DPoP. The previous wording that key scope might be per-login is superseded. DSH patch 0126 already uses one stable account-scoped AndroidKeyStore key for both operations, so its key-sharing scope is conceptually aligned. The local alias string differs (DSH derives a stable alias from account ID instead of persisting an opaque UUID); that alias is not sent on the wire. Remaining parity check is key rotation/credential replacement semantics, not a reason to split DPoP and DEVICE_KEY into separate stores.
+
+
+### Final key-lifecycle confirmation from public-perdex source (2026-12-22T08:38:13.590Z)
+
+The full `chatgpt-public-perdex-source.zip` (`17038290516`, SHA-256 `ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06`) contains the caller code that closes the question left open above:
+
+- `wh8` reads `yt91.r` from the account credential. If absent, it generates a UUID v4, persists it via `vh8`, then resolves the signer through `ci8.e.b(keyHandle)`.
+- `bi8` reads the same `yt91.r` and warms the key through `py2.b(keyHandle)` for the DPoP path.
+- `p68.d/f` accepts the same `oy2` signer; `p68.f` sends the authorization-code request to `https://auth.openai.com/oauth/token` through the DPoP-aware request builder. `p68.g` sends refresh-token DTOs through the same builder, and `p68.b` also passes the same signer for token exchange. The request builder attaches a `DPoP` header and separate `ChatGPT-Account-ID` header.
+- `gaz.a` uses that `oy2` signer for the DEVICE_KEY challenge. Therefore the same persisted account signing key is used for DEVICE_KEY and DPoP. The key handle is a random UUID stored in the credential record; DSH's deterministic per-account alias is an internal naming difference, not a separate-key requirement.
+
+This supersedes the earlier uncertainty: no separate DEVICE_KEY keystore is needed. DSH patch 0126's shared account-scoped key design is aligned at the cryptographic/key-sharing level. Remaining parity item is only rotation/replacement when a stored credential is replaced or cleared.
