@@ -179,3 +179,10 @@ Exact protocol path:
 ### Remaining key-scope question
 
 Official `oy2` obtains its `KeyPair` through the `py2` manager using a string identifier. The official DPoP signer `nve1` also depends on `py2`/the shared `jy2` signing service. The actual identifier passed to `py2.b(String)` is not yet resolved; its observed callers include `dik0.a`, `bi8` and `wh8`, whose source was not included in the targeted artifacts. DSH currently scopes the signing key by account ID. Do not claim exact official key-lifecycle equivalence until the key identifier and lifecycle are traced; the cryptographic primitive and response DTO shape are now source-confirmed.
+
+
+### Key identifier callsite narrowed — likely not account ID (2026-12-22T08:17:49.921Z)
+
+The callgraph edge for `dik0.a() -> py2.b(String)` resolves the string source to `ix61.g()`. The exported `ix61.g()` implementation generates a random UUID v4. `py2.b(uuid)` then looks up a KeyPair in `g73.f(uuid)`, or creates/persists one with `g73.d(uuid)`, and wraps it in `oy2(uuid, keyPair, jy2)`. This is evidence that the DEVICE_KEY key identifier is a generated UUID, not directly the account ID. It likely represents a login/device-signing key handle, but the `dik0` cache/lifecycle and exact caller timing still need source.
+
+The DPoP signer `nve1` also depends on `py2`, so the official DEVICE_KEY and DPoP paths share the key manager/service; whether they share the same UUID/keypair in a given auth flow is not yet proven. DSH patch 0126 currently signs DEVICE_KEY challenges with the account-scoped DPoP key alias. Treat this as a potential key-scope mismatch: the DTO builder in 0134 is correct, but do not claim the current native key alias lifecycle matches the official app until `dik0`, `bi8`, `wh8`, `g73` and the `nve1` request caller chain are inspected. The next targeted export should prioritize those classes and not alter the current store until the lifecycle is clear.
