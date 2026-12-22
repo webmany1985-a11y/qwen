@@ -60,6 +60,7 @@ index 0000000..0000000
 +}
 diff --git a/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs b/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs
 new file mode 100644
+index 0000000..0000000
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs
 @@ -0,0 +1,74 @@
