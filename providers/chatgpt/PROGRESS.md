@@ -3382,3 +3382,13 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - This does not establish that DSH may or must reproduce every native step; first distinguish supported third-party OAuth/OSS flow from official Android protocol. Do not build an unauthorized package impersonation or assume token serializers define the entire flow.
 - Root usage serializer `qoe1` fields: `rateLimit`, `codeReviewRateLimit`, `additionalRateLimits`, `credits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown`, `showUnifiedUsageInSettings`; nested rateLimit windows are `bpe1` containing two `zme1` values, but exact `zme1` children remain unverified. Transport returns raw usage JSON for now.
 - Detailed source references and limits recorded in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T08:14:32.582Z — DEVICE_KEY challenge body mapped; DSH response builder added
+
+- Verified public APK artifacts #40 `17447931537`, #45 `17451214115`, #46 `17459204689`; all have base APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`.
+- Official envelope: `eaz` = `type/purpose/data`; accepts `type=DEVICE_KEY`, non-empty challengeId/server signature, issuedAt < expiresAt, 43-char Base64URL nonce. Inner `daz` fields are challengeId/challenge/purpose/issuedAt/expiresAt/signature.
+- `gaz.a` calls `oy2.c`; `oy2.c` canonical-decodes exactly 32 nonce bytes, creates P-256 public JWK and signs raw bytes. `iy2 -> jan1.n` uses SHA256withECDSA and DER-to-JOSE raw R||S; signature is unpadded Base64URL. `axk0`/serializer `ywk0` confirms response fields `publicKey`, inner `challenge`, `deviceSignature`. `g150` defaults JWK kty=EC, crv=P-256 and holds x/y.
+- DSH patch 0126 already matches the primitive; new patch 0134 adds an envelope-aware JS builder and fail-closed Node tests. Workflow includes the new test on Node 22/24. Runs #1655 and #1657 applied all 134 patches; #1657 final test execution still pending at this checkpoint.
+- Official key scope remains open: `oy2` obtains KeyPair via `py2` string key; DPoP signer `nve1` also uses `py2`. Callers `dik0/bi8/wh8` need tracing before asserting DSH per-account key scope is identical.
+- Details and class/archive hashes: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
