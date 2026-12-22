@@ -101,3 +101,8 @@ Re-read patches `0125` and `0128` plus `store.mjs`. Patch `0125` initially used 
 ### Serializer workflow retry
 
 Evidence repository `webmany1985-a11y/telefon-kanal`, targeted serializer run `50969220447`, was retried a third time. Attempt 3 is now **queued** (new job `157463260998`, runner not yet allocated at the time of this note). Attempts 1 and 2 failed before any step/runner; no serializer result has yet been produced.
+
+
+### Serializer workflow attempt 3 result (2026-12-22T07:49:43.999Z)
+
+Run `50969220447`, attempt 3, completed failure in seven seconds. New job `157463260998` has `runner_id=0`, no executed steps and no log blob (the log endpoint returns BlobNotFound). Check-run output is empty. This confirms a GitHub Actions runner allocation/service failure before the workflow script starts; it is not a class-export, JADX, Kotlin or serializer test failure. Do not retry repeatedly without a change in runner availability. Exact request serializer JSON names remain unconfirmed.
