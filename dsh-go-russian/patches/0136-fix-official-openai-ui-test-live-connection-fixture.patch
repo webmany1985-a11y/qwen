@@ -1,61 +1,41 @@
-diff --git a/app/test/providers/support.dart b/app/test/providers/support.dart
---- a/app/test/providers/support.dart
-+++ b/app/test/providers/support.dart
-@@ -6,6 +6,7 @@
- import 'package:dsh_app/state/account_state.dart';
- import 'package:dsh_app/state/connection_state.dart';
- import 'package:dsh_app/state/provider_keys.dart';
- import 'package:dsh_app/state/providers_state.dart';
+diff --git a/app/test/providers/subscriptions_test.dart b/app/test/providers/subscriptions_test.dart
+--- a/app/test/providers/subscriptions_test.dart
++++ b/app/test/providers/subscriptions_test.dart
+@@ -15,5 +15,6 @@
+ import 'package:dsh_app/ui/providers/subscription_sheet.dart';
+ import 'package:dsh_client/dsh_client.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
 +import 'package:dsh_app/state/read_list_identity.dart' show readListLiveConnectionProvider;
- import 'package:dsh_app/state/settings_state.dart';
- import 'package:dsh_app/state/subscriptions_state.dart';
-@@ -387,28 +388,28 @@
- /// Everything a provider page needs, with [backend] as the active engine.
- List<Override> providerOverrides(
-   FakeProviderBackend? backend, {
-   FakeSubscriptionBackend? subscriptions,
-   MemoryProviderKeyVault? vault,
-   AppSettings settings = const AppSettings(loaded: true, apiKey: 'sk-0123456789abcdef7a3f'),
-   AccountState account = const AccountState(phase: AccountPhase.signedOut, connected: true),
--}) => [
--  providerBackendProvider.overrideWithValue(backend),
--  subscriptionBackendProvider.overrideWithValue(
--    backend == null ? null : (subscriptions ?? FakeSubscriptionBackend(available: false)),
--  ),
--  providerKeyVaultProvider.overrideWithValue(vault ?? MemoryProviderKeyVault()),
--  settingsProvider.overrideWith(() => FakeSettings(settings)),
--  accountProvider.overrideWith(() => FixedAccount(account)),
--  localRuntimeProvider.overrideWith(() => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus))),
--  activeConnectionProvider.overrideWithValue(
--    AsyncData(
--      backend == null
--          ? null
--          : HostConnection(
--              client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))),
--              label: backend.hostLabel,
--              isLocal: backend.isLocal,
--            ),
--    ),
--  ),
--];
-+}) {
-+  final connection = backend == null
-+      ? null
-+      : HostConnection(
-+          client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))),
-+          label: backend.hostLabel,
-+          isLocal: backend.isLocal,
-+        );
-+  return [
-+    providerBackendProvider.overrideWithValue(backend),
-+    subscriptionBackendProvider.overrideWithValue(
-+      backend == null ? null : (subscriptions ?? FakeSubscriptionBackend(available: false)),
-+    ),
-+    providerKeyVaultProvider.overrideWithValue(vault ?? MemoryProviderKeyVault()),
-+    settingsProvider.overrideWith(() => FakeSettings(settings)),
-+    accountProvider.overrideWith(() => FixedAccount(account)),
-+    localRuntimeProvider.overrideWith(() => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus))),
-+    activeConnectionProvider.overrideWithValue(AsyncData(connection)),
-+    readListLiveConnectionProvider.overrideWithValue(connection),
-+  ];
-+}
+ import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
+@@ -120,5 +120,13 @@
+   await settle(tester);
+   return browser;
+ }
+ 
++Override _readListConnectionOverride() => readListLiveConnectionProvider.overrideWithValue(
++  HostConnection(
++    client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))),
++    label: '本机',
++    isLocal: true,
++  ),
++);
++
+ List<String> _mockClipboard(WidgetTester tester) {
+@@ -200,3 +200,4 @@
+       await _pump(tester, const ProvidersPage(), [
+         ...providerOverrides(FakeProviderBackend(profiles: const [_officialProfile]), subscriptions: bridge),
++        _readListConnectionOverride(),
+         operatingSystemProvider.overrideWithValue('android'),
+@@ -237,4 +237,5 @@
+         await _pump(tester, const ProvidersPage(), [
+           ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
++          _readListConnectionOverride(),
+           operatingSystemProvider.overrideWithValue('android'),
+           modelCatalogProvider.overrideWith((ref) async => _codexCatalog),
+@@ -258,4 +258,5 @@
+       await _pump(tester, const ProvidersPage(), [
+         ...providerOverrides(FakeProviderBackend(), subscriptions: bridge),
++        _readListConnectionOverride(),
+         operatingSystemProvider.overrideWithValue('android'),
+         modelCatalogProvider.overrideWith((ref) async => _officialCatalog),
