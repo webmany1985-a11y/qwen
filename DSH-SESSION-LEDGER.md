@@ -7053,3 +7053,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #1668 has now passed Android Kotlin compilation, ChatGPT DPoP keystore self-check/proof-builder unit tests, OpenAI route-scope guard, OAuth bridge/SIWC tests on Node 22 and Node 24.22.1, and DSH subscription API contract tests.
 - The full `subscriptions_test.dart` UI diagnostic is currently running with patch 0136's explicit read-list live-connection fixture. Its result is not yet available; this is the decisive check for the six legacy UI failures.
 - Later focused browser-retry, secret-prompt, provider diagnostics, localization, same-session switching and capability tests are still pending. No APK packaging is part of this run.
+
+
+### 2026-12-22 — Patch 0136 UI fixture repair confirmed by CI
+
+- Run #1668 step 27 `Run full subscription UI suite` completed with SUCCESS after applying patch 0136. This is the first green full subscription UI suite after the six legacy official-OpenAI fixture failures observed in Run #1662. The previously missing `readListLiveConnectionProvider` fixture override is therefore confirmed as the root cause and the test-only repair is validated.
+- The dedicated retained-browser retry regression (step 28), ChatGPT secret-prompt UI regression (step 29), and unified provider diagnostics regression (step 30) also completed SUCCESS.
+- Russian localization (step 32) is currently running; same-session model switching and provider capability contract steps remain pending. Final workflow conclusion is not yet available.
