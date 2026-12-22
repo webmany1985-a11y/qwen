@@ -9,7 +9,7 @@ diff --git a/app/test/providers/support.dart b/app/test/providers/support.dart
 +import 'package:dsh_app/state/read_list_identity.dart' show readListLiveConnectionProvider;
  import 'package:dsh_app/state/settings_state.dart';
  import 'package:dsh_app/state/subscriptions_state.dart';
-@@ -387,28 +388,31 @@
+@@ -387,28 +388,28 @@
  /// Everything a provider page needs, with [backend] as the active engine.
  List<Override> providerOverrides(
    FakeProviderBackend? backend, {
