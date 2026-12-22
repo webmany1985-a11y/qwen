@@ -1,5 +1,6 @@
 diff --git a/app/assets/engine/auth/chatgpt-consumer/device-key.mjs b/app/assets/engine/auth/chatgpt-consumer/device-key.mjs
 new file mode 100644
+index 0000000..0000000
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/device-key.mjs
 @@ -0,0 +1,54 @@
