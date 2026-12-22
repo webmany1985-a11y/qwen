@@ -233,3 +233,12 @@ A targeted read-only export was prepared for `dik0`, `bi8`, `wh8`, `g73`, `py2`,
 Run #1658 (`51009170396`), job `157480822465`, applied all 134 patches and completed Android Kotlin source compilation successfully. The Android DPoP/device-key self-check passed. The new DEVICE_KEY DTO regression file was included in both Node 22 and Node 24 OAuth regression command lists; both steps concluded SUCCESS. The full subscription UI diagnostic is still running at this timestamp and is separate from the new helper test.
 
 The preceding Run #1657 failed only because the negative test fixture `'A'.repeat(43)` is actually a canonical encoding of 32 zero bytes. The implementation correctly accepted it; the test was wrong. The fixture was corrected to `'A'.repeat(42) + 'B'`, which decodes but is noncanonical; Run #1658 passed the updated tests. No production code change was required for that failure.
+
+
+### Run #1658 final result (2026-12-22T08:31:11.151Z)
+
+Run #1658 (`51009170396`), job `157480822465`, completed **SUCCESS** on the final 134-patch commit. All 134 patches applied; Android Kotlin source compilation passed; Android DPoP/device-key self-check passed; OAuth/SIWC regression steps passed on Node 22 and Node 24; subscription API, browser retention, secret-prompt UI, provider diagnostics, localization, same-session provider switching and provider-capability checks passed; real DSH AuthBridge smoke passed. The six new DEVICE_KEY DTO subtests (exact body, field allowlist, type/nonce rejection, challenge metadata rejection, P-256/signature-width rejection, malformed proof rejection) passed in the Node 22 output; Node 24 regression step also concluded success.
+
+The full legacy subscription UI diagnostic again emitted six old `official OpenAI`/SIWC fixture failures: four expected the retired `登录 ChatGPT` dialog and two expected old channel-count strings. The step is diagnostic/continue-on-error and concluded success; it is not a clean UI suite. The real runtime smoke also logged the legacy `[dsh-app auth] OpenAI channel initialization failed` line from the SIWC registration catch; it remains unrelated to Consumer registration and its underlying exception is not exposed.
+
+Because the trigger contains `[siwc-tests]`, all runtime/APK packaging, APK SHA-256 verification, upload and release steps were **skipped**. Run #1658 is a successful 134-patch regression validation, not an APK build or Consumer end-to-end login/inference proof.
