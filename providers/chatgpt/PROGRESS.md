@@ -3414,3 +3414,9 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #57 (`51009679740`, job `157482516385`) failed before any step, `runner_id=0`, empty steps and no log blob. This is runner provisioning failure, not JADX or source failure.
 - Run #46 callgraph points to `gaz.a(eaz, oy2, oms)` constructing `axk0(g150, daz, String)`; callers include nodes N166597 and N3488. `jan1.r(ECPublicKey)` returns public JWK DTO `g150`. These are now exact targets to recover request assembly and JWK derivation; signing preimage remains unproven.
 - Run #58 queued with `gaz/eaz/oy2/jan1` plus `xwk0/axk0/daz/g150/e150`, ID `51009861813`, commit `df27ac87aa7e2860712f46f9b76ba0fd1bab9c1c`.
+
+
+### 2026-12-22T08:23:54.332Z — Run #58 evidence attempt blocked by runner allocation
+
+- Run #58 (`51009861813`, commit `df27ac87aa7e2860712f46f9b76ba0fd1bab9c1c`), job `157483128376`, failed in 7 seconds with `runner_id=0`, zero steps and no log blob. This is pre-checkout runner provisioning failure, not a source/JADX error. Pause repeated evidence reruns until runner availability changes.
+- Run #46 callgraph narrows `gaz.a(eaz, oy2, oms)` callers to `faz.invokeSuspend` and `xod0.invokeSuspend`; dependencies include `eaz.a()` and `oy2.c(String, Continuation)`. Exact signing preimage and payload assembly remain unverified. Keep bridge implementation unchanged until these sources are available.
