@@ -150,3 +150,32 @@ This does not prove that a third-party DSH integration is authorized or required
 ### Usage response schema evidence
 
 The same Run #23 artifact contains the generated `qoe1` serializer for the root usage response. Its fields are `rateLimit`, `codeReviewRateLimit`, `additionalRateLimits`, `credits`, `rateLimitUpsell`, `premiumExhaustedAt`, `premiumExhaustionStateKnown`, and `showUnifiedUsageInSettings` (all optional in the descriptor). `soe1` is the corresponding DTO. `bpe1` nests two optional `zme1` values for rate-limit windows; the nested `zme1` descriptor itself was not included in this artifact, so exact window child keys remain open. The DSH transport currently returns raw usage JSON rather than normalizing it, which is safe at this foundation stage.
+
+
+## Addendum — DEVICE_KEY challenge wire contract recovered and DSH builder added (2026-12-22T08:14:32.582Z)
+
+### Verified public APK evidence
+
+Three existing targeted artifacts were downloaded and inspected; each `base-verification.txt` reports expected and actual base APK SHA-256 `99dd40bbf3f0f30f9ac0d40a4e8870c70c2599e0dcdd837cb48e67d3e15c6ac0`:
+
+- Run #40 artifact `17447931537`, ZIP SHA-256 `124f56aa9560ca5a64af568b646efd6d7f3c8937e5d9197f8196416cc935fa59` — `axk0`, `daz`, `baz`, `ywk0`, `gaz`, `fxk0` source.
+- Run #45 artifact `17451214115`, ZIP SHA-256 `04f445cec3c627ecb16d0f84c346c328e9a1946eb8d4ffd6d35fb89d65756f06` — `eaz` source.
+- Run #46 artifact `17459204689`, ZIP SHA-256 `0c66bbd58fb1ad3310f44bd9ab4bca3378c5483805a82bfd45cfd1867679860e` — `g150` public-key data class.
+
+Exact protocol path:
+
+1. Outer challenge envelope `eaz` serializes required fields `type`, `purpose`, `data`. `eaz.a()` accepts only `type == "DEVICE_KEY"`, requires non-empty `challengeId` and server `signature`, requires `issuedAt < expiresAt`, and accepts only a 43-character Base64URL challenge.
+2. Inner `daz` challenge data has six required fields: `challengeId`, `challenge`, `purpose`, `issuedAt`, `expiresAt`, `signature`.
+3. `gaz.a(eaz, oy2)` obtains the inner challenge string, calls `oy2.c`, then creates `axk0(publicKey, originalDazChallenge, deviceSignature)`.
+4. `oy2.c` decodes the nonce as canonical unpadded Base64URL, requires exactly 32 bytes, creates the P-256 public JWK and signs the raw 32-byte nonce. The signing coroutine `iy2` calls `jan1.n`, which uses SHA256withECDSA and converts DER ECDSA to JOSE raw R||S; `oy2.c` Base64URL-encodes the 64-byte signature.
+5. The generated `ywk0` serializer confirms the exact response body keys: `publicKey`, `challenge` (the inner `daz`, not outer `eaz`), `deviceSignature`. The `g150` data class fixes `kty="EC"`, `crv="P-256"` and supplies public coordinates x/y. The nested `e150` serializer file was not part of this artifact, so exact nested JWK serializer descriptor names remain a minor source-export gap; the data semantics are confirmed.
+
+### Comparison with DSH and implementation
+
+- Existing DSH patch `0126` already validates the same canonical 32-byte Base64URL nonce, signs the raw challenge with AndroidKeyStore P-256/SHA256withECDSA, converts DER to 64-byte JOSE R||S, and returns a canonical public JWK plus signature. This is a strong primitive-level match to the public APK.
+- New patch `0134-chatgpt-consumer-device-key-response-contract.patch` adds `device-key.mjs` to validate the outer `DEVICE_KEY` envelope and build the exact `{publicKey, challenge, deviceSignature}` DTO. It rejects wrong challenge type, malformed/noncanonical nonce, invalid challenge time window, non-P-256 JWK and wrong signature width. A dedicated Node test file covers exact body shape and fail-closed cases. The workflow now includes this test on Node 22 and Node 24.
+- Run #1655 (`51007081009`) and Run #1657 (`51007985092`) both successfully applied all 134 ordered patches; Run #1657 is the final envelope-aware helper revision. At this note's timestamp its compile/test steps are still running; no Node test pass is claimed yet.
+
+### Remaining key-scope question
+
+Official `oy2` obtains its `KeyPair` through the `py2` manager using a string identifier. The official DPoP signer `nve1` also depends on `py2`/the shared `jy2` signing service. The actual identifier passed to `py2.b(String)` is not yet resolved; its observed callers include `dik0.a`, `bi8` and `wh8`, whose source was not included in the targeted artifacts. DSH currently scopes the signing key by account ID. Do not claim exact official key-lifecycle equivalence until the key identifier and lifecycle are traced; the cryptographic primitive and response DTO shape are now source-confirmed.
