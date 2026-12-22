@@ -2,6 +2,15 @@
 
 > **Активное направление с 2026-12-16:** исследование официального Android-приложения ChatGPT и перенос доказанных механизмов в отдельный DSH provider для настоящего consumer-аккаунта ChatGPT в обычном чате DSH. Начинать с [канонического решения](../../docs/DSH-CHATGPT-INTEGRATION-DECISION-2026-12-16.md) и [активной задачи](../../DSH-CHATGPT-ACTIVE-TASK.md), а не с исторических SIWC/Anonymous handoff.
 
+## Актуальный статус — 2026-12-22
+
+- Run #1650 (commit `16e6f52d`) успешно применил 133 патча, скомпилировал Android Kotlin и прошёл DPoP self-check, Node 22/24 OAuth/SIWC regressions и real DSH AuthBridge smoke. Это не сборка APK: `[siwc-tests]` отключил runtime/APK packaging. Полный журнал — [Run #1650 audit](../../docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md).
+- Consumer adapter foundation существует в patches 0125–0133, но production provider registration и OAuth/session coordinator ещё отсутствуют. Живой ChatGPT login/inference не подтверждён.
+- OAuth request JSON serializer fields теперь source-confirmed из verified public APK artifact Run #22: authorization code — `clientId`, `code`, `codeVerifier`, `redirectUri`, optional `authSessionLoggingId`, default `grantType=authorization_code`; refresh — `clientId`, `refreshToken`, default `grantType=refresh_token`; revoke — `clientId`, `token`. Exact class hashes и default-encoding behavior записаны в audit log.
+- Account-scoped encrypted vault patch 0128 supersedes initial patch 0125: per-account SHA-256 filenames, AndroidKeyStore AES-GCM keys, account ID as AAD, account-scoped clear; Node protocol tests cover coexistence.
+- Remaining blockers: complete first-party login/MFA/passkey/workspace auth flow and truthful DSH callback/identity acceptance; wire DPoP signer into the exact token/workspace exchange path; establish JWT verification/trust boundary; verify usage/quota semantics and real account inference. Do not impersonate official package/signing or bypass first-party integrity challenges.
+- The generic `OpenAI channel initialization failed` smoke log is from the legacy SIWC registration catch, not the Consumer adapter. Six full subscription UI diagnostics are stale legacy SIWC fixtures expecting the old ChatGPT route; neither is a Consumer provider result.
+
 ## Текущий маршрут
 
 1. **Основной:** завершить read-only анализ официального APK/DEX, OAuth, account/session lifecycle, network protocol, streaming/cancellation и quota; сопоставить доказанные механизмы с DSH; затем реализовать независимый ChatGPT adapter для настоящего ChatGPT Free account в обычном DSH chat.
