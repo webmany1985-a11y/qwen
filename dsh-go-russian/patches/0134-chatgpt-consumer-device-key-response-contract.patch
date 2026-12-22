@@ -48,7 +48,7 @@ index 0000000..0000000
 +  const { kty, crv, x, y } = proof.jwk
 +  if (typeof challengeId !== 'string' || !challengeId.trim() ||
 +      !canonicalBase64Url(nonce, 32) ||
-+      typeof purpose !== 'string' ||
++      typeof purpose !== 'string' || !purpose.trim() ||
 +      !Number.isSafeInteger(issuedAt) || issuedAt <= 0 ||
 +      !Number.isSafeInteger(expiresAt) || expiresAt <= issuedAt ||
 +      typeof challengeSignature !== 'string' || !challengeSignature.trim() ||
@@ -122,6 +122,9 @@ index 0000000..0000000
 +})
 +
 +test('rejects incomplete or expired signed challenge metadata', () => {
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, purpose: '  ' } }, proof), {
++    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
++  })
 +  const { signature, ...missingSignature } = challenge
 +  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: missingSignature }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
