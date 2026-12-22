@@ -3449,3 +3449,8 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Tightened patch `0134` to reject blank inner `purpose` and added a negative regression case. The patch hunk count was corrected and re-read after the edit.
 - This is a narrow source-grounded validation correction; it does not change the signing key alias or claim official key-lifecycle parity. Current DSH still uses an account-derived AndroidKeyStore alias, while public callgraph evidence points to an official generated UUID key handle. That lifecycle question remains open.
 - Regression workflow Run #1659 was triggered by the initial patch commit before the final hunk-count correction. Do not treat it as validation of the corrected patch; a fresh tests-only run is required against the corrected commit.
+
+
+### 2026-12-22 — corrected DEVICE_KEY patch rerun requested
+
+- The corrected patch head now includes the purpose guard and updated test hunk count. A fresh tests-only workflow is requested; the earlier Run #1659 started before the hunk-count correction and is not accepted as validation.
