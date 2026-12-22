@@ -215,3 +215,10 @@ Next: inspect run 15 caller-source artifact and run 18 DPoP helper output; compl
 The current official-APK investigation is recorded in `PROGRESS.md`. Run #49 (telefon-kanal 50866053478) completed successfully; its targeted artifact was digest-verified and recovered the polymorphic step mapping `token_exchange -> nhc1(mhc1)` and `token_response -> xhc1(thc1)`. The payload classes' serialized wire field names and token semantics are still unknown. The successful-response path parses a required `ug8` next-step state plus optional `eaz` additional data into `tn8`; this does not establish access/refresh token lifecycle.
 
 Run #50 (telefon-kanal 50867776553) is currently IN_PROGRESS, expanding the static audit to `whc1`, serializer companions/descriptors, response-envelope types and `xep0`. No official consumer `provider.mjs` or auth coordinator is present in `providers/chatgpt`; `providers/chatgpt-anon` is a separate historical anonymous-protocol implementation and is not the active consumer-account route. No live login, token exchange, inference, APK install or device/account change has been performed.
+
+
+### Latest validation — Run #1662 (2026-12-22)
+
+Run [#1662](https://github.com/webmany1985-a11y/qwen/actions/runs/51012682295) completed with `success` on commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9`. All 134 patches applied; Kotlin compile, DPoP key/proof tests, Node 22 and Node 24 OAuth/SIWC tests, subscription API contract, focused UI regressions, localization, same-session provider switching, client capability contract and real DSH AuthBridge smoke passed. DEVICE_KEY response DTO regression tests passed on both Node versions.
+
+The full subscription UI diagnostic remains explicitly non-blocking and reported 36 passed / 6 failed. Those six failures are stale official-OpenAI UI fixtures that still expect the retired shared-sheet/catalog/plan presentation. The focused current ChatGPT retry and secret-prompt tests passed. The `[siwc-tests]` run skipped Android runtime packaging and all release steps; it did not produce an APK.
