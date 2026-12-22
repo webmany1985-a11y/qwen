@@ -3539,3 +3539,10 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Run #1668 `51018910181`, job `157513613736`, commit under test includes patch 0136. All 136 patches applied in order; ARB/XML validation, Flutter dependency resolution and localization generation passed; Android Kotlin source compilation completed SUCCESS.
 - DPoP keystore/proof-builder self-check is currently running. Node OAuth/SIWC and full subscription UI diagnostics have not yet executed in this checkpoint. The patch-0136 fixture repair therefore remains unconfirmed until the UI diagnostic step finishes.
 - This is still a tests-only `[siwc-tests]` run: no APK build/package/release step is expected.
+
+
+### 2026-12-22 — Run #1668 core gates passed; UI diagnostic in progress
+
+- Run #1668 has now passed Android Kotlin compilation, ChatGPT DPoP keystore self-check/proof-builder unit tests, OpenAI route-scope guard, OAuth bridge/SIWC tests on Node 22 and Node 24.22.1, and DSH subscription API contract tests.
+- The full `subscriptions_test.dart` UI diagnostic is currently running with patch 0136's explicit read-list live-connection fixture. Its result is not yet available; this is the decisive check for the six legacy UI failures.
+- Later focused browser-retry, secret-prompt, provider diagnostics, localization, same-session switching and capability tests are still pending. No APK packaging is part of this run.
