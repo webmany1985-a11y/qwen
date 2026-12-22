@@ -6915,3 +6915,9 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - DSH patch 0126 already matches the primitive; new patch 0134 adds an envelope-aware JS builder and fail-closed Node tests. Workflow includes the new test on Node 22/24. Runs #1655 and #1657 applied all 134 patches; #1657 final test execution still pending at this checkpoint.
 - Official key scope remains open: `oy2` obtains KeyPair via `py2` string key; DPoP signer `nve1` also uses `py2`. Callers `dik0/bi8/wh8` need tracing before asserting DSH per-account key scope is identical.
 - Details and class/archive hashes: `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22T08:17:49.921Z — Official DEVICE_KEY key identifier is a generated UUID
+
+- Callgraph edge `dik0.a() -> py2.b(String)` resolves the string to `ix61.g()`, which generates a random UUID v4. `py2.b(uuid)` calls `g73.f(uuid)` or creates/persists with `g73.d(uuid)`, then wraps it as `oy2(uuid, KeyPair, jy2)`. Thus the official DEVICE_KEY key identifier is not directly the account ID; it likely represents a generated login/device signing key handle.
+- DPoP signer `nve1` also depends on `py2`; whether DPoP and DEVICE_KEY share the same UUID/keypair in a given flow is not yet proven. DSH patch 0126 currently uses an account-scoped DPoP key alias for DEVICE_KEY, a potential lifecycle mismatch. Keep the 0134 DTO builder, but do not claim key lifecycle equivalence or change store until `dik0/bi8/wh8/g73/nve1` caller/cache lifecycle is exported.
