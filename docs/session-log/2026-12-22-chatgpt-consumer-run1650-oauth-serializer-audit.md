@@ -251,3 +251,14 @@ Re-opened the retained Run #45 source for `eaz` and `gaz`. `eaz.a()` returns the
 Updated patch `0134-chatgpt-consumer-device-key-response-contract.patch` so `buildDeviceKeyChallengeResponse` rejects an empty/whitespace inner purpose, and added a negative test. Corrected the new test-file hunk count from 78 to 82 after adding the assertion. No Android key alias or lifecycle change was made: DSH's account-derived alias still differs from the official callgraph's generated UUID handle, and source for the official key-manager caller/cache lifecycle remains unavailable.
 
 Run #1659 (`51012062042`) was triggered by the first patch commit before the final hunk-count correction. Its result cannot validate the corrected patch. A new tests-only run is required against the corrected commit; no APK packaging is intended.
+
+
+### Correction — key scope is per persisted auth credential; same key backs DEVICE_KEY and DPoP (2026-12-22T08:36:33.992Z)
+
+The full public-perdex source artifact (`17038290516`, SHA-256 `ecac14bcbab8890900c91706134e8600e91f11fc8dc844d3e39bf6f3063e3f06`) resolves the earlier uncertainty:
+
+- `wh8` loads the auth credential record `yt91` for the account. If `yt91.r` (the signing-key handle) is absent, it generates a UUID v4 via `ix61.g()`, persists it into the credential record through `vh8`, then calls `ci8.e.b(keyHandle)` to obtain the `oy2` signer.
+- `bi8` independently reads the same `yt91.r` and warms the key through `py2.b(keyHandle)` for the DPoP path. `py2` is the shared KeyPair manager; it loads or creates the key under that handle.
+- `p68.d/f` accepts the same `oy2` signer and creates DPoP proofs for `https://auth.openai.com/oauth/token`; `k68` attaches the resulting `DPoP` header and the separate `ChatGPT-Account-ID` header. `gaz.a` uses that `oy2` signer for the DEVICE_KEY challenge.
+
+Therefore the official key is stable per persisted auth credential/account, with a random UUID as its local keystore handle, and the same P-256 keypair is used for DEVICE_KEY and DPoP. The previous wording that key scope might be per-login is superseded. DSH patch 0126 already uses one stable account-scoped AndroidKeyStore key for both operations, so its key-sharing scope is conceptually aligned. The local alias string differs (DSH derives a stable alias from account ID instead of persisting an opaque UUID); that alias is not sent on the wire. Remaining parity check is key rotation/credential replacement semantics, not a reason to split DPoP and DEVICE_KEY into separate stores.
