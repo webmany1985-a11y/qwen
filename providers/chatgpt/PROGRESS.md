@@ -3441,3 +3441,11 @@ Validation note: `docs/session-log/2026-12-22-chatgpt-consumer-run1640-smoke-fol
 - Legacy subscription UI diagnostic still reports six old SIWC/official-OpenAI fixture failures (four old `登录 ChatGPT` expectations, two old channel counts); the diagnostic is continue-on-error. The smoke log still contains the legacy SIWC initialization message, not Consumer provider status.
 - `[siwc-tests]` intentionally skipped ARM64 runtime/APK build, APK hash, upload and release. No APK was built; no live ChatGPT account login or inference was performed.
 - Full details in `docs/session-log/2026-12-22-chatgpt-consumer-run1650-oauth-serializer-audit.md`.
+
+
+### 2026-12-22 — DEVICE_KEY purpose validation tightened
+
+- Rechecked the public Android source in the retained Run #45 artifact: `eaz.a()` rejects a missing/blank inner challenge purpose (`daz.f`), in addition to requiring DEVICE_KEY type, non-empty challenge ID/server signature, an increasing issued/expiry interval, and a 43-character base64url nonce. `gaz.a()` passes the validated nonce to the native signer and constructs `axk0(publicJwk, originalDazEnvelope, deviceSignature)`; the response carries the original inner signed challenge envelope, not the outer envelope.
+- Tightened patch `0134` to reject blank inner `purpose` and added a negative regression case. The patch hunk count was corrected and re-read after the edit.
+- This is a narrow source-grounded validation correction; it does not change the signing key alias or claim official key-lifecycle parity. Current DSH still uses an account-derived AndroidKeyStore alias, while public callgraph evidence points to an official generated UUID key handle. That lifecycle question remains open.
+- Regression workflow Run #1659 was triggered by the initial patch commit before the final hunk-count correction. Do not treat it as validation of the corrected patch; a fresh tests-only run is required against the corrected commit.
