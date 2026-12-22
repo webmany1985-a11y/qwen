@@ -303,3 +303,12 @@ Run #22's generated serializers `qn8`, `xvz0`, `yhc1` confirm the wire property 
 - Revoke: `clientId`, `token`.
 
 New patch `0135-chatgpt-consumer-token-request-contract.patch` adds pure builders for these DTOs and Node tests for exact property sets, optional logging ID, explicit standard grantType values, PKCE verifier shape and fail-closed missing fields. The redirect URI is supplied by the separately authorized DSH registration; no official app client ID or package-bound callback is hardcoded. The workflow now includes the new test file on Node 22 and Node 24. Run #1664 (`51014341781`) is currently validating all 135 patches; no pass is claimed until its Node steps finish.
+
+
+### 2026-12-22 — Run #1662 completed successfully
+
+- Run #1662: `51012682295`, job `157492656701`, commit `3e2e68f254102f0c44c3fd3af1da15ff7ada59d9`. Final workflow conclusion: `success`.
+- All 134 active patches applied; Android Kotlin source compilation passed. DPoP keystore self-check and proof-builder unit tests passed. OAuth bridge/SIWC suites passed on Node 22 and Node 24.22.1. The DEVICE_KEY DTO tests ran on both Node versions, including exact DTO shape, preservation of the inner signed challenge, blank-purpose rejection, malformed nonce rejection, P-256 JWK validation and JOSE signature-width checks.
+- DSH subscription API contract passed. The dedicated retry-after-Host-failure UI regression passed. ChatGPT secret-prompt UI tests passed. Unified provider diagnostics, Russian localization, same-session provider switching and DSH client provider-capability tests passed. The real DSH runtime auth-bridge smoke passed.
+- The full subscription UI diagnostic is explicitly non-blocking/continue-on-error and reported 36 passed / 6 failed. All six failures are stale legacy official-OpenAI UI fixtures: OpenAI under DeepSeek/shared sheet; three old official-registration dialog variants; old catalog count; old disabled-plan/revocation count. They assert the superseded official OpenAI route/UI and do not indicate failures in the targeted DEVICE_KEY/OAuth tests. The dedicated current retry and secret-prompt tests passed separately.
+- Build/runtime packaging and release steps were skipped by the `[siwc-tests]` marker: no APK was built, hashed, uploaded or published. This run validates source/tests only, not a release artifact.
