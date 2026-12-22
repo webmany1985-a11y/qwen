@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..0000000
 --- /dev/null
 +++ b/app/assets/engine/auth/chatgpt-consumer/device-key.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,60 @@
 +// SPDX-License-Identifier: MIT
 +// Exact first-party DEVICE_KEY response DTO, kept separate from native signing.
 +
@@ -32,17 +32,23 @@ index 0000000..0000000
 +/**
 + * Build the verified Android DEVICE_KEY response DTO.
 + *
-+ * `challenge` is the inner signed challenge data object (not its outer
-+ * {type,purpose,data} envelope). `proof` is returned by the native
-+ * AndroidKeyStore bridge and contains {jwk, signature}.
++ * `envelope` is the outer {type,purpose,data} challenge object. The response
++ * carries only its inner signed `data` object, alongside the native proof.
++ * `proof` is returned by the AndroidKeyStore bridge as {jwk, signature}.
 + */
-+export function buildDeviceKeyChallengeResponse(challenge, proof) {
-+  if (!record(challenge) || !record(proof) || !record(proof.jwk)) throw invalidChallenge()
++export function buildDeviceKeyChallengeResponse(envelope, proof) {
++  if (!record(envelope) || envelope.type !== 'DEVICE_KEY' ||
++      typeof envelope.purpose !== 'string' ||
++      !record(envelope.data) || !record(proof) || !record(proof.jwk)) {
++    throw invalidChallenge()
++  }
++
++  const challenge = envelope.data
 +  const { challengeId, challenge: nonce, purpose, issuedAt, expiresAt, signature: challengeSignature } = challenge
 +  const { kty, crv, x, y } = proof.jwk
 +  if (typeof challengeId !== 'string' || !challengeId.trim() ||
 +      !canonicalBase64Url(nonce, 32) ||
-+      typeof purpose !== 'string' || !purpose.trim() ||
++      typeof purpose !== 'string' ||
 +      !Number.isSafeInteger(issuedAt) || issuedAt <= 0 ||
 +      !Number.isSafeInteger(expiresAt) || expiresAt <= issuedAt ||
 +      typeof challengeSignature !== 'string' || !challengeSignature.trim() ||
@@ -63,7 +69,7 @@ new file mode 100644
 index 0000000..0000000
 --- /dev/null
 +++ b/app/tool/engine_auth/chatgpt-consumer-device-key.test.mjs
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,78 @@
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
 +import { buildDeviceKeyChallengeResponse } from '../../assets/engine/auth/chatgpt-consumer/device-key.mjs'
@@ -76,6 +82,7 @@ index 0000000..0000000
 +  expiresAt: 1_800_000_300,
 +  signature: 'server-signed-challenge',
 +}
++const envelope = { type: 'DEVICE_KEY', purpose: 'lookup_key_authentication', data: challenge }
 +const jwk = {
 +  kty: 'EC',
 +  crv: 'P-256',
@@ -85,7 +92,7 @@ index 0000000..0000000
 +const proof = { jwk, signature: Buffer.alloc(64, 0x03).toString('base64url') }
 +
 +test('builds the exact publicKey/challenge/deviceSignature response DTO', () => {
-+  assert.deepEqual(buildDeviceKeyChallengeResponse(challenge, proof), {
++  assert.deepEqual(buildDeviceKeyChallengeResponse(envelope, proof), {
 +    publicKey: jwk,
 +    challenge,
 +    deviceSignature: proof.signature,
@@ -94,7 +101,7 @@ index 0000000..0000000
 +
 +test('copies only the four public JWK fields and six signed challenge fields', () => {
 +  const result = buildDeviceKeyChallengeResponse(
-+    { ...challenge, ignored: 'not serialized' },
++    { ...envelope, data: { ...challenge, ignored: 'not serialized' } },
 +    { jwk: { ...jwk, privateKey: 'must-not-escape' }, signature: proof.signature },
 +  )
 +  assert.deepEqual(Object.keys(result), ['publicKey', 'challenge', 'deviceSignature'])
@@ -102,39 +109,42 @@ index 0000000..0000000
 +  assert.deepEqual(Object.keys(result.challenge), ['challengeId', 'challenge', 'purpose', 'issuedAt', 'expiresAt', 'signature'])
 +})
 +
-+test('rejects a noncanonical or wrong-width lookup-key challenge', () => {
-+  assert.throws(() => buildDeviceKeyChallengeResponse({ ...challenge, challenge: 'A'.repeat(43) }, proof), {
++test('rejects non-DEVICE_KEY envelopes and malformed lookup-key nonces', () => {
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, type: 'OTHER' }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
-+  assert.throws(() => buildDeviceKeyChallengeResponse({ ...challenge, challenge: 'short' }, proof), {
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, challenge: 'A'.repeat(43) } }, proof), {
++    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
++  })
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, challenge: 'short' } }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
 +})
 +
-+test('rejects incomplete signed challenge metadata', () => {
++test('rejects incomplete or expired signed challenge metadata', () => {
 +  const { signature, ...missingSignature } = challenge
-+  assert.throws(() => buildDeviceKeyChallengeResponse(missingSignature, proof), {
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: missingSignature }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
-+  assert.throws(() => buildDeviceKeyChallengeResponse({ ...challenge, expiresAt: challenge.issuedAt }, proof), {
++  assert.throws(() => buildDeviceKeyChallengeResponse({ ...envelope, data: { ...challenge, expiresAt: challenge.issuedAt } }, proof), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
 +})
 +
 +test('rejects non-P256 public keys and non-JOSE signature widths', () => {
-+  assert.throws(() => buildDeviceKeyChallengeResponse(challenge, {
++  assert.throws(() => buildDeviceKeyChallengeResponse(envelope, {
 +    jwk: { ...jwk, crv: 'P-384' }, signature: proof.signature,
 +  }), { code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE' })
-+  assert.throws(() => buildDeviceKeyChallengeResponse(challenge, {
++  assert.throws(() => buildDeviceKeyChallengeResponse(envelope, {
 +    jwk, signature: Buffer.alloc(63).toString('base64url'),
 +  }), { code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE' })
 +})
 +
 +test('rejects malformed or missing proof objects', () => {
-+  assert.throws(() => buildDeviceKeyChallengeResponse(challenge, null), {
++  assert.throws(() => buildDeviceKeyChallengeResponse(envelope, null), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
-+  assert.throws(() => buildDeviceKeyChallengeResponse(challenge, { jwk: {}, signature: 'x' }), {
++  assert.throws(() => buildDeviceKeyChallengeResponse(envelope, { jwk: {}, signature: 'x' }), {
 +    code: 'CHATGPT_CONSUMER_INVALID_DEVICE_KEY_CHALLENGE',
 +  })
 +})
