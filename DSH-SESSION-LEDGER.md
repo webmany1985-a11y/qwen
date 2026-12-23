@@ -7264,3 +7264,12 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - Pinned upstream DSH `auth/bridge.mjs` + `auth/index.mjs` (`0f53cf56cb44e3d912c1d78902e93770c911a2f8`): AppAuth uses legacy `credentials.readRecord('llm-pi-ai/<provider>')`; `accountOf()` extracts email/plan only for UI labeling. This is not a canonical active DSH account identity and is not a valid inferred Consumer vault key.
 - Current-branch code searches for `getActiveAccountId`, `activeAccountId`, `account selector`, `AuthBridge`, and `credentials.readRecord` yielded no hits. Identity mapping remains unresolved; do not infer it from email, SIWC, UI state, or fabricated IDs.
 - No code/tests/CI/live auth/device/APK/release changed. Next: inspect Android app account/profile state and runtime credential APIs to establish the stable identity contract before implementing the Consumer host wrapper.
+
+
+### 2026-12-23 — identity-domain separation and store startup gate
+
+- Compared consumer adapter/store/transport and patches 0125, 0128, 0133 with upstream DSH `AccountController`/`AccountApi` at pinned commit `0f53cf56cb44e3d912c1d78902e93770c911a2f8`.
+- Three distinct IDs: DSH DeepSeek `AccountProfile.id` (from `account/getProfile`); ChatGPT consumer `grant.accountId` (used for `ChatGPT-Account-Id`, per-account grant file, AES-GCM AAD, AndroidKeyStore alias and catalog cache); installation-level consumer host UUID (`getHostId()`). Never substitute one for another.
+- `adapter-core.mjs` invokes injected `getActiveAccountId()` and passes its result to `store.store.load()`. Correct semantics are the selected ChatGPT consumer account ID. Upstream app `AccountController` is DeepSeek-specific and offers no ChatGPT account selection API.
+- Patch 0125 adds a startup guard: `AppAuthGuest.writeChatGptConsumerFiles()` returns true only if `provider.mjs` exists; RuntimeController starts `ChatGptConsumerStoreBridge` and sets its endpoint env var only when that guard is true. Current branch consumer asset tree has no `provider.mjs`, so the Android store bridge is not mounted by this code path yet.
+- Concrete remaining integration gates: ChatGPT consumer account registry/selection and auth coordinator; host provider registration module supplying that selector; add/ship `provider.mjs` to activate Android store startup. No code/tests/CI/live auth/device/APK/release changed.
