@@ -2931,3 +2931,10 @@ Compared the complete consumer `adapter-core.mjs` with the upstream SIWC registr
 The missing piece is therefore not the adapter class; it is production host wiring. Upstream confirms `llm.registerAdapter([providerId], adapter)` and owner-bound dispose/invalidate lifecycle. The consumer implementation still needs a verified source for the canonical active DSH account ID and a host registration module that supplies that ID and the existing Android-backed store. Repository searches did not locate a current `getActiveAccountId` implementation. Do not guess from UI selection or reuse SIWC OAuth's account model.
 
 Next audit AuthBridge and app account-state services to identify the canonical identity mapping. No code or runtime state changed; no tests, CI, live auth, device action, APK build, or release occurred.
+
+
+### 2026-12-23 — account identity boundary audit
+
+Inspected the complete current engine asset tree and the consumer vault implementation, then compared the result with pinned upstream DSH AuthBridge source (`ccch1mneyyy/dsh-Go` at `0f53cf56cb44e3d912c1d78902e93770c911a2f8`). The consumer store does not select an account: every vault and DPoP operation is keyed by a caller-supplied `accountId`. The current branch contains no consumer bridge, auth index, or host account selector. Upstream AppAuth reads legacy `llm-pi-ai/<provider>` credential records and derives an email/plan label from a Codex JWT; that is not evidence of a canonical active DSH account ID and must not be reused as the Consumer vault key.
+
+Searches for `getActiveAccountId`, `activeAccountId`, account selector, `AuthBridge`, and `credentials.readRecord` in the current branch found no implementation. Conclusion: active-account identity mapping remains unproven. Do not guess from UI selection, email, SIWC state, or an arbitrary ID. Next inspect Android app account/profile state and runtime credential APIs outside the engine asset tree; only then define the Consumer account key and host registration callback. No code/tests/CI/live auth/device/APK/release changed.
