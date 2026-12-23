@@ -2904,3 +2904,12 @@ Next: recover the token-response serializer and dispatcher consumer from the pri
 - Separately, the cross-account vault negative test is committed as `a45de86b613a1d4c742b4215518d0962dc509fb0`; no workflow run was created by the contents-API push. The secure-store workflow already supports manual `workflow_dispatch`; an authorized UI/manual dispatch is needed to execute the new commit's tests. The test is not yet verified by CI.
 
 Next: restore private Actions runner eligibility or use a properly authorized private runner, then rerun the focused Run-61+ target set (onboarding dispatcher/handler, token-response serializers and related auth classes). In parallel, manually dispatch the secure-store workflow on `dsh-go-russian-integration` to validate the new account-binding regression. No production auth, device operation, APK build, or release changed.
+
+
+## 2026-12-23 source audit — adapter exists, host registration does not
+
+A fresh directory-level audit of `dsh-go-russian/app/assets/engine` on `dsh-go-russian-integration` confirms that the only subtree is `auth/chatgpt-consumer/`, containing the transport, SSE, conversation, usage, secure-store, and dependency-injected adapter-core modules. There is no `auth/index.mjs`, no consumer `index.mjs`, and no host-facing provider registration module in the current assets tree. The adapter-core requires injected `LlmAdapter`, `LlmError`, Android store, and active-account callback; it does not register itself.
+
+This is now a confirmed independent blocker, not just a missing auth flow: the research adapter cannot be selected by ordinary DSH chat until a verified host registration layer constructs and registers it. The adapter/transport unit tests do not establish that registration or end-to-end readiness. The secure-store workflow exists on this branch, but the available GitHub connector exposes no workflow-dispatch operation; no CI run or test result was produced in this audit.
+
+**Next implementation gate:** inspect the real DSH provider registry and active-account/store APIs in the pinned upstream/runtime integration, write down their exact contracts, then add a narrow host registration module with tests. Do not invent interfaces or alter production auth while the private token-response handler and OAuth/session coordinator remain unverified. No production code, device, live request, APK, or release changed in this audit.
