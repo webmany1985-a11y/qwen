@@ -7247,3 +7247,11 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - Consumer current-state delta: `adapter-core.mjs` exports a dependency-injected adapter factory; it does not extend runtime `LlmAdapter`, register itself, or participate in owner lifecycle. No consumer host registration module or verified active-account selector is present in the branch's engine asset tree.
 - Decision: record the upstream lifecycle as the reference contract, but do not implement a consumer wrapper until runtime `LlmAdapter` constructor/abstract methods and account-selection semantics are read. Do not assume SIWC OAuth lifecycle is reusable for Consumer grant handling.
 - No source code, device, credentials, live network, CI, APK, or release changed in this audit.
+
+
+### 2026-12-23 — ChatGPT Consumer host integration gap narrowed
+
+- Inspected complete current branch `adapter-core.mjs`: it already returns an `LlmAdapter` subclass with `providerInfo(provider)`, `listModels(provider)`, `resolveModel(provider, model, signal)`, and async `stream(options)`; required injected dependencies are `LlmAdapter`, `LlmError`, account-scoped `store`, and `getActiveAccountId`.
+- Upstream SIWC provider test harness (commit `3ceb5a92500a3d6f7888b100c023e9b7eacccabf`) confirms runtime registration via `llm.registerAdapter([providerId], adapter)`; production SIWC ties registration/disposal to the injected LLM owner lifecycle.
+- Conclusion: consumer adapter subclass exists; production host registration and canonical active-account selector do not. Search in current qwen branch did not locate `getActiveAccountId`. This callback must be grounded in actual account-state/auth bridge source before wiring. Do not invent an active identity from UI or SIWC state.
+- No code changed and no tests/CI/live auth/device/APK/release actions occurred.
