@@ -7237,3 +7237,13 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - CI: confirmed `.github/workflows/chatgpt-consumer-store-tests.yml` runs the focused Node test glob on push/manual dispatch, but the connected GitHub tools expose no workflow-dispatch action. No workflow was started and no test was claimed as passed.
 - No source code was modified; no live request, device action, APK build, or release occurred.
 - Next: read the actual pinned DSH provider registry/adapter construction and active-account/store APIs, then implement a minimal host registration boundary with focused tests. Keep auth-coordinator implementation gated on verified private APK evidence.
+
+
+### 2026-12-23 — source-grounded DSH LLM registration lifecycle
+
+- Read pinned upstream `ccch1mneyyy/dsh-Go` commit `0f53cf56cb44e3d912c1d78902e93770c911a2f8`: `app/assets/engine/auth/index.mjs` and `app/assets/engine/auth/siwc/provider.mjs`.
+- Existing provider registration: `registerSiwcProvider({ llm, oauth, getAttachments, fetch })`; internally creates an `LlmAdapter` subclass and calls `llm.registerAdapter([PROVIDER], instance)`. Return contract includes `dispose()` and `invalidate({ stopRequests })`.
+- Host lifecycle: AppAuth uses `ctx.inject(['llm'], async owner => ...)`; registration is tied to the injected owner via `owner.effect`, disposed on owner replacement. OAuth state is initialized once and retained across owner replacement. This is direct upstream source evidence, not inference from a generic plugin example.
+- Consumer current-state delta: `adapter-core.mjs` exports a dependency-injected adapter factory; it does not extend runtime `LlmAdapter`, register itself, or participate in owner lifecycle. No consumer host registration module or verified active-account selector is present in the branch's engine asset tree.
+- Decision: record the upstream lifecycle as the reference contract, but do not implement a consumer wrapper until runtime `LlmAdapter` constructor/abstract methods and account-selection semantics are read. Do not assume SIWC OAuth lifecycle is reusable for Consumer grant handling.
+- No source code, device, credentials, live network, CI, APK, or release changed in this audit.
