@@ -2913,3 +2913,12 @@ A fresh directory-level audit of `dsh-go-russian/app/assets/engine` on `dsh-go-r
 This is now a confirmed independent blocker, not just a missing auth flow: the research adapter cannot be selected by ordinary DSH chat until a verified host registration layer constructs and registers it. The adapter/transport unit tests do not establish that registration or end-to-end readiness. The secure-store workflow exists on this branch, but the available GitHub connector exposes no workflow-dispatch operation; no CI run or test result was produced in this audit.
 
 **Next implementation gate:** inspect the real DSH provider registry and active-account/store APIs in the pinned upstream/runtime integration, write down their exact contracts, then add a narrow host registration module with tests. Do not invent interfaces or alter production auth while the private token-response handler and OAuth/session coordinator remain unverified. No production code, device, live request, APK, or release changed in this audit.
+
+
+## 2026-12-23 — upstream provider-registration lifecycle recovered
+
+Read the pinned upstream DSH source at `0f53cf56cb44e3d912c1d78902e93770c911a2f8`, specifically `app/assets/engine/auth/index.mjs` and `app/assets/engine/auth/siwc/provider.mjs`. The real pattern is explicit: the auth plugin injects the current `llm` owner, then calls `registerSiwcProvider({ llm: owner.llm, oauth, getAttachments })`; that function registers an `LlmAdapter` instance with `llm.registerAdapter([PROVIDER], adapter)` and returns `dispose/invalidate`. The owner effect disposes registration on LLM-owner replacement, while the OAuth object is retained across replacement.
+
+This resolves the previously open host-registration *shape* for the existing SIWC provider, but not the consumer-specific implementation. The current consumer `adapter-core.mjs` is a factory around injected dependencies, not an `LlmAdapter` subclass and not a registration function. The consumer branch still lacks a host module, verified active-account selector, and auth/session coordinator. Do not copy the SIWC OAuth lifecycle blindly: consumer OAuth and account grant lifetimes differ and must be designed against their own store/account semantics.
+
+No code or device state changed. No tests were run. Next inspect the pinned runtime's actual `LlmAdapter` abstract contract and how the host resolves active credentials/accounts; then decide whether to wrap or refactor the consumer core. Auth coordinator remains blocked on private token-response handler evidence.
