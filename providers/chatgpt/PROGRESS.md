@@ -3661,3 +3661,15 @@ Re-opened and locally inspected the successful read-only Run-50 artifact (`telef
 - No production code, live authentication, endpoint call, APK build, or release changed.
 
 Next evidence step when runner provisioning is healthy: retrieve `uhc1` and `vhc1` serializer sources, then target the actual consumer of `xhc1.b.a` / `thc1.a` to establish how the tokenResponse fields are persisted or exchanged. Until then keep all seven field names and token semantics explicitly unknown.
+
+
+### 2026-12-23 — Run-50 callgraph narrowed the missing token-response consumer
+
+- Re-downloaded the original Run-50 artifact (artifact 17467043951) into the current working session and independently rechecked its ZIP SHA-256: 85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c. This is the same successful evidence artifact, not a new APK extraction.
+- Inspected the 46 MB callgraph and target-edge export around the generated DTO constructors. The only recovered incoming constructor edges for this chain are serialization/deserialization scaffolding: phc1.deserialize → xhc1.<init>, rhc1.deserialize → thc1.<init>, and uhc1.deserialize → whc1.<init>. The graph does not expose an application-level consumer of xhc1 / thc1 / whc1 in the selected target set.
+- This narrows the next target: the missing work is not another pass over the already-exported DTO classes. It is the native auth-step dispatcher/handler that receives the polymorphic token_response state and decides what happens to payload.tokenResponse. Run-50's onboarding repository export shows the generic next-step request loop but does not decompile that handler path sufficiently to identify the consumer.
+- This is a bounded negative finding, not proof that no handler exists in the APK: the artifact is a targeted source export and the callgraph's recovered edges do not identify its source class. Do not infer persistence, exchange, or token semantics from the DTO names or field order.
+- Rechecked the evidence repository's latest Actions history: Run #60 remains the newest attempt and failed before checkout/runner allocation; Runs #56–#60 still provide no newer artifact. No retry was started because runner availability has not changed.
+- No production code, external auth request, device operation, APK build, or release changed.
+
+Next: when evidence runners recover, target the concrete dispatcher/handler classes on the onboarding repository's step-result path, alongside uhc1/vhc1; preserve the seven DTO field names and semantics as unknown until their serializer and consumer are both source-confirmed.
