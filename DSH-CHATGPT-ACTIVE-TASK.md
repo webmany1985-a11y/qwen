@@ -2870,3 +2870,14 @@ Next evidence step: export the newly added onboarding action/step-result classes
 - No production DSH code, external OpenAI request, live authentication, device operation, APK build, or release changed.
 
 Next: wait for a workflow job with a nonzero runner ID and actual checkout/decompile steps; then inspect the action/step-result classes and `uhc1/vhc1` before assigning names or token semantics to the seven `whc1` fields.
+
+
+### 2026-12-23 — Public Actions runner probe succeeded; private-repo quota remains a leading hypothesis
+
+- The public-repository diagnostic workflow in `webmany1985-a11y/qwen` completed successfully: Run #51272848701, job #158381565609, conclusion `success`; all three job steps completed, including the hosted-runner allocation/probe step. This confirms that GitHub-hosted Actions runners are available to this account/repository at least for a minimal public-repository job.
+- Contrast: private evidence repository `webmany1985-a11y/telefon-kanal` Run #61 (ID 51272335398) completed as failure with `runner_id=0`, no runner name, and `steps=[]`. The public probe's success makes a private-repository-specific restriction, billing/minutes/quota exhaustion, or repository/organization Actions policy a stronger hypothesis than a general GitHub-hosted runner outage. It does not uniquely prove quota exhaustion; GitHub billing/Actions usage and repository/organization policy still need checking in account settings.
+- The public runner probe was intentionally minimal and did not receive private APK data. The original APK parts and full targeted-analysis workflow remain in the private evidence repository. Do not copy the APK or decompiled proprietary evidence into the public repository without explicit authorization. A public runner can be used for safe non-sensitive checks, but the actual JADX analysis still needs authorized access to the private artifact/source.
+- Re-downloaded the existing Run-50 artifact (ID 17467043951) and verified its SHA-256 against GitHub's artifact digest: `85d6e280d8f5a9e81e014dbebfa0fe8c7a0ba52d0c568229497ac8a33035a31c`. This is the previously known 8.3 MB redacted text/callgraph artifact, not a new APK extraction; no new token-response consumer or serializer evidence was produced by it.
+- No production code, live auth, device operation, APK build, or release changed.
+
+Next: check private repository/organization Actions billing and policy (Actions minutes included/consumed, spending limit, private-repository Actions enablement, runner availability). If the private repo is blocked by its quota/policy, arrange a permitted private runner/billing fix or explicitly authorize a safe transfer of only necessary redacted text evidence; do not make the APK or decompiled proprietary source public by default.
