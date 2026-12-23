@@ -2922,3 +2922,12 @@ Read the pinned upstream DSH source at `0f53cf56cb44e3d912c1d78902e93770c911a2f8
 This resolves the previously open host-registration *shape* for the existing SIWC provider, but not the consumer-specific implementation. The current consumer `adapter-core.mjs` is a factory around injected dependencies, not an `LlmAdapter` subclass and not a registration function. The consumer branch still lacks a host module, verified active-account selector, and auth/session coordinator. Do not copy the SIWC OAuth lifecycle blindly: consumer OAuth and account grant lifetimes differ and must be designed against their own store/account semantics.
 
 No code or device state changed. No tests were run. Next inspect the pinned runtime's actual `LlmAdapter` abstract contract and how the host resolves active credentials/accounts; then decide whether to wrap or refactor the consumer core. Auth coordinator remains blocked on private token-response handler evidence.
+
+
+## 2026-12-23 — adapter subclass confirmed; active-account host seam remains missing
+
+Compared the complete consumer `adapter-core.mjs` with the upstream SIWC registration and test harness at `ccch1mneyyy/dsh-Go` commit `3ceb5a92500a3d6f7888b100c023e9b7eacccabf`. The consumer core already returns an `LlmAdapter` subclass implementing provider info, model listing, model resolution, and streaming. It receives `LlmAdapter`, `LlmError`, account-scoped `store`, and `getActiveAccountId` by injection.
+
+The missing piece is therefore not the adapter class; it is production host wiring. Upstream confirms `llm.registerAdapter([providerId], adapter)` and owner-bound dispose/invalidate lifecycle. The consumer implementation still needs a verified source for the canonical active DSH account ID and a host registration module that supplies that ID and the existing Android-backed store. Repository searches did not locate a current `getActiveAccountId` implementation. Do not guess from UI selection or reuse SIWC OAuth's account model.
+
+Next audit AuthBridge and app account-state services to identify the canonical identity mapping. No code or runtime state changed; no tests, CI, live auth, device action, APK build, or release occurred.
