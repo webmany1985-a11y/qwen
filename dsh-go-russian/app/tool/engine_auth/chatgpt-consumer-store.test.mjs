@@ -5,7 +5,7 @@ import test from 'node:test'
 
 const [IDENTIFY, LOAD, SAVE, CLEAR, DPOP_PROOF, DPOP_DELETE, DPOP_JWK, DEVICE_KEY_PROOF] = [1, 2, 3, 4, 5, 6, 7, 8]
 
-async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
+async function fakeBridge({ wrongMac = false, loseSaveAck = false, mismatchLoadAccount = null } = {}) {
   const address = 'dsh-app.chatgpt-consumer.' + randomUUID()
   const secret = randomBytes(32)
   const signingSecret = wrongMac ? randomBytes(32) : secret
@@ -50,7 +50,8 @@ async function fakeBridge({ wrongMac = false, loseSaveAck = false } = {}) {
         if (op === IDENTIFY) response = Buffer.from(state.hostId, 'ascii')
         else if (op === LOAD) {
           const accountId = JSON.parse(payload.toString('utf8')).accountId
-          response = state.grants.has(accountId) ? Buffer.from(state.grants.get(accountId)) : Buffer.alloc(0)
+          const lookupAccountId = mismatchLoadAccount ?? accountId
+          response = state.grants.has(lookupAccountId) ? Buffer.from(state.grants.get(lookupAccountId)) : Buffer.alloc(0)
         } else if (op === SAVE) {
           const accountId = JSON.parse(payload.toString('utf8')).accountId
           state.grants.set(accountId, Buffer.from(payload))
@@ -132,6 +133,18 @@ test('account grants are isolated and can coexist without overwriting each other
   await api.store.clear('account-alpha')
   assert.equal(await api.store.load('account-alpha'), null)
   assert.deepEqual(await api.store.load('account-beta'), second)
+})
+
+test('rejects a secure-store response bound to a different account ID', async (t) => {
+  const server = await fakeBridge({ mismatchLoadAccount: 'account-beta' })
+  t.after(server.close)
+  const { openChatGptConsumerStore } = await importStore(server.endpoint)
+  const api = await openChatGptConsumerStore()
+  await api.store.save({ accountId: 'account-beta', refreshToken: 'beta-refresh' })
+  await assert.rejects(
+    api.store.load('account-alpha'),
+    (error) => error.code === 'chatgptConsumerStoreFailed',
+  )
 })
 
 test('lost SAVE acknowledgement is confirmed by one read-back, never replayed', async (t) => {
