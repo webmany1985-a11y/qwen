@@ -7182,3 +7182,13 @@ Next: when evidence runners recover, target the concrete dispatcher/handler clas
 - No production DSH code, external OpenAI request, live authentication, device state, APK build, or release changed.
 
 Next evidence step: export the newly added onboarding action/step-result classes and inspect the callsites that dispatch `ug8` / `mod1` response values. Only after finding the concrete `token_response` consumer should the seven `whc1` fields be named or mapped to credential semantics.
+
+
+### 2026-12-23 — Run #61 dispatcher-target attempt: runner provisioning still unavailable
+
+- Checked the evidence repository's Actions history after the dispatcher-target workflow change. Run #61 (ID 51272335398, commit f7a5b0dac6bef13e1dfc09d1c8af9fd23609a3a5) was queued and then failed in 8 seconds.
+- The job record confirms `runner_id=0`, empty runner name/group, and `steps=[]`; the steps endpoint also returns an empty list and log download returns Azure `BlobNotFound`. This is a runner allocation/infrastructure failure before checkout, not a JADX, target-selection, or source-analysis failure. No artifact was produced.
+- The new workflow target set remains committed and focused on `com.openai.feature.onboarding.impl.next.action.a`, the generic step dispatcher/coroutine classes, and the missing `uhc1/vhc1` serializers. Do not retry until runner provisioning changes; repeated immediate retries would not produce new evidence.
+- No production DSH code, external OpenAI request, live authentication, device operation, APK build, or release changed.
+
+Next: wait for a workflow job with a nonzero runner ID and actual checkout/decompile steps; then inspect the action/step-result classes and `uhc1/vhc1` before assigning names or token semantics to the seven `whc1` fields.
