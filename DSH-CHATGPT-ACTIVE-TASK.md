@@ -2849,3 +2849,14 @@ Next evidence step when runner provisioning is healthy: retrieve `uhc1` and `vhc
 - No production code, external auth request, device operation, APK build, or release changed.
 
 Next: when evidence runners recover, target the concrete dispatcher/handler classes on the onboarding repository's step-result path, alongside uhc1/vhc1; preserve the seven DTO field names and semantics as unknown until their serializer and consumer are both source-confirmed.
+
+
+### 2026-12-23 — Onboarding dispatcher targets isolated from the generic next-step loop
+
+- Continued local inspection of the Run-50 source export and full callgraph. The exported `com.openai.feature.onboarding.impl.next.repository.a` confirms a generic next-step coroutine loop (`rcp0.invokeSuspend` → repository `i(...)` / request coordination), while `rg8` includes distinct `social_token_exchange`, `token_exchange`, and `token_response` discriminators. The exported repository helper `i(rg8, ...)` handles only selected analytics/error conditions (lookup-key, combined-start, social-token-exchange); it is not the consumer of the `token_response` payload.
+- Callgraph review also identifies `com.openai.feature.onboarding.impl.next.action.a` as a separate action/handler class with methods `b/c/f/g` and multiple coroutine lambdas (`fy8`, `gy8`, `hy8`, `iy8`, `ky8`, `ly8`). The current targeted artifact does not contain its Java source, so its role cannot yet be stated as the token-response consumer. Its graph edges do not directly reference the `xhc1`/`thc1`/`whc1` DTO constructors; therefore it is a candidate target, not a confirmed handler.
+- The polymorphic `AuthStepData` chain remains exact: discriminator `token_response` → `xhc1` → `thc1.tokenResponse` → `whc1`. The selected graph shows the constructor call for `xhc1` from `phc1.deserialize`, `thc1` from `rhc1.deserialize`, and `whc1` from `uhc1.deserialize`; no application-level consumer edge is present in the selected export. This is a bounded coverage gap, not evidence that the full APK lacks a consumer.
+- Updated `webmany1985-a11y/telefon-kanal/.github/workflows/chatgpt-apk-targeted-analysis.yml` on its `main` branch (commit f7a5b0d) to add focused read-only targets: `com.openai.feature.onboarding.impl.next.action.a`, `defpackage.rcp0`, `ug8`, `mod1`, `nod1`, `gg8`, `mte1`, and `god1`, retaining the existing serializer and auth targets. No workflow run was triggered because Runs #56–#60 still show runner-allocation failures; wait for runner health before retrying.
+- No production DSH code, external OpenAI request, live authentication, device state, APK build, or release changed.
+
+Next evidence step: export the newly added onboarding action/step-result classes and inspect the callsites that dispatch `ug8` / `mod1` response values. Only after finding the concrete `token_response` consumer should the seven `whc1` fields be named or mapped to credential semantics.
