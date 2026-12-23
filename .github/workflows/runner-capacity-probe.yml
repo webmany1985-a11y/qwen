@@ -1,0 +1,24 @@
+name: Public runner capacity probe
+
+on:
+  push:
+    branches: [dsh-go-russian-integration]
+    paths:
+      - '.github/workflows/runner-capacity-probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm hosted runner allocation
+        run: |
+          echo "PUBLIC_RUNNER_PROBE=started"
+          echo "RUNNER_NAME=${RUNNER_NAME:-unknown}"
+          echo "RUNNER_OS=${RUNNER_OS:-unknown}"
+          echo "RUNNER_ARCH=${RUNNER_ARCH:-unknown}"
+          uname -a
+          echo "PUBLIC_RUNNER_PROBE=success"
