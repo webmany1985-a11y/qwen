@@ -3717,3 +3717,14 @@ Next: check private repository/organization Actions billing and policy (Actions 
 - No production provider/auth coordinator code, live OpenAI request, device operation, APK build, or release changed.
 
 Next: recover the token-response serializer and dispatcher consumer from the private evidence workflow once its runner/billing/policy blocker is resolved. Separately, arrange a workflow_dispatch through an authorized user-driven GitHub action or a credential/event path that legitimately triggers CI; then run the secure-store suite and record its actual result. Do not retry blindly or claim this regression passed.
+
+
+### 2026-12-23 — Private evidence workflow retry after public runner probe
+
+- Retried only the failed job from private `telefon-kanal` Run #51272335398 after the minimal public `qwen` runner probe had succeeded. GitHub accepted the retry; attempt 2 created job #158387476965.
+- Attempt 2 again completed as failure before any runner/step execution: job steps endpoint returned an empty list and job-log download returned Azure `BlobNotFound`. No artifact was produced. This repeats attempt 1's pre-checkout failure. Do not describe it as a JADX, APK, or test failure.
+- The comparison is now stronger: public `qwen` hosted runner job succeeds, while private `telefon-kanal` evidence job fails before runner assignment on two attempts. This points to a private-repository-specific Actions availability/policy/billing/runner issue, but the exact cause remains unverified because account/organization billing and Actions settings are not readable through the connected GitHub integration.
+- Do not retry this same private job again until repository/organization Actions policy, included minutes/spending limit, and runner availability are checked or changed. Keep the six private APK chunks and original APK private.
+- Separately, the cross-account vault negative test is committed as `a45de86b613a1d4c742b4215518d0962dc509fb0`; no workflow run was created by the contents-API push. The secure-store workflow already supports manual `workflow_dispatch`; an authorized UI/manual dispatch is needed to execute the new commit's tests. The test is not yet verified by CI.
+
+Next: restore private Actions runner eligibility or use a properly authorized private runner, then rerun the focused Run-61+ target set (onboarding dispatcher/handler, token-response serializers and related auth classes). In parallel, manually dispatch the secure-store workflow on `dsh-go-russian-integration` to validate the new account-binding regression. No production auth, device operation, APK build, or release changed.
