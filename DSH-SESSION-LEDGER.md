@@ -7226,3 +7226,14 @@ Next: recover the token-response serializer and dispatcher consumer from the pri
 - Separately, the cross-account vault negative test is committed as `a45de86b613a1d4c742b4215518d0962dc509fb0`; no workflow run was created by the contents-API push. The secure-store workflow already supports manual `workflow_dispatch`; an authorized UI/manual dispatch is needed to execute the new commit's tests. The test is not yet verified by CI.
 
 Next: restore private Actions runner eligibility or use a properly authorized private runner, then rerun the focused Run-61+ target set (onboarding dispatcher/handler, token-response serializers and related auth classes). In parallel, manually dispatch the secure-store workflow on `dsh-go-russian-integration` to validate the new account-binding regression. No production auth, device operation, APK build, or release changed.
+
+
+### 2026-12-23 — ChatGPT Consumer host-registration boundary verified
+
+- Action: inspected current feature-branch source files and enumerated the complete `dsh-go-russian/app/assets/engine`, `auth`, `auth/chatgpt-consumer`, and `app/tool/engine_auth` directories through GitHub.
+- Confirmed source: `adapter-core.mjs` exports `createChatGptConsumerAdapter`, but requires injected host dependencies (`LlmAdapter`, `LlmError`, Android-backed store, active-account selector). Transport and conversation modules implement protocol-side behavior and have unit tests.
+- Directory evidence: the engine assets tree contains only `auth/chatgpt-consumer/`; no host auth index, consumer index, or provider registration module exists in this branch's assets tree. Attempts to read the assumed `dsh-go-russian/app/assets/engine/auth/index.mjs`, `.../chatgpt-consumer/index.mjs`, and `chatgpt-consumer-adapter.test.mjs` returned GitHub 404. The actual adapter test is `chatgpt-consumer-adapter-core.test.mjs`.
+- Result: confirmed production wiring blocker. The adapter core is not yet a registered ordinary-chat provider; passing its isolated unit tests cannot establish provider availability. This is independent of the unresolved consumer authentication coordinator and private token-response semantics.
+- CI: confirmed `.github/workflows/chatgpt-consumer-store-tests.yml` runs the focused Node test glob on push/manual dispatch, but the connected GitHub tools expose no workflow-dispatch action. No workflow was started and no test was claimed as passed.
+- No source code was modified; no live request, device action, APK build, or release occurred.
+- Next: read the actual pinned DSH provider registry/adapter construction and active-account/store APIs, then implement a minimal host registration boundary with focused tests. Keep auth-coordinator implementation gated on verified private APK evidence.
