@@ -2945,3 +2945,16 @@ Searches for `getActiveAccountId`, `activeAccountId`, account selector, `AuthBri
 A deeper source comparison separates three identities: the DSH DeepSeek profile ID (`AccountProfile.id` from `account/getProfile`), the ChatGPT consumer account ID (`grant.accountId`, sent as `ChatGPT-Account-Id` and used for per-account vault/DPoP keys), and the installation-level consumer host UUID (`getHostId()`). They are not interchangeable. The adapter's `getActiveAccountId()` must return the selected ChatGPT consumer grant ID. The upstream DSH `AccountController` is explicitly a DeepSeek account controller; its profile ID cannot be used for a ChatGPT grant.
 
 Found a second concrete blocker in patch 0125: `AppAuthGuest.writeChatGptConsumerFiles()` returns true only when `provider.mjs` is present, and RuntimeController starts the Android Consumer store socket only when that function returns true. The current branch asset directory contains no `provider.mjs`, so the native store is not started through this gate. Before a live provider can work, the project needs (1) a ChatGPT-account registry/selection/auth contract, (2) a host provider module that registers the adapter and supplies that selector, and (3) the expected provider asset so Android mounts the native store. No code or runtime state changed; no tests/CI/live auth/device/APK/release performed.
+
+
+## 2026-12-23 continuation — account registry and host mounting gap
+
+A fresh source audit confirms three distinct Consumer integration gaps:
+
+1. The encrypted Android vault is account-keyed, but has no enumeration or active-selection API. Node `store.mjs` exposes `getHostId()` plus `load/save/clear(accountId)`; the native protocol has no list-accounts/active-account operation. The host UUID is installation identity, not user identity.
+2. `adapter-core.mjs` requires `getActiveAccountId()`, but the current Consumer assets contain no canonical ChatGPT account selector. The existing DeepSeek profile ID and legacy `llm-pi-ai/openai-codex` credentials record must not be substituted.
+3. Patch 0125 gates native bridge startup on the presence of `provider.mjs`. That host registration module is absent, so the bridge is not mounted through the current Android startup path.
+
+The upstream DSH host pattern is now source-confirmed: import runtime classes from the installed DSH package, register within the injected LLM owner lifecycle, and dispose the adapter when that owner is replaced. This can ground a future `provider.mjs`, but account identity must first be recovered from the Consumer auth/token-response contract. Do not transplant account identity from Codex or infer it from unverified JWT claims. No production code or runtime state changed.
+
+Next: recover the exact Consumer token-response serializer/handler and establish where its account ID originates; then design a Consumer-owned metadata/active-account registry and implement host registration with fail-closed behavior.
