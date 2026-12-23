@@ -7255,3 +7255,12 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - Upstream SIWC provider test harness (commit `3ceb5a92500a3d6f7888b100c023e9b7eacccabf`) confirms runtime registration via `llm.registerAdapter([providerId], adapter)`; production SIWC ties registration/disposal to the injected LLM owner lifecycle.
 - Conclusion: consumer adapter subclass exists; production host registration and canonical active-account selector do not. Search in current qwen branch did not locate `getActiveAccountId`. This callback must be grounded in actual account-state/auth bridge source before wiring. Do not invent an active identity from UI or SIWC state.
 - No code changed and no tests/CI/live auth/device/APK/release actions occurred.
+
+
+### 2026-12-23 — ChatGPT Consumer account identity audit
+
+- Current branch: `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/store.mjs` exposes account-scoped `load`, `save`, `clear`, and DPoP/key methods. It accepts a supplied account ID and validates grant ownership; it does not identify an active account.
+- Current branch engine asset tree has only `auth/chatgpt-consumer/{adapter-core,conversation,sse,store,transport,usage}.mjs`. There is no consumer bridge, root auth index, or host account selector in that tree. GitHub returned 404 for the assumed bridge/auth-index paths.
+- Pinned upstream DSH `auth/bridge.mjs` + `auth/index.mjs` (`0f53cf56cb44e3d912c1d78902e93770c911a2f8`): AppAuth uses legacy `credentials.readRecord('llm-pi-ai/<provider>')`; `accountOf()` extracts email/plan only for UI labeling. This is not a canonical active DSH account identity and is not a valid inferred Consumer vault key.
+- Current-branch code searches for `getActiveAccountId`, `activeAccountId`, `account selector`, `AuthBridge`, and `credentials.readRecord` yielded no hits. Identity mapping remains unresolved; do not infer it from email, SIWC, UI state, or fabricated IDs.
+- No code/tests/CI/live auth/device/APK/release changed. Next: inspect Android app account/profile state and runtime credential APIs to establish the stable identity contract before implementing the Consumer host wrapper.
