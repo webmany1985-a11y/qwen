@@ -3739,3 +3739,13 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - No production code was changed. No live OpenAI request, device operation, APK build, or release was performed.
 
 Next: define the host registration contract from the actual DSH provider registry and active-account/store APIs, then implement only after those host interfaces are source-verified. Keep auth coordinator work blocked on the private token-response evidence; do not treat adapter-core tests as end-to-end provider readiness.
+
+
+### 2026-12-23 — upstream SIWC host lifecycle contract recovered
+
+- Source: pinned upstream DSH commit `0f53cf56cb44e3d912c1d78902e93770c911a2f8`, `app/assets/engine/auth/index.mjs` and `app/assets/engine/auth/siwc/provider.mjs`.
+- Confirmed registration contract: `registerSiwcProvider({ llm, oauth, getAttachments, fetch })` creates the adapter and registers it through `llm.registerAdapter([PROVIDER], adapter)`. It returns `dispose()` and `invalidate({ stopRequests })`; dispose aborts active catalog/account controllers and unregisters, while invalidate replaces catalog state and optionally aborts active requests.
+- Confirmed host lifecycle: `AppAuth` injects the current `llm` owner; registration occurs inside `ctx.inject(['llm'], async owner => ...)`. The owner effect disposes registration when that LLM owner is replaced. The OAuth object is initialized once and retained across LLM owner replacement. This is the source-grounded pattern to adapt, not a generic plugin `apply(ctx)` guess.
+- Current branch comparison: the consumer `adapter-core.mjs` is dependency-injected and currently does not extend the runtime's `LlmAdapter`, register with `llm.registerAdapter`, or expose an owner-lifecycle registration function. Its store and active-account dependencies are still not supplied by a host module. Therefore the concrete next design is a narrow `registerChatGptConsumerProvider({ llm, LlmAdapter, LlmError, store, getActiveAccount, fetch })`-style boundary only after verifying the runtime package import and active-account semantics; the exact signature is not yet committed or asserted.
+- No production code was changed. No OAuth, live request, device operation, CI run, APK build, or release was performed. The private Run-61 evidence blocker remains unchanged.
+- Next: inspect the pinned runtime's `LlmAdapter` constructor/API and credential/account selector contract, then compare adapter-core method signatures against the actual host abstract class before implementing the registration wrapper.
