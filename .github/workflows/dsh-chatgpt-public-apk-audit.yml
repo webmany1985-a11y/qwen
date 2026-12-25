@@ -29,7 +29,8 @@ permissions:
   contents: read
 
 env:
-  AUDIT_PROFILE: ${{ inputs.profile || 'targeted' }}
+  # Pushes run the full source trace; manual dispatch can still choose a narrower profile.
+  AUDIT_PROFILE: ${{ inputs.profile || (github.event_name == 'push' && 'full' || 'targeted') }}
 
 concurrency:
   group: dsh-chatgpt-public-apk-audit-v3
