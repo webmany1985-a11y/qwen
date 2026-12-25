@@ -3041,3 +3041,7 @@ undefined
 ### 2026-12-25 — OAuth DTO tests passed on public runner
 - Run `51773824277` (commit `685f918285aa2608b0afa621a93742d355680926`) completed SUCCESS: https://github.com/webmany1985-a11y/qwen/actions/runs/51773824277. Node 22 reports 58 tests, 58 passed, 0 failed. New authorization-code/refresh/revoke DTO cases passed alongside the existing Consumer store, transport, adapter and stream suites.
 - Scope is strictly pure DTO/unit regression; no live OAuth, redirect acceptance, JWT signature validation, account selection or inference was tested. Do not equate this with a working ChatGPT login.
+
+
+### 2026-12-25 — expanded native OAuth audit launched
+- Public APK workflow now targets 30 native classes, adding the PKCE, OAuth config, token exchange, ID-token validation, token response serializer and callback chain (`v6j1`, `sn8`, `qn8`, `p68`, `k5j1`, `zsq0`, `ib8`, `t9h`, `xsq0`, `r6j1`, `j5j1`, `m5j1`, `WebAuthenticationActivity`). Commit `86e5f06d2ebdb0b0633d96993dd3bf23cb4a2f67`; run `51773992941` is active. It is intended to settle JWT verification and persistence mapping; no new conclusion until the artifact is available.
