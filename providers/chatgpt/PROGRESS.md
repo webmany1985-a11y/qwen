@@ -3886,3 +3886,7 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 ### 2026-12-25 — OAuth DTO regression green on public CI
 - Public workflow run `51773824277` on commit `685f918285aa2608b0afa621a93742d355680926` completed SUCCESS: https://github.com/webmany1985-a11y/qwen/actions/runs/51773824277. Job `160057294520`; Node 22 consumer test command completed with `# tests 58 / # pass 58 / # fail 0` (269 ms). The new authorization-code, refresh-token and revoke DTO tests are included (subtests 31–36); existing store/transport/adapter/conversation tests also passed.
 - This validates DTO shape and pure regression behavior only. It does not validate OAuth redirect registration, a live token exchange, JWT signature verification, account ID derivation, or production login. A duplicate run for the intermediate commit is still running; it is not required for the final green result.
+
+
+### 2026-12-25 — expanded native OAuth verification audit queued
+- Expanded the public APK targeted class set from 16 to 30, adding the native OAuth/token/callback chain: `v6j1`, `sn8`, `qn8`, `p68`, `k5j1`, `zsq0`, `ib8`, `t9h`, `xsq0`, `r6j1`, `j5j1`, `m5j1`, and `WebAuthenticationActivity`. Workflow commit `86e5f06d2ebdb0b0633d96993dd3bf23cb4a2f67`; run `51773992941` is active. Goal: trace ID-token signature/JWKS validation and the exact code-exchange/token-response persistence callsites. No result is claimed while it runs.
