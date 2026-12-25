@@ -7376,3 +7376,13 @@ undefined
 
 ### 2026-12-25 — native OAuth verification follow-up run active
 - Added 13 classes to the public APK targeted audit to trace PKCE setup, OAuth configuration, code exchange, token-response serialization, ID-token validation and callback ownership. Workflow commit `86e5f06d2ebdb0b0633d96993dd3bf23cb4a2f67`; run `51773992941` has started its APK acquisition job. Awaiting targeted artifact; no result inferred.
+
+
+### 2026-12-25 — public run 19 inspected; native OAuth callback path traced
+- Public workflow run `51773992941` completed SUCCESS on `dsh-go-russian-integration`; acquire job `160057838173`, audit job `160058032803`. Targeted artifact `17845185410`, 57,718,146 bytes, digest `sha256:f82b588db93210207ab9814823f9d5a03ac1036e36451990eb4135b24ec9405d`, downloaded and inspected. 29/30 targeted classes exported; `WebAuthenticationActivity` was not emitted under the requested name. Full DEX export skipped.
+- Authorization config `zsq0.b`: code response, PKCE S256, state, nonce, redirect URI, client ID and audience. Token request DTO `sn8/qn8`: clientId/code/codeVerifier/redirectUri plus optional auth-session logging ID; `p68.a` performs code exchange and `p68.b` is refresh.
+- Callback coroutine `k5j1` parses the ID-token payload and runs `v6j1.a` claim checks: issuer, subject, audience, azp (when multiple audiences), exp with 60-second skew, and iat presence; nonce is checked separately against the generated request nonce.
+- Signature/JWKS verification is not present in the inspected `v6j1` method, which accepts decoded claims. It may be delegated to another layer; this remains an explicit open question rather than a negative conclusion.
+- `ob8.p` is ID-token `user_id`; native account extractor `com.openai.auth.b.a(ob8)` reads access-token `chatgpt_account_id`. Lookup-key consistency uses the former; do not conflate.
+- Native credential path `jjk0.f` invokes credential-manager persistence after deriving profile metadata. This does not yet prove how DSH should bind a token response to its account-scoped vault key.
+- Next targets: `ppk0`, `pc91`, `jbg0`, and credential-manager implementation. No production auth changes, live login, device mutation, APK build, or release in this checkpoint.
