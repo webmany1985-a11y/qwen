@@ -2965,3 +2965,10 @@ Next: recover the exact Consumer token-response serializer/handler and establish
 The current branch contains patch files 0134 and 0135, but not their proposed modules in the active Consumer asset tree. Patch 0134 is a proposed DEVICE_KEY response DTO builder; patch 0135 is a proposed set of outbound authorization-code/refresh/revoke request DTO builders. Neither is the missing token-response parser/handler and neither establishes the Consumer account ID. They must not be described as integrated or tested code.
 
 The account-registry blocker therefore remains unchanged: the Android vault is keyed by a caller-provided account ID, while no source-confirmed selector or token-response identity mapping exists. Next evidence must establish how the token-response payload is decoded and which exact response field (if any) is the canonical account ID. Keep host provider registration and production auth blocked until that evidence is recovered. No runtime, CI, device, APK or release action occurred in this step.
+
+
+## 2026-12-25 — token-response identity candidate
+
+The existing serializer evidence gives a narrower lead: `ob8` has required `accessToken` and optional `idToken`; it does not expose a top-level `accountId`. Its constructor decodes the ID-token payload and requires `user_id` when an ID token is present, and derives expiry from `exp`. Therefore `idToken.user_id` is a plausible stable ChatGPT identity candidate, but not yet a proven Consumer vault key. The schema allows idToken to be absent, the reviewed path establishes claim decoding rather than signature/JWKS verification, and the code that consumes `ob8` and assigns the persisted grant's `accountId` remains unavailable.
+
+Do not wire `user_id` into `grant.accountId` until the token-response handler, absent-ID-token behavior, workspace/account mapping and ID-token trust boundary are confirmed. The private evidence workflow's focused targets are `defpackage.mod1` and `defpackage.qau`; no new artifact is available because previous private runner attempts failed before executing steps. No production code or runtime state changed.
