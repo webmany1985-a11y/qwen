@@ -3936,3 +3936,12 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 - `ckk0` is an auth-flow coordinator (`implements shk0`) with synchronized lifecycle state, cancellation and pending-result handling. It is not by itself evidence of token persistence.
 - The 44-class target set produced 43 named Java outputs; `WebAuthenticationActivity` did not decompile under that class name. Full-DEX export remained skipped by workflow design. Next audit should trace `hue1`/registry collaborators and enumerate actual `oc8` implementers from DEX class/interface metadata, rather than guessing from nearby class names.
 - No production auth code, live login, APK build or release was performed. Production sign-in remains gated pending verified identity, credential persistence and supported authorization eligibility.
+
+
+### Public APK audit run #22 — 2026-12-25
+- Public workflow run `51784626472` completed successfully; targeted artifact `17848551651` (57,653,818 bytes; SHA-256 `66797a96df45d905dc35db35dab83cc09e42bef26de7b7d7e180d537887ded94`).
+- New concrete persistence lead: `hue1` is a `bu6`-backed store constructed with the key `last_logged_out_auth`, serializer `iue1.b`, and the label `UserAccountStore`; it exposes a `w031` flow. This is strong evidence for a DataStore-backed user-account persistence component, but the inspected class alone does not establish that it stores access/refresh tokens.
+- `bue1` (`UserAccountRegistry`) directly depends on `hue1`, plus `qsa0`, `zog0`, `do2`, `bs60`, `gi6`, and `sz61`. It filters saved-account records by identifier and flags, chooses an eligible record for selection, and routes removal through a suspend operation with a "Failed to forget the saved account" error path. Its collaborators and record type `mte1` now need tracing.
+- `f851` handles remembered-account update after an auth/profile flow: it obtains a `pb8` profile, then invokes `bue1.f(...)` with a `pb8`-based update operation. This supports that registry persistence currently observed is profile/remembered-account state; it does not yet prove token-secret storage or active Consumer grant mapping.
+- Run #22 used 18 targets and all produced source; the full-DEX export remained skipped. The new targeted follow-up run #23 is now in progress with collaborators and account-record types added.
+- Production sign-in remains gated. Do not equate `last_logged_out_auth` or the remembered-account profile registry with the Consumer token vault until the remaining collaborators and data flow prove the relationship.
