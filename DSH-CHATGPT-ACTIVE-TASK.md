@@ -3055,3 +3055,8 @@ undefined
 - Native identity split is now clear: access-token `chatgpt_account_id` (extracted by `com.openai.auth.b.a(ob8)`) versus ID-token `user_id` (stored as `ob8.p` and used by lookup-key consistency). Never substitute one for the other.
 - `jjk0.f` passes the completed token response through native profile conversion and credential-manager persistence. Exact relationship to DSH's vault grant and active account selection is still unknown.
 - Next: target `ppk0`, `pc91`, `jbg0`, and the native credential manager to establish signature verification, exact token mapping, and account persistence semantics. No DSH production auth, live login, APK build or release changed.
+
+
+### 2026-12-25 — next native trust-boundary audit launched
+- Workflow commit `a4d54b8609989f419c671decd7b915c69feccdc4` adds `ppk0`, `pc91`, and `lqk0` to the public targeted class audit. Run `51779668983` has started (acquire job `160075928254` in progress).
+- This pass is specifically for JWT decode/signature trust, token response field mapping and native credential persistence. Until the artifact is inspected, signature verification and DSH vault identity binding remain open.
