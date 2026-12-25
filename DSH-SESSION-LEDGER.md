@@ -7372,3 +7372,7 @@ undefined
 ### 2026-12-25 — public Node 22 regression green after token DTO activation
 - Run `51773824277` on commit `685f918285aa2608b0afa621a93742d355680926` completed SUCCESS: https://github.com/webmany1985-a11y/qwen/actions/runs/51773824277. Job `160057294520`; `node --test tool/engine_auth/chatgpt-consumer-*.test.mjs`: 58 tests, 58 passed, 0 failed. The new authorization-code, refresh and revoke DTO tests are included.
 - This is unit-level validation only. It does not prove a supported DSH OAuth redirect, live token exchange, JWT signature verification, account-ID binding, provider registration or end-to-end inference.
+
+
+### 2026-12-25 — native OAuth verification follow-up run active
+- Added 13 classes to the public APK targeted audit to trace PKCE setup, OAuth configuration, code exchange, token-response serialization, ID-token validation and callback ownership. Workflow commit `86e5f06d2ebdb0b0633d96993dd3bf23cb4a2f67`; run `51773992941` has started its APK acquisition job. Awaiting targeted artifact; no result inferred.
