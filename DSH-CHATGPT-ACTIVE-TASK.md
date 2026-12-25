@@ -3065,3 +3065,8 @@ undefined
 ### 2026-12-25 — PKCE DTO edge coverage added
 - Added boundary tests for RFC 7636 verifier lengths/alphabet and malformed top-level inputs across all three token DTO builders. Commit `a43919c38bf6739b9ac74064a7afba684cb85f52`; Node workflow run `51779991628` started, awaiting test conclusion.
 - This remains pure input/DTO validation; it does not advance live OAuth eligibility or grant persistence.
+
+
+### 2026-12-25 — OAuth DTO edge tests passed
+- Public Node 22 run `51779991628` completed SUCCESS; 61 tests passed, 0 failed, 0 skipped. The new RFC 7636 maximum-length and invalid-input boundary cases are green alongside the existing Consumer suite.
+- Scope remains unit tests only; no live auth, redirect eligibility, JWT signature verification or account binding is implied.
