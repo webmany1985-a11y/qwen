@@ -191,7 +191,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p audit/targeted
-          targets=(defpackage.daz defpackage.xwk0 defpackage.wwk0 defpackage.uwk0 defpackage.ey defpackage.osb0 defpackage.n10 defpackage.bpe1 defpackage.nle1 defpackage.jne1 defpackage.noe1 defpackage.y3u defpackage.e3u defpackage.d2o0 defpackage.n3u defpackage.l9c defpackage.wt11 defpackage.txq defpackage.whu defpackage.uhu defpackage.vdi1)
+          targets=(defpackage.daz defpackage.xwk0 defpackage.wwk0 defpackage.uwk0 defpackage.ey defpackage.osb0 defpackage.n10 defpackage.bpe1 defpackage.nle1 defpackage.jne1 defpackage.noe1 defpackage.y3u defpackage.e3u defpackage.d2o0 defpackage.n3u defpackage.l9c defpackage.wt11 defpackage.txq defpackage.whu defpackage.uhu defpackage.vdi1 defpackage.ob8 defpackage.jjk0 defpackage.vdp0 defpackage.hjk0 defpackage.pb8 defpackage.mod1 defpackage.qau defpackage.oc8 defpackage.pnb1 defpackage.shk0 defpackage.bue1 defpackage.w6m1 defpackage.si8 com.openai.auth.a com.openai.auth.b defpackage.jbg0)
           : > audit/targeted-summary.txt
           echo "target_count=${#targets[@]} targets=${targets[*]}" | tee -a audit/targeted-summary.txt
           for cls in "${targets[@]}"; do
