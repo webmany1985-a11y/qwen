@@ -55,7 +55,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
           "$RUNNER_TEMP/jadx/bin/jadx" --version
 
-      - name: Fallback-decompile isolated token response DTO and serializer
+      - name: Fallback-decompile token DTOs and callgraph-identified response handlers
         shell: bash
         run: |
           set -uo pipefail
