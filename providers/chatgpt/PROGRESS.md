@@ -3901,3 +3901,8 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 - `ob8` derives `user_id` from the ID-token payload; `com.openai.auth.b.a(ob8)` separately extracts `chatgpt_account_id` from the access-token payload. They remain distinct identities. `vdp0.b` compares ID-token user_id with the current profile during lookup-key login consistency.
 - Native credential completion is visible in `jjk0.f`: it derives profile metadata from the token response and calls the credential manager's save/update method. This is native credential persistence, not a direct mapping to DSH's Android Consumer vault or its active-account selector.
 - Next high-value targets: `ppk0` (token response mapping), `pc91` (JWT/payload decoding and any signature verification), `jbg0` (claim representation), plus the credential manager implementation behind `jjk0`. Keep DSH production login gated until signature trust, account-ID binding, callback eligibility and active-account selection are established. No production auth code, live login, APK build or release changed.
+
+
+### 2026-12-25 — queued native JWT decoder and token mapper follow-up
+- Added `ppk0`, `pc91`, and `lqk0` to the public targeted JADX class list in workflow commit `a4d54b8609989f419c671decd7b915c69feccdc4`. Public run `51779668983` started; acquisition job `160075928254` was in progress at the latest poll.
+- Purpose: inspect the native JWT decoder boundary, exact token-response mapping, and credential-manager wiring after run 19 established the callback claim checks. No new code behavior is enabled while this audit runs.
