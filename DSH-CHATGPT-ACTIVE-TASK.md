@@ -3017,3 +3017,10 @@ undefined
 - `ob8.p` is separately derived from ID-token `user_id`; it is not the value returned by the native account-ID extractor. Do not use `idToken.user_id` as `grant.accountId`. `com.openai.auth.b.b(ob8): pb8` is a separate profile metadata conversion.
 - Evidence proves native extraction behavior, not by itself the Consumer API header contract or cryptographic JWT verification. Before wiring: compare the official Consumer `ChatGPT-Account-Id` requirement with this claim, trace absent/malformed claim handling and relevant callsites, and preserve fail-closed behavior. No fallback to user_id, DeepSeek ID, or host UUID.
 - Run `51771010102` audit job `160050725145` is currently in the targeted JADX stage; no run-18 result yet. No production code/test/device/live-auth/APK-release change in this checkpoint.
+
+
+### 2026-12-25 — public audit run 18 completed; native account claim callsites confirmed
+- Public run `51771010102` succeeded end-to-end (acquire `160050412730`, audit `160050725145`) at commit `42922382e4ccbfe0f0cd96088e0318dfed668625`. Targeted artifact `17842674970` was downloaded and inspected; SHA-256 digest reported by GitHub: `eec35e026066e5d8812961e7764790c0fc62c46d76649ee10b31e678fefbc946`. The targeted JADX fallback succeeded; full DEX export was intentionally skipped.
+- `com.openai.auth.b.a(ob8)` reads `chatgpt_account_id` from the decoded access-token payload. `ob8.b(..., expectedAccountId)` calls this extractor and compares its result with the expected account ID, confirming the native account-mismatch check. Extraction errors are logged and result in null.
+- `ob8.p` is separately derived from ID-token `user_id`; `vdp0.b` uses that value to compare the user identity during lookup-key login. It is not the account ID. This is now supported by callsite evidence.
+- Consumer API equivalence and JWT signature/JWKS verification remain unproven. Do not map the claim into `grant.accountId` or the `ChatGPT-Account-Id` header until the exact Consumer endpoint contract is verified. No production implementation or APK/release changed.
