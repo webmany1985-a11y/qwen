@@ -207,7 +207,7 @@ jobs:
             printf '%s auto_exit=%s java_files=%s\n' "$cls" "$status" "$count" | tee -a audit/targeted-summary.txt
             if [[ "$status" -ne 0 || "$count" -eq 0 ]]; then
               mkdir -p "$out/fallback"
-              if JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/$safe-fallback.log" 2>&1; then
+              if timeout 90s env JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/$safe-fallback.log" 2>&1; then
                 status=0
               else
                 status=$?
