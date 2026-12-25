@@ -3024,3 +3024,9 @@ undefined
 - `com.openai.auth.b.a(ob8)` reads `chatgpt_account_id` from the decoded access-token payload. `ob8.b(..., expectedAccountId)` calls this extractor and compares its result with the expected account ID, confirming the native account-mismatch check. Extraction errors are logged and result in null.
 - `ob8.p` is separately derived from ID-token `user_id`; `vdp0.b` uses that value to compare the user identity during lookup-key login. It is not the account ID. This is now supported by callsite evidence.
 - Consumer API equivalence and JWT signature/JWKS verification remain unproven. Do not map the claim into `grant.accountId` or the `ChatGPT-Account-Id` header until the exact Consumer endpoint contract is verified. No production implementation or APK/release changed.
+
+
+### 2026-12-25 — Consumer header trust-boundary comparison
+- Current `transport.mjs` sends `ChatGPT-Account-Id` from `grant.accountId`; `adapter-core.mjs` selects a vault record using `getActiveAccountId()` and forwards the stored grant without cross-validating its account ID against the access token. No account-ID derivation is performed in the request path.
+- Native APK evidence from run 18 shows first-party code derives its account identity from the access-token `chatgpt_account_id` claim and uses it in an expected-account mismatch check. Therefore DSH's stored grant ID is a security-sensitive trust boundary; an incorrect or stale value could cause the wrong account header to be sent.
+- Do not add a bare JWT payload decode in JS as a “verification” fix. Trace the token exchange and Android-backed persistence path to establish where `grant.accountId` originates and whether it is bound to a verified native claim. If not, require a native bridge resolver and fail closed. No code change yet.
