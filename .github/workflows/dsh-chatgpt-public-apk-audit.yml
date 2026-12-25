@@ -191,7 +191,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p audit/targeted
-          targets=(defpackage.isa0 defpackage.v351 defpackage.jte1 defpackage.kte1 defpackage.iue1 defpackage.lte1 defpackage.bu6 defpackage.dex defpackage.tu6 defpackage.zr00 defpackage.zog0 defpackage.pb8 defpackage.ob8 defpackage.yq81 defpackage.oc8)
+          targets=(defpackage.vjw0 defpackage.au6 defpackage.bu6 defpackage.hue1 defpackage.zog0 defpackage.djo0 defpackage.o1k0 defpackage.bue1 defpackage.qsa0 defpackage.mte1 defpackage.isa0 defpackage.iue1 defpackage.dex defpackage.pb8 defpackage.ob8 defpackage.oc8 defpackage.zr00)
           : > audit/targeted-summary.txt
           echo "target_count=${#targets[@]} targets=${targets[*]}" | tee -a audit/targeted-summary.txt
           for cls in "${targets[@]}"; do
