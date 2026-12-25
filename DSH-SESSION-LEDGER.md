@@ -7284,3 +7284,11 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - Read upstream DSH host wiring at pinned commit `0f53cf56cb44e3d912c1d78902e93770c911a2f8`: `auth/index.mjs` resolves runtime packages from the installed DSH tree, registers inside the injected LLM owner lifecycle and disposes on owner replacement. Legacy `credentials.readRecord('llm-pi-ai/openai-codex')` belongs to Codex and is not a Consumer registry.
 - Decision: do not write speculative `provider.mjs` or map a foreign ID into the account selector. First recover source-confirmed Consumer account identity from the token-response handler; then design a separate non-secret account metadata/active-selection registry and a host registration module with owner-scoped disposal.
 - No production code, test, workflow, CI, live auth, device state, APK or release changed in this step.
+
+
+### 2026-12-25 — Consumer OAuth patch-state audit
+
+- Verified branch HEAD `2a6e417ba323455673da09213e2913087bb1986f` and the recursive tree. Patches 0134 (DEVICE_KEY response DTO) and 0135 (authorization-code/refresh/revoke request DTOs) exist only as patch files; their proposed `device-key.mjs`, `token-request.mjs` and associated tests are not in the active Consumer asset/test tree. Do not treat them as applied or passing.
+- Read both patch bodies. 0134 builds the publicKey/challenge/deviceSignature response from a validated DEVICE_KEY challenge envelope and Android proof. 0135 builds outbound token request bodies; it does not parse the token response or establish an account identity. The optional authSessionLoggingId is not an account identifier.
+- This confirms a useful boundary: outbound token request contract work does not close the missing inbound token-response/account identity path. The current store remains caller-keyed and cannot enumerate or select accounts. Next source target remains the token-response serializer (including the missing serializer class from Run #50) and the handler/consumer callsite, once private evidence runners are usable.
+- No code, tests, workflow, CI, live auth, device, APK or release changed.
