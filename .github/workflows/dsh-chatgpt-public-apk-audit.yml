@@ -228,11 +228,26 @@ jobs:
           while IFS= read -r dex; do
             unzip -p audit/base.apk "$dex" > "audit/dex/$dex"
             name="${dex%.dex}"
-            mkdir -p "audit/decompiled/$name"
-            JAVA_OPTS="-Xms256m -Xmx5g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug -d "audit/decompiled/$name" "audit/dex/$dex" > "audit/$name-jadx.log" 2>&1
+            out="audit/decompiled/$name"
+            mkdir -p "$out"
+            # JADX can emit useful sources while reporting per-class decompilation
+            # errors. Preserve the output and continue with every DEX instead of
+            # aborting the entire export on the first non-zero exit code.
+            if JAVA_OPTS="-Xms256m -Xmx5g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug -d "$out" "audit/dex/$dex" > "audit/$name-jadx.log" 2>&1; then
+              status=0
+            else
+              status=$?
+            fi
+            count="$(find "$out" -type f -name '*.java' 2>/dev/null | wc -l)"
+            printf '%s jadx_exit=%s java_files=%s\n' "$dex" "$status" "$count" | tee -a audit/full-decompile-summary.txt
           done < audit/public/dex-files.txt
           python3 -m py_compile .github/scripts/chatgpt_apk_source_export.py
-          python3 .github/scripts/chatgpt_apk_source_export.py
+          if find audit/decompiled -type f -name '*.java' -print -quit | grep -q .; then
+            python3 .github/scripts/chatgpt_apk_source_export.py
+          else
+            echo "No JADX source files were emitted across the DEX set" >&2
+            exit 1
+          fi
 
       - name: Redact all text evidence before artifact upload
         if: always()
