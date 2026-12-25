@@ -191,7 +191,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p audit/targeted
-          targets=(defpackage.ob8 defpackage.jjk0 defpackage.vdp0 defpackage.hjk0 defpackage.pb8 defpackage.mod1 defpackage.qau defpackage.oc8 defpackage.pnb1 defpackage.shk0 defpackage.bue1 defpackage.w6m1 defpackage.si8 com.openai.auth.a com.openai.auth.b defpackage.jbg0 defpackage.v6j1 defpackage.sn8 defpackage.qn8 defpackage.p68 defpackage.k5j1 defpackage.zsq0 defpackage.ib8 defpackage.t9h defpackage.xsq0 defpackage.r6j1 defpackage.j5j1 defpackage.m5j1 defpackage.WebAuthenticationActivity)
+          targets=(defpackage.ob8 defpackage.jjk0 defpackage.vdp0 defpackage.hjk0 defpackage.pb8 defpackage.mod1 defpackage.qau defpackage.oc8 defpackage.pnb1 defpackage.shk0 defpackage.bue1 defpackage.w6m1 defpackage.si8 com.openai.auth.a com.openai.auth.b defpackage.jbg0 defpackage.v6j1 defpackage.sn8 defpackage.qn8 defpackage.p68 defpackage.k5j1 defpackage.zsq0 defpackage.ib8 defpackage.t9h defpackage.xsq0 defpackage.r6j1 defpackage.j5j1 defpackage.m5j1 defpackage.ppk0 defpackage.pc91 defpackage.lqk0 defpackage.WebAuthenticationActivity)
           : > audit/targeted-summary.txt
           echo "target_count=${#targets[@]} targets=${targets[*]}" | tee -a audit/targeted-summary.txt
           for cls in "${targets[@]}"; do
