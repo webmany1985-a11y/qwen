@@ -3060,3 +3060,8 @@ undefined
 ### 2026-12-25 — next native trust-boundary audit launched
 - Workflow commit `a4d54b8609989f419c671decd7b915c69feccdc4` adds `ppk0`, `pc91`, and `lqk0` to the public targeted class audit. Run `51779668983` has started (acquire job `160075928254` in progress).
 - This pass is specifically for JWT decode/signature trust, token response field mapping and native credential persistence. Until the artifact is inspected, signature verification and DSH vault identity binding remain open.
+
+
+### 2026-12-25 — PKCE DTO edge coverage added
+- Added boundary tests for RFC 7636 verifier lengths/alphabet and malformed top-level inputs across all three token DTO builders. Commit `a43919c38bf6739b9ac74064a7afba684cb85f52`; Node workflow run `51779991628` started, awaiting test conclusion.
+- This remains pure input/DTO validation; it does not advance live OAuth eligibility or grant persistence.
