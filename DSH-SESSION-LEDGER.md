@@ -7516,3 +7516,9 @@ undefined
 - Commits: implementation `d379cbdc669fd6c818b7acb78a84346d448365e1`; regression tests `08167a7414f13d67789d70cc74ba3e1963b4be41`.
 - This is a pure DTO builder, not a live challenge signer or auth coordinator. The exact native signing preimage and DEVICE_KEY key lifecycle are still unresolved; no claim is made that the new helper is wired into login. The ChatGPT consumer Node test workflow is configured for these paths, but no run was returned for the two commits at the time of this checkpoint, so test success is not claimed.
 - Public APK audit #30 remains in progress at the targeted JADX export step. No APK build, install, live login or inference was performed.
+
+
+### DEVICE_KEY DTO regression CI — passed (2026-12-26)
+- The active ChatGPT Consumer test workflow ran on the DEVICE_KEY helper/test commits: run `51848635510`, https://github.com/webmany1985-a11y/qwen/actions/runs/51848635510. Node 22 job `160295994393` completed SUCCESS.
+- Full job log confirms `# tests 67`, `# pass 67`, `# fail 0`, `# skipped 0`. This includes the new DEVICE_KEY DTO tests plus the existing Consumer store, transport, adapter, SSE, usage and token-request regressions.
+- This validates the pure response DTO contract only; it does not validate native signing, live login, DPoP transport, or an Android APK. Audit #30 remains separate and was still in its targeted JADX step at last check.
