@@ -3906,3 +3906,9 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 ### 2026-12-25 — queued native JWT decoder and token mapper follow-up
 - Added `ppk0`, `pc91`, and `lqk0` to the public targeted JADX class list in workflow commit `a4d54b8609989f419c671decd7b915c69feccdc4`. Public run `51779668983` started; acquisition job `160075928254` was in progress at the latest poll.
 - Purpose: inspect the native JWT decoder boundary, exact token-response mapping, and credential-manager wiring after run 19 established the callback claim checks. No new code behavior is enabled while this audit runs.
+
+
+### 2026-12-25 — expanded OAuth DTO boundary tests queued
+- Added three focused tests in `chatgpt-consumer-token-request.test.mjs`: maximum 128-character RFC 7636 verifier acceptance; rejection of 42/129-character and out-of-alphabet verifier values; and rejection of null/array/string top-level DTO inputs for authorization-code, refresh and revoke builders.
+- Commit `a43919c38bf6739b9ac74064a7afba684cb85f52`; public Node 22 workflow run `51779991628` was queued and then started. Results are not claimed until its test step completes.
+- These tests harden the existing pure DTO contract only; no OAuth network request or live credential flow was introduced.
