@@ -1,4 +1,4 @@
-name: ChatGPT consumer secure-store and transport tests
+name: ChatGPT consumer secure-store, transport, and OAuth DTO tests
 
 on:
   push:
