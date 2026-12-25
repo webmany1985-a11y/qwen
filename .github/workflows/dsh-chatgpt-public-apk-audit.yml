@@ -284,6 +284,7 @@ jobs:
             audit/auth-source-index.txt
             audit/callgraph/**
             audit/*-jadx.log
+            audit/full-decompile-summary.txt
           if-no-files-found: warn
           compression-level: 6
           retention-days: 14
