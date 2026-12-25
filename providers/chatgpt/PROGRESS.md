@@ -4077,3 +4077,15 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 ### DPoP facade validation regression CI — passed (2026-12-26)
 - Corrected run `51849759484`, https://github.com/webmany1985-a11y/qwen/actions/runs/51849759484, completed SUCCESS on Node 22: `# tests 73`, `# pass 73`, `# fail 0`, `# skipped 0`. This includes the new NUL/control-character, account-ID length and strict boolean-option checks.
 - Full APK source retry `51849705182` passed acquisition and APK/asset checks; the all-DEX JADX/source-export step is still running. No result or source trace claim yet.
+
+
+### 2026-12-26 — Valdi integrity and conversation request trace
+
+- Inspected the redacted embedded-module export from public APK audit #31 (`51849089097`), artifact `17872909829`, specifically `assets/chatgpt_services.valdimodule`.
+- Confirmed the direct conversation path sends Bearer authorization, `ChatGPT-Account-Id`, JSON content type and the Sentinel requirements token. The conversation request body is patched with first-party integrity output before POST to `/backend-api/f/conversation`; stream continuation uses `/resume` and `x-conduit-token`.
+- Confirmed `ChatGPTRequirementsIntegrityProvider` rejects when normalized requirements say device integrity is required. `ChatGPTDeviceIntegrityProvider` invokes native `OAIDeviceIntegrityService.prepare` with access token, account ID, base URL and conversation context, then returns validated first-party headers and a body patch containing `app_attest_challenge`.
+- Important correction: the inspected Valdi direct-response conversation path does not attach a DPoP header. The native DPoP signer remains relevant to other auth/account request paths until its result consumer is traced; do not wire it speculatively into conversation transport.
+- Current DSH transport already fails closed on unsupported first-party challenges. A genuine supported OAIDeviceIntegrityService integration remains an open blocker; do not synthesize attestation or bypass it.
+- Evidence and offsets are recorded in `docs/session-log/2026-12-26-chatgpt-valdi-integrity-network-trace.md`, commit `8107eac7ca11010c51b37f0a577b44b9c539ad34`.
+- No live login/inference, APK build/install, or device/account/settings changes occurred.
+- Next: inspect the full-audit Java exports when available; trace DPoP `tnw` consumers in auth/account flows; implement the production provider registration and DSH-owned active-account selector against the exact host runtime contract.
