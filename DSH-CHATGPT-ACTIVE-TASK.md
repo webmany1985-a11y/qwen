@@ -3045,3 +3045,13 @@ undefined
 
 ### 2026-12-25 — expanded native OAuth audit launched
 - Public APK workflow now targets 30 native classes, adding the PKCE, OAuth config, token exchange, ID-token validation, token response serializer and callback chain (`v6j1`, `sn8`, `qn8`, `p68`, `k5j1`, `zsq0`, `ib8`, `t9h`, `xsq0`, `r6j1`, `j5j1`, `m5j1`, `WebAuthenticationActivity`). Commit `86e5f06d2ebdb0b0633d96993dd3bf23cb4a2f67`; run `51773992941` is active. It is intended to settle JWT verification and persistence mapping; no new conclusion until the artifact is available.
+
+
+### 2026-12-25 — run 19 completed; native OAuth callback validation narrowed
+- Public run `51773992941` completed SUCCESS (audit job `160058032803`). Targeted artifact `17845185410`, digest `sha256:f82b588db93210207ab9814823f9d5a03ac1036e36451990eb4135b24ec9405d`, was downloaded and inspected. Targeted JADX exported 29 classes; `WebAuthenticationActivity` did not export under the requested target name; full DEX export remained intentionally skipped.
+- `zsq0.b` builds the first-party authorization request with code response, PKCE S256, state, nonce, redirect URI, client ID and OpenAI API audience. `sn8/qn8` model the code exchange with client ID, authorization code, verifier and redirect URI. `p68.a` invokes the auth API for code exchange; `p68.b` handles refresh.
+- `k5j1` consumes the resulting `ob8` token response and checks the decoded ID-token claims using `v6j1.a`: issuer, subject, audience, azp for multiple audiences, exp (60-second skew), and iat presence. The callback also checks ID-token nonce against the authorization request nonce.
+- No cryptographic JWT signature/JWKS check is visible in `v6j1`; it receives decoded claims. This is not proof no verifier exists elsewhere, but signature trust remains unresolved until `pc91` and the token-response path are traced.
+- Native identity split is now clear: access-token `chatgpt_account_id` (extracted by `com.openai.auth.b.a(ob8)`) versus ID-token `user_id` (stored as `ob8.p` and used by lookup-key consistency). Never substitute one for the other.
+- `jjk0.f` passes the completed token response through native profile conversion and credential-manager persistence. Exact relationship to DSH's vault grant and active account selection is still unknown.
+- Next: target `ppk0`, `pc91`, `jbg0`, and the native credential manager to establish signature verification, exact token mapping, and account persistence semantics. No DSH production auth, live login, APK build or release changed.
