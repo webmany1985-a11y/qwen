@@ -30,12 +30,15 @@ export async function createChatGptConsumerDpopProof({
   if (!dpop || typeof dpop.createProof !== 'function') {
     throw invalid('The Android DPoP signer is unavailable.')
   }
-  if (!grant || typeof grant.accountId !== 'string' || !grant.accountId.trim() ||
+  if (!grant || typeof grant.accountId !== 'string' || !grant.accountId.trim() || grant.accountId.length > 1024 ||
       typeof grant.accessToken !== 'string' || !grant.accessToken.trim()) {
     throw invalid('A valid ChatGPT account grant is required for DPoP.')
   }
   if (typeof method !== 'string' || !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(method)) {
     throw invalid('The ChatGPT DPoP HTTP method is invalid.')
+  }
+  if (typeof includeAth !== 'boolean') {
+    throw invalid('The ChatGPT DPoP ath option must be boolean.')
   }
   if (typeof now !== 'function' || typeof createId !== 'function') {
     throw invalid('ChatGPT DPoP clock and identifier providers must be functions.')
@@ -43,7 +46,7 @@ export async function createChatGptConsumerDpopProof({
   const iat = Math.floor(now() / 1000)
   if (!Number.isSafeInteger(iat) || iat <= 0) throw invalid('The ChatGPT DPoP timestamp is invalid.')
   const jti = createId()
-  if (typeof jti !== 'string' || !jti.trim() || jti.length > 256) {
+  if (typeof jti !== 'string' || !jti.trim() || jti.length > 256 || [...jti].some((char) => char.codePointAt(0) < 0x20 || char.codePointAt(0) === 0x7f)) {
     throw invalid('The ChatGPT DPoP identifier is invalid.')
   }
   const input = {
