@@ -7292,3 +7292,11 @@ Next: restore private Actions runner eligibility or use a properly authorized pr
 - Read both patch bodies. 0134 builds the publicKey/challenge/deviceSignature response from a validated DEVICE_KEY challenge envelope and Android proof. 0135 builds outbound token request bodies; it does not parse the token response or establish an account identity. The optional authSessionLoggingId is not an account identifier.
 - This confirms a useful boundary: outbound token request contract work does not close the missing inbound token-response/account identity path. The current store remains caller-keyed and cannot enumerate or select accounts. Next source target remains the token-response serializer (including the missing serializer class from Run #50) and the handler/consumer callsite, once private evidence runners are usable.
 - No code, tests, workflow, CI, live auth, device, APK or release changed.
+
+
+### 2026-12-25 — token-response identity candidate review
+
+- Re-read the prior verified serializer evidence for `ob8`: required `accessToken`; optional `expires_at`, `idToken`, `refreshToken`, `scope`, token type aliases and refresh/error metadata. No top-level `accountId` is present in the serializer descriptor.
+- The `ob8` constructor decodes ID-token payload and requires `user_id` when an ID token is processed; it derives expiry from `exp`. This identifies `idToken.user_id` as a plausible identity candidate, not an approved vault key. ID token is optional, the reviewed code proves claim parsing rather than cryptographic signature/JWKS verification, and the consumer/handler mapping from `ob8` to stored `grant.accountId` is not recovered.
+- Keep account selection fail-closed. Next required evidence: handler/consumer of `ob8`, behavior without ID token, possible workspace/account-selection mapping, and the actual token trust boundary. The private evidence workflow's focused export targets are `defpackage.mod1` and `defpackage.qau`; previous attempts failed before runner allocation, so no new source evidence exists.
+- No production code, tests, CI, live auth, device, APK or release changed.
