@@ -7386,3 +7386,8 @@ undefined
 - `ob8.p` is ID-token `user_id`; native account extractor `com.openai.auth.b.a(ob8)` reads access-token `chatgpt_account_id`. Lookup-key consistency uses the former; do not conflate.
 - Native credential path `jjk0.f` invokes credential-manager persistence after deriving profile metadata. This does not yet prove how DSH should bind a token response to its account-scoped vault key.
 - Next targets: `ppk0`, `pc91`, `jbg0`, and credential-manager implementation. No production auth changes, live login, device mutation, APK build, or release in this checkpoint.
+
+
+### 2026-12-25 — run 20 queued for JWT decoder and token mapper
+- Added `defpackage.ppk0`, `defpackage.pc91`, and `defpackage.lqk0` to the public APK targeted audit. Commit `a4d54b8609989f419c671decd7b915c69feccdc4`; run `51779668983` started, acquire job `160075928254` was in progress at the latest poll.
+- Target is to settle whether JWT signature/JWKS verification is delegated outside `v6j1`, map native token DTO fields, and trace the credential-manager write. No DSH production auth code changed.
