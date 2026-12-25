@@ -32,7 +32,7 @@ env:
   AUDIT_PROFILE: ${{ inputs.profile || 'targeted' }}
 
 concurrency:
-  group: dsh-chatgpt-public-apk-audit-v2
+  group: dsh-chatgpt-public-apk-audit-v3
   cancel-in-progress: false
 
 jobs:
@@ -191,14 +191,14 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p audit/targeted
-          targets=(defpackage.ob8 defpackage.jjk0 defpackage.vdp0 defpackage.hjk0 defpackage.pb8 defpackage.mod1 defpackage.qau defpackage.oc8 defpackage.pnb1 defpackage.shk0 defpackage.bue1 defpackage.w6m1 defpackage.si8 com.openai.auth.a com.openai.auth.b defpackage.jbg0 defpackage.v6j1 defpackage.sn8 defpackage.qn8 defpackage.p68 defpackage.k5j1 defpackage.zsq0 defpackage.ib8 defpackage.t9h defpackage.xsq0 defpackage.r6j1 defpackage.j5j1 defpackage.m5j1 defpackage.ckk0 defpackage.thk0 defpackage.vhk0 defpackage.mmp0 defpackage.xep0 defpackage.z58 defpackage.q7j1 defpackage.m5j1 defpackage.o5j1 defpackage.nml1 defpackage.ite1 defpackage.f851 defpackage.k90 defpackage.hue1 defpackage.mte1 defpackage.WebAuthenticationActivity)
+          targets=(defpackage.oc8 defpackage.ckk0 defpackage.thk0 defpackage.vhk0 defpackage.mmp0 defpackage.xep0 defpackage.z58 defpackage.q7j1 defpackage.o5j1 defpackage.nml1 defpackage.ite1 defpackage.f851 defpackage.k90 defpackage.hue1 defpackage.mte1 defpackage.jjk0 defpackage.shk0 defpackage.bue1)
           : > audit/targeted-summary.txt
           echo "target_count=${#targets[@]} targets=${targets[*]}" | tee -a audit/targeted-summary.txt
           for cls in "${targets[@]}"; do
             safe="${cls//./_}"
             out="audit/targeted/$safe"
             mkdir -p "$out/auto"
-            if timeout 90s env JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "$out/auto" audit/base.apk > "audit/$safe-auto.log" 2>&1; then
+            if timeout 45s env JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --single-class "$cls" -d "$out/auto" audit/base.apk > "audit/$safe-auto.log" 2>&1; then
               status=0
             else
               status=$?
@@ -207,7 +207,7 @@ jobs:
             printf '%s auto_exit=%s java_files=%s\n' "$cls" "$status" "$count" | tee -a audit/targeted-summary.txt
             if [[ "$status" -ne 0 || "$count" -eq 0 ]]; then
               mkdir -p "$out/fallback"
-              if timeout 90s env JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/$safe-fallback.log" 2>&1; then
+              if timeout 45s env JAVA_OPTS="-Xms256m -Xmx4g -XX:+UseG1GC" "$RUNNER_TEMP/jadx/bin/jadx" --no-res --threads-count 1 --show-bad-code --comments-level debug --decompilation-mode fallback --single-class "$cls" -d "$out/fallback" audit/base.apk > "audit/$safe-fallback.log" 2>&1; then
                 status=0
               else
                 status=$?
