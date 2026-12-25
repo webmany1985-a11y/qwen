@@ -7391,3 +7391,8 @@ undefined
 ### 2026-12-25 — run 20 queued for JWT decoder and token mapper
 - Added `defpackage.ppk0`, `defpackage.pc91`, and `defpackage.lqk0` to the public APK targeted audit. Commit `a4d54b8609989f419c671decd7b915c69feccdc4`; run `51779668983` started, acquire job `160075928254` was in progress at the latest poll.
 - Target is to settle whether JWT signature/JWKS verification is delegated outside `v6j1`, map native token DTO fields, and trace the credential-manager write. No DSH production auth code changed.
+
+
+### 2026-12-25 — additional OAuth DTO boundary tests
+- Added maximum-length PKCE acceptance, invalid PKCE alphabet/length rejection, and invalid top-level input tests to the token DTO suite. Commit `a43919c38bf6739b9ac74064a7afba684cb85f52`; workflow run `51779991628` started and awaits completion.
+- No live authentication, token exchange or account selection was added.
