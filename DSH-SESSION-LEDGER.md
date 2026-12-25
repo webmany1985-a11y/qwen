@@ -7396,3 +7396,8 @@ undefined
 ### 2026-12-25 — additional OAuth DTO boundary tests
 - Added maximum-length PKCE acceptance, invalid PKCE alphabet/length rejection, and invalid top-level input tests to the token DTO suite. Commit `a43919c38bf6739b9ac74064a7afba684cb85f52`; workflow run `51779991628` started and awaits completion.
 - No live authentication, token exchange or account selection was added.
+
+
+### 2026-12-25 — OAuth DTO boundary regression green
+- Public run `51779991628` completed SUCCESS (job `160076958545`): Node 22 TAP reports 61 tests, 61 pass, 0 fail, 0 skipped. The added PKCE boundary and malformed-input cases passed.
+- This is unit validation only; production login remains gated.
