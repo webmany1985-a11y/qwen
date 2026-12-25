@@ -79,7 +79,7 @@ test('rejects invalid native identifier and account bounds before signing', asyn
     url: 'https://android.chat.openai.com/backend-api/models',
     now: () => 1_800_000_000_000, createId: () => 'jti', ...overrides,
   })
-  await assert.rejects(call({ createId: () => 'bad\\u0000jti' }), { code: 'CHATGPT_CONSUMER_INVALID_DPOP_REQUEST' })
+  await assert.rejects(call({ createId: () => 'bad\u0000jti' }), { code: 'CHATGPT_CONSUMER_INVALID_DPOP_REQUEST' })
   await assert.rejects(call({ grant: { accountId: 'a'.repeat(1025), accessToken: 'token' } }), { code: 'CHATGPT_CONSUMER_INVALID_DPOP_REQUEST' })
   await assert.rejects(call({ includeAth: 'yes' }), { code: 'CHATGPT_CONSUMER_INVALID_DPOP_REQUEST' })
   assert.equal(mock.calls.length, 0)
