@@ -7355,3 +7355,9 @@ undefined
 - Separately, `ob8.p` is derived from ID-token `user_id`; `vdp0.b` compares it with the current user identity during lookup-key login. It is not interchangeable with `chatgpt_account_id`.
 - Open issue: native claim extraction alone does not establish that DSH Consumer API requests must set `ChatGPT-Account-Id` to this claim, nor that the payload decoder verifies JWT signatures/JWKS. No speculative mapping or fallback is allowed. No production code, live auth, device state, APK build, or release changed.
 - Next investigation: trace the native Consumer request builder and the grant persistence/header path to verify endpoint semantics before coding the resolver.
+
+
+### 2026-12-25 — Consumer request path compared against native account identity
+- Branch inspection of `dsh-go-russian/app/assets/engine/auth/chatgpt-consumer/transport.mjs` confirms `ChatGPT-Account-Id` is populated directly from `grant.accountId`. `adapter-core.mjs` resolves the selected vault record using `getActiveAccountId()` and forwards that record unchanged; this path does not compare the record's ID with the access-token claim.
+- Run-18 APK evidence shows native first-party code extracts `chatgpt_account_id` from the access token and checks it against an expected account ID. The DSH path currently has an unverified link between its vault/account selector and this native identity. A mismatched record could result in an incorrect account header.
+- Do not treat decoding an unverified JWT payload in JS as authentication. Next trace OAuth exchange and Android vault writes to establish the origin and binding of `grant.accountId`; if the binding cannot be proven, use a native verified-identity bridge or fail closed. No code change in this checkpoint.
