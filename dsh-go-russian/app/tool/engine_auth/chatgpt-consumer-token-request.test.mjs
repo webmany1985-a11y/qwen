@@ -92,3 +92,39 @@ test('rejects non-string optional logging id', () => {
     authSessionLoggingId: 7,
   }), { code: 'CHATGPT_CONSUMER_INVALID_TOKEN_REQUEST' })
 })
+
+
+test('accepts the maximum RFC 7636 verifier length', () => {
+  const verifier = 'z'.repeat(128)
+  assert.equal(buildAuthorizationCodeTokenRequest({
+    clientId: 'dsh-client',
+    code: 'authorization-code',
+    codeVerifier: verifier,
+    redirectUri: 'http://127.0.0.1:3080/auth/callback',
+  }).codeVerifier, verifier)
+})
+
+test('rejects PKCE verifier values outside the permitted alphabet or length', () => {
+  for (const verifier of ['a'.repeat(42), 'a'.repeat(129), 'a'.repeat(42) + '+']) {
+    assert.throws(() => buildAuthorizationCodeTokenRequest({
+      clientId: 'dsh-client',
+      code: 'authorization-code',
+      codeVerifier: verifier,
+      redirectUri: 'http://127.0.0.1:3080/auth/callback',
+    }), { code: 'CHATGPT_CONSUMER_INVALID_TOKEN_REQUEST' })
+  }
+})
+
+test('rejects non-record top-level token request inputs', () => {
+  for (const input of [null, undefined, [], 'not-an-object']) {
+    assert.throws(() => buildAuthorizationCodeTokenRequest(input), {
+      code: 'CHATGPT_CONSUMER_INVALID_TOKEN_REQUEST',
+    })
+    assert.throws(() => buildRefreshTokenRequest(input), {
+      code: 'CHATGPT_CONSUMER_INVALID_TOKEN_REQUEST',
+    })
+    assert.throws(() => buildRevokeTokenRequest(input), {
+      code: 'CHATGPT_CONSUMER_INVALID_TOKEN_REQUEST',
+    })
+  }
+})
