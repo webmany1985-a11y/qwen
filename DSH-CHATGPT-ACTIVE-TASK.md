@@ -3225,3 +3225,8 @@ undefined
 - Fixed the public workflow: each DEX now records JADX exit status and emitted Java-file count, continues even when JADX reports per-class errors, and runs the priority source exporter if any Java sources were emitted. Added `full-decompile-summary.txt` to the redacted artifact. Commits `2eb2b110721c86ac34925a8159433e1db6fe6b5c` and `ab62be9c5074ca6a145105957823c844bf005f5c`.
 - Retry run `51849705182` is in progress on the public branch. Its acquire job succeeded; audit job is running. No decompilation/source-export success is claimed yet.
 - No production transport DPoP header, provider registration, OAuth coordinator, APK build/install or live inference was changed/performed in this checkpoint.
+
+
+### DPoP facade validation regression CI — passed (2026-12-26)
+- Corrected run `51849759484`, https://github.com/webmany1985-a11y/qwen/actions/runs/51849759484, completed SUCCESS on Node 22: `# tests 73`, `# pass 73`, `# fail 0`, `# skipped 0`. This includes the new NUL/control-character, account-ID length and strict boolean-option checks.
+- Full APK source retry `51849705182` passed acquisition and APK/asset checks; the all-DEX JADX/source-export step is still running. No result or source trace claim yet.
