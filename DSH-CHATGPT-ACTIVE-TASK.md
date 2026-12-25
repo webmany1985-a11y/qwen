@@ -2958,3 +2958,10 @@ A fresh source audit confirms three distinct Consumer integration gaps:
 The upstream DSH host pattern is now source-confirmed: import runtime classes from the installed DSH package, register within the injected LLM owner lifecycle, and dispose the adapter when that owner is replaced. This can ground a future `provider.mjs`, but account identity must first be recovered from the Consumer auth/token-response contract. Do not transplant account identity from Codex or infer it from unverified JWT claims. No production code or runtime state changed.
 
 Next: recover the exact Consumer token-response serializer/handler and establish where its account ID originates; then design a Consumer-owned metadata/active-account registry and implement host registration with fail-closed behavior.
+
+
+## 2026-12-25 — request/response boundary clarified
+
+The current branch contains patch files 0134 and 0135, but not their proposed modules in the active Consumer asset tree. Patch 0134 is a proposed DEVICE_KEY response DTO builder; patch 0135 is a proposed set of outbound authorization-code/refresh/revoke request DTO builders. Neither is the missing token-response parser/handler and neither establishes the Consumer account ID. They must not be described as integrated or tested code.
+
+The account-registry blocker therefore remains unchanged: the Android vault is keyed by a caller-provided account ID, while no source-confirmed selector or token-response identity mapping exists. Next evidence must establish how the token-response payload is decoded and which exact response field (if any) is the canonical account ID. Keep host provider registration and production auth blocked until that evidence is recovered. No runtime, CI, device, APK or release action occurred in this step.
