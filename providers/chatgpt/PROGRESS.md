@@ -3912,3 +3912,8 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 - Added three focused tests in `chatgpt-consumer-token-request.test.mjs`: maximum 128-character RFC 7636 verifier acceptance; rejection of 42/129-character and out-of-alphabet verifier values; and rejection of null/array/string top-level DTO inputs for authorization-code, refresh and revoke builders.
 - Commit `a43919c38bf6739b9ac74064a7afba684cb85f52`; public Node 22 workflow run `51779991628` was queued and then started. Results are not claimed until its test step completes.
 - These tests harden the existing pure DTO contract only; no OAuth network request or live credential flow was introduced.
+
+
+### 2026-12-25 — expanded Consumer OAuth DTO suite green
+- Public Node 22 run `51779991628` completed SUCCESS: https://github.com/webmany1985-a11y/qwen/actions/runs/51779991628. Job `160076958545`; TAP summary: 61 tests, 61 passed, 0 failed, 0 skipped (273.6 ms).
+- The three new PKCE/input-boundary tests passed with the existing secure-store, transport, adapter, conversation, usage and OAuth DTO suites. This remains unit regression coverage, not live OAuth or production sign-in.
