@@ -4055,3 +4055,9 @@ Next implementation prerequisite: recover a source-confirmed account identifier 
 ### Full APK source trace enabled on public workflow pushes
 - Workflow commit `5cffe9d40b52ac7d27e53b14102382f43c18eb80` changes the public APK audit's push profile to `full` while retaining the selectable `identity/assets/targeted/full` profiles for manual dispatch. This enables whole-DEX source export and embedded asset indexing for the next request-interceptor trace.
 - Full run `51849089097`, https://github.com/webmany1985-a11y/qwen/actions/runs/51849089097, was in progress at checkpoint. No full-source artifact or result is claimed yet.
+
+
+### DEVICE_KEY signing preimage confirmed from the existing native bridge patch (2026-12-26)
+- Re-inspected the active patch 0126 implementation rather than inferring the signature input: it decodes the canonical 43-character base64url lookup-key challenge into exactly 32 raw bytes and signs those raw bytes with the AndroidKeyStore P-256 key. The returned JOSE signature is fixed-width 64-byte `R || S`, base64url-encoded alongside the public JWK. This confirms the bridge's current `signDeviceChallenge(accountId, challenge)` shape is consistent with the patch's native signing preimage.
+- The full outer signed challenge envelope is still passed unchanged into the response DTO builder; only its inner `challenge` nonce is the device-signature preimage. This does not imply the server-provided challenge signature is locally re-created or replaced.
+- Boundary: patch 0126 remains a patch in the repository's patch series; this note verifies the patch's implementation contract, not that a built APK currently contains it. The next full APK audit is intended to trace the native request interceptor and DPoP header usage.
