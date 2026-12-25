@@ -3009,3 +3009,5 @@ undefined
 - No private workflow was started. No APK build, production auth change, or live login was run. Identity mapping remains unverified until the new artifact is inspected.
 
 - Follow-up checkpoint: run `51770380889` has now completed the public `acquire` job successfully, including APK reconstruction and full SHA/certificate/version verification. Its `audit` job has started; checkout is in progress and the bounded JADX step has not begun yet.
+
+- Additional guardrail commit `42922382e4ccbfe0f0cd96088e0318dfed668625` applies the same 90-second timeout to JADX fallback mode; without it a fallback invocation could still hang indefinitely. This queued public run is `51771010102`; it waits behind run `51770380889` because the audit concurrency group intentionally serializes APK analyses. The active run's targeted step remains in progress, and no new source artifact is available yet.
