@@ -1195,17 +1195,40 @@ jobs:
               ),
               "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/store.mjs": (
                   b"DSH_APP_CHATGPT_CONSUMER_SOCKET_SECRET",
-                  b"createDpopProof",
-                  b"saveSent",
+                  b"export async function openChatGptConsumerStore",
                   b"Android ChatGPT consumer secure storage failed",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/dpop-proof.mjs": (
+                  b"export async function createChatGptConsumerDpopProof",
+                  b"CHATGPT_CONSUMER_DPOP_SIGNING_FAILED",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/transport.mjs": (
+                  b"export function createChatGptConsumerTransport",
+                  b"https://android.chat.openai.com",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/adapter-core.mjs": (
+                  b"export function createChatGptConsumerAdapter",
+                  b"openai-chatgpt-consumer",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/token-request.mjs": (
+                  b"export function buildAuthorizationCodeTokenRequest",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/conversation.mjs": (
+                  b"export function buildChatGptConversationBody",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/usage.mjs": (
+                  b"export function parseChatGptConsumerUsage",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/device-key.mjs": (
+                  b"export function buildDeviceKeyChallengeResponse",
+              ),
+              "assets/flutter_assets/assets/engine/auth/chatgpt-consumer/sse.mjs": (
+                  b"export async function* readSseEvents",
               ),
               "assets/flutter_assets/assets/engine/auth/bridge.mjs": (
                   b"diagnostic: (event) => this.#log",
-                  b"attempt_started id=",
-                  b"attempt_authorized id=",
-                  b"attempt_failed id=",
-                  b"browser_authorize_notice id=",
-                  b"login_method id=",
+                  b"prompt: (prompt) => this.#onPrompt(attempt, prompt)",
+                  b"export const PROVIDERS",
               ),
           }
           with zipfile.ZipFile(apk) as archive:
