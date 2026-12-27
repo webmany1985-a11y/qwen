@@ -7561,11 +7561,3 @@ undefined
 ### DPoP facade validation regression CI — passed (2026-12-26)
 - Corrected run `51849759484`, https://github.com/webmany1985-a11y/qwen/actions/runs/51849759484, completed SUCCESS on Node 22: `# tests 73`, `# pass 73`, `# fail 0`, `# skipped 0`. This includes the new NUL/control-character, account-ID length and strict boolean-option checks.
 - Full APK source retry `51849705182` passed acquisition and APK/asset checks; the all-DEX JADX/source-export step is still running. No result or source trace claim yet.
-
-
-### 2026-12-27 — ChatGPT consumer закрыт финальным вердиктом
-
-- Сверено фактическое состояние `origin/dsh-go-russian-integration` (HEAD `5c1a1b05`, 2026-12-26): патчи 0001–0136, consumer-модуль и тесты на месте; локальный прогон всех 9 наборов — 73/73 passed (совпадает с CI run 51849759484).
-- Блокер признан окончательным: серверная first-party integrity (Play Integrity / `app_attest_challenge`) + привязка OAuth к пакету и подписи OpenAI. Легального способа выдать это из стороннего приложения нет; переупаковка официального APK/подмена приложения отклонена (подпись, аттестация, обновления, права и ToS).
-- Итог: `docs/DSH-CHATGPT-FINAL-CLOSEOUT-2026-12-27.md`; заголовки ACTIVE-TASK и providers/chatgpt/README помечены закрытыми. Рабочие режимы OpenAI в DSH — Codex (`openai-codex`, Free и платные планы) и SIWC при plan permission; обычного ChatGPT Free chat официально нет (решение владельца 02.12.2026).
-- Не выполнялось: live login/inference, ротация refresh-токенов, сборка/установка APK, изменения устройства/аккаунта/настроек.
