@@ -1,0 +1,34 @@
+diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
+index fb941bd..b1d7278 100644
+--- a/app/assets/engine/auth/index.mjs
++++ b/app/assets/engine/auth/index.mjs
+@@ -113,6 +113,29 @@ export default class AppAuth extends TypertRemoteService {
+         if (active) console.error('[dsh-app auth] OpenAI channel initialization failed')
+       }
+     })
++    // ChatGPT consumer route: a separate adapter and Android-backed vault. The
++    // route is declared only when the app mounted the consumer store bridge;
++    // otherwise this block is a no-op. Sign-in state, revocation and DPoP/device
++    // proofs stay inside the consumer modules, and a missing account surfaces as
++    // a typed LlmError instead of a fabricated credential.
++    ctx.inject(['llm'], async (owner) => {
++      let active = true
++      let consumerRegistration
++      owner.effect(() => () => {
++        active = false
++        consumerRegistration?.dispose()
++      }, 'appAuth: ChatGPT consumer channel')
++      try {
++        const { openChatGptConsumerOAuth } = await import('./chatgpt-consumer/oauth.mjs')
++        const oauth = await openChatGptConsumerOAuth()
++        if (!oauth || !active) return
++        const { registerChatGptConsumerProvider } = await import('./chatgpt-consumer/provider.mjs')
++        if (!active) return
++        consumerRegistration = registerChatGptConsumerProvider({ llm: owner.llm, oauth })
++      } catch {
++        if (active) console.error('[dsh-app auth] ChatGPT consumer channel initialization failed')
++      }
++    })
+   }
+ 
+   list() {
