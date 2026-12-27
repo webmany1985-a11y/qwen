@@ -200,10 +200,13 @@ test('rejects a changed system prompt during a replayed conversation', async () 
   }, (error) => error.code === 'INVALID_REPLAY_STATE')
 })
 
-test('requires a stored active account grant', async () => {
+test('lists no models while the account is absent, still refusing requests', async () => {
   const { adapter } = makeAdapter({ storedGrant: null })
+  // The app must be able to list the provider group before sign-in; the
+  // catalog simply has no entries, and a real request is still refused.
+  assert.deepEqual(await adapter.listModels(CHATGPT_CONSUMER_PROVIDER_ID), [])
   await assert.rejects(
-    adapter.listModels(CHATGPT_CONSUMER_PROVIDER_ID),
+    adapter.resolveModel(CHATGPT_CONSUMER_PROVIDER_ID, 'gpt-6'),
     (error) => error.code === 'MISSING_CREDENTIAL',
   )
 })

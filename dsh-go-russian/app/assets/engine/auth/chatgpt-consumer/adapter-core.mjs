@@ -232,7 +232,11 @@ export function createChatGptConsumerAdapter({
           inputModalities: ['text'],
         }))
       } catch (error) {
-        throw mapFailure(LlmError, error)
+        const mapped = mapFailure(LlmError, error)
+        // A signed-out route must still be listable: the app shows the provider
+        // group with an explicit sign-in state instead of hiding the catalog.
+        if (mapped?.code === 'MISSING_CREDENTIAL' || mapped?.code === 'NO_CREDENTIAL_STORE' || mapped?.code === 'AUTH') return []
+        throw mapped
       }
     }
 
