@@ -1,0 +1,251 @@
+diff --git a/app/assets/engine/auth/chatgpt-consumer/oauth.mjs b/app/assets/engine/auth/chatgpt-consumer/oauth.mjs
+new file mode 100644
+index 0000000..9c80bad
+--- /dev/null
++++ b/app/assets/engine/auth/chatgpt-consumer/oauth.mjs
+@@ -0,0 +1,165 @@
++// SPDX-License-Identifier: MIT
++// Session state for the ChatGPT consumer route.
++//
++// This module owns the account-scoped Android vault and the active-account
++// selector. It performs no credential capture and no first-party browser flow:
++// the official Android client's authorize callback is bound to its package and
++// signing certificate, and OpenAI publishes no third-party sign-in for consumer
++// chat. signIn() therefore reports that gap as a typed error instead of
++// imitating the official application.
++
++import { openChatGptConsumerStore } from './store.mjs'
++
++/** Error code the app renders as "route needs a supported sign-in". */
++export const CHATGPT_CONSUMER_SIGN_IN_UNAVAILABLE = 'chatgpt_consumer_sign_in_unavailable'
++
++const noStore = () => Object.assign(
++  new Error('Android-backed ChatGPT consumer storage is unavailable.'),
++  { code: 'chatgptConsumerStoreFailed' },
++)
++const signInUnavailable = () => Object.assign(
++  new Error('OpenAI does not offer a third-party sign-in for ChatGPT consumer chat.'),
++  { code: CHATGPT_CONSUMER_SIGN_IN_UNAVAILABLE },
++)
++const authRequired = () => Object.assign(
++  new Error('A ChatGPT consumer account is not signed in.'),
++  { code: 'CHATGPT_CONSUMER_AUTH_REQUIRED' },
++)
++
++function isGrant(value) {
++  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
++    typeof value.accessToken === 'string' && value.accessToken.length > 0 &&
++    typeof value.accountId === 'string' && value.accountId.trim().length > 0
++}
++
++/**
++ * Builds the session object handed to registerChatGptConsumerProvider() and to
++ * the appAuth bridge.
++ *
++ * @param {object} options
++ * @param {object} options.store - store from openChatGptConsumerStore().
++ * @param {() => Promise<string|undefined>} [options.readActiveAccountId] -
++ *   persisted active-account selector owned by the host settings layer.
++ * @param {(accountId: string|undefined) => Promise<void>} [options.writeActiveAccountId] -
++ *   persists the selector after a successful sign-in or sign-out.
++ * @param {(grant: object) => Promise<void>} [options.revoke] - best-effort
++ *   upstream revocation; never substitutes for local credential removal.
++ * @returns {object} session object with status/signIn/signOut/... methods.
++ */
++export function createChatGptConsumerOAuth({
++  store,
++  readActiveAccountId = async () => undefined,
++  writeActiveAccountId = async () => {},
++  revoke = async () => {},
++} = {}) {
++  if (!store || typeof store.load !== 'function' || typeof store.save !== 'function' || typeof store.clear !== 'function') {
++    throw new TypeError('A ChatGPT consumer store with load/save/clear is required.')
++  }
++  let activeAccountId
++  let selected = false
++  let disposed = false
++
++  async function activeId() {
++    if (!selected) {
++      const value = await readActiveAccountId()
++      activeAccountId = typeof value === 'string' && value.trim() ? value : undefined
++      selected = true
++    }
++    return activeAccountId
++  }
++
++  async function loadGrant() {
++    const accountId = await activeId()
++    if (!accountId) return null
++    const grant = await store.load(accountId)
++    if (grant === null) return null
++    if (!isGrant(grant) || grant.accountId !== accountId) throw noStore()
++    return grant
++  }
++
++  return {
++    store,
++
++    /** `appAuth` status surface: signed-in flag and the account identity. */
++    async status() {
++      try {
++        const grant = await loadGrant()
++        if (!grant) return { signedIn: false }
++        return { signedIn: true, account: { subject: grant.accountId, accountId: grant.accountId } }
++      } catch {
++        return { signedIn: false, reason: 'invalid_response' }
++      }
++    },
++
++    /** Active account used by the LLM adapter; undefined when signed out. */
++    async getActiveAccountId() {
++      return await activeId()
++    },
++
++    /** Access token for the transport; fails closed when there is no grant. */
++    async token() {
++      const grant = await loadGrant()
++      if (!grant) throw authRequired()
++      return grant.accessToken
++    },
++
++    /** Full grant for transports that need the account header as well. */
++    async grant() {
++      const grant = await loadGrant()
++      if (!grant) throw authRequired()
++      return grant
++    },
++
++    /**
++     * No supported third-party consumer sign-in exists, so this never invents
++     * one. The UI shows the message and keeps the route signed out.
++     */
++    async signIn() {
++      throw signInUnavailable()
++    },
++
++    /** Removes the local grant for the active account and the selector. */
++    async signOut() {
++      const accountId = await activeId()
++      if (!accountId) return
++      let grant = null
++      try {
++        grant = await store.load(accountId)
++      } catch {
++        grant = null
++      }
++      await store.clear(accountId)
++      activeAccountId = undefined
++      selected = true
++      await writeActiveAccountId(undefined)
++      if (grant) {
++        try {
++          await revoke(grant)
++        } catch {
++          // Local credentials are already removed; a failed upstream revocation
++          // is reported by the caller, never retried blindly here.
++        }
++      }
++    },
++
++    dispose() {
++      disposed = true
++      activeAccountId = undefined
++      selected = false
++    },
++
++    get disposed() {
++      return disposed
++    },
++  }
++}
++
++/**
++ * Opens the Android consumer vault and returns a session, or null when the
++ * native bridge is not present in this process.
++ */
++export async function openChatGptConsumerOAuth(options = {}) {
++  const opened = await openChatGptConsumerStore()
++  if (!opened) return null
++  return createChatGptConsumerOAuth({ ...options, store: opened.store })
++}
+diff --git a/app/assets/engine/auth/chatgpt-consumer/provider.mjs b/app/assets/engine/auth/chatgpt-consumer/provider.mjs
+new file mode 100644
+index 0000000..1ab5c88
+--- /dev/null
++++ b/app/assets/engine/auth/chatgpt-consumer/provider.mjs
+@@ -0,0 +1,74 @@
++// SPDX-License-Identifier: MIT
++// Production registration of the ChatGPT consumer route with the DSH LLM host.
++//
++// The route exists only while the Android-backed consumer credential bridge is
++// reachable; otherwise the engine keeps running without it. The adapter itself
++// lives in adapter-core.mjs and never fabricates credentials or first-party
++// integrity data: a missing sign-in and a required integrity challenge surface
++// as the typed LlmError codes the app already renders.
++
++import { createRequire } from 'node:module'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++
++import { CHATGPT_CONSUMER_PROVIDER_ID, createChatGptConsumerAdapter } from './adapter-core.mjs'
++import { createChatGptConsumerTransport } from './transport.mjs'
++
++const testPrefix = process.env.DSH_TEST_PREFIX
++const hostRequire = createRequire(
++  testPrefix ? resolve(testPrefix, 'package.json') : resolve(process.argv[1] ?? '/opt/dsh/package.json'),
++)
++const { LlmAdapter, LlmError, attributionHeaders } = await import(
++  pathToFileURL(hostRequire.resolve('@deepseek-ai/dsh-llm')).href
++)
++
++/** Wire id of the route. The app, the adapter and the store all key off it. */
++export const CHATGPT_CONSUMER_ROUTE = CHATGPT_CONSUMER_PROVIDER_ID
++
++/** Name shown in the DSH model and subscription lists. */
++export const CHATGPT_CONSUMER_NAME = 'ChatGPT (consumer)'
++
++/**
++ * Registers the consumer route on the running LLM owner.
++ *
++ * @param {object} options
++ * @param {object} options.llm - the host LLM service (`ctx.get('llm')`).
++ * @param {object} options.oauth - session object from createChatGptConsumerOAuth().
++ * @param {Function} [options.fetch] - fetch implementation used by the transport.
++ * @returns {{adapter: object, dispose: Function, invalidate: Function}}
++ */
++export function registerChatGptConsumerProvider({ llm, oauth, fetch = globalThis.fetch }) {
++  if (!llm || typeof llm.registerAdapter !== 'function') {
++    throw new TypeError('The DSH LLM service does not expose registerAdapter.')
++  }
++  if (!oauth || typeof oauth.store !== 'object' || typeof oauth.getActiveAccountId !== 'function') {
++    throw new TypeError('A ChatGPT consumer credential store and account selector are required.')
++  }
++  const transport = createChatGptConsumerTransport({
++    fetchImpl: fetch,
++    attributionHeaders: () => attributionHeaders(),
++  })
++  const adapter = createChatGptConsumerAdapter({
++    LlmAdapter,
++    LlmError,
++    store: oauth.store,
++    getActiveAccountId: () => oauth.getActiveAccountId(),
++    transport,
++  })
++  const unregister = llm.registerAdapter([CHATGPT_CONSUMER_ROUTE], adapter)
++  let disposed = false
++  return {
++    adapter,
++    dispose() {
++      if (disposed) return
++      disposed = true
++      unregister()
++    },
++    // Called when the sign-in state changes, so the next request re-resolves
++    // the route instead of reusing a stale registration.
++    invalidate() {
++      if (disposed) return
++      unregister.replace([CHATGPT_CONSUMER_ROUTE])
++    },
++  }
++}
