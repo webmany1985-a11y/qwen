@@ -1,0 +1,31 @@
+diff --git a/app/assets/engine/auth/index.mjs b/app/assets/engine/auth/index.mjs
+index b1d7278..2e115da 100644
+--- a/app/assets/engine/auth/index.mjs
++++ b/app/assets/engine/auth/index.mjs
+@@ -129,9 +129,25 @@ export default class AppAuth extends TypertRemoteService {
+         const { openChatGptConsumerOAuth } = await import('./chatgpt-consumer/oauth.mjs')
+         const oauth = await openChatGptConsumerOAuth()
+         if (!oauth || !active) return
+-        const { registerChatGptConsumerProvider } = await import('./chatgpt-consumer/provider.mjs')
++        const { CHATGPT_CONSUMER_NAME, CHATGPT_CONSUMER_ROUTE, registerChatGptConsumerProvider } = await import('./chatgpt-consumer/provider.mjs')
+         if (!active) return
+         consumerRegistration = registerChatGptConsumerProvider({ llm: owner.llm, oauth })
++        // The catalog list is driven by the llm-pi-ai settings routes, so this
++        // route is declared explicitly: the app then offers the provider group
++        // before any account exists, and the adapter supplies the models once a
++        // session is present.
++        try {
++          const settings = ctx.get('settings')
++          const section = settings?.describe().find((candidate) => candidate.ns === 'llm-pi-ai')
++          if (section && !section.value?.providers?.[CHATGPT_CONSUMER_ROUTE]) {
++            await settings.mutate('llm-pi-ai', [
++              { op: 'set', path: ['providers', CHATGPT_CONSUMER_ROUTE], value: { displayName: CHATGPT_CONSUMER_NAME } },
++            ])
++          }
++        } catch {
++          // A profile without the llm-pi-ai settings section keeps the adapter
++          // registered, but the app cannot list the route.
++        }
+       } catch {
+         if (active) console.error('[dsh-app auth] ChatGPT consumer channel initialization failed')
+       }
