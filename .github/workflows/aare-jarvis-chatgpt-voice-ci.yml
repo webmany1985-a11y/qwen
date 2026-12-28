@@ -1,6 +1,11 @@
 name: AARE JARVIS ChatGPT Voice — tests and debug build
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/aare-jarvis-chatgpt-voice-ci.yml"
   workflow_dispatch:
     inputs:
       source_ref:
@@ -36,7 +41,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: webmany1985-a11y/android-team
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ inputs.source_ref || 'feature/chatgpt-voice-webview-poc' }}
           token: ${{ secrets.ANDROID_TEAM_READ_TOKEN }}
           path: aare-source
           fetch-depth: 1
