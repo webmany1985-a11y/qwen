@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Branch or commit in android-team to build
+        description: Branch or commit in android-team to build (defaults to the current Opel/JARVIS fix)
         required: true
         default: fix/opel-sphere-independent-assistant
         type: string
