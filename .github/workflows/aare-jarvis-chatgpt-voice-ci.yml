@@ -1,0 +1,72 @@
+name: AARE JARVIS ChatGPT Voice — tests and debug build
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch or commit in android-team to build
+        required: true
+        default: feature/chatgpt-voice-webview-poc
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aare-jarvis-chatgpt-voice-ci
+  cancel-in-progress: false
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Require read-only source access
+        shell: bash
+        env:
+          ANDROID_TEAM_READ_TOKEN: ${{ secrets.ANDROID_TEAM_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_TEAM_READ_TOKEN" ]]; then
+            echo "::error::Add ANDROID_TEAM_READ_TOKEN to qwen Actions secrets. It must be a fine-grained token with Contents: Read on webmany1985-a11y/android-team."
+            exit 1
+          fi
+
+      - name: Checkout private AARE source
+        uses: actions/checkout@v4
+        with:
+          repository: webmany1985-a11y/android-team
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.ANDROID_TEAM_READ_TOKEN }}
+          path: aare-source
+          fetch-depth: 1
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 37 SDK
+        working-directory: aare-source
+        run: sh tools/ustanovit-sdk.sh 37 37.0.0
+
+      - name: Run AAP and app unit tests, then assemble debug APK
+        working-directory: aare-source/prilozheniya/obolochka
+        run: ./gradlew --no-daemon :aap:test :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-obolochka-chatgpt-voice-debug-${{ github.run_id }}
+          path: aare-source/prilozheniya/obolochka/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
