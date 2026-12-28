@@ -1,4 +1,5 @@
 name: AARE JARVIS ChatGPT Voice — tests and update APK
+# Rebuild source after narrow-screen provider login layout fix.
 
 on:
   push:
