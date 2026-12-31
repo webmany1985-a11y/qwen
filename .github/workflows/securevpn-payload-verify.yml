@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  verify-arm64:
+  verify-both-abis:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -24,25 +24,17 @@ jobs:
           path: aare-source
           fetch-depth: 1
 
-      - name: Verify reconstructed ARM64 Secure VPN binary blobs
+      - name: Reconstruct and verify all original Secure VPN native libraries
         shell: bash
         run: |
           set -euo pipefail
-          TRANSFER="aare-source/prilozheniya/obolochka/tools/securevpn-transfer"
-          WORK="$(mktemp -d)"
-          trap 'rm -rf "$WORK"' EXIT
+          SRC="$GITHUB_WORKSPACE/aare-source/prilozheniya/obolochka"
+          bash "$SRC/tools/restore-securevpn-libs.sh"
 
-          cp "$TRANSFER/libchannel-arm64.so.gz" "$WORK/libchannel.so.gz"
-          echo "3d0598efdd6a9e357821cda3059563d30930468da3e3b7c35e5f023c3bcd3055  $WORK/libchannel.so.gz" | sha256sum --check -
-          gzip -t "$WORK/libchannel.so.gz"
-          gzip -dc "$WORK/libchannel.so.gz" > "$WORK/libchannel.so"
-          echo "f3618a42e552ff980e7e5ac92579bd3b4b2bea260b599a2ad23997961a22cb60  $WORK/libchannel.so" | sha256sum --check -
+          echo "07b00d0c458e8401f045058e8992d3a9ad1b6c50aaffabe0b38413fbd9f5e909  $SRC/tools/securevpn-transfer/cert.pem" | sha256sum --check -
 
-          cp "$TRANSFER/libdatastore-arm64.so.gz" "$WORK/datastore.so.gz"
-          echo "6a4d1db36d136aeca63ef379dbadb3f026a9a8984af981a926311da4092e2519  $WORK/datastore.so.gz" | sha256sum --check -
-          gzip -t "$WORK/datastore.so.gz"
-          gzip -dc "$WORK/datastore.so.gz" > "$WORK/libdatastore_shared_counter.so"
-          echo "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1  $WORK/libdatastore_shared_counter.so" | sha256sum --check -
+          readelf -h "$SRC/app/src/main/jniLibs/arm64-v8a/libchannel.so" | grep -q "Machine:.*AArch64"
+          readelf -h "$SRC/app/src/main/jniLibs/armeabi-v7a/libchannel.so" | grep -q "Machine:.*ARM"
+          file "$SRC/app/src/main/jniLibs/arm64-v8a/"*.so "$SRC/app/src/main/jniLibs/armeabi-v7a/"*.so
 
-          file "$WORK/libchannel.so" "$WORK/libdatastore_shared_counter.so"
-          echo "ARM64 native payload verified against phone-side SHA-256."
+          echo "All four native libraries and the original backend TLS certificate are verified."
