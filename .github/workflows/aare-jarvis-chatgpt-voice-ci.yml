@@ -1,5 +1,5 @@
 name: AARE JARVIS ChatGPT Voice — tests and update APK
-# Final JARVIS 1.70 rebuild after exact HttpClients JNI instance-field layout alignment.
+# Rebuild JARVIS 1.70 after restoring original Java implementation of HttpClients.x(int).
 # Rebuild source after narrow-screen provider login layout fix.
 
 on:
