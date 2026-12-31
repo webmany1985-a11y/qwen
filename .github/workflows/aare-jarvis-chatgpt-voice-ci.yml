@@ -1,5 +1,5 @@
 name: AARE JARVIS ChatGPT Voice — tests and update APK
-# Final JARVIS 1.70 build: embedded Secure VPN JNI, consent flow, numeric registration payload and retry handling.
+# Final JARVIS 1.70 rebuild after exact HttpClients JNI instance-field layout alignment.
 # Rebuild source after narrow-screen provider login layout fix.
 
 on:
