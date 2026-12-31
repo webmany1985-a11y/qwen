@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Branch or commit in android-team to build (defaults to the current Opel/JARVIS fix)
+        description: Branch or commit in android-team to build (defaults to the active JARVIS development branch)
         required: true
-        default: fix/opel-sphere-independent-assistant
+        default: obolochka-agenty-po-api
         type: string
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: webmany1985-a11y/android-team
-          ref: ${{ inputs.source_ref || 'fix/opel-sphere-independent-assistant' }}
+          ref: ${{ inputs.source_ref || 'obolochka-agenty-po-api' }}
           token: ${{ secrets.ANDROID_TEAM_READ_TOKEN }}
           path: aare-source
           fetch-depth: 1
