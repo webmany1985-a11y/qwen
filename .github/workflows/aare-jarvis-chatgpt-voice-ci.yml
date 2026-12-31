@@ -1,5 +1,5 @@
 name: AARE JARVIS ChatGPT Voice — tests and update APK
-# Rebuild after embedded Secure VPN JNI contract alignment (source_ref defaults to obolochka-agenty-po-api).
+# Rebuild after embedded Secure VPN JNI, consent-flow and Handler fixes (source_ref defaults to obolochka-agenty-po-api).
 # Rebuild source after narrow-screen provider login layout fix.
 
 on:
