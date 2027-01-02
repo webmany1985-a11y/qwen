@@ -3,6 +3,7 @@ name: AARE JARVIS ChatGPT Voice — tests and update APK
 # Rebuild source after narrow-screen provider login layout fix.
 # Validate the current obolochka-agenty-po-api VPN connection-state correction.
 # Rebuild after routing the donor certificate through native HttpClients.load(path).
+# Release next update version 1.71 after publishing 1.70.
 
 on:
   push:
